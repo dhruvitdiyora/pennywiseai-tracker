@@ -161,6 +161,32 @@ decode to no shares; older apps ignore them.
   `(transaction_id, loan_id)` index backs this up.
 - `upi_id` fills in a missing one and never replaces one set on this device.
 
+## Card rewards (DB v69)
+
+Two tables in `DatabaseSnapshot` as defaulted lists (`card_spend_goals`,
+`reward_hints`) with defaulted `total_card_spend_goals` / `total_reward_hints`
+counters, four nullable fields on each card (`catalogCardId`,
+`anniversaryDate`, `capPeriodOverride`, `customRewardProgram`) and three on
+each transaction (`rewardTierId`, `rewardChannel`, `rewardExcluded`). Older
+backups lack the keys and decode to null / empty; older apps ignore them.
+Earnings are never in the backup: they are derived from transactions.
+
+```json
+"card_spend_goals": [ { "id": 1, "cardId": 3, "goalKey": "fee-waiver", "kind": "FEE_WAIVER",
+                        "target": "200000", "currency": "INR", "period": "CARD_YEAR", … } ],
+"reward_hints": [ { "id": 2, "cardId": 3, "merchant": "corner cafe", "tierId": "online-spend",
+                    "channel": "ONLINE", "excluded": false, "timesConfirmed": 2, … } ]
+```
+
+- **Export:** spend goals in every privacy mode (targets and public card
+  terms, like cards). Reward hints hold raw merchant names: `FULL` only, like
+  merchant aliases.
+- **Import (both strategies):** runs after cards. `cardId` is mapped from the
+  backup card to the local card with the same bank name + last 4; a row whose
+  card isn't there is skipped and counted. A local row with the same
+  card + `goalKey` / card + `merchant` wins, so a repeat merge is a no-op.
+- **REPLACE_ALL** clears both tables first.
+
 ## Resilience
 
 Beyond schema tolerance, the importer skips and **counts** any single row that

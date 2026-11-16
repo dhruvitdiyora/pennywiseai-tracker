@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card rewards: picking a card from the catalog -->
+    <string name="card_picker_title">Which card is this?</string>
+    <string name="card_picker_subtitle">Pick your card and its reward tiers, caps and fee waiver are tracked for you.</string>
+    <string name="card_picker_search">Search cards</string>
+    <string name="card_picker_search_hint">Try \"cashback\" or a bank name</string>
+    <string name="card_picker_all_issuers">All banks</string>
+    <string name="card_picker_all_networks">Any network</string>
+    <string name="card_picker_empty">No card matches. Try another name, or use custom rules.</string>
+    <string name="card_picker_count">%1$d cards</string>
+    <string name="card_picker_custom_title">Custom rules</string>
+    <string name="card_picker_custom_subtitle">My card isn\'t listed, or its terms differ</string>
+    <string name="card_picker_needs_review">Some terms are approximate</string>
+    <string name="card_picker_discontinued">Discontinued</string>
+    <string name="card_picker_annual_fee">%1$s a year</string>
+    <string name="card_picker_no_fee">No annual fee</string>
+    <string name="card_picker_field_label">Card for rewards</string>
+    <string name="card_picker_field_none">Not set</string>
+    <string name="card_picker_field_custom">Custom rules</string>
+    <string name="card_picker_menu">Rewards card</string>
+
+    <!-- Card rewards: confirming a picked card -->
+    <string name="card_setup_title">Set up rewards</string>
+    <string name="card_setup_anniversary_label">Card anniversary date</string>
+    <string name="card_setup_anniversary_hint">The date the card was issued or last renewed. Used for annual fee waiver and yearly milestones.</string>
+    <string name="card_setup_anniversary_none">Not set</string>
+    <string name="card_setup_anniversary_clear">Clear</string>
+    <string name="card_setup_tiers_title">How it earns</string>
+    <string name="card_setup_goals_title">Spend goals</string>
+    <string name="card_setup_save">Track this card</string>
+    <string name="card_setup_change">Change card</string>
+    <string name="card_setup_remove">Stop tracking rewards</string>
+    <string name="card_setup_terms_note">Terms checked on %1$s. Issuers change them often, so treat figures as estimates.</string>
+    <string name="card_setup_custom_rate_label">Reward rate</string>
+    <string name="card_setup_custom_rate_hint">Percent earned on every spend, for example 1.5</string>
+    <string name="card_setup_custom_cap_label">Cap per statement (optional)</string>
+    <string name="card_setup_custom_cap_hint">Most you can earn in one statement cycle</string>
+    <string name="card_setup_custom_tier_label">All spends (%1$s%%)</string>
+    <string name="card_setup_custom_cap_name">Cap</string>
+    <string name="card_setup_cap_period_label">Monthly caps reset on</string>
+    <string name="card_setup_cap_period_catalog">As listed</string>
+    <string name="card_setup_cap_period_statement">Statement date</string>
+    <string name="card_setup_cap_period_calendar">1st of the month</string>
+
+    <string name="card_setup_no_cap">No cap</string>
+    <string name="card_setup_cap_line">Up to %1$s %2$s</string>
+    <string name="reward_period_transaction">per spend</string>
+    <string name="reward_period_statement">per statement</string>
+    <string name="reward_period_month">per month</string>
+    <string name="reward_period_quarter">per quarter</string>
+    <string name="reward_period_card_quarter">per card quarter</string>
+    <string name="reward_period_year">per year</string>
+    <string name="reward_period_card_year">per card year</string>
+    <string name="reward_period_first_year">in the first year</string>
+
+    <!-- Card rewards: units and amounts -->
+    <string name="reward_points">%1$s pts</string>
+    <string name="reward_miles">%1$s miles</string>
+    <string name="reward_points_value">%1$s pts (about %2$s)</string>
+    <string name="reward_miles_value">%1$s miles (about %2$s)</string>
+
+    <!-- Card rewards: the credit card tile -->
+    <string name="card_tile_earned_cap">%1$s earned · %2$s cap left</string>
+    <string name="card_tile_earned">%1$s earned this cycle</string>
+    <string name="card_tile_cap_reached">%1$s earned · cap reached</string>
+    <string name="card_tile_statement">Statement %1$s</string>
+    <string name="card_tile_due">Due about %1$s</string>
+    <string name="card_tile_set_statement">Set statement date</string>
+    <string name="card_tile_fee_waiver">Fee waiver</string>
+    <string name="card_tile_milestone">Milestone</string>
+    <string name="card_tile_target">Target</string>
+    <string name="card_tile_goal_progress">%1$s of %2$s</string>
+    <string name="card_tile_goal_pace">%1$d days left · need %2$s a month</string>
+    <string name="card_tile_goal_reached">Reached</string>
+    <string name="card_tile_goal_set_anniversary">Add the card anniversary date for an exact window</string>
+    <string name="card_tile_needs_input">%1$d to confirm</string>
+    <string name="card_tile_setup_cta">Track rewards</string>
+    <string name="card_tile_utilisation_description">%1$d%% of the credit limit used</string>
+
+    <!-- Card rewards: card detail -->
+    <string name="card_rewards_section_title">Rewards</string>
+    <string name="card_rewards_cycle">This cycle: %1$s to %2$s</string>
+    <string name="card_rewards_cycle_approx">This month (set a statement date for exact cycles)</string>
+    <string name="card_rewards_earned_label">Earned this cycle</string>
+    <string name="card_rewards_tiers_title">By tier</string>
+    <string name="card_rewards_tier_row">%1$s spent · %2$s earned</string>
+    <string name="card_rewards_tiers_empty">No rewarded spends in this cycle yet.</string>
+    <string name="card_rewards_caps_title">Caps</string>
+    <string name="card_rewards_cap_used">%1$s of %2$s used</string>
+    <string name="card_rewards_cap_resets">Resets %1$s</string>
+    <string name="card_rewards_cap_spend_suffix">spend</string>
+    <string name="card_rewards_goals_title">Spend goals</string>
+    <string name="card_rewards_transactions_title">This cycle\'s spends</string>
+    <string name="card_rewards_notes_title">Good to know</string>
+    <string name="card_rewards_manage">Rewards card</string>
+    <string name="card_rewards_setup_title">Track this card\'s rewards</string>
+    <string name="card_rewards_setup_body">Pick the card to see what each spend earns, how much cap is left and how close you are to the fee waiver.</string>
+    <string name="card_rewards_setup_action">Pick card</string>
+
+    <!-- Card rewards: per-transaction chips and answers -->
+    <string name="reward_chip_excluded">No reward</string>
+    <string name="reward_chip_no_tier">No tier</string>
+    <string name="reward_chip_learned">Learned</string>
+    <string name="reward_chip_likely">Likely</string>
+    <string name="reward_chip_needs_input">Needs input</string>
+    <string name="reward_chip_capped">Capped</string>
+    <string name="reward_chip_refund">Refund</string>
+    <string name="reward_question_upi_app">Paid with the %1$s app?</string>
+    <string name="reward_question_channel">How was this paid?</string>
+    <string name="reward_question_currency">Billed in another currency. Reward not estimated.</string>
+    <string name="reward_answer_yes">Yes</string>
+    <string name="reward_answer_no">No</string>
+    <string name="reward_answer_online">Online</string>
+    <string name="reward_answer_offline">In store</string>
+    <string name="reward_answer_upi">UPI</string>
+    <string name="reward_answer_excluded">No reward</string>
+    <string name="reward_answer_undo">Undo</string>
+    <string name="reward_answer_change">Change</string>
+    <string name="reward_answer_sheet_title">Reward for this spend</string>
+    <string name="reward_answer_sheet_subtitle">Your answer is remembered for %1$s on this card.</string>
+    <string name="reward_answer_forget">Forget what was learned for this merchant</string>
+    <string name="reward_answer_tier_section">Tier</string>
+</resources>

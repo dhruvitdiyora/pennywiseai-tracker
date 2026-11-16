@@ -44,6 +44,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Padlock
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -67,7 +68,11 @@ private val AmountInputPattern = Regex("^\\d*\\.?\\d*$")
 internal fun EditAccountSheet(
     account: AccountBalanceEntity,
     onDismiss: () -> Unit,
-    onConfirm: (bankName: String, balance: BigDecimal, creditLimit: BigDecimal?, currency: String, type: AccountType) -> Unit
+    onConfirm: (bankName: String, balance: BigDecimal, creditLimit: BigDecimal?, currency: String, type: AccountType) -> Unit,
+    /** The linked rewards card's name, or null when none is set. Credit cards only. */
+    rewardsCardName: String? = null,
+    /** Opens the card picker; the row is hidden when null. */
+    onPickRewardsCard: (() -> Unit)? = null,
 ) {
     // Editable for every account, SMS-created ones included (#792).
     var selectedType by remember { mutableStateOf(account.getAccountType()) }
@@ -270,6 +275,16 @@ internal fun EditAccountSheet(
                         position = ListItemPosition.from(4, fieldCount),
                     )
                 }
+            }
+
+            if (isCreditForm && onPickRewardsCard != null) {
+                AccountPickerField(
+                    label = stringResource(R.string.card_picker_field_label),
+                    value = rewardsCardName ?: stringResource(R.string.card_picker_field_none),
+                    leadingIcon = Iconax.Card,
+                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    onClick = onPickRewardsCard,
+                )
             }
 
             if (selectedType != account.getAccountType()) {

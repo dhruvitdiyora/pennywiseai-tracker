@@ -57,6 +57,10 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsChoice
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
+import com.pennywiseai.tracker.presentation.accounts.rewards.issuerDisplayName
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -68,10 +72,15 @@ import java.math.BigDecimal
 @Composable
 fun AddAccountScreen(
     onNavigateBack: () -> Unit,
-    viewModel: ManageAccountsViewModel = hiltViewModel()
+    viewModel: ManageAccountsViewModel = hiltViewModel(),
+    rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
     val formState by viewModel.formState.collectAsState()
     var showCurrencySheet by remember { mutableStateOf(false) }
+    // Credit cards: the catalog card (or custom rules) picked for reward tracking.
+    val catalog by rewardsViewModel.catalog.collectAsState()
+    var showCardPicker by remember { mutableStateOf(false) }
+    var rewardsChoice by remember { mutableStateOf<CardRewardsChoice?>(null) }
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -258,10 +267,32 @@ fun AddAccountScreen(
                 }
             }
 
+            // Rewards card (credit cards only): pick it once and its tiers, caps
+            // and fee waiver are tracked from the first transaction.
+            if (isCredit) {
+                AccountPickerField(
+                    label = stringResource(R.string.card_picker_field_label),
+                    value = when (val choice = rewardsChoice) {
+                        is CardRewardsChoice.Catalog -> choice.card.name
+                        is CardRewardsChoice.Custom -> stringResource(R.string.card_picker_field_custom)
+                        null -> stringResource(R.string.card_picker_field_none)
+                    },
+                    leadingIcon = Iconax.Card,
+                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    onClick = {
+                        rewardsViewModel.loadCatalog()
+                        showCardPicker = true
+                    },
+                )
+            }
+
             // Save Button
             Button(
                 onClick = {
-                    viewModel.addAccount()
+                    val choice = rewardsChoice.takeIf { isCredit }
+                    viewModel.addAccount { bankName, last4 ->
+                        if (choice != null) rewardsViewModel.apply(bankName, last4, choice)
+                    }
                     if (formState.errorMessage == null) {
                         onNavigateBack()
                     }
@@ -276,6 +307,24 @@ fun AddAccountScreen(
                 Text(stringResource(R.string.accounts_action_save), style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+
+    if (showCardPicker) {
+        CardPickerSheet(
+            catalog = catalog,
+            currency = formState.currency,
+            bankNameHint = formState.bankName,
+            initialAnniversary = rewardsChoice?.anniversaryDate,
+            onConfirm = { choice ->
+                rewardsChoice = choice
+                // A picked card names the bank when the field is still empty.
+                if (choice is CardRewardsChoice.Catalog && formState.bankName.isBlank()) {
+                    viewModel.updateBankName(issuerDisplayName(choice.card.issuer))
+                }
+                showCardPicker = false
+            },
+            onDismiss = { showCardPicker = false },
+        )
     }
 
     if (showCurrencySheet) {

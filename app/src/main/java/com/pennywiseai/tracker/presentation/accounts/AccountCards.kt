@@ -581,6 +581,7 @@ internal fun CreditCardItem(
     onEditAccount: () -> Unit = {},
     onSetStatementDay: (Int?) -> Unit = {},
     modifier: Modifier = Modifier,
+    onPickRewardsCard: () -> Unit = {},
 ) {
     var showStatementDayDialog by remember { mutableStateOf(false) }
     val isManualAccount = card.sourceType == "MANUAL"
@@ -639,6 +640,14 @@ internal fun CreditCardItem(
                     onClick = {
                         closeMenu()
                         onToggleVisibility()
+                    },
+                )
+                AccountMenuItem(
+                    text = stringResource(R.string.card_picker_menu),
+                    icon = Iconax.Card,
+                    onClick = {
+                        closeMenu()
+                        onPickRewardsCard()
                     },
                 )
                 AccountMenuItem(

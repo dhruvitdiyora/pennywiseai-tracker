@@ -212,7 +212,8 @@ class ManageAccountsViewModel @Inject constructor(
                balance.toDoubleOrNull() != null
     }
     
-    fun addAccount() {
+    /** [onAdded] runs once the account is saved (not when it turns out to be a duplicate). */
+    fun addAccount(onAdded: (bankName: String, accountLast4: String) -> Unit = { _, _ -> }) {
         val state = _formState.value
         if (!state.isValid) return
         
@@ -255,6 +256,8 @@ class ManageAccountsViewModel @Inject constructor(
                 // its balance derives from opening + Σ(transactions) going forward.
                 accountBalanceRepository.seedManualAccount(template, BigDecimal(state.balance))
             }
+
+            onAdded(state.bankName, state.accountLast4)
 
             // Clear form (keep the base currency as the next default)
             _formState.value = AccountFormState(currency = baseCurrency)

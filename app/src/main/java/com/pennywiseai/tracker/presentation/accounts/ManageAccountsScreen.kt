@@ -83,6 +83,9 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.pennywiseai.tracker.data.repository.CardRewardsRepository
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,8 +96,17 @@ fun ManageAccountsScreen(
     onNavigateToBalanceHistory: (bankName: String, accountLast4: String) -> Unit,
     viewModel: ManageAccountsViewModel = hiltViewModel(),
     onNavigateToAccountDetail: ((bankName: String, accountLast4: String) -> Unit)? = null,
+    rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Card rewards: every linked card's figures for the tiles, and the picker.
+    val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
+    val rewardsCatalog by rewardsViewModel.catalog.collectAsState()
+    var rewardsPickerFor by remember { mutableStateOf<AccountBalanceEntity?>(null) }
+    val openRewardsPicker: (AccountBalanceEntity) -> Unit = { account ->
+        rewardsViewModel.loadCatalog()
+        rewardsPickerFor = account
+    }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var selectedAccount by remember { mutableStateOf<Pair<String, String>?>(null) }
     var selectedAccountEntity by remember { mutableStateOf<AccountBalanceEntity?>(null) }
@@ -399,6 +411,7 @@ fun ManageAccountsScreen(
                             onOpenDetail = openDetail,
                             onDelete = { askDelete(card) },
                             onEdit = { openEdit(card) },
+                            onPickRewardsCard = { openRewardsPicker(card) },
                         )
                     }
                 }
@@ -482,6 +495,7 @@ fun ManageAccountsScreen(
                                 onOpenDetail = openDetail,
                                 onDelete = { askDelete(card) },
                                 onEdit = { openEdit(card) },
+                                onPickRewardsCard = { openRewardsPicker(card) },
                             )
                         }
                     }
@@ -582,7 +596,32 @@ fun ManageAccountsScreen(
                 )
                 showEditDialog = false
                 accountToEdit = null
-            }
+            },
+            rewardsCardName = rewardsByAccount[CardRewardsRepository.key(editTarget.bankName, editTarget.accountLast4)]
+                ?.let { it.catalogCard?.name ?: stringResource(R.string.card_picker_field_custom) },
+            onPickRewardsCard = { openRewardsPicker(editTarget) },
+        )
+    }
+
+    // Card picker: link a credit card to its catalog entry (or custom rules).
+    rewardsPickerFor?.let { target ->
+        val current = rewardsByAccount[CardRewardsRepository.key(target.bankName, target.accountLast4)]
+        CardPickerSheet(
+            catalog = rewardsCatalog,
+            currency = target.currency,
+            bankNameHint = target.bankName,
+            initialAnniversary = current?.card?.anniversaryDate,
+            onConfirm = { choice ->
+                rewardsViewModel.apply(target.bankName, target.accountLast4, choice)
+                rewardsPickerFor = null
+            },
+            onDismiss = { rewardsPickerFor = null },
+            onStopTracking = if (current?.hasProgram == true) {
+                {
+                    rewardsViewModel.stopTracking(target.bankName, target.accountLast4)
+                    rewardsPickerFor = null
+                }
+            } else null,
         )
     }
 
@@ -719,6 +758,7 @@ private fun ManageCreditCardRow(
     onDelete: () -> Unit,
     onEdit: () -> Unit,
     onOpenDetail: ((AccountBalanceEntity) -> Unit)? = null,
+    onPickRewardsCard: () -> Unit = {},
 ) {
     CreditCardItem(
         card = card,
@@ -731,6 +771,7 @@ private fun ManageCreditCardRow(
         onSetStatementDay = { day ->
             viewModel.setStatementDay(card.bankName, card.accountLast4, day)
         },
+        onPickRewardsCard = onPickRewardsCard,
         modifier = Modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(card) } }),
