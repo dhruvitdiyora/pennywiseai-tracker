@@ -343,6 +343,7 @@ fun ManageAccountsScreen(
                     manageSectionHeader("bank-header", R.string.manage_accounts_section_bank, sectionsShown++ == 0)
                     items(visibleBankAccounts, key = { "bank-${it.bankName}-${it.accountLast4}" }) { account ->
                         ManageBankAccountRow(
+                            modifier = Modifier.animateItem(),
                             account = account,
                             isHidden = false,
                             linkedCards = uiState.linkedCards[account.accountLast4] ?: emptyList(),
@@ -357,11 +358,41 @@ fun ManageAccountsScreen(
                     }
                 }
 
+                // Credit Cards Section (Visible Only)
+                if (visibleCreditCards.isNotEmpty()) {
+                    manageSectionHeader(
+                        "credit-header",
+                        R.string.manage_accounts_section_credit_cards,
+                        sectionsShown++ == 0,
+                        needsInput = visibleCreditCards.sumOf { card ->
+                            rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)]
+                                ?.snapshot?.needsInputCount ?: 0
+                        },
+                    )
+                    items(visibleCreditCards, key = { "credit-${it.bankName}-${it.accountLast4}" }) { card ->
+                        ManageCreditCardRow(
+                            modifier = Modifier.animateItem(),
+                            card = card,
+                            isHidden = false,
+                            viewModel = viewModel,
+                            onToggleVisibility = { toggleVisibility(card, false) },
+                            onUpdateBalance = { openUpdateBalance(card) },
+                            onViewHistory = { openHistory(card) },
+                            onOpenDetail = openDetail,
+                            onDelete = { askDelete(card) },
+                            onEdit = { openEdit(card) },
+                            onPickRewardsCard = { openRewardsPicker(card) },
+                            rewards = rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)],
+                        )
+                    }
+                }
+
                 // Cash accounts and wallets
                 if (visibleCashAccounts.isNotEmpty()) {
                     manageSectionHeader("cash-header", R.string.manage_accounts_section_cash, sectionsShown++ == 0)
                     items(visibleCashAccounts, key = { "cash-${it.bankName}-${it.accountLast4}" }) { account ->
                         ManageBankAccountRow(
+                            modifier = Modifier.animateItem(),
                             account = account,
                             isHidden = false,
                             linkedCards = uiState.linkedCards[account.accountLast4] ?: emptyList(),
@@ -393,27 +424,7 @@ fun ManageAccountsScreen(
                             onUpdateCard = { bankName, cardType, nickname ->
                                 viewModel.updateCardDetails(card.id, bankName, cardType, nickname)
                             },
-                            modifier = Modifier.padding(bottom = Spacing.md)
-                        )
-                    }
-                }
-
-                // Credit Cards Section (Visible Only)
-                if (visibleCreditCards.isNotEmpty()) {
-                    manageSectionHeader("credit-header", R.string.manage_accounts_section_credit_cards, sectionsShown++ == 0)
-                    items(visibleCreditCards, key = { "credit-${it.bankName}-${it.accountLast4}" }) { card ->
-                        ManageCreditCardRow(
-                            card = card,
-                            isHidden = false,
-                            viewModel = viewModel,
-                            onToggleVisibility = { toggleVisibility(card, false) },
-                            onUpdateBalance = { openUpdateBalance(card) },
-                            onViewHistory = { openHistory(card) },
-                            onOpenDetail = openDetail,
-                            onDelete = { askDelete(card) },
-                            onEdit = { openEdit(card) },
-                            onPickRewardsCard = { openRewardsPicker(card) },
-                            rewards = rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)],
+                            modifier = Modifier.animateItem().padding(bottom = Spacing.md)
                         )
                     }
                 }
@@ -423,6 +434,7 @@ fun ManageAccountsScreen(
                     manageSectionHeader("loan-header", R.string.manage_accounts_section_loan_accounts, sectionsShown++ == 0)
                     items(visibleLoanAccounts, key = { "loan-${it.bankName}-${it.accountLast4}" }) { account ->
                         ManageBankAccountRow(
+                            modifier = Modifier.animateItem(),
                             account = account,
                             isHidden = false,
                             linkedCards = emptyList(),
@@ -456,6 +468,7 @@ fun ManageAccountsScreen(
                         // Hidden Bank Accounts
                         items(hiddenRegularAccounts, key = { "hidden-bank-${it.bankName}-${it.accountLast4}" }) { account ->
                             ManageBankAccountRow(
+                                modifier = Modifier.animateItem(),
                                 account = account,
                                 isHidden = true,
                                 linkedCards = uiState.linkedCards[account.accountLast4] ?: emptyList(),
@@ -472,6 +485,7 @@ fun ManageAccountsScreen(
 
                         items(hiddenLoanAccounts, key = { "hidden-loan-${it.bankName}-${it.accountLast4}" }) { account ->
                             ManageBankAccountRow(
+                                modifier = Modifier.animateItem(),
                                 account = account,
                                 isHidden = true,
                                 linkedCards = emptyList(),
@@ -488,6 +502,7 @@ fun ManageAccountsScreen(
                         // Hidden Credit Cards
                         items(hiddenCreditCards, key = { "hidden-credit-${it.bankName}-${it.accountLast4}" }) { card ->
                             ManageCreditCardRow(
+                                modifier = Modifier.animateItem(),
                                 card = card,
                                 isHidden = true,
                                 viewModel = viewModel,
@@ -694,10 +709,16 @@ private fun AccountBalanceEntity.isCashOrWallet(): Boolean =
     getAccountType() == AccountType.CASH || accountLast4 == AccountBalanceEntity.WALLET_ACCOUNT_MARKER
 
 /** One section heading; sits closer to its cards than to the section above it. */
-private fun LazyListScope.manageSectionHeader(key: String, @StringRes titleRes: Int, isFirst: Boolean) {
+private fun LazyListScope.manageSectionHeader(
+    key: String,
+    @StringRes titleRes: Int,
+    isFirst: Boolean,
+    needsInput: Int = 0,
+) {
     item(key = key) {
         SectionHeaderV2(
             title = stringResource(titleRes),
+            subtitle = if (needsInput > 0) stringResource(R.string.card_tile_needs_input, needsInput) else null,
             modifier = Modifier
                 .padding(horizontal = Spacing.sm)
                 .padding(bottom = Spacing.Layout.headerToContent),
@@ -720,6 +741,7 @@ private fun ManageBankAccountRow(
     onDelete: () -> Unit,
     onEdit: () -> Unit,
     onOpenDetail: ((AccountBalanceEntity) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     AccountItem(
         account = account,
@@ -743,7 +765,7 @@ private fun ManageBankAccountRow(
         onSetLowBalanceThreshold = { threshold ->
             viewModel.setLowBalanceThreshold(account.bankName, account.accountLast4, threshold)
         },
-        modifier = Modifier
+        modifier = modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(account) } }),
     )
@@ -763,6 +785,7 @@ private fun ManageCreditCardRow(
     onOpenDetail: ((AccountBalanceEntity) -> Unit)? = null,
     onPickRewardsCard: () -> Unit = {},
     rewards: CardRewards? = null,
+    modifier: Modifier = Modifier,
 ) {
     CreditCardItem(
         card = card,
@@ -777,7 +800,7 @@ private fun ManageCreditCardRow(
         },
         onPickRewardsCard = onPickRewardsCard,
         rewards = rewards,
-        modifier = Modifier
+        modifier = modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(card) } }),
     )
