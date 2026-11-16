@@ -116,12 +116,16 @@ internal fun CardRewardsTileSection(
 ) {
     val scheme = MaterialTheme.colorScheme
     if (rewards == null || !rewards.hasProgram) {
-        TextButton(onClick = onSetUp, modifier = modifier) {
-            Icon(Iconax.Card, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
-            Text(
-                text = stringResource(R.string.card_tile_setup_cta),
-                modifier = Modifier.padding(start = Spacing.xs),
-            )
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            // Goals kept without a reward program still show their progress.
+            rewards?.snapshot?.goals?.let(::headlineGoal)?.let { goal -> GoalLine(goal, rewards.currency) }
+            TextButton(onClick = onSetUp) {
+                Icon(Iconax.Card, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                Text(
+                    text = stringResource(R.string.card_tile_setup_cta),
+                    modifier = Modifier.padding(start = Spacing.xs),
+                )
+            }
         }
         return
     }

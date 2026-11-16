@@ -83,6 +83,28 @@ app assets); it was not edited or published.
   between sections, are added, hidden or removed; the rewards block animates
   its size.
 
+### 7. Rewards settings and goal editing (follow-up)
+- **Rewards settings sheet**, opened from the card tile's "Rewards card" menu,
+  the edit sheet and the detail section's "Settings" button (the card picker
+  opens instead while a card isn't set up). It holds: the linked card with
+  Change card; the statement date; the anniversary date; **when monthly caps
+  reset** (as listed / statement date / 1st of the month, shown only when the
+  card has a monthly cap, with a hint when no statement date is set); the
+  **spend goals**; **learned merchants** with Forget; and Stop tracking, now
+  behind a confirmation.
+- **Goal editor**: add your own goal (name, target, period: card year,
+  calendar year, quarter, month or statement), edit any goal's target and
+  period, delete goals. Catalog goals keep their name; an edited catalog target
+  survives picking the same card again (a different card brings its own).
+  Amounts accept "1,50,000" style input and are checked to be above zero.
+- **Detail section** lists every spend of the current cycle, whatever date
+  range the screen shows (the earlier limitation is gone).
+- **Goals without a card**: after Stop tracking, goals you kept still show
+  progress on the tile and the detail screen next to the "Track rewards"
+  prompt.
+- Tests: `CardRewardsSettingsTest` (6, Robolectric + in-memory Room against
+  the bundled catalog).
+
 ## Verification
 - `./init.sh app` after every step. Final run, tail:
 
@@ -128,9 +150,6 @@ gate_exit=0
 - There is no due-day field for cards, so the tile shows an estimate: statement
   date + 18 days ("Due about"). A real due day would need a new column.
 - `validFrom` and the catalog `calculator` field are not used yet.
-- The detail section lists the cycle's spends from the screen's transaction
-  list, which follows the selected date range; with a short range some of the
-  cycle's spends are not listed (the totals still cover the whole cycle).
 - `docs/card-rewards-design.md` is committed on the branch for reference.
 - The picker in Add account names the bank from the card's issuer only when the
   bank field is still empty.
@@ -139,10 +158,5 @@ gate_exit=0
 - On-device pass in light and dark: picker search and filters, the tile on a
   small screen (long card names, many goals), detail section answers and Undo.
 - A due-day field (and SMS parsing of due dates) to replace the estimate.
-- Editing spend-goal targets from the UI (repository support exists).
-- A UI for the cap-period override ("monthly caps reset on statement date /
-  1st of the month"): the column, repository and ViewModel call exist and the
-  engine honours it, but no screen sets it yet (its strings are already in
-  `strings_card_rewards.xml`).
 - Catalogs for other countries; a refresh path for the bundled catalog.
 - Merge into `feature/cashiro-port` / PR when you're happy.

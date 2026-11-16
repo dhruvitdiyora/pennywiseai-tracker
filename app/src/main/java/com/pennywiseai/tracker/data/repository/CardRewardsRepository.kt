@@ -49,10 +49,20 @@ data class CardRewards(
     val program: RewardProgram?,
     val snapshot: RewardSnapshot,
     val goals: List<CardSpendGoalEntity>,
-    val hints: List<RewardHintEntity>
+    val hints: List<RewardHintEntity>,
+    /** The account's statement day (1..31), or null when it isn't set. */
+    val statementDay: Int? = null,
+    /** Every spend and refund the engine placed in the current cycle, newest first. */
+    val cycleSpends: List<TransactionEntity> = emptyList()
 ) {
     val currency: String get() = snapshot.currency
     val hasProgram: Boolean get() = program != null
+
+    /** True when a cap resets monthly, so "statement date or 1st of the month" is a real choice. */
+    val hasMonthlyCaps: Boolean
+        get() = program?.capBuckets.orEmpty().any {
+            it.period == RewardPeriod.STATEMENT_CYCLE || it.period == RewardPeriod.CALENDAR_MONTH
+        }
 }
 
 /** The user's answer to "which tier / how was this paid / does it earn?". */
@@ -144,7 +154,10 @@ class CardRewardsRepository @Inject constructor(
             goals = goals.map { it.toSpec() },
             asOf = today
         )
-        return CardRewards(card, catalogCard, program, snapshot, goals, hints)
+        val cycleSpends = transactions
+            .filter { it.id in snapshot.perTxn && it.dateTime.toLocalDate() in snapshot.cycle }
+            .sortedByDescending { it.dateTime }
+        return CardRewards(card, catalogCard, program, snapshot, goals, hints, statementDay, cycleSpends)
     }
 
     // ---- setup -------------------------------------------------------------
@@ -170,6 +183,13 @@ class CardRewardsRepository @Inject constructor(
                     updatedAt = LocalDateTime.now()
                 )
             )
+            // Re-picking the same card (to change the anniversary, say) keeps
+            // targets the user edited; a different card brings its own goals.
+            val keptTargets = if (card.catalogCardId == catalogCard.id) {
+                rewardsDao.getGoals(card.id).filter { it.fromCatalog }.associate { it.goalKey to it.target }
+            } else {
+                emptyMap()
+            }
             rewardsDao.deleteCatalogGoals(card.id)
             catalogCard.spendGoals.forEach { goal ->
                 rewardsDao.insertGoal(
@@ -177,7 +197,7 @@ class CardRewardsRepository @Inject constructor(
                         cardId = card.id,
                         goalKey = goal.id,
                         kind = goal.kind.name,
-                        target = java.math.BigDecimal.valueOf(goal.target),
+                        target = keptTargets[goal.id] ?: java.math.BigDecimal.valueOf(goal.target),
                         currency = catalogCard.currency,
                         period = goal.period.name,
                         benefit = goal.benefit,
@@ -259,6 +279,35 @@ class CardRewardsRepository @Inject constructor(
 
     suspend fun updateGoalTarget(goal: CardSpendGoalEntity, target: java.math.BigDecimal) {
         rewardsDao.updateGoal(goal.copy(target = target))
+    }
+
+    /**
+     * Saves an edited goal. A catalog goal keeps its kind and benefit text;
+     * only the target and period are the user's to change.
+     */
+    suspend fun updateGoal(
+        goal: CardSpendGoalEntity,
+        target: java.math.BigDecimal,
+        period: RewardPeriod,
+        benefit: String?
+    ) {
+        rewardsDao.updateGoal(
+            goal.copy(
+                target = target,
+                period = period.name,
+                benefit = if (goal.fromCatalog) goal.benefit else benefit?.trim()?.takeIf { it.isNotEmpty() }
+            )
+        )
+    }
+
+    /** The account's statement day; it decides the cycle that statement caps follow. */
+    suspend fun setStatementDay(bankName: String, accountLast4: String, day: Int?) {
+        accountBalanceRepository.updateStatementDay(bankName, accountLast4, day)
+    }
+
+    /** Forgets one learned merchant; its spends go back to the card's rules. */
+    suspend fun forgetHint(hint: RewardHintEntity) {
+        rewardsDao.deleteHint(hint.cardId, hint.merchant)
     }
 
     suspend fun deleteGoal(goalId: Long) = rewardsDao.deleteGoal(goalId)

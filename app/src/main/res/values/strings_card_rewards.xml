@@ -121,4 +121,48 @@
     <string name="reward_answer_sheet_subtitle">Your answer is remembered for %1$s on this card.</string>
     <string name="reward_answer_forget">Forget what was learned for this merchant</string>
     <string name="reward_answer_tier_section">Tier</string>
+
+    <!-- Card rewards: settings sheet -->
+    <string name="card_settings_title">Rewards settings</string>
+    <string name="card_settings_card_label">Card</string>
+    <string name="card_settings_change_card">Change card</string>
+    <string name="card_settings_pick_card">Pick card</string>
+    <string name="card_settings_no_card">No card picked. Goals still track spend.</string>
+    <string name="card_settings_statement_label">Statement date</string>
+    <string name="card_settings_statement_value">Day %1$d of each month</string>
+    <string name="card_settings_statement_none">Not set</string>
+    <string name="card_settings_statement_hint">Cycles, statement caps and the due date follow this day.</string>
+    <string name="card_settings_cap_reset_hint">Some issuers reset monthly caps on the statement date, others on the 1st. Pick what your statement shows.</string>
+    <string name="card_settings_cap_reset_needs_statement">Set a statement date for this to follow your cycle exactly.</string>
+    <string name="card_settings_goals_empty">No spend goals yet.</string>
+    <string name="card_settings_add_goal">Add goal</string>
+    <string name="card_settings_goal_from_card">From the card\'s terms</string>
+    <string name="card_settings_goal_edit">Edit goal</string>
+    <string name="card_settings_learned_title">Learned merchants</string>
+    <string name="card_settings_learned_hint">Answers you gave are reused for the same merchant on this card.</string>
+    <string name="card_settings_learned_excluded">No reward</string>
+    <string name="card_settings_forget">Forget</string>
+    <string name="card_settings_stop_confirm_title">Stop tracking rewards?</string>
+    <string name="card_settings_stop_confirm_body">Tiers and caps for this card are removed. Your own goals and learned merchants stay, and you can pick the card again any time.</string>
+    <string name="card_settings_stop_confirm_action">Stop tracking</string>
+    <string name="card_settings_done">Done</string>
+
+    <!-- Card rewards: goal editor -->
+    <string name="goal_editor_add_title">New spend goal</string>
+    <string name="goal_editor_edit_title">Edit spend goal</string>
+    <string name="goal_editor_name_label">Name</string>
+    <string name="goal_editor_name_hint">For example \"Lounge access\"</string>
+    <string name="goal_editor_target_label">Spend target</string>
+    <string name="goal_editor_target_error">Enter an amount above zero</string>
+    <string name="goal_editor_period_label">Counts spend</string>
+    <string name="goal_editor_period_card_year">Per card year</string>
+    <string name="goal_editor_period_year">Per calendar year</string>
+    <string name="goal_editor_period_quarter">Per quarter</string>
+    <string name="goal_editor_period_month">Per month</string>
+    <string name="goal_editor_period_statement">Per statement</string>
+    <string name="goal_editor_catalog_note">This goal comes from the card\'s terms. Change the target if your issuer told you a different figure; picking the card again keeps your change.</string>
+    <string name="goal_editor_delete">Delete goal</string>
+    <string name="goal_editor_save">Save</string>
+    <string name="card_rewards_settings_action">Settings</string>
+    <string name="card_rewards_goals_only_title">Spend goals</string>
 </resources>

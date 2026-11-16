@@ -85,7 +85,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.pennywiseai.tracker.data.repository.CardRewards
 import com.pennywiseai.tracker.data.repository.CardRewardsRepository
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
+import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
 
@@ -102,11 +103,10 @@ fun ManageAccountsScreen(
     val uiState by viewModel.uiState.collectAsState()
     // Card rewards: every linked card's figures for the tiles, and the picker.
     val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
-    val rewardsCatalog by rewardsViewModel.catalog.collectAsState()
-    var rewardsPickerFor by remember { mutableStateOf<AccountBalanceEntity?>(null) }
+    var rewardsSheet by remember { mutableStateOf<RewardsSheetTarget?>(null) }
+    // The picker for a card that isn't set up yet, its settings once it is.
     val openRewardsPicker: (AccountBalanceEntity) -> Unit = { account ->
-        rewardsViewModel.loadCatalog()
-        rewardsPickerFor = account
+        rewardsSheet = RewardsSheetTarget(account.bankName, account.accountLast4, account.currency)
     }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var selectedAccount by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -621,27 +621,12 @@ fun ManageAccountsScreen(
         )
     }
 
-    // Card picker: link a credit card to its catalog entry (or custom rules).
-    rewardsPickerFor?.let { target ->
-        val current = rewardsByAccount[CardRewardsRepository.key(target.bankName, target.accountLast4)]
-        CardPickerSheet(
-            catalog = rewardsCatalog,
-            currency = target.currency,
-            bankNameHint = target.bankName,
-            initialAnniversary = current?.card?.anniversaryDate,
-            onConfirm = { choice ->
-                rewardsViewModel.apply(target.bankName, target.accountLast4, choice)
-                rewardsPickerFor = null
-            },
-            onDismiss = { rewardsPickerFor = null },
-            onStopTracking = if (current?.hasProgram == true) {
-                {
-                    rewardsViewModel.stopTracking(target.bankName, target.accountLast4)
-                    rewardsPickerFor = null
-                }
-            } else null,
-        )
-    }
+    // Card rewards: picker or settings for one credit card.
+    CardRewardsSheetHost(
+        target = rewardsSheet,
+        viewModel = rewardsViewModel,
+        onDismiss = { rewardsSheet = null },
+    )
 
     // Two rows for one account (#873): offer to merge them, once per pair.
     if (!showMergeSheet && !showDeleteConfirmDialog && !showEditDialog && !showUpdateDialog &&

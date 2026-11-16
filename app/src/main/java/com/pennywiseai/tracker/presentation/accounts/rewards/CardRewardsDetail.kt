@@ -65,8 +65,8 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 @Composable
 internal fun CardRewardsDetailSection(
     rewards: CardRewards?,
-    transactions: List<TransactionEntity>,
-    onPickCard: () -> Unit,
+    /** Opens the card picker when the card isn't set up, its settings when it is. */
+    onOpenSettings: () -> Unit,
     onAnswer: (cardId: Long, transaction: TransactionEntity, answer: RewardAnswer) -> Unit,
     onForget: (cardId: Long, transaction: TransactionEntity) -> Unit,
     modifier: Modifier = Modifier,
@@ -85,8 +85,16 @@ internal fun CardRewardsDetailSection(
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
-                FilledTonalButton(onClick = onPickCard) {
+                FilledTonalButton(onClick = onOpenSettings) {
                     Text(stringResource(R.string.card_rewards_setup_action))
+                }
+                // Goals the user kept after stopping tracking still count spend.
+                val goals = rewards?.snapshot?.goals.orEmpty().filter { !it.expired }
+                if (goals.isNotEmpty()) {
+                    SubSection(stringResource(R.string.card_rewards_goals_only_title)) {
+                        goals.forEach { GoalLine(it, rewards!!.currency) }
+                    }
+                    TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.card_rewards_settings_action)) }
                 }
             }
         }
@@ -97,11 +105,8 @@ internal fun CardRewardsDetailSection(
     val currency = snapshot.currency
     val cardId = rewards.card.id
     var answering by remember { mutableStateOf<Pair<TransactionEntity, TxnReward>?>(null) }
-    val cycleSpends = remember(transactions, snapshot) {
-        transactions
-            .filter { it.id in snapshot.perTxn && it.dateTime.toLocalDate() in snapshot.cycle }
-            .sortedByDescending { it.dateTime }
-    }
+    // The whole cycle, whatever date range the screen's own list shows.
+    val cycleSpends = rewards.cycleSpends
 
     GlassCard(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
         Column(
@@ -124,7 +129,7 @@ internal fun CardRewardsDetailSection(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TextButton(onClick = onPickCard) { Text(stringResource(R.string.card_rewards_manage)) }
+                TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.card_rewards_settings_action)) }
             }
 
             // Earned this cycle.

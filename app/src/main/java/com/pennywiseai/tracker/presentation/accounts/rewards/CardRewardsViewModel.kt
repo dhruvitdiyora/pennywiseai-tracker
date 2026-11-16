@@ -2,6 +2,8 @@ package com.pennywiseai.tracker.presentation.accounts.rewards
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pennywiseai.tracker.data.database.entity.CardSpendGoalEntity
+import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.repository.CardCatalogRepository
 import com.pennywiseai.tracker.data.repository.CardRewards
@@ -13,6 +15,7 @@ import com.pennywiseai.tracker.domain.rewards.EarnRate
 import com.pennywiseai.tracker.domain.rewards.RewardPeriod
 import com.pennywiseai.tracker.domain.rewards.RewardProgram
 import com.pennywiseai.tracker.domain.rewards.RewardTier
+import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -90,6 +93,35 @@ class CardRewardsViewModel @Inject constructor(
 
     fun setCapPeriodOverride(bankName: String, accountLast4: String, period: RewardPeriod?) {
         viewModelScope.launch { repository.setCapPeriodOverride(bankName, accountLast4, period) }
+    }
+
+    fun setStatementDay(bankName: String, accountLast4: String, day: Int?) {
+        viewModelScope.launch { repository.setStatementDay(bankName, accountLast4, day) }
+    }
+
+    fun addGoal(
+        bankName: String,
+        accountLast4: String,
+        target: BigDecimal,
+        currency: String,
+        period: RewardPeriod,
+        name: String?,
+    ) {
+        viewModelScope.launch {
+            repository.addGoal(bankName, accountLast4, SpendGoalKind.TARGET, target, currency, period, name)
+        }
+    }
+
+    fun updateGoal(goal: CardSpendGoalEntity, target: BigDecimal, period: RewardPeriod, name: String?) {
+        viewModelScope.launch { repository.updateGoal(goal, target, period, name) }
+    }
+
+    fun deleteGoal(goal: CardSpendGoalEntity) {
+        viewModelScope.launch { repository.deleteGoal(goal.id) }
+    }
+
+    fun forgetHint(hint: RewardHintEntity) {
+        viewModelScope.launch { repository.forgetHint(hint) }
     }
 
     fun answer(cardId: Long, transaction: TransactionEntity, answer: RewardAnswer) {

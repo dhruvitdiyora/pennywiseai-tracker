@@ -46,7 +46,8 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import com.pennywiseai.tracker.data.repository.CardRewardsRepository
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
+import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
@@ -62,9 +63,8 @@ fun AccountDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     // Card rewards for this account when it is a credit card.
     val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
-    val rewardsCatalog by rewardsViewModel.catalog.collectAsState()
     val cardRewards = rewardsByAccount[CardRewardsRepository.key(uiState.bankName, uiState.accountLast4)]
-    var showCardPicker by remember { mutableStateOf(false) }
+    var rewardsSheet by remember { mutableStateOf<RewardsSheetTarget?>(null) }
     val isCardAccount = uiState.currentBalance?.let {
         !it.isLoan && (
             it.isCreditCard ||
@@ -190,10 +190,12 @@ fun AccountDetailScreen(
                 item(key = "card_rewards") {
                     CardRewardsDetailSection(
                         rewards = cardRewards,
-                        transactions = uiState.transactions,
-                        onPickCard = {
-                            rewardsViewModel.loadCatalog()
-                            showCardPicker = true
+                        onOpenSettings = {
+                            rewardsSheet = RewardsSheetTarget(
+                                uiState.bankName,
+                                uiState.accountLast4,
+                                uiState.currentBalance?.currency ?: uiState.primaryCurrency,
+                            )
                         },
                         onAnswer = rewardsViewModel::answer,
                         onForget = rewardsViewModel::forget,
@@ -254,25 +256,12 @@ fun AccountDetailScreen(
         }
     }
 
-    if (showCardPicker) {
-        CardPickerSheet(
-            catalog = rewardsCatalog,
-            currency = uiState.currentBalance?.currency ?: uiState.primaryCurrency,
-            bankNameHint = uiState.bankName,
-            initialAnniversary = cardRewards?.card?.anniversaryDate,
-            onConfirm = { choice ->
-                rewardsViewModel.apply(uiState.bankName, uiState.accountLast4, choice)
-                showCardPicker = false
-            },
-            onDismiss = { showCardPicker = false },
-            onStopTracking = if (cardRewards?.hasProgram == true) {
-                {
-                    rewardsViewModel.stopTracking(uiState.bankName, uiState.accountLast4)
-                    showCardPicker = false
-                }
-            } else null,
-        )
-    }
+    // Card rewards: picker or settings for this card.
+    CardRewardsSheetHost(
+        target = rewardsSheet,
+        viewModel = rewardsViewModel,
+        onDismiss = { rewardsSheet = null },
+    )
 }
 
 @Composable
