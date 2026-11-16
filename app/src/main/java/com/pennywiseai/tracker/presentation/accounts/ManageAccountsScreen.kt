@@ -83,6 +83,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.pennywiseai.tracker.data.repository.CardRewards
 import com.pennywiseai.tracker.data.repository.CardRewardsRepository
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
@@ -412,6 +413,7 @@ fun ManageAccountsScreen(
                             onDelete = { askDelete(card) },
                             onEdit = { openEdit(card) },
                             onPickRewardsCard = { openRewardsPicker(card) },
+                            rewards = rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)],
                         )
                     }
                 }
@@ -496,6 +498,7 @@ fun ManageAccountsScreen(
                                 onDelete = { askDelete(card) },
                                 onEdit = { openEdit(card) },
                                 onPickRewardsCard = { openRewardsPicker(card) },
+                                rewards = rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)],
                             )
                         }
                     }
@@ -759,6 +762,7 @@ private fun ManageCreditCardRow(
     onEdit: () -> Unit,
     onOpenDetail: ((AccountBalanceEntity) -> Unit)? = null,
     onPickRewardsCard: () -> Unit = {},
+    rewards: CardRewards? = null,
 ) {
     CreditCardItem(
         card = card,
@@ -772,6 +776,7 @@ private fun ManageCreditCardRow(
             viewModel.setStatementDay(card.bankName, card.accountLast4, day)
         },
         onPickRewardsCard = onPickRewardsCard,
+        rewards = rewards,
         modifier = Modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(card) } }),

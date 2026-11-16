@@ -72,6 +72,11 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.data.repository.CardRewards
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsTileSection
+import com.pennywiseai.tracker.presentation.accounts.rewards.StatementDatesLine
+import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
+import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import java.math.BigDecimal
 
 /**
@@ -582,8 +587,11 @@ internal fun CreditCardItem(
     onSetStatementDay: (Int?) -> Unit = {},
     modifier: Modifier = Modifier,
     onPickRewardsCard: () -> Unit = {},
+    /** The card's reward figures, or null when it isn't linked to a rewards program. */
+    rewards: CardRewards? = null,
 ) {
     var showStatementDayDialog by remember { mutableStateOf(false) }
+    val catalogCard = rewards?.catalogCard
     val isManualAccount = card.sourceType == "MANUAL"
     val creditLimit = card.creditLimit
     val available = (creditLimit ?: BigDecimal.ZERO) - card.balance
@@ -604,8 +612,13 @@ internal fun CreditCardItem(
         label = stringResource(R.string.manage_accounts_outstanding),
         amount = CurrencyFormatter.formatCurrency(card.balance, card.currency),
         title = card.bankName,
-        // Masked card number on its own line below the name (#465).
-        subtitle = stringResource(R.string.manage_accounts_masked_number, card.accountLast4),
+        // Masked card number on its own line below the name (#465), with the
+        // catalog card's name and network once it is picked for rewards.
+        subtitle = listOfNotNull(
+            catalogCard?.name,
+            stringResource(R.string.manage_accounts_masked_number, card.accountLast4),
+            catalogCard?.networks?.firstOrNull()?.let(::networkDisplayName),
+        ).joinToString(" \u00b7 "),
         avatar = { AccountAvatar(account = card) },
         modifier = modifier,
         isHidden = isHidden,
@@ -678,17 +691,17 @@ internal fun CreditCardItem(
         },
         footer = {
             if (creditLimit != null) {
-                // How much of the limit is in use, at a glance.
-                LinearProgressIndicator(
-                    progress = { (utilization / 100f).coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(Dimensions.Component.progressBarHeight)
-                        .clip(CircleShape),
-                    color = utilizationColor,
-                    trackColor = scheme.surfaceContainerHighest,
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+              // How much of the limit is in use, at a glance: a ring beside the figures.
+              Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+                  verticalAlignment = Alignment.CenterVertically,
+              ) {
+                UtilisationRing(percent = utilization, color = utilizationColor)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
                     // Available Credit
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -723,25 +736,15 @@ internal fun CreditCardItem(
                             color = scheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        Column(
-                            horizontalAlignment = Alignment.End,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
-                        ) {
-                            Text(
-                                text = CurrencyFormatter.formatCurrency(creditLimit, card.currency),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = scheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.manage_accounts_utilization_used, utilization),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = utilizationColor,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
+                        Text(
+                            text = CurrencyFormatter.formatCurrency(creditLimit, card.currency),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = scheme.onSurface,
+                        )
                     }
                 }
+              }
             } else {
                 Text(
                     text = stringResource(R.string.manage_accounts_credit_limit_prompt),
@@ -749,6 +752,12 @@ internal fun CreditCardItem(
                     color = scheme.onSurfaceVariant,
                 )
             }
+
+            StatementDatesLine(
+                statementDay = card.statementDay,
+                onSetStatementDay = { showStatementDayDialog = true },
+            )
+            CardRewardsTileSection(rewards = rewards, onSetUp = onPickRewardsCard)
 
             FilledTonalButton(onClick = if (isManualAccount) onEditAccount else onUpdateBalance) {
                 Icon(
