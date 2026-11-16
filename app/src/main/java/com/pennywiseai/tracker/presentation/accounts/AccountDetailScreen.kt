@@ -45,6 +45,10 @@ import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.pennywiseai.tracker.data.repository.CardRewardsRepository
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,9 +56,22 @@ import java.math.BigDecimal
 fun AccountDetailScreen(
     onNavigateBack: () -> Unit,
     onTransactionClick: (Long) -> Unit,
-    viewModel: AccountDetailViewModel = hiltViewModel()
+    viewModel: AccountDetailViewModel = hiltViewModel(),
+    rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Card rewards for this account when it is a credit card.
+    val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
+    val rewardsCatalog by rewardsViewModel.catalog.collectAsState()
+    val cardRewards = rewardsByAccount[CardRewardsRepository.key(uiState.bankName, uiState.accountLast4)]
+    var showCardPicker by remember { mutableStateOf(false) }
+    val isCardAccount = uiState.currentBalance?.let {
+        !it.isLoan && (
+            it.isCreditCard ||
+                it.creditLimit != null ||
+                it.accountType.equals(AccountType.CREDIT.name, ignoreCase = true)
+            )
+    } == true
     val selectedDateRange by viewModel.selectedDateRange.collectAsState()
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
@@ -120,13 +137,7 @@ fun AccountDetailScreen(
                     primaryCurrency = uiState.primaryCurrency,
                     billedOutstanding = uiState.billedOutstanding,
                     unbilledOutstanding = uiState.unbilledOutstanding,
-                    isCardAccount = uiState.currentBalance?.let {
-                        !it.isLoan && (
-                            it.isCreditCard ||
-                                it.creditLimit != null ||
-                                it.accountType.equals(AccountType.CREDIT.name, ignoreCase = true)
-                            )
-                    } == true,
+                    isCardAccount = isCardAccount,
                     isCashAccount = uiState.currentBalance?.accountType
                         .equals(AccountType.CASH.name, ignoreCase = true),
                     modifier = Modifier
@@ -172,6 +183,25 @@ fun AccountDetailScreen(
                         .padding(horizontal = gutter)
                         .padding(bottom = sectionGap)
                 )
+            }
+
+            // Card rewards: earned this cycle, caps, goals and per-spend tiers.
+            if (isCardAccount) {
+                item(key = "card_rewards") {
+                    CardRewardsDetailSection(
+                        rewards = cardRewards,
+                        transactions = uiState.transactions,
+                        onPickCard = {
+                            rewardsViewModel.loadCatalog()
+                            showCardPicker = true
+                        },
+                        onAnswer = rewardsViewModel::answer,
+                        onForget = rewardsViewModel::forget,
+                        modifier = Modifier
+                            .padding(horizontal = gutter)
+                            .padding(bottom = sectionGap)
+                    )
+                }
             }
 
             // Transactions Header
@@ -222,6 +252,26 @@ fun AccountDetailScreen(
                 }
             }
         }
+    }
+
+    if (showCardPicker) {
+        CardPickerSheet(
+            catalog = rewardsCatalog,
+            currency = uiState.currentBalance?.currency ?: uiState.primaryCurrency,
+            bankNameHint = uiState.bankName,
+            initialAnniversary = cardRewards?.card?.anniversaryDate,
+            onConfirm = { choice ->
+                rewardsViewModel.apply(uiState.bankName, uiState.accountLast4, choice)
+                showCardPicker = false
+            },
+            onDismiss = { showCardPicker = false },
+            onStopTracking = if (cardRewards?.hasProgram == true) {
+                {
+                    rewardsViewModel.stopTracking(uiState.bankName, uiState.accountLast4)
+                    showCardPicker = false
+                }
+            } else null,
+        )
     }
 }
 
