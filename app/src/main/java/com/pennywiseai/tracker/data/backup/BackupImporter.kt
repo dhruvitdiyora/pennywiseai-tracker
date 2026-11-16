@@ -149,6 +149,8 @@ class BackupImporter @Inject constructor(
                 database.transactionDao().deleteAllTransactions()
                 database.categoryDao().deleteAllCategories()
                 database.cardDao().deleteAllCards()
+                database.cardRewardsDao().deleteAllGoals()
+                database.cardRewardsDao().deleteAllHints()
                 database.accountBalanceDao().deleteAllBalances()
                 database.subscriptionDao().deleteAllSubscriptions()
                 database.merchantMappingDao().deleteAllMappings()
@@ -269,6 +271,9 @@ class BackupImporter @Inject constructor(
                 backup.database.cards.insertEachCounting({ skippedRows++ }) { card ->
                     database.cardDao().insertCard(card)
                 }
+                // Card rewards: card ids are preserved here, so goals and hints
+                // keep theirs; a row whose card isn't in the backup is skipped.
+                importCardRewards(backup.database) { skippedRows++ }
 
                 backup.database.accountBalances.insertEachCounting({ skippedRows++ }) { balance ->
                     // Remap profile_id the same way as transactions; fall back
@@ -570,6 +575,7 @@ class BackupImporter @Inject constructor(
                 
                 // Import other entities with duplicate checking
                 importCardsWithMerge(backup.database.cards) { skippedRows++ }
+                importCardRewards(backup.database) { skippedRows++ }
                 importAccountBalancesWithMerge(backup.database.accountBalances, { resolveProfileId(it) }) { skippedRows++ }
                 importSubscriptionsWithMerge(backup.database.subscriptions) { skippedRows++ }
                 importRecurringTransactionsWithMerge(backup.database.recurringTransactions, { resolveProfileId(it) }) { skippedRows++ }
@@ -712,6 +718,34 @@ class BackupImporter @Inject constructor(
         }
     }
     
+    /**
+     * Card spend goals and reward hints, for both strategies. Runs after the
+     * cards are in. Each row's backup card id is mapped to the local card with
+     * the same (bank name, last 4); a row whose card isn't there is skipped.
+     * Rows that already exist locally (same card + goal key / merchant) win,
+     * so a repeat merge changes nothing.
+     */
+    private suspend fun importCardRewards(snapshot: DatabaseSnapshot, onSkip: () -> Unit) {
+        if (snapshot.cardSpendGoals.isEmpty() && snapshot.rewardHints.isEmpty()) return
+        val dao = database.cardRewardsDao()
+        val localIdByKey = database.cardDao().getAllCards().first()
+            .associate { "${it.bankName}_${it.cardLast4}" to it.id }
+        val localIdByBackupId = snapshot.cards.mapNotNull { card ->
+            localIdByKey["${card.bankName}_${card.cardLast4}"]?.let { card.id to it }
+        }.toMap()
+
+        snapshot.cardSpendGoals.insertEachCounting(onSkip) { goal ->
+            val cardId = localIdByBackupId[goal.cardId]
+            if (cardId == null || goal.goalKey.isBlank()) onSkip()
+            else dao.insertGoal(goal.copy(id = 0, cardId = cardId)) // IGNORE on (card, key)
+        }
+        snapshot.rewardHints.insertEachCounting(onSkip) { hint ->
+            val cardId = localIdByBackupId[hint.cardId]
+            if (cardId == null || hint.merchant.isBlank()) onSkip()
+            else dao.insertHint(hint.copy(id = 0, cardId = cardId)) // IGNORE on (card, merchant)
+        }
+    }
+
     /**
      * Import cards with duplicate checking
      */

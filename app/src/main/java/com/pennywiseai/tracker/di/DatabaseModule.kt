@@ -35,6 +35,7 @@ import com.pennywiseai.tracker.data.database.dao.WebhookProfileDao
 import com.pennywiseai.tracker.data.database.dao.WebhookLogDao
 import com.pennywiseai.tracker.data.database.dao.WebhookCursorDao
 import com.pennywiseai.tracker.data.database.dao.GoalDao
+import com.pennywiseai.tracker.data.database.dao.CardRewardsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -305,6 +306,7 @@ object DatabaseModule {
     @Provides @Singleton fun provideWebhookLogDao(database: PennyWiseDatabase): WebhookLogDao = database.webhookLogDao()
     @Provides @Singleton fun provideWebhookCursorDao(database: PennyWiseDatabase): WebhookCursorDao = database.webhookCursorDao()
     @Provides @Singleton fun provideGoalDao(database: PennyWiseDatabase): GoalDao = database.goalDao()
+    @Provides @Singleton fun provideCardRewardsDao(database: PennyWiseDatabase): CardRewardsDao = database.cardRewardsDao()
 }
 
 /**

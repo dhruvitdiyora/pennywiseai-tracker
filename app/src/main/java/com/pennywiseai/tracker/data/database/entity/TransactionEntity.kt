@@ -128,7 +128,21 @@ data class TransactionEntity(
     val groupId: Long? = null,
 
     @ColumnInfo(name = "profile_id", defaultValue = "NULL")
-    val profileId: Long? = null
+    val profileId: Long? = null,
+
+    // Card rewards: the user's answer for this one transaction. It beats the
+    // learned hint for the merchant and the card's rules. Null = not answered.
+    /** Reward tier id the user picked for this spend. */
+    @ColumnInfo(name = "reward_tier_id", defaultValue = "NULL")
+    val rewardTierId: String? = null,
+
+    /** How it was paid, a `RewardChannel` name (ONLINE, OFFLINE, CONTACTLESS, UPI). */
+    @ColumnInfo(name = "reward_channel", defaultValue = "NULL")
+    val rewardChannel: String? = null,
+
+    /** True = earns no reward; false = earns even though the rules would exclude it. */
+    @ColumnInfo(name = "reward_excluded", defaultValue = "NULL")
+    val rewardExcluded: Boolean? = null
 )
 
 @Serializable

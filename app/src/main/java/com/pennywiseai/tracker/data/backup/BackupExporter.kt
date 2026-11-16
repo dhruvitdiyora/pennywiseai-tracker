@@ -113,6 +113,8 @@ class BackupExporter @Inject constructor(
         val goals = database.goalDao().getAllGoals()
         val goalContributions = database.goalDao().getAllContributions()
         val loanShares = database.loanDao().getAllShares()
+        val cardSpendGoals = database.cardRewardsDao().getAllGoals()
+        val rewardHints = database.cardRewardsDao().getAllHints()
         
         // Get preferences from repository
         val prefs = userPreferencesRepository.userPreferences.first()
@@ -189,6 +191,11 @@ class BackupExporter @Inject constructor(
             val billIds = finalTransactions.mapTo(HashSet()) { it.id }
             loanShares.filter { it.transactionId in billIds }
         } else emptyList()
+        // Card spend goals are targets and public card terms (no PII): kept in
+        // all modes, like cards. Reward hints carry raw merchant names, so
+        // they follow merchant aliases: FULL only.
+        val exportedCardSpendGoals = cardSpendGoals
+        val exportedRewardHints = if (privacy == ExportPrivacy.FULL) rewardHints else emptyList()
         // Receipt photos (#839): only when the caller opts in, and only in FULL
         // exports — a photo of a bill is exactly what masking is meant to hide.
         val exportedReceipts = if (includeReceipts && privacy == ExportPrivacy.FULL) {
@@ -228,6 +235,8 @@ class BackupExporter @Inject constructor(
                     totalGoals = exportedGoals.size,
                     totalGoalContributions = exportedGoalContributions.size,
                     totalLoanShares = exportedLoanShares.size,
+                    totalCardSpendGoals = exportedCardSpendGoals.size,
+                    totalRewardHints = exportedRewardHints.size,
                     dateRange = dateRange
                 )
             ),
@@ -259,7 +268,9 @@ class BackupExporter @Inject constructor(
                 recurringTransactions = exportedRecurringTransactions,
                 goals = exportedGoals,
                 goalContributions = exportedGoalContributions,
-                loanShares = exportedLoanShares
+                loanShares = exportedLoanShares,
+                cardSpendGoals = exportedCardSpendGoals,
+                rewardHints = exportedRewardHints
             ),
             preferences = PreferencesSnapshot(
                 theme = ThemePreferences(

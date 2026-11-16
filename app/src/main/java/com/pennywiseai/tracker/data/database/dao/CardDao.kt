@@ -20,6 +20,9 @@ interface CardDao {
     @Query("SELECT * FROM cards WHERE bank_name = :bankName AND card_last4 = :cardLast4 LIMIT 1")
     suspend fun getCard(bankName: String, cardLast4: String): CardEntity?
     
+    @Query("SELECT * FROM cards WHERE bank_name = :bankName AND card_last4 = :cardLast4 LIMIT 1")
+    fun observeCard(bankName: String, cardLast4: String): Flow<CardEntity?>
+
     @Query("SELECT * FROM cards WHERE id = :cardId LIMIT 1")
     suspend fun getCardById(cardId: Long): CardEntity?
     

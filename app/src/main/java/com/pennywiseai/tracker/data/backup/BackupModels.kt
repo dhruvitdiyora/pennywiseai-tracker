@@ -173,6 +173,12 @@ data class BackupStatistics(
     @SerialName("total_loan_shares")
     val totalLoanShares: Int = 0,
 
+    @SerialName("total_card_spend_goals")
+    val totalCardSpendGoals: Int = 0,
+
+    @SerialName("total_reward_hints")
+    val totalRewardHints: Int = 0,
+
     @SerialName("date_range")
     val dateRange: DateRange? = null
 )
@@ -284,7 +290,15 @@ data class DatabaseSnapshot(
     // Split-bill shares (#346): each points at a loan and a transaction by id;
     // the importer remaps both.
     @SerialName("loan_shares")
-    val loanShares: List<LoanShareEntity> = emptyList()
+    val loanShares: List<LoanShareEntity> = emptyList(),
+
+    // Card rewards: spend goals and learned merchant hints, each pointing at a
+    // card by id; the importer remaps it through (bank name, last 4).
+    @SerialName("card_spend_goals")
+    val cardSpendGoals: List<CardSpendGoalEntity> = emptyList(),
+
+    @SerialName("reward_hints")
+    val rewardHints: List<RewardHintEntity> = emptyList()
 )
 
 /**

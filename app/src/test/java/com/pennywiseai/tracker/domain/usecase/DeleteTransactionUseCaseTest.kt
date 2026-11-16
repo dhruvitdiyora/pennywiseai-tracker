@@ -69,6 +69,7 @@ class DeleteTransactionUseCaseTest {
         override fun webhookDeliveredTransactionDao(): WebhookDeliveredTransactionDao = error("unused")
         override fun webhookCursorDao(): WebhookCursorDao = error("unused")
         override fun goalDao(): com.pennywiseai.tracker.data.database.dao.GoalDao = error("unused")
+        override fun cardRewardsDao(): com.pennywiseai.tracker.data.database.dao.CardRewardsDao = error("unused")
         override suspend fun clearAllTables() {}
     }
 

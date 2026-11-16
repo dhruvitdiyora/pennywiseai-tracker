@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.data.repository
 
 import com.pennywiseai.tracker.data.database.dao.CardDao
+import com.pennywiseai.tracker.data.database.dao.CardRewardsDao
 import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
 import kotlinx.coroutines.flow.Flow
@@ -11,7 +12,8 @@ import javax.inject.Singleton
 
 @Singleton
 class CardRepository @Inject constructor(
-    private val cardDao: CardDao
+    private val cardDao: CardDao,
+    private val cardRewardsDao: CardRewardsDao
 ) {
     
     suspend fun insertCard(card: CardEntity): Long {
@@ -24,12 +26,15 @@ class CardRepository @Inject constructor(
     
     suspend fun deleteCard(card: CardEntity) {
         cardDao.deleteCard(card)
+        // A card's spend goals and learned reward hints go with it.
+        cardRewardsDao.deleteGoalsOfCard(card.id)
+        cardRewardsDao.deleteHintsOfCard(card.id)
     }
     
     suspend fun deleteCard(cardId: Long) {
         val card = cardDao.getCardById(cardId)
         if (card != null) {
-            cardDao.deleteCard(card)
+            deleteCard(card)
         }
     }
     

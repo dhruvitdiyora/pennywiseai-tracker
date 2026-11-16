@@ -77,6 +77,8 @@ class BackupSchemaGuardTest {
         serializer<GoalEntity>().descriptor,
         serializer<GoalContributionEntity>().descriptor,
         serializer<LoanShareEntity>().descriptor,
+        serializer<CardSpendGoalEntity>().descriptor,
+        serializer<RewardHintEntity>().descriptor,
     )
 
     private fun SerialDescriptor.requiredFields(): List<String> =
