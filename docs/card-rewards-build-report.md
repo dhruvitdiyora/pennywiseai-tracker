@@ -124,13 +124,27 @@ gate_exit=0
   APK over it: `user_version` 69, seeded rows intact, new tables and indexes
   present, no crash. Emulator stopped afterwards.
 
+## On-device check (Pixel 9, 2026-11-17)
+Side-by-side `.preview` build, fictional demo data only (SMS permission
+skipped), dark and light app themes. Worked: picker search, bank and network
+filters, card preview sheet, Track this card, tile earned/cap line and goal bar,
+statement + due line, detail section (tiers, three caps, goals, cycle spends with
+the *Likely* chip), settings sheet (statement date, cap reset choice, Add goal
+with "50,000" parsing), Change card. A ₹1,000 Amazon spend earned ₹50 at the 5%
+online tier and moved every cap and goal correctly; setting statement day 10
+moved the cycle to Nov 11 – Dec 10.
+
+Fixed after the check: the picker count said "1 cards" (now a plural), the cap
+reset segment cut "1st of the mo…" (labels now "Statement" / "The 1st"), and a
+goal with under a month left said "need ₹49,000 a month" (now "need ₹49,000
+more").
+
 ## Not verified
-- **No on-device UI check** of steps 3–6 (picker, tiles, detail section,
-  section order, animations), and **light / dark themes not looked at**. Per
-  the task these are left to you; the physical phone and the installed
-  `com.pennywiseai.tracker.debug` / `com.ritesh.cashiro` apps were not touched.
-- Reward figures have only been checked by unit tests, not against real
-  statements.
+- *Needs input* answers and Undo (the demo spend was inferred, not ambiguous),
+  Stop tracking confirm, the tile on a small screen with long names / many goals.
+- Reward figures checked against unit tests only, not real statements.
+- The SBI brand icon is upstream's existing `ic_brand_sbi` (an "SBI Holdings"
+  logo) used app-wide; not changed here.
 
 ## Decisions made (pick-the-sensible-option calls)
 - Engine lives in the app module (`domain/rewards`), not `shared`; it has no
@@ -155,8 +169,7 @@ gate_exit=0
   bank field is still empty.
 
 ## What's left
-- On-device pass in light and dark: picker search and filters, the tile on a
-  small screen (long card names, many goals), detail section answers and Undo.
+- On-device: *Needs input* answers and Undo, small-screen tile.
 - A due-day field (and SMS parsing of due dates) to replace the estimate.
 - Catalogs for other countries; a refresh path for the bundled catalog.
 - Merge into `feature/cashiro-port` / PR when you're happy.

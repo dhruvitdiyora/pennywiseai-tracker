@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -285,7 +286,7 @@ private fun BrowseStage(
         }
         item(key = "count") {
             Text(
-                text = stringResource(R.string.card_picker_count, results.size),
+                text = pluralStringResource(R.plurals.card_picker_count, results.size, results.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(

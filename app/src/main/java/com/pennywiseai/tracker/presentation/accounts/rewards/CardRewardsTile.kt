@@ -246,6 +246,12 @@ internal fun GoalLine(goal: GoalProgress, currency: String, modifier: Modifier =
             goal.achieved -> stringResource(R.string.card_tile_goal_reached)
             goal.needsAnniversary && goal.goal.kind == SpendGoalKind.FEE_WAIVER ->
                 stringResource(R.string.card_tile_goal_set_anniversary)
+            // Under a month left, a per-month pace reads wrong: say what's still needed.
+            goal.daysLeft <= 31 -> stringResource(
+                R.string.card_tile_goal_pace_short,
+                goal.daysLeft.toInt(),
+                CurrencyFormatter.formatCurrency(goal.remaining, currency),
+            )
             else -> stringResource(
                 R.string.card_tile_goal_pace,
                 goal.daysLeft.toInt(),

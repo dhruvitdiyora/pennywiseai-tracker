@@ -8,7 +8,10 @@
     <string name="card_picker_all_issuers">All banks</string>
     <string name="card_picker_all_networks">Any network</string>
     <string name="card_picker_empty">No card matches. Try another name, or use custom rules.</string>
-    <string name="card_picker_count">%1$d cards</string>
+    <plurals name="card_picker_count">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
     <string name="card_picker_custom_title">Custom rules</string>
     <string name="card_picker_custom_subtitle">My card isn\'t listed, or its terms differ</string>
     <string name="card_picker_needs_review">Some terms are approximate</string>
@@ -40,8 +43,8 @@
     <string name="card_setup_custom_cap_name">Cap</string>
     <string name="card_setup_cap_period_label">Monthly caps reset on</string>
     <string name="card_setup_cap_period_catalog">As listed</string>
-    <string name="card_setup_cap_period_statement">Statement date</string>
-    <string name="card_setup_cap_period_calendar">1st of the month</string>
+    <string name="card_setup_cap_period_statement">Statement</string>
+    <string name="card_setup_cap_period_calendar">The 1st</string>
 
     <string name="card_setup_no_cap">No cap</string>
     <string name="card_setup_cap_line">Up to %1$s %2$s</string>
@@ -72,6 +75,7 @@
     <string name="card_tile_target">Target</string>
     <string name="card_tile_goal_progress">%1$s of %2$s</string>
     <string name="card_tile_goal_pace">%1$d days left · need %2$s a month</string>
+    <string name="card_tile_goal_pace_short">%1$d days left · need %2$s more</string>
     <string name="card_tile_goal_reached">Reached</string>
     <string name="card_tile_goal_set_anniversary">Add the card anniversary date for an exact window</string>
     <string name="card_tile_needs_input">%1$d to confirm</string>
