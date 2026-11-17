@@ -139,9 +139,26 @@ reset segment cut "1st of the mo…" (labels now "Statement" / "The 1st"), and a
 goal with under a month left said "need ₹49,000 a month" (now "need ₹49,000
 more").
 
+## Cashiro restyle (2026-11-17)
+All rewards UI now uses the app's own Cashiro pieces instead of plain M3 cards:
+- **Detail:** a budget-card style hero (glass, success rim and wash) with the
+  earned figure, cap left, track, tier chips and a cycle footer. Caps, goals and
+  spends are grouped icon-tile rows, and needs-input answers sit inside the row.
+- **Accounts tile:** an inset panel holding the earned and cap-left figures, the
+  track and the goal block. With nothing set up it shows two pills (*Set
+  statement date*, *Track rewards*).
+- **Settings sheet:** settings-screen grouped rows (linked card, cycle dates,
+  goals, learned merchants) and a connected choice row for the cap reset.
+- **Picker preview:** the same row style.
+
+Icon tiles use a 14% tint of their accent rather than `*Container` colours,
+because those are near-black in the monochrome light theme. Re-checked on the
+Pixel in dark and light, including a needs-input answer that became a learned
+merchant.
+
 ## Not verified
-- *Needs input* answers and Undo (the demo spend was inferred, not ambiguous),
-  Stop tracking confirm, the tile on a small screen with long names / many goals.
+- Undo of a learned answer, Stop tracking confirm, the empty-state two-pill
+  tile, the tile on a small screen with long names / many goals.
 - Reward figures checked against unit tests only, not real statements.
 - The SBI brand icon is upstream's existing `ic_brand_sbi` (an "SBI Holdings"
   logo) used app-wide; not changed here.
