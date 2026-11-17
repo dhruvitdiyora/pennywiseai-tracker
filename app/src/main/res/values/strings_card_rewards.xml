@@ -128,7 +128,7 @@
 
     <!-- Card rewards: settings sheet -->
     <string name="card_settings_title">Rewards settings</string>
-    <string name="card_settings_card_label">Card</string>
+    <string name="card_settings_card_label">Linked card</string>
     <string name="card_settings_change_card">Change card</string>
     <string name="card_settings_pick_card">Pick card</string>
     <string name="card_settings_no_card">No card picked. Goals still track spend.</string>
@@ -169,4 +169,15 @@
     <string name="goal_editor_save">Save</string>
     <string name="card_rewards_settings_action">Settings</string>
     <string name="card_rewards_goals_only_title">Spend goals</string>
+    <string name="card_rewards_cap_left_label">Cap left</string>
+    <string name="card_rewards_cap_full">Cap reached</string>
+    <string name="card_rewards_tier_chip">%1$s · %2$s → %3$s</string>
+    <plurals name="card_rewards_cycle_footer">
+        <item quantity="one">%1$s – %2$s · %3$d day left</item>
+        <item quantity="other">%1$s – %2$s · %3$d days left</item>
+    </plurals>
+    <string name="card_rewards_of_amount">of %1$s</string>
+    <string name="reward_answer_other">Other…</string>
+    <string name="card_settings_dates_title">Cycle dates</string>
+    <string name="card_settings_anniversary_needed">Needed for the fee waiver window</string>
 </resources>

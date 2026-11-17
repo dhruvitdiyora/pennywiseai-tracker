@@ -5,24 +5,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +34,10 @@ import com.pennywiseai.tracker.domain.rewards.CapUnit
 import com.pennywiseai.tracker.domain.rewards.GoalProgress
 import com.pennywiseai.tracker.domain.rewards.RewardPeriods
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
+import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -45,10 +48,11 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDate
 
 /*
- * The rewards half of a credit card tile: statement and due dates, what the
- * current cycle has earned against its cap, and the fee-waiver (or next)
- * spend goal with the monthly pace it needs. All figures are in the card's
- * own currency; nothing here sums across currencies.
+ * The rewards half of a credit card tile: statement and due dates, then a
+ * soft inset panel with what the current cycle has earned against its cap and
+ * the fee-waiver (or next) spend goal, in the budget cards' caption / figure /
+ * track language. All figures are in the card's own currency; nothing here
+ * sums across currencies.
  */
 
 /** Indian issuers give 15 to 20 days after the statement; the app stores no due day. */
@@ -82,31 +86,94 @@ internal fun UtilisationRing(percent: Int, color: Color, modifier: Modifier = Mo
     }
 }
 
-/** "Statement 5 Dec · Due about 23 Dec", or a prompt to set the statement day. */
+/** A small tonal pill with a leading glyph, the tile's one action style. */
+@Composable
+internal fun TilePill(icon: ImageVector, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+            Spacer(Modifier.width(Spacing.sm))
+            Text(text = text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** "Statement 5 Dec · Due about 23 Dec" with a calendar glyph, or a pill to set the statement day. */
 @Composable
 internal fun StatementDatesLine(statementDay: Int?, onSetStatementDay: () -> Unit, today: LocalDate = LocalDate.now()) {
     val scheme = MaterialTheme.colorScheme
     if (statementDay == null) {
-        TextButton(onClick = onSetStatementDay) {
-            Text(stringResource(R.string.card_tile_set_statement), style = MaterialTheme.typography.labelLarge)
-        }
+        TilePill(
+            icon = Iconax.CalendarEdit,
+            text = stringResource(R.string.card_tile_set_statement),
+            onClick = onSetStatementDay,
+        )
         return
     }
     val close = RewardPeriods.statementCycle(today, statementDay).end
     val due = close.plusDays(ESTIMATED_DUE_DAYS)
-    Text(
-        text = stringResource(R.string.card_tile_statement, shortDate(close)) +
-            " · " + stringResource(R.string.card_tile_due, shortDate(due)),
-        style = MaterialTheme.typography.bodySmall,
-        color = scheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Iconax.Calendar,
+            contentDescription = null,
+            tint = scheme.onSurfaceVariant,
+            modifier = Modifier.size(Dimensions.Icon.small),
+        )
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            text = stringResource(R.string.card_tile_statement, shortDate(close)) +
+                " · " + stringResource(R.string.card_tile_due, shortDate(due)),
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * The credit card tile's lower area: statement dates, then the rewards inset.
+ * When neither is set up, the two set-up pills share one row instead of
+ * stacking.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun CardTileRewardsArea(
+    statementDay: Int?,
+    onSetStatementDay: () -> Unit,
+    rewards: CardRewards?,
+    onSetUp: () -> Unit,
+) {
+    val noProgram = rewards == null || !rewards.hasProgram
+    val keptGoal = rewards?.snapshot?.goals?.let(::headlineGoal)
+    if (statementDay == null && noProgram && keptGoal == null) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            TilePill(Iconax.CalendarEdit, stringResource(R.string.card_tile_set_statement), onSetStatementDay)
+            TilePill(Iconax.Card, stringResource(R.string.card_tile_setup_cta), onSetUp)
+        }
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
+        StatementDatesLine(statementDay = statementDay, onSetStatementDay = onSetStatementDay)
+        CardRewardsTileSection(rewards = rewards, onSetUp = onSetUp)
+    }
 }
 
 /**
  * Earned this cycle against the cap, the needs-input count and the headline
- * spend goal. Shows a "Track rewards" prompt when the card has no program.
+ * spend goal. Shows a "Track rewards" pill when the card has no program.
  */
 @Composable
 internal fun CardRewardsTileSection(
@@ -116,79 +183,96 @@ internal fun CardRewardsTileSection(
 ) {
     val scheme = MaterialTheme.colorScheme
     if (rewards == null || !rewards.hasProgram) {
-        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             // Goals kept without a reward program still show their progress.
-            rewards?.snapshot?.goals?.let(::headlineGoal)?.let { goal -> GoalLine(goal, rewards.currency) }
-            TextButton(onClick = onSetUp) {
-                Icon(Iconax.Card, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
-                Text(
-                    text = stringResource(R.string.card_tile_setup_cta),
-                    modifier = Modifier.padding(start = Spacing.xs),
-                )
+            rewards?.snapshot?.goals?.let(::headlineGoal)?.let { goal ->
+                RewardsInset { GoalBlock(goal, rewards.currency) }
             }
+            TilePill(icon = Iconax.Card, text = stringResource(R.string.card_tile_setup_cta), onClick = onSetUp)
         }
         return
     }
     val snapshot = rewards.snapshot
     val currency = snapshot.currency
-    val earned = rewardText(snapshot.earnedInCycle, snapshot.unit, currency)
-    val bucket = snapshot.headlineBucket
-    val earnedLine = when {
-        bucket == null -> stringResource(R.string.card_tile_earned, earned)
-        bucket.remaining.signum() == 0 -> stringResource(R.string.card_tile_cap_reached, earned)
-        else -> {
-            val left = if (bucket.bucket.unit == CapUnit.SPEND) {
-                CurrencyFormatter.formatCurrency(bucket.remaining, currency)
-            } else {
-                rewardText(bucket.remaining, snapshot.unit, currency)
+    val bucket = snapshot.headlineBucket?.takeIf { it.limit.signum() > 0 }
+    val capFull = bucket != null && bucket.remaining.signum() == 0
+
+    RewardsInset(modifier = modifier) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Column(modifier = Modifier.weight(1f)) {
+                BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
+                Text(
+                    text = rewardText(snapshot.earnedInCycle, snapshot.unit, currency),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                )
             }
-            stringResource(R.string.card_tile_earned_cap, earned, left)
+            if (bucket != null) {
+                Column(horizontalAlignment = Alignment.End) {
+                    if (snapshot.needsInputCount > 0) {
+                        NeedsInputBadge(snapshot.needsInputCount)
+                        Spacer(Modifier.size(Spacing.xs))
+                    }
+                    BudgetCardCaption(stringResource(R.string.card_rewards_cap_left_label))
+                    Text(
+                        text = if (capFull) {
+                            stringResource(R.string.card_rewards_cap_full)
+                        } else if (bucket.bucket.unit == CapUnit.SPEND) {
+                            CurrencyFormatter.formatCurrency(bucket.remaining, currency)
+                        } else {
+                            rewardText(bucket.remaining, snapshot.unit, currency)
+                        },
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = if (capFull) scheme.warning else scheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            } else if (snapshot.needsInputCount > 0) {
+                NeedsInputBadge(snapshot.needsInputCount)
+            }
+        }
+        if (bucket != null) {
+            BudgetProgressTrack(
+                progress = bucket.fraction,
+                color = if (capFull) scheme.warning else scheme.success,
+            )
+        }
+        headlineGoal(snapshot.goals)?.let { goal ->
+            Spacer(Modifier.size(Spacing.xs))
+            GoalBlock(goal, currency)
         }
     }
+}
 
-    Column(
+/** The soft inset panel the tile's rewards figures sit in. */
+@Composable
+private fun RewardsInset(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Text(
-                text = earnedLine,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = scheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (snapshot.needsInputCount > 0) {
-                Surface(shape = CircleShape, color = scheme.warning.copy(alpha = 0.16f)) {
-                    Text(
-                        text = stringResource(R.string.card_tile_needs_input, snapshot.needsInputCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = scheme.warning,
-                        modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
-                    )
-                }
-            }
-        }
-        if (bucket != null && bucket.limit.signum() > 0) {
-            LinearProgressIndicator(
-                progress = { bucket.fraction },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimensions.Component.progressBarHeight / 2)
-                    .clip(CircleShape),
-                color = if (bucket.remaining.signum() == 0) scheme.warning else scheme.primary,
-                trackColor = scheme.surfaceContainerHighest,
-            )
-        }
-        headlineGoal(snapshot.goals)?.let { goal -> GoalLine(goal, currency) }
+        Column(
+            modifier = Modifier.padding(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) { content() }
+    }
+}
+
+@Composable
+private fun NeedsInputBadge(count: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(shape = CircleShape, color = scheme.warning.copy(alpha = 0.16f)) {
+        Text(
+            text = stringResource(R.string.card_tile_needs_input, count),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = scheme.warning,
+            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+        )
     }
 }
 
@@ -198,11 +282,43 @@ internal fun headlineGoal(goals: List<GoalProgress>): GoalProgress? =
         ?: goals.filter { !it.expired && !it.achieved }.minByOrNull { it.remaining }
         ?: goals.firstOrNull { !it.expired }
 
-/** One spend goal: name, "spent of target", a bar and the pace still needed. */
+/** Caption-style goal name, "spent / target", a track and the pace still needed. */
 @Composable
-internal fun GoalLine(goal: GoalProgress, currency: String, modifier: Modifier = Modifier) {
+private fun GoalBlock(goal: GoalProgress, currency: String) {
     val scheme = MaterialTheme.colorScheme
-    val name = goal.goal.benefit?.takeIf { it.isNotBlank() && goal.goal.kind != SpendGoalKind.FEE_WAIVER }
+    val color = if (goal.achieved) scheme.success else scheme.tertiary
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BudgetCardCaption(goalName(goal), modifier = Modifier.weight(1f))
+            Text(
+                text = CurrencyFormatter.formatCurrency(goal.spent, currency),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                maxLines = 1,
+            )
+            Text(
+                text = " / " + CurrencyFormatter.formatCurrency(goal.goal.target, currency),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        BudgetProgressTrack(progress = goal.fraction, color = color)
+        Text(
+            text = goalNote(goal, currency),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (goal.achieved) scheme.success else scheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** A goal's display name: its own benefit text, else the kind. */
+@Composable
+internal fun goalName(goal: GoalProgress): String =
+    goal.goal.benefit?.takeIf { it.isNotBlank() && goal.goal.kind != SpendGoalKind.FEE_WAIVER }
         ?: stringResource(
             when (goal.goal.kind) {
                 SpendGoalKind.FEE_WAIVER -> R.string.card_tile_fee_waiver
@@ -210,60 +326,22 @@ internal fun GoalLine(goal: GoalProgress, currency: String, modifier: Modifier =
                 SpendGoalKind.TARGET -> R.string.card_tile_target
             }
         )
-    val color = if (goal.achieved) scheme.success else scheme.tertiary
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(
-                    R.string.card_tile_goal_progress,
-                    CurrencyFormatter.formatCurrency(goal.spent, currency),
-                    CurrencyFormatter.formatCurrency(goal.goal.target, currency),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
-        LinearProgressIndicator(
-            progress = { goal.fraction },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(Dimensions.Component.progressBarHeight / 2)
-                .clip(CircleShape),
-            color = color,
-            trackColor = scheme.surfaceContainerHighest,
-        )
-        val note = when {
-            goal.achieved -> stringResource(R.string.card_tile_goal_reached)
-            goal.needsAnniversary && goal.goal.kind == SpendGoalKind.FEE_WAIVER ->
-                stringResource(R.string.card_tile_goal_set_anniversary)
-            // Under a month left, a per-month pace reads wrong: say what's still needed.
-            goal.daysLeft <= 31 -> stringResource(
-                R.string.card_tile_goal_pace_short,
-                goal.daysLeft.toInt(),
-                CurrencyFormatter.formatCurrency(goal.remaining, currency),
-            )
-            else -> stringResource(
-                R.string.card_tile_goal_pace,
-                goal.daysLeft.toInt(),
-                CurrencyFormatter.formatCurrency(goal.requiredMonthlyPace, currency),
-            )
-        }
-        Text(
-            text = note,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (goal.achieved) scheme.success else scheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+
+/** Reached, set-the-anniversary, or the pace still needed. */
+@Composable
+internal fun goalNote(goal: GoalProgress, currency: String): String = when {
+    goal.achieved -> stringResource(R.string.card_tile_goal_reached)
+    goal.needsAnniversary && goal.goal.kind == SpendGoalKind.FEE_WAIVER ->
+        stringResource(R.string.card_tile_goal_set_anniversary)
+    // Under a month left, a per-month pace reads wrong: say what's still needed.
+    goal.daysLeft <= 31 -> stringResource(
+        R.string.card_tile_goal_pace_short,
+        goal.daysLeft.toInt(),
+        CurrencyFormatter.formatCurrency(goal.remaining, currency),
+    )
+    else -> stringResource(
+        R.string.card_tile_goal_pace,
+        goal.daysLeft.toInt(),
+        CurrencyFormatter.formatCurrency(goal.requiredMonthlyPace, currency),
+    )
 }

@@ -169,7 +169,7 @@ more").
   bank field is still empty.
 
 ## What's left
-- On-device: *Needs input* answers and Undo, small-screen tile.
+- On-device: Undo, the empty-state tile, small-screen tile.
 - A due-day field (and SMS parsing of due dates) to replace the estimate.
 - Catalogs for other countries; a refresh path for the bundled catalog.
 - Merge into `feature/cashiro-port` / PR when you're happy.

@@ -73,8 +73,7 @@ import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.data.repository.CardRewards
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsTileSection
-import com.pennywiseai.tracker.presentation.accounts.rewards.StatementDatesLine
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardTileRewardsArea
 import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
 import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import java.math.BigDecimal
@@ -753,11 +752,12 @@ internal fun CreditCardItem(
                 )
             }
 
-            StatementDatesLine(
+            CardTileRewardsArea(
                 statementDay = card.statementDay,
                 onSetStatementDay = { showStatementDayDialog = true },
+                rewards = rewards,
+                onSetUp = onPickRewardsCard,
             )
-            CardRewardsTileSection(rewards = rewards, onSetUp = onPickRewardsCard)
 
             FilledTonalButton(onClick = if (isManualAccount) onEditAccount else onUpdateBalance) {
                 Icon(

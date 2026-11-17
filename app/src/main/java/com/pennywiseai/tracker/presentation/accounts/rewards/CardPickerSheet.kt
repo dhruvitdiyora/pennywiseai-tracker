@@ -60,6 +60,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.domain.rewards.CapUnit
 import com.pennywiseai.tracker.domain.rewards.CatalogCard
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
@@ -458,42 +466,60 @@ private fun CatalogSetupStage(
         confirmEnabled = true,
         onConfirm = { onConfirm(anniversary) },
     ) {
+        val rowColor = scheme.surfaceContainer
         SetupLabel(stringResource(R.string.card_setup_tiers_title))
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+        GroupedList {
             card.reward.tiers.forEachIndexed { index, tier ->
-                AccountPickerField(
-                    label = tier.label.ifBlank { tier.id },
-                    value = card.tierCapLine(tier.capBuckets),
-                    position = ListItemPosition.from(index, card.reward.tiers.size),
-                )
+                GroupedRow(position = ListItemPosition.from(index, card.reward.tiers.size), containerColor = rowColor) {
+                    IconTile(icon = Iconax.StatusUp, containerColor = scheme.success.copy(alpha = 0.14f), contentColor = scheme.success)
+                    RowLabels(title = tier.label.ifBlank { tier.id }, subtitle = card.tierCapLine(tier.capBuckets))
+                }
             }
         }
 
         if (card.spendGoals.isNotEmpty()) {
             SetupLabel(stringResource(R.string.card_setup_goals_title))
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+            GroupedList {
                 card.spendGoals.forEachIndexed { index, goal ->
-                    AccountPickerField(
-                        label = when (goal.kind) {
-                            SpendGoalKind.FEE_WAIVER -> stringResource(R.string.card_tile_fee_waiver)
-                            SpendGoalKind.MILESTONE -> stringResource(R.string.card_tile_milestone)
-                            SpendGoalKind.TARGET -> stringResource(R.string.card_tile_target)
-                        },
-                        value = listOfNotNull(
-                            CurrencyFormatter.formatCurrency(BigDecimal.valueOf(goal.target), card.currency),
-                            goal.benefit,
-                        ).joinToString(" · "),
-                        position = ListItemPosition.from(index, card.spendGoals.size),
-                    )
+                    GroupedRow(position = ListItemPosition.from(index, card.spendGoals.size), containerColor = rowColor) {
+                        IconTile(icon = Iconax.MedalStar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                        RowLabels(
+                            title = when (goal.kind) {
+                                SpendGoalKind.FEE_WAIVER -> stringResource(R.string.card_tile_fee_waiver)
+                                SpendGoalKind.MILESTONE -> stringResource(R.string.card_tile_milestone)
+                                SpendGoalKind.TARGET -> stringResource(R.string.card_tile_target)
+                            },
+                            subtitle = listOfNotNull(
+                                CurrencyFormatter.formatCurrency(BigDecimal.valueOf(goal.target), card.currency),
+                                goal.benefit,
+                            ).joinToString(" · "),
+                        )
+                    }
                 }
             }
         }
 
-        AnniversaryField(
-            date = anniversary,
-            onChange = { anniversary = it },
-            emphasise = needsAnniversary,
+        var pickAnniversary by remember { mutableStateOf(false) }
+        GroupedList {
+            GroupedRow(position = ListItemPosition.Single, onClick = { pickAnniversary = true }, containerColor = rowColor) {
+                IconTile(icon = Iconax.Calendar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                RowLabels(
+                    title = stringResource(R.string.card_setup_anniversary_label),
+                    subtitle = anniversary?.let { shortDate(it) }
+                        ?: stringResource(R.string.card_setup_anniversary_none),
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = scheme.onSurfaceVariant)
+            }
+        }
+        Text(
+            text = stringResource(R.string.card_setup_anniversary_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (needsAnniversary && anniversary == null) scheme.primary else scheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.sm),
         )
+        if (pickAnniversary) {
+            AnniversaryPickerDialog(date = anniversary, onChange = { anniversary = it }, onDismiss = { pickAnniversary = false })
+        }
 
         val notes = buildList {
             if (card.needsReview) add(stringResource(R.string.card_picker_needs_review))
@@ -692,33 +718,44 @@ internal fun AnniversaryField(
         )
     }
     if (showPicker) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = (date ?: LocalDate.now()).toEpochDay() * MILLIS_PER_DAY
-        )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onChange(LocalDate.ofEpochDay(it / MILLIS_PER_DAY)) }
-                    showPicker = false
-                }) { Text(stringResource(R.string.accounts_action_save)) }
-            },
-            dismissButton = {
-                Row {
-                    if (date != null) {
-                        TextButton(onClick = {
-                            onChange(null)
-                            showPicker = false
-                        }) { Text(stringResource(R.string.card_setup_anniversary_clear)) }
-                        Spacer(Modifier.width(Spacing.xs))
-                    }
-                    TextButton(onClick = { showPicker = false }) {
-                        Text(stringResource(R.string.accounts_action_cancel))
-                    }
+        AnniversaryPickerDialog(date = date, onChange = onChange, onDismiss = { showPicker = false })
+    }
+}
+
+/** Date picker for the card anniversary, with Clear when one is set. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AnniversaryPickerDialog(
+    date: LocalDate?,
+    onChange: (LocalDate?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = (date ?: LocalDate.now()).toEpochDay() * MILLIS_PER_DAY
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { onChange(LocalDate.ofEpochDay(it / MILLIS_PER_DAY)) }
+                onDismiss()
+            }) { Text(stringResource(R.string.accounts_action_save)) }
+        },
+        dismissButton = {
+            Row {
+                if (date != null) {
+                    TextButton(onClick = {
+                        onChange(null)
+                        onDismiss()
+                    }) { Text(stringResource(R.string.card_setup_anniversary_clear)) }
+                    Spacer(Modifier.width(Spacing.xs))
                 }
-            },
-        ) {
-            DatePicker(state = state)
-        }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.accounts_action_cancel))
+                }
+            }
+        },
+    ) {
+        DatePicker(state = state)
     }
 }
