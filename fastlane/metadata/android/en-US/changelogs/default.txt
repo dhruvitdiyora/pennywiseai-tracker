@@ -1,4 +1,7 @@
-• Import bank statements from Excel or CSV files, with column mapping, a live preview, and a balance check to confirm everything landed correctly
-• Safe-to-spend budget and month-end spending forecast now live on the Home screen
-• On-device AI chat on iOS (Foundation Models) with confirm cards before any change, plus AI fallback for SMS messages from unrecognised banks
-• Connect Claude or ChatGPT to your on-phone data and view a live dashboard — Pro feature
+• Added IFIC Bank Bangladesh SMS support
+• Added Barq SMS support (Saudi Arabia)
+• Added Mobily Pay SMS support (Saudi Arabia)
+• Animated owl mascot in AI chat with live reactions
+• Dictate chat messages with your mic, in any language
+• Week, cycle and year spending reviews with a weekly recap and share card
+• Ask 'What was this?' on any transaction to tag it as a loan, split, transfer or saving

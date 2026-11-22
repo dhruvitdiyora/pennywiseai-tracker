@@ -35,7 +35,6 @@
     <string name="home_resync_rebuild_desc">อ่านธุรกรรมจาก SMS ใหม่เพื่อใช้การแก้ไขตัวแยกข้อมูลล่าสุด สิ่งที่คุณแก้ไขในธุรกรรมจาก SMS จะถูกรีเซ็ต ส่วนธุรกรรมที่เพิ่มเอง นำเข้า เงินกู้ และที่จัดกลุ่มไว้จะยังอยู่</string>
     <!-- More options sheet -->
     <string name="home_menu_title">ตัวเลือกเพิ่มเติม</string>
-    <string name="home_menu_monthly_recap">สรุปรายเดือน</string>
     <string name="home_menu_settings">การตั้งค่า</string>
     <string name="home_menu_edit_home">แก้ไขหน้าแรก</string>
     <string name="home_menu_discord">เข้าร่วม Discord เพื่อส่งความคิดเห็น</string>
@@ -182,6 +181,9 @@
         <item quantity="other">เหลือ %1$d วัน</item>
     </plurals>
     <string name="budget_card_spent_of">ใช้ไป %1$s จาก %2$s</string>
+    <!-- Budget pace: spending compared with an even spend across the period -->
+    <!-- Tap action on the pace status / chart legend: shows the explanation below -->
+    <!-- Shown under the pace status on the budget card -->
     <string name="budget_cadence_weekly">รายสัปดาห์</string>
     <string name="budget_cadence_monthly">รายเดือน</string>
     <string name="budget_cadence_one_time">ครั้งเดียว</string>
@@ -210,6 +212,7 @@
     <string name="txn_item_tag_recurring">เกิดซ้ำ</string>
     <string name="txn_item_tag_business">ธุรกิจ</string>
     <string name="txn_item_tag_excluded">ไม่นับรวม</string>
+    <!-- A split row in a category-filtered list: its full amount, e.g. "Split of ₹10,000" -->
     <string name="txn_item_balance_after">คงเหลือ %1$s</string>
     <!-- %1$s is the last 4 digits of the other account -->
     <string name="txn_item_transfer_to">โอน → %1$s</string>
@@ -250,13 +253,13 @@
     <string name="notif_txn_action_more">เพิ่มเติม…</string>
     <!-- Lock-screen title of the balance alert; %1$s is the bank name. No figures. -->
     <string name="notif_txn_public_text">%1$s • ยอดเงินต้องตรวจสอบ</string>
-    <!-- %1$s amount with currency, %2$s merchant -->
-    <string name="notif_txn_title_spent">จ่าย %1$s ที่ %2$s</string>
-    <string name="notif_txn_title_received">ได้รับ %1$s จาก %2$s</string>
+    <!-- Alert title, the amount alone; the merchant is the line below. %1$s amount with currency -->
+    <string name="notif_txn_title_spent">จ่าย %1$s</string>
+    <string name="notif_txn_title_received">ได้รับ %1$s</string>
     <!-- An SMS from a sender the user has added from before (#994): not saved until they tap Add. -->
-    <!-- Shown when the app couldn't tell the category; %1$s is the bank name -->
-    <string name="notif_txn_ask_category">รายการนี้จ่ายค่าอะไร? · %1$s</string>
-    <string name="notif_txn_action_change">เปลี่ยน</string>
+    <!-- Shown when the app couldn't tell the category -->
+    <string name="notif_txn_ask_category">รายการนี้จ่ายค่าอะไร?</string>
+    <string name="notif_txn_action_change">เปลี่ยนหมวดหมู่</string>
     <!-- Marks the transaction as not counting toward spending/income totals (kept in history and the balance) -->
     <string name="notif_txn_action_not_expense">ไม่ใช่รายจ่าย</string>
     <string name="notif_txn_action_not_income">ไม่ใช่รายรับ</string>
@@ -269,6 +272,8 @@
     <!-- After a category is picked from the notification; %1$s is the category -->
     <string name="notif_txn_learned_title">บันทึกเป็น %1$s แล้ว</string>
     <string name="notif_txn_learned_text">ต่อจากนี้รายการจ่ายที่นี่จะถูกจัดหมวดหมู่ให้อัตโนมัติ</string>
+    <!-- Learned-note action: keep this pick, but don't remember the merchant -->
+    <string name="notif_txn_learned_only_this_one">เฉพาะรายการนี้</string>
     <plurals name="notif_txn_learned_moved">
         <item quantity="other">ย้ายรายการก่อนหน้า %d รายการไปด้วยแล้ว</item>
     </plurals>
@@ -290,6 +295,8 @@
     <string name="notif_daily_action_sort">จัดหมวดหมู่</string>
     <string name="notif_daily_action_sort_all">จัดหมวดหมู่</string>
     <string name="notif_daily_action_cash">+ เงินสด</string>
+    <!-- Home "Needs a category" card: this month's transactions still in Others -->
+    <!-- %d is how many one round of sorting covers, oldest first -->
     <!-- Header over a stack of transaction alerts -->
     <plurals name="notif_txn_group_title">
         <item quantity="other">%d ธุรกรรมใหม่</item>

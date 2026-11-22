@@ -1,9 +1,18 @@
 package com.pennywiseai.tracker.ui.components.cards
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +21,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,9 +37,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +51,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -45,15 +59,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import com.pennywiseai.tracker.data.database.entity.BudgetPeriodType
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
+import com.pennywiseai.tracker.data.repository.CarryGap
+import com.pennywiseai.tracker.domain.spending.BudgetRollover
+import com.pennywiseai.tracker.domain.spending.budgetPace
+import com.pennywiseai.tracker.ui.animations.pwCollapse
+import com.pennywiseai.tracker.ui.animations.pwExpand
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.bestInk
+import com.pennywiseai.tracker.ui.theme.money
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import java.math.BigDecimal
@@ -108,11 +131,11 @@ fun Modifier.budgetColorWash(color: Color): Modifier = drawBehind {
     )
 }
 
-/** Semantic colour for a percent-used figure: primary, tertiary from 70%, error from 90%. */
+/** Semantic colour for a percent-used figure: primary, warning from 70%, error from 90%. */
 @Composable
 fun budgetStatusColor(percentUsed: Float): Color = when {
     percentUsed >= 90f -> MaterialTheme.colorScheme.error
-    percentUsed >= 70f -> MaterialTheme.colorScheme.tertiary
+    percentUsed >= 70f -> MaterialTheme.colorScheme.warning
     else -> MaterialTheme.colorScheme.primary
 }
 
@@ -362,17 +385,24 @@ fun BudgetCard(
 ) {
     val budget = groupSpending.group.budget
     val pctUsed = groupSpending.percentageUsed
-    val hasLimit = groupSpending.totalBudget > BigDecimal.ZERO
+    val hasLimit = groupSpending.hasLimit
 
-    var animatedProgress by remember { mutableFloatStateOf(0f) }
-    val animatedProgressState by animateFloatAsState(
-        targetValue = animatedProgress,
+    // One animated fraction drives both the bar and the % pill, so the pill
+    // never reads 80% while the bar is still at 40%.
+    var targetFraction by remember { mutableFloatStateOf(0f) }
+    val usedFraction by animateFloatAsState(
+        targetValue = targetFraction,
         animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "progressAnimation"
     )
     LaunchedEffect(pctUsed) {
-        animatedProgress = (pctUsed / 100f).coerceIn(0f, 1f)
+        targetFraction = (pctUsed / 100f).coerceAtMost(1f)
     }
+    val barFraction = usedFraction.coerceAtLeast(0f)
+    // Settled — or once the bar is full, where counting on to e.g. 244% would just
+    // tick next to "over budget" — read pctUsed itself (fraction * 100 can also
+    // land on 79.999 → "79%").
+    val pillPercent = (if (usedFraction == pctUsed / 100f || (usedFraction >= 1f && pctUsed >= 100f)) pctUsed else usedFraction * 100f).toInt()
 
     val budgetColor = budget.color.toColorOr(MaterialTheme.colorScheme.primary)
     val statusColor = budgetStatusColor(pctUsed)
@@ -416,7 +446,7 @@ fun BudgetCard(
             if (hasLimit) {
                 BudgetHeroFigures(groupSpending = groupSpending, currency = currency)
                 Spacer(modifier = Modifier.height(Spacing.md))
-                BudgetProgressTrack(progress = animatedProgressState, color = barColor)
+                BudgetProgressTrack(progress = barFraction, color = barColor)
                 Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = budgetRenewalText(groupSpending),
@@ -424,6 +454,11 @@ fun BudgetCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
+                )
+                RolloverLine(
+                    groupSpending,
+                    currency,
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                 )
             } else {
                 BudgetCardCaption(text = stringResource(R.string.budgets_card_spent_label))
@@ -479,7 +514,124 @@ fun CadencePill(periodType: BudgetPeriodType) {
     )
 }
 
+private const val BUDGET_WARN_PERCENT = 70
+private const val BUDGET_DANGER_PERCENT = 90
+
+/**
+ * A budget's status colour at [percent] used — primary, `warning` from 70%, error
+ * from 90% — paired with the colour to draw on it, so pill text keeps its contrast.
+ * Not `tertiary`: that is a palette accent (pale lilac in Lavender light), not a status.
+ */
+@Composable
+@ReadOnlyComposable
+fun budgetStatusColors(percent: Float): Pair<Color, Color> = with(MaterialTheme.colorScheme) {
+    when {
+        percent >= BUDGET_DANGER_PERCENT -> error to onError
+        percent >= BUDGET_WARN_PERCENT ->
+            warning to warning.bestInk()
+        else -> primary to onPrimary
+    }
+}
+
 /** A whisper of the budget's color over the card surface (#763). */
 @Composable
 fun Color.tintedSurface(): Color =
     copy(alpha = 0.10f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow)
+
+/** Makes a pace label a 48dp button that toggles [PaceInfo] below it. */
+@Composable
+internal fun Modifier.paceInfoToggle(onToggle: () -> Unit): Modifier = this
+    .defaultMinSize(Dimensions.Component.minTouchTarget, Dimensions.Component.minTouchTarget)
+    .clickable(onClickLabel = stringResource(R.string.budget_pace_what_is), role = Role.Button, onClick = onToggle)
+
+/** Inline explanation of pace; a polite live region so TalkBack reads it when it opens. */
+@Composable
+internal fun PaceInfo(visible: Boolean, text: String) {
+    AnimatedVisibility(visible = visible, enter = pwExpand(), exit = pwCollapse()) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = Spacing.xs).semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
+}
+
+/**
+ * How a rolled-over budget's limit is made up: "Base X + Y carried over = Z", or
+ * why nothing carried, or, in the period rollover was turned on in, when it starts.
+ * Nothing at all when rollover is off, or carried exactly 0 after its first period.
+ * [color]: the "Spent X of Y" line's above it. [onAddRate] opens Exchange Rates, offered when a missing
+ * rate stopped the carry.
+ */
+@Composable
+fun RolloverLine(
+    groupSpending: BudgetGroupSpending,
+    currency: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    onAddRate: (() -> Unit)? = null
+) {
+    val budget = groupSpending.group.budget
+    if (!budget.rolloverEnabled) return
+    RolloverLine(
+        limit = groupSpending.totalBudget,
+        carry = groupSpending.carry,
+        gap = groupSpending.carryGap,
+        currency = currency,
+        startsNext = budget.periodType.takeIf {
+            BudgetRollover.isFirstPeriod(budget, groupSpending.windowStart, groupSpending.windowEnd)
+        },
+        modifier = modifier,
+        color = color,
+        onAddRate = onAddRate
+    )
+}
+
+/**
+ * [RolloverLine] for a [limit] (in [currency]) that already has [carry] in it.
+ * [startsNext]: this is rollover's first period, of that cadence.
+ */
+@Composable
+fun RolloverLine(
+    limit: BigDecimal,
+    carry: BigDecimal,
+    gap: CarryGap?,
+    currency: String,
+    startsNext: BudgetPeriodType? = null,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    onAddRate: (() -> Unit)? = null
+) {
+    val text = when {
+        gap != null -> stringResource(gap.message)
+        carry.signum() != 0 -> stringResource(
+            if (carry.signum() > 0) R.string.budget_rollover_carried_in else R.string.budget_rollover_carried_out,
+            CurrencyFormatter.formatCurrency(limit - carry, currency),
+            CurrencyFormatter.formatCurrency(carry.abs(), currency),
+            CurrencyFormatter.formatCurrency(limit, currency)
+        )
+        startsNext == BudgetPeriodType.WEEKLY -> stringResource(R.string.budget_rollover_starts_next_week)
+        startsNext == BudgetPeriodType.MONTHLY -> stringResource(R.string.budget_rollover_starts_next_month)
+        else -> return
+    }
+    Column(modifier = modifier) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = color
+        )
+        if (gap == CarryGap.NO_RATE && onAddRate != null) {
+            TextButton(onClick = onAddRate, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Text(stringResource(R.string.budget_rollover_add_rate))
+            }
+        }
+    }
+}
+
+/** Why nothing carried over. */
+@get:StringRes
+internal val CarryGap.message: Int
+    get() = when (this) {
+        CarryGap.NO_RATE -> R.string.budget_rollover_incomplete
+    }

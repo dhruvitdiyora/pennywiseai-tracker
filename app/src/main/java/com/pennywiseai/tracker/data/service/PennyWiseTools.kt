@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.data.service
 
+import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.Tool
 import com.google.ai.edge.litertlm.ToolParam
 import com.google.ai.edge.litertlm.ToolSet
@@ -12,15 +13,6 @@ import com.google.ai.edge.litertlm.ToolSet
  */
 @Suppress("unused")
 class PennyWiseTools : ToolSet {
-    @Tool(description = "Record a transaction the user is telling you about: money they spent, paid, bought, or received.")
-    fun addTransaction(
-        @ToolParam(description = "Amount of money as a number, without currency symbol") amount: Double,
-        @ToolParam(description = "The shop, service or person the money went to or came from. Never a bank or card.") merchant: String,
-        @ToolParam(description = "One of the known category names") category: String,
-        @ToolParam(description = "EXPENSE for money spent or paid (the usual case), INCOME only for money received such as salary, refund or cashback") type: String,
-        @ToolParam(description = "The bank, card or cash the user mentioned, or empty if not mentioned") account: String
-    ): String = ""
-
     @Tool(description = "Delete a transaction the user recorded earlier, e.g. 'delete the starbucks coffee from yesterday'.")
     fun deleteTransaction(
         @ToolParam(description = "Merchant, shop or description words the user used to identify it") merchant: String,
@@ -37,19 +29,54 @@ class PennyWiseTools : ToolSet {
         @ToolParam(description = "The new merchant name, or empty to keep it") newMerchant: String
     ): String = ""
 
-    @Tool(description = "Look up this month's totals: money spent, money received and number of transactions.")
-    fun monthSummary(): String = ""
+    @Tool(description = "Look up how much the user spent or received: a total, or the biggest categories, merchants or accounts. The app works out the figures.")
+    fun querySpending(
+        @ToolParam(description = "this_month, last_month, this_week, last_week, today, yesterday, a month as YYYY-MM or a year as YYYY; empty for this month") period: String,
+        @ToolParam(description = "First day as YYYY-MM-DD only when the user gave dates, else empty") from: String,
+        @ToolParam(description = "Last day as YYYY-MM-DD, or empty for today") to: String,
+        @ToolParam(description = "One of the known category names, or empty for all spending") category: String,
+        @ToolParam(description = "Merchant or shop name the user asked about, or empty") merchant: String,
+        @ToolParam(description = "none for a total, or category, merchant or account for the biggest ones") groupBy: String
+    ): String = ""
 
-    @Tool(description = "Look up how much the user has spent in a category this month.")
-    fun spendingByCategory(
-        @ToolParam(description = "One of the known category names") category: String
+    @Tool(description = "Look up the user's plans: how much is left of their budgets, or the bills due this week and any overdue.")
+    fun planningStatus(
+        @ToolParam(description = "budget or bills") kind: String
+    ): String = ""
+
+    @Tool(description = "Compare the user's spending so far this month with last month, or this week with last week. The app works out the figures.")
+    fun compareSpending(
+        @ToolParam(description = "month or week") period: String,
+        @ToolParam(description = "One of the known category names, or empty for all spending") category: String
     ): String = ""
 
     companion object {
-        const val ADD_TRANSACTION = "add_transaction"
-        const val SPENDING_BY_CATEGORY = "spending_by_category"
+        const val COMPARE_SPENDING = "compare_spending"
+        const val ADD_TRANSACTIONS = "add_transactions"
+        const val QUERY_SPENDING = "query_spending"
+        const val PLANNING_STATUS = "planning_status"
         const val DELETE_TRANSACTION = "delete_transaction"
         const val UPDATE_TRANSACTION = "update_transaction"
-        const val MONTH_SUMMARY = "month_summary"
     }
+}
+
+/**
+ * One call with every transaction of a message. Qwen2.5 merges amounts far less often this way
+ * than with one call per transaction, and the array needs a hand-written schema. Never executed,
+ * like the tools above.
+ */
+class AddTransactionsTool : OpenApiTool {
+    override fun getToolDescriptionJsonString() = """
+        {"name":"${PennyWiseTools.ADD_TRANSACTIONS}","description":"Record the transactions the user is telling you about: money they spent, paid, bought, or received.","parameters":{"type":"object","properties":{"items":{"type":"array","items":{"type":"object","properties":{
+        "amount":{"type":"number","description":"Amount of money as a number, without currency symbol"},
+        "merchant":{"type":"string","description":"The shop, service or person the money went to or came from. Never a bank or card."},
+        "category":{"type":"string","description":"One of the known category names"},
+        "type":{"type":"string","description":"EXPENSE for money spent or paid (the usual case), INCOME only for money received such as salary, refund or cashback"},
+        "account":{"type":"string","description":"The bank, card or cash the user mentioned, or empty if not mentioned"},
+        "currency":{"type":"string","description":"ISO currency code if the user named a currency, e.g. USD, or empty if not mentioned"},
+        "days_ago":{"type":"integer","description":"How many days ago: 0 for today or if not mentioned, 1 for yesterday"}
+        },"required":["amount","merchant","category","type","account","currency","days_ago"]}}},"required":["items"]}}
+    """.trimIndent()
+
+    override fun execute(paramsJsonString: String) = ""
 }

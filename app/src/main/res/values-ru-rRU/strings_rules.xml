@@ -28,7 +28,6 @@
     <string name="permission_title">Включить автоматическое обнаружение транзакций</string>
     <string name="permission_description">PennyWise может автоматически определять и классифицировать Ваши банковские операции из SMS сообщений, что экономит Ваше время и усилия.</string>
     <string name="permission_privacy_title">Ваши личные вопросы</string>
-    <string name="permission_privacy_points">• Только транзакции обрабатываются\n• Все данные остаются на вашем устройстве\n• Личные сообщения не читаются\n• Вы можете отменить доступ в любое время в настройках</string>
     <string name="permission_notification_title">Разрешить доступ к банковским уведомлениям</string>
     <string name="permission_notification_description">Разрешить PennyWise читать уведомления о транзакциях из поддерживаемых банковских приложений. Это помогает захватывать покупки, когда SMS отложен или недоступен.</string>
     <string name="permission_notification_enabled">Доступ к уведомлениям включен</string>
@@ -172,8 +171,6 @@
     <string name="onboarding_selected_cd">Выбрано</string>
     <string name="onboarding_permission_title">Включить автоматическое обнаружение</string>
     <string name="onboarding_permission_body">PennyWise может автоматически определять и классифицировать Ваши банковские операции из SMS-сообщений.</string>
-    <string name="onboarding_permission_granted">Разрешения предоставлены! Нажмите Продолжить, чтобы продолжить.</string>
-    <string name="onboarding_enable_permissions">Включить разрешения</string>
     <string name="onboarding_scan_in_progress">Сканирование сообщений...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">Обработано %1$d / %2$d сообщение</item>
@@ -231,9 +228,6 @@
     <string name="chat_dismiss">Закрыть</string>
     <string name="chat_input_placeholder">Спросите или расскажите, на что потратили…</string>
     <string name="chat_send">Отправить</string>
-    <string name="chat_memory_almost_full">Память чата почти заполнена! Очистите чат, чтобы продолжить.</string>
-    <string name="chat_memory_warning">Память чата заполнена на %1$d%%. Рекомендуется очистить вскоре.</string>
-    <string name="chat_memory_usage">Память чата заполнена на %1$d%%.</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="one">Qwen 2.5 1.5B • %1$d сообщение</item>
         <item quantity="few">Qwen 2.5 1.5B • %1$d сообщений</item>
@@ -242,7 +236,6 @@
     </plurals>
     <string name="chat_stats_tokens">%1$s токенов</string>
     <string name="chat_stats_tokens_of_max">%1$s / %2$s токенов</string>
-    <string name="chat_stats_system_tokens">Система: %1$s</string>
     <string name="chat_context_usage">Использование контекста</string>
     <string name="chat_context_percent">%1$d%%</string>
     <string name="chat_collapse">Свернуть</string>
@@ -252,13 +245,7 @@
     <string name="chat_thinking_checking">Проверка транзакций…</string>
     <string name="chat_thinking_crunching">Перемешивание чисел…</string>
     <string name="chat_thinking_one_moment">Однажды…</string>
-    <string name="chat_empty_title">Добавить трату или спросить об этом</string>
-    <string name="chat_empty_body">Попробуйте одну из этих подсказок</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">кофе 120 в Starbucks</string>
-    <string name="chat_example_prompt_salary">получил 50000 зарплаты сегодня</string>
-    <string name="chat_example_prompt_groceries">Сколько продуктов в этом месяце?</string>
-    <string name="chat_example_prompt_spent">Сколько я потратил в этом месяце?</string>
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">Добавить доход?</string>
     <string name="chat_action_add_expense">Добавить расход?</string>
@@ -270,9 +257,13 @@
     <string name="chat_action_update">Обновить</string>
     <string name="chat_action_change_merchant">торговец → %1$s</string>
     <string name="chat_action_change_category">категория → %1$s</string>
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">Не может быть применено: %1$s</string>
-    <string name="chat_error_memory_full">Память чата заполнена. Очистите чат, чтобы продолжить.</string>
     <string name="chat_error_model_downloading">Модель загружается. Пожалуйста, подождите.</string>
     <string name="chat_error_model_not_downloaded">Модель ИИ не загружена. Перейдите в Настройки для загрузки.</string>
     <string name="chat_error_generate_failed">Не удалось сгенерировать ответ</string>

@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
+import com.pennywiseai.tracker.ui.components.forPicker
 import androidx.compose.material.icons.filled.Tag
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.utils.AppDates
@@ -75,7 +77,7 @@ import com.pennywiseai.tracker.presentation.add.AddTimeCard
 import com.pennywiseai.tracker.presentation.add.AmountCalculatorSheet
 import com.pennywiseai.tracker.presentation.add.ReceiptPickerSection
 import com.pennywiseai.tracker.presentation.categories.CategoryEditDialog
-import com.pennywiseai.tracker.presentation.people.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.PreferenceSwitch
@@ -352,6 +354,9 @@ internal fun TxnDetailEditForm(
             onReceiptSelected = { uri -> viewModel.updatePendingReceiptUri(uri) },
             onReceiptRemoved = { viewModel.removeReceipt() },
             onCreateCameraUri = { viewModel.createCameraUri() },
+            receiptError = viewModel.receiptError.collectAsStateWithLifecycle().value?.asString(),
+            checking = viewModel.checkingReceipt.collectAsStateWithLifecycle().value,
+            onCancelCheck = viewModel::cancelReceiptCheck,
             tonal = true
         )
 
@@ -824,7 +829,9 @@ private fun TxnEditCategoryField(
 ) {
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
-    var showAddDialog by remember { mutableStateOf(false) }
+    val mostUsed by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
+    // Non-null while the create dialog is open: its pre-filled name (#1058).
+    var addDialogName by remember { mutableStateOf<String?>(null) }
 
     // Find the selected category entity for displaying with color
     val selectedCategoryEntity = categories.find { it.name == selectedCategory }
@@ -862,40 +869,41 @@ private fun TxnEditCategoryField(
             shape = position.toShape(),
             colors = tonalTextFieldColors()
         )
-
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            // Create a new category without leaving the edit flow (#584).
-            CategoryMenuItems(
-                categories = categories,
-                isIncome = isIncomeTransaction,
-                onSelected = {
-                    onCategorySelected(it.name)
-                    expanded = false
-                },
-                onAddCategory = {
-                    expanded = false
-                    showAddDialog = true
-                }
-            )
-        }
     }
 
-    if (showAddDialog) {
+    // A sheet, not the dropdown menu, so its search field can get the keyboard (#1058).
+    if (expanded) {
+        QuickCategoryPickerSheet(
+            currentCategory = selectedCategory,
+            categories = categories.forPicker(isIncomeTransaction),
+            onCategorySelected = {
+                onCategorySelected(it)
+                expanded = false
+            },
+            onDismiss = { expanded = false },
+            mostUsed = mostUsed,
+            // Create a new category without leaving the edit flow (#584).
+            onAddCategory = {
+                expanded = false
+                addDialogName = it
+            }
+        )
+    }
+
+    addDialogName?.let { initialName ->
         CategoryEditDialog(
             defaultIsIncome = isIncomeTransaction,
             lockType = true,
+            initialName = initialName,
             // Same parent picker as Settings → Categories (#876).
             parentOptions = categories,
-            onDismiss = { showAddDialog = false },
+            onDismiss = { addDialogName = null },
             onSave = { name, color, _, icon, parentId ->
                 // Dismiss only once the category is actually created/selected, so a
                 // failure (e.g. same-name type conflict) keeps the dialog open with
                 // the user's input intact.
                 viewModel.createAndSelectCategory(name, color, icon, parentId) { success ->
-                    if (success) showAddDialog = false
+                    if (success) addDialogName = null
                 }
             }
         )

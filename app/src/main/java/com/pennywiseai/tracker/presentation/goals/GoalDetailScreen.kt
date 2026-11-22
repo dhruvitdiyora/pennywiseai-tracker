@@ -1,8 +1,10 @@
 package com.pennywiseai.tracker.presentation.goals
 
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.CircularProgressIndicator
-import com.pennywiseai.tracker.ui.screens.settings.glassDialog
+import com.pennywiseai.tracker.presentation.settings.glassDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -26,6 +28,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +36,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -47,10 +51,13 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -61,6 +68,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +86,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -81,6 +94,9 @@ import com.pennywiseai.tracker.data.database.entity.GoalContributionEntity
 import com.pennywiseai.tracker.data.repository.GoalDetail
 import com.pennywiseai.tracker.data.repository.GoalProgress
 import com.pennywiseai.tracker.data.repository.GoalStatus
+import com.pennywiseai.tracker.domain.goals.monthlyDisplay
+import com.pennywiseai.tracker.ui.components.GoalRing
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -89,7 +105,9 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.ui.theme.success
+import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -109,6 +127,7 @@ fun GoalDetailScreen(
     onEdit: (Long) -> Unit,
     onOpenGoal: (Long) -> Unit,
     onOpenTransaction: (Long) -> Unit = {},
+    onShare: (Long) -> Unit = {},
     viewModel: GoalDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -118,7 +137,11 @@ fun GoalDetailScreen(
     var showDelete by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(state) { if (state is GoalDetailState.Gone) onNavigateBack() }
-    LaunchedEffect(sheet.done) { if (sheet.done) { mode = null; viewModel.resetSheet() } }
+    // Set only by the user's own Add money; the ring clears it once the new portion settles.
+    var addedFrom by remember { mutableStateOf<BigDecimal?>(null) }
+    LaunchedEffect(sheet.done) {
+        if (sheet.done) { sheet.addedFrom?.let { addedFrom = it }; mode = null; viewModel.resetSheet() }
+    }
 
     val detail = (state as? GoalDetailState.Loaded)?.detail
     val progress = detail?.progress
@@ -145,6 +168,9 @@ fun GoalDetailScreen(
                 },
                 actionContent = {
                     if (progress != null) {
+                        IconButton(onClick = { onShare(progress.goal.id) }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(Icons.Default.Share, contentDescription = stringResource(R.string.goal_share))
+                        }
                         GoalOverflowMenu(
                             progress = progress,
                             onEdit = { onEdit(progress.goal.id) },
@@ -174,6 +200,8 @@ fun GoalDetailScreen(
             hazeState = hazeState,
             onAdd = { open(MoneySheetMode.Add) },
             onTakeOut = { open(MoneySheetMode.TakeOut) },
+            addedFrom = addedFrom,
+            onAddedSettled = { addedFrom = null },
             merchants = merchants,
             // A row taken from a transaction opens it; the rest open the edit sheet.
             onContribution = { c -> c.transactionId?.let(onOpenTransaction) ?: open(MoneySheetMode.Edit(c)) },
@@ -272,6 +300,8 @@ private fun GoalDetailContent(
     hazeState: HazeState,
     onAdd: () -> Unit,
     onTakeOut: () -> Unit,
+    addedFrom: BigDecimal?,
+    onAddedSettled: () -> Unit,
     merchants: Map<Long, String>,
     onContribution: (GoalContributionEntity) -> Unit,
 ) {
@@ -299,9 +329,15 @@ private fun GoalDetailContent(
         item {
             com.pennywiseai.tracker.ui.components.cards.GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    GoalRing(progress, Dimensions.Component.goalRingLarge, Dimensions.Component.goalRingLargeStroke) {
+                    GoalRing(
+                        progress,
+                        Dimensions.Component.goalRingLarge,
+                        Dimensions.Component.goalRingLargeStroke,
+                        addedFrom = addedFrom,
+                        onAddedSettled = onAddedSettled,
+                    ) { percent ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(R.string.budgets_percent, progress.percent()), style = MaterialTheme.typography.headlineMedium)
+                            Text(stringResource(R.string.budgets_percent, percent), style = MaterialTheme.typography.headlineMedium.tabular())
                             Text(
                                 CurrencyFormatter.formatCurrency(progress.saved, currency),
                                 style = PennyWiseText.amountSmall,
@@ -315,7 +351,7 @@ private fun GoalDetailContent(
                             CurrencyFormatter.formatCurrency(progress.saved, currency),
                             CurrencyFormatter.formatCurrency(goal.targetAmount, currency),
                         ),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.money(),
                     )
                     GoalStatusPill(progress)
                     if (progress.over.signum() > 0) {
@@ -414,6 +450,58 @@ private fun GoalDetailContent(
     }
 }
 
+/**
+ * Add money / Take out as an M3 Expressive button group: the pressed button
+ * widens and its neighbour yields (spatial spring). Each button keeps half the
+ * row at rest and wraps its label rather than clipping at large font scales.
+ */
+@Composable
+private fun MoneyButtons(canTakeOut: Boolean, onAdd: () -> Unit, onTakeOut: () -> Unit) {
+    val addLabel = stringResource(R.string.goal_add_money)
+    val takeOutLabel = stringResource(R.string.goal_take_out)
+    ButtonGroup(
+        overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        customItem(
+            buttonGroupContent = {
+                val interaction = remember { MutableInteractionSource() }
+                Button(
+                    onClick = onAdd,
+                    modifier = Modifier.weight(1f).animateWidth(interaction).heightIn(min = Dimensions.Component.minTouchTarget),
+                    interactionSource = interaction,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Text(addLabel, textAlign = TextAlign.Center)
+                }
+            },
+            menuContent = { state ->
+                DropdownMenuItem(text = { Text(addLabel) }, onClick = { state.dismiss(); onAdd() })
+            },
+        )
+        customItem(
+            buttonGroupContent = {
+                val interaction = remember { MutableInteractionSource() }
+                OutlinedButton(
+                    onClick = onTakeOut,
+                    enabled = canTakeOut,
+                    modifier = Modifier.weight(1f).animateWidth(interaction).heightIn(min = Dimensions.Component.minTouchTarget),
+                    interactionSource = interaction,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(Icons.Default.Remove, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Text(takeOutLabel, textAlign = TextAlign.Center)
+                }
+            },
+            menuContent = { state ->
+                DropdownMenuItem(text = { Text(takeOutLabel) }, enabled = canTakeOut, onClick = { state.dismiss(); onTakeOut() })
+            },
+        )
+    }
+}
+
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     com.pennywiseai.tracker.ui.components.cards.GlassCard(modifier = modifier, contentPadding = Dimensions.Padding.cardCompact) {
@@ -507,7 +595,7 @@ private fun MoneySheet(
                 }
                 TextField(
                     value = amount,
-                    onValueChange = { if (it.matches(amountInput)) amount = it },
+                    onValueChange = { if (it.matches(amountInput(currency))) amount = it },
                     label = { Text(stringResource(R.string.goal_money_amount), fontWeight = FontWeight.SemiBold) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -526,7 +614,7 @@ private fun MoneySheet(
                 )
                 TextField(
                     value = manual,
-                    onValueChange = { if (it.matches(amountInput)) manual = it },
+                    onValueChange = { if (it.matches(amountInput(goalCurrency))) manual = it },
                     label = { Text(stringResource(R.string.goal_money_converted, goalCurrency), fontWeight = FontWeight.SemiBold) },
                     prefix = { Text(CurrencyFormatter.getCurrencySymbol(goalCurrency)) },
                     singleLine = true,
@@ -565,8 +653,8 @@ private fun MoneySheet(
                 }
                 Box(Modifier.weight(1f))
                 Button(
-                    onClick = { onSave(amount.toBigDecimalOrNull(), currency, date, note, manual.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }) },
-                    enabled = !state.saving,
+                    onClick = { onSave(amount.toAmountIn(currency), currency, date, note, manual.toAmountIn(goalCurrency)?.takeIf { it.signum() > 0 }) },
+                    enabled = !state.saving && isManualAmountOk(manual, goalCurrency),
                     modifier = Modifier.height(Dimensions.Component.minTouchTarget),
                 ) { Text(stringResource(R.string.goal_money_save)) }
             }

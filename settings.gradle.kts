@@ -1,4 +1,6 @@
 pluginManagement {
+    // Convention plugins (pennywise.android.*), see docs/architecture.md.
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -26,4 +28,8 @@ rootProject.name = "pennywiseai-tracker"
 include(":app")
 include(":parser-core")
 include(":shared")
+include(":core:designsystem")
+include(":feature:exchangerates")
+include(":feature:learnedcategories")
 include(":iosApp")
+include(":baselineprofile")

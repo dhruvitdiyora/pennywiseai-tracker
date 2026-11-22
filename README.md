@@ -50,31 +50,32 @@ Your bank already texts you every transaction — PennyWise turns those SMS into
 
 **Key Differentiators**
 
-- **🔒 Private by Design** — All AI processing and transaction storage happen on your phone; no accounts, no analytics, no servers collecting your data
+- **🔒 Private by Design** — AI and transaction storage run on your phone; no accounts, no analytics, and your data leaves the phone only through opt-in features you start ([see Privacy](#privacy-first))
 - **⚡ Zero Setup** — Just grant SMS permission, no accounts to create, works instantly
 - **🆓 Free & Open Source** — AGPL v3 licensed, no ads, no trackers, and every feature is free for everyone
+- **🌐 Your Language** — Translated via Crowdin, with full Arabic (RTL) support; pick your language and currency on first launch
 
 **Core Features**
 
-- **🤖 Smart SMS Parsing** — <!-- BANKS_SUMMARY -->172 banks across 26 countries<!-- /BANKS_SUMMARY --> with real-time detection of incoming SMS
-- **🌍 Multi-Currency** — Native support for INR, USD, AED, THB, NPR, ETB, and more with exchange rate management
-- **💬 On-Device AI Assistant** — Ask "What did I spend on food?" — powered by Qwen 2.5, runs entirely on your phone
-- **🏷️ Auto-Categorization & Smart Rules** — Pattern-based rules that auto-categorize transactions
-- **💰 Budget Tracking** — Multiple budget groups (Limit/Target/Expected types), daily allowance, category-level budgets
-- **📊 Analytics & Charts** — Bar charts, line trends, heatmaps, category breakdowns, top merchants, custom date ranges
-- **🏦 Multi-Account & Balance Tracking** — Track multiple bank accounts with live balance from SMS and balance history
-- **🔄 Subscription Detection** — Automatic recurring payment detection with due date alerts
-- **🎨 Custom Categories** — Create your own with custom colors and icons
+- **🤖 Smart SMS Parsing** — <!-- BANKS_SUMMARY -->178 banks across 26 countries<!-- /BANKS_SUMMARY --> with real-time detection of incoming SMS; SMS from banks we don't support yet, and notifications from apps you pick, become suggested transactions
+- **🌍 Multi-Currency** — Per-account currency, live exchange rates, and totals that never mix currencies
+- **💬 On-Device AI Assistant** — Ask "What did I spend on food?", compare with last month, add or review transactions in plain words, or dictate with the mic — powered by Qwen 2.5, runs entirely on your phone
+- **🏷️ Categories, Tags & Smart Rules** — Sub-categories, emoji icons, renamable built-ins, learned merchant categories, and rules with multiple conditions and actions
+- **💰 Budgets & Savings Goals** — Category or type budgets with custom cycles (including last working day), per-day allowance, safe-to-spend and a month-end forecast; goals you add to straight from transactions
+- **📊 Analytics & Charts** — Group by category, merchant, account, tag or weekday; trends, heatmaps, top merchants, custom date ranges
+- **🏦 Accounts, Cards & Loans** — Live balances from SMS, balance history, discrepancy fixes, low-balance alerts, account merge, loans by person, and bill splits with UPI QR requests
+- **🔄 Subscriptions** — Spots repeat charges, suggests untracked bills, flags price changes, and reminds you before a bill is due
+- **📥 Statement Import** — PDF (including password-protected), Excel and CSV statements with column mapping, preview and balance check
 
 **More Features**
 
-- **🔐 Biometric App Lock** — Fingerprint/face unlock with configurable timeout
-- **📱 Home Screen Widgets** — Budget progress and recent transactions at a glance
-- **📤 Data Export & Backup** — CSV export for taxes, full backup/restore (.pennywisebackup)
-- **🎭 Material You Theming** — Dynamic colors, multiple cover styles (Aurora, Gradient, Wave), light/dark/system themes
-- **✏️ Manual Transactions** — Add and edit transactions manually
-- **🔍 Search & Filters** — Filter by category, merchant, period, currency, transaction type
-- **🎯 Guided Onboarding** — Spotlight tutorial for first-time users
+- **🔐 Privacy Controls** — Biometric app lock, and hide amounts on every screen (or shake the phone to toggle)
+- **🔔 Smart Notifications** — Clear transaction alerts with a one-tap "Not an expense", bill reminders, and an opt-in spending conscience
+- **📱 Widgets & Quick Add** — Budget, recent transactions, spending pie and goal widgets; a Quick Settings tile and shortcut to add a transaction
+- **📤 Backup & Export** — Full backup/restore (.pennywisebackup) including settings and receipt photos, scheduled folder backups, CSV export, rule import/export
+- **🤝 AI Access & Webhooks** — Let Claude or ChatGPT read your on-phone data during a session you start, open a dashboard on your computer, or push summaries to your own webhook
+- **🎭 Material 3 Expressive** — Dynamic color, extra colour themes, Google Sans Flex, light/dark/system, and a Home screen you can reorder
+- **🍎 iOS App** — On the [App Store](https://apps.apple.com/app/id6793073167), with on-device AI chat and Shortcuts automation for bank SMS
 
 ### Smart Rules Engine
 
@@ -123,10 +124,10 @@ Conditions can be combined with **AND** / **OR** logic, and multiple conditions 
 ## Supported Banks & Countries
 
 <!-- SUPPORTED_BANKS:START (generated by scripts/update-supported-banks.sh — do not edit by hand) -->
-Supporting **172 banks & services** across **26 countries** with **multi-currency** capabilities:
+Supporting **178 banks & services** across **26 countries** with **multi-currency** capabilities:
 
-### 🇮🇳 India — INR ₹ (57)
-**AU Small Finance Bank**, **Airtel Payments Bank**, **Amazon Pay**, **American Express**, **Axis Bank**, **Bandhan Bank**, **Bank of Baroda**, **Bank of India**, **CRED**, **Canara Bank**, **Cashfree**, **Central Bank of India**, **City Union Bank**, **DBS Bank**, **Department of Post**, **Dhanlaxmi Bank**, **Equitas Small Finance Bank**, **Federal Bank**, **Greater Bank**, **HDFC Bank**, **HDFC Mutual Fund**, **HSBC Bank**, **ICICI Bank**, **IDBI Bank**, **IDFC First Bank**, **India Post Payments Bank**, **Indian Bank**, **Indian Overseas Bank**, **IndusInd Bank**, **JK Bank**, **Jana Small Finance Bank**, **Jio Payments Bank**, **JioPay**, **Jupiter**, **Karnataka Bank**, **Kerala Bank**, **Kerala Gramin Bank**, **Kotak Bank**, **LazyPay**, **NSDL Payments Bank**, **Navi Mutual Fund**, **OneCard**, **Pluxee**, **Punjab & Sind Bank**, **Punjab National Bank**, **SVC Co-operative Bank**, **Saraswat Co-operative Bank**, **Slice**, **South Indian Bank**, **Standard Chartered Bank**, **State Bank of India**, **Suryoday Small Finance Bank**, **Tamilnad Mercantile Bank**, **UCO Bank**, **Union Bank of India**, **Utkarsh Bank**, **Yes Bank**
+### 🇮🇳 India — INR ₹ (58)
+**AU Small Finance Bank**, **Airtel Payments Bank**, **Amazon Pay**, **American Express**, **Axis Bank**, **Bandhan Bank**, **Bank of Baroda**, **Bank of India**, **CRED**, **Canara Bank**, **Cashfree**, **Central Bank of India**, **City Union Bank**, **DBS Bank**, **Department of Post**, **Dhanlaxmi Bank**, **Equitas Small Finance Bank**, **Federal Bank**, **Greater Bank**, **HDFC Bank**, **HDFC Mutual Fund**, **HSBC Bank**, **ICICI Bank**, **IDBI Bank**, **IDFC First Bank**, **India Post Payments Bank**, **Indian Bank**, **Indian Overseas Bank**, **IndusInd Bank**, **JK Bank**, **Jana Small Finance Bank**, **Jio Payments Bank**, **JioPay**, **Jupiter**, **Karnataka Bank**, **Kerala Bank**, **Kerala Gramin Bank**, **Kotak Bank**, **LazyPay**, **NSDL Payments Bank**, **Navi Mutual Fund**, **OneCard**, **PhonePe Wallet**, **Pluxee**, **Punjab & Sind Bank**, **Punjab National Bank**, **SVC Co-operative Bank**, **Saraswat Co-operative Bank**, **Slice**, **South Indian Bank**, **Standard Chartered Bank**, **State Bank of India**, **Suryoday Small Finance Bank**, **Tamilnad Mercantile Bank**, **UCO Bank**, **Union Bank of India**, **Utkarsh Bank**, **Yes Bank**
 
 ### 🇳🇵 Nepal — NPR ₨ (13)
 **Citizens Bank**, **Everest Bank**, **Laxmi Sunrise Bank**, **Lumbini Bikash Bank**, **Machchhapuchchhre Bank**, **Manjushree Finance**, **NMB Bank**, **Nabil Bank**, **Nepal Bank Limited**, **Nepal SBI Bank**, **Prime Commercial Bank**, **Siddhartha Bank**, **Standard Chartered Bank Nepal**
@@ -143,8 +144,8 @@ Supporting **172 banks & services** across **26 countries** with **multi-currenc
 ### 🇳🇬 Nigeria — NGN ₦ (9)
 **Access Bank**, **GTBank**, **Jaiz Bank**, **Keystone Bank**, **Moniepoint**, **Opay**, **Standard Chartered Bank Nigeria**, **VFD Microfinance Bank**, **Zenith Bank**
 
-### 🇸🇦 Saudi Arabia — SAR ﷼ (7)
-**Al Rajhi Bank**, **Alinma Bank**, **Banque Saudi Fransi**, **D360 Bank**, **SABB**, **STC Bank**, **Saudi National Bank**
+### 🇸🇦 Saudi Arabia — SAR ﷼ (9)
+**Al Rajhi Bank**, **Alinma Bank**, **Banque Saudi Fransi**, **Barq**, **D360 Bank**, **Mobily Pay**, **SABB**, **STC Bank**, **Saudi National Bank**
 
 ### 🇹🇿 Tanzania — TZS TSh (7)
 **CRDB Bank**, **Diamond Trust Bank**, **M-Pesa Tanzania**, **Mixx by Yas**, **NMB Bank Tanzania**, **Selcom Pesa**, **Tigo Pesa**
@@ -155,6 +156,9 @@ Supporting **172 banks & services** across **26 countries** with **multi-currenc
 ### 🇮🇷 Iran — IRR ﷼ (6)
 **Bankino**, **Mellat Bank**, **Melli Bank**, **Parsian Bank**, **Pasargad Bank**, **blu Bank**
 
+### 🇧🇩 Bangladesh — BDT ৳ (5)
+**BRAC Bank**, **City Bank (Bangladesh)**, **IFIC Bank (Bangladesh)**, **Standard Chartered Bank (Bangladesh)**, **bKash**
+
 ### 🇯🇴 Jordan — JOD JD (5)
 **Bank al Etihad**, **Islamic International Arab Bank**, **Jordan Islamic Bank**, **Orange Money**, **Safwa Islamic Bank**
 
@@ -164,14 +168,14 @@ Supporting **172 banks & services** across **26 countries** with **multi-currenc
 ### 🇲🇿 Mozambique — MZN MT (4)
 **M-Pesa Mozambique**, **Millennium BIM**, **Standard Bank Mozambique**, **eMola**
 
-### 🇧🇩 Bangladesh — BDT ৳ (3)
-**BRAC Bank**, **City Bank (Bangladesh)**, **bKash**
-
 ### 🇪🇬 Egypt — EGP E£ (3)
 **Arab Bank**, **CIB Egypt**, **National Bank of Egypt**
 
 ### 🇸🇻 El Salvador — USD $ (3)
 **Banco Agricola**, **Banco Cuscatlan**, **Banco Promerica**
+
+### 🇧🇾 Belarus — BYN Br (2)
+**Belarusbank**, **Priorbank**
 
 ### 🇪🇺 Eurozone — EUR € (2)
 **BPCE**, **Sparkasse Rhein-Maas**
@@ -181,9 +185,6 @@ Supporting **172 banks & services** across **26 countries** with **multi-currenc
 
 ### 🇬🇧 United Kingdom — GBP £ (2)
 **Chase UK**, **Trading 212**
-
-### 🇧🇾 Belarus — BYN Br (1)
-**Priorbank**
 
 ### 🇨🇴 Colombia — COP $ (1)
 **Bancolombia**
@@ -204,11 +205,11 @@ Supporting **172 banks & services** across **26 countries** with **multi-currenc
 **Enpara**
 <!-- SUPPORTED_BANKS:END -->
 
-More banks being added regularly! [Request your bank →](https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.md)
+More banks being added regularly! [Request your bank →](https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.yml)
 
 ## Privacy First
 
-All AI processing happens on your device, powered by Google AI Edge LiteRT-LM running Qwen 2.5. Your SMS and transactions are parsed, stored, and analyzed **locally** — there are no accounts, **no analytics, crash-reporting, or telemetry SDKs** (no Firebase / Crashlytics / Sentry / Google Analytics — verify in `app/build.gradle.kts`), and no PennyWise server ever receives your financial data. The whole codebase is open source (AGPL v3) so every claim below is checkable.
+All AI processing happens on your device, powered by Google AI Edge LiteRT-LM running Qwen 2.5. Your SMS and transactions are parsed, stored, and analyzed **locally** — there are no accounts, **no analytics, crash-reporting, or telemetry SDKs** (no Firebase / Crashlytics / Sentry / Google Analytics — verify in `app/build.gradle.kts`), and no PennyWise server receives your financial data unless you start one of the opt-in features below (reporting a parsing problem, or AI access). The whole codebase is open source (AGPL v3) so every claim below is checkable.
 
 ### Network access — every outbound call the app can make
 
@@ -217,7 +218,10 @@ All AI processing happens on your device, powered by Google AI Edge LiteRT-LM ru
 3. **On-device AI model** — a one-time ~1.5 GB download from Cloudflare R2, **only if you open the AI chat and choose to download it**. The bytes are SHA-256 pinned; after that the AI runs 100% offline. (`Constants.MODEL_URL`)
 4. **Report a parsing problem** — when you use this flow it opens `pennywise.zynth.dev` with the SMS text, its sender, and an RSA-encrypted device identifier (your Android ID plus a timestamp) pre-filled, and parses them server-side to show a preview. Nothing is sent unless you start this yourself. (`SmsReportUrlBuilder.kt`, `DeviceEncryption.kt`)
 5. **Cloud Backup** *(optional, off by default)* — only after you connect Google Drive (Play Store build, `drive.appdata` app folder via Play services) or your own WebDAV server (https only) and set a passphrase. Every upload is encrypted on the phone first (AES-256-GCM, PBKDF2-HMAC-SHA256); the provider only stores the encrypted file. The F-Droid build offers WebDAV only. ([docs/cloud-backup.md](docs/cloud-backup.md))
-6. **Links** (Discord, GitHub, Play Store, user guide, backup docs) open your browser — no background data.
+6. **Online voice in chat** *(optional, off until you agree)* — dictation runs on your phone's speech service, on-device by default. A language your phone can't recognize offline (e.g. Arabic) can be used online after a one-time prompt that names the service; your speech then goes to that service, not to PennyWise. No audio is recorded or kept. (`VoiceInput.kt`)
+7. **AI access** *(off until you connect an app)* — while an AI session you started is on, questions from Claude, ChatGPT or the PennyWise dashboard reach your phone through the PennyWise relay (`ai.pennywise.zynth.dev`, or your own self-hosted relay); your phone answers from its database. The relay terminates TLS, so it could read those answers; it is built never to store or log them, and you can run your own instead, and SMS text, full account numbers and notes never leave. See [docs/ai-access.md](docs/ai-access.md).
+8. **Webhook sync** *(off unless you add one)* — sends the data you choose (summary, transactions, budgets, accounts, subscriptions) to a URL you enter. (`WebhookDeliveryService.kt`)
+9. **Links** (Discord, GitHub, Play Store, user guide, backup docs) open your browser — no background data.
 
 Everything else stays on your phone.
 
@@ -307,7 +311,9 @@ adb install app/build/outputs/apk/standard/debug/app-standard-universal-debug.ap
   <img src="https://skillicons.dev/icons?i=hilt,room,coroutines" />
 </p>
 
-**Architecture**: MVVM • Jetpack Compose • Room • Coroutines • Hilt • Google AI Edge (on-device LLM) • Material Design 3
+**Architecture**: MVVM • Jetpack Compose • Room • Coroutines • Hilt • WorkManager • Google AI Edge LiteRT-LM (on-device LLM) • Material 3 Expressive
+
+**Modules**: `app` (Android) • `parser-core` (pure-Kotlin bank SMS parsers) • `shared` (Kotlin Multiplatform) • `iosApp` • `pennywise-web` (site & user guide) • `relay` (AI access relay)
 
 ## Community & Support
 
@@ -322,8 +328,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
 ```bash
-./gradlew test          # Run tests
-./gradlew lint   # Check style
+./init.sh                          # Format check, compile and test (CI also assembles the APK and runs lint)
+./init.sh parser                   # Just parser-core, when you only touched a bank parser
+./gradlew :app:lintStandardDebug   # Android Lint, as CI runs it
 ```
 
 ## Security

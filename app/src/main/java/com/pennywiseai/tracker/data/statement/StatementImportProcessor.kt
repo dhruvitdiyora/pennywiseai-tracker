@@ -3,6 +3,7 @@ package com.pennywiseai.tracker.data.statement
 import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.ledger.ledgerType
 import com.pennywiseai.tracker.data.mapper.toEntity
 import java.time.Duration
 import java.time.LocalDate
@@ -79,7 +80,7 @@ internal class StatementImportProcessor(
         )
         val byReference = nearby.groupBy { StatementTransactionEnricher.normalizedReference(it.reference) }
         // Money in vs out, as [StatementTransactionEnricher.isPossibleAmountDateMatch] compares it.
-        fun amountKey(t: TransactionEntity) = t.amount.stripTrailingZeros() to (t.transactionType == TransactionType.INCOME)
+        fun amountKey(t: TransactionEntity) = t.amount.stripTrailingZeros() to (t.ledgerType() == TransactionType.INCOME)
         val byAmount = nearby.groupBy(::amountKey)
 
         /** Unclaimed same-amount transactions on [from]..[to] that could be row [index], earliest first. */

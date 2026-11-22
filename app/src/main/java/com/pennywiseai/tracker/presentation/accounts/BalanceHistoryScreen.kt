@@ -350,7 +350,8 @@ private fun BalanceHistoryItem(
     onSaveEdit: () -> Unit,
     onCancelEdit: () -> Unit,
     onToggleExpand: () -> Unit,
-    clipboard: androidx.compose.ui.platform.ClipboardManager
+    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
     val isEditing = editingId == balance.id

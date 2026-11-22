@@ -1,7 +1,7 @@
 package com.pennywiseai.tracker.presentation.split
 
 import androidx.compose.material3.rememberModalBottomSheetState
-import com.pennywiseai.tracker.ui.screens.settings.glassDialog
+import com.pennywiseai.tracker.presentation.settings.glassDialog
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract

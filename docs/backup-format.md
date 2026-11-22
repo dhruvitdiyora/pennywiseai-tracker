@@ -84,17 +84,25 @@ one file format and every v1.x app can read it (older apps ignore the key):
 
 - `path` is the transaction's `receiptPath` (relative to `filesDir`);
   `data_base64` is the file's bytes, standard Base64. Both defaulted to `""`.
-- **Export** includes photos only when the caller opts in and only for `FULL`
-  exports. Settings has one toggle per path: *Include receipt photos* for
+- **Export** includes receipts only when the caller opts in and only for `FULL`
+  exports. Settings has one toggle per path: *Include receipts* for
   manual export (pref `export_include_receipts`, default **on**) and for
   Automatic Folder Backup (pref `folder_backup_include_receipts`, default
   **off**: it runs daily). Missing/unreadable files are skipped and logged.
+  A receipt is a JPEG photo or a PDF (`receipts/receipt_<ms>_<n>.pdf`, copied as
+  is). Photos always go in, with no size cap, as before PDFs. A PDF over 5 MB
+  (`ReceiptFiles.MAX_RECEIPT_BYTES`), or one that would take the backup past
+  50 MB of PDFs (`BackupReceipts.MAX_TOTAL_BYTES`), is left out, and the export
+  message (or, for the daily folder backup, its "Last backup" line) says how many.
 - **Import** treats `path` as untrusted: only `receipts/<name>` that resolves
   (canonically) directly inside `filesDir/receipts` is written. Absolute paths,
   `..`, nested dirs and backslashes are rejected. A receipt is written only if a
   transaction in the DB after the import points at that path (so a merge
   restores exactly the photos of the rows it kept), and an existing file is
-  never overwritten. Runs after the DB transaction commits.
+  never overwritten. Runs after the DB transaction commits. A PDF over 5 MB is
+  skipped: by its `data_base64` length before decoding, then by its decoded
+  size. The import message counts it only when no file is already at that path
+  (a merge onto the same phone keeps the copy it has). Photos restore at any size.
 - A transaction whose `receiptPath` file is missing shows "Receipt photo not
   included in this backup" on its detail screen.
 
@@ -259,3 +267,49 @@ Run them:
 When you touch the backup format, **add a regression test that decodes an
 older-shaped JSON fixture** (a raw string missing your new key) and asserts the
 default is applied — that's the only thing that protects real users' old files.
+
+## Taught message templates (#279)
+
+`preferences.app.taught_templates` is a defaulted list of `TaughtTemplate` (FULL
+exports only: its text names the bank and whatever a message always says). Fields
+and enums travel by name. A template this version can't fully understand stays in
+the list, and in the next export, but reads nothing. Restore is additive by `id`.
+
+## Settings (`preferences.settings`)
+
+Every portable setting travels in one defaulted, nullable `SettingsSnapshot`,
+keyed by its on-device DataStore name in typed maps (`booleans`, `ints`,
+`longs`, `strings`, `string_sets`), plus a few settings kept elsewhere:
+`webhook_interval_hours`, `app_language` (BCP 47 tags, `""` = follow the
+device; Android 13+), and FULL-only `tracked_notification_apps` and
+`learned_senders`.
+
+```json
+"settings": {
+  "booleans": { "is_amoled_mode": true, "dark_theme_enabled": null },
+  "strings": { "theme_style": "BRANDED", "user_name": "…" },
+  "string_sets": { "hidden_nav_tabs": ["chat"] },
+  "app_language": "ar"
+}
+```
+
+- **Which keys:** `UserPreferencesRepository.SettingsBackup`. Every key in
+  `PreferencesKeys` is in exactly one bucket: a typed allowlist (backed up),
+  `IN_LEGACY_SECTIONS` (still carried by `theme`/`sms`/`developer`/`app` with
+  their own merge rules), or `DEVICE_ONLY` (nudge/"seen" flags, delivery
+  watermarks, caches, one-shot migrations, App Lock, onboarding, the folder
+  backup's SAF grant). `SettingsBackupTest` fails on a new unclassified key.
+- **Privacy:** `SettingsBackup.FULL_ONLY` (name, AI prompt, account keys,
+  statement mappings) is left out of MASKED/ANONYMOUS exports. A profile
+  photo is a file on the old phone, so only a built-in `avatar://` choice
+  travels.
+- **Restore:** applied after the older sections, so the backup's value wins.
+  A present key is written, a present `null` resets it to the default, a
+  missing key is left alone (so a masked export never wipes the FULL-only
+  ones). Only allowlisted keys of the right type are read. `selected_profile_id`
+  goes through the import's profile-id map (unmapped = all profiles). Settings
+  then re-syncs the daily/weekly recap workers and redraws the widgets, and the
+  app language is applied last.
+- **Not backed up:** webhook profiles, logs and cursors (headers can hold
+  credentials, and a restore would start posting data), AI relay pairing,
+  voice-input language/consent, GPU fallback, widget caches.

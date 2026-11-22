@@ -1,17 +1,19 @@
 package com.pennywiseai.tracker.data.preferences
 
 /**
- * The toggleable / reorderable sections of the Home screen (#770). The fixed
- * header (balance, share prompt, cash-flow) is deliberately not here.
+ * The toggleable / reorderable sections of the Home screen (#770). Declaration
+ * order is the default display order: decisions first (what can I spend, am I
+ * over budget, what still needs a category, did the app catch my spending),
+ * reference detail last. The fixed header (balance card) is deliberately not here.
  *
- * Declaration order is NOT the display order: [HomeSectionLayout.DEFAULT] is.
- * Declaration order only decides where a section missing from a stored layout
- * is appended by [HomeSectionLayout.decode], so keep it stable - reordering it
- * would shift existing users' saved layouts.
+ * [visibleByDefault] false: a new user and an existing layout both get the section
+ * hidden, for the user to turn on in Home's section settings.
  */
-enum class HomeSection(val label: String) {
+enum class HomeSection(val label: String, val visibleByDefault: Boolean = true) {
     SAFE_TO_SPEND("Safe to spend"),
     BUDGETS("Budgets"),
+    UNSORTED("Needs a category"),
+    INSIGHTS("Insights", visibleByDefault = false),
     RECENT_TRANSACTIONS("Recent Transactions"),
     ACCOUNTS("Bank Accounts"),
     SUBSCRIPTIONS("Upcoming Subscriptions"),
@@ -24,35 +26,42 @@ enum class HomeSection(val label: String) {
 
 /**
  * Codec for the `home_sections` preference: comma-separated section names in
- * display order, a leading `!` marking a hidden one, e.g. `BUDGETS,!GROUPS,…`.
+ * display order, a leading `!` marking a hidden one, e.g. `BUDGETS,!GROUPS,…`,
+ * and the edits Home's section customisation makes to a layout.
  * Pure so it is unit-testable without DataStore.
  */
 object HomeSectionLayout {
     /**
-     * Order for installs with no saved layout (Cashiro's): recent transactions
-     * right after the summary card, then accounts and subscriptions, then the
-     * rest. Only affects a blank preference - a stored layout decodes as saved.
+     * Order for installs with no saved layout (Cashiro's, this fork): recent
+     * transactions right after the summary card, then goals, accounts and
+     * subscriptions, then the rest. Upstream's "needs a category" card stays near
+     * the top. Only affects a blank preference: a stored layout decodes as saved,
+     * and a section new to it is inserted at its declaration position.
      */
     val DEFAULT: List<Pair<HomeSection, Boolean>> = listOf(
         HomeSection.SAFE_TO_SPEND,
+        HomeSection.UNSORTED,
         HomeSection.RECENT_TRANSACTIONS,
         HomeSection.GOALS,
         HomeSection.ACCOUNTS,
         HomeSection.SUBSCRIPTIONS,
         HomeSection.BUDGETS,
+        HomeSection.INSIGHTS,
         HomeSection.LOANS,
         HomeSection.GROUPS,
         HomeSection.MONEY_IN_MOTION,
         HomeSection.ACTIVITY,
-    ).map { it to true }
+    ).map { it to it.visibleByDefault }.also { order ->
+        check(order.size == HomeSection.entries.size) { "HomeSectionLayout.DEFAULT must list every section" }
+    }
 
     fun encode(layout: List<Pair<HomeSection, Boolean>>): String =
         layout.joinToString(",") { (section, visible) -> (if (visible) "" else "!") + section.name }
 
     /**
      * Unknown names are dropped; enum values absent from the string are inserted
-     * visible at their default position (clamped to the end), so a section added
-     * in a later version shows up where a new user would see it.
+     * at their default position (clamped to the end) and visibility, so a section
+     * added in a later version shows up where, and as, a new user would see it.
      */
     fun decode(raw: String?): List<Pair<HomeSection, Boolean>> {
         if (raw.isNullOrBlank()) return DEFAULT
@@ -64,7 +73,29 @@ object HomeSectionLayout {
         val seen = parsed.mapTo(HashSet()) { it.first }
         val layout = parsed.toMutableList()
         HomeSection.entries.filter { it !in seen }
-            .forEach { layout.add(it.ordinal.coerceAtMost(layout.size), it to true) }
+            .forEach { layout.add(it.ordinal.coerceAtMost(layout.size), it to it.visibleByDefault) }
         return layout
     }
+
+    /**
+     * [section] swapped with the section [delta] places away. Unchanged when [section]
+     * isn't in [layout] or the move would pass either end.
+     */
+    fun move(layout: List<Pair<HomeSection, Boolean>>, section: HomeSection, delta: Int): List<Pair<HomeSection, Boolean>> {
+        val from = layout.indexOfFirst { it.first == section }
+        val to = from + delta
+        return if (from < 0 || to !in layout.indices) layout
+        else layout.toMutableList().also { java.util.Collections.swap(it, from, to) }
+    }
+
+    /**
+     * [layout] put in [order] (a drag-and-drop result), each section keeping its own
+     * visibility. Sections missing from [order] keep their relative order at the end.
+     */
+    fun reorder(layout: List<Pair<HomeSection, Boolean>>, order: List<HomeSection>): List<Pair<HomeSection, Boolean>> =
+        layout.sortedBy { order.indexOf(it.first).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }
+
+    /** [section] shown or hidden in place. */
+    fun withVisibility(layout: List<Pair<HomeSection, Boolean>>, section: HomeSection, visible: Boolean): List<Pair<HomeSection, Boolean>> =
+        layout.map { if (it.first == section) section to visible else it }
 }

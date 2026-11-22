@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.accounts
 
+import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.material3.ButtonDefaults
 
 import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
@@ -64,6 +65,16 @@ import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
@@ -88,6 +99,10 @@ import com.pennywiseai.tracker.data.repository.CardRewardsRepository
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
 import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
+import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.theme.*
 import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,11 +111,12 @@ fun ManageAccountsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToAddAccount: () -> Unit,
     onNavigateToBalanceHistory: (bankName: String, accountLast4: String) -> Unit,
+    onNavigateToNetWorth: () -> Unit = {},
     viewModel: ManageAccountsViewModel = hiltViewModel(),
     onNavigateToAccountDetail: ((bankName: String, accountLast4: String) -> Unit)? = null,
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Card rewards: every linked card's figures for the tiles, and the picker.
     val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
     var rewardsSheet by remember { mutableStateOf<RewardsSheetTarget?>(null) }
@@ -120,7 +136,7 @@ fun ManageAccountsScreen(
     // source + target selection + confirmation in one self-contained flow.
     var showMergeSheet by remember { mutableStateOf(false) }
     var showSupportDialog by remember { mutableStateOf(false) }
-    val pendingProfileReassign by viewModel.pendingProfileReassign.collectAsState()
+    val pendingProfileReassign by viewModel.pendingProfileReassign.collectAsStateWithLifecycle()
     val dismissedDuplicates = remember { mutableStateListOf<String>() }
     val accountDuplicate = BankAccountMergeStore
         .duplicatePairs(uiState.accounts)
@@ -334,6 +350,30 @@ fun ManageAccountsScreen(
                         )
                     }
                 }
+
+                item(key = "net_worth") {
+                    ListItemCardV2(
+                        title = stringResource(R.string.net_worth_title),
+                        subtitle = stringResource(R.string.net_worth_summary_hint),
+                        amount = "",
+                        leadingContent = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ShowChart,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        trailingContent = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = onNavigateToNetWorth
+                    )
+                }
+
 
                 // The first section needs no extra gap above its header.
                 var sectionsShown = 0

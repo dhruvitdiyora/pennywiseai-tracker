@@ -1,5 +1,17 @@
 package com.pennywiseai.tracker.ui.components.cards
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.loan
+import com.pennywiseai.tracker.ui.theme.money
+import com.pennywiseai.tracker.ui.theme.spending
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.pennywiseai.tracker.utils.AppDates
@@ -20,7 +32,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,12 +49,11 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +72,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import android.view.HapticFeedbackConstants
@@ -70,8 +80,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.LongArrow
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
-import com.pennywiseai.tracker.ui.effects.frostedBlur
-import dev.chrisbanes.haze.HazeState
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.income_dark
 import com.pennywiseai.tracker.ui.theme.income_light
@@ -81,7 +89,7 @@ import com.pennywiseai.tracker.ui.components.AnimatedCurrencyText
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.utils.formatBalance
+import com.pennywiseai.tracker.data.database.entity.formatBalance
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.text.BasicText
@@ -167,6 +175,8 @@ fun BalanceCard(
     totalAvailableCredit: BigDecimal = BigDecimal.ZERO,
     forecast: SpendForecast? = null,
     onAccountClick: (String, String) -> Unit = { _, _ -> },
+    /** Opens Net worth from a labelled link in the expanded card; null hides the link. */
+    onOpenNetWorth: (() -> Unit)? = null,
     initiallyExpanded: Boolean = false,
     modifier: Modifier = Modifier,
     blurEffects: Boolean = false,
@@ -408,6 +418,33 @@ fun BalanceCard(
                                 isBalanceHidden = isBalanceHidden,
                                 onAccountClick = onAccountClick,
                             )
+                        }
+
+                        // Named for where it goes: Net worth takes off cards and loans,
+                        // so its figure isn't this total.
+                        if (onOpenNetWorth != null) {
+                            val netWorthLabel = stringResource(R.string.net_worth_title)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(Dimensions.CornerRadius.medium))
+                                    .clickable(onClickLabel = netWorthLabel, role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenNetWorth)
+                                    .defaultMinSize(minHeight = Dimensions.Component.minTouchTarget),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = netWorthLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(Dimensions.Icon.small)
+                                )
+                            }
                         }
 
                         // Room for the chevron that overlays the card's bottom edge.
@@ -1171,7 +1208,6 @@ private fun MiniSparkline(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
-    val isDark = isSystemInDarkTheme()
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -1198,7 +1234,7 @@ private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
-                    color = if (isDark) expense_dark else expense_light,
+                    color = MaterialTheme.colorScheme.expense,
                     modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
                 )
             }
@@ -1257,7 +1293,8 @@ private fun CurrencyChip(
 private fun SummaryItem(
     label: String,
     value: String,
-    accentColor: Color
+    accentColor: Color,
+    valueColor: Color = accentColor
 ) {
     Row {
         // Colored left-border accent bar
@@ -1274,8 +1311,8 @@ private fun SummaryItem(
         Column {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleSmall,
-                color = accentColor,
+                style = MaterialTheme.typography.titleSmall.money(),
+                color = valueColor,
                 fontWeight = FontWeight.Bold,
                 // Keep the amount on one line — never break a "MZN52,245.26" into
                 // one-character-per-line text when the column gets narrow.

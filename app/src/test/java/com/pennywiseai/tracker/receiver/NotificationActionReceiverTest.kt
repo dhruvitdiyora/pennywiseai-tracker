@@ -5,10 +5,10 @@ import com.pennywiseai.tracker.data.database.dao.*
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.ledger.BalanceCalculator
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.usecase.DeleteTransactionUseCase
-import com.pennywiseai.tracker.utils.BalanceCalculator
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -165,7 +165,7 @@ class NotificationActionReceiverTest {
         transactionRepository = object : TransactionRepository(
             transactionDao,
             splitDao,
-            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
+            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext, {}) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
             override suspend fun getTransactionById(id: Long): TransactionEntity? = transactions[id]
             override suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean) {
                 val current = transactions[transaction.id]
@@ -201,7 +201,8 @@ class NotificationActionReceiverTest {
         accountBalanceRepository = object : AccountBalanceRepository(
             accountBalanceDao,
             transactionDao,
-            TestDb()
+            TestDb(),
+            io.mockk.mockk(relaxed = true)
         ) {
             override suspend fun applyDeleteBalanceShift(transaction: TransactionEntity) {
                 val bank = transaction.bankName ?: return

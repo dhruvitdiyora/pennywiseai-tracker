@@ -26,7 +26,6 @@
     <string name="permission_title">Activer la détection automatique des transactions</string>
     <string name="permission_description">PennyWise peut automatiquement détecter et catégoriser vos transactions bancaires à partir de SMS et vous faire gagner du temps et de l\'effort.</string>
     <string name="permission_privacy_title">Votre vie privée est importante</string>
-    <string name="permission_privacy_points">• Seuls les messages de transaction sont traités\n• Toutes les données restent sur votre appareil\n• Aucun message personnel n\'est lu\n• Vous pouvez révoquer l\'accès à tout moment dans les paramètres</string>
     <string name="permission_notification_title">Activer l\'accès aux notifications bancaires</string>
     <string name="permission_notification_description">Permettre à PennyWise de lire les notifications de transactions des applications bancaires prises en charge. Cela permet de capturer les achats lorsque les SMS sont retardés ou indisponibles.</string>
     <string name="permission_notification_enabled">Accès aux notifications activé</string>
@@ -163,8 +162,6 @@
     <string name="onboarding_selected_cd">Sélectionné</string>
     <string name="onboarding_permission_title">Activer la détection automatique</string>
     <string name="onboarding_permission_body">PennyWise peut automatiquement détecter et catégoriser vos transactions bancaires à partir de messages SMS.</string>
-    <string name="onboarding_permission_granted">Autorisations accordées ! Appuyez sur Continuer pour continuer.</string>
-    <string name="onboarding_enable_permissions">Activer les autorisations</string>
     <string name="onboarding_scan_in_progress">Analyse de vos messages...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">Message %1$d / %2$d traité</item>
@@ -216,16 +213,12 @@
     <string name="chat_dismiss">Refuser</string>
     <string name="chat_input_placeholder">Demandez-moi ou dites-moi ce que vous avez dépensé…</string>
     <string name="chat_send">Envoyer</string>
-    <string name="chat_memory_almost_full">Mémoire de chat presque pleine! Nettoyez le chat pour continuer.</string>
-    <string name="chat_memory_warning">La mémoire du chat est à %1$d%% pleine. Pensez à la vider.</string>
-    <string name="chat_memory_usage">La mémoire du chat est remplie à %1$d%%.</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="one">Qwen 2.5 1.5B • Message %1$d</item>
         <item quantity="other">Qwen 2.5 1.5B • Messages %1$d</item>
     </plurals>
     <string name="chat_stats_tokens">Jetons %1$s</string>
     <string name="chat_stats_tokens_of_max">Jetons %1$s / %2$s</string>
-    <string name="chat_stats_system_tokens">Système: %1$s</string>
     <string name="chat_context_usage">Contexte d\'utilisation</string>
     <string name="chat_context_percent">%1$d %%</string>
     <string name="chat_collapse">Réduire</string>
@@ -235,13 +228,7 @@
     <string name="chat_thinking_checking">Vérification de vos transactions…</string>
     <string name="chat_thinking_crunching">Craquage des nombres…</string>
     <string name="chat_thinking_one_moment">Un instant…</string>
-    <string name="chat_empty_title">Ajouter une dépense ou poser une question à ce sujet</string>
-    <string name="chat_empty_body">Essayez l\'une de ces instructions</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">café 120 chez Starbucks</string>
-    <string name="chat_example_prompt_salary">a reçu 50000 salaires aujourd\'hui</string>
-    <string name="chat_example_prompt_groceries">Combien d\'épiceries ce mois-ci?</string>
-    <string name="chat_example_prompt_spent">Combien ai-je dépensé ce mois-ci?</string>
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">Ajouter un revenu?</string>
     <string name="chat_action_add_expense">Ajouter une dépense?</string>
@@ -253,9 +240,13 @@
     <string name="chat_action_update">Mise à jour</string>
     <string name="chat_action_change_merchant">marchand → %1$s</string>
     <string name="chat_action_change_category">Catégorie → %1$s</string>
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">Impossible d\'appliquer ceci: %1$s</string>
-    <string name="chat_error_memory_full">La mémoire du chat est pleine. Veuillez effacer le chat pour continuer.</string>
     <string name="chat_error_model_downloading">Le modèle est en cours de téléchargement. Veuillez patienter.</string>
     <string name="chat_error_model_not_downloaded">Modèle IA non téléchargé. Allez dans Paramètres pour télécharger.</string>
     <string name="chat_error_generate_failed">Impossible de générer la réponse</string>

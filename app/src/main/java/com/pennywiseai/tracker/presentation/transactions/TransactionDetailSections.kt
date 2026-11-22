@@ -1,10 +1,14 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.domain.loan.LoanMath
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.expense_light
 import com.pennywiseai.tracker.ui.theme.expense_dark
 import com.pennywiseai.tracker.ui.theme.income_light
 import com.pennywiseai.tracker.ui.theme.income_dark
-import com.pennywiseai.tracker.presentation.people.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
@@ -121,7 +125,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.loan_dark
 import com.pennywiseai.tracker.ui.theme.loan_light
 import com.pennywiseai.tracker.ui.theme.warning
-import com.pennywiseai.tracker.utils.BalanceDiscrepancy
+import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
@@ -131,7 +135,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.ui.graphics.Color
 import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.utils.formatAmount
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import java.time.format.FormatStyle
 
 /*
@@ -144,6 +148,7 @@ import java.time.format.FormatStyle
 @Composable
 internal fun TxnDetailReadOnlyBody(
     transaction: TransactionEntity,
+    settled: Boolean,
     primaryCurrency: String,
     convertedAmount: BigDecimal?,
     viewModel: TransactionDetailViewModel,
@@ -156,6 +161,7 @@ internal fun TxnDetailReadOnlyBody(
     modifier: Modifier = Modifier,
     towardGoals: @Composable () -> Unit = {},
     splitWith: @Composable () -> Unit = {},
+    whatWasThis: @Composable () -> Unit = {},
 ) {
     val currentAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
     val receiptMissing by viewModel.receiptMissing.collectAsStateWithLifecycle()
@@ -178,7 +184,8 @@ internal fun TxnDetailReadOnlyBody(
             transaction = transaction,
             merchantTitle = merchantTitle,
             primaryCurrency = primaryCurrency,
-            convertedAmount = convertedAmount
+            convertedAmount = convertedAmount,
+            settled = settled
         ) {
             TxnDetailReceiptRows(
                 transaction = transaction,
@@ -189,6 +196,9 @@ internal fun TxnDetailReadOnlyBody(
                 balanceCurrency = accountCurrency ?: transaction.currency
             )
         }
+
+        // "What was this?" (upstream): asks an unclassified row what it was.
+        whatWasThis()
 
         // Goals this transaction counts toward (#914) and who it's split with (#346).
         towardGoals()
@@ -218,6 +228,7 @@ internal fun TxnDetailReadOnlyBody(
         GroupedList {
             if (showLoanRow) {
                 TxnDetailLoanRow(
+                    transaction = transaction,
                     position = ListItemPosition.Top,
                     loan = loan,
                     onMark = { viewModel.showMarkAsLoanSheet() },
@@ -238,9 +249,32 @@ internal fun TxnDetailReadOnlyBody(
         }
 
         receiptUri?.let { uri ->
+            // A PDF opens in the phone's PDF viewer; a photo opens full screen here. With no
+            // PDF viewer installed there's nothing to tap through to, so the card says so.
+            val pdfIntent = remember(uri) { viewModel.pdfReceiptViewIntent() }
+            var canOpen by remember(pdfIntent) { mutableStateOf(true) }
+            // Asked again on each return, so a viewer installed meanwhile is picked up.
+            LifecycleResumeEffect(pdfIntent) {
+                canOpen = pdfIntent == null || pdfIntent.resolveActivity(context.packageManager) != null
+                onPauseOrDispose { }
+            }
             ReceiptAttachmentCard(
                 model = uri,
-                onView = viewModel::showFullScreenReceipt,
+                canOpen = canOpen,
+                onView = {
+                    if (pdfIntent == null) {
+                        viewModel.showFullScreenReceipt()
+                    } else {
+                        try {
+                            context.startActivity(pdfIntent)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            Toast.makeText(context, R.string.txn_detail_receipt_no_pdf_app, Toast.LENGTH_SHORT).show()
+                        } catch (_: SecurityException) {
+                            // A viewer whose activity needs a permission we don't hold.
+                            Toast.makeText(context, R.string.txn_detail_receipt_no_pdf_app, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
                 onShare = {
                     val shareUri = viewModel.getReceiptShareUri()
                     if (shareUri == null) {
@@ -676,12 +710,35 @@ private fun TxnDetailCategoryTile(category: String) {
 // ── Loan + mismatch ───────────────────────────────────────────────────────
 
 /**
+ * How a loan-linked row divides: the part on the loan and the part that counts
+ * as your own spend or income (#831), e.g. "1,000 on the loan · 500 your spending".
+ */
+@Composable
+private fun loanPartText(transaction: TransactionEntity): String {
+    val loanPart = (transaction.loanContribution ?: transaction.amount).min(transaction.amount)
+    val ownPart = transaction.amount - loanPart
+    val onLoan = stringResource(
+        R.string.txn_detail_loan_part,
+        CurrencyFormatter.formatCurrency(loanPart, transaction.currency)
+    )
+    if (ownPart.signum() <= 0) return onLoan
+    val own = CurrencyFormatter.formatCurrency(ownPart, transaction.currency)
+    val ownText = if (transaction.transactionType == TransactionType.INCOME) {
+        stringResource(R.string.txn_detail_loan_own_income, own)
+    } else {
+        stringResource(R.string.txn_detail_loan_own_spend, own)
+    }
+    return "$onLoan · $ownText"
+}
+
+/**
  * The loan this transaction is linked to (tap to open it, or unmark it), or an
  * invitation to mark the transaction as a loan.
  */
 @Composable
 private fun TxnDetailLoanRow(
     position: ListItemPosition,
+    transaction: TransactionEntity,
     loan: LoanEntity?,
     onMark: () -> Unit,
     onOpen: (Long) -> Unit,
@@ -689,7 +746,7 @@ private fun TxnDetailLoanRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     if (loan != null) {
-        val loanColor = if (isAppInDarkTheme()) loan_dark else loan_light
+        val loanColor = scheme.loan
         GroupedRow(position = position, onClick = { onOpen(loan.id) }) {
             IconTile(
                 icon = Icons.Default.SwapHoriz,
@@ -699,12 +756,20 @@ private fun TxnDetailLoanRow(
                 glyphSize = Dimensions.Icon.inline
             )
             RowLabels(
-                title = if (loan.direction == LoanDirection.LENT) {
-                    stringResource(R.string.txn_detail_loan_lent_to, loan.personName)
-                } else {
-                    stringResource(R.string.txn_detail_loan_borrowed_from, loan.personName)
+                // This row's own role on the loan: a repayment isn't "Borrowed from".
+                title = run {
+                    val principal = LoanMath.isPrincipal(loan.direction, transaction.transactionType)
+                    stringResource(
+                        when {
+                            loan.direction == LoanDirection.LENT && principal -> R.string.txn_detail_loan_lent_to
+                            loan.direction == LoanDirection.LENT -> R.string.txn_detail_loan_repaid_by
+                            principal -> R.string.txn_detail_loan_borrowed_from
+                            else -> R.string.txn_detail_loan_repaid_to
+                        },
+                        loan.personName
+                    )
                 },
-                subtitle = stringResource(R.string.txn_detail_ui_loan_view)
+                subtitle = loanPartText(transaction)
             )
             // Unmark-as-loan (#444): removes the loan link; deletes the loan
             // too if no other transactions are linked.
@@ -768,9 +833,12 @@ private fun TxnDetailMismatchCard(
                 )
                 Text(
                     text = stringResource(
-                        R.string.txn_detail_balance_mismatch_value,
+                        R.string.txn_detail_balance_mismatch_since,
                         CurrencyFormatter.formatCurrency(discrepancy.delta.abs(), discrepancy.currency),
-                        CurrencyFormatter.formatCurrency(discrepancy.expected, discrepancy.currency)
+                        CurrencyFormatter.formatCurrency(discrepancy.expected, discrepancy.currency),
+                        // Where the check starts (the previous balance SMS), so moving an
+                        // adjustment outside it explains a mismatch coming back (#1022).
+                        discrepancy.since?.format(AppDates.dayMonthTimeFormatter()).orEmpty()
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = scheme.onSurface

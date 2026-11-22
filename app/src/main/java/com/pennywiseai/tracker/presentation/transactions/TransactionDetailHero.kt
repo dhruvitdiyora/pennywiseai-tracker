@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -78,7 +79,7 @@ import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
 import com.pennywiseai.tracker.ui.theme.transfer
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.utils.formatAmount
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import java.math.BigDecimal
 
 /*
@@ -152,6 +153,8 @@ internal fun TxnDetailReceipt(
     primaryCurrency: String,
     convertedAmount: BigDecimal?,
     modifier: Modifier = Modifier,
+    // True briefly after the user's own Save: the avatar morphs into a check.
+    settled: Boolean = false,
     details: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -202,6 +205,7 @@ internal fun TxnDetailReceipt(
                         transaction = transaction,
                         merchantTitle = merchantTitle,
                         background = cardColor,
+                        settled = settled,
                         modifier = Modifier.widthIn(max = pillMax)
                     )
                     DashedLine(modifier = Modifier.weight(1f), color = ruleColor)
@@ -269,6 +273,7 @@ private fun TxnDetailMerchantPill(
     transaction: TransactionEntity,
     merchantTitle: String,
     background: Color,
+    settled: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -301,13 +306,14 @@ private fun TxnDetailMerchantPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            TxnDetailHeroAvatar(
-                merchantName = transaction.merchantName,
-                category = transaction.category,
-                size = PillAvatarSize,
-                background = background,
-                modifier = avatarModifier
-            )
+            SettledCheck(settled = settled, size = PillAvatarSize, modifier = avatarModifier) {
+                TxnDetailHeroAvatar(
+                    merchantName = transaction.merchantName,
+                    category = transaction.category,
+                    size = PillAvatarSize,
+                    background = background
+                )
+            }
             Text(
                 text = merchantTitle,
                 style = MaterialTheme.typography.titleMedium,

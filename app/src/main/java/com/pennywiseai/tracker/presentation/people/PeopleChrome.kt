@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.people
 
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -179,31 +180,6 @@ internal fun PeopleExtendedFab(
         shape = if (expanded) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
-}
-
-/** Borderless fields on the card surface: the fill is the only container. */
-@Composable
-internal fun tonalTextFieldColors(
-    container: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-): TextFieldColors {
-    val scheme = MaterialTheme.colorScheme
-    return TextFieldDefaults.colors(
-        focusedContainerColor = container,
-        unfocusedContainerColor = container,
-        disabledContainerColor = container,
-        errorContainerColor = container,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        disabledIndicatorColor = Color.Transparent,
-        errorIndicatorColor = Color.Transparent,
-        focusedLabelColor = scheme.primary,
-        unfocusedLabelColor = scheme.onSurfaceVariant,
-        disabledLabelColor = scheme.onSurfaceVariant,
-        focusedPlaceholderColor = scheme.onSurfaceVariant,
-        unfocusedPlaceholderColor = scheme.onSurfaceVariant,
-        disabledTextColor = scheme.onSurface.copy(alpha = Dimensions.Alpha.medium),
-        disabledTrailingIconColor = scheme.onSurfaceVariant,
     )
 }
 

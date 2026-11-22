@@ -1,9 +1,9 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.AmountRangeValidation
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.common.TransactionAmountFilter
-import com.pennywiseai.tracker.presentation.common.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.parseAmountRange
 import java.time.LocalDate
 

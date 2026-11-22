@@ -20,6 +20,7 @@ object BankParserFactory {
         JuspayParser(),
         CashfreeParser(),  // Cashfree payment gateway (India) — grouped with other aggregators
         SliceParser(),
+        PhonePeWalletParser(),  // PhonePe wallet (India); wallet messages only
         SuryodayBankParser(),  // Suryoday Small Finance Bank (India) — SSFBNK
         CredParser(),
         LazyPayParser(),
@@ -87,6 +88,7 @@ object BankParserFactory {
         NavyFederalParser(),  // Navy Federal Credit Union (USA)
         AdelFiParser(),  // AdelFi Credit Union (USA)
         AlecuBankParser(),  // ALECU Credit Union (USA)
+        BelarusbankParser(), // Belarusbank (Belarus)
         PriorbankParser(),  // Priorbank (Belarus)
         AlinmaBankParser(),  // Alinma Bank (Saudi Arabia)
         NabilBankParser(),  // Nabil Bank (Nepal) — must be before NMBBankParser (NMB handles NABIL senders broadly)
@@ -120,6 +122,7 @@ object BankParserFactory {
         DhanlaxmiBankParser(),  // Dhanlaxmi Bank (India)
         DOPBankParser(),  // Department of Post (India)
         HuntingtonBankParser(),  // Huntington Bank (USA)
+        StandardCharteredBangladeshParser(),  // StanChartBD, must precede shared-brand parsers
         StandardCharteredNigeriaParser(),  // Standard Chartered Bank Nigeria - must precede the India/Pakistan parser (shared sender)
         StandardCharteredBankParser(),  // Standard Chartered Bank (India and Pakistan)
         EquitasBankParser(),  // Equitas Small Finance Bank (India)
@@ -159,6 +162,8 @@ object BankParserFactory {
         SNBAlAhliBankParser(),  // Saudi National Bank / Al Ahli Bank (Saudi Arabia)
         STCBankParser(),  // STC Bank (Saudi Arabia)
         SabbBankParser(),  // SABB - Saudi Awwal Bank (Saudi Arabia)
+        MobilyPayParser(),  // Mobily Pay (Saudi Arabia)
+        BarqParser(),  // Barq (Saudi Arabia)
         D360BankParser(),  // D360 Bank (Saudi Arabia)
         MBankCZParser(),  // mBank CZ (Czech Republic)
         SparkasseRheinMaasParser(),  // Sparkasse Rhein-Maas (Germany)
@@ -171,7 +176,8 @@ object BankParserFactory {
         NationalSavingsBankParser(),  // National Savings Bank / NSB (Sri Lanka)
         NDBBankParser(),  // National Development Bank / NDB (Sri Lanka)
         ComBankParser(),  // Commercial Bank of Ceylon / ComBank (Sri Lanka) (#848)
-        CityBankBangladeshParser(), // City Bank PLC (Bangladesh)
+        CityBankBangladeshParser(),
+        IFICBangladeshParser(),  // IFIC Bank (Bangladesh) // City Bank PLC (Bangladesh)
         BRACBankParser(),  // BRAC Bank (Bangladesh) (#943)
         BkashParser(),  // bKash (Bangladesh) — mobile money
         AccessBankParser(),  // Access Bank (Nigeria)

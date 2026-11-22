@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.shared.domain.money.MinorUnits
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.presentation.add.AddErrorBanner
 import com.pennywiseai.tracker.presentation.add.AddSectionLabel
@@ -87,8 +89,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Amount fields accept digits with one optional decimal point. */
-internal val amountInput = Regex("^\\d*\\.?\\d{0,2}$")
+/** Amount fields accept digits with one optional decimal point, up to [currency]'s decimals (3 for JOD). */
+internal fun amountInput(currency: String) = Regex("^\\d*\\.?\\d{0,${MinorUnits.digits(currency)}}$")
 
 /**
  * New / edit goal, in the budget editor's chrome: large collapsing title,
@@ -108,6 +110,8 @@ fun GoalEditScreen(
     val errors = if (state.showErrors) form.errors(viewModel.today, state.original) else emptySet()
     val perMonth = form.perMonth(viewModel.today, state.original, state.contributions)
     var showDatePicker by remember { mutableStateOf(false) }
+    // Closing the picker would hand focus back to a text field and pop its keyboard up again.
+    val focusManager = LocalFocusManager.current
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -180,7 +184,7 @@ fun GoalEditScreen(
                         isError = GoalFieldError.DUE_NOT_AFTER_TODAY in errors,
                         error = stringResource(R.string.goal_edit_error_due),
                         shape = ListItemPosition.Bottom.toShape(),
-                        onClick = { showDatePicker = true },
+                        onClick = { focusManager.clearFocus(); showDatePicker = true },
                     )
                 }
 
@@ -197,7 +201,7 @@ fun GoalEditScreen(
                         )
                         TextField(
                             value = form.target,
-                            onValueChange = { v -> if (v.matches(amountInput)) viewModel.update { it.copy(target = v) } },
+                            onValueChange = { v -> if (v.matches(amountInput(form.currency))) viewModel.update { it.copy(target = v) } },
                             label = { Text(stringResource(R.string.goal_edit_target), fontWeight = FontWeight.SemiBold) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -211,7 +215,7 @@ fun GoalEditScreen(
                     if (!state.isEditing) {
                         TextField(
                             value = form.alreadySaved,
-                            onValueChange = { v -> if (v.matches(amountInput)) viewModel.update { it.copy(alreadySaved = v) } },
+                            onValueChange = { v -> if (v.matches(amountInput(form.currency))) viewModel.update { it.copy(alreadySaved = v) } },
                             label = { Text(stringResource(R.string.goal_edit_already_saved), fontWeight = FontWeight.SemiBold) },
                             prefix = { Text(CurrencyFormatter.getCurrencySymbol(form.currency)) },
                             singleLine = true,

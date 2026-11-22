@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Review screen -->
+    <string name="review_title">Reviews</string>
+    <string name="review_back">Back</string>
+    <string name="review_share">Share</string>
+    <string name="review_export_pdf">Export PDF</string>
+    <!-- Paywall list of what Pro includes -->
+    <string name="upgrade_feature_pdf_reports">Monthly and yearly PDF reports</string>
+    <string name="review_export_pdf_failed">Couldn\'t create the PDF. Try again.</string>
+    <!-- Shown instead of a PDF while the user hides amounts in the app: the report prints them -->
+    <string name="review_export_pdf_amounts_hidden">Show amounts to export a PDF report.</string>
+    <string name="review_kind_week">Week</string>
+    <string name="review_kind_month">Month</string>
+    <string name="review_kind_year">Year</string>
+    <string name="review_older">Earlier period</string>
+    <string name="review_newer">Later period</string>
+    <string name="review_empty">Nothing recorded in this period.</string>
+    <string name="review_spent">Spent</string>
+    <string name="review_income">Income recorded</string>
+    <string name="review_transactions">Transactions</string>
+    <string name="review_by_month">By month</string>
+    <string name="review_categories_changed">What changed most</string>
+    <string name="review_categories_top">Top categories</string>
+    <!-- %1$d = year -->
+    <string name="review_year_so_far">%1$d so far</string>
+    <!-- %1$d = percent, %2$s = what it is compared with -->
+    <string name="review_change_less">%1$d%% less than %2$s</string>
+    <string name="review_change_more">%1$d%% more than %2$s</string>
+    <!-- %1$s = what it is compared with -->
+    <string name="review_change_same">About the same as %1$s</string>
+    <string name="review_target_week">the week before</string>
+    <string name="review_target_cycle">the previous cycle</string>
+    <!-- %1$d = year -->
+    <string name="review_target_same_span">the same period in %1$d</string>
+    <string name="review_coverage">Based on recorded transactions. Cash you didn\'t add isn\'t included.</string>
+    <!-- %1$s, %2$s = first and last recorded dates -->
+    <string name="review_coverage_span">Based on transactions recorded from %1$s to %2$s. Cash you didn\'t add isn\'t included.</string>
+
+    <!-- PDF report: printed, so worded for paper rather than the screen -->
+    <string name="review_pdf_title">PennyWise report</string>
+    <!-- %1$s = profile name, or "All profiles" -->
+    <string name="review_pdf_profile">Profile: %1$s</string>
+    <!-- %1$s = date the report was made -->
+    <string name="review_pdf_created">Created %1$s</string>
+    <string name="review_pdf_net">Net</string>
+    <string name="review_pdf_category">Category</string>
+    <string name="review_pdf_amount">Amount</string>
+    <!-- Column heading. %1$s = what it is compared with, e.g. "September" or "the previous cycle" -->
+    <string name="review_pdf_change">Change from %1$s</string>
+    <string name="review_pdf_merchants">Top merchants</string>
+    <string name="review_pdf_merchant">Merchant</string>
+    <string name="review_pdf_month">Month</string>
+    <!-- %1$d = this page, %2$d = number of pages -->
+    <string name="review_pdf_page">Page %1$d of %2$d</string>
+
+    <!-- Home -->
+    <string name="home_menu_share_card">Share card</string>
+    <!-- %1$s = year -->
+    <string name="review_banner_year_title">Your %1$s in review</string>
+    <string name="review_banner_year_subtitle">Where the year went, from what you recorded</string>
+
+    <!-- Weekly recap -->
+    <string name="settings_weekly_summary_title">Weekly recap</string>
+    <string name="settings_weekly_summary_subtitle">Last week\'s spending compared with the week before</string>
+    <string name="settings_weekly_summary_needs_permission">Allow notifications for PennyWise to get the weekly recap.</string>
+    <string name="notif_weekly_channel_name">Weekly recap</string>
+    <string name="notif_weekly_channel_description">A short recap of last week\'s spending</string>
+    <!-- %1$s = amount -->
+    <string name="notif_weekly_title">Last week you spent %1$s</string>
+</resources>

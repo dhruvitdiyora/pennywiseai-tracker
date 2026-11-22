@@ -117,7 +117,8 @@ class DeleteTransactionUseCaseTest {
         accountBalanceRepository = object : AccountBalanceRepository(
             acctDao,
             transactionDao,
-            TestDb()
+            TestDb(),
+            io.mockk.mockk(relaxed = true)
         ) {
             override suspend fun applyDeleteBalanceShift(transaction: TransactionEntity) {
                 balanceShiftTransactions.add(transaction)
@@ -131,7 +132,7 @@ class DeleteTransactionUseCaseTest {
         transactionRepository = object : TransactionRepository(
             transactionDao,
             splitDao,
-            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
+            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext, {}) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
             override suspend fun getTransactionById(id: Long): TransactionEntity? = transactions[id]
             override suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean) {
                 val current = transactions[transaction.id]

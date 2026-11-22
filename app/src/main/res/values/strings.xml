@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PennyWise AI - Expense Tracker</string>
+    <string name="app_name" translatable="false">PennyWise</string>
     <string name="widget_name_budget">Budget Overview</string>
     <string name="widget_description_budget">Shows your monthly budget progress, savings, and daily allowance at a glance.</string>
     <string name="widget_loading">Loading widget…</string>
@@ -631,7 +631,6 @@
     <string name="appearance_style_branded">Default</string>
     <string name="appearance_style_branded_subtitle">Rose Pine colors</string>
     <string name="appearance_selected">Selected</string>
-    <string name="appearance_font_system_subtitle">System</string>
     <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose accent</string>
     <string name="appearance_accent_iris">Iris accent</string>
@@ -676,7 +675,26 @@
     <string name="duplicate_accounts_message">Differences in bank SMS formats or earlier parsing may have created duplicate accounts with three and four digits. If %1$s and %2$s are the same account, merge them? Transactions will move to the four-digit account, its balance history will be kept, and future SMS will use it automatically.</string>
     <string name="duplicate_accounts_merge">Merge and remember</string>
     <string name="duplicate_accounts_keep">Keep separate</string>
-    <!-- Batch edit (multi-field edit of selected transactions) -->
+    <!-- Docked nav action: a finished scan's result, shown for a beat in place of the icon -->
+    <string name="dock_result_new">+%1$d</string>
+    <string name="dock_result_many">%1$d+</string>
+    <plurals name="dock_result_description">
+        <item quantity="one">%1$d new transaction</item>
+        <item quantity="other">%1$d new transactions</item>
+    </plurals>
+    <!-- AI chat: the badge by the latest reply's mascot. Saved: the rows of an Add card were just saved -->
+    <string name="chat_badge_saved">Saved</string>
+    <!-- Developer mode: a screen showing the mascot in every shape and mood, for checking it on a device -->
+    <string name="mascot_playground_title">Mascot playground</string>
+    <string name="mascot_playground_subtitle">Every shape and mood, and the Chat tab\'s reactions</string>
+    <string name="mascot_playground_back">Back</string>
+    <string name="mascot_playground_hint">Tap to poke it. Drag to have it watch your finger.</string>
+    <!-- The slider for the figure a shape draws (how full a jar is, where a gauge's needle sits). %1$d is a percentage -->
+    <string name="mascot_playground_value">Value: %1$d%%</string>
+    <string name="mascot_playground_reactions_title">Chat tab reactions</string>
+    <string name="mascot_playground_reactions_body">Each button announces a save the way a real one does, so the Chat tab below reacts. Nothing is saved. A tap during a reaction folds into it.</string>
+    <string name="mascot_playground_grid_title">Every shape and mood</string>
+    <string name="mascot_playground_grid_body">Tap one to show it above.</string>
     <string name="batch_edit_menu">Edit details</string>
     <string name="batch_edit_title">Edit transactions</string>
     <string name="batch_edit_subtitle">Changes apply to %1$d selected</string>
@@ -705,7 +723,6 @@
     <string name="batch_edit_failed">Couldn’t apply the changes. Nothing was changed.</string>
     <string name="batch_edit_undo_failed">Couldn’t undo the changes.</string>
     <string name="batch_edit_undo_partial">Restored %1$d · %2$d changed since, left as is</string>
-    <!-- Cloud backup (opt-in, client-side encrypted) -->
     <string name="cloud_backup_title">Cloud backup</string>
     <string name="cloud_backup_entry_subtitle">Encrypted backups to Google Drive or WebDAV</string>
     <string name="cloud_backup_entry_subtitle_webdav_only">Encrypted backups to your WebDAV server</string>

@@ -31,7 +31,6 @@
     <string name="ai_access_connected_on">%s मा जोडियो</string>
     <string name="ai_access_disconnect">विच्छेद गर्नुहोस्</string>
     <string name="ai_access_disconnected">विच्छेद भयो।</string>
-    <string name="ai_access_privacy">तपाईंको डेटा तपाईंकै फोनमा रहन्छ। AI सत्रको बेला, AI app का प्रश्नहरू रिले हुँदै तपाईंको फोनमा आउँछन् र उत्तरहरू त्यही बाटो फर्किन्छन्। रिलेले तिनलाई कहिल्यै भण्डार वा लग गर्दैन। AI app को प्रदायक (जस्तै Anthropic वा OpenAI) ले आफूले पाएका उत्तरहरू देख्छ।\n\nजोडिएका app हरूले सबै प्रोफाइलमा तपाईंको पूरा इतिहास खोज्न सक्छन्, स्थानान्तरणमा प्राप्तकर्ताको नाम समेत। तिनीहरूले SMS पाठ, पूरा खाता नम्बर वा रेफरेन्स नम्बर कहिल्यै पाउँदैनन्।</string>
     <string name="ai_access_relay_title">आफ्नै रिले प्रयोग गर्नुहोस्</string>
     <string name="ai_access_relay_body">पूरा नियन्त्रणका लागि, open-source रिले (PennyWise को GitHub repository मा relay/) आफ्नै Cloudflare खातामा deploy गर्नुहोस् र यसको ठेगाना हाल्नुहोस्। रिले बदल्दा सबै AI app विच्छेद हुन्छन्।</string>
     <string name="ai_access_relay_label">रिले ठेगाना</string>

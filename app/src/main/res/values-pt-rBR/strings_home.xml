@@ -35,7 +35,6 @@
     <string name="home_resync_rebuild_desc">Lê de novo as transações de SMS para aplicar correções de leitura. Edições em transações de SMS são desfeitas. Transações manuais, importadas, de empréstimo e agrupadas são mantidas.</string>
     <!-- More options sheet -->
     <string name="home_menu_title">Mais opções</string>
-    <string name="home_menu_monthly_recap">Resumo mensal</string>
     <string name="home_menu_settings">Configurações</string>
     <string name="home_menu_edit_home">Editar tela inicial</string>
     <string name="home_menu_discord">Junte-se ao Discord para feedback</string>
@@ -195,6 +194,9 @@
         <item quantity="other">Faltam %1$d dias</item>
     </plurals>
     <string name="budget_card_spent_of">Gasto %1$s de %2$s</string>
+    <!-- Budget pace: spending compared with an even spend across the period -->
+    <!-- Tap action on the pace status / chart legend: shows the explanation below -->
+    <!-- Shown under the pace status on the budget card -->
     <string name="budget_cadence_weekly">Semanalmente</string>
     <string name="budget_cadence_monthly">Mensual</string>
     <string name="budget_cadence_one_time">Única</string>
@@ -226,6 +228,7 @@
     <string name="txn_item_tag_recurring">Recorrentes</string>
     <string name="txn_item_tag_business">Empresas</string>
     <string name="txn_item_tag_excluded">Excluído</string>
+    <!-- A split row in a category-filtered list: its full amount, e.g. "Split of ₹10,000" -->
     <string name="txn_item_balance_after">Saldo %1$s</string>
     <!-- %1$s is the last 4 digits of the other account -->
     <string name="txn_item_transfer_to">Transferência → %1$s</string>
@@ -267,13 +270,13 @@
     <string name="notif_txn_action_more">Mais…</string>
     <!-- Lock-screen title of the balance alert; %1$s is the bank name. No figures. -->
     <string name="notif_txn_public_text">%1$s • confira o saldo</string>
-    <!-- %1$s amount with currency, %2$s merchant -->
-    <string name="notif_txn_title_spent">Gastou %1$s em %2$s</string>
-    <string name="notif_txn_title_received">Recebeu %1$s de %2$s</string>
+    <!-- Alert title, the amount alone; the merchant is the line below. %1$s amount with currency -->
+    <string name="notif_txn_title_spent">Gastou %1$s</string>
+    <string name="notif_txn_title_received">Recebeu %1$s</string>
     <!-- An SMS from a sender the user has added from before (#994): not saved until they tap Add. -->
-    <!-- Shown when the app couldn't tell the category; %1$s is the bank name -->
-    <string name="notif_txn_ask_category">Foi para quê? · %1$s</string>
-    <string name="notif_txn_action_change">Alterar</string>
+    <!-- Shown when the app couldn't tell the category -->
+    <string name="notif_txn_ask_category">Foi para quê?</string>
+    <string name="notif_txn_action_change">Alterar categoria</string>
     <!-- Marks the transaction as not counting toward spending/income totals (kept in history and the balance) -->
     <string name="notif_txn_action_not_expense">Não é despesa</string>
     <string name="notif_txn_action_not_income">Não é receita</string>
@@ -286,6 +289,8 @@
     <!-- After a category is picked from the notification; %1$s is the category -->
     <string name="notif_txn_learned_title">Salvo como %1$s</string>
     <string name="notif_txn_learned_text">Pagamentos aqui serão classificados automaticamente daqui para frente.</string>
+    <!-- Learned-note action: keep this pick, but don't remember the merchant -->
+    <string name="notif_txn_learned_only_this_one">Só esta</string>
     <plurals name="notif_txn_learned_moved">
         <item quantity="one">%d anterior também foi movida.</item>
         <item quantity="other">%d anteriores também foram movidas.</item>
@@ -311,6 +316,8 @@
     <string name="notif_daily_action_sort">Classificar</string>
     <string name="notif_daily_action_sort_all">Classificar</string>
     <string name="notif_daily_action_cash">+ Dinheiro</string>
+    <!-- Home "Needs a category" card: this month's transactions still in Others -->
+    <!-- %d is how many one round of sorting covers, oldest first -->
     <!-- Header over a stack of transaction alerts -->
     <plurals name="notif_txn_group_title">
         <item quantity="one">%d nova transação</item>

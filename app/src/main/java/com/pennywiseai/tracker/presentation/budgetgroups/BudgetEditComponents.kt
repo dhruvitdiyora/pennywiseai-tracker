@@ -413,14 +413,24 @@ internal fun BudgetMonthDayRow(
                 color = scheme.primary,
             )
             Text(
-                text = monthStartDay.toString(),
+                text = if (com.pennywiseai.tracker.domain.model.BudgetCycle.isLastWorkingDay(monthStartDay)) {
+                    stringResource(R.string.settings_budget_cycle_last_working_day_short)
+                } else {
+                    monthStartDay.toString()
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = scheme.onSurface,
             )
         }
         FilledTonalIconButton(
-            onClick = { onMonthDaySelected(monthStartDay - 1) },
-            enabled = monthStartDay > 1,
+            onClick = {
+                val next = when {
+                    com.pennywiseai.tracker.domain.model.BudgetCycle.isLastWorkingDay(monthStartDay) -> 31
+                    monthStartDay == 1 -> com.pennywiseai.tracker.domain.model.BudgetCycle.LAST_WORKING_DAY
+                    else -> monthStartDay - 1
+                }
+                onMonthDaySelected(next)
+            },
             colors = stepperColors,
         ) {
             Icon(
@@ -429,8 +439,14 @@ internal fun BudgetMonthDayRow(
             )
         }
         FilledTonalIconButton(
-            onClick = { onMonthDaySelected(monthStartDay + 1) },
-            enabled = monthStartDay < 31,
+            onClick = {
+                val next = when {
+                    com.pennywiseai.tracker.domain.model.BudgetCycle.isLastWorkingDay(monthStartDay) -> 1
+                    monthStartDay == 31 -> com.pennywiseai.tracker.domain.model.BudgetCycle.LAST_WORKING_DAY
+                    else -> monthStartDay + 1
+                }
+                onMonthDaySelected(next)
+            },
             colors = stepperColors,
         ) {
             Icon(

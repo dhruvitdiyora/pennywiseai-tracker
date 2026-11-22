@@ -41,7 +41,7 @@ class LoanSplitDatabaseTest {
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(instrumentation.targetContext, PennyWiseDatabase::class.java).build()
-        repo = LoanRepository(db.loanDao(), db.transactionDao(), db)
+        repo = LoanRepository(db.loanDao(), db.personDao(), db.transactionDao(), db)
     }
 
     @After

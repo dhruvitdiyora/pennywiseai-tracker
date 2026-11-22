@@ -18,6 +18,7 @@ import com.example.ui.BankViews.respondBankPage
 import com.example.ui.BankViews.respondBanksIndex
 import com.example.ui.BankViews.respondCountryPage
 import com.example.ui.ProViews.respondProPage
+import com.example.ui.TermsViews.respondTermsPage
 import com.example.ui.GuideViews.respondGuideHub
 import com.example.ui.GuideViews.respondGuidePage
 
@@ -34,7 +35,7 @@ fun Application.configureRouting() {
             BankOfIndiaParser(), IndianBankParser(), IndianOverseasBankParser(), CentralBankOfIndiaParser(),
             CityUnionBankParser(), KarnatakaBankParser(), PNBBankParser(), UnionBankParser(), JKBankParser(),
             AirtelPaymentsBankParser(), IPPBParser(), JioPaymentsBankParser(), JioPayParser(), JupiterBankParser(),
-            HSBCBankParser(), SliceParser(), LazyPayParser(), AMEXBankParser(), OneCardParser(), SouthIndianBankParser(),
+            HSBCBankParser(), SliceParser(), PhonePeWalletParser(), LazyPayParser(), AMEXBankParser(), OneCardParser(), SouthIndianBankParser(),
             UtkarshBankParser(), DBSBankParser(), JuspayParser(),
             // Pluxee (#685) — the web tester advertises a Pluxee sample, so the
             // /htmx/parse registry must be able to parse it too.
@@ -44,6 +45,8 @@ fun Application.configureRouting() {
             NDBBankParser(),
             // ComBank (Sri Lanka, #848) — the web tester advertises its sample too.
             ComBankParser(),
+            // Standard Chartered Bangladesh (#1280) — the web tester advertises its sample too.
+            StandardCharteredBangladeshParser(),
             // Ethiopia (#716) — Bank of Abyssinia.
             BankOfAbyssiniaParser(),
             // ZamZam Bank (Ethiopia) (#720)
@@ -60,7 +63,13 @@ fun Application.configureRouting() {
             JordanIslamicBankParser(), IslamicInternationalArabBankParser(),
             BankAlEtihadParser(), SafwaIslamicBankParser(),
             // Orange Money (Jordan) — the web tester advertises its samples.
-            OrangeMoneyJordanParser()
+            OrangeMoneyJordanParser(),
+            // Mobily Pay (Saudi Arabia, #1134)
+            MobilyPayParser(),
+            // Barq wallet (Saudi Arabia, #1135).
+            BarqParser(),
+            // Belarusbank (Belarus) — the web tester advertises its ASB.BY sample.
+            BelarusbankParser()
         )
     )
 
@@ -71,6 +80,7 @@ fun Application.configureRouting() {
         // Serve HTMX page at root
         get("/") { call.respondParsePage() }
         get("/pro") { call.respondProPage() }
+        get("/terms") { call.respondTermsPage() }
         get("/guide") { call.respondGuideHub() }
         get("/guide/{slug}") {
             if (!call.respondGuidePage(call.parameters["slug"].orEmpty())) call.respond(HttpStatusCode.NotFound, "Unknown guide")

@@ -14,13 +14,10 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,13 +32,15 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
+import com.pennywiseai.tracker.ui.animations.pwFadeIn
+import com.pennywiseai.tracker.ui.animations.pwFadeOut
 
 @Composable
 fun BlurredAnimatedVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
-    enter: EnterTransition = fadeIn() + scaleIn(),
-    exit: ExitTransition = fadeOut() + scaleOut(),
+    enter: EnterTransition = pwFadeIn(),
+    exit: ExitTransition = pwFadeOut(),
     content: @Composable AnimatedVisibilityScope.() -> Unit,
 ) {
     val transition = updateTransition(
@@ -79,7 +78,7 @@ fun BlurredAnimatedVisibility(
             }
         }
     } else {
-        // For Android 10-11, use a custom RenderScript blur implementation
+        // Below Android 12, use a custom RenderScript blur implementation
         AnimatedVisibility(
             visible = visible,
             enter = enter,
@@ -104,6 +103,14 @@ fun CustomBlurEffect(
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     val renderScript = remember { RenderScript.create(context) }
     val scriptBlur = remember { ScriptIntrinsicBlur.create(renderScript, Element.U8_4(renderScript)) }
+    // Both hold native resources the GC doesn't free for us. The bitmap is left to the
+    // GC: a display list recorded earlier may still reference it.
+    DisposableEffect(renderScript, scriptBlur) {
+        onDispose {
+            scriptBlur.destroy()
+            renderScript.destroy()
+        }
+    }
 
     Box(
         modifier = Modifier

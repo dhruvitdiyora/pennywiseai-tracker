@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.caching=true
 
@@ -24,26 +27,28 @@ jobs:
     timeout-minutes: 5
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
-    - uses: actions/setup-java@v6
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
       with:
         java-version: '21'
         distribution: 'temurin'
 
-    - uses: android-actions/setup-android@v4
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         # The action's default list includes the retired 'tools' package, which
         # sdkmanager now rejects (exit 1). Everything else is fetched by Gradle.
         packages: platform-tools
 
-    - uses: gradle/actions/setup-gradle@v5
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
     - name: Run parser-core tests
       run: ./gradlew :parser-core:test --continue
 
     - name: Upload parser test results
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: parser-test-results
@@ -56,43 +61,45 @@ jobs:
     timeout-minutes: 20
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
-    - uses: actions/setup-java@v6
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
       with:
         java-version: '21'
         distribution: 'temurin'
 
-    - uses: android-actions/setup-android@v4
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         # The action's default list includes the retired 'tools' package, which
         # sdkmanager now rejects (exit 1). Everything else is fetched by Gradle.
         packages: platform-tools
 
-    - uses: gradle/actions/setup-gradle@v5
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
     - name: Compile standard debug app
-      run: ./gradlew :app:compileStandardDebugKotlin --build-cache
+      run: ./gradlew :app:compileStandardDebugKotlin --build-cache --configuration-cache
 
     - name: Build debug APK
       run: ./gradlew :app:assembleDebug --build-cache
 
     - name: Upload standard debug APK
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: standard-debug-apk
         path: app/build/outputs/apk/standard/debug/*.apk
         retention-days: 7
 
     - name: Upload fdroid debug APK
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: fdroid-debug-apk
         path: app/build/outputs/apk/fdroid/debug/*.apk
         retention-days: 7
 
     - name: Upload compile report
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: compile-report
@@ -105,28 +112,166 @@ jobs:
     timeout-minutes: 10
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
-    - uses: actions/setup-java@v6
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
       with:
         java-version: '21'
         distribution: 'temurin'
 
-    - uses: android-actions/setup-android@v4
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       with:
         # The action's default list includes the retired 'tools' package, which
         # sdkmanager now rejects (exit 1). Everything else is fetched by Gradle.
         packages: platform-tools
 
-    - uses: gradle/actions/setup-gradle@v5
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
     - name: Run standard debug unit tests
-      run: ./gradlew :app:testStandardDebugUnitTest --build-cache --continue
+      run: ./gradlew :app:testStandardDebugUnitTest :core:designsystem:testDebugUnitTest :feature:exchangerates:testDebugUnitTest :feature:learnedcategories:testDebugUnitTest :shared:testAndroidHostTest --build-cache --continue
 
     - name: Upload test results
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: app-test-results
-        path: app/build/test-results/
+        path: |
+          app/build/test-results/
+          core/designsystem/build/test-results/
+          feature/exchangerates/build/test-results/
+          feature/learnedcategories/build/test-results/
+          shared/build/test-results/
         retention-days: 7
+
+  android-lint:
+    name: Android Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Fails only on errors not in app/lint-baseline.xml; warnings never fail.
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        # The action's default list includes the retired 'tools' package, which
+        # sdkmanager now rejects (exit 1). Everything else is fetched by Gradle.
+        packages: platform-tools
+
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+
+    - name: Lint standard debug app
+      run: ./gradlew :app:lintStandardDebug --build-cache
+
+    - name: Upload lint report
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: failure()
+      with:
+        name: lint-report
+        path: app/build/reports/lint-results-standardDebug.html
+        retention-days: 7
+
+  format-check:
+    name: Format Check
+    # A push to main has nothing past origin/main to check.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Blocking (it feeds the required Check job), but only for files the PR
+    # changes (ratchet): untouched legacy files never fail it. Same check as
+    # ./init.sh and the opt-in .githooks/pre-push hook; fix with
+    # ./gradlew spotlessApply.
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        # Spotless checks only files changed since origin/main, which needs
+        # main's history to find the merge base.
+        fetch-depth: 0
+
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        # The action's default list includes the retired 'tools' package, which
+        # sdkmanager now rejects (exit 1). Everything else is fetched by Gradle.
+        packages: platform-tools
+
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+
+    - name: Check formatting of changed files
+      run: ./gradlew spotlessCheck --continue
+
+  workflow-lint:
+    name: Workflow Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    # zizmor fails on unpinned `uses:`, template injection, persisted
+    # credentials, etc. Deliberate exceptions are inline `# zizmor: ignore[...]`.
+    # The token enables its online audits (impostor-commit, known-vulnerable-actions).
+    - name: zizmor
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: pipx run --spec zizmor==1.32.0 zizmor --format=github .github/workflows
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    # warning and above: real bugs. info/style notes (quoting tags, grouped
+    # redirects) aren't worth churning scripts/release.sh for.
+    - name: ShellCheck
+      run: git ls-files -z '*.sh' | xargs -0 -r pipx run --spec shellcheck-py==0.11.0.1 shellcheck --severity=warning
+
+  # Branch protection should require this job instead of each job above.
+  # Upgrade Test (API 26) stays a separate, path-filtered workflow: it runs only
+  # on schema/database PRs, so it can't be required — check it on those PRs.
+  release-guard:
+    name: Release Guard Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Test release.sh's branch and tree guard
+      run: bash scripts/test-release-guard.sh
+
+  check:
+    name: Check
+    needs: [parser-tests, app-compile, app-unit-tests, android-lint, format-check, release-guard, workflow-lint, shellcheck]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+
+    steps:
+    - name: Fail if any job failed or was cancelled
+      if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      run: exit 1

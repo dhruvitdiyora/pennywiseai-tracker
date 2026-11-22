@@ -35,7 +35,6 @@
     <string name="home_resync_rebuild_desc">Husoma upya miamala ya SMS ili kupata marekebisho ya usomaji. Mabadiliko kwenye miamala ya SMS yanarudishwa kama awali. Miamala uliyoweka mwenyewe, iliyoingizwa, ya mikopo na ya makundi inabaki.</string>
     <!-- More options sheet -->
     <string name="home_menu_title">Chaguo Zaidi</string>
-    <string name="home_menu_monthly_recap">Muhtasari wa mwezi</string>
     <string name="home_menu_settings">Mipangilio</string>
     <string name="home_menu_edit_home">Hariri skrini ya mwanzo</string>
     <string name="home_menu_discord">Jiunge na Discord kutoa maoni</string>
@@ -192,6 +191,9 @@
         <item quantity="other">Zimebaki siku %1$d</item>
     </plurals>
     <string name="budget_card_spent_of">Umetumia %1$s kati ya %2$s</string>
+    <!-- Budget pace: spending compared with an even spend across the period -->
+    <!-- Tap action on the pace status / chart legend: shows the explanation below -->
+    <!-- Shown under the pace status on the budget card -->
     <string name="budget_cadence_weekly">Kila wiki</string>
     <string name="budget_cadence_monthly">Kila mwezi</string>
     <string name="budget_cadence_one_time">Mara moja</string>
@@ -222,6 +224,7 @@
     <string name="txn_item_tag_recurring">Unajirudia</string>
     <string name="txn_item_tag_business">Biashara</string>
     <string name="txn_item_tag_excluded">Haujahesabiwa</string>
+    <!-- A split row in a category-filtered list: its full amount, e.g. "Split of ₹10,000" -->
     <string name="txn_item_balance_after">Salio %1$s</string>
     <!-- %1$s is the last 4 digits of the other account -->
     <string name="txn_item_transfer_to">Uhamisho → %1$s</string>
@@ -262,13 +265,13 @@
     <string name="notif_txn_action_more">Zaidi…</string>
     <!-- Lock-screen title of the balance alert; %1$s is the bank name. No figures. -->
     <string name="notif_txn_public_text">%1$s • salio linahitaji kuangaliwa</string>
-    <!-- %1$s amount with currency, %2$s merchant -->
-    <string name="notif_txn_title_spent">Umetumia %1$s kwa %2$s</string>
-    <string name="notif_txn_title_received">Umepokea %1$s kutoka %2$s</string>
+    <!-- Alert title, the amount alone; the merchant is the line below. %1$s amount with currency -->
+    <string name="notif_txn_title_spent">Umetumia %1$s</string>
+    <string name="notif_txn_title_received">Umepokea %1$s</string>
     <!-- An SMS from a sender the user has added from before (#994): not saved until they tap Add. -->
-    <!-- Shown when the app couldn't tell the category; %1$s is the bank name -->
-    <string name="notif_txn_ask_category">Hii ilikuwa ya nini? · %1$s</string>
-    <string name="notif_txn_action_change">Badilisha</string>
+    <!-- Shown when the app couldn't tell the category -->
+    <string name="notif_txn_ask_category">Hii ilikuwa ya nini?</string>
+    <string name="notif_txn_action_change">Badilisha kategoria</string>
     <!-- Marks the transaction as not counting toward spending/income totals (kept in history and the balance) -->
     <string name="notif_txn_action_not_expense">Si matumizi</string>
     <string name="notif_txn_action_not_income">Si mapato</string>
@@ -281,6 +284,8 @@
     <!-- After a category is picked from the notification; %1$s is the category -->
     <string name="notif_txn_learned_title">Imehifadhiwa kama %1$s</string>
     <string name="notif_txn_learned_text">Malipo ya hapa yatapangwa yenyewe kuanzia sasa.</string>
+    <!-- Learned-note action: keep this pick, but don't remember the merchant -->
+    <string name="notif_txn_learned_only_this_one">Huu tu</string>
     <plurals name="notif_txn_learned_moved">
         <item quantity="one">Muamala %d wa awali pia umehamishwa.</item>
         <item quantity="other">Miamala %d ya awali pia imehamishwa.</item>
@@ -306,6 +311,8 @@
     <string name="notif_daily_action_sort">Panga</string>
     <string name="notif_daily_action_sort_all">Panga</string>
     <string name="notif_daily_action_cash">+ Pesa taslimu</string>
+    <!-- Home "Needs a category" card: this month's transactions still in Others -->
+    <!-- %d is how many one round of sorting covers, oldest first -->
     <!-- Header over a stack of transaction alerts -->
     <plurals name="notif_txn_group_title">
         <item quantity="one">Muamala %d mpya</item>

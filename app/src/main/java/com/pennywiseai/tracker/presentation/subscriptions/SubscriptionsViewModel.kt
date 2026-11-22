@@ -1,22 +1,24 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
-import com.pennywiseai.tracker.ui.UiText
-import com.pennywiseai.tracker.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.currency.CurrencyConversionService
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
-import com.pennywiseai.tracker.domain.spending.SubscriptionCost
 import com.pennywiseai.tracker.domain.spending.RecurringSuggestion
+import com.pennywiseai.tracker.domain.spending.SubscriptionCost
 import com.pennywiseai.tracker.domain.usecase.MarkSubscriptionPaidUseCase
 import com.pennywiseai.tracker.domain.usecase.RecurringSuggestionsUseCase
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.utils.Money
+import com.pennywiseai.tracker.utils.sumByCurrency
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,8 +32,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionsViewModel @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val subscriptionRepository: SubscriptionRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val userPreferencesRepository: CurrencyPreferences,
     private val currencyConversionService: CurrencyConversionService,
     private val markSubscriptionPaidUseCase: MarkSubscriptionPaidUseCase,
     private val transactionRepository: com.pennywiseai.tracker.data.repository.TransactionRepository,
@@ -164,7 +167,7 @@ class SubscriptionsViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun hideSubscription(subscriptionId: Long) {
         viewModelScope.launch {
             subscriptionRepository.hideSubscription(subscriptionId)
@@ -215,6 +218,8 @@ class SubscriptionsViewModel @Inject constructor(
         billingCycle: String,
         account: AccountBalanceEntity?,
         accountChanged: Boolean,
+        totalPayments: Int?,
+        paymentsMade: Int,
     ) {
         viewModelScope.launch {
             val existing = subscriptionRepository.getSubscriptionById(id) ?: return@launch
@@ -233,6 +238,9 @@ class SubscriptionsViewModel @Inject constructor(
                     // "No account" still work because that flips accountChanged. (#570)
                     bankName = if (accountChanged) account?.bankName ?: "Manual Entry" else existing.bankName,
                     accountLast4 = if (accountChanged) account?.accountLast4 else existing.accountLast4,
+                    // The count runs only while the plan has an end, so removing the end resets it.
+                    totalPayments = totalPayments,
+                    paymentsMade = if (totalPayments == null) 0 else paymentsMade,
                     updatedAt = java.time.LocalDateTime.now()
                 )
             )
@@ -253,6 +261,9 @@ class SubscriptionsViewModel @Inject constructor(
     fun markAsPaid(subscriptionId: Long, paymentDate: java.time.LocalDate) {
         viewModelScope.launch {
             val result = markSubscriptionPaidUseCase.execute(subscriptionId, paymentDate)
+            if (result is MarkSubscriptionPaidUseCase.Result.Created) {
+                com.pennywiseai.tracker.worker.MoneyAlertWorker.enqueue(appContext)
+            }
             val merchant = _uiState.value.activeSubscriptions.find { it.id == subscriptionId }?.merchantName
                 ?: "Subscription"
             val message = when (result) {
@@ -267,7 +278,24 @@ class SubscriptionsViewModel @Inject constructor(
                 MarkSubscriptionPaidUseCase.Result.SubscriptionNotFound ->
                     UiText.Res(R.string.subscriptions_msg_not_found)
             }
-            _uiState.value = _uiState.value.copy(markPaidMessage = message)
+            val paid = result is MarkSubscriptionPaidUseCase.Result.Created || result is MarkSubscriptionPaidUseCase.Result.Linked
+            _uiState.value = _uiState.value.copy(
+                markPaidMessage = (if (paid) finishedPlan(subscriptionId) else null) ?: message,
+                settledSubscriptionId = subscriptionId.takeIf { paid } ?: _uiState.value.settledSubscriptionId,
+            )
+        }
+    }
+
+    /** "All 12 payments made" when that payment was a plan's last (#1061): its row has moved to Cancelled. */
+    private suspend fun finishedPlan(subscriptionId: Long): UiText? =
+        subscriptionRepository.getSubscriptionById(subscriptionId)
+            ?.takeIf { it.state == SubscriptionState.ENDED && it.totalPayments != null }
+            ?.let { UiText.Res(R.string.subscriptions_msg_plan_done, listOf(it.merchantName, it.paymentsMade)) }
+
+    /** Ends the settled check on [subscriptionId]'s row, unless a newer one took over. */
+    fun clearSettled(subscriptionId: Long) {
+        if (_uiState.value.settledSubscriptionId == subscriptionId) {
+            _uiState.value = _uiState.value.copy(settledSubscriptionId = null)
         }
     }
 
@@ -317,7 +345,12 @@ class SubscriptionsViewModel @Inject constructor(
                     UiText.Res(R.string.subscriptions_msg_not_found)
                 else -> UiText.Res(R.string.subscriptions_msg_linked_generic)
             }
-            _uiState.value = _uiState.value.copy(markPaidMessage = message)
+            val linked = result is MarkSubscriptionPaidUseCase.Result.Linked
+            _uiState.value = _uiState.value.copy(
+                markPaidMessage = (if (linked) finishedPlan(subscriptionId) else null) ?: message,
+                settledSubscriptionId = subscriptionId.takeIf { linked }
+                    ?: _uiState.value.settledSubscriptionId,
+            )
         }
     }
 }
@@ -337,6 +370,8 @@ data class SubscriptionsUiState(
     val lastEndedSubscription: SubscriptionEntity? = null,
     /** Snackbar text after a mark-as-paid action; cleared by [SubscriptionsViewModel.clearMarkPaidMessage]. */
     val markPaidMessage: UiText? = null,
+    /** The row the user just marked paid (or linked a payment to): its avatar settles into a check. */
+    val settledSubscriptionId: Long? = null,
     /** Repeating payments found in history that aren't tracked yet. Never counted in the totals. */
     val suggestions: List<RecurringSuggestion> = emptyList(),
     val lastDismissedSuggestion: RecurringSuggestion? = null,

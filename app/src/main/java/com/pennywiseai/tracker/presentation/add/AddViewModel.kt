@@ -1,39 +1,39 @@
 package com.pennywiseai.tracker.presentation.add
 
-import com.pennywiseai.tracker.ui.components.pickerDefault
-import com.pennywiseai.tracker.presentation.transactions.normalizeReference
-import com.pennywiseai.tracker.ui.UiText
-import com.pennywiseai.tracker.R
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pennywiseai.parser.core.GenericTransactionExtractor
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
-import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
 import com.pennywiseai.tracker.data.receipt.ReceiptManager
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
-import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
+import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
-import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
-import com.pennywiseai.parser.core.GenericTransactionExtractor
-import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
 import com.pennywiseai.tracker.domain.usecase.AddSubscriptionUseCase
+import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
 import com.pennywiseai.tracker.domain.usecase.GetCategoriesUseCase
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.SubscriptionCycleUnit
-import android.util.Log
+import com.pennywiseai.tracker.presentation.transactions.normalizeReference
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.ui.components.pickerDefault
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.Instant
@@ -51,7 +51,7 @@ class AddViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val budgetGroupRepository: BudgetGroupRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val userPreferencesRepository: CurrencyPreferences,
     private val transactionRepository: TransactionRepository,
     private val merchantMappingRepository: MerchantMappingRepository,
     private val tagRepository: TagRepository,
@@ -87,15 +87,15 @@ class AddViewModel @Inject constructor(
     private val draftDateTime: LocalDateTime? = savedStateHandle.get<String>("dateTime")
         ?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
     private val unrecognizedSmsId: Long? = savedStateHandle.get<Long>("unrecognizedSmsId")
-    
+
     // General UI State
     private val _uiState = MutableStateFlow(AddUiState())
     val uiState: StateFlow<AddUiState> = _uiState.asStateFlow()
-    
+
     // Transaction Tab State
     private val _transactionUiState = MutableStateFlow(TransactionUiState())
     val transactionUiState: StateFlow<TransactionUiState> = _transactionUiState.asStateFlow()
-    
+
     // Subscription Tab State
     private val _subscriptionUiState = MutableStateFlow(SubscriptionUiState())
     val subscriptionUiState: StateFlow<SubscriptionUiState> = _subscriptionUiState.asStateFlow()
@@ -109,8 +109,7 @@ class AddViewModel @Inject constructor(
     // Tracks the in-flight merchant→category lookup so a newer merchant/type
     // change supersedes a slower earlier one instead of landing stale. (#678)
     private var merchantSuggestionJob: Job? = null
-    
-    
+
     init {
         // Load base currency and set as default for both transaction and subscription
         viewModelScope.launch {
@@ -145,6 +144,7 @@ class AddViewModel @Inject constructor(
                 )
             }
             selectAccount(draftBankName, draftAccountLast4)
+            _transactionUiState.update { it.copy(draftLoaded = true) }
         }
     }
 
@@ -206,6 +206,10 @@ class AddViewModel @Inject constructor(
             }
         }
     }
+
+    // Category names by recent use, most first — the picker's "Most used" (#1058).
+    val mostUsedCategories: StateFlow<List<String>> = transactionRepository.observeRecentCategoryUsage()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Categories for dropdowns
     val categories = getCategoriesUseCase.execute()
@@ -288,7 +292,7 @@ class AddViewModel @Inject constructor(
         val filtered = amount.filter { it.isDigit() || it == '.' }
         val decimalCount = filtered.count { it == '.' }
         val validAmount = if (decimalCount <= 1) filtered else _transactionUiState.value.amount
-        
+
         _transactionUiState.update { currentState ->
             currentState.copy(
                 amount = validAmount,
@@ -296,7 +300,7 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun updateTransactionType(type: TransactionType) {
         _transactionUiState.update { currentState ->
             currentState.copy(
@@ -316,7 +320,7 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun updateTransactionMerchant(merchant: String) {
         _transactionUiState.update { currentState ->
             currentState.copy(
@@ -349,7 +353,7 @@ class AddViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun updateTransactionCategory(category: String) {
         _transactionUiState.update { currentState ->
             currentState.copy(
@@ -358,7 +362,7 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     /**
      * "Add category" from the picker (#835): creates a category of the current
      * type and selects it. A same-name category of the other type is reported
@@ -413,21 +417,21 @@ class AddViewModel @Inject constructor(
         val localDate = instant.atZone(ZoneId.systemDefault()).toLocalDate()
         val currentTime = _transactionUiState.value.date.toLocalTime()
         val newDateTime = LocalDateTime.of(localDate, currentTime)
-        
+
         _transactionUiState.update { currentState ->
             currentState.copy(date = newDateTime)
         }
     }
-    
+
     fun updateTransactionTime(hour: Int, minute: Int) {
         val currentDate = _transactionUiState.value.date.toLocalDate()
         val newDateTime = currentDate.atTime(hour, minute)
-        
+
         _transactionUiState.update { currentState ->
             currentState.copy(date = newDateTime)
         }
     }
-    
+
     fun updateTransactionNotes(notes: String) {
         _transactionUiState.update { currentState ->
             currentState.copy(notes = notes)
@@ -452,7 +456,7 @@ class AddViewModel @Inject constructor(
             currentState.copy(tags = currentState.tags.filterNot { it.equals(tag, ignoreCase = true) })
         }
     }
-    
+
     fun updateTransactionRecurring(isRecurring: Boolean) {
         _transactionUiState.update { currentState ->
             currentState.copy(isRecurring = isRecurring)
@@ -465,12 +469,35 @@ class AddViewModel @Inject constructor(
         }
     }
 
+    // The check of the receipt last picked; a newer pick or a removal cancels it.
+    private var receiptCheck: Job? = null
+
     fun updateReceiptUri(uri: Uri?) {
-        _transactionUiState.update { it.copy(receiptUri = uri) }
+        receiptCheck?.cancel()
+        if (uri == null) {
+            _transactionUiState.update { it.copy(receiptUri = null, receiptError = null, checkingReceipt = false) }
+            return
+        }
+        // A PDF is checked as it's picked, so a bad one never waits until Save. Save
+        // waits for the check, so it can't go through without the receipt.
+        _transactionUiState.update { it.copy(receiptError = null, checkingReceipt = true) }
+        receiptCheck = viewModelScope.launch {
+            val problem = receiptManager.checkReceipt(uri)
+            _transactionUiState.update {
+                if (problem == null) it.copy(receiptUri = uri, receiptError = null, checkingReceipt = false)
+                else it.copy(receiptError = problem.message(), checkingReceipt = false)
+            }
+        }
+    }
+
+    /** Stops checking the file just picked (a provider can stall); a receipt already accepted stays. */
+    fun cancelReceiptCheck() {
+        receiptCheck?.cancel()
+        _transactionUiState.update { it.copy(checkingReceipt = false) }
     }
 
     fun createCameraUri(): Uri = receiptManager.createCameraUri()
-    
+
     fun updateBudgetImpactType(type: BudgetImpactType?) {
         _transactionUiState.update { it.copy(budgetImpactType = type, budgetCategory = keptBudgetCategory(type, it.budgetCategory)) }
     }
@@ -488,6 +515,7 @@ class AddViewModel @Inject constructor(
 
     fun saveTransaction(onSuccess: () -> Unit) {
         val state = _transactionUiState.value
+        if (state.checkingReceipt) return
         val isTransfer = state.transactionType == TransactionType.TRANSFER
 
         val amountError = validateAmount(state.amount)
@@ -528,7 +556,15 @@ class AddViewModel @Inject constructor(
                 val amount = BigDecimal(state.amount)
                 val selectedAccount = state.selectedAccount
 
-                val receiptPath = state.receiptUri?.let { receiptManager.saveReceipt(it) }
+                val receiptPath = state.receiptUri?.let { uri ->
+                    receiptManager.saveReceipt(uri) ?: run {
+                        // Don't save it quietly without the receipt the user attached.
+                        _transactionUiState.update {
+                            it.copy(isLoading = false, receiptError = UiText.Res(R.string.add_receipt_save_failed))
+                        }
+                        return@launch
+                    }
+                }
 
                 addTransactionUseCase.execute(
                     amount = amount,
@@ -549,6 +585,7 @@ class AddViewModel @Inject constructor(
                 )
 
                 com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(appContext)
+                com.pennywiseai.tracker.worker.MoneyAlertWorker.enqueue(appContext)
                 bookedFromSuggestion(selectedAccount)
 
                 onSuccess()
@@ -608,6 +645,7 @@ class AddViewModel @Inject constructor(
                 bookedFromSuggestion(if (draftType == TransactionType.INCOME) to else from)
 
                 com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(appContext)
+                com.pennywiseai.tracker.worker.MoneyAlertWorker.enqueue(appContext)
 
                 onSuccess()
             } catch (e: Exception) {
@@ -620,7 +658,7 @@ class AddViewModel @Inject constructor(
             }
         }
     }
-    
+
     // Subscription Tab Functions
     fun updateSubscriptionService(service: String) {
         _subscriptionUiState.update { currentState ->
@@ -630,12 +668,12 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun updateSubscriptionAmount(amount: String) {
         val filtered = amount.filter { it.isDigit() || it == '.' }
         val decimalCount = filtered.count { it == '.' }
         val validAmount = if (decimalCount <= 1) filtered else _subscriptionUiState.value.amount
-        
+
         _subscriptionUiState.update { currentState ->
             currentState.copy(
                 amount = validAmount,
@@ -643,7 +681,7 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun updateSubscriptionBillingCycle(cycle: String) {
         _subscriptionUiState.update { currentState ->
             val isCustom = cycle == CUSTOM_CYCLE_LABEL
@@ -708,12 +746,12 @@ class AddViewModel @Inject constructor(
     fun updateSubscriptionNextPaymentDate(dateMillis: Long) {
         val instant = Instant.ofEpochMilli(dateMillis)
         val localDate = instant.atZone(ZoneId.systemDefault()).toLocalDate()
-        
+
         _subscriptionUiState.update { currentState ->
             currentState.copy(nextPaymentDate = localDate)
         }
     }
-    
+
     fun updateSubscriptionCategory(category: String) {
         _subscriptionUiState.update { currentState ->
             currentState.copy(
@@ -722,11 +760,19 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun updateSubscriptionNotes(notes: String) {
         _subscriptionUiState.update { currentState ->
             currentState.copy(notes = notes)
         }
+    }
+
+    fun updateSubscriptionTotalPayments(count: String) {
+        _subscriptionUiState.update { it.copy(totalPayments = count.filter { c -> c.isDigit() }.take(3)) }
+    }
+
+    fun updateSubscriptionPaymentsMade(count: String) {
+        _subscriptionUiState.update { it.copy(paymentsMade = count.filter { c -> c.isDigit() }.take(3)) }
     }
 
     fun updateSubscriptionCurrency(currency: String) {
@@ -745,18 +791,18 @@ class AddViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun saveSubscription(onSuccess: () -> Unit) {
         val state = _subscriptionUiState.value
         Log.d("AddViewModel", "saveSubscription called with state: $state")
-        
+
         // Validate all fields
         val serviceError = if (state.serviceName.isBlank()) UiText.Res(R.string.add_error_service_required) else null
         val amountError = validateAmount(state.amount)
         val categoryError = validateCategory(state.category)
-        
+
         Log.d("AddViewModel", "Validation - serviceError: $serviceError, amountError: $amountError, categoryError: $categoryError")
-        
+
         if (serviceError != null || amountError != null || categoryError != null) {
             _subscriptionUiState.update { currentState ->
                 currentState.copy(
@@ -767,12 +813,12 @@ class AddViewModel @Inject constructor(
             }
             return
         }
-        
+
         viewModelScope.launch {
             try {
                 Log.d("AddViewModel", "Starting to save subscription...")
                 _subscriptionUiState.update { it.copy(isLoading = true) }
-                
+
                 val amount = BigDecimal(state.amount)
 
                 val billingCycleToSave = if (state.isCustomCycle) {
@@ -787,7 +833,7 @@ class AddViewModel @Inject constructor(
                     "merchantName=${state.serviceName.trim()}, amount=$amount, " +
                     "nextPaymentDate=${state.nextPaymentDate}, billingCycle=${state.billingCycle}, " +
                     "category=${state.category}")
-                
+
                 val subscriptionId = addSubscriptionUseCase.execute(
                     merchantName = state.serviceName.trim(),
                     amount = amount,
@@ -800,9 +846,12 @@ class AddViewModel @Inject constructor(
                     currency = state.currency,
                     direction = state.direction,
                     bankName = state.selectedAccount?.bankName,
-                    accountLast4 = state.selectedAccount?.accountLast4
+                    accountLast4 = state.selectedAccount?.accountLast4,
+                    // An income has no end here: scheduled income is booked without counting.
+                    totalPayments = state.endsAfter,
+                    paymentsMade = state.paymentsMade.toIntOrNull() ?: 0
                 )
-                
+
                 Log.d("AddViewModel", "Subscription saved successfully with ID: $subscriptionId")
                 onSuccess()
             } catch (e: Exception) {
@@ -819,8 +868,7 @@ class AddViewModel @Inject constructor(
             }
         }
     }
-    
-    
+
     // Validation helpers
     private fun validateAmount(amount: String): UiText? {
         return when {
@@ -830,7 +878,7 @@ class AddViewModel @Inject constructor(
             else -> null
         }
     }
-    
+
     private fun validateMerchant(merchant: String): UiText? {
         return when {
             merchant.isBlank() -> UiText.Res(R.string.add_error_merchant_required)
@@ -838,7 +886,7 @@ class AddViewModel @Inject constructor(
             else -> null
         }
     }
-    
+
     private fun validateCategory(category: String): UiText? {
         return when {
             category.isBlank() -> UiText.Res(R.string.add_error_category_required)
@@ -873,15 +921,25 @@ data class TransactionUiState(
     val toAccount: AccountBalanceEntity? = null,
     val currency: String = "INR",
     val receiptUri: Uri? = null,
+    val receiptError: UiText? = null,
+    // A picked receipt is still being checked; Save waits for it.
+    val checkingReceipt: Boolean = false,
     val budgetImpactType: BudgetImpactType? = null,
-    val budgetCategory: String? = null
+    val budgetCategory: String? = null,
+    // False until a Duplicate/shared/voice draft has been copied in, so the
+    // calculator doesn't open on an amount that's about to be replaced.
+    val draftLoaded: Boolean = false
 ) {
+    // The currency the amount is saved in: a transfer moves the FROM account's money.
+    val entryCurrency: String
+        get() = selectedAccount?.takeIf { transactionType == TransactionType.TRANSFER }?.currency ?: currency
+
     val isValid: Boolean
         get() {
             val amountOk = amount.isNotBlank() &&
-                    amount.toDoubleOrNull() != null &&
-                    amount.toDouble() > 0 &&
-                    amountError == null
+                amount.toDoubleOrNull() != null &&
+                amount.toDouble() > 0 &&
+                amountError == null
             if (!amountOk) return false
 
             if (transactionType == TransactionType.TRANSFER) {
@@ -893,10 +951,10 @@ data class TransactionUiState(
             }
 
             return merchant.isNotBlank() &&
-                    category.isNotBlank() &&
-                    merchantError == null &&
-                    categoryError == null &&
-                    (budgetImpactType == null || budgetCategory != null)
+                category.isNotBlank() &&
+                merchantError == null &&
+                categoryError == null &&
+                (budgetImpactType == null || budgetCategory != null)
         }
 }
 
@@ -930,8 +988,22 @@ data class SubscriptionUiState(
      * income moves this account's balance; null keeps the subscription
      * unlinked ("Manual Entry", no balance tracking).
      */
-    val selectedAccount: AccountBalanceEntity? = null
+    val selectedAccount: AccountBalanceEntity? = null,
+    /** Optional "Ends after N payments" (#1061), digits only; blank recurs until stopped. */
+    val totalPayments: String = "",
+    /** Payments already made on a plan added part way through, digits only; blank = none. */
+    val paymentsMade: String = ""
 ) {
+    /** The plan's end, or null: blank, 0, or an income (scheduled income is booked without counting). */
+    val endsAfter: Int?
+        get() = totalPayments.toIntOrNull()?.takeIf {
+            it > 0 && direction == com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.EXPENSE
+        }
+
+    /** "Already paid" has to leave at least one payment to make. */
+    val paymentsMadeError: Boolean
+        get() = endsAfter?.let { (paymentsMade.toIntOrNull() ?: 0) >= it } ?: false
+
     val isValid: Boolean
         get() = serviceName.isNotBlank() &&
                 amount.isNotBlank() &&
@@ -944,7 +1016,8 @@ data class SubscriptionUiState(
                 category.isNotBlank() &&
                 serviceError == null &&
                 amountError == null &&
-                categoryError == null
+                categoryError == null &&
+                !paymentsMadeError
 }
 
 private const val CUSTOM_CYCLE_LABEL = "Custom"

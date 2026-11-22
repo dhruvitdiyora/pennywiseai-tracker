@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
@@ -72,7 +73,6 @@ import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
-import com.pennywiseai.tracker.presentation.common.TransactionTypeFilter
 import com.pennywiseai.tracker.ui.components.*
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -99,6 +99,10 @@ fun TransactionsScreen(
     // Custom date range carried by an analytics drill-down (period == CUSTOM)
     initialCustomStartEpochDay: Long? = null,
     initialCustomEndEpochDay: Long? = null,
+    currencyOnly: Boolean = false,
+    // Only initialProfileId's rows (null for all), leaving the selected profile as it is
+    profilePinned: Boolean = false,
+    initialProfileId: Long? = null,
     // Account key / tag carried by an analytics group drill-down (#422)
     initialAccount: String? = null,
     initialTag: String? = null,
@@ -121,6 +125,7 @@ fun TransactionsScreen(
     onNavigateToSettings: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val mostUsedCategories by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedPeriod by viewModel.selectedPeriod.collectAsState()
     val categoryFilter by viewModel.categoryFilter.collectAsState()
@@ -259,6 +264,8 @@ fun TransactionsScreen(
             initialTag,
             initialTransactionType
         )
+        if (currencyOnly) initialCurrency?.let(viewModel::pinCurrency)
+        if (profilePinned) viewModel.pinProfile(initialProfileId)
     }
 
     // Track if we've already processed these specific nav params
@@ -861,7 +868,8 @@ fun TransactionsScreen(
                     viewModel.updateCategory(transaction, name)
                     pendingCategoryEditId = null
                 },
-                onDismiss = { pendingCategoryEditId = null }
+                onDismiss = { pendingCategoryEditId = null },
+                mostUsed = mostUsedCategories
             )
         }
     }
@@ -879,7 +887,8 @@ fun TransactionsScreen(
                 viewModel.bulkUpdateCategory(name)
                 showBulkCategorySheet = false
             },
-            onDismiss = { showBulkCategorySheet = false }
+            onDismiss = { showBulkCategorySheet = false },
+            mostUsed = mostUsedCategories
         )
     }
 

@@ -33,11 +33,11 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,18 +55,17 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense_dark
-import com.pennywiseai.tracker.ui.theme.expense_light
-import com.pennywiseai.tracker.ui.theme.income_dark
-import com.pennywiseai.tracker.ui.theme.income_light
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 
 /**
  * Bottom sheet for confirming a subscription payment / receipt (#412).
@@ -103,9 +102,9 @@ fun MarkAsPaidSheet(
 
     val isIncome = subscription.direction == SubscriptionDirection.INCOME
     val amountColor = if (isIncome) {
-        if (isAppInDarkTheme()) income_dark else income_light
+        MaterialTheme.colorScheme.income
     } else {
-        if (isAppInDarkTheme()) expense_dark else expense_light
+        MaterialTheme.colorScheme.spending
     }
     val eyebrowText = stringResource(
         if (isIncome) R.string.mark_paid_eyebrow_received else R.string.mark_paid_eyebrow_paid
@@ -177,17 +176,26 @@ fun MarkAsPaidSheet(
             }
             Spacer(Modifier.height(Spacing.lg))
 
-            // Hero amount — typography carries the moment. headlineLarge
-            // matches the rest of the app's big-number convention
-            // (SummaryCardV2 uses the same size).
+            // Hero amount — typography carries the moment. amountHeadline
+            // (headlineLarge size) matches the rest of the app's big-number
+            // convention (SummaryCardV2 uses the same size).
             Text(
                 text = CurrencyFormatter.formatCurrency(subscription.amount, subscription.currency),
-                style = MaterialTheme.typography.headlineLarge,
+                style = PennyWiseText.amountHeadline,
                 fontWeight = FontWeight.Bold,
                 color = amountColor,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
+            paymentsProgress(subscription)?.let { progress ->
+                Text(
+                    text = progress,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(Spacing.lg))
 
             // Already-paid notice — shown when this cycle was marked paid
@@ -334,8 +342,8 @@ fun MarkAsPaidSheet(
 }
 
 /**
- * One suggested-payment card. Compact row: amount on the left (in expense
- * tint to mirror the transactions list), merchant + relative date on the
+ * One suggested-payment card. Compact row: amount on the left (in the spending colour, like
+ * a spend in the transactions list), merchant + relative date on the
  * right. Tap = link this transaction as the cycle's payment.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -344,7 +352,7 @@ private fun CandidateCard(
     txn: TransactionEntity,
     onClick: () -> Unit,
 ) {
-    val amountColor = if (isAppInDarkTheme()) expense_dark else expense_light
+    val amountColor = MaterialTheme.colorScheme.spending
     GlassCard(
         onClick = onClick,
         shape = RoundedCornerShape(Dimensions.CornerRadius.large),
@@ -361,7 +369,7 @@ private fun CandidateCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = CurrencyFormatter.formatCurrency(txn.amount, txn.currency),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = PennyWiseText.amountMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = amountColor,
                 )
@@ -430,7 +438,7 @@ private fun EyebrowChip(text: String, isAccent: Boolean) {
     val content = if (isAccent) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
-        MaterialTheme.colorScheme.primary
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     androidx.compose.material3.Surface(
         color = container,

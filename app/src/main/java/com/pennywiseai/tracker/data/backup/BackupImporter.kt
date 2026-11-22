@@ -1,23 +1,29 @@
 package com.pennywiseai.tracker.data.backup
 
-import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
-import com.pennywiseai.tracker.data.database.entity.builtinKey
-
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.*
+import com.pennywiseai.tracker.data.database.entity.builtinKey
+import com.pennywiseai.tracker.data.database.withTransaction
+import com.pennywiseai.tracker.data.ledger.findUnlinkedTransferPairs
+import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
+import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
+import com.pennywiseai.tracker.data.preferences.TaughtTemplatesStore
+import com.pennywiseai.tracker.data.preferences.TrackedNotificationAppsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.webhook.WebhookPreferences
+import com.pennywiseai.tracker.utils.setAppLanguageTags
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.decodeFromStream
 import java.time.LocalDateTime
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,9 +32,12 @@ class BackupImporter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val database: PennyWiseDatabase,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val ignoredAccountsStore: IgnoredAccountsStore
+    private val ignoredAccountsStore: IgnoredAccountsStore,
+    private val trackedNotificationAppsStore: TrackedNotificationAppsStore,
+    private val learnedSendersStore: LearnedSendersStore,
+    private val webhookPreferences: WebhookPreferences
 ) {
-    
+
     /**
      * Import backup from a file URI
      */
@@ -70,12 +79,23 @@ class BackupImporter @Inject constructor(
         if (!isCompatibleVersion(backup)) {
             return ImportResult.Error("Incompatible backup version")
         }
-        
+
         // Import based on strategy
-        val result = when (strategy) {
+        var result = when (strategy) {
             ImportStrategy.REPLACE_ALL -> replaceAllData(backup)
             ImportStrategy.MERGE -> mergeData(backup)
             ImportStrategy.SELECTIVE -> mergeData(backup) // For now, same as merge
+        }
+        // A backup from before transfer_pair_id can hold pairs marked back then.
+        if (result is ImportResult.Success) {
+            val dao = database.transactionDao()
+            findUnlinkedTransferPairs(dao.getUnlinkedTransfers()).forEach { (source, destination) ->
+                dao.linkTransferPair(UUID.randomUUID().toString(), listOf(source, destination))
+            }
+        }
+        // Last, since it recreates the screens. Settings re-syncs workers and widgets.
+        if (result is ImportResult.Success) {
+            backup.preferences.settings?.appLanguage?.let { context.setAppLanguageTags(it) }
         }
         // Receipt photos (#839), after the DB commit: write only the files
         // a transaction now in the DB points at, so a merge restores the
@@ -84,11 +104,11 @@ class BackupImporter @Inject constructor(
             val referenced = database.transactionDao().getAllTransactions().first()
                 .mapNotNullTo(HashSet()) { it.receiptPath }
             val restored = BackupReceipts.restore(context.filesDir, backup.receipts, referenced)
-            Log.i("BackupImporter", "Restored $restored of ${backup.receipts.size} receipt photos")
+            Log.i("BackupImporter", "Restored ${restored.written} of ${backup.receipts.size} receipts")
+            if (restored.skipped > 0) result = result.copy(skippedReceipts = restored.skipped)
         }
         return result
     }
-    
     /**
      * Read and parse backup file
      */
@@ -134,7 +154,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Replace all existing data with backup data
      */
@@ -285,7 +305,7 @@ class BackupImporter @Inject constructor(
                         balance.copy(profileId = mappedProfileId)
                     )
                 }
-                
+
                 backup.database.subscriptions.insertEachCounting({ skippedRows++ }) { subscription ->
                     database.subscriptionDao().insertSubscription(subscription)
                 }
@@ -393,7 +413,7 @@ class BackupImporter @Inject constructor(
                 }
 
                 // Import preferences
-                importPreferences(backup.preferences)
+                importPreferences(backup.preferences) { profileIdMap[it] }
 
                 ImportResult.Success(
                     importedTransactions = importedTransactions,
@@ -406,7 +426,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Merge backup data with existing data
      */
@@ -572,7 +592,7 @@ class BackupImporter @Inject constructor(
                         skippedDuplicates++
                     }
                 }
-                
+
                 // Import other entities with duplicate checking
                 importCardsWithMerge(backup.database.cards) { skippedRows++ }
                 importCardRewards(backup.database) { skippedRows++ }
@@ -597,7 +617,7 @@ class BackupImporter @Inject constructor(
                 // Import new entities with correct ID mapping for splits and applications
                 // Rules and budgets: skip if exists locally (merge semantics - don't overwrite local changes)
                 importRulesWithMerge(backup.database.rules) { skippedRows++ }
-                
+
                 // Get existing rule application IDs to avoid duplicates on repeat MERGE
                 val existingRuleAppIds = database.ruleApplicationDao().getAllApplications().first()
                     .map { it.id }.toSet()
@@ -615,15 +635,15 @@ class BackupImporter @Inject constructor(
                 val existingRates = database.exchangeRateDao().getAllRatesFlow().first()
                 backup.database.exchangeRates.insertEachCounting({ skippedRows++ }) { rate ->
                     // Skip if currency pair already exists locally to preserve custom rates
-                    val existingPair = existingRates.find { 
-                        it.fromCurrency == rate.fromCurrency && it.toCurrency == rate.toCurrency 
+                    val existingPair = existingRates.find {
+                        it.fromCurrency == rate.fromCurrency && it.toCurrency == rate.toCurrency
                     }
                     if (existingPair == null) {
                         database.exchangeRateDao().insertExchangeRate(rate)
                     }
                 }
                 importBudgetsWithMerge(backup.database.budgets, backup.database.budgetCategories) { skippedRows++ }
-                
+
                 // Get existing split keys to avoid duplicates on repeat MERGE
                 // A split is unique by (transaction_id, category, amount)
                 val existingSplits = database.transactionSplitDao().getAllSplits().first()
@@ -632,7 +652,7 @@ class BackupImporter @Inject constructor(
                     // Map transaction ID to new ID if available
                     val mappedTransactionId = oldToNewTransactionIdMap[split.transactionId] ?: split.transactionId
                     // Skip if split already exists locally (preserves local splits)
-                    val splitKey = "${mappedTransactionId}|${split.category}|${split.amount}"
+                    val splitKey = "$mappedTransactionId|${split.category}|${split.amount}"
                     if (!existingSplitKeys.contains(splitKey)) {
                         val updatedSplit = split.copy(id = 0, transactionId = mappedTransactionId)
                         database.transactionSplitDao().insertSplit(updatedSplit)
@@ -704,8 +724,8 @@ class BackupImporter @Inject constructor(
                 }
 
                 // Import preferences (merge with existing)
-                importPreferences(backup.preferences)
-                
+                importPreferences(backup.preferences) { profileIdMap[it] }
+
                 ImportResult.Success(
                     importedTransactions = importedTransactions,
                     importedCategories = importedCategories,
@@ -717,7 +737,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Card spend goals and reward hints, for both strategies. Runs after the
      * cards are in. Each row's backup card id is mapped to the local card with
@@ -761,7 +781,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Import account balances with duplicate checking.
      * @param resolveProfileId remaps the source profile_id to its final local
@@ -781,7 +801,7 @@ class BackupImporter @Inject constructor(
             database.accountBalanceDao().insertBalance(newBalance)
         }
     }
-    
+
     /**
      * Import subscriptions with duplicate checking
      */
@@ -797,16 +817,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
-    /**
-     * Import recurring / scheduled manual transaction templates with duplicate
-     * checking (#706). The dedup key covers every schedule-distinguishing field
-     * (merchant, amount, currency, category, type, frequency, day-of-month/week,
-     * profile), so a repeat MERGE of the same backup doesn't stack duplicates
-     * while genuinely distinct templates are never collapsed (Greptile). The
-     * source profile_id is remapped so materialized transactions land under the
-     * right local profile, and a fresh id avoids colliding with local rows.
-     */
+
     /**
      * A stable uid for a template: the real one, or — for a blank/legacy uid —
      * a deterministic content-derived id so re-importing the same legacy row is
@@ -830,6 +841,15 @@ class BackupImporter @Inject constructor(
         ).joinToString("|")
     }
 
+    /**
+     * Import recurring / scheduled manual transaction templates with duplicate
+     * checking (#706). The dedup key covers every schedule-distinguishing field
+     * (merchant, amount, currency, category, type, frequency, day-of-month/week,
+     * profile), so a repeat MERGE of the same backup doesn't stack duplicates
+     * while genuinely distinct templates are never collapsed (Greptile). The
+     * source profile_id is remapped so materialized transactions land under the
+     * right local profile, and a fresh id avoids colliding with local rows.
+     */
     private suspend fun importRecurringTransactionsWithMerge(
         recurring: List<RecurringTransactionEntity>,
         resolveProfileId: (Long?) -> Long?,
@@ -928,7 +948,7 @@ class BackupImporter @Inject constructor(
             database.merchantMappingDao().insertMapping(mapping)
         }
     }
-    
+
     /**
      * Import merchant aliases with merge. Aliases are keyed by merchant_name
      * (the PK), so a REPLACE insert lets a backup's alias overwrite any local
@@ -952,7 +972,7 @@ class BackupImporter @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Import budgets and budget categories with merge semantics - skip if exists locally
      */
@@ -1111,7 +1131,10 @@ class BackupImporter @Inject constructor(
      * Import user preferences
      */
     @androidx.annotation.VisibleForTesting
-    internal suspend fun importPreferences(preferences: PreferencesSnapshot) {
+    internal suspend fun importPreferences(
+        preferences: PreferencesSnapshot,
+        profileId: (Long) -> Long? = { it }
+    ) {
         // Theme preferences
         preferences.theme.isDarkThemeEnabled?.let {
             userPreferencesRepository.updateDarkTheme(it)
@@ -1120,7 +1143,7 @@ class BackupImporter @Inject constructor(
         preferences.theme.hiddenNavTabs?.let {
             userPreferencesRepository.updateHiddenNavTabs(it.toSet())
         }
-        
+
         // SMS preferences
         userPreferencesRepository.updateHasSkippedSmsPermission(preferences.sms.hasSkippedSmsPermission)
         userPreferencesRepository.updateSmsScanMonths(preferences.sms.smsScanMonths)
@@ -1140,13 +1163,13 @@ class BackupImporter @Inject constructor(
         preferences.sms.lastScanPeriod?.let {
             userPreferencesRepository.updateLastScanPeriod(it)
         }
-        
+
         // Developer preferences
         userPreferencesRepository.updateDeveloperMode(preferences.developer.isDeveloperModeEnabled)
         preferences.developer.systemPrompt?.let {
             userPreferencesRepository.updateSystemPrompt(it)
         }
-        
+
         // App preferences
         BankAccountMergeStore(context)
             .restore(preferences.app.bankAccountMerges)
@@ -1168,11 +1191,22 @@ class BackupImporter @Inject constructor(
         // Additive, like ignored accounts: a restore never brings back a suggestion
         // dismissed on this device.
         userPreferencesRepository.addDismissedRecurringSuggestions(preferences.app.dismissedRecurringSuggestions)
+        TaughtTemplatesStore(context).restore(preferences.app.taughtTemplates)
 
         // Fills in a missing UPI ID, never replaces one set here (#346).
         preferences.app.upiId?.takeIf { com.pennywiseai.tracker.domain.loan.UpiRequest.isValidUpiId(it) }?.let { id ->
             if (userPreferencesRepository.upiId.first() == null) userPreferencesRepository.setUpiId(id)
         }
+
+        // Every other setting: after the sections above, so the
+        // backup's value wins where both carry one.
+        preferences.settings?.let { settings ->
+            userPreferencesRepository.restoreSettings(settings, profileId)
+            settings.webhookIntervalHours?.takeIf { it in 1..24 }?.let { webhookPreferences.setInterval(it) }
+            settings.trackedNotificationApps?.let { trackedNotificationAppsStore.replaceAll(it.toSet()) }
+            settings.learnedSenders?.let { learnedSendersStore.restore(it) }
+        }
+
     }
 }
 

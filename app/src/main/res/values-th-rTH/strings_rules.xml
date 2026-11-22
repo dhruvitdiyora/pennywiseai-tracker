@@ -25,7 +25,6 @@
     <string name="permission_title">เปิดการตรวจจับธุรกรรมอัตโนมัติ</string>
     <string name="permission_description">PennyWise ตรวจจับและจัดหมวดหมู่ธุรกรรมธนาคารจากข้อความ SMS ให้อัตโนมัติ ช่วยประหยัดเวลาและแรงของคุณ</string>
     <string name="permission_privacy_title">ความเป็นส่วนตัวของคุณสำคัญ</string>
-    <string name="permission_privacy_points">• ประมวลผลเฉพาะข้อความธุรกรรมเท่านั้น\n• ข้อมูลทั้งหมดอยู่บนเครื่องของคุณ\n• ไม่อ่านข้อความส่วนตัว\n• ยกเลิกสิทธิ์ได้ทุกเมื่อในการตั้งค่า</string>
     <string name="permission_notification_title">เปิดสิทธิ์เข้าถึงการแจ้งเตือนธนาคาร</string>
     <string name="permission_notification_description">อนุญาตให้ PennyWise อ่านการแจ้งเตือนธุรกรรมจากแอปธนาคารที่รองรับ ช่วยบันทึกการซื้อเวลาที่ SMS มาช้าหรือไม่มี SMS</string>
     <string name="permission_notification_enabled">เปิดสิทธิ์เข้าถึงการแจ้งเตือนแล้ว</string>
@@ -159,8 +158,6 @@
     <string name="onboarding_selected_cd">ที่เลือก</string>
     <string name="onboarding_permission_title">เปิดการตรวจจับอัตโนมัติ</string>
     <string name="onboarding_permission_body">PennyWise ตรวจจับและจัดหมวดหมู่ธุรกรรมธนาคารจากข้อความ SMS ให้อัตโนมัติ</string>
-    <string name="onboarding_permission_granted">ให้สิทธิ์แล้ว! แตะดำเนินการต่อเพื่อไปต่อ</string>
-    <string name="onboarding_enable_permissions">เปิดสิทธิ์</string>
     <string name="onboarding_scan_in_progress">กำลังสแกนข้อความของคุณ...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="other">ประมวลผลแล้ว %1$d / %2$d ข้อความ</item>
@@ -208,15 +205,11 @@
     <string name="chat_dismiss">ปิด</string>
     <string name="chat_input_placeholder">ถามได้เลย หรือบอกว่าคุณจ่ายอะไรไป…</string>
     <string name="chat_send">ส่ง</string>
-    <string name="chat_memory_almost_full">หน่วยความจำแชทใกล้เต็ม! ล้างแชทเพื่อดำเนินการต่อ.</string>
-    <string name="chat_memory_warning">หน่วยความจำแชทเต็ม %1$d%% พิจารณาล้างในเร็ว ๆ นี้</string>
-    <string name="chat_memory_usage">หน่วยความจำแชทเต็ม %1$d%%</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="other">Qwen 2.5 1.5B • %1$d ข้อความ</item>
     </plurals>
     <string name="chat_stats_tokens">%1$s โทเค็น</string>
     <string name="chat_stats_tokens_of_max">%1$s / %2$s โทเค็น</string>
-    <string name="chat_stats_system_tokens">ระบบ: %1$s</string>
     <string name="chat_context_usage">การใช้บริบท</string>
     <string name="chat_collapse">ย่อ</string>
     <string name="chat_expand">ขยาย</string>
@@ -225,13 +218,7 @@
     <string name="chat_thinking_checking">กำลังดูธุรกรรมของคุณ…</string>
     <string name="chat_thinking_crunching">กำลังคำนวณตัวเลข…</string>
     <string name="chat_thinking_one_moment">รอสักครู่…</string>
-    <string name="chat_empty_title">เพิ่มรายจ่ายหรือถามเรื่องการใช้จ่าย</string>
-    <string name="chat_empty_body">ลองใช้คำถามเหล่านี้</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">กาแฟ 120 ที่ Starbucks</string>
-    <string name="chat_example_prompt_salary">วันนี้ได้เงินเดือน 50000</string>
-    <string name="chat_example_prompt_groceries">เดือนนี้ซื้อของเข้าบ้านไปเท่าไหร่?</string>
-    <string name="chat_example_prompt_spent">เดือนนี้ฉันใช้เงินไปเท่าไหร่แล้ว?</string>
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">เพิ่มรายได้ไหม?</string>
     <string name="chat_action_add_expense">เพิ่มค่าใช้จ่ายไหม?</string>
@@ -243,9 +230,13 @@
     <string name="chat_action_update">อัปเดต</string>
     <string name="chat_action_change_merchant">ร้านค้า → %1$s</string>
     <string name="chat_action_change_category">หมวดหมู่ → %1$s</string>
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">ทำรายการนี้ไม่ได้: %1$s</string>
-    <string name="chat_error_memory_full">หน่วยความจำแชทเต็มแล้ว ล้างแชทเพื่อคุยต่อ</string>
     <string name="chat_error_model_downloading">กำลังดาวน์โหลดโมเดล รอสักครู่</string>
     <string name="chat_error_model_not_downloaded">ยังไม่ได้ดาวน์โหลดโมเดล AI ไปที่การตั้งค่าเพื่อดาวน์โหลด</string>
     <string name="chat_error_generate_failed">สร้างคำตอบไม่สำเร็จ</string>

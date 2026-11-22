@@ -45,7 +45,7 @@ class CardRewardsSettingsTest {
             .allowMainThreadQueries()
             .build()
         catalog = CardCatalogRepository(context)
-        val accounts = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database)
+        val accounts = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database, io.mockk.mockk(relaxed = true))
         repository = CardRewardsRepository(
             database = database,
             cardDao = database.cardDao(),

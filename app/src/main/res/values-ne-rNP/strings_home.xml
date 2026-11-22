@@ -35,7 +35,6 @@
     <string name="home_resync_rebuild_desc">पार्सर सुधारहरू लागू गर्न SMS लेनदेन फेरि पढिन्छ। SMS लेनदेनमा गरिएका सम्पादन रिसेट हुन्छन्। म्यानुअल, आयात गरिएका, ऋण र समूहमा राखिएका लेनदेन जोगाइन्छन्।</string>
     <!-- More options sheet -->
     <string name="home_menu_title">थप विकल्पहरू</string>
-    <string name="home_menu_monthly_recap">मासिक सारांश</string>
     <string name="home_menu_settings">सेटिङ्स</string>
     <string name="home_menu_edit_home">होम स्क्रिन सम्पादन गर्नुहोस्</string>
     <string name="home_menu_discord">सुझावको लागि Discord मा जोडिनुहोस्</string>
@@ -192,6 +191,9 @@
         <item quantity="other">%1$d दिन बाँकी</item>
     </plurals>
     <string name="budget_card_spent_of">%2$s मध्ये %1$s खर्च</string>
+    <!-- Budget pace: spending compared with an even spend across the period -->
+    <!-- Tap action on the pace status / chart legend: shows the explanation below -->
+    <!-- Shown under the pace status on the budget card -->
     <string name="budget_cadence_weekly">साप्ताहिक</string>
     <string name="budget_cadence_monthly">मासिक</string>
     <string name="budget_cadence_one_time">एक पटक</string>
@@ -222,6 +224,7 @@
     <string name="txn_item_tag_recurring">पुनरावृत्ती हुने</string>
     <string name="txn_item_tag_business">व्यवसाय</string>
     <string name="txn_item_tag_excluded">बाहेक गरिएको</string>
+    <!-- A split row in a category-filtered list: its full amount, e.g. "Split of ₹10,000" -->
     <string name="txn_item_balance_after">बालान्स %1$s</string>
     <!-- %1$s is the last 4 digits of the other account -->
     <string name="txn_item_transfer_to">स्थानान्तरण → %1$s</string>
@@ -262,13 +265,13 @@
     <string name="notif_txn_action_more">थप…</string>
     <!-- Lock-screen title of the balance alert; %1$s is the bank name. No figures. -->
     <string name="notif_txn_public_text">%1$s • बालान्स जाँच्नुपर्छ</string>
-    <!-- %1$s amount with currency, %2$s merchant -->
-    <string name="notif_txn_title_spent">%2$s मा %1$s खर्च</string>
-    <string name="notif_txn_title_received">%2$s बाट %1$s प्राप्त</string>
+    <!-- Alert title, the amount alone; the merchant is the line below. %1$s amount with currency -->
+    <string name="notif_txn_title_spent">%1$s खर्च</string>
+    <string name="notif_txn_title_received">%1$s प्राप्त</string>
     <!-- An SMS from a sender the user has added from before (#994): not saved until they tap Add. -->
-    <!-- Shown when the app couldn't tell the category; %1$s is the bank name -->
-    <string name="notif_txn_ask_category">यो केका लागि थियो? · %1$s</string>
-    <string name="notif_txn_action_change">बदल्नुहोस्</string>
+    <!-- Shown when the app couldn't tell the category -->
+    <string name="notif_txn_ask_category">यो केका लागि थियो?</string>
+    <string name="notif_txn_action_change">वर्ग बदल्नुहोस्</string>
     <!-- Marks the transaction as not counting toward spending/income totals (kept in history and the balance) -->
     <string name="notif_txn_action_not_expense">खर्च होइन</string>
     <string name="notif_txn_action_not_income">आम्दानी होइन</string>
@@ -281,6 +284,8 @@
     <!-- After a category is picked from the notification; %1$s is the category -->
     <string name="notif_txn_learned_title">%1$s को रूपमा सुरक्षित भयो</string>
     <string name="notif_txn_learned_text">अबदेखि यहाँका भुक्तानीहरू आफैं मिलाइनेछन्।</string>
+    <!-- Learned-note action: keep this pick, but don't remember the merchant -->
+    <string name="notif_txn_learned_only_this_one">यो मात्र</string>
     <plurals name="notif_txn_learned_moved">
         <item quantity="one">पहिलेको %d वटा पनि सारियो।</item>
         <item quantity="other">पहिलेका %d वटा पनि सारिए।</item>
@@ -306,6 +311,8 @@
     <string name="notif_daily_action_sort">मिलाउनुहोस्</string>
     <string name="notif_daily_action_sort_all">मिलाउनुहोस्</string>
     <string name="notif_daily_action_cash">+ नगद</string>
+    <!-- Home "Needs a category" card: this month's transactions still in Others -->
+    <!-- %d is how many one round of sorting covers, oldest first -->
     <!-- Header over a stack of transaction alerts -->
     <plurals name="notif_txn_group_title">
         <item quantity="one">%d नयाँ लेनदेन</item>

@@ -1,5 +1,19 @@
 package com.pennywiseai.tracker.presentation.add
 
+import com.pennywiseai.tracker.ui.UiText
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.SwapHoriz
+import android.content.ActivityNotFoundException
+import android.widget.Toast
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.data.receipt.ReceiptManager
+import com.pennywiseai.tracker.presentation.accounts.icon
+import com.pennywiseai.tracker.presentation.common.ReceiptPreview
+import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.theme.money
 import androidx.compose.material.icons.filled.Tag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.utils.AppDates
@@ -19,12 +33,18 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -46,8 +66,6 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import java.util.Locale
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import androidx.compose.ui.platform.LocalDensity
 
 /** Which account picker the shared account sheet is currently assigning to. */
 private enum class AccountPickerTarget { FROM, TO }
@@ -58,12 +76,16 @@ fun TransactionTabContent(
     viewModel: AddViewModel,
     onSave: () -> Unit
 ) {
-    val uiState by viewModel.transactionUiState.collectAsState()
+    val uiState by viewModel.transactionUiState.collectAsStateWithLifecycle()
     val categories by viewModel.transactionCategories.collectAsStateWithLifecycle()
-    var showAddCategoryDialog by remember { mutableStateOf(false) }
-    val accounts by viewModel.accounts.collectAsState()
+    val mostUsedCategories by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
+    // Non-null while the create dialog is open: its pre-filled name (#1058).
+    var addCategoryName by remember { mutableStateOf<String?>(null) }
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
 
     var showDatePicker by remember { mutableStateOf(false) }
+    // Closing the picker would hand focus back to a text field and pop its keyboard up again.
+    val focusManager = LocalFocusManager.current
     var showTimePicker by remember { mutableStateOf(false) }
     var showAmountCalculator by remember { mutableStateOf(false) }
     var showCategoryPicker by remember { mutableStateOf(false) }
@@ -138,7 +160,7 @@ fun TransactionTabContent(
                         AppDates.pattern("yyyy")
                     ),
                     onClickLabel = stringResource(R.string.add_pick_date),
-                    onClick = { showDatePicker = true },
+                    onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)
                 )
                 AddTimeCard(
@@ -255,11 +277,14 @@ fun TransactionTabContent(
                 onReceiptSelected = { uri -> viewModel.updateReceiptUri(uri) },
                 onReceiptRemoved = { viewModel.updateReceiptUri(null) },
                 onCreateCameraUri = { viewModel.createCameraUri() },
-                tonal = true
+                tonal = true,
+                receiptError = uiState.receiptError?.asString(),
+                checking = uiState.checkingReceipt,
+                onCancelCheck = viewModel::cancelReceiptCheck
             )
 
             // ── Tags (create or select existing) ──
-            val allTagNames by viewModel.allTagNames.collectAsState()
+            val allTagNames by viewModel.allTagNames.collectAsStateWithLifecycle()
             TagInputField(
                 selectedTags = uiState.tags,
                 allTags = allTagNames,
@@ -271,8 +296,8 @@ fun TransactionTabContent(
 
             // ── Budget Impact (INCOME only) ──
             if (uiState.transactionType == TransactionType.INCOME) {
-                val activeBudgetCategories by viewModel.activeBudgetCategories.collectAsState()
-                val refundCategories by viewModel.refundCategories.collectAsState()
+                val activeBudgetCategories by viewModel.activeBudgetCategories.collectAsStateWithLifecycle()
+                val refundCategories by viewModel.refundCategories.collectAsStateWithLifecycle()
                 AddBudgetImpactSection(
                     budgetImpactType = uiState.budgetImpactType,
                     budgetCategory = uiState.budgetCategory,
@@ -292,7 +317,7 @@ fun TransactionTabContent(
 
         // ── Sticky Save Button ──
         AddSaveBar(
-            enabled = uiState.isValid && !uiState.isLoading,
+            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt,
             isLoading = uiState.isLoading,
             onClick = { viewModel.saveTransaction(onSuccess = onSave) }
         )
@@ -339,23 +364,25 @@ fun TransactionTabContent(
                 showCategoryPicker = false
             },
             onDismiss = { showCategoryPicker = false },
+            mostUsed = mostUsedCategories,
             onAddCategory = {
                 showCategoryPicker = false
-                showAddCategoryDialog = true
+                addCategoryName = it
             }
         )
     }
 
-    if (showAddCategoryDialog) {
+    addCategoryName?.let { initialName ->
         com.pennywiseai.tracker.presentation.categories.CategoryEditDialog(
+            initialName = initialName,
             defaultIsIncome = uiState.transactionType == TransactionType.INCOME,
             lockType = true,
             parentOptions = categories,
-            onDismiss = { showAddCategoryDialog = false },
+            onDismiss = { addCategoryName = null },
             onSave = { name, color, _, icon, parentId ->
                 // Close only once the category is created and selected, so the
                 // dialog blocks Save / type changes until it lands.
-                viewModel.createAndSelectCategory(name, color, icon, parentId) { showAddCategoryDialog = false }
+                viewModel.createAndSelectCategory(name, color, icon, parentId) { addCategoryName = null }
             }
         )
     }
@@ -532,16 +559,50 @@ fun ReceiptPickerSection(
     onReceiptSelected: (android.net.Uri) -> Unit,
     onReceiptRemoved: () -> Unit,
     onCreateCameraUri: () -> android.net.Uri,
-    tonal: Boolean = false
+    tonal: Boolean = false,
+    receiptError: String? = null,
+    checking: Boolean = false,
+    onCancelCheck: () -> Unit = {}
 ) {
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri -> uri?.let { onReceiptSelected(it) } }
+    // Some phones report a photo picker that is switched off; the plain file chooser still lists photos.
+    val galleryFallbackLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri -> uri?.let { onReceiptSelected(it) } }
+
+    val pdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let { onReceiptSelected(it) } }
 
     var cameraUri by remember { mutableStateOf<android.net.Uri?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { success -> if (success) cameraUri?.let { onReceiptSelected(it) } }
+
+    val context = LocalContext.current
+    // A picker with no app behind it says so instead of crashing.
+    val launchPicker: (() -> Unit) -> Unit = { launch ->
+        try {
+            launch()
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.add_receipt_no_app, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val pickPhoto = {
+        try {
+            galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (_: ActivityNotFoundException) {
+            launchPicker { galleryFallbackLauncher.launch("image/*") }
+        }
+    }
+    val takePhoto = {
+        val uri = onCreateCameraUri()
+        cameraUri = uri
+        launchPicker { cameraLauncher.launch(uri) }
+    }
+    val pickPdf = { launchPicker { pdfLauncher.launch(arrayOf(ReceiptManager.PDF_MIME)) } }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -553,19 +614,52 @@ fun ReceiptPickerSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
+        // Above the buttons, so it's in sight where the file was picked rather than
+        // under the Add screen's floating Save bar.
+        if (checking) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Dimensions.Icon.small),
+                    strokeWidth = 2.dp
+                )
+                Text(
+                    text = stringResource(R.string.add_receipt_checking),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // A provider that never answers would otherwise hold Save off for good.
+                TextButton(onClick = onCancelCheck, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.add_receipt_check_cancel))
+                }
+            }
+        }
+
+        receiptError?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                // TalkBack reads out a rejected file, which appears without a screen change.
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            )
+        }
+
         if (receiptUri != null) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(if (tonal) MaterialTheme.shapes.large else MaterialTheme.shapes.medium)
             ) {
-                AsyncImage(
-                    model = receiptUri,
+                ReceiptPreview(
+                    uri = receiptUri,
                     contentDescription = stringResource(R.string.add_receipt_image),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = Dimensions.Component.receiptPreviewHeight),
-                    contentScale = ContentScale.Crop
+                        .heightIn(max = Dimensions.Component.receiptPreviewHeight)
                 )
                 FilledIconButton(
                     onClick = onReceiptRemoved,
@@ -583,6 +677,45 @@ fun ReceiptPickerSection(
                         contentDescription = stringResource(R.string.add_receipt_remove),
                         modifier = Modifier.size(Dimensions.Icon.inline),
                         tint = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+            // Swaps in another file; the current one stays until the new one passes its check.
+            var showReplaceMenu by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton(
+                    onClick = { showReplaceMenu = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Spacer(modifier = Modifier.width(Spacing.xs))
+                    Text(stringResource(R.string.add_receipt_replace))
+                }
+                DropdownMenu(expanded = showReplaceMenu, onDismissRequest = { showReplaceMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_receipt_gallery)) },
+                        leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
+                        onClick = {
+                            showReplaceMenu = false
+                            pickPhoto()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_receipt_camera)) },
+                        leadingIcon = { Icon(Icons.Default.CameraAlt, contentDescription = null) },
+                        onClick = {
+                            showReplaceMenu = false
+                            takePhoto()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_receipt_pdf)) },
+                        leadingIcon = { Icon(Icons.Default.PictureAsPdf, contentDescription = null) },
+                        onClick = {
+                            showReplaceMenu = false
+                            pickPdf()
+                        }
                     )
                 }
             }
@@ -617,6 +750,15 @@ fun ReceiptPickerSection(
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.add_receipt_camera))
                 }
+            }
+            OutlinedButton(
+                onClick = pickPdf,
+                modifier = Modifier.fillMaxWidth(),
+                shapes = ButtonDefaults.shapes()
+            ) {
+                Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                Spacer(modifier = Modifier.width(Spacing.xs))
+                Text(stringResource(R.string.add_receipt_pdf))
             }
         }
     }
@@ -744,3 +886,11 @@ internal fun AddFieldError(message: String, modifier: Modifier = Modifier) {
         modifier = modifier.padding(start = Dimensions.Padding.cardCompact, top = Spacing.xs)
     )
 }
+
+/** What the receipt picker says when a picked PDF is turned away. */
+fun ReceiptManager.PdfProblem.message(): UiText = UiText.Res(
+    when (this) {
+        ReceiptManager.PdfProblem.TOO_LARGE -> R.string.add_receipt_pdf_too_large
+        ReceiptManager.PdfProblem.UNREADABLE -> R.string.add_receipt_pdf_unreadable
+    }
+)

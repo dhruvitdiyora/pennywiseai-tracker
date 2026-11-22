@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -62,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -92,6 +102,7 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
+import java.time.DayOfWeek
 import java.time.LocalDate
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 
@@ -101,7 +112,7 @@ fun BudgetGroupEditScreen(
     viewModel: BudgetGroupEditViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showAddCategoryDropdown by remember { mutableStateOf(false) }
     var showStartDatePicker by remember { mutableStateOf(false) }
@@ -297,7 +308,11 @@ fun BudgetGroupEditScreen(
                             BudgetPeriodType.WEEKLY ->
                                 stringResource(R.string.budget_edit_resets_every, dayOfWeekName(uiState.weekStartDay))
                             BudgetPeriodType.MONTHLY ->
-                                stringResource(R.string.budget_edit_resets_on_day, uiState.monthStartDay)
+                                if (com.pennywiseai.tracker.domain.model.BudgetCycle.isLastWorkingDay(uiState.monthStartDay)) {
+                                    stringResource(R.string.budget_edit_resets_last_working_day)
+                                } else {
+                                    stringResource(R.string.budget_edit_resets_on_day, uiState.monthStartDay)
+                                }
                             BudgetPeriodType.CUSTOM ->
                                 stringResource(R.string.budget_edit_runs_once)
                         }
@@ -347,6 +362,24 @@ fun BudgetGroupEditScreen(
                             BudgetWindowRow(
                                 caption = windowCaption,
                                 shape = ListItemPosition.Bottom.toShape()
+                            )
+                        }
+
+                        if (uiState.rolloverAvailable) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(
+                                    alpha = Dimensions.Alpha.divider
+                                )
+                            )
+                            RolloverRow(
+                                checked = uiState.rolloverEnabled,
+                                onCheckedChange = viewModel::updateRollover,
+                                startsNext = when {
+                                    !uiState.rolloverStartsNextPeriod() -> null
+                                    uiState.periodType == BudgetPeriodType.WEEKLY ->
+                                        stringResource(R.string.budget_rollover_starts_next_week)
+                                    else -> stringResource(R.string.budget_rollover_starts_next_month)
+                                }
                             )
                         }
                     }
@@ -550,5 +583,41 @@ fun BudgetGroupEditScreen(
                 }
             }
         )
+    }
+}
+
+/**
+ * Rollover on or off; the whole row is the switch's touch target. [startsNext]:
+ * when it begins, while this period carries nothing in.
+ */
+@Composable
+private fun RolloverRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, startsNext: String? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.budget_edit_rollover),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = stringResource(R.string.budget_edit_rollover_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (startsNext != null) {
+                Text(
+                    text = startsNext,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(Spacing.sm))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

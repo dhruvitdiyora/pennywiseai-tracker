@@ -42,7 +42,7 @@ data class SpendForecast(
     companion object {
         /** Early-period pace is noise (one rent payment on day 2), so wait a week. */
         const val MIN_DAYS = 7
-        const val USUAL_PERIODS = 3
+        const val USUAL_PERIODS = CycleAverages.CYCLES
 
         /**
          * @param previousPeriods spend of the periods before this one, most recent
@@ -62,18 +62,32 @@ data class SpendForecast(
             if (elapsed < MIN_DAYS) return null
             val total = ChronoUnit.DAYS.between(periodStart, periodEnd) + 1
             val projected = spent.multiply(BigDecimal(total)).divide(BigDecimal(elapsed), 0, RoundingMode.HALF_UP)
-            val history = previousPeriods.take(USUAL_PERIODS)
-            val usual = if (history.size == USUAL_PERIODS && history.all { it != null }) {
-                history.fold(BigDecimal.ZERO) { acc, v -> acc + v!! }
-                    .divide(BigDecimal(USUAL_PERIODS), 0, RoundingMode.HALF_UP)
-            } else null
+            val usual = CycleAverages.mean(previousPeriods)
             return SpendForecast(currency, spent, projected, periodEnd, (total - elapsed).toInt(), usual)
         }
     }
 }
 
-/** A payment due on [dueDate], in its own currency. */
-data class Bill(val name: String, val amount: Money, val dueDate: LocalDate)
+/**
+ * A payment due on [dueDate], in its own currency. A card bill ([isCardBill]) past
+ * its due date is still owed, so it stays in the window ([SafeToSpend.billsInWindow]).
+ */
+data class Bill(
+    val name: String,
+    val amount: Money,
+    val dueDate: LocalDate,
+    /** What the bill is for, so a screen can open it; null when not known. */
+    val source: BillSource? = null,
+) {
+    val isCardBill: Boolean get() = source is BillSource.Card
+}
+
+/** Where a [Bill] comes from. */
+sealed interface BillSource {
+    data object Subscription : BillSource
+    data object Recurring : BillSource
+    data class Card(val bankName: String, val accountLast4: String) : BillSource
+}
 
 /**
  * Money free to spend in one currency until the period ends: spendable balance
@@ -101,8 +115,9 @@ data class SafeToSpend(
     companion object {
         /**
          * One result per currency: amounts are only ever netted within a currency.
-         * Bills outside today..[periodEnd] are ignored. [budgetLeft] caps only the
-         * result in its own currency; a negative one caps at 0.
+         * Bills outside today..[periodEnd] are ignored, except overdue card bills
+         * ([billsInWindow]). [budgetLeft] caps only the result in its own currency;
+         * a negative one caps at 0.
          */
         fun calculate(
             balances: List<Money>,
@@ -125,8 +140,9 @@ data class SafeToSpend(
             }
         }
 
+        /** Bills due today..[periodEnd], and overdue card bills: those are still owed. */
         fun billsInWindow(bills: List<Bill>, today: LocalDate, periodEnd: LocalDate): List<Bill> =
-            bills.filter { !it.dueDate.isBefore(today) && !it.dueDate.isAfter(periodEnd) }
+            bills.filter { (it.isCardBill || !it.dueDate.isBefore(today)) && !it.dueDate.isAfter(periodEnd) }
 
         /**
          * Bills from active expense subscriptions (EMIs tracked as subscriptions

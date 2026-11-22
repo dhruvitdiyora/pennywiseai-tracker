@@ -1,18 +1,14 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import com.pennywiseai.tracker.utils.AppDates
-
-import com.pennywiseai.tracker.domain.model.icon
-
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.draw.rotate
+import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -24,15 +20,17 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.presentation.transactions.TransactionTotalsCard
 import com.pennywiseai.tracker.ui.components.*
@@ -42,6 +40,8 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -60,7 +60,13 @@ fun AccountDetailScreen(
     viewModel: AccountDetailViewModel = hiltViewModel(),
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // A new day can close a statement or make a bill overdue, with nothing else changing.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        viewModel.refreshDate()
+        onPauseOrDispose { }
+    }
     // Card rewards for this account when it is a credit card.
     val rewardsByAccount by rewardsViewModel.rewardsByAccount.collectAsState()
     val cardRewards = rewardsByAccount[CardRewardsRepository.key(uiState.bankName, uiState.accountLast4)]
@@ -144,6 +150,12 @@ fun AccountDetailScreen(
                         .padding(horizontal = gutter)
                         .padding(bottom = sectionGap)
                 )
+            }
+
+            uiState.cardBill?.let { status ->
+                item(key = "card_bill") {
+                    CardBillCard(status = status, onSave = viewModel::setCardBill, onClear = viewModel::clearCardBill)
+                }
             }
 
             // Date Range Filter
@@ -374,7 +386,11 @@ private fun AccountBalanceCard(
         isLoan -> stringResource(R.string.manage_accounts_outstanding)
         else -> stringResource(R.string.account_detail_current_balance)
     }
-    val headlineAmount = if (isCreditCard) creditLimit ?: balance else balance
+    // creditLimit is the card's TOTAL limit; the figure labelled "Available Credit"
+    // must be what's left of it after the outstanding, as on the Manage Accounts card.
+    val headlineAmount = if (isCreditCard && creditLimit != null) {
+        com.pennywiseai.tracker.data.ledger.BalanceCalculator.availableCredit(creditLimit, balance)
+    } else balance
 
     val cardColor = accountBrandTint(bankName, MaterialTheme.colorScheme.surfaceContainer)
     // The strip is solid, like the card fill.

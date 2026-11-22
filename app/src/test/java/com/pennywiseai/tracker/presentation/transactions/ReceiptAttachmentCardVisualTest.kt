@@ -1,8 +1,8 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
@@ -12,9 +12,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
-import coil3.ImageLoader
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
@@ -60,7 +60,7 @@ class ReceiptAttachmentCardVisualTest {
         var shareRequested = false
         setContent(darkTheme = false) {
             ReceiptAttachmentCard(
-                model = android.R.drawable.ic_menu_gallery,
+                model = android.net.Uri.parse("android.resource://android/" + android.R.drawable.ic_menu_gallery),
                 onView = {},
                 onShare = { shareRequested = true },
             )
@@ -76,7 +76,7 @@ class ReceiptAttachmentCardVisualTest {
     fun receiptCard_dark() {
         setContent(darkTheme = true) {
             ReceiptAttachmentCard(
-                model = android.R.drawable.ic_menu_gallery,
+                model = android.net.Uri.parse("android.resource://android/" + android.R.drawable.ic_menu_gallery),
                 onView = {},
                 onShare = {},
             )

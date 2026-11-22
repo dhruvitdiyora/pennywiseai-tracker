@@ -1,7 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.presentation.common.TransactionTypeFilter
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -10,7 +9,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
@@ -102,22 +103,21 @@ fun TransactionTotalsCard(
                         modifier = Modifier.padding(start = Spacing.xs, bottom = Spacing.xs)
                     )
                 }
-                val dark = isAppInDarkTheme()
                 val netColor = when {
-                    netBalance > BigDecimal.ZERO -> if (!dark) income_light else income_dark
-                    netBalance < BigDecimal.ZERO -> if (!dark) expense_light else expense_dark
+                    netBalance > BigDecimal.ZERO -> MaterialTheme.colorScheme.income
+                    netBalance < BigDecimal.ZERO -> MaterialTheme.colorScheme.expense
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val tiles = buildList {
                     add(TotalTileData(Icons.AutoMirrored.Filled.TrendingUp, stringResource(R.string.txn_totals_income),
-                        CurrencyFormatter.formatCurrency(income, currency), if (!dark) income_light else income_dark, incomeAlpha, isEstimated))
+                        CurrencyFormatter.formatCurrency(income, currency), MaterialTheme.colorScheme.income, incomeAlpha, isEstimated))
                     add(TotalTileData(Icons.AutoMirrored.Filled.TrendingDown, stringResource(R.string.txn_totals_expenses),
-                        CurrencyFormatter.formatCurrency(expenses, currency), if (!dark) expense_light else expense_dark, expenseAlpha, isEstimated))
+                        CurrencyFormatter.formatCurrency(expenses, currency), MaterialTheme.colorScheme.spending, expenseAlpha, isEstimated))
                     if (extra != null) {
                         val (extraIcon, extraLabel, extraColor) = when (extra.kind) {
-                            ExtraTotalKind.CREDIT -> Triple(Icons.Filled.CreditCard, stringResource(R.string.txn_totals_credit), if (dark) credit_dark else credit_light)
-                            ExtraTotalKind.TRANSFER -> Triple(Icons.Filled.SwapHoriz, stringResource(R.string.txn_totals_transfer), if (dark) transfer_dark else transfer_light)
-                            ExtraTotalKind.INVESTMENT -> Triple(Icons.AutoMirrored.Filled.ShowChart, stringResource(R.string.txn_totals_invest), if (dark) investment_dark else investment_light)
+                            ExtraTotalKind.CREDIT -> Triple(Icons.Filled.CreditCard, stringResource(R.string.txn_totals_credit), MaterialTheme.colorScheme.credit)
+                            ExtraTotalKind.TRANSFER -> Triple(Icons.Filled.SwapHoriz, stringResource(R.string.txn_totals_transfer), MaterialTheme.colorScheme.transfer)
+                            ExtraTotalKind.INVESTMENT -> Triple(Icons.AutoMirrored.Filled.ShowChart, stringResource(R.string.txn_totals_invest), MaterialTheme.colorScheme.investment)
                         }
                         add(TotalTileData(extraIcon, extraLabel, CurrencyFormatter.formatCurrency(extra.amount, currency), extraColor, expenseAlpha, isEstimated))
                     }

@@ -2,6 +2,47 @@ package com.pennywiseai.tracker.presentation.transactions
 
 import androidx.compose.material3.ButtonDefaults
 import com.pennywiseai.tracker.utils.AppDates
+import android.animation.ValueAnimator
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CallSplit
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
+import com.pennywiseai.tracker.data.database.entity.LoanDirection
+import com.pennywiseai.tracker.data.database.entity.LoanEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.database.entity.formatAmount
+import com.pennywiseai.tracker.domain.loan.LoanOverflow
 import com.pennywiseai.tracker.presentation.goals.AddToGoalSheet
 import com.pennywiseai.tracker.presentation.goals.TowardGoalsSection
 import com.pennywiseai.tracker.presentation.goals.TransactionGoalsViewModel
@@ -9,11 +50,7 @@ import com.pennywiseai.tracker.presentation.split.SplitBillSheet
 import com.pennywiseai.tracker.presentation.split.SplitBillViewModel
 import com.pennywiseai.tracker.presentation.split.SplitSection
 import com.pennywiseai.tracker.presentation.split.canSplit
-import androidx.compose.runtime.saveable.rememberSaveable
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,12 +59,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import coil3.compose.AsyncImage
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -56,25 +87,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
-import com.pennywiseai.tracker.data.database.entity.LoanDirection
-import com.pennywiseai.tracker.data.database.entity.LoanEntity
-import com.pennywiseai.tracker.data.database.entity.TransactionEntity
-import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.presentation.add.AddSaveBar
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
@@ -92,6 +105,10 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
+import com.pennywiseai.tracker.ui.components.SETTLED_HOLD_MILLIS
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import kotlinx.coroutines.delay
 
 internal fun buildReceiptShareIntent(receiptUri: Uri, subject: String): Intent =
     Intent(Intent.ACTION_SEND).apply {
@@ -118,6 +135,7 @@ fun TransactionDetailScreen(
     val isEditMode by viewModel.isEditMode.collectAsStateWithLifecycle()
     val editableTransaction by viewModel.editableTransaction.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
+    val checkingReceipt by viewModel.checkingReceipt.collectAsStateWithLifecycle()
     val saveSuccess by viewModel.saveSuccess.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val applyToAllFromMerchant by viewModel.applyToAllFromMerchant.collectAsStateWithLifecycle()
@@ -137,6 +155,8 @@ fun TransactionDetailScreen(
     // Loan state
     val loan by viewModel.loan.collectAsStateWithLifecycle()
     val showMarkAsLoanSheet by viewModel.showMarkAsLoanSheet.collectAsStateWithLifecycle()
+    val loanOverflowPrompt by viewModel.loanOverflowPrompt.collectAsStateWithLifecycle()
+    val unlinkReversal by viewModel.unlinkReversal.collectAsStateWithLifecycle()
     var showUnmarkLoanConfirm by remember { mutableStateOf(false) }
     val recentPersonNames by viewModel.recentPersonNames.collectAsStateWithLifecycle()
 
@@ -157,12 +177,15 @@ fun TransactionDetailScreen(
     val goals by goalsViewModel.goals.collectAsStateWithLifecycle()
     val addToGoal by goalsViewModel.sheet.collectAsStateWithLifecycle()
     var showAddToGoal by rememberSaveable { mutableStateOf(false) }
+    var showWhatWasThis by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(transaction) { goalsViewModel.setTransaction(transaction) }
     // Split a bill (#346): reload after a save so lent_shares_total is fresh.
     LaunchedEffect(transaction) { splitViewModel.setTransaction(transaction) }
     LaunchedEffect(Unit) { splitViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
     fun closeAddToGoal() { showAddToGoal = false; goalsViewModel.closeSheet() }
-    LaunchedEffect(addToGoal.done) { if (addToGoal.done) closeAddToGoal() }
+    // Bumped by each confirmed user action that settles the receipt: Save, Add to goal.
+    var settleRequests by remember { mutableIntStateOf(0) }
+    LaunchedEffect(addToGoal.done) { if (addToGoal.done) { closeAddToGoal(); settleRequests++ } }
     // Loads what's left of the transaction whenever the sheet is open without it:
     // on open, and after process recreation restores an open sheet (its typed
     // fields are rememberSaveable and survive; the ViewModel's state doesn't).
@@ -175,12 +198,24 @@ fun TransactionDetailScreen(
 
     // Show success snackbar
     val updatedMessage = stringResource(R.string.txn_detail_updated)
+    // "Receipt settled": only the user's own Save gets the check + haptic.
+    var settled by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     LaunchedEffect(saveSuccess) {
         if (saveSuccess) {
-            scope.launch {
-                snackbarHostState.showSnackbar(updatedMessage)
-                viewModel.clearSaveSuccess()
-            }
+            // Consume the save first: rotating mid-snackbar must not replay the check.
+            viewModel.clearSaveSuccess()
+            scope.launch { snackbarHostState.showSnackbar(updatedMessage) }
+            settleRequests++
+        }
+    }
+    LaunchedEffect(settleRequests) {
+        if (settleRequests > 0) {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            // With "Remove animations" the check is choreography too: haptic only.
+            if (!ValueAnimator.areAnimatorsEnabled()) return@LaunchedEffect
+            settled = true
+            try { delay(SETTLED_HOLD_MILLIS) } finally { settled = false }
         }
     }
 
@@ -290,6 +325,7 @@ fun TransactionDetailScreen(
                 TransactionDetailContent(
                     transaction = txn,
                     isEditMode = isEditMode,
+                    settled = settled,
                     applyToAllFromMerchant = applyToAllFromMerchant,
                     updateExistingTransactions = updateExistingTransactions,
                     existingTransactionCount = existingTransactionCount,
@@ -301,12 +337,20 @@ fun TransactionDetailScreen(
                     hasSplits = hasSplits,
                     loan = loan,
                     onNavigateToLoanDetail = onNavigateToLoanDetail,
-                    onUnmarkLoanClick = { showUnmarkLoanConfirm = true },
+                    onUnmarkLoanClick = {
+                        viewModel.loadUnlinkReversal()
+                        showUnmarkLoanConfirm = true
+                    },
                     accountProfileId = accountProfileId,
                     hazeState = hazeState,
                     paddingValues = paddingValues,
                     towardGoals = {
                         TowardGoalsSection(linkedGoals, onOpenGoal = onNavigateToGoal, onRemove = goalsViewModel::remove)
+                    },
+                    whatWasThis = {
+                        if (transaction?.let { whatWasThisOptions(it, loan != null) }?.isNotEmpty() == true) {
+                            WhatWasThisRow(onClick = { showWhatWasThis = true })
+                        }
                     },
                     splitWith = {
                         transaction?.let { SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail) }
@@ -326,6 +370,35 @@ fun TransactionDetailScreen(
     }
 
     transaction?.let { SplitBillSheet(splitViewModel, it) }
+
+    if (showWhatWasThis) {
+        transaction?.let { txn ->
+            WhatWasThisSheet(
+                options = whatWasThisOptions(txn, loan != null),
+                onDismiss = { showWhatWasThis = false },
+                onPick = { option ->
+                    showWhatWasThis = false
+                    when (option) {
+                        WhatWasThis.LOAN -> viewModel.showMarkAsLoanSheet()
+                        WhatWasThis.SPLIT -> splitViewModel.openSheet()
+                        // Open the editor with the type set, so the existing save path
+                        // handles accounts and balances; the user reviews and saves.
+                        WhatWasThis.SAVING -> {
+                            viewModel.enterEditMode()
+                            viewModel.updateTransactionType(TransactionType.INVESTMENT)
+                        }
+                        // Same as picking Refund under Budget impact; the user picks the category.
+                        WhatWasThis.REFUND -> {
+                            viewModel.enterEditMode()
+                            viewModel.updateBudgetImpactType(BudgetImpactType.DEDUCT_SPENT)
+                        }
+                        // Pairs the other leg if it arrived, else opens the editor.
+                        WhatWasThis.OWN_TRANSFER -> viewModel.answerOwnTransfer()
+                    }
+                }
+            )
+        }
+    }
 
     if (showAddToGoal) {
         transaction?.let { txn ->
@@ -380,6 +453,35 @@ fun TransactionDetailScreen(
         )
     }
 
+    // "Between my accounts" found the other leg: confirm it before both rows change.
+    val proposedPartner by viewModel.proposedTransferPartner.collectAsStateWithLifecycle()
+    proposedPartner?.let { partner ->
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissTransferPartner() },
+            title = { Text(stringResource(R.string.own_transfer_partner_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.own_transfer_partner_message,
+                        partner.formatAmount(),
+                        partner.merchantName,
+                        partner.dateTime.format(com.pennywiseai.tracker.utils.AppDates.dateTimeFormatter())
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.confirmTransferPartner() }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.own_transfer_partner_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.declineTransferPartner() }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.own_transfer_partner_decline))
+                }
+            }
+        )
+    }
+
     // Group Bottom Sheet
     if (showGroupSheet) {
         TxnDetailGroupSheet(
@@ -408,21 +510,68 @@ fun TransactionDetailScreen(
         )
     }
 
+    // A repayment beyond what's owed: ask what the extra is
+    loanOverflowPrompt?.let { prompt ->
+        LoanOverflowDialog(
+            personName = prompt.personName,
+            youPaid = prompt.youPaid,
+            extra = prompt.extra,
+            currency = prompt.currency,
+            onCountAsOwn = { viewModel.resolveLoanOverflow(LoanOverflow.COUNT_AS_OWN) },
+            onFlipDebt = { viewModel.resolveLoanOverflow(LoanOverflow.FLIP_DEBT) },
+            onDismiss = { viewModel.dismissLoanOverflow() }
+        )
+    }
+
     // Unmark-as-loan confirmation (#444)
     if (showUnmarkLoanConfirm) {
+        // Unmarking the bill that turned a loan around can turn it back (keep).
+        val reversal = unlinkReversal
+        val reversalLoan = loan
+        val keepText = if (reversal != null && reversalLoan != null) {
+            val amount = CurrencyFormatter.formatCurrency(reversal, reversalLoan.currency)
+            // The loan turns the other way: a lent loan becomes money you owe.
+            if (reversalLoan.direction == LoanDirection.LENT) {
+                stringResource(R.string.txn_detail_unmark_loan_keep_you_owe, reversalLoan.personName, amount)
+            } else {
+                stringResource(R.string.txn_detail_unmark_loan_keep_owes_you, reversalLoan.personName, amount)
+            }
+        } else {
+            null
+        }
         AlertDialog(
             onDismissRequest = { showUnmarkLoanConfirm = false },
             shape = MaterialTheme.shapes.extraLarge,
             icon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
             title = { Text(stringResource(R.string.txn_detail_unmark_loan_title)) },
             text = {
-                Text(stringResource(R.string.txn_detail_unmark_loan_message))
+                Text(
+                    if (keepText != null) {
+                        stringResource(R.string.txn_detail_unmark_loan_reversal_message)
+                    } else {
+                        stringResource(R.string.txn_detail_unmark_loan_message)
+                    }
+                )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    showUnmarkLoanConfirm = false
-                    viewModel.unlinkLoan()
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.txn_detail_unmark_loan_confirm)) }
+                Column(horizontalAlignment = Alignment.End) {
+                    if (keepText != null) {
+                        TextButton(onClick = {
+                            showUnmarkLoanConfirm = false
+                            viewModel.unlinkLoan(keepReversal = true)
+                        }, shapes = ButtonDefaults.shapes()) { Text(keepText) }
+                    }
+                    TextButton(onClick = {
+                        showUnmarkLoanConfirm = false
+                        viewModel.unlinkLoan()
+                    }, shapes = ButtonDefaults.shapes()) {
+                        Text(
+                            stringResource(
+                                if (keepText != null) R.string.txn_detail_unmark_loan_only else R.string.txn_detail_unmark_loan_confirm
+                            )
+                        )
+                    }
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showUnmarkLoanConfirm = false }) {
@@ -563,6 +712,7 @@ private fun TransactionOverflowMenu(
 private fun TransactionDetailContent(
     transaction: TransactionEntity,
     isEditMode: Boolean,
+    settled: Boolean,
     applyToAllFromMerchant: Boolean,
     updateExistingTransactions: Boolean,
     existingTransactionCount: Int,
@@ -580,9 +730,15 @@ private fun TransactionDetailContent(
     paddingValues: PaddingValues,
     towardGoals: @Composable () -> Unit = {},
     splitWith: @Composable () -> Unit = {},
+    whatWasThis: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    // Bring the avatar back into view so the user actually sees the check.
+    val scrollSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    LaunchedEffect(settled) {
+        if (settled) scrollState.animateScrollTo(0, scrollSpec)
+    }
 
     // Content scrolls beneath the large top bar (hence the haze source), so the
     // bar's height is added as top padding inside the scroll area.
@@ -617,6 +773,7 @@ private fun TransactionDetailContent(
         } else {
             TxnDetailReadOnlyBody(
                 transaction = transaction,
+                settled = settled,
                 primaryCurrency = accountPrimaryCurrency,
                 convertedAmount = convertedAmount,
                 viewModel = viewModel,
@@ -627,7 +784,8 @@ private fun TransactionDetailContent(
                 onUnmarkLoanClick = onUnmarkLoanClick,
                 accountProfileId = accountProfileId,
                 towardGoals = towardGoals,
-                splitWith = splitWith
+                splitWith = splitWith,
+                whatWasThis = whatWasThis
             )
         }
     }

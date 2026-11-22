@@ -1,7 +1,7 @@
 package com.pennywiseai.tracker.presentation.people
 
-import com.pennywiseai.tracker.ui.screens.settings.glassPanel
-import com.pennywiseai.tracker.ui.screens.settings.GlassGroupedRow
+import com.pennywiseai.tracker.presentation.settings.glassPanel
+import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -96,7 +96,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.DirectboxSend
 import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.screens.profile.EditProfileSheet
+import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing

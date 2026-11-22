@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.receiver
 
-import com.pennywiseai.tracker.utils.withLatinDigits
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -17,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.core.ApplicationScope
+import com.pennywiseai.tracker.core.TransactionWidgets
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
@@ -25,21 +26,20 @@ import com.pennywiseai.tracker.data.repository.AppLockRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
-import com.pennywiseai.tracker.di.ApplicationScope
-import com.pennywiseai.tracker.domain.security.BiometricAuthManager
 import com.pennywiseai.tracker.domain.usecase.LearnCategoryUseCase
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.forPicker
-import com.pennywiseai.tracker.widget.WidgetRefresher
-import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
+import com.pennywiseai.tracker.ui.security.BiometricAuthManager
+import com.pennywiseai.tracker.ui.viewmodel.PennyWiseUserTheme
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.withLatinDigits
 import com.pennywiseai.tracker.worker.DailySummaryWorker
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * Translucent activity launched from the txn-alert notification's
@@ -59,9 +59,12 @@ import kotlinx.coroutines.launch
  * keeps the row but drops it from totals, like the detail screen's toggle
  * (#451) — never a delete, which would shift the balance ledger.
  *
- * From the evening recap it walks the day's unsorted rows ([EXTRA_WALK_IDS]):
+ * From the evening recap it walks the day's unsorted rows ([EXTRA_WALK_IDS]),
+ * and from Home's "Needs a category" card this month's oldest ones:
  * each pick shows the next one still unsorted (re-read, since learning a
  * merchant can sort others) until none are left or the user dismisses.
+ * A Home walk keeps its "Saved as" notes in one slot, so only the last
+ * pick's Undo stays, and leaves the recap alone.
  *
  * Behind the app lock, like opening the app: the sheet shows the
  * transaction's category and tags, so a locked app asks first.
@@ -75,6 +78,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
     @Inject lateinit var learnCategory: LearnCategoryUseCase
     @Inject lateinit var appLockRepository: AppLockRepository
     @Inject lateinit var biometricAuthManager: BiometricAuthManager
+    @Inject lateinit var transactionWidgets: TransactionWidgets
 
     /** Nothing is read or shown until this is true. */
     private val unlocked = mutableStateOf(false)
@@ -83,7 +87,6 @@ class QuickCategoryPickerActivity : FragmentActivity() {
     // closes immediately after the user picks.
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
-
     // Holds the args from the latest intent (initial or via onNewIntent), so
     // a second notification tap re-targets the picker at the new transaction.
     private val currentArgs = mutableStateOf<PickerArgs?>(null)
@@ -91,6 +94,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
     // Walk mode only: the recap's unsorted ids still to visit (current first),
     // and how many were already answered, for the "2 of 3".
     private var walkQueue: List<Long>? = null
+    private var walkFromHome = false
     private val walked = mutableStateOf(0)
     private var saving = false
     // Bumped by each (re)start: a walk's pending step must not steer a picker re-targeted meanwhile.
@@ -115,7 +119,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         savedInstanceState?.getLongArray(KEY_WALK_QUEUE)?.let { queue ->
             walkQueue = queue.toList()
             walked.value = savedInstanceState.getInt(KEY_WALKED)
-            queue.firstOrNull()?.let { currentArgs.value = PickerArgs(it, it.toInt()) }
+            queue.firstOrNull()?.let { currentArgs.value = PickerArgs(it, noteId(it)) }
         }
 
         if (savedInstanceState?.getBoolean(KEY_UNLOCKED) == true) {
@@ -129,7 +133,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         }
 
         setContent {
-            PennyWiseTheme {
+            PennyWiseUserTheme {
                 val args by currentArgs
                 if (unlocked.value) args?.let { PickerHost(it) }
             }
@@ -163,6 +167,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
 
     private fun startWalk(intent: Intent) {
         walkQueue = intent.getLongArrayExtra(EXTRA_WALK_IDS)?.toList()
+        walkFromHome = intent.getBooleanExtra(EXTRA_WALK_FROM_HOME, false)
         walked.value = 0
         saving = false
         walkGen++
@@ -216,13 +221,16 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         saving = false
         val next = left.firstOrNull()
         if (next == null) {
-            // All of today's are answered: the recap's "N need a category" is stale.
-            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(DailySummaryWorker.NOTIFICATION_ID)
+            // All of today's are answered: the recap's "N need a category" is stale. Home's batch may not hold today's.
+            if (!walkFromHome) (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(DailySummaryWorker.NOTIFICATION_ID)
             finish()
         } else {
-            currentArgs.value = PickerArgs(next.id, next.id.toInt())
+            currentArgs.value = PickerArgs(next.id, noteId(next.id))
         }
     }
+
+    /** Where a pick's "Saved as" note goes: the row's own alert, or Home's one slot. */
+    private fun noteId(txnId: Long): Int = if (walkFromHome) HOME_WALK_NOTE_ID else txnId.toInt()
 
     /** Shows the sheet only once the app lock (if on) is satisfied; a cancel closes the picker. */
     private fun checkLock() {
@@ -252,6 +260,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         var transactionLoaded by remember(args.transactionId) { mutableStateOf(false) }
         var categories by remember { mutableStateOf<List<CategoryEntity>>(emptyList()) }
         var categoriesLoaded by remember { mutableStateOf(false) }
+        var mostUsed by remember { mutableStateOf<List<String>>(emptyList()) }
         // Tags for the inline tag section (#696): the txn's current tags seed
         // the field, and every known tag name feeds autocomplete.
         var initialTags by remember(args.transactionId) { mutableStateOf<List<String>>(emptyList()) }
@@ -278,6 +287,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         LaunchedEffect(Unit) {
             categories = categoryRepository.getVisibleCategories().first()
             categoriesLoaded = true
+            mostUsed = transactionRepository.observeRecentCategoryUsage().first()
             tagSuggestions = tagRepository.observeAllTagNames().first()
         }
 
@@ -312,7 +322,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
                         learnCategory(txn.id, newCategory) { learned ->
                             SmsBroadcastReceiver.showLearnedNotification(applicationContext, activeNotificationId, learned)
                         }
-                        WidgetRefresher.refreshTransactionWidgets(applicationContext)
+                        transactionWidgets.refresh()
                     }
                 },
                 onDismiss = { finish() },
@@ -322,7 +332,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
                 onExclude = {
                     answer(txn.id) {
                         transactionRepository.setExcludedFromAnalytics(txn.id, true)
-                        WidgetRefresher.refreshTransactionWidgets(applicationContext)
+                        transactionWidgets.refresh()
                         // Nothing was learned, so the alert just clears, as for a pick on a vanished row.
                         SmsBroadcastReceiver.showLearnedNotification(applicationContext, activeNotificationId, null)
                     }
@@ -336,7 +346,8 @@ class QuickCategoryPickerActivity : FragmentActivity() {
                     // consumer — no reorder, and no loss when the picker retargets
                     // to another transaction via onNewIntent. (#710)
                     tagRepository.enqueueSetTags(txn.id, newTags)
-                }
+                },
+                mostUsed = mostUsed
             )
         }
     }
@@ -357,8 +368,11 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         private const val TAG = "QuickCategoryPicker"
         const val EXTRA_TRANSACTION_ID = "transaction_id"
         const val EXTRA_NOTIFICATION_ID = "notification_id"
-        /** Walk mode: the recap's unsorted transaction ids, newest first. */
+        /** Walk mode: the unsorted transaction ids in walk order (the recap's newest first, Home's oldest first). */
         const val EXTRA_WALK_IDS = "walk_ids"
+        private const val EXTRA_WALK_FROM_HOME = "walk_from_home"
+        /** The one slot a Home walk's "Saved as" notes share (other fixed ids: -2 to -5). */
+        private const val HOME_WALK_NOTE_ID = -6
         private const val KEY_UNLOCKED = "unlocked"
         private const val KEY_WALK_QUEUE = "walk_queue"
         private const val KEY_WALKED = "walked"
@@ -367,17 +381,25 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         internal fun stillUnsorted(rows: List<TransactionEntity>, others: String): List<TransactionEntity> =
             rows.filter { it.category == others && !it.excludedFromAnalytics && !it.isDeleted }
 
-        /** Opens the picker on [ids]' first and walks the rest; each alert's id is its transaction's. */
+        /**
+         * Opens the picker on [ids]' first and walks the rest; each alert's id is its
+         * transaction's. [fromHome]: one note slot for the walk, and the recap stays.
+         */
+        fun walk(context: Context, ids: List<Long>, fromHome: Boolean = false): Intent =
+            Intent(context, QuickCategoryPickerActivity::class.java).apply {
+                putExtra(EXTRA_TRANSACTION_ID, ids.first())
+                putExtra(EXTRA_NOTIFICATION_ID, if (fromHome) HOME_WALK_NOTE_ID else ids.first().toInt())
+                putExtra(EXTRA_WALK_IDS, ids.toLongArray())
+                putExtra(EXTRA_WALK_FROM_HOME, fromHome)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+
+        /** [walk] for a notification action. */
         fun walkIntent(context: Context, ids: List<Long>, requestCode: Int): PendingIntent =
             PendingIntent.getActivity(
                 context,
                 requestCode,
-                Intent(context, QuickCategoryPickerActivity::class.java).apply {
-                    putExtra(EXTRA_TRANSACTION_ID, ids.first())
-                    putExtra(EXTRA_NOTIFICATION_ID, ids.first().toInt())
-                    putExtra(EXTRA_WALK_IDS, ids.toLongArray())
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                },
+                walk(context, ids),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
     }

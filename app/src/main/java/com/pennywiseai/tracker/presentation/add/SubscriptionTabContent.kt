@@ -1,5 +1,12 @@
 package com.pennywiseai.tracker.presentation.add
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.KeyboardType
+
 import com.pennywiseai.tracker.ui.components.forPicker
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.R
@@ -7,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -49,6 +55,8 @@ fun SubscriptionTabContent(
     var showBillingCycleMenu by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
     var showAmountCalculator by remember { mutableStateOf(false) }
+    // Closing the picker would hand focus back to a text field and pop its keyboard up again.
+    val focusManager = LocalFocusManager.current
 
     val topShape = ListItemPosition.Top.toShape()
     val bottomShape = ListItemPosition.Bottom.toShape()
@@ -155,7 +163,7 @@ fun SubscriptionTabContent(
                         AppDates.pattern("yyyy")
                     ),
                     onClickLabel = stringResource(R.string.subscriptions_edit_next_date),
-                    onClick = { showDatePicker = true },
+                    onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -172,6 +180,50 @@ fun SubscriptionTabContent(
                         onCountChanged = viewModel::updateSubscriptionCustomCycleCountInput,
                         onUnitChanged = viewModel::updateSubscriptionCustomCycleUnit,
                     )
+                }
+            }
+
+            // Ends after N payments (#1061): an EMI or instalment plan stops on its last one.
+            if (uiState.direction != com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.INCOME) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
+                ) {
+                    val endsShape = if (uiState.totalPayments.isNotEmpty()) topShape else fullShape
+                    TextField(
+                        value = uiState.totalPayments,
+                        onValueChange = viewModel::updateSubscriptionTotalPayments,
+                        label = { Text(stringResource(R.string.add_sub_ends_after), fontWeight = FontWeight.SemiBold) },
+                        supportingText = { Text(stringResource(R.string.add_sub_ends_after_hint)) },
+                        leadingIcon = { Icon(Icons.Default.Flag, contentDescription = null) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .addGlassField(endsShape),
+                        shape = endsShape,
+                        colors = addGlassFieldColors()
+                    )
+                    // A plan added after it started: "3 of 12 paid", not "0 of 12".
+                    if (uiState.totalPayments.isNotEmpty()) {
+                        TextField(
+                            value = uiState.paymentsMade,
+                            onValueChange = viewModel::updateSubscriptionPaymentsMade,
+                            label = { Text(stringResource(R.string.add_sub_already_paid), fontWeight = FontWeight.SemiBold) },
+                            isError = uiState.paymentsMadeError,
+                            supportingText = if (uiState.paymentsMadeError) {
+                                { Text(stringResource(R.string.add_sub_already_paid_error)) }
+                            } else null,
+                            leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .addGlassField(bottomShape, isError = uiState.paymentsMadeError),
+                            shape = bottomShape,
+                            colors = addGlassFieldColors()
+                        )
+                    }
                 }
             }
 

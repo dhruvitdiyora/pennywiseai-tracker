@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.accounts
 
+import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +49,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.domain.model.displayName
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
@@ -75,7 +77,7 @@ fun AddAccountScreen(
     viewModel: ManageAccountsViewModel = hiltViewModel(),
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
 ) {
-    val formState by viewModel.formState.collectAsState()
+    val formState by viewModel.formState.collectAsStateWithLifecycle()
     var showCurrencySheet by remember { mutableStateOf(false) }
     // Credit cards: the catalog card (or custom rules) picked for reward tracking.
     val catalog by rewardsViewModel.catalog.collectAsState()
@@ -241,7 +243,8 @@ fun AddAccountScreen(
                 TonalTextField(
                     value = formState.balance,
                     onValueChange = viewModel::updateBalance,
-                    label = if (formState.accountType == AccountType.LOAN) {
+                    // A card's balance is what's owed on it, like a loan's; never the credit left.
+                    label = if (formState.accountType == AccountType.LOAN || formState.accountType == AccountType.CREDIT) {
                         stringResource(R.string.manage_accounts_outstanding_balance)
                     } else {
                         stringResource(R.string.add_account_balance_label)

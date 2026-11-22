@@ -1,0 +1,40 @@
+# Fails a PR that adds a dependency GitHub finds in its own manifests (npm
+# package.json/package-lock.json, GitHub Actions workflows, and any other
+# ecosystem GitHub parses) with a known high/critical vulnerability. It needs
+# no snapshot, so it runs on every PR and takes seconds. It isn't
+# path-filtered: a list of manifests would drift from what GitHub supports.
+#
+# Gradle isn't covered here: only main submits a Gradle snapshot
+# (dependency-graph.yml), so a PR's head has none and its summary may warn
+# about that. Vulnerable Gradle dependencies surface as Dependabot alerts.
+#
+# Not required for merging (and not in test.yml's `check` job) while it's new.
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: Dependency Review (non-Gradle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      with:
+        fail-on-severity: high
+        fail-on-scopes: runtime, unknown
+        # License policy is a separate decision; vulnerabilities only for now.
+        license-check: false
+        # Fork PRs can't get `pull-requests: write`, so no PR comment; the
+        # result is in the job summary.
+        comment-summary-in-pr: never

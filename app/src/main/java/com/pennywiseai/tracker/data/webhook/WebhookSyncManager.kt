@@ -3,10 +3,10 @@ package com.pennywiseai.tracker.data.webhook
 import com.pennywiseai.tracker.data.database.entity.WebhookLogEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookLogStatus
 import com.pennywiseai.tracker.data.repository.WebhookRepository
-import java.time.LocalDateTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.CancellationException
+import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,7 +16,7 @@ data class WebhookSyncRunResult(val anySuccess: Boolean, val anyRetryableFailure
 class WebhookSyncManager @Inject constructor(
     private val repository: WebhookRepository,
     private val builder: WebhookPayloadBuilder,
-    private val delivery: WebhookDeliveryService
+    private val delivery: WebhookDeliveryService,
 ) {
     private val mutex = Mutex()
 

@@ -1,16 +1,16 @@
 package com.pennywiseai.tracker.data.database
 
-import kotlinx.coroutines.runBlocking
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import androidx.sqlite.SQLiteConnection
-import androidx.room3.useReaderConnection
 import android.content.Context
 import androidx.room3.Room
+import androidx.room3.useReaderConnection
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -112,7 +112,7 @@ class PeopleMigrationUpgradeTest {
     private fun upgradeWithRoom(): SQLiteConnection {
         val room = Room.databaseBuilder(context, PennyWiseDatabase::class.java, DB)
             .setDriver(AndroidSQLiteDriver())
-            .addMigrations(*PennyWiseDatabase.ALL_MIGRATIONS)
+            .addMigrations(*PennyWiseMigrations.ALL_MIGRATIONS)
             .build()
         runBlocking { room.useReaderConnection { it.usePrepared("SELECT 1") { stmt -> stmt.step() } } }
         room.close()

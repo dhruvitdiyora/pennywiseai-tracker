@@ -26,7 +26,6 @@
     <string name="permission_title">लेनदेन आफैं पत्ता लगाउने सुविधा सक्षम गर्नुहोस्</string>
     <string name="permission_description">PennyWise ले SMS सन्देशबाट तपाईंका बैंक लेनदेन आफैं पत्ता लगाएर वर्गीकरण गर्न सक्छ, जसले तपाईंको समय र मेहनत बचाउँछ।</string>
     <string name="permission_privacy_title">तपाईंको गोपनीयता महत्त्वपूर्ण छ</string>
-    <string name="permission_privacy_points">• लेनदेनका सन्देश मात्र प्रक्रिया गरिन्छ\n• सबै डेटा तपाईंकै डिभाइसमा रहन्छ\n• कुनै व्यक्तिगत सन्देश पढिँदैन\n• सेटिङ्समा जुनसुकै बेला पहुँच फिर्ता लिन सक्नुहुन्छ</string>
     <string name="permission_notification_title">बैंक सूचना पहुँच सक्षम गर्नुहोस्</string>
     <string name="permission_notification_description">समर्थित बैंकिङ app का लेनदेन सूचनाहरू पढ्न PennyWise लाई अनुमति दिनुहोस्। SMS ढिलो आउँदा वा नआउँदा पनि खरिदहरू समेट्न यसले मद्दत गर्छ।</string>
     <string name="permission_notification_enabled">सूचना पहुँच सक्षम छ</string>
@@ -163,8 +162,6 @@
     <string name="onboarding_selected_cd">छानिएको</string>
     <string name="onboarding_permission_title">आफैं पत्ता लगाउने सक्षम गर्नुहोस्</string>
     <string name="onboarding_permission_body">PennyWise ले SMS सन्देशबाट तपाईंका बैंक लेनदेन आफैं पत्ता लगाएर वर्गीकरण गर्न सक्छ।</string>
-    <string name="onboarding_permission_granted">अनुमति दिइयो! अघि बढ्न जारी राख्नुहोस् थिच्नुहोस्।</string>
-    <string name="onboarding_enable_permissions">अनुमति दिनुहोस्</string>
     <string name="onboarding_scan_in_progress">तपाईंका सन्देश स्क्यान गर्दै...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">%1$d / %2$d सन्देश प्रक्रिया भयो</item>
@@ -215,16 +212,12 @@
     <string name="chat_dismiss">रद्ध गर्नुहोस्</string>
     <string name="chat_input_placeholder">सोध्नुहोस्, वा के खर्च गर्नुभयो भन्नुहोस्…</string>
     <string name="chat_send">पठाउनुहोस्</string>
-    <string name="chat_memory_almost_full">च्याट मेमोरी लगभग भरिएको छ! जारी राख्न च्याट खाली गर्नुहोस्.</string>
-    <string name="chat_memory_warning">च्याट मेमोरी %1$d%% भरिएको छ। चाँडै खाली गर्न विचार गर्नुहोस्।</string>
-    <string name="chat_memory_usage">च्याट मेमोरी %1$d%% भरिएको छ।</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="one">Qwen 2.5 1.5B • %1$d सन्देश</item>
         <item quantity="other">Qwen 2.5 1.5B • %1$d सन्देश</item>
     </plurals>
     <string name="chat_stats_tokens">%1$s टोकनहरू</string>
     <string name="chat_stats_tokens_of_max">%1$s / %2$s टोकनहरू</string>
-    <string name="chat_stats_system_tokens">प्रणाली: %1$s</string>
     <string name="chat_context_usage">सन्दर्भ प्रयोग</string>
     <string name="chat_collapse">सङ्कुचन गर्नुहोस्</string>
     <string name="chat_expand">विस्तार गर्नुहोस्</string>
@@ -233,13 +226,7 @@
     <string name="chat_thinking_checking">तपाईंका लेनदेन हेर्दै छु…</string>
     <string name="chat_thinking_crunching">अङ्क जोड्दै छु…</string>
     <string name="chat_thinking_one_moment">एकछिन…</string>
-    <string name="chat_empty_title">खर्च थप्नुहोस् वा त्यसबारे सोध्नुहोस्</string>
-    <string name="chat_empty_body">यीमध्ये एउटा प्रयास गर्नुहोस्</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">Starbucks मा कफी 120</string>
-    <string name="chat_example_prompt_salary">आज 50000 तलब आयो</string>
-    <string name="chat_example_prompt_groceries">यो महिना किराना सामानमा कति खर्च भयो?</string>
-    <string name="chat_example_prompt_spent">यो महिना मैले कति खर्च गरें?</string>
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">आम्दानी थप्ने?</string>
     <string name="chat_action_add_expense">खर्च थप्ने?</string>
@@ -251,9 +238,13 @@
     <string name="chat_action_update">अपडेट गर्नुहोस्</string>
     <string name="chat_action_change_merchant">व्यापारी → %1$s</string>
     <string name="chat_action_change_category">वर्ग → %1$s</string>
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">त्यो लागू गर्न सकिएन: %1$s</string>
-    <string name="chat_error_memory_full">च्याट मेमोरी भरियो। जारी राख्न कृपया च्याट खाली गर्नुहोस्।</string>
     <string name="chat_error_model_downloading">मोडेल डाउनलोड हुँदैछ। कृपया पर्खनुहोस्।</string>
     <string name="chat_error_model_not_downloaded">AI मोडेल डाउनलोड भएको छैन। डाउनलोड गर्न सेटिङ्समा जानुहोस्।</string>
     <string name="chat_error_generate_failed">जवाफ बनाउन असफल</string>

@@ -1,13 +1,9 @@
 package com.pennywiseai.tracker.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.SavedStateViewModelFactory
@@ -34,14 +31,16 @@ import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.encodeToSavedState
+import com.pennywiseai.tracker.domain.insights.InsightAction
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
-import com.pennywiseai.tracker.ui.MainScreen
-import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
+import com.pennywiseai.tracker.ui.animations.LocalNavEntrance
+import com.pennywiseai.tracker.ui.animations.pwPop
+import com.pennywiseai.tracker.ui.animations.pwPredictivePop
+import com.pennywiseai.tracker.ui.animations.pwPush
 import kotlinx.serialization.serializer
 
 /** navigate(key) { launchSingleTop = true }: the same kind of screen on top is replaced, not stacked. */
@@ -70,12 +69,26 @@ fun NavBackStack<NavKey>.replaceLast(key: NavKey, match: (NavKey) -> Boolean) {
     set(i, key)
 }
 
-/** Per-entry saveable state and ViewModelStore, so ViewModels stay scoped to their entry. */
+/**
+ * Per-entry saveable state and ViewModelStore, so ViewModels stay scoped to their entry,
+ * and [LocalNavEntrance] for whether the entry came in on a transition.
+ */
 @Composable
 fun rememberEntryDecorators(): List<NavEntryDecorator<NavKey>> = listOf(
     rememberSaveableStateHolderNavEntryDecorator(),
-    rememberViewModelStoreNavEntryDecorator()
+    rememberViewModelStoreNavEntryDecorator(),
+    navEntranceDecorator
 )
+
+// An entry's first frame is mid-transition (PreEnter) unless it's the host's first screen.
+// A nested host's first screen inherits its parent's answer: Home arriving inside MainScreen
+// on the root host's transition (onboarding → Home) is still entering on that transition.
+private val navEntranceDecorator = NavEntryDecorator<NavKey> { entry ->
+    val transition = LocalNavAnimatedContentScope.current.transition
+    val inherited = LocalNavEntrance.current
+    val entering = remember { inherited || transition.currentState != transition.targetState }
+    CompositionLocalProvider(LocalNavEntrance provides entering) { entry.Content() }
+}
 
 /**
  * Hands each key's properties to its entry's ViewModels as SavedStateHandle
@@ -105,17 +118,6 @@ private fun RouteArgs(key: NavKey, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
 }
 
-// M3 Expressive motion: spatial spring for the slide, effects spring for the
-// fade, both from the theme's MotionScheme.
-private fun enterSlide(m: MotionScheme): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
-    fadeIn(m.defaultEffectsSpec()) + slideInVertically(m.defaultSpatialSpec()) { it / 4 } togetherWith
-        fadeOut(m.fastEffectsSpec())
-}
-private fun popSlide(m: MotionScheme): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
-    fadeIn(m.defaultEffectsSpec()) togetherWith
-        fadeOut(m.fastEffectsSpec()) + slideOutVertically(m.fastSpatialSpec()) { it / 4 }
-}
-
 /** Home and Transaction detail cross-fade both ways (shared-element transaction rows). */
 private fun fadeOnly(m: MotionScheme): Map<String, Any> {
     fun fade() = fadeIn(m.defaultEffectsSpec()) togetherWith fadeOut(m.fastEffectsSpec())
@@ -132,574 +134,697 @@ fun PennyWiseNavHost(
     onEditComplete: () -> Unit = {}
 ) {
     val motion = MaterialTheme.motionScheme
-    val enterSlide = remember(motion) { enterSlide(motion) }
-    val popSlide = remember(motion) { popSlide(motion) }
     val fadeOnly = remember(motion) { fadeOnly(motion) }
     SharedTransitionLayout {
-    CompositionLocalProvider(LocalSharedTransitionScope provides this@SharedTransitionLayout) {
-    NavDisplay(
-        backStack = backStack,
-        modifier = modifier.background(MaterialTheme.colorScheme.background),
-        entryDecorators = rememberEntryDecorators(),
-        transitionSpec = enterSlide,
-        popTransitionSpec = popSlide,
-        predictivePopTransitionSpec = { popSlide(this) },
-        entryProvider = withRouteArgs(entryProvider {
-        // At once: a fade-in shows the screen it's locking through it.
-        entry<AppLock>(metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith fadeOut(motion.fastEffectsSpec()) }) {
-            com.pennywiseai.tracker.ui.screens.AppLockScreen(
-                onUnlocked = {
-                    // Back to the screen it covered. Pops AppLock itself, so a repeat
-                    // call (a second success mid-transition) doesn't pop that screen too.
-                    val i = backStack.lastIndexOf(AppLock)
-                    if (i > 0) {
-                        backStack.subList(i, backStack.size).clear()
-                    } else if (i == 0) {
-                        backStack.replaceLast(Home) { it == AppLock }
-                    }
-                }
-            )
-        }
-        entry<OnBoarding> {
-            com.pennywiseai.tracker.ui.screens.onboarding.OnBoardingScreen(
-                onOnboardingComplete = {
-                    backStack.replaceLast(Home) { it == OnBoarding }
-                }
-            )
-        }
-        entry<Home>(metadata = fadeOnly) {
-            CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current) {
-                MainScreen(
-                    rootBackStack = backStack
-                )
-            }
-        }
-
-        entry<Settings> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.SettingsScreen(
-                themeViewModel = themeViewModel,
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToCategories = {
-                    backStack.navigate(Categories)
-                },
-                onNavigateToFaq = {
-                    backStack.navigate(Faq)
-                },
-                onNavigateToBudgets = {
-                    backStack.navigate(BudgetGroups())
-                },
-                onNavigateToTransactionGroups = {
-                    backStack.navigate(TransactionGroups)
-                },
-                onNavigateToPersonalDashboard = {
-                    backStack.navigate(PersonalDashboard)
-                },
-                onNavigateToCurrencyFormats = {
-                    backStack.navigate(SettingsCurrencyFormats)
-                },
-                onNavigateToBackupImport = {
-                    backStack.navigate(SettingsBackupImport)
-                },
-                onNavigateToPrivacySecurity = {
-                    backStack.navigate(SettingsPrivacySecurity)
-                },
-                onNavigateToAdvanced = {
-                    backStack.navigate(SettingsAdvanced)
-                },
-                onNavigateToManageAccounts = {
-                    backStack.navigate(ManageAccounts)
-                },
-                onNavigateToRules = {
-                    backStack.navigate(Rules)
-                },
-                onNavigateToLoans = {
-                    backStack.navigate(Loans)
-                },
-                onNavigateToRecurring = {
-                    backStack.navigate(RecurringTransactions)
-                },
-                onNavigateToAppearance = {
-                    backStack.navigate(SettingsAppearance)
-                },
-                onNavigateToProfiles = {
-                    backStack.navigate(SettingsProfiles)
-                },
-                onNavigateToAbout = {
-                    backStack.navigate(SettingsAbout)
-                },
-            )
-        }
-
-        entry<SettingsCurrencyFormats> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.CurrencyFormatsSettingsScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToExchangeRates = {
-                    backStack.navigate(ExchangeRates)
-                },
-            )
-        }
-
-        entry<SettingsBackupImport> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.BackupImportSettingsScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToImportStatement = {
-                    backStack.navigate(ImportStatement)
-                },
-                onNavigateToUnrecognizedSms = {
-                    backStack.navigate(UnrecognizedSms)
-                },
-                onNavigateToCloudBackup = {
-                    backStack.navigate(CloudBackup)
-                },
-            )
-        }
-
-        entry<SettingsPrivacySecurity> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.PrivacySecuritySettingsScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToDataPrivacy = {
-                    backStack.navigate(SettingsDataPrivacy)
-                },
-            )
-        }
-
-        entry<SettingsDataPrivacy> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.DataPrivacyScreen(
-                onNavigateBack = { backStack.pop(key) },
-            )
-        }
-
-        entry<SettingsAppearance> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.AppearanceScreen(
-                onNavigateBack = { backStack.pop(key) },
-                themeViewModel = themeViewModel,
-            )
-        }
-
-        entry<SettingsProfiles> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.ProfileScreen(
-                onNavigateBack = { backStack.pop(key) },
-            )
-        }
-
-        entry<SettingsAbout> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.AboutScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToLicenses = {
-                    backStack.navigate(SettingsLicenses)
-                },
-            )
-        }
-
-        entry<SettingsLicenses> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.LicensesScreen(
-                onNavigateBack = { backStack.pop(key) },
-            )
-        }
-
-        entry<ManageAccounts> { key ->
-            com.pennywiseai.tracker.presentation.accounts.ManageAccountsScreen(
-                viewModel = hiltViewModel(),
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToAddAccount = {
-                    backStack.navigate(AddAccount)
-                },
-                onNavigateToBalanceHistory = { bankName, accountLast4 ->
-                    backStack.navigate(BalanceHistory(bankName, accountLast4))
-                },
-                onNavigateToAccountDetail = { bankName, accountLast4 ->
-                    backStack.navigate(AccountDetail(bankName, accountLast4))
-                },
-            )
-        }
-
-        entry<AddAccount> { key ->
-            com.pennywiseai.tracker.presentation.accounts.AddAccountScreen(
-                viewModel = hiltViewModel(),
-                onNavigateBack = { backStack.pop(key) },
-            )
-        }
-
-        // BalanceHistoryViewModel reads "bankName" / "accountLast4" from its
-        // SavedStateHandle; the typed route's property names supply them.
-        entry<BalanceHistory> { key ->
-            com.pennywiseai.tracker.presentation.accounts.BalanceHistoryScreen(
-                onNavigateBack = { backStack.pop(key) },
-            )
-        }
-
-        entry<SettingsAdvanced> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.AdvancedSettingsScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToWebhooks = {
-                    backStack.navigate(Webhooks)
-                },
-                onNavigateToAiAccess = {
-                    backStack.navigate(AiAccess)
-                },
-            )
-        }
-
-        entry<AiAccess> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.aiaccess.AiAccessScreen(
-                onNavigateBack = { backStack.pop(key) }
-            )
-        }
-
-        entry<CloudBackup> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.cloud.CloudBackupScreen(
-                onNavigateBack = { backStack.pop(key) }
-            )
-        }
-
-        entry<Webhooks> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.webhooks.WebhooksScreen(
-                onNavigateBack = { backStack.pop(key) }
-            )
-        }
-
-        entry<Categories> { key ->
-            com.pennywiseai.tracker.presentation.categories.CategoriesScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
-
-        entry<TransactionDetail>(metadata = fadeOnly) { key ->
-            CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current) {
-                com.pennywiseai.tracker.presentation.transactions.TransactionDetailScreen(
-                    transactionId = key.transactionId,
-                    onNavigateBack = {
-                        onEditComplete()
-                        backStack.pop(key)
-                    },
-                    onNavigateToLoanDetail = { loanId ->
-                        backStack.navigate(LoanDetail(loanId))
-                    },
-                    onDuplicateTransaction = { sourceId ->
-                        backStack.navigate(AddTransaction(sourceTransactionId = sourceId))
-                    },
-                    onNavigateToGoal = { goalId ->
-                        backStack.navigate(GoalDetail(goalId))
-                    },
-                    onCreateGoal = {
-                        backStack.navigate(GoalEdit())
-                    }
-                )
-            }
-        }
-
-        entry<AddTransaction> { key ->
-            com.pennywiseai.tracker.presentation.add.AddScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
-
-        entry<UnrecognizedSms> { key ->
-            com.pennywiseai.tracker.ui.screens.unrecognized.UnrecognizedSmsScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onAddSuggestion = { draft ->
-                    backStack.navigate(draft)
-                }
-            )
-        }
-
-        entry<Faq> { key ->
-            com.pennywiseai.tracker.ui.screens.settings.FAQScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
-
-        entry<Rules> { key ->
-            com.pennywiseai.tracker.ui.screens.rules.RulesScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToCreateRule = {
-                    backStack.navigate(CreateRule())
-                },
-                onNavigateToEditRule = { ruleId ->
-                    backStack.navigate(CreateRule(ruleId = ruleId))
-                },
-                onNavigateToDuplicateRule = { ruleId ->
-                    backStack.navigate(CreateRule(duplicateFromId = ruleId))
-                }
-            )
-        }
-
-        entry<CreateRule> { createRule ->
-            val rulesViewModel: com.pennywiseai.tracker.ui.viewmodel.RulesViewModel = hiltViewModel()
-
-            // Collect rules from the flow to find the rule being edited or duplicated.
-            val rules by rulesViewModel.rules.collectAsStateWithLifecycle()
-            val isEditing = createRule.ruleId != null
-
-            // Stable id for a duplicate, kept across recompositions/config changes.
-            val duplicateId = rememberSaveable { java.util.UUID.randomUUID().toString() }
-
-            // Edit prefills from the saved rule; duplicate prefills from the source but
-            // becomes a fresh rule (new id, "(copy)" name) so saving inserts a new one.
-            val prefillRule = when {
-                createRule.ruleId != null ->
-                    rules.firstOrNull { it.id == createRule.ruleId }
-                createRule.duplicateFromId != null ->
-                    rules.firstOrNull { it.id == createRule.duplicateFromId }?.let { source ->
-                        source.copy(
-                            id = duplicateId,
-                            name = "${source.name} (copy)",
-                            isSystemTemplate = false
+        CompositionLocalProvider(LocalSharedTransitionScope provides this@SharedTransitionLayout) {
+            NavDisplay(
+                backStack = backStack,
+                modifier = modifier.background(MaterialTheme.colorScheme.background),
+                entryDecorators = rememberEntryDecorators(),
+                transitionSpec = { pwPush(motion) },
+                popTransitionSpec = { pwPop(motion) },
+                predictivePopTransitionSpec = { pwPredictivePop() },
+                entryProvider = withRouteArgs(entryProvider {
+                    // At once: a fade-in shows the screen it's locking through it.
+                    entry<AppLock>(metadata = NavDisplay.transitionSpec { EnterTransition.None togetherWith fadeOut(motion.fastEffectsSpec()) }) {
+                        com.pennywiseai.tracker.presentation.applock.AppLockScreen(
+                            onUnlocked = {
+                                // Back to the screen it covered. Pops AppLock itself, so a repeat
+                                // call (a second success mid-transition) doesn't pop that screen too.
+                                val i = backStack.lastIndexOf(AppLock)
+                                if (i > 0) {
+                                    backStack.subList(i, backStack.size).clear()
+                                } else if (i == 0) {
+                                    backStack.replaceLast(Home) { it == AppLock }
+                                }
+                            }
                         )
                     }
-                else -> null
-            }
-            val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()
-            val categories by rulesViewModel.categories.collectAsStateWithLifecycle()
-
-            com.pennywiseai.tracker.ui.screens.rules.CreateRuleScreen(
-                onNavigateBack = {
-                    backStack.pop(createRule)
-                },
-                onSaveRule = { rule ->
-                    // Edit updates in place; create/duplicate inserts a new rule.
-                    if (isEditing) {
-                        rulesViewModel.updateRule(rule)
-                    } else {
-                        rulesViewModel.createRule(rule)
+                    entry<OnBoarding> {
+                        com.pennywiseai.tracker.presentation.onboarding.OnBoardingScreen(
+                            onOnboardingComplete = {
+                                backStack.replaceLast(Home) { it == OnBoarding }
+                            }
+                        )
                     }
-                    backStack.pop(createRule)
-                },
-                existingRule = prefillRule,
-                isEditing = isEditing,
-                allAccounts = accounts,
-                categories = categories
-            )
-        }
+                    entry<Home>(metadata = fadeOnly) {
+                        CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                            MainScreen(
+                                rootBackStack = backStack,
+                                themeViewModel = themeViewModel
+                            )
+                        }
+                    }
 
-        entry<AccountDetail> { key ->
-            com.pennywiseai.tracker.presentation.accounts.AccountDetailScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onTransactionClick = { id ->
-                    backStack.navigate(TransactionDetail(id))
-                }
-            )
-        }
+                    entry<BackgroundAccess> { key ->
+                        com.pennywiseai.tracker.presentation.settings.BackgroundAccessScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
 
-        entry<BudgetGroups> { key ->
-            com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsScreen(
-                createGoalOnOpen = key.createGoal,
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToGroupEdit = { groupId ->
-                    backStack.navigate(BudgetGroupEdit(groupId))
-                },
-                onNavigateToHistory = { groupId, year, month ->
-                    backStack.navigate(BudgetHistory(groupId, year, month))
-                },
-                onNavigateToDetail = { groupId, year, month ->
-                    backStack.navigate(BudgetDetail(groupId, year, month))
-                },
-                onNavigateToCategory = { category, yearMonth, currency ->
-                    backStack.navigate(TransactionsWithFilter(category, yearMonth, currency))
-                },
-                onNavigateToGoal = { goalId ->
-                    backStack.navigate(GoalDetail(goalId))
-                },
-                onNavigateToGoalEdit = { goalId ->
-                    backStack.navigate(GoalEdit(goalId))
-                }
-            )
-        }
+                    entry<SmsCheckup> { key ->
+                        com.pennywiseai.tracker.presentation.settings.SmsCheckupScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenBackgroundAccess = { backStack.navigate(BackgroundAccess) },
+                            onOpenUnrecognized = { backStack.navigate(UnrecognizedSms) }
+                        )
+                    }
 
-        entry<BudgetDetail> { key ->
-            val args = key
-            val budgetGroupsViewModel:
-                com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsViewModel =
-                hiltViewModel()
-            com.pennywiseai.tracker.presentation.budgetgroups.BudgetDetailScreen(
-                groupId = args.groupId,
-                year = args.year,
-                month = args.month,
-                viewModel = budgetGroupsViewModel,
-                onNavigateBack = { backStack.pop(key) },
-                onEdit = { groupId ->
-                    backStack.navigate(BudgetGroupEdit(groupId))
-                },
-                onTransactionClick = { transactionId ->
-                    backStack.navigate(TransactionDetail(transactionId))
-                },
-                onNavigateToHistory = { groupId, year, month ->
-                    backStack.navigate(BudgetHistory(groupId, year, month))
-                },
-            )
-        }
+                    entry<LearnedCategories> { key ->
+                        LearnedCategoriesEntry(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
 
-        entry<GoalDetail> { key ->
-            com.pennywiseai.tracker.presentation.goals.GoalDetailScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onEdit = { goalId -> backStack.navigate(GoalEdit(goalId)) },
-                onOpenTransaction = { transactionId ->
-                    backStack.navigate(TransactionDetail(transactionId))
-                },
-                // Repeat for next year opens the new copy in place of this one.
-                onOpenGoal = { goalId ->
-                    backStack.replaceLast(GoalDetail(goalId)) { it is GoalDetail }
-                }
-            )
-        }
+                    entry<AiAccess> { key ->
+                        com.pennywiseai.tracker.presentation.settings.aiaccess.AiAccessScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
 
-        entry<GoalEdit> { key ->
-            com.pennywiseai.tracker.presentation.goals.GoalEditScreen(
-                onNavigateBack = { backStack.pop(key) }
-            )
-        }
+                    entry<Webhooks> { key ->
+                        com.pennywiseai.tracker.presentation.settings.webhooks.WebhooksScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
 
-        entry<BudgetGroupEdit> { key ->
-            com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupEditScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
+                    // Settings opens it inside its tab; a taught message's notification opens it here.
+                    entry<UnrecognizedSms> { key ->
+                        com.pennywiseai.tracker.presentation.unrecognized.UnrecognizedSmsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onAddSuggestion = { draft -> backStack.navigate(draft) }
+                        )
+                    }
 
-        entry<BudgetHistory> { key ->
-            com.pennywiseai.tracker.presentation.budgetgroups.BudgetHistoryScreen(
-                onNavigateBack = { backStack.pop(key) }
-            )
-        }
+                    entry<TransactionDetail>(metadata = fadeOnly) { key ->
+                        CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                            com.pennywiseai.tracker.presentation.transactions.TransactionDetailScreen(
+                                transactionId = key.transactionId,
+                                onNavigateBack = {
+                                    onEditComplete()
+                                    backStack.pop(key)
+                                },
+                                onNavigateToLoanDetail = { loanId ->
+                                    backStack.navigate(LoanDetail(loanId))
+                                },
+                                onDuplicateTransaction = { sourceId ->
+                                    backStack.navigate(AddTransaction(sourceTransactionId = sourceId))
+                                },
+                                onNavigateToGoal = { goalId ->
+                                    backStack.navigate(GoalDetail(goalId))
+                                },
+                                onCreateGoal = {
+                                    backStack.navigate(GoalEdit())
+                                }
+                            )
+                        }
+                    }
 
-        entry<Loans> { key ->
-            com.pennywiseai.tracker.presentation.loans.LoansScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToLoanDetail = { loanId ->
-                    backStack.navigate(LoanDetail(loanId))
-                },
-                onNavigateToContacts = {
-                    backStack.navigate(Contacts)
-                },
-            )
-        }
+                    entry<AddTransaction> { key ->
+                        com.pennywiseai.tracker.presentation.add.AddScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
 
-        entry<Contacts> { key ->
-            com.pennywiseai.tracker.presentation.people.ContactsScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToPerson = { personId ->
-                    backStack.navigate(PersonDetail(personId))
-                },
-            )
-        }
+                    entry<Rules> { key ->
+                        com.pennywiseai.tracker.presentation.rules.RulesScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToCreateRule = {
+                                backStack.navigate(CreateRule())
+                            },
+                            onNavigateToEditRule = { ruleId ->
+                                backStack.navigate(CreateRule(ruleId = ruleId))
+                            },
+                            onNavigateToDuplicateRule = { ruleId ->
+                                backStack.navigate(CreateRule(duplicateFromId = ruleId))
+                            }
+                        )
+                    }
 
-        entry<PersonalDashboard> { key ->
-            com.pennywiseai.tracker.presentation.people.PersonalDashboardScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToContacts = {
-                    backStack.navigate(Contacts)
-                },
-                onNavigateToLoans = {
-                    backStack.navigate(Loans)
-                },
-                onNavigateToPerson = { personId ->
-                    backStack.navigate(PersonDetail(personId))
-                },
-            )
-        }
+                    entry<CreateRule> { createRule ->
+                        val rulesViewModel: com.pennywiseai.tracker.presentation.rules.RulesViewModel = hiltViewModel()
 
-        entry<PersonDetail> { key ->
-            com.pennywiseai.tracker.presentation.people.PersonDetailScreen(
-                onNavigateBack = { backStack.pop(key) },
-                onNavigateToLoan = { loanId ->
-                    backStack.navigate(LoanDetail(loanId))
-                },
-            )
-        }
+                        // Collect rules from the flow to find the rule being edited or duplicated.
+                        val rules by rulesViewModel.rules.collectAsStateWithLifecycle()
+                        val isEditing = createRule.ruleId != null
 
-        entry<RecurringTransactions> { key ->
-            com.pennywiseai.tracker.presentation.recurring.RecurringTransactionsScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
+                        // Stable id for a duplicate, kept across recompositions/config changes.
+                        val duplicateId = rememberSaveable { java.util.UUID.randomUUID().toString() }
 
-        entry<LoanDetail> { key ->
-            com.pennywiseai.tracker.presentation.loans.LoanDetailScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToTransactionDetail = { txId ->
-                    backStack.navigate(TransactionDetail(txId))
-                }
-            )
-        }
+                        // Edit prefills from the saved rule; duplicate prefills from the source but
+                        // becomes a fresh rule (new id, "(copy)" name) so saving inserts a new one.
+                        val prefillRule = when {
+                            createRule.ruleId != null ->
+                                rules.firstOrNull { it.id == createRule.ruleId }
+                            createRule.duplicateFromId != null ->
+                                rules.firstOrNull { it.id == createRule.duplicateFromId }?.let { source ->
+                                    source.copy(
+                                        id = duplicateId,
+                                        name = "${source.name} (copy)",
+                                        isSystemTemplate = false
+                                    )
+                                }
+                            else -> null
+                        }
+                                    val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()
+                        val categories by rulesViewModel.categories.collectAsStateWithLifecycle()
 
-        entry<TransactionGroups> { key ->
-            com.pennywiseai.tracker.presentation.groups.TransactionGroupsScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToGroupDetail = { groupId ->
-                    backStack.navigate(TransactionGroupDetail(groupId))
-                }
-            )
-        }
+                        com.pennywiseai.tracker.presentation.rules.CreateRuleScreen(
+                            onNavigateBack = {
+                                backStack.pop(createRule)
+                            },
+                            onSaveRule = { rule ->
+                                // Edit updates in place; create/duplicate inserts a new rule.
+                                if (isEditing) {
+                                    rulesViewModel.updateRule(rule)
+                                } else {
+                                    rulesViewModel.createRule(rule)
+                                }
+                                backStack.pop(createRule)
+                            },
+                            existingRule = prefillRule,
+                            isEditing = isEditing,
+                            allAccounts = accounts,
+                            categories = categories
+                        )
+                    }
 
-        entry<TransactionGroupDetail> { key ->
-            com.pennywiseai.tracker.presentation.groups.TransactionGroupDetailScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                },
-                onNavigateToTransactionDetail = { txId ->
-                    backStack.navigate(TransactionDetail(txId))
-                }
-            )
-        }
+                    entry<AccountDetail> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.AccountDetailScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onTransactionClick = { id ->
+                                backStack.navigate(TransactionDetail(id))
+                            }
+                        )
+                    }
 
-        entry<ExchangeRates> { key ->
-            com.pennywiseai.tracker.presentation.exchangerates.ExchangeRatesScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
+                    entry<BudgetGroups> { key ->
+                        com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsScreen(
+                            createGoalOnOpen = key.createGoal,
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToGroupEdit = { groupId ->
+                                backStack.navigate(BudgetGroupEdit(groupId))
+                            },
+                            onNavigateToHistory = { groupId, year, month ->
+                                backStack.navigate(BudgetHistory(groupId, year, month))
+                            },
+                            onNavigateToExchangeRates = { backStack.navigate(ExchangeRates) },
+                            onNavigateToDetail = { groupId, year, month ->
+                                backStack.navigate(BudgetDetail(groupId, year, month))
+                            },
+                            onNavigateToCategory = { category, yearMonth, currency ->
+                                backStack.navigate(TransactionsWithFilter(category, yearMonth, currency))
+                            },
+                            onNavigateToGoal = { goalId ->
+                                backStack.navigate(GoalDetail(goalId))
+                            },
+                            onNavigateToGoalEdit = { goalId ->
+                                backStack.navigate(GoalEdit(goalId))
+                            }
+                        )
+                    }
 
-        entry<ImportStatement> { key ->
-            com.pennywiseai.tracker.presentation.statement.ImportStatementScreen(
-                onNavigateBack = {
-                    backStack.pop(key)
-                }
-            )
-        }
+                    entry<GoalDetail> { key ->
+                        com.pennywiseai.tracker.presentation.goals.GoalDetailScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onEdit = { goalId -> backStack.navigate(GoalEdit(goalId)) },
+                            onShare = { goalId -> backStack.navigate(ShareStudio(kind = "GOAL", goalId = goalId)) },
+                            onOpenTransaction = { transactionId ->
+                                backStack.navigate(TransactionDetail(transactionId))
+                            },
+                            // Repeat for next year opens the new copy in place of this one.
+                            onOpenGoal = { goalId ->
+                                backStack.replaceLast(GoalDetail(goalId)) { it is GoalDetail }
+                            }
+                        )
+                    }
 
-        entry<TransactionsWithFilter> { args ->
-            com.pennywiseai.tracker.presentation.transactions.TransactionsScreen(
-                initialCategory = args.category,
-                initialPeriod = args.period,
-                initialCurrency = args.currency,
-                onNavigateBack = { backStack.pop(args) },
-                onTransactionClick = { transactionId ->
-                    backStack.navigate(TransactionDetail(transactionId))
-                },
-                onAddTransactionClick = {
-                    backStack.navigate(AddTransaction())
-                },
-                onNavigateToSettings = {
-                    backStack.navigate(Settings)
-                }
+                    entry<GoalEdit> { key ->
+                        com.pennywiseai.tracker.presentation.goals.GoalEditScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
+
+                    entry<BudgetGroupEdit> { key ->
+                        com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupEditScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+
+                    entry<BudgetHistory> { key ->
+                        com.pennywiseai.tracker.presentation.budgetgroups.BudgetHistoryScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToExchangeRates = { backStack.navigate(ExchangeRates) }
+                        )
+                    }
+
+                    entry<Loans> { key ->
+                        com.pennywiseai.tracker.presentation.loans.LoansScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToLoanDetail = { loanId ->
+                                backStack.navigate(LoanDetail(loanId))
+                            },
+                            onNavigateToContacts = {
+                                backStack.navigate(Contacts)
+                            },
+                        )
+                    }
+
+                    entry<RecurringTransactions> { key ->
+                        com.pennywiseai.tracker.presentation.recurring.RecurringTransactionsScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+
+                    entry<LoanDetail> { key ->
+                        com.pennywiseai.tracker.presentation.loans.LoanDetailScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToTransactionDetail = { txId ->
+                                backStack.navigate(TransactionDetail(txId))
+                            }
+                        )
+                    }
+
+                    entry<TransactionGroups> { key ->
+                        com.pennywiseai.tracker.presentation.groups.TransactionGroupsScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToGroupDetail = { groupId ->
+                                backStack.navigate(TransactionGroupDetail(groupId))
+                            }
+                        )
+                    }
+
+                    entry<TransactionGroupDetail> { key ->
+                        com.pennywiseai.tracker.presentation.groups.TransactionGroupDetailScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToTransactionDetail = { txId ->
+                                backStack.navigate(TransactionDetail(txId))
+                            }
+                        )
+                    }
+
+                    entry<ExchangeRates> { key ->
+                        ExchangeRatesEntry(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+
+                    entry<Review> { key ->
+                        com.pennywiseai.tracker.presentation.review.PeriodReviewScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onShare = { kind, offset, today ->
+                                backStack.navigate(
+                                    ShareStudio(kind = "RECAP", reviewKind = kind.name, offset = offset, today = today.toEpochDay())
+                                )
+                            },
+                            onOpenCategory = { category, currency, start, end ->
+                                backStack.navigate(
+                                    TransactionsWithFilter(
+                                        category = category,
+                                        period = com.pennywiseai.tracker.presentation.common.TimePeriod.CUSTOM.name,
+                                        currency = currency,
+                                        startDate = start.toEpochDay(),
+                                        endDate = end.toEpochDay(),
+                                        currencyOnly = true,
+                                    )
+                                )
+                            }
+                        )
+                    }
+
+                    entry<Insights> { key ->
+                        com.pennywiseai.tracker.presentation.insights.InsightsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onAction = { action -> backStack.navigate(insightDestination(action)) },
+                        )
+                    }
+
+                    entry<SpendCalendar> { key ->
+                        com.pennywiseai.tracker.presentation.calendar.SpendingCalendarScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenTransactions = { day, currency ->
+                                backStack.navigate(
+                                    TransactionsWithFilter(
+                                        period = com.pennywiseai.tracker.presentation.common.TimePeriod.CUSTOM.name,
+                                        currency = currency,
+                                        startDate = day.toEpochDay(),
+                                        endDate = day.toEpochDay(),
+                                        currencyOnly = true,
+                                    )
+                                )
+                            },
+                            onOpenBill = { source -> backStack.navigate(billDestination(source)) },
+                        )
+                    }
+
+                    // Also a tab screen; here for an insight's "Open subscriptions" and a calendar bill's link.
+                    entry<Subscriptions> { key ->
+                        com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onAddSubscriptionClick = { backStack.navigate(AddTransaction()) },
+                            showBack = true,
+                        )
+                    }
+
+                    entry<Achievements> { key ->
+                        com.pennywiseai.tracker.presentation.achievements.AchievementsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onShare = { achievement ->
+                                backStack.navigate(ShareStudio(kind = "ACHIEVEMENTS", achievement = achievement))
+                            }
+                        )
+                    }
+
+                    entry<NetWorth> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.NetWorthScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onAccountClick = { bankName, accountLast4 ->
+                                backStack.navigate(AccountDetail(bankName, accountLast4))
+                            },
+                        )
+                    }
+
+                    // Also in a tab; here for the runway's "Open accounts", to set a balance.
+                    entry<ManageAccounts> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.ManageAccountsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToAddAccount = { backStack.navigate(AddAccount) },
+                            onNavigateToAccountDetail = { bankName, accountLast4 ->
+                                backStack.navigate(AccountDetail(bankName, accountLast4))
+                            },
+                            onNavigateToBalanceHistory = { bankName, accountLast4 ->
+                                backStack.navigate(BalanceHistory(bankName, accountLast4))
+                            },
+                            onNavigateToNetWorth = { backStack.navigate(NetWorth()) },
+                        )
+                    }
+
+                    entry<AddAccount> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.AddAccountScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                        )
+                    }
+
+                    entry<BalanceHistory> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.BalanceHistoryScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                        )
+                    }
+
+                    entry<ShareStudio> { key ->
+                        com.pennywiseai.tracker.presentation.share.ShareStudioScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
+
+                    entry<TransactionsWithFilter> { args ->
+                        com.pennywiseai.tracker.presentation.transactions.TransactionsScreen(
+                            initialCategory = args.category,
+                            initialPeriod = args.period,
+                            initialCurrency = args.currency,
+                            initialCustomStartEpochDay = args.startDate,
+                            initialCustomEndEpochDay = args.endDate,
+                            currencyOnly = args.currencyOnly,
+                            onNavigateBack = { backStack.pop(args) },
+                            onTransactionClick = { transactionId ->
+                                backStack.navigate(TransactionDetail(transactionId))
+                            },
+                            onAddTransactionClick = {
+                                backStack.navigate(AddTransaction())
+                            },
+                            onNavigateToSettings = {
+                                backStack.navigate(Settings)
+                            }
+                        )
+                    }
+
+                    entry<Settings> { key ->
+                        com.pennywiseai.tracker.presentation.settings.SettingsScreen(
+                            themeViewModel = themeViewModel,
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            },
+                            onNavigateToCategories = {
+                                backStack.navigate(Categories)
+                            },
+                            onNavigateToFaq = {
+                                backStack.navigate(Faq)
+                            },
+                            onNavigateToBudgets = {
+                                backStack.navigate(BudgetGroups())
+                            },
+                            onNavigateToTransactionGroups = {
+                                backStack.navigate(TransactionGroups)
+                            },
+                            onNavigateToPersonalDashboard = {
+                                backStack.navigate(PersonalDashboard)
+                            },
+                            onNavigateToCurrencyFormats = {
+                                backStack.navigate(SettingsCurrencyFormats)
+                            },
+                            onNavigateToBackupImport = {
+                                backStack.navigate(SettingsBackupImport)
+                            },
+                            onNavigateToPrivacySecurity = {
+                                backStack.navigate(SettingsPrivacySecurity)
+                            },
+                            onNavigateToAdvanced = {
+                                backStack.navigate(SettingsAdvanced)
+                            },
+                            onNavigateToManageAccounts = {
+                                backStack.navigate(ManageAccounts)
+                            },
+                            onNavigateToRules = {
+                                backStack.navigate(Rules)
+                            },
+                            onNavigateToLoans = {
+                                backStack.navigate(Loans)
+                            },
+                            onNavigateToRecurring = {
+                                backStack.navigate(RecurringTransactions)
+                            },
+                            onNavigateToAppearance = {
+                                backStack.navigate(SettingsAppearance)
+                            },
+                            onNavigateToProfiles = {
+                                backStack.navigate(SettingsProfiles)
+                            },
+                            onNavigateToAbout = {
+                                backStack.navigate(SettingsAbout)
+                            },
+                        )
+                    }
+
+                    entry<SettingsCurrencyFormats> { key ->
+                        com.pennywiseai.tracker.presentation.settings.CurrencyFormatsSettingsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToExchangeRates = {
+                                backStack.navigate(ExchangeRates)
+                            },
+                        )
+                    }
+
+                    entry<SettingsBackupImport> { key ->
+                        com.pennywiseai.tracker.presentation.settings.BackupImportSettingsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToImportStatement = {
+                                backStack.navigate(ImportStatement)
+                            },
+                            onNavigateToUnrecognizedSms = {
+                                backStack.navigate(UnrecognizedSms)
+                            },
+                            onNavigateToCloudBackup = {
+                                backStack.navigate(CloudBackup)
+                            },
+                        )
+                    }
+
+                    entry<SettingsPrivacySecurity> { key ->
+                        com.pennywiseai.tracker.presentation.settings.PrivacySecuritySettingsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToDataPrivacy = {
+                                backStack.navigate(SettingsDataPrivacy)
+                            },
+                        )
+                    }
+
+                    entry<SettingsDataPrivacy> { key ->
+                        com.pennywiseai.tracker.presentation.settings.DataPrivacyScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                        )
+                    }
+
+                    entry<SettingsAppearance> { key ->
+                        com.pennywiseai.tracker.presentation.settings.AppearanceScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            themeViewModel = themeViewModel,
+                        )
+                    }
+
+                    entry<SettingsProfiles> { key ->
+                        com.pennywiseai.tracker.presentation.settings.ProfileScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                        )
+                    }
+
+                    entry<SettingsAbout> { key ->
+                        com.pennywiseai.tracker.presentation.settings.AboutScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToLicenses = {
+                                backStack.navigate(SettingsLicenses)
+                            },
+                        )
+                    }
+
+                    entry<SettingsLicenses> { key ->
+                        com.pennywiseai.tracker.presentation.settings.LicensesScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                        )
+                    }
+
+                    entry<SettingsAdvanced> { key ->
+                        com.pennywiseai.tracker.presentation.settings.AdvancedSettingsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToWebhooks = {
+                                backStack.navigate(Webhooks)
+                            },
+                            onNavigateToAiAccess = {
+                                backStack.navigate(AiAccess)
+                            },
+                        )
+                    }
+
+                    entry<CloudBackup> { key ->
+                        com.pennywiseai.tracker.presentation.settings.cloud.CloudBackupScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
+
+                    entry<Categories> { key ->
+                        com.pennywiseai.tracker.presentation.categories.CategoriesScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+
+                    entry<Faq> { key ->
+                        com.pennywiseai.tracker.presentation.settings.FAQScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+
+                    entry<BudgetDetail> { key ->
+                        val args = key
+                        val budgetGroupsViewModel:
+                            com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsViewModel =
+                            hiltViewModel()
+                        com.pennywiseai.tracker.presentation.budgetgroups.BudgetDetailScreen(
+                            groupId = args.groupId,
+                            year = args.year,
+                            month = args.month,
+                            viewModel = budgetGroupsViewModel,
+                            onNavigateBack = { backStack.pop(key) },
+                            onEdit = { groupId ->
+                                backStack.navigate(BudgetGroupEdit(groupId))
+                            },
+                            onTransactionClick = { transactionId ->
+                                backStack.navigate(TransactionDetail(transactionId))
+                            },
+                            onNavigateToHistory = { groupId, year, month ->
+                                backStack.navigate(BudgetHistory(groupId, year, month))
+                            },
+                        )
+                    }
+
+                    entry<Contacts> { key ->
+                        com.pennywiseai.tracker.presentation.people.ContactsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToPerson = { personId ->
+                                backStack.navigate(PersonDetail(personId))
+                            },
+                        )
+                    }
+
+                    entry<PersonalDashboard> { key ->
+                        com.pennywiseai.tracker.presentation.people.PersonalDashboardScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToContacts = {
+                                backStack.navigate(Contacts)
+                            },
+                            onNavigateToLoans = {
+                                backStack.navigate(Loans)
+                            },
+                            onNavigateToPerson = { personId ->
+                                backStack.navigate(PersonDetail(personId))
+                            },
+                        )
+                    }
+
+                    entry<PersonDetail> { key ->
+                        com.pennywiseai.tracker.presentation.people.PersonDetailScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onNavigateToLoan = { loanId ->
+                                backStack.navigate(LoanDetail(loanId))
+                            },
+                        )
+                    }
+
+                    entry<ImportStatement> { key ->
+                        com.pennywiseai.tracker.presentation.statement.ImportStatementScreen(
+                            onNavigateBack = {
+                                backStack.pop(key)
+                            }
+                        )
+                    }
+                })
             )
         }
-        })
+    }
+}
+
+/** Where an insight's button leads; the domain names the target, the app picks the screen. */
+private fun insightDestination(action: InsightAction): NavKey = when (action) {
+    InsightAction.OpenBudgets -> BudgetGroups()
+    is InsightAction.OpenCategory -> TransactionsWithFilter(
+        category = action.category,
+        period = com.pennywiseai.tracker.presentation.common.TimePeriod.CUSTOM.name,
+        currency = action.currency,
+        startDate = action.start.toEpochDay(),
+        endDate = action.end.toEpochDay(),
+        currencyOnly = true,
     )
-    }
-    }
+    is InsightAction.OpenTransaction -> TransactionDetail(action.transactionId)
+    is InsightAction.OpenAccount -> AccountDetail(action.bankName, action.accountLast4)
+    InsightAction.OpenSubscriptions -> Subscriptions
+    InsightAction.OpenAccounts -> ManageAccounts
+}
+
+/** Where a bill on the calendar leads: the subscriptions, the recurring payments, or the card. */
+private fun billDestination(source: com.pennywiseai.tracker.domain.spending.BillSource): NavKey = when (source) {
+    com.pennywiseai.tracker.domain.spending.BillSource.Subscription -> Subscriptions
+    com.pennywiseai.tracker.domain.spending.BillSource.Recurring -> RecurringTransactions
+    is com.pennywiseai.tracker.domain.spending.BillSource.Card -> AccountDetail(source.bankName, source.accountLast4)
 }

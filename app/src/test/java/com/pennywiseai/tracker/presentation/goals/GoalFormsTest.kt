@@ -3,7 +3,13 @@ package com.pennywiseai.tracker.presentation.goals
 import com.pennywiseai.tracker.data.database.entity.GoalContributionEntity
 import com.pennywiseai.tracker.data.database.entity.GoalEntity
 import com.pennywiseai.tracker.data.repository.GoalRules
+import com.pennywiseai.tracker.domain.goals.GoalPill
+import com.pennywiseai.tracker.domain.goals.fraction
+import com.pennywiseai.tracker.domain.goals.pill
+import com.pennywiseai.tracker.domain.goals.ratioOf
+import com.pennywiseai.tracker.ui.components.ringPercent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,6 +20,14 @@ class GoalFormsTest {
 
     private val today = LocalDate.of(2026, 10, 16)
     private fun bd(v: String) = BigDecimal(v)
+
+    @Test
+    fun `amount input allows the goal currency's own decimals`() {
+        assertTrue("1.235".matches(amountInput("JOD")))
+        assertTrue("1.23".matches(amountInput("USD")))
+        assertFalse("1.235".matches(amountInput("USD")))
+        assertFalse("1.2355".matches(amountInput("JOD")))
+    }
 
     @Test
     fun `per month helper uses target minus already saved over months left`() {
@@ -83,6 +97,36 @@ class GoalFormsTest {
     }
 
     @Test
+    fun `editing a three-decimal linked share keeps its fils`() {
+        // 0.014 JOD went to a USD goal as $0.02; halving it must leave 0.007 JOD, not 0.01.
+        val linked = GoalContributionEntity(id = 5, goalId = 1, amount = bd("0.02"), originalAmount = bd("0.014"), originalCurrency = "JOD", transactionId = 9)
+        val edited = editContribution(linked, bd("0.01"), today, "", bd("1")).getOrThrow()
+        assertEquals(0, bd("0.007").compareTo(edited.originalAmount))
+    }
+
+    @Test
+    fun `an amount with more decimals than its currency is invalid`() {
+        // Typed as JOD 1.235, then the currency switched to USD: the text survives the switch.
+        val form = GoalForm(name = "Trip", target = "1.235", currency = "USD", dueDate = today.plusMonths(6), alreadySaved = "0.125")
+        val errors = form.errors(today, null)
+        assertTrue(GoalFieldError.TARGET_INVALID in errors)
+        assertTrue(GoalFieldError.ALREADY_SAVED_INVALID in errors)
+        assertTrue(form.copy(currency = "JOD").errors(today, null).isEmpty())
+        assertEquals(bd("1.230"), "1.230".toAmountIn("USD"))
+        assertNull("1.235".toAmountIn("USD"))
+    }
+
+    @Test
+    fun `a manual amount that isn't a positive amount blocks save`() {
+        assertTrue(isManualAmountOk("", "USD"))
+        assertTrue(isManualAmountOk("1.23", "USD"))
+        assertTrue(isManualAmountOk("1.235", "JOD"))
+        assertFalse(isManualAmountOk(".", "USD"))
+        assertFalse(isManualAmountOk("0", "USD"))
+        assertFalse(isManualAmountOk("1.235", "USD"))
+    }
+
+    @Test
     fun `pill shows Behind only once a month or more behind the even pace`() {
         val created = today.minusMonths(6)
         val goal = GoalEntity(id = 1, targetAmount = bd("1200"), dueDate = created.plusMonths(12), createdAt = created.atStartOfDay())
@@ -95,6 +139,31 @@ class GoalFormsTest {
         assertEquals(GoalPill.Reached, GoalRules.progress(goal, reached, today).pill())
         val missed = GoalRules.progress(goal.copy(dueDate = today.minusDays(1)), emptyList(), today).pill()
         assertEquals(GoalPill.MissedBy(bd("1200")), missed)
+    }
+
+    @Test
+    fun `the ring ratio is uncapped so the label can pass 100 while the sweep stays full`() {
+        val goal = GoalEntity(id = 1, targetAmount = bd("1000"), dueDate = today.plusMonths(6), createdAt = today.atStartOfDay())
+        val over = GoalRules.progress(goal, listOf(GoalContributionEntity(goalId = 1, amount = bd("1200"))), today)
+        assertEquals(1.2f, over.ratioOf(over.saved), 0.0001f)
+        assertEquals(1f, over.fraction(), 0f)
+        assertEquals(0.29f, over.ratioOf(bd("290")), 0.0001f)
+        assertEquals(0f, GoalRules.progress(goal.copy(targetAmount = BigDecimal.ZERO), emptyList(), today).ratioOf(bd("5")), 0f)
+    }
+
+    @Test
+    fun `the ring label follows the animated sweep and lands exactly on the percent`() {
+        // At rest it's the floored percent, never the float's 28.999...
+        assertEquals(29, ringPercent(animated = 0.29f, target = 0.29f, percent = 29))
+        // Mid-sweep it's read off the same value the arc draws.
+        assertEquals(29, ringPercent(animated = 0.29f, target = 0.5f, percent = 50))
+        assertEquals(41, ringPercent(animated = 0.4159f, target = 0.5f, percent = 50))
+        assertEquals(120, ringPercent(animated = 1.2f, target = 1.2f, percent = 120))
+        // Past a full ring the label doesn't keep counting: it shows the real figure.
+        assertEquals(120, ringPercent(animated = 1.05f, target = 1.2f, percent = 120))
+        // Coming down from over 100% it reads off the sweep, not the new figure.
+        assertEquals(100, ringPercent(animated = 1.0f, target = 0.5f, percent = 50))
+        assertEquals(80, ringPercent(animated = 0.8f, target = 0.5f, percent = 50))
     }
 
     private fun share(

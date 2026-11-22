@@ -110,7 +110,7 @@ class RestoreTransactionUseCaseTest {
         transactionRepository = object : TransactionRepository(
             txDao,
             splitDao,
-            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
+            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext, {}) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
             override suspend fun getTransactionById(id: Long): TransactionEntity? = transactions[id]
             override suspend fun undoDeleteTransaction(transaction: TransactionEntity) {
                 val current = transactions[transaction.id]
@@ -130,7 +130,8 @@ class RestoreTransactionUseCaseTest {
         accountBalanceRepository = object : AccountBalanceRepository(
             acctDao,
             txDao,
-            TestDb()
+            TestDb(),
+            io.mockk.mockk(relaxed = true)
         ) {
             override suspend fun applyRestoreBalanceShift(transaction: TransactionEntity) {
                 balanceShiftTransactions.add(transaction)

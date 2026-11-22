@@ -317,7 +317,54 @@ data class PreferencesSnapshot(
     val developer: DeveloperPreferences = DeveloperPreferences(),
 
     @SerialName("app")
-    val app: AppPreferences = AppPreferences()
+    val app: AppPreferences = AppPreferences(),
+
+    // Every portable setting, by its on-device key (see
+    // UserPreferencesRepository.BACKED_UP_SETTINGS). Null in older backups,
+    // which then restore through the sections above only.
+    @SerialName("settings")
+    val settings: SettingsSnapshot? = null
+)
+
+/**
+ * The app's settings as typed key → value maps. A key that is present wins on
+ * restore; a present null resets it to the default (e.g. dark theme back to
+ * "follow system"); a missing key leaves the device's value alone, so a masked
+ * export (no FULL-only keys) never wipes them. Unknown or wrongly typed keys
+ * are ignored, so newer and crafted backups can't write anything else.
+ */
+@Serializable
+data class SettingsSnapshot(
+    @SerialName("booleans")
+    val booleans: Map<String, Boolean?> = emptyMap(),
+
+    @SerialName("ints")
+    val ints: Map<String, Int?> = emptyMap(),
+
+    @SerialName("longs")
+    val longs: Map<String, Long?> = emptyMap(),
+
+    @SerialName("strings")
+    val strings: Map<String, String?> = emptyMap(),
+
+    @SerialName("string_sets")
+    val stringSets: Map<String, List<String>?> = emptyMap(),
+
+    // Settings kept outside the main store. Null = leave the device's alone.
+    @SerialName("webhook_interval_hours")
+    val webhookIntervalHours: Int? = null,
+
+    // BCP 47 tags; "" = follow the device language. Android 13+ only.
+    @SerialName("app_language")
+    val appLanguage: String? = null,
+
+    // FULL only: package names of the apps whose notifications are tracked.
+    @SerialName("tracked_notification_apps")
+    val trackedNotificationApps: List<String>? = null,
+
+    // FULL only: normalized sender → the store's encoded account ("" = none).
+    @SerialName("learned_senders")
+    val learnedSenders: Map<String, String>? = null
 )
 
 @Serializable
@@ -394,7 +441,60 @@ data class AppPreferences(
     // Recurring-bill suggestions marked "Not recurring" ("CUR|merchantkey"), so a
     // restore doesn't ask again. FULL exports only: they name merchants.
     @SerialName("dismissed_recurring_suggestions")
-    val dismissedRecurringSuggestions: List<String> = emptyList()
+    val dismissedRecurringSuggestions: List<String> = emptyList(),
+
+    // Message shapes the user taught (#279). FULL exports only: their text names
+    // the bank and whatever else a message always says.
+    @SerialName("taught_templates")
+    val taughtTemplates: List<TaughtTemplate> = emptyList()
+)
+
+/**
+ * One taught message shape, as stored on the device and in backups. Fields and enums
+ * travel by name, so a backup from a newer version still decodes, and the store just
+ * won't use a template it can't fully understand.
+ */
+@Serializable
+data class TaughtTemplate(
+    @SerialName("version")
+    val version: Int = CURRENT_VERSION,
+
+    @SerialName("id")
+    val id: String = "",
+
+    @SerialName("sender_key")
+    val senderKey: String = "",
+
+    @SerialName("parts")
+    val parts: List<TaughtTemplatePart> = emptyList(),
+
+    @SerialName("type")
+    val type: String = "",
+
+    @SerialName("currency")
+    val currency: String = "",
+
+    @SerialName("bank_name")
+    val bankName: String = "",
+
+    @SerialName("amount_format")
+    val amountFormat: String? = null,
+
+    @SerialName("fixed_merchant")
+    val fixedMerchant: String? = null
+) {
+    companion object {
+        const val CURRENT_VERSION = 1
+    }
+}
+
+@Serializable
+data class TaughtTemplatePart(
+    @SerialName("field")
+    val field: String = "",
+
+    @SerialName("text")
+    val text: String = ""
 )
 
 /**
@@ -406,7 +506,9 @@ sealed class ImportResult {
         val importedTransactions: Int,
         val importedCategories: Int,
         val skippedDuplicates: Int,
-        val skippedRows: Int = 0
+        val skippedRows: Int = 0,
+        /** PDF receipts in the backup too large to restore; their transactions keep the link. */
+        val skippedReceipts: Int = 0
     ) : ImportResult()
 
     data class Error(val message: String) : ImportResult()
@@ -423,7 +525,8 @@ sealed class ExportBytesResult {
 }
 
 sealed class ExportResult {
-    data class Success(val file: java.io.File) : ExportResult()
+    /** [skippedReceipts] PDFs were too large to include, so the backup holds the rest. */
+    data class Success(val file: java.io.File, val skippedReceipts: Int = 0) : ExportResult()
     data class Error(val message: String) : ExportResult()
 }
 

@@ -25,10 +25,13 @@
     <string name="settings_card_spend_as_expense_subtitle">รวมยอดใช้บัตรเครดิตใน \"ใช้ไปเดือนนี้\"</string>
     <string name="settings_default_currency_title">สกุลเงินเริ่มต้น</string>
     <string name="settings_default_currency_subtitle">สกุลเงินที่ใช้ในการแปลง</string>
+    <string name="settings_budget_convert_title">แปลงงบประมาณของคุณไหม</string>
+    <string name="settings_budget_convert_message">วงเงินงบประมาณของคุณเคยเป็น %1$s และตอนนี้แสดงเป็น %2$s แปลงตามอัตราล่าสุดที่มี (%3$s) หรือคงตัวเลขเดิมไว้</string>
+    <string name="settings_budget_convert_confirm">แปลง</string>
+    <string name="settings_budget_convert_keep">คงตัวเลขเดิม</string>
     <string name="settings_main_account_title">บัญชีหลัก</string>
     <string name="settings_main_account_subtitle">ใช้กำหนดสกุลเงินเริ่มต้นของคุณ</string>
     <string name="settings_main_account_not_set">ยังไม่ได้ตั้งค่า</string>
-    <string name="settings_currency_field_label">สกุลเงิน</string>
     <string name="settings_number_format_title">รูปแบบตัวเลข</string>
     <string name="settings_number_format_subtitle">วิธีแบ่งหลักของจำนวนเงินก้อนใหญ่</string>
     <string name="settings_number_format_auto">อัตโนมัติ</string>
@@ -40,9 +43,7 @@
     <string name="settings_date_format_title">รูปแบบวันที่</string>
     <string name="settings_date_format_subtitle">วิธีแสดงวันที่</string>
     <!-- Budget -->
-    <string name="settings_budget_section">งบประมาณ</string>
     <string name="settings_budget_cycle_title">วันเริ่มรอบงบประมาณ</string>
-    <string name="settings_budget_cycle_subtitle">เลื่อนวันเริ่มของรอบงบประมาณรายเดือน เช่น 25 หมายถึงรอบจะเริ่มวันที่ 25 → 24</string>
     <string name="settings_budget_cycle_dialog_body">เลือกวันที่เริ่มรอบงบประมาณแต่ละเดือน เช่น 25 หมายถึงรอบจะเริ่มวันที่ 25 ถึงวันที่ 24 ของเดือนถัดไป</string>
     <!-- Contacts -->
     <string name="settings_contacts_section">รายชื่อติดต่อ</string>
@@ -87,13 +88,11 @@
     <string name="settings_folder_backup_title">สำรองข้อมูลลงโฟลเดอร์อัตโนมัติ</string>
     <string name="settings_folder_backup_subtitle_enabled">สำรองข้อมูลทุกวันตอน 2:00 น. ลงโฟลเดอร์ที่คุณเลือก</string>
     <string name="settings_folder_backup_subtitle_disabled">บันทึกข้อมูลสำรองลงโฟลเดอร์ทุกวันตอน 2:00 น.</string>
-    <string name="settings_export_include_receipts_title">รวมรูปใบเสร็จ</string>
-    <string name="settings_export_include_receipts_subtitle">ใส่รูปใบเสร็จที่แนบไว้ในข้อมูลสำรองที่ส่งออก (ไฟล์ใหญ่ขึ้น)</string>
-    <string name="settings_folder_backup_include_receipts_title">รวมรูปใบเสร็จในการสำรองข้อมูลอัตโนมัติ</string>
     <string name="settings_folder_backup_include_receipts_subtitle">ทำให้ข้อมูลสำรองแต่ละวันใหญ่ขึ้น</string>
     <string name="settings_backup_now_title">สำรองข้อมูลตอนนี้</string>
     <!-- %1$s = date and time of the last backup -->
     <string name="settings_backup_now_last_backup">สำรองล่าสุด: %1$s</string>
+    <!-- %1$s = date and time of the last backup, %2$d = PDF receipts it left out -->
     <string name="settings_backup_now_subtitle">สำรองข้อมูลลงโฟลเดอร์ของคุณตอนนี้</string>
     <string name="settings_change_backup_folder_title">เปลี่ยนโฟลเดอร์สำรองข้อมูล</string>
     <string name="settings_change_backup_folder_subtitle">เลือกโฟลเดอร์อื่นสำหรับการสำรองข้อมูลอัตโนมัติ</string>
@@ -230,6 +229,11 @@
     <string name="settings_report_issue_title">รายงานปัญหา</string>
     <string name="settings_report_issue_subtitle">ส่งรายงานบั๊กบน GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
+    <!-- Settings hub: section headers -->
+    <!-- Settings hub: what each page holds. Keep to one line. -->
+    <!-- Settings pages: the short explanation at the top of each page -->
+    <!-- Settings pages: groups and rows -->
+    <!-- %1$s = date range of the current budget cycle, e.g. Nov 15 – Dec 14 -->
     <!-- ══ Appearance screen ══ -->
     <string name="appearance_title">ลักษณะ</string>
     <string name="appearance_back">กลับ</string>
@@ -239,9 +243,8 @@
     <string name="appearance_mode_dark">มืด</string>
     <!-- Theme style -->
     <string name="appearance_style_dynamic">ไดนามิก</string>
-    <string name="appearance_style_dynamic_subtitle">สีวอลเปเปอร์</string>
     <string name="appearance_style_default">ค่าเริ่มต้น</string>
-    <string name="appearance_style_default_subtitle">สีแบบ Rose Pine</string>
+    <!-- Fixed palettes ported from Mihon: proper names, not translated -->
     <!-- Toggles -->
     <string name="appearance_amoled_title">ดำ AMOLED</string>
     <string name="appearance_amoled_subtitle">ใช้พื้นหลังสีดำบริสุทธิ์เพื่อความคอนทราสต์ที่ลึกยิ่งขึ้น</string>
@@ -261,9 +264,11 @@
     <string name="appearance_cover_selected">ที่เลือก</string>
     <!-- Fonts -->
     <string name="appearance_fonts_section">แบบอักษร</string>
-    <string name="appearance_font_default">ค่าเริ่มต้น</string>
-    <string name="appearance_font_default_subtitle">ระบบ</string>
-    <string name="appearance_font_sn_pro_subtitle">โมโนทันสมัย</string>
+    <!-- Google Sans Flex has Latin letters only; other scripts show in the system font. -->
+    <string name="appearance_font_google_sans_flex_subtitle">อักษรละตินเท่านั้น</string>
+    <string name="appearance_font_system">ระบบ</string>
+    <string name="appearance_font_system_subtitle">ทุกภาษา</string>
+    <string name="appearance_font_sn_pro_subtitle">โค้งมน</string>
     <!-- ══ Webhooks screen ══ -->
     <string name="webhooks_title">Webhook</string>
     <string name="webhooks_title_add">เพิ่ม Webhook</string>

@@ -32,6 +32,14 @@ data class Transactions(
     val endDate: Long? = null,
     val account: String? = null,
     val tag: String? = null,
+    /** Only rows written in [currency], even in unified mode: the list behind one currency's figure. */
+    val currencyOnly: Boolean = false,
+    /**
+     * Only [profileId]'s rows (null for all profiles), whatever profile is selected: the list
+     * behind a figure worked out in that profile. The selection itself is left as it is.
+     */
+    val profilePinned: Boolean = false,
+    val profileId: Long? = null,
     // Set by an explicit open from Home ("See all", search): a new entry, so the
     // list's ViewModel starts over instead of keeping filters picked in the tab.
     val openId: Long = 0L
@@ -39,6 +47,13 @@ data class Transactions(
 
 @Serializable
 data object Settings : NavKey
+
+/** A page of the Settings hub. */
+@Serializable
+enum class SettingsSection { TRACKING, ACCOUNTS, PLANNING, CURRENCY, FORMATS, NOTIFICATIONS, SECURITY, DATA, AI, DEVELOPER }
+
+@Serializable
+data class SettingsPage(val section: SettingsSection) : NavKey
 
 @Serializable
 data object SettingsCurrencyFormats : NavKey
@@ -180,15 +195,73 @@ data object CloudBackup : NavKey
 @Serializable
 data object AiAccess : NavKey
 
+/** Developer mode's mascot playground. It opens inside the tab, under the bottom bar. */
+@Serializable
+data object MascotPlayground : NavKey
+
+@Serializable
+data object BackgroundAccess : NavKey
+
+/** "Why didn't my transaction show up?": access, background, last scan, not imported. */
+@Serializable
+data object SmsCheckup : NavKey
+
+@Serializable
+data object LearnedCategories : NavKey
+
 @Serializable
 data class TransactionsWithFilter(
-    val category: String,
+    /** Null lists every category: a calendar day's transactions. */
+    val category: String? = null,
     val period: String? = null,
-    val currency: String? = null
+    val currency: String? = null,
+    val startDate: Long? = null,
+    val endDate: Long? = null,
+    /** Only rows written in [currency], even in unified mode: the list behind one currency's figure. */
+    val currencyOnly: Boolean = false
 ) : NavKey
 
-// Screens inside MainScreen's tab stacks (Home, Settings, Categories, Faq,
-// UnrecognizedSms and ImportStatement are reused there too).
+/**
+ * The week, cycle and year reviews; [kind] is a ReviewKind name, the tab it opens on.
+ * [weekStart] pins the Week tab to a date, for the recap that reported that week.
+ */
+@Serializable
+data class Review(val kind: String = "MONTH", val weekStart: String? = null) : NavKey
+
+/** What needs attention this cycle; opened from Home (its menu and section) and the evening recap. */
+@Serializable
+data object Insights : NavKey
+
+/** A month of daily spend and payments due; opened from Analytics. */
+@Serializable
+data object SpendCalendar : NavKey
+
+/** Achievements earned and still to earn, worked out from the app's history. */
+@Serializable
+data object Achievements : NavKey
+
+/** What you own minus what you owe; opened from Home (on its currency) and Manage Accounts. */
+@Serializable
+data class NetWorth(val currency: String? = null) : NavKey
+
+/**
+ * The share studio. [kind] is a ShareKind name, the card it opens on. A review passes
+ * the period it shows as [reviewKind] (a ReviewKind name), [offset] and the epoch day
+ * [today] the offset counts from; a goal passes [goalId]; one achievement passes its key
+ * as [achievement]. Without them it opens on the last finished cycle.
+ */
+@Serializable
+data class ShareStudio(
+    val kind: String? = null,
+    val reviewKind: String? = null,
+    val offset: Int = 0,
+    val goalId: Long = -1L,
+    val today: Long? = null,
+    val achievement: String? = null,
+) : NavKey
+
+// Screens inside MainScreen's tab stacks (Settings, SettingsPage, Categories, Faq
+// and ImportStatement live only there; UnrecognizedSms also opens on the root stack).
 @Serializable
 data object Subscriptions : NavKey
 

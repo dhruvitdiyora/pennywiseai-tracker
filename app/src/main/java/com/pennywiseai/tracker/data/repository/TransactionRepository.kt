@@ -1,20 +1,23 @@
 package com.pennywiseai.tracker.data.repository
 
-import com.pennywiseai.tracker.data.database.entity.currentNameFor
 import com.pennywiseai.tracker.data.database.dao.TransactionDao
 import com.pennywiseai.tracker.data.database.dao.TransactionSplitDao
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionSplitEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.TransactionWithSplits
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
-import com.pennywiseai.tracker.data.statement.StatementTransactionEnricher
+import com.pennywiseai.tracker.data.database.entity.currentNameFor
+import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.data.manager.TransactionDeduplication
+import com.pennywiseai.tracker.data.notification.BankNotificationConfig
+import com.pennywiseai.tracker.data.preferences.BudgetPreferences
+import com.pennywiseai.tracker.data.statement.StatementTransactionEnricher
 import com.pennywiseai.tracker.domain.model.BudgetCycle
-import com.pennywiseai.tracker.utils.forTotals
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -28,7 +31,7 @@ import kotlin.math.min
 open class TransactionRepository @Inject constructor(
     private val transactionDao: TransactionDao,
     private val transactionSplitDao: TransactionSplitDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val userPreferencesRepository: BudgetPreferences,
     private val categoryDao: com.pennywiseai.tracker.data.database.dao.CategoryDao,
     private val goalRepository: GoalRepository
 ) {
@@ -41,18 +44,18 @@ open class TransactionRepository @Inject constructor(
     fun getWebhookTransactions(start: LocalDateTime, end: LocalDateTime, currency: String) =
         transactionDao.getTransactionsFiltered(start, end, currency, null)
 
-    fun getAllTransactions(): Flow<List<TransactionEntity>> = 
+    fun getAllTransactions(): Flow<List<TransactionEntity>> =
         transactionDao.getAllTransactions()
-    
-    open suspend fun getTransactionById(id: Long): TransactionEntity? = 
+
+    open suspend fun getTransactionById(id: Long): TransactionEntity? =
         transactionDao.getTransactionById(id)
-    
+
     fun getTransactionsBetweenDates(
         startDate: LocalDateTime,
         endDate: LocalDateTime
-    ): Flow<List<TransactionEntity>> = 
+    ): Flow<List<TransactionEntity>> =
         transactionDao.getTransactionsBetweenDates(startDate, endDate)
-    
+
     fun getTransactionsBetweenDates(
         startDate: LocalDate,
         endDate: LocalDate
@@ -84,13 +87,13 @@ open class TransactionRepository @Inject constructor(
             currency,
             transactionType
         )
-    
-    fun getTransactionsByType(type: TransactionType): Flow<List<TransactionEntity>> = 
+
+    fun getTransactionsByType(type: TransactionType): Flow<List<TransactionEntity>> =
         transactionDao.getTransactionsByType(type)
-    
-    fun getTransactionsByCategory(category: String): Flow<List<TransactionEntity>> = 
+
+    fun getTransactionsByCategory(category: String): Flow<List<TransactionEntity>> =
         transactionDao.getTransactionsByCategory(category)
-    
+
     fun searchTransactions(query: String): Flow<List<TransactionEntity>> =
         transactionDao.searchTransactions(query)
 
@@ -99,7 +102,7 @@ open class TransactionRepository @Inject constructor(
 
     fun getCurrenciesForPeriod(startDate: LocalDateTime, endDate: LocalDateTime): Flow<List<String>> =
         transactionDao.getCurrenciesForPeriod(startDate, endDate)
-    
+
     fun getAllCategories(): Flow<List<String>> =
         transactionDao.getAllCategories()
 
@@ -110,15 +113,19 @@ open class TransactionRepository @Inject constructor(
      */
     suspend fun getCategoriesByUsage(): List<String> = transactionDao.getCategoriesByUsage()
 
+    /** Category names by use in the last 90 days, most first — the pickers' "Most used" (#1058). */
+    fun observeRecentCategoryUsage(): Flow<List<String>> =
+        transactionDao.observeCategoriesByUsageSince(LocalDateTime.now().minusDays(90))
+
     fun getAllMerchants(): Flow<List<String>> =
         transactionDao.getAllMerchants()
-    
+
     suspend fun getTotalAmountByTypeAndPeriod(
         type: TransactionType,
         startDate: LocalDateTime,
         endDate: LocalDateTime
     ): Double? = transactionDao.getTotalAmountByTypeAndPeriod(type, startDate, endDate)
-    
+
     suspend fun insertTransaction(transaction: TransactionEntity): Long =
         transactionDao.insertTransaction(withCurrentCategoryNames(listOf(transaction)).single())
 
@@ -139,13 +146,38 @@ open class TransactionRepository @Inject constructor(
             )
         }
     }
-    
+
     /**
      * Every edit goes through here, so a lowered amount also caps the goal
      * contributions taken from this transaction (#914).
      */
     suspend fun updateTransaction(transaction: TransactionEntity) = goalRepository.writeAndCap(transaction.id) {
         writeKeepingSplit(transaction)
+    }
+
+    /**
+     * Marks a debit and its credit as one transfer (#385): both rows turn TRANSFER with the
+     * same from/to and a shared [TransactionEntity.transferPairId], so each stays one leg.
+     * Balances stay untouched: the money moved when the two SMS arrived.
+     */
+    // ponytail: NonCancellable covers leaving the screen mid-write, not a crash between the
+    // two writes; move both into one database transaction if that ever shows up.
+    suspend fun markAsTransferPair(expense: TransactionEntity, income: TransactionEntity) = withContext(NonCancellable) {
+        val now = LocalDateTime.now()
+        val pairId = java.util.UUID.randomUUID().toString()
+        listOf(expense, income).forEach { row ->
+            updateTransaction(
+                row.copy(
+                    transactionType = TransactionType.TRANSFER,
+                    fromAccount = expense.accountNumber,
+                    toAccount = income.accountNumber,
+                    fromBankName = expense.bankName,
+                    toBankName = income.bankName,
+                    transferPairId = pairId,
+                    updatedAt = now
+                )
+            )
+        }
     }
 
     /**
@@ -161,7 +193,7 @@ open class TransactionRepository @Inject constructor(
         val safe = com.pennywiseai.tracker.domain.loan.SplitRules.keepSplitBill(persisted, transaction, shares)
         transactionDao.updateTransaction(safe.copy(lentSharesTotal = shares, updatedAt = LocalDateTime.now()))
     }
-    
+
     open suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean = false) {
         if (hardDelete) {
             transactionDao.deleteTransaction(transaction)
@@ -197,7 +229,7 @@ open class TransactionRepository @Inject constructor(
     /** See [TransactionDao.deleteRebuildableSmsTransactions]. */
     suspend fun deleteRebuildableSmsTransactions(from: LocalDateTime) =
         transactionDao.deleteRebuildableSmsTransactions(
-            com.pennywiseai.tracker.receiver.BankNotificationConfig.notificationAliases.toList(),
+            BankNotificationConfig.notificationAliases.toList(),
             from
         )
 
@@ -220,6 +252,10 @@ open class TransactionRepository @Inject constructor(
     /** See [TransactionDao.getAnyBySms]. */
     suspend fun getAnyBySms(smsBody: String, smsSender: String?): TransactionEntity? =
         transactionDao.getAnyBySms(smsBody, smsSender)
+
+    /** See [TransactionDao.getAnyBySmsBetween]. */
+    suspend fun getAnyBySmsAround(smsBody: String, smsSender: String?, time: LocalDateTime, window: java.time.Duration): TransactionEntity? =
+        transactionDao.getAnyBySmsBetween(smsBody, smsSender, time.minus(window), time.plus(window))
 
     /** See [TransactionDao.getActiveSmsDuplicateRows]. */
     suspend fun getActiveSmsDuplicateRows(): List<TransactionEntity> =
@@ -284,6 +320,8 @@ open class TransactionRepository @Inject constructor(
     suspend fun getTransactionsBetweenDatesList(startDate: LocalDateTime, endDate: LocalDateTime): List<TransactionEntity> =
         transactionDao.getTransactionsBetweenDatesList(startDate, endDate)
 
+    suspend fun getOldestTransactionDateTime(): LocalDateTime? = transactionDao.getOldestTransactionDateTime()
+
     suspend fun findStatementMergeCandidate(transaction: TransactionEntity): TransactionEntity? {
         val reference = transaction.reference?.takeIf { it.isNotBlank() } ?: return null
         return transactionDao.getTransactionsByReference(reference)
@@ -305,7 +343,7 @@ open class TransactionRepository @Inject constructor(
             endDate = transaction.dateTime.plus(TransactionDeduplication.UPI_DUPLICATE_WINDOW)
         ).filter { candidate ->
             candidate.id != transaction.id &&
-                    TransactionDeduplication.isSameUpiTransaction(candidate, transaction)
+                TransactionDeduplication.isSameUpiTransaction(candidate, transaction)
         }
     }
 
@@ -342,10 +380,10 @@ open class TransactionRepository @Inject constructor(
     open suspend fun undoDeleteTransaction(transaction: TransactionEntity) {
         writeKeepingSplit(transaction.copy(isDeleted = false))
     }
-    
-    suspend fun updateCategoryForMerchant(merchantName: String, newCategory: String) {
-        transactionDao.updateCategoryForMerchant(merchantName, newCategory)
-    }
+
+    /** See [TransactionDao.updateCategoryForMerchant]. */
+    suspend fun updateCategoryForMerchant(merchantName: String, types: Collection<TransactionType>, excludeId: Long, newCategory: String): Int =
+        transactionDao.updateCategoryForMerchant(merchantName, types.map { it.name }, excludeId, newCategory)
 
     suspend fun updateCategory(transactionId: Long, category: String) {
         transactionDao.updateCategoryById(transactionId, category, LocalDateTime.now())
@@ -366,10 +404,10 @@ open class TransactionRepository @Inject constructor(
     /** Moves the rows of [ids] still in [from] to [to], in chunks under SQLite's variable limit; returns the count. */
     suspend fun moveCategory(ids: List<Long>, from: String, to: String): Int =
         ids.chunked(500).sumOf { transactionDao.moveCategory(it, from, to) }
-    
-    suspend fun getOtherTransactionCountForMerchant(merchantName: String, excludeId: Long): Int {
-        return transactionDao.getTransactionCountForMerchant(merchantName, excludeId)
-    }
+
+    /** How many rows [updateCategoryForMerchant] would move. */
+    suspend fun countRecategorizableForMerchant(merchantName: String, types: Collection<TransactionType>, excludeId: Long): Int =
+        transactionDao.countRecategorizableForMerchant(merchantName, types.map { it.name }, excludeId)
 
     suspend fun countExplicitProfileMismatchForAccount(
         bankName: String,
@@ -391,32 +429,32 @@ open class TransactionRepository @Inject constructor(
             LocalDateTime.now()
         )
     }
-    
+
     // Additional methods for Home screen
     data class MonthlyBreakdown(
         val total: BigDecimal,
         val income: BigDecimal,
         val expenses: BigDecimal
     )
-    
+
     fun getCurrentMonthBreakdown(): Flow<MonthlyBreakdown> {
         return getTransactionsForCurrentMonth()
             .map { transactions ->
                 transactions.toMonthlyBreakdown()
             }
     }
-    
+
     fun getCurrentMonthTotal(): Flow<BigDecimal> {
         return getCurrentMonthBreakdown().map { it.total }
     }
-    
+
     fun getLastMonthBreakdown(): Flow<MonthlyBreakdown> {
         return getTransactionsForComparableLastMonth()
             .map { transactions ->
                 transactions.toMonthlyBreakdown()
             }
     }
-    
+
     fun getLastMonthTotal(): Flow<BigDecimal> {
         return getLastMonthBreakdown().map { it.total }
     }
@@ -481,7 +519,7 @@ open class TransactionRepository @Inject constructor(
         return forTotals().filter { it.transactionType == type }
             .fold(BigDecimal.ZERO) { acc, transaction -> acc + transaction.amount }
     }
-    
+
     fun getRecentTransactions(limit: Int = 5): Flow<List<TransactionEntity>> {
         return transactionDao.getAllTransactions()
             .map { transactions ->
@@ -554,9 +592,10 @@ open class TransactionRepository @Inject constructor(
     }
 
     suspend fun getUncategorizedTransactions(): List<TransactionEntity> {
-        // Get all transactions without a category or with "Others" category
+        // Without a category, or in "Others" under whatever name the user gave it.
+        val others = com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.current("Others")
         return getAllTransactionsList().filter { transaction ->
-            transaction.category.isNullOrBlank() || transaction.category == "Others"
+            transaction.category.isNullOrBlank() || transaction.category == others
         }
     }
 
@@ -601,6 +640,10 @@ open class TransactionRepository @Inject constructor(
      */
     suspend fun getTransactionWithSplitsSync(transactionId: Long): TransactionWithSplits? =
         transactionSplitDao.getTransactionWithSplitsSync(transactionId)
+
+    /** Splits of every non-deleted transaction, observed so split edits re-emit. */
+    fun observeSplitsForActiveTransactions(): Flow<List<TransactionSplitEntity>> =
+        transactionSplitDao.observeSplitsForActiveTransactions()
 
     /**
      * Gets splits for a specific transaction.

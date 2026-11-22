@@ -1,26 +1,30 @@
 package com.pennywiseai.tracker
 
-import com.pennywiseai.tracker.data.database.entity.builtinKey
 import android.app.Activity
 import android.app.Application
-import android.content.res.Configuration as ResConfiguration
 import android.os.Bundle
+import android.os.StrictMode
 import androidx.compose.material3.ComposeMaterial3Flags
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.glance.appwidget.updateAll
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.pennywiseai.tracker.data.database.entity.builtinKey
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AppLockRepository
-import com.pennywiseai.tracker.data.webhook.WebhookSyncScheduler
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.worker.WebhookSyncScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,6 +32,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import android.content.res.Configuration as ResConfiguration
 
 @HiltAndroidApp
 class PennyWiseApplication : Application(), Configuration.Provider {
@@ -45,7 +50,7 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     lateinit var categoryRepository: com.pennywiseai.tracker.data.repository.CategoryRepository
 
     @Inject
-    lateinit var scheduledFolderBackupScheduler: com.pennywiseai.tracker.backup.folder.ScheduledFolderBackupScheduler
+    lateinit var scheduledFolderBackupScheduler: com.pennywiseai.tracker.worker.ScheduledFolderBackupScheduler
 
     @Inject
     lateinit var webhookSyncScheduler: WebhookSyncScheduler
@@ -71,6 +76,11 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     var isAppInForeground: Boolean = false
         private set
 
+    private val _backgrounded = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Emits each time the user leaves the app; a rotation stops the activity but isn't leaving. */
+    val backgrounded: SharedFlow<Unit> = _backgrounded.asSharedFlow()
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -78,6 +88,15 @@ class PennyWiseApplication : Application(), Configuration.Provider {
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate() {
+        // Log-only, so main-thread I/O and leaks show in logcat without crashing a debug build.
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build()
+            )
+            StrictMode.setVmPolicy(
+                StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().detectActivityLeaks().penaltyLog().build()
+            )
+        }
         // Opt into M3's fixed Snackbar layout (multi-line text aligns vertically); must precede any composition.
         ComposeMaterial3Flags.isSnackbarStylingFixEnabled = true
         super.onCreate()
@@ -88,9 +107,12 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         CategoryMapping.userStyles
         // Same for the hide-amounts switch, which every money format reads.
         AmountPrivacy.hidden
+        // The weekend a last-working-day budget cycle rolls back over: the SIM country, kept once saved.
+        com.pennywiseai.tracker.data.preferences.WeekendCountryStore.load(this)
         registerActivityLifecycleCallbacks(AppLockLifecycleObserver())
         // The in-app language (Settings → Language); see AppLanguage.
         com.pennywiseai.tracker.locale.AppLanguage.applyToApplication(this)
+        registerActivityLifecycleCallbacks(com.pennywiseai.tracker.utils.LatinDigitsDefaultKeeper)
         lastLocales = resources.configuration.locales
         com.pennywiseai.tracker.utils.useLatinDigitsByDefault()
 
@@ -114,15 +136,23 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         // Materialise recurring / scheduled manual (cash) transactions (#706):
         // a daily periodic run plus a one-shot catch-up now, so a device that was
         // off still creates anything that came due while it was down.
-        com.pennywiseai.tracker.worker.RecurringTransactionWorker.enqueuePeriodic(this)
-        com.pennywiseai.tracker.worker.RecurringTransactionWorker.enqueueOneShotCatchUp(this)
-        // "Bill due tomorrow" reminders, each morning at 9.
-        com.pennywiseai.tracker.worker.BillReminderWorker.enqueuePeriodic(this)
+        // Off the main thread: the first WorkManager call initializes it, which a cold
+        // start doesn't need to wait for.
+        applicationScope.launch(Dispatchers.Default) {
+            com.pennywiseai.tracker.worker.RecurringTransactionWorker.enqueuePeriodic(this@PennyWiseApplication)
+            com.pennywiseai.tracker.worker.RecurringTransactionWorker.enqueueOneShotCatchUp(this@PennyWiseApplication)
+            // "Bill due tomorrow" reminders, each morning at 9.
+            com.pennywiseai.tracker.worker.BillReminderWorker.enqueuePeriodic(this@PennyWiseApplication)
+        }
         // The evening recap is opt-in: scheduled only while its switch is on.
         applicationScope.launch {
             com.pennywiseai.tracker.worker.DailySummaryWorker.sync(
                 this@PennyWiseApplication,
                 userPreferencesRepository.dailySummaryEnabled.first()
+            )
+            com.pennywiseai.tracker.worker.WeeklySummaryWorker.sync(
+                this@PennyWiseApplication,
+                userPreferencesRepository.weeklySummaryEnabled.first()
             )
         }
         applicationScope.launch { webhookSyncScheduler.observeSchedule() }
@@ -236,6 +266,7 @@ class PennyWiseApplication : Application(), Configuration.Provider {
                 // Ends the unlock and starts the lock timeout. A rotation stops
                 // the only activity too, but the user never left.
                 if (!activity.isChangingConfigurations) {
+                    _backgrounded.tryEmit(Unit)
                     appLockRepository.onAppBackgrounded()?.let { leftAt ->
                         applicationScope.launch { appLockRepository.recordLeftAt(leftAt) }
                     }

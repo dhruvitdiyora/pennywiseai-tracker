@@ -26,7 +26,6 @@
     <string name="permission_title">Washa Utambuzi wa Miamala Kiotomatiki</string>
     <string name="permission_description">PennyWise inaweza kutambua na kupanga miamala yako ya benki kutoka kwa SMS moja kwa moja, ikikuokolea muda na juhudi.</string>
     <string name="permission_privacy_title">Faragha Yako Ni Muhimu</string>
-    <string name="permission_privacy_points">• Ujumbe wa miamala tu ndio unashughulikiwa\n• Data yote inabaki kwenye kifaa chako\n• Hakuna ujumbe binafsi unaosomwa\n• Unaweza kuondoa ruhusa wakati wowote kwenye Mipangilio</string>
     <string name="permission_notification_title">Washa Ufikiaji wa Arifa za Benki</string>
     <string name="permission_notification_description">Ruhusu PennyWise isome arifa za miamala kutoka app za benki zinazotumika. Hii husaidia kunasa manunuzi SMS ikichelewa au isipopatikana.</string>
     <string name="permission_notification_enabled">Ufikiaji wa arifa umewashwa</string>
@@ -163,8 +162,6 @@
     <string name="onboarding_selected_cd">Imechaguliwa</string>
     <string name="onboarding_permission_title">Washa Utambuzi Kiotomatiki</string>
     <string name="onboarding_permission_body">PennyWise inaweza kutambua na kupanga miamala yako ya benki kutoka kwa SMS moja kwa moja.</string>
-    <string name="onboarding_permission_granted">Ruhusa zimetolewa! Gusa Endelea ili kuendelea.</string>
-    <string name="onboarding_enable_permissions">Washa Ruhusa</string>
     <string name="onboarding_scan_in_progress">Inasoma ujumbe wako...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">Ujumbe %1$d / %2$d umeshughulikiwa</item>
@@ -216,16 +213,12 @@
     <string name="chat_dismiss">Ondoa</string>
     <string name="chat_input_placeholder">Uliza, au niambie ulichotumia…</string>
     <string name="chat_send">Tuma</string>
-    <string name="chat_memory_almost_full">Kumbukumbu ya mazungumzo karibu imejaa! Futa mazungumzo ili kuendelea.</string>
-    <string name="chat_memory_warning">Kumbukumbu ya mazungumzo imejaa %1$d%%. Fikiria kufuta hivi karibuni.</string>
-    <string name="chat_memory_usage">Kumbukumbu ya mazungumzo imejaa %1$d%%.</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="one">Qwen 2.5 1.5B • ujumbe %1$d</item>
         <item quantity="other">Qwen 2.5 1.5B • jumbe %1$d</item>
     </plurals>
     <string name="chat_stats_tokens">Tokeni %1$s</string>
     <string name="chat_stats_tokens_of_max">Tokeni %1$s / %2$s</string>
-    <string name="chat_stats_system_tokens">Mfumo: %1$s</string>
     <string name="chat_context_usage">Matumizi ya Muktadha</string>
     <string name="chat_collapse">Kunja</string>
     <string name="chat_expand">Panua</string>
@@ -234,13 +227,7 @@
     <string name="chat_thinking_checking">Ninaangalia miamala yako…</string>
     <string name="chat_thinking_crunching">Ninapiga hesabu…</string>
     <string name="chat_thinking_one_moment">Subiri kidogo…</string>
-    <string name="chat_empty_title">Ongeza matumizi au uliza kuyahusu</string>
-    <string name="chat_empty_body">Jaribu moja ya maswali haya</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">kahawa 120 kwenye Starbucks</string>
-    <string name="chat_example_prompt_salary">nimepata mshahara 50000 leo</string>
-    <string name="chat_example_prompt_groceries">Nimetumia kiasi gani kwa vyakula mwezi huu?</string>
-    <string name="chat_example_prompt_spent">Nimetumia kiasi gani mwezi huu?</string>
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">Ongeza mapato?</string>
     <string name="chat_action_add_expense">Ongeza matumizi?</string>
@@ -252,9 +239,13 @@
     <string name="chat_action_update">Sasisha</string>
     <string name="chat_action_change_merchant">muuzaji → %1$s</string>
     <string name="chat_action_change_category">kategoria → %1$s</string>
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">Imeshindwa kutekeleza hilo: %1$s</string>
-    <string name="chat_error_memory_full">Kumbukumbu ya mazungumzo imejaa. Tafadhali futa mazungumzo ili kuendelea.</string>
     <string name="chat_error_model_downloading">Modeli inapakuliwa. Tafadhali subiri.</string>
     <string name="chat_error_model_not_downloaded">Modeli ya AI haijapakuliwa. Nenda kwenye Mipangilio ili uipakue.</string>
     <string name="chat_error_generate_failed">Imeshindwa kutoa jibu</string>

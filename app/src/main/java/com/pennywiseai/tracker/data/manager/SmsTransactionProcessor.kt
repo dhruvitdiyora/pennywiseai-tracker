@@ -1,45 +1,55 @@
 package com.pennywiseai.tracker.data.manager
 
-import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
-
 import android.content.Context
 import android.util.Log
-import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.parser.core.bank.BankParserFactory
+import com.pennywiseai.tracker.core.TransactionWidgets
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
-import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
+import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.database.withTransaction
+import com.pennywiseai.tracker.data.events.TransactionEvents
+import com.pennywiseai.tracker.data.events.TransactionOrigin
+import com.pennywiseai.tracker.data.ledger.BalanceCalculator
+import com.pennywiseai.tracker.data.ledger.cashWallets
+import com.pennywiseai.tracker.data.ledger.routeAtmToCashWallet
+import com.pennywiseai.tracker.data.ledger.walletLeg
 import com.pennywiseai.tracker.data.mapper.toEntity
 import com.pennywiseai.tracker.data.mapper.toEntityType
-import com.pennywiseai.tracker.utils.BalanceCalculator
+import com.pennywiseai.tracker.data.notification.BankNotificationConfig
+import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
+import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
+import com.pennywiseai.tracker.data.preferences.ScanPreferences
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.CardRepository
-import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
-import com.pennywiseai.tracker.data.repository.mappingFits
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.data.repository.mappingFits
 import com.pennywiseai.tracker.domain.model.rule.tagChanges
 import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.domain.service.RuleEngine
+import com.pennywiseai.tracker.domain.spending.MoneyAlertRules
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
 import java.time.Instant
-import com.pennywiseai.tracker.receiver.BankNotificationConfig
-import kotlinx.coroutines.sync.withLock
 import java.time.LocalDateTime
 import java.time.ZoneId
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Shared processor for SMS transactions. Used by both SmsBroadcastReceiver
- * and OptimizedSmsReaderWorker to ensure consistent transaction processing.
+ * Saves one transaction as it arrives: a live SMS, a bank notification or a
+ * confirmed taught message. The inbox scan keeps its own save path in
+ * worker/smsscan on purpose: it replaces UPI duplicates, reads rules from a
+ * per-scan cache and defers balances, since its parsers save out of order.
  */
 @Singleton
 class SmsTransactionProcessor @Inject constructor(
@@ -53,7 +63,11 @@ class SmsTransactionProcessor @Inject constructor(
     private val ruleEngine: RuleEngine,
     private val tagRepository: TagRepository,
     private val ignoredAccountsStore: IgnoredAccountsStore,
-    private val database: PennyWiseDatabase
+    private val database: PennyWiseDatabase,
+    private val moneyAlerts: MoneyAlerts,
+    private val transactionWidgets: TransactionWidgets,
+    private val scanPreferences: ScanPreferences,
+    private val transactionEvents: TransactionEvents
 ) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
@@ -74,7 +88,9 @@ class SmsTransactionProcessor @Inject constructor(
          */
         val intentionallySkipped: Boolean = false,
         /** Set when this charge may be a subscription at a new price; nothing changes until the user confirms. */
-        val priceChange: PriceChange? = null
+        val priceChange: PriceChange? = null,
+        /** True when saving threw, so nothing was decided about this message and it's worth keeping. */
+        val failed: Boolean = false
     )
 
     /** [subscriptionName] bills [previousAmount]; the saved charge carries the new amount and currency. */
@@ -128,7 +144,9 @@ class SmsTransactionProcessor @Inject constructor(
      */
     suspend fun saveParsedTransaction(
         parsedInput: ParsedTransaction,
-        smsBody: String
+        smsBody: String,
+        /** Set when identical text can be a new payment: only a row this close in time is this SMS. See TaughtMessageBooker. */
+        sameEventWindow: java.time.Duration? = null
     ): ProcessingResult = BankAccountMergeStore.mutationMutex.withLock {
         // One lock across the SMS receiver and the notification listener: a bank
         // that texts and pushes at the same moment would otherwise let both pass
@@ -176,7 +194,12 @@ class SmsTransactionProcessor @Inject constructor(
             // Same SMS already stored under an older hash (a parser fix changed the
             // amount): never insert it twice, and repair a known-bad amount. (#886)
             entity.smsBody?.let { body ->
-                transactionRepository.getAnyBySms(body, entity.smsSender)?.let { stored ->
+                val sameSms = if (sameEventWindow != null) {
+                    transactionRepository.getAnyBySmsAround(body, entity.smsSender, entity.dateTime, sameEventWindow)
+                } else {
+                    transactionRepository.getAnyBySms(body, entity.smsSender)
+                }
+                sameSms?.let { stored ->
                     if (!stored.isDeleted && TransactionDeduplication.isParseArtifact(stored, entity)) {
                         transactionRepository.correctParsedAmount(stored, entity)
                     }
@@ -204,11 +227,20 @@ class SmsTransactionProcessor @Inject constructor(
             // Check for custom merchant mapping
             val customCategory = merchantMappingRepository.getCategoryForMerchant(entity.merchantName)
                 ?.takeIf { mappingFits(database.categoryDao().getCategoryByName(it)?.isIncome, entity.transactionType) }
-            val entityWithMapping = if (customCategory != null) {
+            val mapped = if (customCategory != null) {
                 Log.d(TAG, "Found custom category mapping: ${entity.merchantName} -> $customCategory")
                 entity.copy(category = customCategory)
             } else {
                 entity
+            }
+            // Before the rules, so a user rule still has the last word.
+            val entityWithMapping = if (scanPreferences.atmCashToWallet.first()) {
+                mapped.routeAtmToCashWallet(
+                    accountBalanceRepository.getAllLatestBalancesOnce().cashWallets(),
+                    linkedAccountLast4 ?: mapped.accountNumber
+                )
+            } else {
+                mapped
             }
 
             // Apply rule engine to the transaction
@@ -249,6 +281,12 @@ class SmsTransactionProcessor @Inject constructor(
                 entityWithRules
             }
 
+            // The bank leg moves in processBalanceUpdate below. A Cash wallet on the
+            // receiving end is a manual account, derived from its rows: pin its
+            // opening first or the recompute after the insert absorbs this row.
+            val walletLeg = finalEntity.walletLeg()
+            walletLeg?.let { (bank, account) -> accountBalanceRepository.ensureManualOpening(bank, account) }
+
             val rowId = if (matchedSubscription != null) {
                 // Atomicity: advance the billing cycle only if the charge row commits.
                 // Insert returning -1L (duplicate hash) or a throw must leave
@@ -266,6 +304,7 @@ class SmsTransactionProcessor @Inject constructor(
             }
             if (rowId != -1L) {
                 Log.d(TAG, "Saved new transaction with ID: $rowId${if (finalEntity.isRecurring) " (Recurring)" else ""}")
+                walletLeg?.let { (bank, account) -> accountBalanceRepository.recomputeManualBalance(bank, account) }
 
                 // Save rule applications if any rules were applied. The engine ran
                 // before the insert, so each application still carries the entity's
@@ -285,7 +324,10 @@ class SmsTransactionProcessor @Inject constructor(
                 processBalanceUpdate(parsedTransaction, finalEntity, rowId)
 
                 // Trigger widget refresh for the transaction-derived widgets
-                com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(appContext)
+                transactionWidgets.refresh()
+                // Every live path saves here (SMS, bank notifications, their retries); the inbox scan doesn't.
+                moneyAlerts.onTransactionSaved()
+                transactionEvents.onSaved(finalEntity.transactionType, TransactionOrigin.BANK_MESSAGE)
 
                 return ProcessingResult(
                     true,
@@ -298,7 +340,7 @@ class SmsTransactionProcessor @Inject constructor(
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error saving transaction: ${e.message}")
-            return ProcessingResult(false, reason = e.message)
+            return ProcessingResult(false, reason = e.message, failed = true)
         }
     }
 
@@ -366,9 +408,9 @@ class SmsTransactionProcessor @Inject constructor(
 
         if (targetAccountLast4 != null) {
             val isCreditCard = (parsedTransaction.type.toEntityType() == TransactionType.CREDIT) ||
-                    parsedTransaction.accountLast4?.let {
-                        cardRepository.getCard(parsedTransaction.bankName, it)?.cardType
-                    } == CardType.CREDIT
+                parsedTransaction.accountLast4?.let {
+                    cardRepository.getCard(parsedTransaction.bankName, it)?.cardType
+                } == CardType.CREDIT
 
             val existingAccount = accountBalanceRepository.getLatestBalance(
                 parsedTransaction.bankName,
@@ -384,9 +426,11 @@ class SmsTransactionProcessor @Inject constructor(
                 ?: parsedTransaction.currency
             // Moves from the balance just before this SMS in time, not the newest
             // row, the same rule as the inbox scan (#982).
-            accountBalanceRepository.insertSmsTransactionBalance(
+            var balanceBefore: BigDecimal? = null
+            val savedBalance = accountBalanceRepository.insertSmsTransactionBalance(
                 parsedTransaction.bankName, targetAccountLast4, entity.dateTime
             ) { before ->
+                balanceBefore = before
                 val newBalance = BalanceCalculator.balanceAfter(
                     explicitBalance = parsedTransaction.balance,
                     // A loan account's balance is owed too: a payment lowers it (#792).
@@ -423,8 +467,9 @@ class SmsTransactionProcessor @Inject constructor(
                     profileId = existingAccount?.profileId ?: ProfileEntity.PERSONAL_ID,
                     alias = existingAccount?.alias,
                     lowBalanceThreshold = existingAccount?.lowBalanceThreshold
-                )
+                ).withAccountFieldsOf(existingAccount)
             }
+            notifyIfBalanceFellLow(parsedTransaction.balance, existingAccount, balanceBefore, savedBalance)
             Log.d(TAG, "Saved balance update for ${parsedTransaction.bankName} **$targetAccountLast4")
         }
     }
@@ -463,9 +508,30 @@ class SmsTransactionProcessor @Inject constructor(
             profileId = existingAccount?.profileId ?: ProfileEntity.PERSONAL_ID,
             alias = existingAccount?.alias,
             lowBalanceThreshold = existingAccount?.lowBalanceThreshold
-        )
+        ).withAccountFieldsOf(existingAccount)
 
         accountBalanceRepository.insertBalance(balanceEntity)
+        notifyIfBalanceFellLow(balance, existingAccount, existingAccount?.balance, balanceEntity)
         Log.d(TAG, "Saved wallet balance for ${parsedTransaction.bankName}")
+    }
+
+    /**
+     * #509: tell the user the moment an account falls to its low-balance
+     * threshold. Only on a balance the bank reported ([reported]): a derived one
+     * can drift. Only when [saved] is the account's newest row: a delayed SMS
+     * isn't its balance now. Credit cards and loans owe money, so "low" means nothing there.
+     */
+    private fun notifyIfBalanceFellLow(
+        reported: BigDecimal?,
+        latest: AccountBalanceEntity?,
+        before: BigDecimal?,
+        saved: AccountBalanceEntity
+    ) {
+        if (reported == null || saved.isLiability) return
+        if (latest != null && saved.timestamp.isBefore(latest.timestamp)) return
+        if (!MoneyAlertRules.crossedLowBalance(before, saved.balance, saved.lowBalanceThreshold)) return
+        // Apart from the save: a notification that fails mustn't report the SMS as failed.
+        runCatching { moneyAlerts.showLowBalance(saved) }
+            .onFailure { Log.e(TAG, "Low-balance alert failed", it) }
     }
 }

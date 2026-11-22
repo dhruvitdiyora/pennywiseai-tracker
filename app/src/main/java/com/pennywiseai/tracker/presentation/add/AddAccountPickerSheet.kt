@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.add
 
+import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.model.getAccountType
-import com.pennywiseai.tracker.presentation.accounts.AccountType
 import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
 import com.pennywiseai.tracker.presentation.transactions.bankBrandColor
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
@@ -52,7 +52,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.utils.formatBalance
+import com.pennywiseai.tracker.data.database.entity.formatBalance
 
 /**
  * Cashiro-style account picker for the Add screens (single account, both legs

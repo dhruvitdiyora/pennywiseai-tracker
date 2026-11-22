@@ -59,8 +59,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
-import com.pennywiseai.tracker.ui.screens.rules.UtilityHeroCard
-import com.pennywiseai.tracker.ui.screens.settings.glassDialog
+import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
+import com.pennywiseai.tracker.presentation.settings.glassDialog
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -114,7 +114,7 @@ fun ImportStatementScreen(
                 title = stringResource(R.string.import_statement_title),
                 hasBackButton = true,
                 navigationContent = {
-                    com.pennywiseai.tracker.ui.screens.settings.SettingsBackButton(
+                    com.pennywiseai.tracker.presentation.settings.SettingsBackButton(
                         onClick = onNavigateBack,
                         contentDescription = stringResource(R.string.import_statement_back),
                     )
@@ -503,7 +503,7 @@ private fun TablePreview(rows: List<List<String>>, columnCount: Int, serialDateC
                 Text(
                     text = columnLetter(i),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(Dimensions.Component.tableCellWidth).padding(end = Spacing.sm)
                 )
             }
@@ -948,7 +948,7 @@ private fun ResultRow(
         )
         Text(
             text = value,
-            style = if (isHighlighted) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+            style = if (isHighlighted) PennyWiseText.amountMedium else MaterialTheme.typography.bodyMedium,
             color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium
         )

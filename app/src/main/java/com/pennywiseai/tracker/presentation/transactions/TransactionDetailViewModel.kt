@@ -1,24 +1,27 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import com.pennywiseai.tracker.data.mapper.withTransferAccount
-
-import com.pennywiseai.tracker.ui.UiText
-import com.pennywiseai.tracker.R
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.pennywiseai.shared.domain.money.MinorUnits
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.currency.CurrencyConversionService
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionSplitEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.ui.components.SplitItem
+import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
+import com.pennywiseai.tracker.data.mapper.withTransferAccount
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.receipt.ReceiptFiles
 import com.pennywiseai.tracker.data.receipt.ReceiptManager
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
@@ -26,26 +29,31 @@ import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.MerchantAliasRepository
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
+import com.pennywiseai.tracker.data.repository.TagRepository
+import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
+import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.mappingFits
-import com.pennywiseai.tracker.ui.components.pickerDefault
-import com.pennywiseai.tracker.utils.BalanceDiscrepancy
-import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.domain.loan.LoanCurrencyRules
+import com.pennywiseai.tracker.domain.loan.LoanOverflow
+import com.pennywiseai.tracker.domain.loan.LoanOverflowPrompt
+import com.pennywiseai.tracker.domain.model.effectiveProfileId
 import com.pennywiseai.tracker.domain.model.rule.ActionType
 import com.pennywiseai.tracker.domain.model.rule.ConditionOperator
 import com.pennywiseai.tracker.domain.model.rule.RuleAction
 import com.pennywiseai.tracker.domain.model.rule.RuleCondition
 import com.pennywiseai.tracker.domain.model.rule.TransactionField
 import com.pennywiseai.tracker.domain.model.rule.TransactionRule
-import com.pennywiseai.tracker.data.repository.TagRepository
-import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
-import com.pennywiseai.tracker.data.repository.TransactionRepository
-import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
-import com.pennywiseai.tracker.domain.loan.LoanCurrencyRules
 import com.pennywiseai.tracker.domain.usecase.DeleteTransactionUseCase
-import com.pennywiseai.tracker.core.Constants
+import com.pennywiseai.tracker.domain.usecase.LearnCategoryUseCase
+import com.pennywiseai.tracker.presentation.add.message
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.ui.components.SplitItem
+import com.pennywiseai.tracker.ui.components.pickerDefault
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.SmsReportUrlBuilder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -65,7 +73,7 @@ class TransactionDetailViewModel @Inject constructor(
     private val transactionGroupRepository: TransactionGroupRepository,
     private val tagRepository: TagRepository,
     private val currencyConversionService: CurrencyConversionService,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val userPreferencesRepository: CurrencyPreferences,
     private val receiptManager: ReceiptManager,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val ruleRepository: com.pennywiseai.tracker.domain.repository.RuleRepository,
@@ -73,7 +81,7 @@ class TransactionDetailViewModel @Inject constructor(
     private val goalRepository: com.pennywiseai.tracker.data.repository.GoalRepository,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) : ViewModel() {
-    
+
     private val _transaction = MutableStateFlow<TransactionEntity?>(null)
     val transaction: StateFlow<TransactionEntity?> = _transaction.asStateFlow()
 
@@ -93,7 +101,7 @@ class TransactionDetailViewModel @Inject constructor(
 
     private val _isEditMode = MutableStateFlow(false)
     val isEditMode: StateFlow<Boolean> = _isEditMode.asStateFlow()
-    
+
     private val _editableTransaction = MutableStateFlow<TransactionEntity?>(null)
     val editableTransaction: StateFlow<TransactionEntity?> = _editableTransaction.asStateFlow()
 
@@ -113,16 +121,16 @@ class TransactionDetailViewModel @Inject constructor(
     // Working copy of tags while in edit mode (persisted on save).
     private val _editableTags = MutableStateFlow<List<String>>(emptyList())
     val editableTags: StateFlow<List<String>> = _editableTags.asStateFlow()
-    
+
     private val _isSaving = MutableStateFlow(false)
     val isSaving: StateFlow<Boolean> = _isSaving.asStateFlow()
-    
+
     private val _saveSuccess = MutableStateFlow(false)
     val saveSuccess: StateFlow<Boolean> = _saveSuccess.asStateFlow()
-    
+
     private val _errorMessage = MutableStateFlow<UiText?>(null)
     val errorMessage: StateFlow<UiText?> = _errorMessage.asStateFlow()
-    
+
     private val _applyToAllFromMerchant = MutableStateFlow(false)
     val applyToAllFromMerchant: StateFlow<Boolean> = _applyToAllFromMerchant.asStateFlow()
 
@@ -130,7 +138,7 @@ class TransactionDetailViewModel @Inject constructor(
     // as a rule (MERCHANT = name → ADD_TAG …) so the SMS paths handle it.
     private val _applyTagsToAllFromMerchant = MutableStateFlow(false)
     val applyTagsToAllFromMerchant: StateFlow<Boolean> = _applyTagsToAllFromMerchant.asStateFlow()
-    
+
     private val _updateExistingTransactions = MutableStateFlow(false)
     val updateExistingTransactions: StateFlow<Boolean> = _updateExistingTransactions.asStateFlow()
 
@@ -152,12 +160,12 @@ class TransactionDetailViewModel @Inject constructor(
             val raw = txn?.merchantName ?: return@combine null
             aliases.firstOrNull { it.merchantName == raw }?.alias?.takeIf { it.isNotBlank() }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    
+
     private val _existingTransactionCount = MutableStateFlow(0)
-    
+
     private val _showDeleteDialog = MutableStateFlow(false)
     val showDeleteDialog: StateFlow<Boolean> = _showDeleteDialog.asStateFlow()
-    
+
     private val _isDeleting = MutableStateFlow(false)
     val isDeleting: StateFlow<Boolean> = _isDeleting.asStateFlow()
 
@@ -263,14 +271,18 @@ class TransactionDetailViewModel @Inject constructor(
     val showSplitEditor: StateFlow<Boolean> = _showSplitEditor.asStateFlow()
 
     // Bank-reported balance vs. what the ledger predicts (#734/#135); null = consistent.
-    private val _balanceDiscrepancy = MutableStateFlow<com.pennywiseai.tracker.utils.BalanceDiscrepancy?>(null)
-    val balanceDiscrepancy: StateFlow<com.pennywiseai.tracker.utils.BalanceDiscrepancy?> = _balanceDiscrepancy.asStateFlow()
+    private val _balanceDiscrepancy = MutableStateFlow<com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy?>(null)
+    val balanceDiscrepancy: StateFlow<com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy?> = _balanceDiscrepancy.asStateFlow()
     private val _isAddingAdjustment = MutableStateFlow(false)
     val isAddingAdjustment: StateFlow<Boolean> = _isAddingAdjustment.asStateFlow()
 
     private val _hasSplits = MutableStateFlow(false)
     val hasSplits: StateFlow<Boolean> = _hasSplits.asStateFlow()
-    
+
+    // Category names by recent use, most first — the picker's "Most used" (#1058).
+    val mostUsedCategories: StateFlow<List<String>> = transactionRepository.observeRecentCategoryUsage()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     // Categories should be based on transaction type
     val categories: StateFlow<List<CategoryEntity>> = combine(
         _editableTransaction,
@@ -290,7 +302,7 @@ class TransactionDetailViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
-    
+
     // Available accounts for linking (excluding hidden accounts)
     private val sharedPrefs = context.getSharedPreferences("account_prefs", android.content.Context.MODE_PRIVATE)
 
@@ -317,14 +329,14 @@ class TransactionDetailViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
-    
+
     data class AccountInfo(
         val bankName: String,
         val accountLast4: String,
         val displayName: String,
         val isCreditCard: Boolean
     )
-    
+
     fun loadTransaction(transactionId: Long) {
         viewModelScope.launch {
             val transaction = transactionRepository.getTransactionById(transactionId)
@@ -467,10 +479,15 @@ class TransactionDetailViewModel @Inject constructor(
 
     fun enterEditMode() {
         _editableTransaction.value = _transaction.value?.copy()
+        // A cancelled edit can leave these on an unsaved pick (e.g. the Refund answer).
+        _budgetImpactType.value = _transaction.value?.budgetImpactType
+        _budgetCategory.value = _transaction.value?.budgetCategory
         _isEditMode.value = true
         _errorMessage.value = null
+        cancelReceiptCheck()
         _pendingReceiptUri.value = null
         _receiptRemoved.value = false
+        _receiptError.value = null
 
         // Seed the editable tag list from the persisted tags.
         _transaction.value?.let { txn ->
@@ -487,20 +504,15 @@ class TransactionDetailViewModel @Inject constructor(
 
         // Load count of other transactions from same merchant + any saved alias
         _transaction.value?.let { txn ->
+            refreshExistingTransactionCount(txn.transactionType)
             viewModelScope.launch {
-                val count = transactionRepository.getOtherTransactionCountForMerchant(
-                    txn.merchantName,
-                    txn.id
-                )
-                _existingTransactionCount.value = count
-
                 val alias = merchantAliasRepository.getAliasForMerchant(txn.merchantName) ?: ""
                 _originalMerchantAlias = alias
                 _merchantAlias.value = alias
             }
         }
     }
-    
+
     fun exitEditMode() {
         _editableTransaction.value = null
         _isEditMode.value = false
@@ -512,8 +524,10 @@ class TransactionDetailViewModel @Inject constructor(
         _existingTransactionCount.value = 0
         _merchantAlias.value = ""
         _originalMerchantAlias = ""
+        cancelReceiptCheck()
         _pendingReceiptUri.value = null
         _receiptRemoved.value = false
+        _receiptError.value = null
 
         // Reset split state to original values
         _splits.value = _originalSplits.value
@@ -567,11 +581,11 @@ class TransactionDetailViewModel @Inject constructor(
     fun updateMerchantAlias(alias: String) {
         _merchantAlias.value = alias
     }
-    
+
     fun toggleUpdateExistingTransactions() {
         _updateExistingTransactions.value = !_updateExistingTransactions.value
     }
-    
+
     fun updateMerchantName(name: String) {
         _editableTransaction.update { current ->
             current?.copy(merchantName = name)
@@ -595,13 +609,31 @@ class TransactionDetailViewModel @Inject constructor(
             _errorMessage.value = null
         }
     }
-    
+
+    private var existingCountJob: Job? = null
+
+    /**
+     * "Update N existing" counts the rows Save would move, which follow the
+     * edited type, so it is recounted whenever the type changes.
+     */
+    private fun refreshExistingTransactionCount(type: TransactionType) {
+        val txn = _transaction.value ?: return
+        existingCountJob?.cancel()
+        existingCountJob = viewModelScope.launch {
+            _existingTransactionCount.value = transactionRepository.countRecategorizableForMerchant(
+                txn.merchantName, LearnCategoryUseCase.sameKind(type), txn.id
+            )
+        }
+    }
+
     fun updateTransactionType(type: TransactionType) {
+        refreshExistingTransactionCount(type)
         if (type != TransactionType.INCOME) {
             _budgetImpactType.value = null
             _budgetCategory.value = null
             _editableTransaction.update { current ->
                 current?.copy(transactionType = type, budgetImpactType = null, budgetCategory = null)
+                    ?.withKnownTransferLeg(current?.let { it.copy(bankName = resolvedBankName(it)) })
             }
         } else {
             _editableTransaction.update { current ->
@@ -609,14 +641,14 @@ class TransactionDetailViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun updateCategory(category: String) {
         _editableTransaction.update { current ->
             current?.copy(category = category.ifEmpty { "Others" })
         }
     }
 
-    /**
+    /*
      * Creates a category on the fly from the transaction edit flow (#584) and
      * selects it. If a category with the same name already exists it is reused
      * rather than duplicated, so the action is safe to repeat.
@@ -675,13 +707,13 @@ class TransactionDetailViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun updateDateTime(dateTime: LocalDateTime) {
         _editableTransaction.update { current ->
             current?.copy(dateTime = dateTime)
         }
     }
-    
+
     fun updateDescription(description: String?) {
         _editableTransaction.update { current ->
             current?.copy(description = if (description.isNullOrEmpty()) null else description)
@@ -707,13 +739,13 @@ class TransactionDetailViewModel @Inject constructor(
             current.filterNot { it.equals(name, ignoreCase = true) }
         }
     }
-    
+
     fun updateRecurringStatus(isRecurring: Boolean) {
         _editableTransaction.update { current ->
             current?.copy(isRecurring = isRecurring)
         }
     }
-    
+
     fun updateAccountNumber(accountNumber: String?) {
         _editableTransaction.update { current ->
             current?.copy(accountNumber = if (accountNumber.isNullOrEmpty()) null else accountNumber)
@@ -803,7 +835,7 @@ class TransactionDetailViewModel @Inject constructor(
 
         val currentCategory = transaction.category
         val totalAmount = transaction.amount
-        val halfAmount = totalAmount.divide(BigDecimal(2), 2, java.math.RoundingMode.HALF_UP)
+        val halfAmount = totalAmount.divide(BigDecimal(2), MinorUnits.digits(transaction.currency), java.math.RoundingMode.HALF_UP)
         val remainingAmount = totalAmount - halfAmount
 
         val initialSplits = listOf(
@@ -876,6 +908,7 @@ class TransactionDetailViewModel @Inject constructor(
 
     fun saveChanges() {
         val toSave = _editableTransaction.value ?: return
+        if (_checkingReceipt.value) return
 
         // Validate before saving
         if (toSave.merchantName.isBlank()) {
@@ -919,6 +952,13 @@ class TransactionDetailViewModel @Inject constructor(
             return
         }
 
+        // A row turned into a transfer with neither leg would undo its old effect
+        // on the account and apply nothing in its place.
+        if (original != null && transferWithoutLegs(original, toSave)) {
+            _errorMessage.value = UiText.Res(R.string.txn_detail_error_transfer_accounts)
+            return
+        }
+
         // Validate self-transfer for TRANSFER transactions
         if (toSave.transactionType == TransactionType.TRANSFER &&
             toSave.fromAccount != null &&
@@ -958,18 +998,20 @@ class TransactionDetailViewModel @Inject constructor(
             }
             _isSaving.value = true
             try {
-                // Handle receipt changes
-                var newReceiptPath = toSave.receiptPath
+                // Handle receipt changes. The new file is saved first, so a failed one
+                // leaves the old receipt in place and the edit open. The old file is
+                // only deleted once the whole save has gone through (see below).
                 val pendingUri = _pendingReceiptUri.value
-
-                if (_receiptRemoved.value || pendingUri != null) {
-                    // Delete old receipt file if it exists
-                    toSave.receiptPath?.let { receiptManager.deleteReceipt(it) }
-                    newReceiptPath = null
+                val savedReceiptPath = pendingUri?.let { uri ->
+                    receiptManager.saveReceipt(uri) ?: run {
+                        _receiptError.value = UiText.Res(R.string.add_receipt_save_failed)
+                        return@launch
+                    }
                 }
-
-                if (pendingUri != null) {
-                    newReceiptPath = receiptManager.saveReceipt(pendingUri)
+                val newReceiptPath = when {
+                    pendingUri != null -> savedReceiptPath
+                    _receiptRemoved.value -> null
+                    else -> toSave.receiptPath
                 }
 
                 // Reconcile the bank with the selected account so the balance
@@ -981,11 +1023,7 @@ class TransactionDetailViewModel @Inject constructor(
                 // novel/unknown number. Clearing (accountNumber == null) keeps
                 // the existing bank untouched. Belt-and-braces with the picker's
                 // selectAccount so no edit path can desync (#566, #570).
-                val resolvedBankName = toSave.accountNumber
-                    ?.let { last4 -> availableAccounts.value.filter { it.accountLast4 == last4 } }
-                    ?.singleOrNull()
-                    ?.bankName
-                    ?: toSave.bankName
+                val resolvedBankName = resolvedBankName(toSave)
 
                 // Loan linkage (loanId / loanContribution) is owned by mark-as-loan
                 // and unmark, never the edit form. The editable copy was snapshotted
@@ -1006,62 +1044,22 @@ class TransactionDetailViewModel @Inject constructor(
                     lentSharesTotal = if (persisted != null) persisted.lentSharesTotal else toSave.lentSharesTotal
                 )
 
-                // Pin opening anchors from the PRE-update snapshot for the affected
-                // manual accounts, so the recompute after the edit reflects the change
-                // (amount/date/account). No-op for SMS accounts. Transfer legs too:
-                // pinned after the update, a leg's opening would absorb the edit and
-                // its balance would never move (#913).
-                listOfNotNull(_transaction.value, normalizedTransaction).forEach { t ->
-                    for ((bank, acct) in listOf(t.bankName to t.accountNumber,
-                        t.fromBankName to t.fromAccount, t.toBankName to t.toAccount)) {
-                        if (bank != null && acct != null) accountBalanceRepository.ensureManualOpening(bank, acct)
-                    }
-                }
+                persistReceiptChange(
+                    oldPath = toSave.receiptPath,
+                    newPath = newReceiptPath,
+                    deleteReceipt = receiptManager::deleteReceipt
+                ) {
+                    accountBalanceRepository.pinManualOpenings(_transaction.value, normalizedTransaction)
 
-                transactionRepository.updateTransaction(normalizedTransaction)
+                    transactionRepository.updateTransaction(normalizedTransaction)
+                }
 
                 // Persist the edited tag set (create-or-select handled in repo).
                 tagRepository.setTagsForTransaction(normalizedTransaction.id, _editableTags.value)
 
-                // Reflect the edit on account balances (#636). One repository
-                // call owns every shape of change — type or amount edits on the
-                // same account, account moves (revert the old account, apply to
-                // the new), and TRANSFER conversions in either direction. It
-                // skips manual/cash accounts, whose derived balances the
-                // recompute below re-derives.
-                val originalTxn = _transaction.value
-                val oldBank = originalTxn?.bankName
-                val oldAccount = originalTxn?.accountNumber
-                val newBank = normalizedTransaction.bankName
-                val newAccount = normalizedTransaction.accountNumber
-                val accountChanged = oldBank != newBank || oldAccount != newAccount
-
-                val balanceRelevantChange = originalTxn != null && (
-                    accountChanged ||
-                    originalTxn.transactionType != normalizedTransaction.transactionType ||
-                    originalTxn.amount.compareTo(normalizedTransaction.amount) != 0 ||
-                    originalTxn.fromBankName != normalizedTransaction.fromBankName ||
-                    originalTxn.toBankName != normalizedTransaction.toBankName ||
-                    originalTxn.fromAccount != normalizedTransaction.fromAccount ||
-                    originalTxn.toAccount != normalizedTransaction.toAccount
-                )
-                if (balanceRelevantChange) {
-                    accountBalanceRepository.applyTransactionBalanceShift(
-                        original = originalTxn,
-                        updated = normalizedTransaction
-                    )
-                }
-
-                // Manual/cash accounts derive their balance from their transactions, so
-                // recompute the affected account(s) — this also covers amount/date edits
-                // that don't change the account (the incremental paths above only fire on
-                // an account change). No-op for SMS accounts.
-                if (newBank != null && newAccount != null) {
-                    accountBalanceRepository.recomputeManualBalance(newBank, newAccount)
-                }
-                if (accountChanged && oldBank != null && oldAccount != null) {
-                    accountBalanceRepository.recomputeManualBalance(oldBank, oldAccount)
-                }
+                // Reflect the edit on account balances (#636): SMS-account shifts and
+                // manual-account recomputes, owned by the repository.
+                accountBalanceRepository.reflectTransactionEdit(_transaction.value, normalizedTransaction)
 
                 // Save or remove splits
                 val currentSplits = _splits.value
@@ -1108,7 +1106,12 @@ class TransactionDetailViewModel @Inject constructor(
 
                 // Update existing transactions if checkbox is checked
                 if (_updateExistingTransactions.value) {
-                    transactionRepository.updateCategoryForMerchant(merchantKey, normalizedTransaction.category)
+                    transactionRepository.updateCategoryForMerchant(
+                        merchantKey,
+                        LearnCategoryUseCase.sameKind(normalizedTransaction.transactionType),
+                        normalizedTransaction.id,
+                        normalizedTransaction.category
+                    )
                 }
 
                 // Persist the merchant display alias (#583), keyed on the saved
@@ -1130,6 +1133,9 @@ class TransactionDetailViewModel @Inject constructor(
                 // Whatever is stored for the saved merchant is now the truth.
                 val trimmedAlias = merchantAliasRepository.getAliasForMerchant(newMerchantName) ?: ""
 
+                // Only now: a step above that failed leaves the edit open on the old
+                // receipt, and a cancel would show a deleted file.
+                discardReplacedReceipt(toSave.receiptPath, newReceiptPath, receiptManager::deleteReceipt)
                 _transaction.value = normalizedTransaction
                 loadReceiptUri(normalizedTransaction)
                 _pendingReceiptUri.value = null
@@ -1155,15 +1161,108 @@ class TransactionDetailViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun cancelEdit() {
         exitEditMode()
     }
-    
+
+    /** [txn]'s bank, or the one known account with its typed number when exactly one matches. */
+    private fun resolvedBankName(txn: TransactionEntity): String? = txn.accountNumber
+        ?.let { last4 -> availableAccounts.value.filter { it.accountLast4 == last4 } }
+        ?.singleOrNull()
+        ?.bankName
+        ?: txn.bankName
+
+    /**
+     * "Between my accounts" (#1050). If the other leg already arrived (same amount the
+     * other way, on another account, within the hour) the two are paired, so the money
+     * isn't counted twice. Otherwise the editor opens as a transfer with this row's leg
+     * filled in, for the user to pick the other account and save.
+     * The match is shown for the user to confirm before both rows change.
+     */
+    fun answerOwnTransfer() {
+        val txn = _transaction.value ?: return
+        viewModelScope.launch {
+            try {
+                findOwnTransferPartner(txn)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = UiText.Res(R.string.txn_detail_error_save, listOf(e.message.toString()))
+            }
+        }
+    }
+
+    /** The other leg found for "Between my accounts", waiting for the user to confirm it. */
+    private val _proposedTransferPartner = MutableStateFlow<TransactionEntity?>(null)
+    val proposedTransferPartner: StateFlow<TransactionEntity?> = _proposedTransferPartner.asStateFlow()
+
+    // A same-amount row nearby may be unrelated income, so it's shown before both rows change.
+    private suspend fun findOwnTransferPartner(txn: TransactionEntity) {
+        val partner = lookUpTransferPartner(txn)
+        if (partner == null) editAsTransfer() else _proposedTransferPartner.value = partner
+    }
+
+    private suspend fun lookUpTransferPartner(txn: TransactionEntity): TransactionEntity? {
+        val window = java.time.Duration.ofMinutes(60)
+        return ownTransferPartner(
+            txn,
+            transactionRepository.getTransactionsBetweenDatesList(txn.dateTime.minus(window), txn.dateTime.plus(window)),
+            com.pennywiseai.tracker.domain.model.buildProfileAccountKeys(accountBalanceRepository.getAllLatestBalancesOnce()),
+            transactionRepository.observeSplitsForActiveTransactions().first().mapTo(HashSet()) { it.transactionId }
+        )
+    }
+
+    private fun editAsTransfer() {
+        enterEditMode()
+        updateTransactionType(TransactionType.TRANSFER)
+    }
+
+    /** No: it isn't the other leg. Open the editor to pick the accounts instead. */
+    fun declineTransferPartner() {
+        _proposedTransferPartner.value = null
+        editAsTransfer()
+    }
+
+    fun dismissTransferPartner() {
+        _proposedTransferPartner.value = null
+    }
+
+    fun confirmTransferPartner() {
+        val txnId = _transaction.value?.id ?: return
+        val proposed = _proposedTransferPartner.value ?: return
+        _proposedTransferPartner.value = null
+        viewModelScope.launch {
+            try {
+                // Both rows as they are now: a scan may have corrected either while the
+                // dialog was open. Pair only if the same row still matches; else ask again.
+                val txn = transactionRepository.getTransactionById(txnId) ?: return@launch
+                val partner = lookUpTransferPartner(txn)
+                when {
+                    partner?.id == proposed.id -> pairAsTransfer(txn, partner)
+                    partner != null -> _proposedTransferPartner.value = partner
+                    else -> editAsTransfer()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = UiText.Res(R.string.txn_detail_error_save, listOf(e.message.toString()))
+            }
+        }
+    }
+
+    private suspend fun pairAsTransfer(txn: TransactionEntity, partner: TransactionEntity) {
+        val (expense, income) = if (txn.transactionType == TransactionType.EXPENSE) txn to partner else partner to txn
+        transactionRepository.markAsTransferPair(expense, income)
+        loadTransaction(txn.id)
+        com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
+        _saveSuccess.value = true
+    }
+
     fun clearSaveSuccess() {
         _saveSuccess.value = false
     }
-    
+
     private fun validateMerchantName(name: String) {
         if (name.isBlank()) {
             _errorMessage.value = UiText.Res(R.string.txn_detail_error_merchant_required)
@@ -1171,7 +1270,7 @@ class TransactionDetailViewModel @Inject constructor(
             _errorMessage.value = null
         }
     }
-    
+
     fun getReportUrl(): String {
         val txn = _transaction.value ?: return ""
         val smsBody = txn.smsBody ?: "Transaction: ${txn.merchantName} - ${txn.amount}"
@@ -1180,15 +1279,15 @@ class TransactionDetailViewModel @Inject constructor(
         android.util.Log.d("TransactionDetailVM", "Report URL: ${url.take(200)}...")
         return url
     }
-    
+
     fun showDeleteDialog() {
         _showDeleteDialog.value = true
     }
-    
+
     fun hideDeleteDialog() {
         _showDeleteDialog.value = false
     }
-    
+
     fun deleteTransaction() {
         viewModelScope.launch {
             _transaction.value?.let { txn ->
@@ -1226,21 +1325,66 @@ class TransactionDetailViewModel @Inject constructor(
     fun showFullScreenReceipt() { _showFullScreenReceipt.value = true }
     fun hideFullScreenReceipt() { _showFullScreenReceipt.value = false }
 
+    // Shown under the receipt picker: a PDF that was turned away, or a save that failed.
+    private val _receiptError = MutableStateFlow<UiText?>(null)
+    val receiptError: StateFlow<UiText?> = _receiptError.asStateFlow()
+
+    // A picked receipt is still being checked; Save waits for it.
+    private val _checkingReceipt = MutableStateFlow(false)
+    val checkingReceipt: StateFlow<Boolean> = _checkingReceipt.asStateFlow()
+
+    // The check of the receipt last picked; a newer pick or a removal cancels it.
+    private var receiptCheck: Job? = null
+
+    /** Stops checking the file just picked (a provider can stall); the receipt already chosen stays. */
+    fun cancelReceiptCheck() {
+        receiptCheck?.cancel()
+        _checkingReceipt.value = false
+    }
+
     fun updatePendingReceiptUri(uri: Uri?) {
+        cancelReceiptCheck()
+        if (uri == null) {
+            setPendingReceipt(null)
+            return
+        }
+        // A PDF is checked as it's picked, so a bad one never waits until Save.
+        _checkingReceipt.value = true
+        _receiptError.value = null
+        receiptCheck = viewModelScope.launch {
+            val problem = receiptManager.checkReceipt(uri)
+            if (problem == null) setPendingReceipt(uri) else _receiptError.value = problem.message()
+            _checkingReceipt.value = false
+        }
+    }
+
+    private fun setPendingReceipt(uri: Uri?) {
         _pendingReceiptUri.value = uri
         _receiptRemoved.value = false
+        _receiptError.value = null
     }
 
     fun removeReceipt() {
+        cancelReceiptCheck()
         _pendingReceiptUri.value = null
         _receiptRemoved.value = true
+        _receiptError.value = null
+    }
+
+    /** Opens a PDF receipt in another app, which may read it until it closes. Null when there's none. */
+    fun pdfReceiptViewIntent(): Intent? {
+        val path = _transaction.value?.receiptPath?.takeIf { ReceiptFiles.isPdfPath(it) } ?: return null
+        val uri = receiptManager.shareableUri(path) ?: return null
+        return Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, ReceiptManager.PDF_MIME)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     fun createCameraUri(): Uri = receiptManager.createCameraUri()
 
     fun getReceiptShareUri(): Uri? = _transaction.value
         ?.receiptPath
-        ?.let(receiptManager::getShareableUri)
+        ?.let(receiptManager::shareableUri)
 
     // True when the transaction points at a receipt whose file isn't on this
     // device, e.g. restored from a backup made without photos (#839).
@@ -1248,10 +1392,13 @@ class TransactionDetailViewModel @Inject constructor(
     val receiptMissing: StateFlow<Boolean> = _receiptMissing.asStateFlow()
 
     private fun loadReceiptUri(transaction: TransactionEntity) {
+        // Cleared first, so a receipt removed in an edit doesn't linger on screen.
+        _receiptUri.value = null
         _receiptMissing.value = false
         transaction.receiptPath?.let { path ->
-            val file = receiptManager.getReceiptFile(path)
-            if (file.exists()) {
+            // A restored backup's path is untrusted: only a file directly in receipts/ is shown.
+            val file = receiptManager.storedReceiptFile(path)
+            if (file != null && file.exists()) {
                 _receiptUri.value = file.toUri()
             } else {
                 _receiptMissing.value = true
@@ -1269,6 +1416,41 @@ class TransactionDetailViewModel @Inject constructor(
 
     val recentPersonNames: StateFlow<List<String>> = loanRepository.getRecentPersonNames()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _loanOverflowPrompt = MutableStateFlow<LoanOverflowPrompt?>(null)
+
+    /** Set while a repayment that overshoots its loan waits for the user to say what the extra is. */
+    val loanOverflowPrompt: StateFlow<LoanOverflowPrompt?> = _loanOverflowPrompt.asStateFlow()
+
+    private data class PendingRepayment(val loanId: Long, val transactionId: Long, val contribution: BigDecimal, val note: String?)
+
+    private var pendingOverflowRepayment: PendingRepayment? = null
+
+    /** Records the waiting repayment with the user's answer for its extra. */
+    fun resolveLoanOverflow(overflow: LoanOverflow) {
+        val pending = pendingOverflowRepayment ?: return
+        pendingOverflowRepayment = null
+        _loanOverflowPrompt.value = null
+        viewModelScope.launch {
+            try {
+                recordRepaymentOn(pending.loanId, pending.transactionId, pending.contribution, pending.note, overflow)
+            } catch (e: Exception) {
+                _errorMessage.value = UiText.Res(R.string.txn_detail_error_create_loan, listOf(e.message.toString()))
+            }
+        }
+    }
+
+    /** Drops the waiting repayment: nothing is recorded. */
+    fun dismissLoanOverflow() {
+        pendingOverflowRepayment = null
+        _loanOverflowPrompt.value = null
+    }
+
+    private suspend fun recordRepaymentOn(loanId: Long, transactionId: Long, contribution: BigDecimal, note: String?, overflow: LoanOverflow) {
+        loanRepository.recordRepayment(loanId, transactionId, contribution, note, overflow)
+        _transaction.value = transactionRepository.getTransactionById(transactionId)
+        _loan.value = loanRepository.getLoanById(loanId)
+    }
 
     fun showMarkAsLoanSheet() { _showMarkAsLoanSheet.value = true }
     fun hideMarkAsLoanSheet() { _showMarkAsLoanSheet.value = false }
@@ -1308,11 +1490,16 @@ class TransactionDetailViewModel @Inject constructor(
                 if (oppositeLoan != null) {
                     // Record as repayment on the opposite loan, threading the
                     // user-chosen partial amount so only that portion counts
-                    // toward the loan's remaining balance.
-                    loanRepository.recordRepayment(oppositeLoan.id, txn.id, contribution, note)
-                    _transaction.value = transactionRepository.getTransactionById(txn.id)
-                    _loan.value = loanRepository.getLoanById(oppositeLoan.id)
+                    // toward the loan's remaining balance. Paying more than is
+                    // owed first asks what the extra is.
+                    val extra = loanRepository.flippableOverflow(oppositeLoan.id, txn.id, contribution)
                     _showMarkAsLoanSheet.value = false
+                    if (extra != null) {
+                        pendingOverflowRepayment = PendingRepayment(oppositeLoan.id, txn.id, contribution, note)
+                        _loanOverflowPrompt.value = LoanOverflowPrompt(oppositeLoan.personName, oppositeLoan.direction, extra, oppositeLoan.currency)
+                        return@launch
+                    }
+                    recordRepaymentOn(oppositeLoan.id, txn.id, contribution, note, LoanOverflow.COUNT_AS_OWN)
                     return@launch
                 }
 
@@ -1342,12 +1529,33 @@ class TransactionDetailViewModel @Inject constructor(
         }
     }
 
-    fun unlinkLoan() {
+    private val _unlinkReversal = MutableStateFlow<BigDecimal?>(null)
+
+    /**
+     * What would be owed the other way once this row comes off its loan, e.g.
+     * the advance's debt again after unmarking the bill that turned it around.
+     * Null when unmarking leaves nothing running the other way.
+     */
+    val unlinkReversal: StateFlow<BigDecimal?> = _unlinkReversal.asStateFlow()
+
+    /** Loads [unlinkReversal] for the unmark confirmation. */
+    fun loadUnlinkReversal() {
         val txn = _transaction.value ?: return
         val loanId = txn.loanId ?: return
+        _unlinkReversal.value = null
+        viewModelScope.launch {
+            _unlinkReversal.value = loanRepository.unlinkReversal(txn.id, loanId)
+        }
+    }
+
+    /** Unmarks the loan; [keepReversal] keeps [unlinkReversal] as a loan the other way. */
+    fun unlinkLoan(keepReversal: Boolean = false) {
+        val txn = _transaction.value ?: return
+        val loanId = txn.loanId ?: return
+        _unlinkReversal.value = null
         viewModelScope.launch {
             try {
-                loanRepository.unlinkTransaction(txn.id, loanId)
+                loanRepository.unlinkTransaction(txn.id, loanId, keepReversal)
                 _transaction.value = transactionRepository.getTransactionById(txn.id)
                 _loan.value = null
             } catch (e: Exception) {
@@ -1355,7 +1563,6 @@ class TransactionDetailViewModel @Inject constructor(
             }
         }
     }
-
 
     companion object {
         /** Types a transaction can be split across categories (#750). */
@@ -1374,6 +1581,34 @@ internal fun merchantKeyForApply(originalMerchant: String?, savedMerchant: Strin
 
 /** A typed reference number as stored: trimmed, and null when blank (#996). */
 internal fun normalizeReference(raw: String?): String? = raw?.trim()?.ifEmpty { null }
+
+/**
+ * Runs [persist], which writes a row whose receipt goes from [oldPath] to [newPath].
+ * If it fails, the just-saved new file is deleted and the old one kept. The old file
+ * is left for [discardReplacedReceipt] once the whole save is done. A cancellation
+ * deletes nothing: the write may already have committed, and an orphaned file is
+ * harmless where a dangling path is not.
+ */
+internal suspend fun persistReceiptChange(
+    oldPath: String?,
+    newPath: String?,
+    deleteReceipt: (String) -> Unit,
+    persist: suspend () -> Unit
+) {
+    try {
+        persist()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        if (newPath != null && newPath != oldPath) deleteReceipt(newPath)
+        throw e
+    }
+}
+
+/** Deletes the receipt a finished save replaced or removed; called after every step of the save. */
+internal fun discardReplacedReceipt(oldPath: String?, newPath: String?, deleteReceipt: (String) -> Unit) {
+    if (oldPath != null && oldPath != newPath) deleteReceipt(oldPath)
+}
 
 internal sealed class AliasWrite {
     data class Set(val merchant: String, val alias: String) : AliasWrite()
@@ -1407,7 +1642,6 @@ internal fun aliasWriteOnSave(
         else -> null
     }
 }
-
 
 /** A shortfall is money that left untracked; a surplus is money that came in. */
 internal fun balanceAdjustmentType(d: BalanceDiscrepancy): TransactionType =
@@ -1447,4 +1681,71 @@ internal fun balanceAdjustment(
         transactionHash = "manual_balance_adjustment_${tx.id}",
         currency = d.currency
     )
+}
+
+/**
+ * Switching a row to TRANSFER with no legs yet: the leg it already has is its own
+ * account, as the source if money left it, the destination if money came in. Read
+ * from the row as edited just [before] the switch, so an account picked in the editor wins.
+ */
+internal fun TransactionEntity.withKnownTransferLeg(before: TransactionEntity?): TransactionEntity {
+    if (transactionType != TransactionType.TRANSFER || fromAccount != null || toAccount != null) return this
+    if (before == null || before.transactionType == TransactionType.TRANSFER) return this
+    val account = before.accountNumber ?: return this
+    return if (before.transactionType == TransactionType.INCOME) {
+        copy(toAccount = account, toBankName = before.bankName)
+    } else {
+        copy(fromAccount = account, fromBankName = before.bankName)
+    }
+}
+
+/** [updated] turned [original] into a standalone transfer that moves no account. */
+internal fun transferWithoutLegs(original: TransactionEntity, updated: TransactionEntity): Boolean =
+    original.transactionType != TransactionType.TRANSFER &&
+        updated.transactionType == TransactionType.TRANSFER &&
+        updated.transferPairId == null &&
+        updated.fromAccount == null && updated.toAccount == null
+
+/**
+ * The other leg of [txn] among [nearby] rows, if it arrived: the self-transfer match on
+ * the same profile (a Business income an hour later isn't a Personal transfer's other
+ * leg), not already answered.
+ */
+internal fun ownTransferPartner(
+    txn: TransactionEntity,
+    nearby: List<TransactionEntity>,
+    profileAccountKeys: Map<Long, Set<String>>,
+    categorySplitIds: Set<Long> = emptySet()
+): TransactionEntity? {
+    // Rows already answered (a loan, a split bill, a refund, a split across categories) are
+    // dropped before matching, so a nearer one can't take the match or be turned into a transfer.
+    val candidates = com.pennywiseai.tracker.domain.model.filterTransactionsByProfile(
+        nearby.filter {
+            it.id == txn.id || (
+                it.loanId == null && it.lentSharesTotal == null &&
+                    it.budgetImpactType == null && it.id !in categorySplitIds
+                )
+        },
+        txn.effectiveProfileId(profileAccountKeys),
+        profileAccountKeys
+    )
+    // Matched against this row directly: in a list-wide pairing another equal expense
+    // could claim this row's credit first, leaving the real leg unoffered.
+    val wanted = when (txn.transactionType) {
+        TransactionType.EXPENSE -> TransactionType.INCOME
+        TransactionType.INCOME -> TransactionType.EXPENSE
+        else -> return null
+    }
+    val acct = txn.accountNumber?.takeIf { it.isNotBlank() }?.let { "${txn.bankName.orEmpty()}|$it" }
+    return candidates
+        .filter { it.id != txn.id && it.transactionType == wanted && it.transferPairId == null }
+        .filter { it.currency == txn.currency && it.amount.compareTo(txn.amount) == 0 }
+        .filter { other ->
+            val otherAcct = other.accountNumber?.takeIf { it.isNotBlank() }?.let { "${other.bankName.orEmpty()}|$it" }
+            acct == null || otherAcct == null || acct != otherAcct
+        }
+        .map { it to kotlin.math.abs(java.time.Duration.between(txn.dateTime, it.dateTime).toMinutes()) }
+        .filter { (_, minutes) -> minutes <= 60 }
+        .minByOrNull { (_, minutes) -> minutes }
+        ?.first
 }

@@ -8,10 +8,10 @@ import java.time.LocalDateTime
 
 @Dao
 interface AccountBalanceDao {
-    
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBalance(balance: AccountBalanceEntity): Long
-    
+
     @Query("""
         SELECT * FROM account_balances 
         WHERE bank_name = :bankName AND account_last4 = :accountLast4
@@ -19,7 +19,7 @@ interface AccountBalanceDao {
         LIMIT 1
     """)
     suspend fun getLatestBalance(bankName: String, accountLast4: String): AccountBalanceEntity?
-    
+
     /**
      * The account's newest row at or before [at]: the balance an SMS stamped
      * [at] moves from. Not [getLatestBalance], which may postdate it (#982).
@@ -81,7 +81,7 @@ interface AccountBalanceDao {
         LIMIT 1
     """)
     suspend fun getLatestBalanceByLast4(accountLast4: String): AccountBalanceEntity?
-    
+
     @Query("""
         SELECT DISTINCT ab1.*
         FROM account_balances ab1
@@ -129,7 +129,7 @@ interface AccountBalanceDao {
      */
     @Query("DELETE FROM account_balances WHERE transaction_id IS NOT NULL AND sms_source IS NULL")
     suspend fun deleteTransactionDerivedBalances(): Int
-    
+
     @Query("SELECT * FROM account_balances ORDER BY timestamp DESC")
     fun getAllBalances(): Flow<List<AccountBalanceEntity>>
 
@@ -193,7 +193,7 @@ interface AccountBalanceDao {
             (transaction_id IS NULL AND source_type IS NULL)
     """)
     suspend fun deleteRebuildableBalances()
-    
+
     @Query("""
         SELECT DISTINCT ab1.*
         FROM account_balances ab1
@@ -209,7 +209,7 @@ interface AccountBalanceDao {
         ORDER BY ab1.balance DESC
     """)
     fun getCurrentMonthLatestBalances(): Flow<List<AccountBalanceEntity>>
-    
+
     @Query("""
         SELECT SUM(balance) as total FROM (
             SELECT DISTINCT 
@@ -226,7 +226,7 @@ interface AccountBalanceDao {
         )
     """)
     fun getTotalBalance(): Flow<BigDecimal?>
-    
+
     @Query("""
         SELECT * FROM account_balances
         WHERE bank_name = :bankName AND account_last4 = :accountLast4
@@ -239,29 +239,29 @@ interface AccountBalanceDao {
         startDate: LocalDateTime,
         endDate: LocalDateTime
     ): Flow<List<AccountBalanceEntity>>
-    
+
     @Query("""
         SELECT COUNT(DISTINCT bank_name || account_last4) FROM account_balances
     """)
     fun getAccountCount(): Flow<Int>
-    
+
     // Never prune OPENING anchors — they carry an intentionally early timestamp (so
     // they never win "latest"), which would otherwise make them the prime target of a
     // timestamp-cutoff delete and silently break the derived manual-balance model.
     @Query("DELETE FROM account_balances WHERE timestamp < :beforeDate AND (source_type IS NULL OR source_type != 'OPENING')")
     suspend fun deleteOldBalances(beforeDate: LocalDateTime): Int
-    
+
     @Update
     suspend fun updateBalance(balance: AccountBalanceEntity)
-    
+
     @Delete
     suspend fun deleteBalance(balance: AccountBalanceEntity)
-    
+
     @Query("""SELECT * FROM account_balances 
         WHERE bank_name = :bankName AND account_last4 = :accountLast4
         ORDER BY timestamp DESC""")
     suspend fun getBalanceHistoryForAccount(bankName: String, accountLast4: String): List<AccountBalanceEntity>
-    
+
     @Query("DELETE FROM account_balances WHERE id = :id")
     suspend fun deleteBalanceById(id: Long)
 
@@ -270,10 +270,10 @@ interface AccountBalanceDao {
 
     @Query("DELETE FROM account_balances WHERE transaction_id = :transactionId")
     suspend fun deleteBalancesForTransaction(transactionId: Long): Int
-    
+
     @Query("UPDATE account_balances SET balance = :newBalance WHERE id = :id")
     suspend fun updateBalanceById(id: Long, newBalance: BigDecimal)
-    
+
     @Query("""SELECT COUNT(*) FROM account_balances
         WHERE bank_name = :bankName AND account_last4 = :accountLast4""")
     suspend fun getBalanceCountForAccount(bankName: String, accountLast4: String): Int
@@ -293,6 +293,47 @@ interface AccountBalanceDao {
 
     @Query("UPDATE account_balances SET statement_day = :statementDay WHERE bank_name = :bankName AND account_last4 = :accountLast4")
     suspend fun updateStatementDay(bankName: String, accountLast4: String, statementDay: Int?): Int
+
+    /**
+     * Sets a credit card's bill on every row of the account (account-level, like
+     * the alias). Null clears that part.
+     */
+    @Query("""
+        UPDATE account_balances
+        SET card_due_day = :dueDay, card_bill_amount = :amount, card_bill_as_of = :asOf
+        WHERE bank_name = :bankName AND account_last4 = :accountLast4
+    """)
+    suspend fun setCardBill(
+        bankName: String,
+        accountLast4: String,
+        dueDay: Int?,
+        amount: BigDecimal?,
+        asOf: LocalDateTime?,
+    ): Int
+
+    /**
+     * Puts the given account-level fields back on the rows of an account that lost
+     * them, leaving any a row already has. Used after a rebuild or merge rewrote
+     * the account's rows. The bill amount is in [billCurrency], so only a row in that
+     * currency takes it (and its date): INR 4000 isn't USD 4000.
+     */
+    @Query("""
+        UPDATE account_balances SET
+            statement_day = COALESCE(statement_day, :statementDay),
+            card_due_day = COALESCE(card_due_day, :dueDay),
+            card_bill_amount = COALESCE(card_bill_amount, CASE WHEN currency = :billCurrency THEN :billAmount END),
+            card_bill_as_of = COALESCE(card_bill_as_of, CASE WHEN currency = :billCurrency THEN :billAsOf END)
+        WHERE bank_name = :bankName AND account_last4 = :accountLast4
+    """)
+    suspend fun fillMissingAccountFields(
+        bankName: String,
+        accountLast4: String,
+        statementDay: Int?,
+        dueDay: Int?,
+        billAmount: BigDecimal?,
+        billAsOf: LocalDateTime?,
+        billCurrency: String,
+    ): Int
 
     @Query("UPDATE account_balances SET profile_id = :profileId WHERE bank_name = :bankName AND account_last4 = :accountLast4")
     suspend fun setAccountProfile(bankName: String, accountLast4: String, profileId: Long): Int
@@ -400,7 +441,7 @@ interface AccountBalanceDao {
 
     /**
      * One row per distinct (account, source_type, did-the-linked-SMS-state-a-balance)
-     * — the input to [com.pennywiseai.tracker.utils.BalanceCalculator.unanchoredAccounts].
+     * — the input to [com.pennywiseai.tracker.data.ledger.BalanceCalculator.unanchoredAccounts].
      * `statedBalance` is the linked transaction's `balance_after IS NOT NULL`, or
      * null when the row has no (surviving) transaction. (#982)
      */

@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -14,27 +15,32 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.pennywiseai.tracker.MainActivity
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.core.QuickAddIntent
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
-import com.pennywiseai.tracker.presentation.common.buildProfileAccountKeys
-import com.pennywiseai.tracker.presentation.add.QuickAddActivity
-import com.pennywiseai.tracker.presentation.common.filterTransactionsByProfile
+import com.pennywiseai.tracker.domain.insights.InsightSeverity
+import com.pennywiseai.tracker.domain.insights.InsightsLoader
+import com.pennywiseai.tracker.domain.insights.InsightsSnapshot
+import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
+import com.pennywiseai.tracker.domain.model.filterTransactionsByProfile
 import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
-import com.pennywiseai.tracker.utils.forTotals
 import com.pennywiseai.tracker.utils.sumByCurrency
 import com.pennywiseai.tracker.utils.withLatinDigits
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.LocalTime
@@ -54,7 +60,8 @@ class DailySummaryWorker @AssistedInject constructor(
     private val loanRepository: LoanRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
-    private val ignoredAccountsStore: IgnoredAccountsStore
+    private val ignoredAccountsStore: IgnoredAccountsStore,
+    private val insightsLoader: InsightsLoader
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -95,6 +102,17 @@ class DailySummaryWorker @AssistedInject constructor(
             ?: return Result.success()
         val unsorted = transactions.filter { it.category == BuiltinCategoryNames.current("Others") }
 
+        // Something needing attention is worth the tap: open Insights rather than Home.
+        val opensInsights = opensInsights(
+            // The recap's own profile, not one the user switched to since.
+            runCatching { insightsLoader.observe(today, flowOf(profileId)).first() }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    Log.w(TAG, "Insights unavailable for the recap", it)
+                }
+                .getOrNull()
+        )
+
         // The recap is built outside any Activity, so it needs the Latin-digit context too (14b00ada).
         val context = applicationContext.withLatinDigits()
         val text = listOfNotNull(
@@ -121,7 +139,7 @@ class DailySummaryWorker @AssistedInject constructor(
             ).apply { description = context.getString(R.string.notif_daily_channel_description) }
         )
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -129,7 +147,9 @@ class DailySummaryWorker @AssistedInject constructor(
                 PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
-                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    Intent(context, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .apply { if (opensInsights) putExtra(MainActivity.EXTRA_OPEN_INSIGHTS, true) },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
@@ -157,7 +177,7 @@ class DailySummaryWorker @AssistedInject constructor(
             PendingIntent.getActivity(
                 context,
                 NOTIFICATION_ID,
-                Intent(context, QuickAddActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                QuickAddIntent.create(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         )
@@ -166,6 +186,7 @@ class DailySummaryWorker @AssistedInject constructor(
     }
 
     companion object {
+        private const val TAG = "DailySummaryWorker"
         private const val WORK_NAME = "daily_summary"
         private const val CHANNEL_ID = "daily_summary"
         // Transaction alerts use the transaction id; ids are never negative.
@@ -173,6 +194,10 @@ class DailySummaryWorker @AssistedInject constructor(
         /** Input flag: skip the 9 PM gate (debug probe only). */
         const val KEY_FORCE = "force"
         private const val SUMMARY_HOUR = 21
+
+        /** A tap opens Insights while at least one alert there hasn't been dismissed. */
+        internal fun opensInsights(snapshot: InsightsSnapshot?): Boolean =
+            snapshot?.active?.any { it.severity == InsightSeverity.ALERT } == true
 
         /** The next local 9 PM strictly after [now]; zone-aware, so DST shifts keep it at 9 PM. */
         internal fun nextRun(now: ZonedDateTime): ZonedDateTime {

@@ -158,7 +158,6 @@
     <string name="about_settings_subtitle">संस्करण, गोपनीयता और ओपन सोर्स</string>
     <string name="about_back">सेटिंग्स पर वापस</string>
     <string name="about_version">संस्करण %1$s</string>
-    <string name="about_open_source_license">AGPL-3.0 के तहत मुफ़्त और ओपन सोर्स</string>
     <string name="about_privacy_section">गोपनीयता एक नज़र में</string>
     <string name="about_privacy_title">आपके रिकॉर्ड डिफ़ॉल्ट रूप से डिवाइस पर ही रहते हैं</string>
     <string name="about_privacy_summary">मुख्य वित्तीय रिकॉर्ड आपके डिवाइस पर ही संग्रहीत और प्रोसेस होते हैं। किसी क्लाउड खाते की ज़रूरत नहीं है।</string>
@@ -592,8 +591,6 @@
     <string name="appearance_style_branded">डिफ़ॉल्ट</string>
     <string name="appearance_style_branded_subtitle">Rose Pine रंग</string>
     <string name="appearance_selected">चुना गया</string>
-    <string name="appearance_font_system_subtitle">सिस्टम</string>
-    <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose एक्सेंट</string>
     <string name="appearance_accent_iris">Iris एक्सेंट</string>
     <string name="appearance_accent_pine">Pine एक्सेंट</string>
@@ -778,10 +775,13 @@
     <string name="widget_description_category_pie">इस महीने का श्रेणी के हिसाब से खर्च, लेजेंड के साथ पाई चार्ट में।</string>
     <string name="widget_name_add_transaction">कैश खर्च</string>
     <string name="widget_name_summary">खर्च का सारांश</string>
+    <!-- Quick-add entry points: QS tile + launcher long-press shortcut -->
     <string name="tile_add_transaction">लेन-देन जोड़ें</string>
-    <string name="ai_session_tile">PennyWise AI</string>
     <string name="shortcut_add_transaction_short">जोड़ें</string>
     <string name="shortcut_add_transaction_long">लेन-देन जोड़ें</string>
+    <!-- Developer's public donation address, shown in the "Support development"
+         section on F-Droid builds (which have no Play billing). Intentionally
+         public (a name-based UPI VPA, not a phone number). -->
     <string name="support_title">डेवलपमेंट में मदद करें</string>
     <string name="support_subtitle">एक अकेले डेवलपर ने बनाया है — छोटी-सी टिप से काम चलता रहता है 🦉</string>
     <string name="support_dialog_body">PennyWise मुफ़्त और ओपन सोर्स है, जिसे एक अकेले डेवलपर ने बनाया है। इस बिल्ड में सब कुछ पहले से अनलॉक है। अगर यह आपके काम आता है, तो एक टिप से यह चलता रहेगा 🦉</string>
@@ -795,4 +795,8 @@
     <string name="duplicate_accounts_message">बैंक SMS के अलग-अलग फ़ॉर्मेट या पहले की पार्सिंग की वजह से तीन और चार अंकों वाले डुप्लिकेट खाते बन गए हो सकते हैं। अगर %1$s और %2$s एक ही खाता है, तो इन्हें मिला दें? लेन-देन चार अंकों वाले खाते में चले जाएँगे, उसकी बाकी राशि की हिस्ट्री बनी रहेगी, और आगे के SMS अपने-आप उसी में जाएँगे।</string>
     <string name="duplicate_accounts_merge">मिलाएँ और याद रखें</string>
     <string name="duplicate_accounts_keep">अलग रखें</string>
+    <!-- Docked nav action: a finished scan's result, shown for a beat in place of the icon -->
+    <!-- AI chat: the badge by the latest reply's mascot. Saved: the rows of an Add card were just saved -->
+    <!-- Developer mode: a screen showing the mascot in every shape and mood, for checking it on a device -->
+    <!-- The slider for the figure a shape draws (how full a jar is, where a gauge's needle sits). %1$d is a percentage -->
 </resources>

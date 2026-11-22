@@ -3,9 +3,9 @@ package com.pennywiseai.tracker.data.webhook
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.data.database.dao.TransactionSplitDao
 import com.pennywiseai.tracker.data.database.entity.*
+import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.*
-import com.pennywiseai.tracker.utils.forTotals
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -144,6 +144,8 @@ class WebhookPayloadBuilder @Inject constructor(
             val categories = budgets.getCategoriesForBudget(budget.id).first().map {
                 WebhookBudgetCategoryPayload(it.categoryName, it.budgetAmount.asPlainStringSafe())
             }
+            // `amount` is the budget's own base limit: it leaves out rollover's carry from
+            // last period, so it can differ from the limit the app shows for this window.
             WebhookBudgetPayload("budget_${budget.id}", budget.name, budget.limitAmount.asPlainStringSafe(),
                 budget.currency, budget.periodType.name, budget.groupType.name, window.start.toString(),
                 window.end.toString(), spending.asPlainStringSafe(), categories)

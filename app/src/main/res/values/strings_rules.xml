@@ -27,13 +27,19 @@
     <string name="permission_title">Enable Automatic Transaction Detection</string>
     <string name="permission_description">PennyWise can automatically detect and categorize your bank transactions from SMS messages, saving you time and effort.</string>
     <string name="permission_privacy_title">Your Privacy Matters</string>
-    <string name="permission_privacy_points">• Only transaction messages are processed\n• All data stays on your device\n• No personal messages are read\n• You can revoke access anytime in Settings</string>
+    <string name="permission_privacy_points">• Reads only bank SMS. Never sends any.\n• No account. Data stays on your phone.\n• Open source. Turn off anytime in Settings.</string>
     <string name="permission_notification_title">Enable Bank Notification Access</string>
     <string name="permission_notification_description">Allow PennyWise to read transaction notifications from supported banking apps. This helps capture purchases when SMS is delayed or unavailable.</string>
     <string name="permission_notification_enabled">Notification access enabled</string>
     <string name="permission_notification_open_settings">Open Notification Access Settings</string>
     <string name="permission_rationale">Without SMS access, you\'ll need to manually add all your transactions. We only read bank transaction messages, not personal conversations.</string>
     <string name="permission_enable_button">Enable Automatic Detection</string>
+    <string name="sms_access_card_title">Turn on SMS access</string>
+    <string name="sms_access_card_body">PennyWise finds your spending in bank SMS. Without access, bank SMS aren\'t tracked.</string>
+    <string name="sms_access_allow">Allow SMS access</string>
+    <string name="sms_access_open_settings">Open app settings</string>
+    <string name="sms_access_empty_body">They\'ll show up here once SMS access is on.</string>
+    <string name="sms_access_blocked_hint">Android won\'t ask again. Allow SMS in app settings.</string>
     <!-- ══ Unrecognized SMS ══ -->
     <string name="unrecognized_title">Unrecognized SMS</string>
     <string name="unrecognized_back">Back</string>
@@ -167,8 +173,9 @@
     <string name="onboarding_selected_cd">Selected</string>
     <string name="onboarding_permission_title">Enable Automatic Detection</string>
     <string name="onboarding_permission_body">PennyWise can automatically detect and categorize your bank transactions from SMS messages.</string>
-    <string name="onboarding_permission_granted">Permissions granted! Tap Continue to proceed.</string>
-    <string name="onboarding_enable_permissions">Enable Permissions</string>
+    <string name="onboarding_permission_granted">SMS access allowed. Tap Continue.</string>
+    <string name="onboarding_enable_permissions">Allow SMS access</string>
+    <string name="onboarding_notifications_reason">Next, allow notifications so PennyWise can tell you the moment a new spend is tracked.</string>
     <string name="onboarding_scan_in_progress">Scanning your messages...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">%1$d / %2$d message processed</item>
@@ -213,6 +220,8 @@
     <string name="chat_cancel">Cancel</string>
     <string name="chat_settings">Settings</string>
     <string name="chat_model_required_short">Model Required</string>
+    <string name="chat_draft_waiting">Kept for when the model is ready: “%1$s”</string>
+    <string name="chat_draft_after_screen">Your question will be in Chat when you\'re back on Home.</string>
     <string name="chat_model_size_hint">1.6 GB · use Wi-Fi</string>
     <string name="chat_initializing_model">Initializing AI Model...</string>
     <string name="chat_initializing_hint">This may take a few seconds</string>
@@ -221,16 +230,12 @@
     <string name="chat_dismiss">Dismiss</string>
     <string name="chat_input_placeholder">Ask, or tell me what you spent…</string>
     <string name="chat_send">Send</string>
-    <string name="chat_memory_almost_full">Chat memory almost full! Clear chat to continue.</string>
-    <string name="chat_memory_warning">Chat memory is %1$d%% full. Consider clearing soon.</string>
-    <string name="chat_memory_usage">Chat memory is %1$d%% full.</string>
     <plurals name="chat_stats_model_messages">
         <item quantity="one">Qwen 2.5 1.5B • %1$d message</item>
         <item quantity="other">Qwen 2.5 1.5B • %1$d messages</item>
     </plurals>
     <string name="chat_stats_tokens">%1$s tokens</string>
     <string name="chat_stats_tokens_of_max">%1$s / %2$s tokens</string>
-    <string name="chat_stats_system_tokens">System: %1$s</string>
     <string name="chat_context_usage">Context Usage</string>
     <string name="chat_context_percent">%1$d%%</string>
     <string name="chat_collapse">Collapse</string>
@@ -240,13 +245,7 @@
     <string name="chat_thinking_checking">Checking your transactions…</string>
     <string name="chat_thinking_crunching">Crunching the numbers…</string>
     <string name="chat_thinking_one_moment">One moment…</string>
-    <string name="chat_empty_title">Add a spend or ask about it</string>
-    <string name="chat_empty_body">Try one of these prompts</string>
     <!-- Example prompts: tapping one sends it to the on-device model as the user's message. -->
-    <string name="chat_example_prompt_coffee">coffee 120 at Starbucks</string>
-    <string name="chat_example_prompt_salary">got 50000 salary today</string>
-    <string name="chat_example_prompt_groceries">How much on groceries this month?</string>
-    <string name="chat_example_prompt_spent">How much have I spent this month?</string>
 
     <!-- Chat confirm card for an AI-proposed action -->
     <string name="chat_action_add_income">Add income?</string>
@@ -259,10 +258,121 @@
     <string name="chat_action_update">Update</string>
     <string name="chat_action_change_merchant">merchant → %1$s</string>
     <string name="chat_action_change_category">category → %1$s</string>
+    <string name="chat_action_add_detail_dated">%1$s · %2$s · %3$s</string>
+    <string name="chat_account_none">Cash / manual</string>
+    <string name="chat_account_ambiguous">No account (say which — last 4 digits)</string>
+    <string name="chat_action_check_amount">Check the amount: I didn\'t see this number in your message. Tick to add it.</string>
+    <string name="chat_action_check_not_paid">This may not be a payment you made. Tick to add it.</string>
+    <string name="chat_action_check_repeat">This looks like a repeat. Tick to add it too.</string>
+    <string name="chat_action_add_many_title">Add these?</string>
+    <string name="chat_action_suggestion">Suggested from your message. Nothing is saved until you add it.</string>
+    <string name="chat_action_edit_row">Edit %1$s</string>
+    <string name="chat_action_edit_title">Edit transaction</string>
+    <string name="chat_action_edit_done">Done</string>
+    <string name="chat_action_edit_currency">Currency</string>
+    <string name="chat_action_edit_remove_account">Remove account</string>
+    <plurals name="chat_action_add_count">
+        <item quantity="one">Add %1$d</item>
+        <item quantity="other">Add %1$d</item>
+    </plurals>
+
+    <!-- Chat replies written by the app, not the model. %1$s in chat_line_* is a formatted amount -->
+    <string name="chat_line_expense">%1$s at %2$s</string>
+    <string name="chat_line_income">%1$s from %2$s</string>
+    <string name="chat_reply_add">Here\'s what I\'ll add — confirm below:\n%1$s</string>
+    <string name="chat_reply_delete">Delete this one? Confirm below:\n%1$s</string>
+    <string name="chat_reply_update">Update this one? Confirm below:\n%1$s → %2$s</string>
+    <string name="chat_reply_update_what">What should I change it to? Say a category from your list or a new merchant name.</string>
+    <string name="chat_reply_closest_match">I couldn\'t find an exact match — this is the closest one.</string>
+    <string name="chat_reply_not_found">I couldn\'t find a matching transaction in the last 30 days. Try the merchant name and amount.</string>
+    <string name="chat_reply_amount_unclear">I couldn\'t work out the amount. Try something like \"coffee 120 at Starbucks\".</string>
+    <plurals name="chat_reply_category_spend">
+        <item quantity="one">%1$s on %2$s in %3$s, across %4$d transaction.</item>
+        <item quantity="other">%1$s on %2$s in %3$s, across %4$d transactions.</item>
+    </plurals>
+    <string name="chat_reply_nothing_spent">Nothing spent on %1$s in %2$s.</string>
+    <plurals name="chat_reply_category_income">
+        <item quantity="one">Received %1$s as %2$s in %3$s, across %4$d transaction.</item>
+        <item quantity="other">Received %1$s as %2$s in %3$s, across %4$d transactions.</item>
+    </plurals>
+    <string name="chat_reply_nothing_received_in">Nothing received as %1$s in %2$s.</string>
+    <string name="chat_reply_income_ranking_unsupported">I can total what came in, but not rank it yet. Try \"how much salary did I receive this month?\"</string>
+    <string name="chat_reply_spent_with_forgiven">%1$s, including %2$s in forgiven loans</string>
+    <string name="chat_reply_forgiven_loans">Forgiven loans: %1$s</string>
+    <string name="chat_reply_received">Received: %1$s</string>
+    <string name="chat_reply_received_nothing">Nothing received</string>
+    <plurals name="chat_reply_transaction_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <string name="chat_reply_converted_estimate">About %1$s in all: a converted estimate in %2$s</string>
+    <string name="chat_reply_converted_left_out">Left out of the estimate, no exchange rate: %1$s</string>
+    <string name="chat_reply_unknown_category">I don\'t have a category called %1$s.</string>
+    <string name="chat_reply_query_group_unknown">I can list your biggest categories, merchants or accounts.</string>
+    <string name="chat_reply_query_period_unknown">I can\'t look up those days. Try this month, last month, this week, last week, this year, last year, a month like 2026-10, or a start and end date.</string>
+    <string name="chat_reply_query_date_unreadable">I couldn\'t read the date %1$s. Try one like 2026-10-31.</string>
+    <string name="chat_reply_query_name_unreadable">I couldn\'t read which merchant or category to look up. Try naming it again.</string>
+    <string name="chat_reply_query_no_start">Which day should that start from?</string>
+    <string name="chat_reply_query_dates_reversed">%1$s comes after %2$s. Try the earlier date first.</string>
+    <string name="chat_reply_query_future">Those days haven\'t come yet. I can look up days up to today.</string>
+    <string name="chat_quick_month_spend">Spending this month</string>
+    <string name="chat_quick_top_categories">Top categories</string>
+    <string name="chat_quick_compare_month">Compare with last month</string>
+    <!-- Chat prompt: bills due within the next %d days (PlanningRepository.BILLS_AHEAD_DAYS) -->
+    <plurals name="chat_quick_bills">
+        <item quantity="one">Bills due next %d day</item>
+        <item quantity="other">Bills due next %d days</item>
+    </plurals>
+    <string name="chat_quick_budgets">Budget remaining</string>
+    <!-- Chat prompt shown while bills wait past their date; tapping it lists them -->
+    <plurals name="chat_quick_bills_overdue">
+        <item quantity="one">%d bill overdue</item>
+        <item quantity="other">%d bills overdue</item>
+    </plurals>
+    <string name="chat_reply_month_spend">Spent %1$s:</string>
+    <string name="chat_reply_top_categories">Top categories, %1$s:</string>
+    <string name="chat_reply_top_merchants">Top merchants, %1$s:</string>
+    <string name="chat_reply_top_accounts">Top accounts, %1$s:</string>
+    <string name="chat_group_no_account">No account</string>
+    <string name="chat_reply_planning_unknown">I can show how much is left of your budgets, or the bills due this week.</string>
+    <string name="chat_reply_budgets_title">Your budgets:</string>
+    <string name="chat_reply_budget_left">%1$s (%2$s): %3$s of %4$s spent, %5$s left</string>
+    <string name="chat_reply_budget_over">%1$s (%2$s): %3$s of %4$s spent, %5$s over</string>
+    <string name="chat_reply_budget_no_rate">%1$s (%2$s): %3$s spent. No exchange rate to show its limit in %4$s, so what\'s left can\'t be worked out.</string>
+    <string name="chat_reply_budgets_none">No budget limits are running today. You can set one up in Budgets.</string>
+    <string name="chat_reply_bills_none">No bills due by %1$s.</string>
+    <string name="chat_reply_bills_overdue">Overdue:</string>
+    <string name="chat_reply_bills_due">Due by %1$s:</string>
+    <string name="chat_reply_quick_nothing">Nothing spent in %1$s.</string>
+    <string name="chat_reply_compare_title">Spending, %1$s vs %2$s:</string>
+    <string name="chat_reply_compare_title_category">%1$s, %2$s vs %3$s:</string>
+    <string name="chat_reply_compare_row">%1$s vs %2$s</string>
+    <string name="chat_reply_compare_more">%1$s%% more</string>
+    <string name="chat_reply_compare_less">%1$s%% less</string>
+    <string name="chat_reply_compare_same">no change</string>
+    <string name="chat_reply_compare_nothing">Nothing spent in %1$s or %2$s.</string>
+    <string name="chat_reply_compare_nothing_category">Nothing spent on %1$s in %2$s or %3$s.</string>
+    <string name="chat_reply_compare_no_data">No transactions are recorded for %1$s, so there\'s nothing to compare with.</string>
+    <string name="chat_reply_compare_unsupported">I can compare this month with last month, or this week with last week.</string>
+    <string name="chat_reply_nothing_changed">(Nothing was changed — I can only add, update or delete through a confirmation card. Try: \"change the tea to Groceries\" or \"delete the tea from today\".)</string>
+    <string name="chat_reply_card_cancelled">No — nothing was changed. You cancelled the card for %1$s.</string>
+    <string name="chat_reply_add_many">Here\'s what I found — review it below.</string>
+    <string name="chat_reply_too_many">I can review up to %1$d at a time. Send the rest in another message.</string>
+    <string name="chat_reply_one_card_at_a_time">I can only confirm one at a time for now. Answer this card, then send the others again.</string>
+    <string name="chat_reply_unreadable">I couldn\'t read that one. Nothing was changed. Please try again in different words.</string>
+    <string name="chat_done_added">Added %1$s (%2$s).</string>
+    <string name="chat_done_deleted">Deleted %1$s.</string>
+    <string name="chat_done_updated">Updated %1$s.</string>
+    <!-- Under a chat answer: opens the transactions behind its figures. %1$s in _in is what they are, joined by " · ": a category name, a date range like "1 Nov–16 Nov" and/or a currency code like "USD" -->
+    <string name="chat_link_transactions">See transactions</string>
+    <string name="chat_link_transactions_in">See %1$s transactions</string>
+    <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
+    <string name="chat_link_open">Open %1$s</string>
+    <string name="chat_welcome">Hi! I\'m PennyWise AI.\n\nTell me what you spent and I\'ll add it after you confirm — e.g. \"coffee 120 at Starbucks\" or \"got 50000 salary\". Ask \"how much on groceries this month?\" for a total.\n\nSpent so far (%1$s): %2$s.\nNothing is saved without your tap.</string>
 
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">Couldn\'t apply that: %1$s</string>
-    <string name="chat_error_memory_full">Chat memory is full. Please clear the chat to continue.</string>
+    <string name="chat_error_message_too_long">That message is too long for the AI. Try a shorter one.</string>
     <string name="chat_error_model_downloading">Model is downloading. Please wait.</string>
     <string name="chat_error_model_not_downloaded">AI model not downloaded. Go to Settings to download.</string>
     <string name="chat_error_generate_failed">Failed to generate response</string>
@@ -422,6 +532,9 @@
     <string name="rules_field_account">Account</string>
     <string name="rules_field_description">Description</string>
     <string name="rules_field_tags">Tags</string>
+    <string name="rules_field_transfer_from_account">Transfer from account</string>
+    <string name="rules_field_transfer_to_account">Transfer to account</string>
+    <string name="rules_transfer_account_hint">Only applies to transfers. To make one, also set Transaction Type to Transfer in this rule.</string>
 
     <!-- Rule operators (condition chips) -->
     <string name="rules_op_less_than_symbol" translatable="false">&lt;</string>
@@ -517,6 +630,8 @@
     <string name="rules_preview_field_date">date</string>
     <string name="rules_preview_field_account">account</string>
     <string name="rules_preview_field_tags">tags</string>
+    <string name="rules_preview_field_transfer_from_account">transfer from account</string>
+    <string name="rules_preview_field_transfer_to_account">transfer to account</string>
     <string name="rules_preview_field_generic">field</string>
     <string name="rules_preview_op_before">is before</string>
     <string name="rules_preview_op_after">is after</string>

@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.loans
 
+import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import com.pennywiseai.tracker.utils.AppDates
@@ -80,6 +81,7 @@ import com.pennywiseai.tracker.presentation.people.LiftedHeaderAvatarSize
 import com.pennywiseai.tracker.presentation.people.PersonAvatar
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.domain.loan.LoanMath
+import com.pennywiseai.tracker.domain.loan.LoanOverflow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
@@ -266,6 +268,18 @@ fun LoanDetailScreen(
             onDismiss = { viewModel.hideRecordPayment() },
             onLinkTransaction = { viewModel.linkTransactionAsRepayment(it) },
             onManualPayment = { viewModel.recordManualRepayment(it) }
+        )
+    }
+
+    uiState.overflowPrompt?.let { prompt ->
+        LoanOverflowDialog(
+            personName = prompt.personName,
+            youPaid = prompt.youPaid,
+            extra = prompt.extra,
+            currency = prompt.currency,
+            onCountAsOwn = { viewModel.resolveOverflow(LoanOverflow.COUNT_AS_OWN) },
+            onFlipDebt = { viewModel.resolveOverflow(LoanOverflow.FLIP_DEBT) },
+            onDismiss = { viewModel.dismissOverflow() }
         )
     }
 }

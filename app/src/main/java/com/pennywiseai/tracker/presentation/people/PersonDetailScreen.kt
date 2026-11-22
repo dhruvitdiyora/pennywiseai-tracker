@@ -1,6 +1,6 @@
 package com.pennywiseai.tracker.presentation.people
 
-import com.pennywiseai.tracker.ui.screens.settings.GlassGroupedRow
+import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

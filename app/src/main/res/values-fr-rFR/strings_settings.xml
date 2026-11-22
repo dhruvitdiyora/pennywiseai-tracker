@@ -25,10 +25,13 @@
     <string name="settings_card_spend_as_expense_subtitle">Inclure les dépenses de la carte de crédit dans « Dépensé ce mois-ci»</string>
     <string name="settings_default_currency_title">Devise par défaut</string>
     <string name="settings_default_currency_subtitle">Devise utilisée pour les conversions</string>
+    <string name="settings_budget_convert_title">Convertir vos budgets ?</string>
+    <string name="settings_budget_convert_message">Les limites de vos budgets étaient en %1$s et sont maintenant affichées en %2$s. Convertissez-les au dernier taux disponible (%3$s) ou gardez les mêmes chiffres.</string>
+    <string name="settings_budget_convert_confirm">Convertir</string>
+    <string name="settings_budget_convert_keep">Garder les chiffres</string>
     <string name="settings_main_account_title">Compte principal</string>
     <string name="settings_main_account_subtitle">Définit votre devise par défaut</string>
     <string name="settings_main_account_not_set">Non défini</string>
-    <string name="settings_currency_field_label">Devise</string>
     <string name="settings_number_format_title">Format de nombre</string>
     <string name="settings_number_format_subtitle">Regroupement des chiffres des gros montants</string>
     <string name="settings_number_format_auto">Automatique</string>
@@ -40,9 +43,7 @@
     <string name="settings_date_format_title">Format de date</string>
     <string name="settings_date_format_subtitle">Affichage des dates</string>
     <!-- Budget -->
-    <string name="settings_budget_section">Budget</string>
     <string name="settings_budget_cycle_title">Journée de début du cycle budgétaire</string>
-    <string name="settings_budget_cycle_subtitle">Change le début de chaque période budgétaire mensuelle; par exemple 25 signifie que votre cycle se déroule 25e → 24e</string>
     <string name="settings_budget_cycle_dialog_body">Choisissez le jour où commence chaque cycle budgétaire mensuel. Par exemple, 25 signifie que le cycle se déroule du 25 au 24 du mois suivant.</string>
     <!-- Contacts -->
     <string name="settings_contacts_section">Contacts</string>
@@ -85,13 +86,11 @@
     <string name="settings_folder_backup_title">Sauvegarde automatique du dossier</string>
     <string name="settings_folder_backup_subtitle_enabled">Sauvegarde quotidienne à 2h00 du matin dans le dossier de votre choix</string>
     <string name="settings_folder_backup_subtitle_disabled">Enregistrez une sauvegarde dans un dossier tous les jours à 2:00 AM</string>
-    <string name="settings_export_include_receipts_title">Inclure les photos de reçus</string>
-    <string name="settings_export_include_receipts_subtitle">Ajouter les photos de reçus jointes aux sauvegardes exportées (fichier plus volumineux)</string>
-    <string name="settings_folder_backup_include_receipts_title">Inclure les photos de reçus dans les sauvegardes automatiques</string>
     <string name="settings_folder_backup_include_receipts_subtitle">Chaque sauvegarde quotidienne sera plus volumineuse</string>
     <string name="settings_backup_now_title">Sauvegarder maintenant</string>
     <!-- %1$s = date and time of the last backup -->
     <string name="settings_backup_now_last_backup">Dernière sauvegarde : %1$s</string>
+    <!-- %1$s = date and time of the last backup, %2$d = PDF receipts it left out -->
     <string name="settings_backup_now_subtitle">Exécutez une sauvegarde vers votre dossier maintenant</string>
     <string name="settings_change_backup_folder_title">Modifier le dossier de sauvegarde</string>
     <string name="settings_change_backup_folder_subtitle">Choisir un dossier différent pour les sauvegardes automatiques</string>
@@ -236,6 +235,11 @@
     <string name="settings_report_issue_subtitle">Soumettre des rapports de bogue sur GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <string name="settings_app_version">PennyWise v%1$s</string>
+    <!-- Settings hub: section headers -->
+    <!-- Settings hub: what each page holds. Keep to one line. -->
+    <!-- Settings pages: the short explanation at the top of each page -->
+    <!-- Settings pages: groups and rows -->
+    <!-- %1$s = date range of the current budget cycle, e.g. Nov 15 – Dec 14 -->
     <!-- ══ Appearance screen ══ -->
     <string name="appearance_title">Apparence</string>
     <string name="appearance_back">Précédent</string>
@@ -245,9 +249,8 @@
     <string name="appearance_mode_dark">Sombre</string>
     <!-- Theme style -->
     <string name="appearance_style_dynamic">Dynamique</string>
-    <string name="appearance_style_dynamic_subtitle">Couleurs du fond d\'écran</string>
     <string name="appearance_style_default">Par défaut</string>
-    <string name="appearance_style_default_subtitle">Couleurs de pin rose</string>
+    <!-- Fixed palettes ported from Mihon: proper names, not translated -->
     <!-- Toggles -->
     <string name="appearance_amoled_title">Noir AMOLED</string>
     <string name="appearance_amoled_subtitle">Utiliser un fond noir pur pour un contraste plus profond</string>
@@ -267,9 +270,11 @@
     <string name="appearance_cover_selected">Sélectionné</string>
     <!-- Fonts -->
     <string name="appearance_fonts_section">Polices</string>
-    <string name="appearance_font_default">Par défaut</string>
-    <string name="appearance_font_default_subtitle">Système</string>
-    <string name="appearance_font_sn_pro_subtitle">Mono Moderne</string>
+    <!-- Google Sans Flex has Latin letters only; other scripts show in the system font. -->
+    <string name="appearance_font_google_sans_flex_subtitle">Alphabet latin uniquement</string>
+    <string name="appearance_font_system">Système</string>
+    <string name="appearance_font_system_subtitle">Toutes les langues</string>
+    <string name="appearance_font_sn_pro_subtitle">Arrondie</string>
     <!-- ══ Webhooks screen ══ -->
     <string name="webhooks_title_add">Ajouter un webhook</string>
     <string name="webhooks_title_edit">Modifier le webhook</string>

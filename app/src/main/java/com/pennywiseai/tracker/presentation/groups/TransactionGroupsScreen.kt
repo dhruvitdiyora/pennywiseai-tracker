@@ -50,6 +50,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.sumByCurrency
 import dev.chrisbanes.haze.HazeState
@@ -182,7 +183,8 @@ fun TransactionGroupsScreen(
                         GroupRow(
                             summary = summary,
                             position = ListItemPosition.from(index, groups.size),
-                            onClick = { onNavigateToGroupDetail(summary.group.id) }
+                            onClick = { onNavigateToGroupDetail(summary.group.id) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -211,12 +213,14 @@ fun TransactionGroupsScreen(
 private fun GroupRow(
     summary: GroupSummary,
     position: ListItemPosition,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
 
     GroupedRow(
         position = position,
+        modifier = modifier,
         containerColor = glassRowColor(),
         onClick = onClick,
         contentPadding = PaddingValues(Dimensions.Padding.cardCompact),

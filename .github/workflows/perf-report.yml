@@ -1,0 +1,119 @@
+name: Performance Report
+
+# Report-only: nothing here blocks a merge. Emulator timings are too noisy to gate on;
+# the gate (scripts/perf-report.sh --gate) runs on a calibrated physical device instead.
+# See docs/performance.md.
+#
+# Not on PRs: APK Size prints absolute sizes with no baseline to compare against, so
+# a weekly trend (or a manual run on a branch) says as much for far fewer runner minutes.
+
+on:
+  workflow_dispatch:
+  schedule:
+  - cron: '0 3 * * 1' # Mondays
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dorg.gradle.caching=true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk-size:
+    name: APK Size
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: platform-tools
+
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+
+    - name: Build standard release (unsigned)
+      run: ./gradlew :app:assembleStandardRelease --build-cache
+
+    - name: Report
+      run: |
+        apks=()
+        for apk in app/build/outputs/apk/standard/release/*{arm64-v8a,universal}*.apk; do apks+=(--apk "$apk"); done
+        python3 scripts/perf_report.py "${apks[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  emulator-benchmarks:
+    name: Emulator Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        packages: platform-tools
+
+    - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+
+    - name: Enable KVM
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    # API 34+: below it, resetting compilation reinstalls the app and wipes the seed.
+    - name: Run startup and scroll benchmarks
+      uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+      with:
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_6
+        ram-size: 4096M
+        disk-size: 6000M
+        emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+        disable-animations: true
+        script: >-
+          ./gradlew :baselineprofile:connectedStandardBenchmarkReleaseAndroidTest --build-cache
+          -Pandroid.testInstrumentationRunnerArguments.class=com.pennywiseai.baselineprofile.PerformanceBenchmarks#startupProfile,com.pennywiseai.baselineprofile.PerformanceBenchmarks#scrollProfile
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.skipBenchmarksOnEmulator=false
+
+    - name: Report
+      if: always()
+      run: |
+        { echo "_Emulator numbers: compare runs of this job only, never a phone._"; echo
+          python3 scripts/perf_report.py --results baselineprofile/build/outputs/connected_android_test_additional_output
+        } | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: benchmark-results
+        path: baselineprofile/build/outputs/connected_android_test_additional_output/
+        retention-days: 30

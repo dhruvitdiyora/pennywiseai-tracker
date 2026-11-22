@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -57,8 +58,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.loan_dark
-import com.pennywiseai.tracker.ui.theme.loan_light
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
@@ -95,7 +94,7 @@ internal fun TxnDetailMarkAsLoanSheet(
         parsedLoanAmount <= transactionAmount
 
     val scheme = MaterialTheme.colorScheme
-    val loanColor = if (isAppInDarkTheme()) loan_dark else loan_light
+    val loanColor = MaterialTheme.colorScheme.loan
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     TxnGlassSheet(onDismissRequest = onDismiss, sheetState = sheetState) {

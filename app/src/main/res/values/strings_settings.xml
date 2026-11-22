@@ -7,7 +7,7 @@
     <!-- Shared dialog actions -->
     <string name="settings_action_cancel">Cancel</string>
     <string name="settings_action_ok">OK</string>
-    <string name="settings_action_done">Done</string>
+
 
     <!-- Personalization -->
     <string name="settings_personalization_section">Personalization</string>
@@ -29,12 +29,17 @@
     <string name="settings_exchange_rates_subtitle">View and customize rates</string>
     <string name="settings_card_spend_as_expense_title">Count card spend as expense</string>
     <string name="settings_card_spend_as_expense_subtitle">Include credit-card spend in \"Spent this month\"</string>
+    <string name="settings_atm_cash_to_wallet_title">Send ATM cash to my Cash wallet</string>
+    <string name="settings_atm_cash_to_wallet_subtitle">On: cash you take out goes to your Cash wallet and isn\'t counted as spending. Off: it counts as spending right away.</string>
     <string name="settings_default_currency_title">Default Currency</string>
     <string name="settings_default_currency_subtitle">Currency used for conversions</string>
+    <string name="settings_budget_convert_title">Convert your budgets?</string>
+    <string name="settings_budget_convert_message">Your budget limits were in %1$s and now read as %2$s. Convert them at the latest available rate (%3$s), or keep the same numbers.</string>
+    <string name="settings_budget_convert_confirm">Convert</string>
+    <string name="settings_budget_convert_keep">Keep numbers</string>
     <string name="settings_main_account_title">Main Account</string>
     <string name="settings_main_account_subtitle">Sets your default currency</string>
     <string name="settings_main_account_not_set">Not set</string>
-    <string name="settings_currency_field_label">Currency</string>
     <string name="settings_number_format_title">Number Format</string>
     <string name="settings_number_format_subtitle">How large amounts are grouped</string>
     <string name="settings_number_format_auto">Auto</string>
@@ -47,10 +52,10 @@
     <string name="settings_date_format_subtitle">How dates are shown</string>
 
     <!-- Budget -->
-    <string name="settings_budget_section">Budget</string>
     <string name="settings_budget_cycle_title">Budget Cycle Start Day</string>
-    <string name="settings_budget_cycle_subtitle">Shifts the start of each monthly budget period; e.g. 25 means your cycle runs 25th → 24th</string>
     <string name="settings_budget_cycle_dialog_body">Pick the day each monthly budget cycle starts. e.g. 25 means the cycle runs from the 25th through the 24th of the next month.</string>
+    <string name="settings_budget_cycle_last_working_day">Last working day of the month</string>
+    <string name="settings_budget_cycle_last_working_day_short">Last working day</string>
 
     <!-- Contacts -->
     <string name="settings_contacts_section">Contacts</string>
@@ -99,13 +104,18 @@
     <string name="settings_folder_backup_title">Automatic Folder Backup</string>
     <string name="settings_folder_backup_subtitle_enabled">Daily backup at 2:00 AM to your chosen folder</string>
     <string name="settings_folder_backup_subtitle_disabled">Save a backup to a folder every day at 2:00 AM</string>
-    <string name="settings_export_include_receipts_title">Include receipt photos</string>
-    <string name="settings_export_include_receipts_subtitle">Add attached receipt photos to exported backups (larger file)</string>
-    <string name="settings_folder_backup_include_receipts_title">Include receipt photos in automatic backups</string>
+    <string name="settings_export_include_receipts_title">Include receipts</string>
+    <string name="settings_export_include_receipts_subtitle">Receipt photos and PDFs go in the backup, which makes it larger</string>
+    <string name="settings_folder_backup_include_receipts_title">Include receipts in automatic backups</string>
     <string name="settings_folder_backup_include_receipts_subtitle">Makes each daily backup larger</string>
     <string name="settings_backup_now_title">Back Up Now</string>
     <!-- %1$s = date and time of the last backup -->
     <string name="settings_backup_now_last_backup">Last backup: %1$s</string>
+    <!-- %1$s = date and time of the last backup, %2$d = PDF receipts it left out -->
+    <plurals name="settings_backup_now_last_backup_skipped_receipts">
+        <item quantity="one">Last backup: %1$s. %2$d PDF receipt was left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+        <item quantity="other">Last backup: %1$s. %2$d PDF receipts were left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+    </plurals>
     <string name="settings_backup_now_subtitle">Run a backup to your folder now</string>
     <string name="settings_change_backup_folder_title">Change Backup Folder</string>
     <string name="settings_change_backup_folder_subtitle">Pick a different folder for automatic backups</string>
@@ -179,6 +189,10 @@
     <!-- Data Management → Backup / import status -->
     <string name="settings_backup_status_title">Backup Status</string>
     <string name="settings_backup_created_choose">Backup created successfully! Choose where to save it.</string>
+    <plurals name="settings_backup_created_skipped_receipts">
+        <item quantity="one">Backup created, but %d PDF receipt was left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+        <item quantity="other">Backup created, but %d PDF receipts were left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+    </plurals>
     <!-- %1$s = technical error detail -->
     <string name="settings_export_failed">Export failed: %1$s</string>
     <string name="settings_export_error">Export error: %1$s</string>
@@ -187,6 +201,14 @@
     <string name="settings_importing_backup">Importing backup...</string>
     <string name="settings_import_backup_success">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates.</string>
     <string name="settings_import_backup_success_with_skipped_rows">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported.</string>
+    <plurals name="settings_import_backup_success_skipped_receipts">
+        <item quantity="one">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipt was too large to restore.</item>
+        <item quantity="other">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipts were too large to restore.</item>
+    </plurals>
+    <plurals name="settings_import_backup_success_skipped_rows_and_receipts">
+        <item quantity="one">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipt was too large to restore.</item>
+        <item quantity="other">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipts were too large to restore.</item>
+    </plurals>
     <string name="settings_import_failed">Import failed: %1$s</string>
     <string name="settings_import_error">Import error: %1$s</string>
     <string name="settings_importing_transactions">Importing transactions...</string>
@@ -197,7 +219,15 @@
     <string name="settings_folder_select_first">Select a backup folder first</string>
     <string name="settings_folder_not_writable">Cannot write to the selected backup folder</string>
     <string name="settings_folder_backup_saved">Backup saved to folder</string>
+    <plurals name="settings_folder_backup_saved_skipped_receipts">
+        <item quantity="one">Backup saved to folder. %d PDF receipt was left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+        <item quantity="other">Backup saved to folder. %d PDF receipts were left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+    </plurals>
     <string name="settings_folder_backup_enabled">Automatic folder backup enabled. Backups run daily at 2:00 AM.</string>
+    <plurals name="settings_folder_backup_enabled_skipped_receipts">
+        <item quantity="one">Automatic folder backup enabled. Backups run daily at 2:00 AM. %d PDF receipt was left out of the first one (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+        <item quantity="other">Automatic folder backup enabled. Backups run daily at 2:00 AM. %d PDF receipts were left out of the first one (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
+    </plurals>
 
     <!-- Data Management → Save backup dialog -->
     <string name="settings_save_backup_title">Save Backup</string>
@@ -270,6 +300,53 @@
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <string name="settings_app_version">PennyWise v%1$s</string>
 
+    <!-- Settings hub: section headers -->
+    <string name="settings_hub_money">Your money</string>
+    <string name="settings_hub_privacy_data">Privacy &amp; data</string>
+    <string name="settings_hub_advanced">Advanced</string>
+
+    <!-- Settings hub: what each page holds. Keep to one line. -->
+    <string name="settings_tracking_title">Automatic tracking</string>
+    <string name="settings_tracking_summary">SMS and bank app notifications</string>
+    <string name="settings_accounts_categories_title">Accounts &amp; categories</string>
+    <string name="settings_accounts_categories_summary">Smart rules, card spending, contacts</string>
+    <string name="settings_planning_title">Planning</string>
+    <string name="settings_planning_summary">Budgets, subscriptions, recurring, loans</string>
+    <string name="settings_currency_summary">Default currency, conversion, rates</string>
+    <string name="settings_formats_title">Language &amp; formats</string>
+    <string name="settings_formats_summary">Language, numbers, dates</string>
+    <string name="settings_notifications_summary">Daily summary, alert types</string>
+    <string name="settings_security_summary">App lock, hiding amounts</string>
+    <string name="settings_data_summary">Backup, restore, import, delete</string>
+    <string name="settings_ai_summary">On-device chat, connecting AI apps</string>
+    <string name="settings_developer_summary">Webhooks, technical details</string>
+
+    <!-- Settings pages: the short explanation at the top of each page -->
+    <string name="settings_tracking_intro">PennyWise reads bank messages and notifications right on this phone to add transactions for you.</string>
+    <string name="settings_accounts_categories_intro">Choose which accounts are tracked and how transactions get sorted.</string>
+    <string name="settings_planning_intro">Set limits and see what\'s coming up. The budget cycle also sets the period Home and Analytics show.</string>
+    <string name="settings_currency_intro">Every transaction keeps its original currency. Your default currency is used for totals and conversions, and Unified mode shows everything in one currency.</string>
+    <string name="settings_formats_intro">Choose how text, amounts and dates appear across the app.</string>
+    <string name="settings_notifications_intro">Choose what PennyWise tells you about. Each alert type can also be silenced on its own in system settings.</string>
+    <string name="settings_security_intro">Keep your finances private when someone else has your phone.</string>
+    <string name="settings_data_intro">Your data lives only on this phone, so back it up before you switch or reset your device.</string>
+    <string name="settings_ai_intro">AI chat runs entirely on your phone. Connected AI apps can read your data only while you allow it.</string>
+    <string name="settings_developer_intro">Tools for technical users. Webhooks send the data you select to a server you choose.</string>
+
+    <!-- Settings pages: groups and rows -->
+    <string name="settings_language_subtitle_device">Follows your phone\'s language</string>
+    <string name="settings_group_sms">SMS</string>
+    <string name="settings_group_app_notifications">App notifications</string>
+    <string name="settings_group_backup">Backup</string>
+    <string name="settings_group_auto_backup">Automatic backup</string>
+    <string name="settings_group_import">Import</string>
+    <string name="settings_group_danger">Danger zone</string>
+    <!-- %1$s = date range of the current budget cycle, e.g. Nov 15 – Dec 14 -->
+    <string name="settings_budget_cycle_current">Current cycle: %1$s</string>
+    <string name="settings_subscriptions_subtitle">Bills and plans that renew on their own</string>
+    <string name="settings_notification_types_title">Alert types</string>
+    <string name="settings_notification_types_subtitle">Turn each kind of alert on or off in system settings</string>
+
     <!-- ══ Appearance screen ══ -->
     <string name="appearance_title">Appearance</string>
     <string name="appearance_back">Back</string>
@@ -281,14 +358,29 @@
 
     <!-- Theme style -->
     <string name="appearance_style_dynamic">Dynamic</string>
-    <string name="appearance_style_dynamic_subtitle">Wallpaper Colors</string>
     <string name="appearance_style_default">Default</string>
-    <string name="appearance_style_default_subtitle">Rose Pine Colors</string>
+
+    <!-- Fixed palettes ported from Mihon: proper names, not translated -->
+    <string name="appearance_theme_catppuccin" translatable="false">Catppuccin</string>
+    <string name="appearance_theme_green_apple" translatable="false">Green Apple</string>
+    <string name="appearance_theme_lavender" translatable="false">Lavender</string>
+    <string name="appearance_theme_midnight_dusk" translatable="false">Midnight Dusk</string>
+    <string name="appearance_theme_nord" translatable="false">Nord</string>
+    <string name="appearance_theme_strawberry_daiquiri" translatable="false">Strawberry Daiquiri</string>
+    <string name="appearance_theme_tako" translatable="false">Tako</string>
+    <string name="appearance_theme_teal_turquoise" translatable="false">Teal &amp; Turquoise</string>
+    <string name="appearance_theme_tidal_wave" translatable="false">Tidal Wave</string>
+    <string name="appearance_theme_yin_yang" translatable="false">Yin &amp; Yang</string>
+    <string name="appearance_theme_yotsuba" translatable="false">Yotsuba</string>
+    <string name="appearance_theme_tokyo_night" translatable="false">Tokyo Night</string>
+    <string name="appearance_theme_monochrome" translatable="false">Monochrome</string>
 
     <!-- Toggles -->
     <string name="appearance_amoled_title">AMOLED Black</string>
     <string name="appearance_amoled_subtitle">Use pure black background for deeper contrast</string>
     <string name="appearance_blur_title">Blur Effects</string>
+    <string name="appearance_red_spending_title">Red for spending</string>
+    <string name="appearance_red_spending_subtitle">Show money you spend in red. Turn off for plain text, with red only for problems.</string>
     <string name="appearance_blur_subtitle">Enable glassmorphism blur effects in UI components</string>
 
     <!-- Navigation -->
@@ -307,9 +399,11 @@
 
     <!-- Fonts -->
     <string name="appearance_fonts_section">Fonts</string>
-    <string name="appearance_font_default">Default</string>
-    <string name="appearance_font_default_subtitle">System</string>
-    <string name="appearance_font_sn_pro_subtitle">Modern Mono</string>
+    <!-- Google Sans Flex has Latin letters only; other scripts show in the system font. -->
+    <string name="appearance_font_google_sans_flex_subtitle">Latin only</string>
+    <string name="appearance_font_system">System</string>
+    <string name="appearance_font_system_subtitle">All languages</string>
+    <string name="appearance_font_sn_pro_subtitle">Rounded</string>
 
     <!-- ══ Webhooks screen ══ -->
     <string name="webhooks_title">Webhooks</string>
@@ -449,7 +543,7 @@
     <!-- Privacy & Data -->
     <string name="faq_privacy_section">Privacy &amp; Data</string>
     <string name="faq_data_secure_question">Is my financial data secure?</string>
-    <string name="faq_data_secure_answer">Yes! All data stays on your device. We don\'t have servers or cloud storage. The AI model runs locally for complete privacy.</string>
+    <string name="faq_data_secure_answer">Yes. Your transactions and SMS are stored only on your phone, and the AI model runs on it too. The app goes online only to download the model, fetch exchange rates, and, if you turn it on, let an AI assistant you connect ask your phone questions through a relay that stores none of the answers.</string>
     <string name="faq_backup_question">Can I backup my data?</string>
     <string name="faq_backup_answer">Currently, data is stored locally only. Export/backup features are planned for future updates.</string>
     <string name="faq_data_access_question">What data does the app access?</string>

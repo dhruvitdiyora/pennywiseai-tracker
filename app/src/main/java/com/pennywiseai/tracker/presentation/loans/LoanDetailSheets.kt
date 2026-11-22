@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
@@ -154,7 +155,9 @@ internal fun RecordPaymentBottomSheet(
     var manualAmount by remember { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val manualParsed = manualAmount.toBigDecimalOrNull()
-    val candidates = recentUnlinkedTransactions.take(MAX_LINK_CANDIDATES)
+    // Every candidate, scrolling in its own window so older ones are reachable (#1308)
+    // and manual entry below stays in view.
+    val candidates = recentUnlinkedTransactions
 
     PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
@@ -185,7 +188,11 @@ internal fun RecordPaymentBottomSheet(
             if (candidates.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     LoanSheetSectionLabel(stringResource(R.string.loan_detail_link_existing))
-                    GroupedList {
+                    GroupedList(
+                        modifier = Modifier
+                            .heightIn(max = Dimensions.Component.dialogListMaxHeight)
+                            .verticalScroll(rememberScrollState())
+                    ) {
                         candidates.forEachIndexed { index, txn ->
                             ListItemCardV2(
                                 title = txn.merchantName,
@@ -246,5 +253,3 @@ private fun LoanSheetSectionLabel(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
-
-private const val MAX_LINK_CANDIDATES = 5

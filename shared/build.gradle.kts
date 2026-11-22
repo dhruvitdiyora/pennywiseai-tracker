@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.dependency.analysis)
 }
 
 kotlin {
@@ -33,7 +34,6 @@ kotlin {
                 implementation(libs.kotlinx.serialization.json)
                 implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1") // same as parser-core's
                 implementation(libs.androidx.room.runtime)
-                implementation(libs.androidx.sqlite.bundled)
                 implementation(project(":parser-core"))
             }
         }
@@ -41,7 +41,14 @@ kotlin {
             dependencies {
                 implementation(kotlin("test"))
                 implementation(libs.kotlinx.coroutines.test)
+                // SharedDatabaseMigrationTest opens a real SQLite. Test-only, so the APK stays free of it.
+                implementation(libs.androidx.sqlite.bundled)
             }
+        }
+        getByName("androidHostTest").dependencies {
+            // The Android bundled-SQLite artifact ships device JNI only; its JVM twin (same version,
+            // same classes) carries host natives, so the migration test runs a real SQLite here.
+            runtimeOnly(libs.androidx.sqlite.bundled.jvm)
         }
         val androidMain by getting {
             // Bank SMS parsers are platform code in parser-core (no common API),
@@ -52,7 +59,12 @@ kotlin {
             }
         }
         if (org.jetbrains.kotlin.konan.target.HostManager.hostIsMac) {
-            iosMain { kotlin.srcDir("src/bankParserMain/kotlin") }
+            iosMain {
+                kotlin.srcDir("src/bankParserMain/kotlin")
+                // iOS only: Android uses the app's framework driver, and in commonMain this
+                // put a 1.25 MB native SQLite per ABI into every Android APK.
+                dependencies { implementation(libs.androidx.sqlite.bundled) }
+            }
         }
     }
 }

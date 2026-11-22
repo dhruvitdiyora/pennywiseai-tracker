@@ -1,16 +1,20 @@
 package com.pennywiseai.tracker.data.backup
 
 import kotlinx.serialization.encodeToString
-import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
-
 import android.content.Context
 import android.os.Build
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.SCHEMA_VERSION
 import com.pennywiseai.tracker.data.database.entity.*
+import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
+import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
+import com.pennywiseai.tracker.data.preferences.TaughtTemplatesStore
+import com.pennywiseai.tracker.data.preferences.TrackedNotificationAppsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.webhook.WebhookPreferences
+import com.pennywiseai.tracker.utils.appLanguageTags
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -24,16 +28,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 // OutOfMemoryError isn't an Exception: without this, too many photos crash the app.
-private const val TOO_LARGE = "Export failed: too many receipt photos for one backup. Turn off \"Include receipt photos\" and try again."
+private const val TOO_LARGE = "Export failed: too many receipts for one backup. Turn off \"Include receipts\" and try again."
 
 @Singleton
 class BackupExporter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val database: PennyWiseDatabase,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val ignoredAccountsStore: IgnoredAccountsStore
+    private val ignoredAccountsStore: IgnoredAccountsStore,
+    private val trackedNotificationAppsStore: TrackedNotificationAppsStore,
+    private val learnedSendersStore: LearnedSendersStore,
+    private val webhookPreferences: WebhookPreferences
 ) {
-    
+
     /**
      * Export complete app data as JSON bytes, for callers that encrypt or
      * upload it themselves (cloud backup).
@@ -62,7 +69,7 @@ class BackupExporter @Inject constructor(
         includeReceipts: Boolean = false
     ): ExportResult {
         return try {
-            val backup = createBackup(privacy, includeReceipts)
+            val (backup, skippedReceipts) = createBackup(privacy, includeReceipts)
             val file = createBackupFile()
             try {
                 // Streamed so the photos aren't held twice more as one big JSON string.
@@ -71,7 +78,7 @@ class BackupExporter @Inject constructor(
                 file.delete() // don't leave a partial backup in cache
                 throw e
             }
-            ExportResult.Success(file)
+            ExportResult.Success(file, skippedReceipts)
         } catch (e: Exception) {
             ExportResult.Error("Export failed: ${e.message}")
         } catch (e: OutOfMemoryError) {
@@ -79,11 +86,8 @@ class BackupExporter @Inject constructor(
         }
     }
 
-    
-    /**
-     * Create backup data structure
-     */
-    private suspend fun createBackup(privacy: ExportPrivacy, includeReceipts: Boolean): PennyWiseBackup {
+    /** Creates the backup, and counts the PDF receipts too large to go in it. */
+    private suspend fun createBackup(privacy: ExportPrivacy, includeReceipts: Boolean): Pair<PennyWiseBackup, Int> {
         // Get all database data
         val transactions = database.transactionDao().getAllTransactions().first()
         val categories = database.categoryDao().getAllCategories().first()
@@ -118,7 +122,15 @@ class BackupExporter @Inject constructor(
         
         // Get preferences from repository
         val prefs = userPreferencesRepository.userPreferences.first()
-        val systemPrompt = userPreferencesRepository.getSystemPrompt().first()
+        // Free text the user wrote: FULL only, like every other piece of PII.
+        val systemPrompt = if (privacy == ExportPrivacy.FULL) userPreferencesRepository.getSystemPrompt().first() else null
+        val full = privacy == ExportPrivacy.FULL
+        val settings = userPreferencesRepository.exportSettings(full).copy(
+            webhookIntervalHours = webhookPreferences.intervalHours.first(),
+            appLanguage = context.appLanguageTags(),
+            trackedNotificationApps = if (full) trackedNotificationAppsStore.all().sorted() else null,
+            learnedSenders = if (full) learnedSendersStore.raw().toSortedMap() else null
+        )
         val firstLaunchTime = userPreferencesRepository.getFirstLaunchTime().first()
         val hasShownReviewPrompt = userPreferencesRepository.getHasShownReviewPrompt().first()
         val lastReviewPromptTime = userPreferencesRepository.getLastReviewPromptTime().first()
@@ -126,7 +138,7 @@ class BackupExporter @Inject constructor(
         val lastScanPeriod = userPreferencesRepository.getLastScanPeriod().first()
         val smsScanUseCustomDate = userPreferencesRepository.getSmsScanUseCustomDate()
         val smsScanCustomDate = userPreferencesRepository.getSmsScanCustomDate()
-        
+
         // Calculate statistics
         val dateRange = if (transactions.isNotEmpty()) {
             val sorted = transactions.sortedBy { it.dateTime }
@@ -135,22 +147,22 @@ class BackupExporter @Inject constructor(
                 latest = sorted.last().dateTime.toString()
             )
         } else null
-        
+
         // Apply privacy settings if needed
         val finalTransactions = when (privacy) {
             ExportPrivacy.FULL -> transactions
             ExportPrivacy.MASKED -> transactions.map { it.copy(
                 smsBody = "[REDACTED]",
                 accountNumber = it.accountNumber?.takeLast(4)?.let { "****$it" }
-            )}
+            ) }
             ExportPrivacy.ANONYMOUS -> transactions.map { it.copy(
                 merchantName = "Merchant",
                 description = null,
                 smsBody = "[REDACTED]",
                 accountNumber = "****"
-            )}
+            ) }
         }
-        
+
         // Determine what's actually exported based on privacy mode
         // Rules are included in all modes as they contain no PII
         val exportedRules = rules
@@ -198,11 +210,12 @@ class BackupExporter @Inject constructor(
         val exportedRewardHints = if (privacy == ExportPrivacy.FULL) rewardHints else emptyList()
         // Receipt photos (#839): only when the caller opts in, and only in FULL
         // exports — a photo of a bill is exactly what masking is meant to hide.
-        val exportedReceipts = if (includeReceipts && privacy == ExportPrivacy.FULL) {
+        val collectedReceipts = if (includeReceipts && privacy == ExportPrivacy.FULL) {
             withContext(Dispatchers.IO) {
                 BackupReceipts.collect(context.filesDir, finalTransactions.mapNotNull { it.receiptPath })
             }
-        } else emptyList()
+        } else BackupReceipts.Collected(emptyList(), skipped = 0)
+        val exportedReceipts = collectedReceipts.receipts
 
         return PennyWiseBackup(
             metadata = BackupMetadata(
@@ -309,13 +322,17 @@ class BackupExporter @Inject constructor(
                     upiId = if (privacy == ExportPrivacy.FULL) userPreferencesRepository.upiId.first() else null,
                     dismissedRecurringSuggestions = if (privacy == ExportPrivacy.FULL) {
                         userPreferencesRepository.dismissedRecurringSuggestions.first().sorted()
+                    } else emptyList(),
+                    taughtTemplates = if (privacy == ExportPrivacy.FULL) {
+                        TaughtTemplatesStore(context).exported()
                     } else emptyList()
-                )
+                ),
+                settings = settings
             ),
             receipts = exportedReceipts
-        )
+        ) to collectedReceipts.skipped
     }
-    
+
     /**
      * Create backup file in cache directory
      */
@@ -324,7 +341,7 @@ class BackupExporter @Inject constructor(
         if (!exportDir.exists()) {
             exportDir.mkdirs()
         }
-        
+
         val timestamp = LocalDateTime.now().format(
             DateTimeFormatter.ofPattern("yyyy_MM_dd_HHmmss")
         )

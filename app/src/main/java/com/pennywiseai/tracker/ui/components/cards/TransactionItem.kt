@@ -1,12 +1,11 @@
 package com.pennywiseai.tracker.ui.components.cards
 
-import com.pennywiseai.tracker.utils.AppDates
-
 import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,21 +35,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import android.view.HapticFeedbackConstants
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
-import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
 import com.pennywiseai.tracker.ui.components.SubtitleTag
@@ -66,14 +65,16 @@ import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.MerchantDisplayName
-import com.pennywiseai.tracker.utils.formatAmount
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 import java.util.Locale
 
 /**
@@ -97,6 +98,8 @@ import java.util.Locale
 fun TransactionItem(
     transaction: TransactionEntity,
     convertedAmount: BigDecimal? = null,
+    /** The part of a split row shown in a category-filtered list (#1192); shown instead of its amount. */
+    splitShare: BigDecimal? = null,
     displayCurrency: String? = null,
     showDate: Boolean = true,
     showTypeLabel: Boolean = true,
@@ -122,14 +125,16 @@ fun TransactionItem(
 ) {
     val view = LocalView.current
     val isDark = isAppInDarkTheme()
-    val amountColor = remember(transaction.transactionType, isDark) {
-        when (transaction.transactionType) {
-            TransactionType.INCOME -> if (!isDark) income_light else income_dark
-            TransactionType.EXPENSE -> if (!isDark) expense_light else expense_dark
-            TransactionType.CREDIT -> if (!isDark) credit_light else credit_dark
-            TransactionType.TRANSFER -> if (!isDark) transfer_light else transfer_dark
-            TransactionType.INVESTMENT -> if (!isDark) investment_light else investment_dark
-        }
+    val colorScheme = MaterialTheme.colorScheme
+    val amountColor = when (transaction.transactionType) {
+        TransactionType.INCOME -> colorScheme.income
+        TransactionType.EXPENSE -> containerColor
+            ?.let { colorScheme.contentColorFor(it) }
+            ?.takeIf { it.isSpecified }
+            ?: colorScheme.spending
+        TransactionType.CREDIT -> colorScheme.credit
+        TransactionType.TRANSFER -> colorScheme.transfer
+        TransactionType.INVESTMENT -> colorScheme.investment
     }
 
     // Accessibility sentence: the full date (and time) in the app's long-standing format.
@@ -171,6 +176,8 @@ fun TransactionItem(
     val categoryText = categoryLabel(transaction.category)
     val resources = LocalContext.current.resources
     val transferTitle = transferTitleOverride(transaction, resources)
+    // The part of a split row shown in a category-filtered list (#1192), named first.
+    val splitLabel = splitShare?.let { stringResource(R.string.txn_item_tag_split_of, transaction.formatAmount()) }
     val hasCategory = transaction.category.isNotBlank() &&
         !transaction.category.equals("Uncategorized", ignoreCase = true)
     val creditLabel = stringResource(R.string.txn_item_tag_credit)
@@ -201,6 +208,7 @@ fun TransactionItem(
     // Accessibility sentence (also the contract the screenshot test asserts).
     // It mirrors, in order, the chips drawn below.
     val subtitle = buildList {
+        splitLabel?.let(::add)
         add(dateTimeText)
         if (hasCategory) add(categoryText)
         typeLabel?.let(::add)
@@ -251,10 +259,12 @@ fun TransactionItem(
         }
     }
 
+    val nativeAmount = splitShare?.let { CurrencyFormatter.formatCurrency(it, transaction.currency) }
+        ?: transaction.formatAmount()
     val formattedAmount = if (convertedAmount != null && displayCurrency != null) {
         CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)
     } else {
-        transaction.formatAmount()
+        nativeAmount
     }
 
     val sharedTransitionScope = LocalSharedTransitionScope.current
@@ -472,7 +482,7 @@ fun TransactionItem(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "(${transaction.formatAmount()})",
+                            text = "($nativeAmount)",
                             style = PennyWiseText.amountSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -570,11 +580,14 @@ private fun transferTitleOverride(transaction: TransactionEntity, resources: Res
     val mine = transaction.accountNumber
     val from = transaction.fromAccount
     val to = transaction.toAccount
+    // A Cash wallet saved without an identifier has a blank last4: name it by its bank name instead.
+    val toLabel = to?.takeLast(4)?.ifBlank { transaction.toBankName.orEmpty() }
+    val fromLabel = from?.takeLast(4)?.ifBlank { transaction.fromBankName.orEmpty() }
     return when {
-        from != null && to != null && mine == from -> resources.getString(R.string.txn_item_transfer_to, to.takeLast(4))
-        from != null && to != null && mine == to -> resources.getString(R.string.txn_item_transfer_from, from.takeLast(4))
-        to != null && mine != to -> resources.getString(R.string.txn_item_transfer_to, to.takeLast(4))
-        from != null && mine != from -> resources.getString(R.string.txn_item_transfer_from, from.takeLast(4))
+        from != null && to != null && mine == from -> resources.getString(R.string.txn_item_transfer_to, toLabel)
+        from != null && to != null && mine == to -> resources.getString(R.string.txn_item_transfer_from, fromLabel)
+        to != null && mine != to -> resources.getString(R.string.txn_item_transfer_to, toLabel)
+        from != null && mine != from -> resources.getString(R.string.txn_item_transfer_from, fromLabel)
         else -> null
     }
 }

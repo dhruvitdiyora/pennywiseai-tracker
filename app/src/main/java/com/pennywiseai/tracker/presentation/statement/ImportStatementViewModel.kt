@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.statement
 
+import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import com.pennywiseai.tracker.BuildConfig
@@ -8,7 +9,7 @@ import com.pennywiseai.tracker.ui.UiText
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.preferences.BillingPreferences
 import com.pennywiseai.tracker.data.statement.ImportStatementUseCase
 import com.pennywiseai.tracker.data.statement.StatementAccount
 import com.pennywiseai.tracker.data.statement.StatementBalanceCheck
@@ -103,7 +104,7 @@ class ImportStatementViewModel @Inject constructor(
                     showPreview(Pending(read.transactions, account))
                 }
                 is ImportStatementUseCase.PdfRead.Error ->
-                    _uiState.value = ImportStatementUiState.Error(read.message)
+                    _uiState.value = ImportStatementUiState.Error(UiText.of(read.message))
                 is ImportStatementUseCase.PdfRead.PasswordRequired ->
                     _uiState.value = ImportStatementUiState.PasswordRequired(uri, read.wrongPassword)
             }
@@ -123,7 +124,7 @@ class ImportStatementViewModel @Inject constructor(
                 }
                 showMapping(rows, withNamedAccount(rows, saved ?: StatementTableParser.guessMapping(rows), accounts), accounts)
             } catch (e: ImportStatementUseCase.UnreadableFileException) {
-                _uiState.value = ImportStatementUiState.Error(e.text)
+                _uiState.value = ImportStatementUiState.Error(UiText.of(e.text))
             } catch (e: Exception) {
                 _uiState.value = ImportStatementUiState.Error(UiText.Res(R.string.import_statement_error_read))
             }

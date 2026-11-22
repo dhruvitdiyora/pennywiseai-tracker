@@ -1,7 +1,8 @@
 package com.pennywiseai.tracker.utils
 
 import com.pennywiseai.parser.core.bank.BankParserFactory
-import com.pennywiseai.tracker.data.preferences.NumberFormatStyle
+import com.pennywiseai.shared.domain.money.MinorUnits
+import com.pennywiseai.tracker.core.NumberFormatStyle
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Currency
@@ -52,11 +53,10 @@ object CurrencyFormatter {
     }
 
     /**
-     * Currencies whose ISO 4217 minor unit is 3 (three decimal places),
-     * e.g. Jordanian Dinar, Kuwaiti Dinar. Used so amounts aren't truncated
-     * to 2 decimals on the symbol/fallback display paths.
+     * Decimal places shown for [currencyCode]: 3 for the dinars/rials, else 2. The list lives in
+     * shared's [MinorUnits] so Android and iOS always agree on it.
      */
-    private val THREE_DECIMAL_CURRENCIES = setOf("JOD", "KWD", "BHD", "OMR")
+    private fun fractionDigits(currencyCode: String?): Int = currencyCode?.let(MinorUnits::digits) ?: 2
 
     /**
      * Currency symbol mapping for display
@@ -194,37 +194,53 @@ object CurrencyFormatter {
             return "${CURRENCY_SYMBOLS[currencyCode]}${formatAmount(amount, currencyCode)}"
         }
         return try {
-            val locale = groupingLocale(currencyCode)
-            val formatter = NumberFormat.getCurrencyInstance(locale)
-
-            // Set the currency if supported
-            try {
-                formatter.currency = Currency.getInstance(currencyCode)
-            } catch (e: Exception) {
+            val key = groupingLocale(currencyCode) to currencyCode
+            val prototype = currencyFormats[key]
+                ?: buildCurrencyFormat(key.first, currencyCode)?.also { currencyFormats[key] = it }
                 // If currency not supported, use symbol mapping
-                val symbol = CURRENCY_SYMBOLS[currencyCode] ?: currencyCode
-                return "$symbol${formatAmount(amount, currencyCode)}"
-            }
-
-            // Prefer our own symbol over the platform's so a formatted amount
-            // matches the picker / getCurrencySymbol (e.g. LKR renders as "Rs",
-            // SGD as "S$" instead of a bare "$"), while keeping the platform's
-            // locale-driven grouping and decimals.
-            (formatter as? java.text.DecimalFormat)?.let { df ->
-                CURRENCY_SYMBOLS[currencyCode]?.let { customSymbol ->
-                    val dfs = df.decimalFormatSymbols
-                    dfs.currencySymbol = customSymbol
-                    df.decimalFormatSymbols = dfs
-                }
-            }
-
-            applyFractionDigits(formatter, amount, currencyCode)
-            formatter.format(amount)
+                ?: return "${CURRENCY_SYMBOLS[currencyCode] ?: currencyCode}${formatAmount(amount, currencyCode)}"
+            // NumberFormat isn't thread-safe: format with a copy, never the cached one.
+            (prototype.clone() as NumberFormat)
+                .also { applyFractionDigits(it, amount, currencyCode) }
+                .format(amount)
         } catch (e: Exception) {
             // Fallback to symbol + amount
             val symbol = CURRENCY_SYMBOLS[currencyCode] ?: currencyCode
             "$symbol${formatAmount(amount, currencyCode)}"
         }
+    }
+
+    // Built once per locale and currency: a list formats every row, and building a
+    // NumberFormat reads locale data each time. Copying a built one is far cheaper.
+    // ponytail: unbounded, keyed by grouping locales (a handful) times currencies used.
+    private val currencyFormats = java.util.concurrent.ConcurrentHashMap<Pair<Locale, String>, NumberFormat>()
+    private val numberFormats = java.util.concurrent.ConcurrentHashMap<Pair<Locale, Int>, NumberFormat>()
+
+    /** Null when the platform doesn't know [currencyCode]. */
+    private fun buildCurrencyFormat(locale: Locale, currencyCode: String): NumberFormat? {
+        val formatter = NumberFormat.getCurrencyInstance(locale)
+        formatter.currency = try {
+            Currency.getInstance(currencyCode)
+        } catch (e: Exception) {
+            return null
+        }
+
+        // Prefer our own symbol over the platform's so a formatted amount
+        // matches the picker / getCurrencySymbol (e.g. LKR renders as "Rs",
+        // SGD as "S$" instead of a bare "$"), while keeping the platform's
+        // locale-driven grouping and decimals.
+        (formatter as? java.text.DecimalFormat)?.let { df ->
+            CURRENCY_SYMBOLS[currencyCode]?.let { customSymbol ->
+                val dfs = df.decimalFormatSymbols
+                dfs.currencySymbol = customSymbol
+                df.decimalFormatSymbols = dfs
+            }
+        }
+
+        // Show decimals only if they exist
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = fractionDigits(currencyCode)
+        return formatter
     }
 
     /**
@@ -318,9 +334,16 @@ object CurrencyFormatter {
      * Formats just the numeric amount without currency symbol
      */
     private fun formatAmount(amount: BigDecimal, currencyCode: String? = null): String {
-        val formatter = NumberFormat.getNumberInstance(groupingLocale(currencyCode))
-        applyFractionDigits(formatter, amount, currencyCode)
-        return formatter.format(amount)
+        val decimals = fractionDigits(currencyCode)
+        val prototype = numberFormats.getOrPut(groupingLocale(currencyCode) to decimals) {
+            NumberFormat.getNumberInstance(groupingLocale(currencyCode)).apply {
+                minimumFractionDigits = 0
+                maximumFractionDigits = decimals
+            }
+        }
+        return (prototype.clone() as NumberFormat)
+            .also { applyFractionDigits(it, amount, currencyCode) }
+            .format(amount)
     }
 
     /**
@@ -328,7 +351,7 @@ object CurrencyFormatter {
      * every minor-unit digit ("₹398.60", never "₹398.6").
      */
     private fun applyFractionDigits(formatter: NumberFormat, amount: BigDecimal, currencyCode: String?) {
-        val digits = if (currencyCode != null && currencyCode in THREE_DECIMAL_CURRENCIES) 3 else 2
+        val digits = fractionDigits(currencyCode)
         val rounded = amount.setScale(digits, java.math.RoundingMode.HALF_EVEN)
         val hasFraction = rounded.stripTrailingZeros().scale() > 0
         formatter.maximumFractionDigits = digits
@@ -375,8 +398,9 @@ object CurrencyFormatter {
      * Resolves the effective currency for an account. Manual accounts store the
      * currency the user chose — trust it. SMS-tracked accounts fall back to the bank
      * parser's currency (their stored value may be the INR default even for a non-INR
-     * bank). Shared by Account Detail, onboarding, and Settings so the rule stays
-     * consistent everywhere.
+     * bank). With no parser for the bank, the stored value is all we know: a USD
+     * account must not become INR. Shared by Account Detail, onboarding, and Settings
+     * so the rule stays consistent everywhere.
      */
     fun resolveAccountCurrency(
         sourceType: String?,
@@ -386,7 +410,7 @@ object CurrencyFormatter {
         return if (sourceType == "MANUAL") {
             storedCurrency
         } else {
-            getBankBaseCurrency(bankName)
+            bankName?.let { BankParserFactory.getParserByName(it)?.getCurrency() } ?: storedCurrency
         }
     }
 

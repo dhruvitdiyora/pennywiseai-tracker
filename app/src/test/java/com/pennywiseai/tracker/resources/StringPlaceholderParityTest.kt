@@ -2,9 +2,9 @@ package com.pennywiseai.tracker.resources
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
 
 /**
  * Every translated string must use the same format placeholders as the English
@@ -21,8 +21,16 @@ import org.w3c.dom.Element
  */
 class StringPlaceholderParityTest {
 
-    private val resDir = File("src/main/res").takeIf { it.isDirectory }
-        ?: File("app/src/main/res")
+    /** Gradle runs tests from `app/`; an IDE may run them from the repo root. */
+    private val root = if (File("settings.gradle.kts").isFile) File(".") else File("..")
+
+    /** :app's res plus every feature module's, each with its own English source. */
+    private val resDirs: List<File> =
+        listOf(File(root, "app/src/main/res")) +
+            File(root, "feature").listFiles().orEmpty()
+                .map { File(it, "src/main/res") }
+                .filter { it.isDirectory }
+                .sortedBy { it.path }
 
     /** `%`, optional `N$` index, flags/width/precision, then the conversion. */
     private val format = Regex("""%(\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z])""")
@@ -77,7 +85,20 @@ class StringPlaceholderParityTest {
     }
 
     @Test
+    fun `feature module strings are checked too`() {
+        assertTrue(
+            "No feature/exchangerates/src/main/res found from ${root.absoluteFile.normalize()}; " +
+                "the test would silently skip feature-module translations.",
+            resDirs.any { it.invariantSeparatorsPath.endsWith("feature/exchangerates/src/main/res") },
+        )
+    }
+
+    @Test
     fun `translated strings use the same placeholders as English`() {
+        resDirs.forEach(::checkResDir)
+    }
+
+    private fun checkResDir(resDir: File) {
         val base = File(resDir, "values")
         assertTrue("Could not find res/values at ${resDir.absolutePath}", base.isDirectory)
 
@@ -98,6 +119,11 @@ class StringPlaceholderParityTest {
                     .orEmpty().sortedBy { it.name }
                     .forEach { file ->
                         val source = english[file.name] ?: return@forEach
+                        // Crowdin writes an empty <resources/> for a file with no
+                        // translations yet. A raw text check (not the parser) keeps
+                        // those out of the count without hiding a parsing break.
+                        val text = file.readText()
+                        if (!text.contains("<string") && !text.contains("<plurals")) return@forEach
                         localeFiles++
                         stringsIn(file).forEach { (key, translated) ->
                             val expected = source[key]?.let(::placeholders) ?: return@forEach

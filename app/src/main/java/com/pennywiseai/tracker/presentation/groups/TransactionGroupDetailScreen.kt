@@ -1,5 +1,19 @@
 package com.pennywiseai.tracker.presentation.groups
 
+import androidx.compose.foundation.layout.Row
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.presentation.loans.accentColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.pennywiseai.tracker.data.repository.GroupTotals
+import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.rememberBottomSheetState
@@ -216,6 +230,74 @@ fun TransactionGroupDetailScreen(
                     transactionCount = uiState.linkedTransactions.size,
                     modifier = Modifier.padding(bottom = Spacing.sm)
                 )
+            }
+
+            // Each account's part of the totals above, with the same figures and colours.
+            // One account would just repeat the total, so it shows from two up.
+            if (uiState.accountShares.size > 1) {
+                item {
+                    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                        ) {
+                            Text(
+                                stringResource(R.string.analytics_group_by_account),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            // With one kind of figure, the summary card above already names it.
+                            val mixedKinds = listOf<(GroupTotals) -> Map<String, Money>>({ it.expense }, { it.invested }, { it.income })
+                                .count { kind -> uiState.accountShares.any { share -> kind(share.totals).values.any { it.isPositive } } } > 1
+                            uiState.accountShares.forEach { share ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Text(
+                                        share.label ?: stringResource(R.string.add_sub_no_account),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        listOf(
+                                            Triple(share.totals.expense, MaterialTheme.colorScheme.spending, R.string.group_detail_expenses),
+                                            Triple(share.totals.invested, MaterialTheme.colorScheme.investment, R.string.group_detail_invested),
+                                            Triple(share.totals.income, MaterialTheme.colorScheme.income, R.string.group_detail_income)
+                                        ).forEach { (amounts, color, kind) ->
+                                            if (amounts.values.any { it.isPositive }) {
+                                                // Named, not only coloured: the kind sits beside each figure.
+                                                val kindLabel = stringResource(kind)
+                                                val figure = CurrencyFormatter.formatByCurrency(amounts)
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    modifier = Modifier.clearAndSetSemantics { contentDescription = "$kindLabel $figure" }
+                                                ) {
+                                                    if (mixedKinds) {
+                                                        Text(
+                                                            kindLabel,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                    Text(
+                                                        figure,
+                                                        style = PennyWiseText.amountRow,
+                                                        color = color
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             if (uiState.linkedTransactions.isNotEmpty()) {

@@ -22,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import coil3.compose.AsyncImage
+import android.net.Uri
+import com.pennywiseai.tracker.presentation.common.ReceiptPreview
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.DashedLine
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -33,17 +33,18 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 
 @Composable
 internal fun ReceiptAttachmentCard(
-    model: Any,
+    model: Uri,
     onView: () -> Unit,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
+    canOpen: Boolean = true,
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .txnGlass(MaterialTheme.shapes.large)
             .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onView),
+            .clickable(enabled = canOpen, onClick = onView),
         color = Color.Transparent,
         shape = MaterialTheme.shapes.large,
     ) {
@@ -64,11 +65,13 @@ internal fun ReceiptAttachmentCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.receipt_tap_to_view),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (canOpen) {
+                    Text(
+                        text = stringResource(R.string.receipt_tap_to_view),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 IconButton(onClick = onShare) {
                     Icon(
                         Icons.Default.Share,
@@ -77,16 +80,24 @@ internal fun ReceiptAttachmentCard(
                 }
             }
             DashedLine(color = MaterialTheme.colorScheme.outlineVariant)
-            AsyncImage(
-                model = model,
+            // A photo, or a PDF's first page.
+            ReceiptPreview(
+                uri = model,
                 contentDescription = stringResource(R.string.receipt),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = Dimensions.Component.receiptPreviewHeight)
                     .padding(top = Spacing.sm)
                     .clip(MaterialTheme.shapes.medium),
-                contentScale = ContentScale.Crop,
             )
+            if (!canOpen) {
+                Text(
+                    text = stringResource(R.string.txn_detail_receipt_no_pdf_viewer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.sm),
+                )
+            }
         }
     }
 }

@@ -1,12 +1,12 @@
 package com.pennywiseai.tracker.data.database
 
-import kotlinx.coroutines.runBlocking
-import androidx.sqlite.execSQL
-import androidx.sqlite.driver.AndroidSQLiteDriver
-import androidx.sqlite.SQLiteConnection
 import android.content.Context
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,11 +42,11 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     @Test
-    fun migration67To68_handlesPreexistingPersonColumnWithoutDuplicates() = runBlocking {
+    fun peopleMigration71To72_handlesPreexistingPersonColumnWithoutDuplicates() = runBlocking {
         db.execSQL("INSERT INTO `loans` (`person_name`) VALUES ('Example')")
 
-        PennyWiseDatabase.MIGRATION_67_68.migrate(db)
-        PennyWiseDatabase.MIGRATION_67_68.migrate(db)
+        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
+        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
 
         db.prepare("PRAGMA table_info(`loans`)").use { stmt ->
             val nameIndex = stmt.getColumnNames().indexOf("name")

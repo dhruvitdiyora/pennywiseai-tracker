@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
+import android.animation.ValueAnimator
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -16,15 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -33,6 +39,7 @@ import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -63,23 +70,29 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.getAccountType
-import com.pennywiseai.tracker.domain.model.icon
-import com.pennywiseai.tracker.presentation.accounts.AccountType
+import com.pennywiseai.tracker.domain.spending.RecurringCharge
+import com.pennywiseai.tracker.presentation.accounts.icon
+import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
+import com.pennywiseai.tracker.ui.animations.pwCollapse
+import com.pennywiseai.tracker.ui.animations.pwExpand
+import com.pennywiseai.tracker.ui.animations.rememberEntranceDone
+import com.pennywiseai.tracker.ui.animations.staggerDelayMs
 import com.pennywiseai.tracker.ui.components.*
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.SummaryCardV2
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.theme.*
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
-import com.pennywiseai.tracker.utils.AmountPrivacy
-import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.utils.formatAmount
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -185,7 +198,9 @@ private fun formatCompactSubscriptionDate(date: LocalDate, today: LocalDate): St
 fun SubscriptionsScreen(
     viewModel: SubscriptionsViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
-    onAddSubscriptionClick: () -> Unit = {}
+    onAddSubscriptionClick: () -> Unit = {},
+    // A tab root has no back arrow; opened over another screen (an insight's or a calendar bill's link), it needs one.
+    showBack: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
@@ -210,18 +225,8 @@ fun SubscriptionsScreen(
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
 
-    // Staggered entrance animation state — only animates on first composition
-    var hasAnimated by rememberSaveable { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val slideOffsetPx = with(density) { 30.dp.roundToPx() }
-
-    // Mark entrance animation as complete after all stagger delays have fired
-    LaunchedEffect(Unit) {
-        if (!hasAnimated) {
-            delay(600) // slightly after the last possible stagger
-            hasAnimated = true
-        }
-    }
+    // Staggered entrance — only animates on first composition
+    val hasAnimated = rememberEntranceDone()
 
     val context = LocalContext.current
     val undoLabel = stringResource(R.string.subscriptions_undo)
@@ -248,6 +253,14 @@ fun SubscriptionsScreen(
             snackbarHostState.showSnackbar(message = msg, duration = SnackbarDuration.Short)
             viewModel.clearMarkPaidMessage()
         }
+    }
+
+    // "Payment settled": the user's own mark-paid / link gets the row's check + haptic.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(uiState.settledSubscriptionId) {
+        val id = uiState.settledSubscriptionId ?: return@LaunchedEffect
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        try { if (ValueAnimator.areAnimatorsEnabled()) delay(SETTLED_HOLD_MILLIS) } finally { viewModel.clearSettled(id) }
     }
 
     // "Not recurring" on a suggestion, undoable.
@@ -337,17 +350,7 @@ fun SubscriptionsScreen(
         ) {
             // Total Monthly Subscriptions Summary (0ms delay)
             item {
-                val visible = remember { mutableStateOf(hasAnimated) }
-                LaunchedEffect(Unit) {
-                    if (!hasAnimated) { delay(0); visible.value = true }
-                }
-                AnimatedVisibility(
-                    visible = visible.value,
-                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(
-                        initialOffsetY = { slideOffsetPx },
-                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
-                    )
-                ) {
+                StaggeredEntrance(delayMs = 0L, skip = hasAnimated) {
                     // Expense subscriptions only, per currency (or in the display
                     // currency in unified mode): never one figure across currencies.
                     val expenseTotals = remember(
@@ -421,28 +424,19 @@ fun SubscriptionsScreen(
                     items = uiState.activeSubscriptions,
                     key = { _, item -> item.id }
                 ) { index, subscription ->
-                    val visible = remember { mutableStateOf(hasAnimated) }
-                    LaunchedEffect(Unit) {
-                        if (!hasAnimated) { delay((index + 1) * 50L); visible.value = true }
-                    }
-                    AnimatedVisibility(
-                        visible = visible.value,
-                        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + slideInVertically(
-                            initialOffsetY = { slideOffsetPx },
-                            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
-                        )
-                    ) {
+                    StaggeredEntrance(delayMs = staggerDelayMs(index), skip = hasAnimated, modifier = Modifier.animateItem()) {
                         SwipeableSubscriptionItem(
                             subscription = subscription,
                             accounts = accounts,
                             isPaidThisCycle = subscription.id in uiState.paidThisCycleIds,
+                            settled = subscription.id == uiState.settledSubscriptionId,
                             convertedAmount = uiState.convertedAmounts[subscription.id],
                             displayCurrency = uiState.displayCurrency,
                             onTap = { markPaidTarget = subscription },
                             onHide = { viewModel.hideSubscription(subscription.id) },
                             onMarkAsEnded = { viewModel.markAsEnded(subscription.id) },
-                            onEdit = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged ->
-                                viewModel.updateSubscription(subscription.id, merchantName, amount, nextDate, category, billingCycle, account, accountChanged)
+                            onEdit = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade ->
+                                viewModel.updateSubscription(subscription.id, merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade)
                             },
                             onDelete = { viewModel.deleteSubscription(subscription.id) }
                         )
@@ -482,7 +476,8 @@ fun SubscriptionsScreen(
                     PennyWiseEmptyState(
                         icon = Icons.Default.Subscriptions,
                         headline = stringResource(R.string.subscriptions_empty_headline),
-                        description = stringResource(R.string.subscriptions_empty_description)
+                        description = stringResource(R.string.subscriptions_empty_description),
+                        mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bell, interactive = true) }
                     )
                 }
             }
@@ -523,6 +518,19 @@ fun SubscriptionsScreen(
     }
 }
 
+/** "3 of 12 paid · ₹4,500 left" for a plan with an end (#1061), null for one that keeps renewing. */
+@Composable
+internal fun paymentsProgress(subscription: SubscriptionEntity): String? {
+    val total = subscription.totalPayments ?: return null
+    val left = RecurringCharge.amountLeft(subscription) ?: return null
+    return stringResource(
+        R.string.subscriptions_payments_progress,
+        subscription.paymentsMade,
+        total,
+        CurrencyFormatter.formatCurrency(left, subscription.currency)
+    )
+}
+
 /** Suggestions shown before "Show all". */
 private const val SUGGESTIONS_PREVIEW = 3
 
@@ -557,7 +565,7 @@ private fun EndedSubscriptionsSection(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(visible = expanded, enter = pwExpand(), exit = pwCollapse()) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 endedSubscriptions.forEach { sub ->
                     EndedSubscriptionItem(
@@ -600,6 +608,13 @@ private fun EndedSubscriptionItem(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                subscription.totalPayments?.let { total ->
+                    Text(
+                        text = stringResource(R.string.subscriptions_payments_count, subscription.paymentsMade, total),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             TextButton(onClick = onReactivate, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.subscriptions_reactivate)) }
             IconButton(onClick = { showDeleteConfirm = true }, shapes = IconButtonDefaults.shapes()) {
@@ -859,9 +874,10 @@ internal fun SwipeableSubscriptionItem(
     displayCurrency: String? = null,
     onTap: () -> Unit = {},
     onEditRequested: (() -> Unit)? = null,
+    settled: Boolean = false,
     onHide: () -> Unit,
     onMarkAsEnded: () -> Unit = {},
-    onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean) -> Unit = { _, _, _, _, _, _, _ -> },
+    onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
     onDelete: () -> Unit = {}
 ) {
     // Display-only alias for the stored merchant (e.g. a resolved contact for
@@ -874,13 +890,10 @@ internal fun SwipeableSubscriptionItem(
     val requestEdit = { onEditRequested?.invoke() ?: run { showEditDialog = true } }
 
     // Money out reads in the expense colour, money in (an allowance, a top-up)
-    // in the income colour.
-    val isDark = isAppInDarkTheme()
-    val amountColor = when {
-        subscription.direction == SubscriptionDirection.INCOME ->
-            if (isDark) income_dark else income_light
-        else -> if (isDark) expense_dark else expense_light
-    }
+    // in the income colour, with a "+" so a recurring income reads apart without colour.
+    val isIncome = subscription.direction == SubscriptionDirection.INCOME
+    val amountColor = if (isIncome) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
+    val amountPrefix = if (isIncome) "+" else ""
 
     // Not rememberSaveable: a restored row (e.g. after Undo) must start at rest, or onDismiss re-fires.
     val threshold = SwipeToDismissBoxDefaults.positionalThreshold
@@ -913,6 +926,7 @@ internal fun SwipeableSubscriptionItem(
                     SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.error
                     else -> Color.Transparent
                 },
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "background color"
             )
             Box(
@@ -970,11 +984,13 @@ internal fun SwipeableSubscriptionItem(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Brand Icon
-                        BrandIcon(
-                            merchantName = subscription.merchantName,
-                            size = Dimensions.Icon.avatarLarge,
-                            showBackground = true
-                        )
+                        SettledCheck(settled = settled, size = Dimensions.Icon.avatarLarge) {
+                            BrandIcon(
+                                merchantName = subscription.merchantName,
+                                size = Dimensions.Icon.avatarLarge,
+                                showBackground = true
+                            )
+                        }
                         
                         // Content
                         Column(
@@ -1085,6 +1101,13 @@ internal fun SwipeableSubscriptionItem(
                                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                                     )
                                 }
+                                paymentsProgress(subscription)?.let { progress ->
+                                    SubscriptionPill(
+                                        text = progress,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 if (!subscription.smsBody.isNullOrBlank()) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.Chat,
@@ -1097,11 +1120,11 @@ internal fun SwipeableSubscriptionItem(
                                 }
                             }
                         }
-                        
+
                         if (convertedAmount != null && displayCurrency != null) {
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency),
+                                    text = CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = amountColor
@@ -1114,7 +1137,7 @@ internal fun SwipeableSubscriptionItem(
                             }
                         } else {
                             Text(
-                                text = subscription.formatAmount(),
+                                text = CurrencyFormatter.signed(amountPrefix, subscription.formatAmount()),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = amountColor
@@ -1189,7 +1212,7 @@ internal fun SwipeableSubscriptionItem(
                         }
                     }
                 }
-                
+
                 // SMS Body Display (expandable)
                 if (showSmsBody && !subscription.smsBody.isNullOrBlank()) {
                     GlassCard(
@@ -1209,7 +1232,7 @@ internal fun SwipeableSubscriptionItem(
                                 Icon(
                                     Icons.AutoMirrored.Filled.Chat,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(Dimensions.Icon.medium)
                                 )
                                 Spacer(modifier = Modifier.width(Spacing.sm))
@@ -1222,14 +1245,14 @@ internal fun SwipeableSubscriptionItem(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
-                            
+
                             Spacer(modifier = Modifier.height(Spacing.sm))
-                            
+
                             // SMS text in monospace font
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text(
                                     text = CurrencyFormatter.maskAmountsIn(subscription.smsBody),
@@ -1251,8 +1274,8 @@ internal fun SwipeableSubscriptionItem(
             subscription = subscription,
             accounts = accounts,
             onDismiss = { showEditDialog = false },
-            onSave = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged ->
-                onEdit(merchantName, amount, nextDate, category, billingCycle, account, accountChanged)
+            onSave = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade ->
+                onEdit(merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade)
                 showEditDialog = false
             }
         )
@@ -1289,7 +1312,7 @@ private fun EditSubscriptionDialog(
     subscription: SubscriptionEntity,
     accounts: List<AccountBalanceEntity> = emptyList(),
     onDismiss: () -> Unit,
-    onSave: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean) -> Unit
+    onSave: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int) -> Unit
 ) {
     var merchantName by remember { mutableStateOf(subscription.merchantName) }
     var amountText by remember { mutableStateOf(subscription.amount.toPlainString()) }
@@ -1331,9 +1354,19 @@ private fun EditSubscriptionDialog(
             try { BigDecimal(it) } catch (_: NumberFormatException) { null }
         }
     }
+    // Blank = no end. "Already paid" starts at the count so far and must leave a payment to make.
+    var totalPaymentsText by remember { mutableStateOf(subscription.totalPayments?.toString().orEmpty()) }
+    var paymentsMadeText by remember {
+        mutableStateOf(subscription.paymentsMade.takeIf { subscription.totalPayments != null }?.toString().orEmpty())
+    }
+    val totalPayments = totalPaymentsText.toIntOrNull()?.takeIf { it > 0 }
+    val paymentsMade = paymentsMadeText.toIntOrNull() ?: 0
+    val totalPaymentsError = totalPaymentsText.isNotEmpty() && totalPayments == null
+    val paymentsMadeError = totalPayments != null && paymentsMade >= totalPayments
     val isValid = merchantName.isNotBlank() &&
         parsedAmount != null &&
         parsedAmount > BigDecimal.ZERO &&
+        !totalPaymentsError && !paymentsMadeError &&
         (!parsedCycle.isCustom || customCycleCountInput.toLongOrNull()?.let {
             it in 1..Int.MAX_VALUE.toLong()
         } == true)
@@ -1342,7 +1375,9 @@ private fun EditSubscriptionDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.subscriptions_edit_title)) },
         text = {
+            // Scrolls so the last field stays reachable on a short screen with the keyboard up.
             Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 OutlinedTextField(
@@ -1451,6 +1486,36 @@ private fun EditSubscriptionDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                // Ends after N payments (#1061). Scheduled income is booked without counting, so expenses only.
+                if (subscription.direction == SubscriptionDirection.EXPENSE) {
+                    OutlinedTextField(
+                        value = totalPaymentsText,
+                        onValueChange = { totalPaymentsText = it.filter { c -> c.isDigit() }.take(3) },
+                        label = { Text(stringResource(R.string.subscriptions_edit_ends_after)) },
+                        isError = totalPaymentsError,
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (totalPaymentsText.isNotEmpty()) {
+                        OutlinedTextField(
+                            value = paymentsMadeText,
+                            onValueChange = { paymentsMadeText = it.filter { c -> c.isDigit() }.take(3) },
+                            label = { Text(stringResource(R.string.add_sub_already_paid)) },
+                            supportingText = if (paymentsMadeError) {
+                                { Text(stringResource(R.string.add_sub_already_paid_error)) }
+                            } else null,
+                            isError = paymentsMadeError,
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
 
                 // Funding account (#570). Marking this subscription paid moves
                 // the chosen account's balance; "No account" keeps it unlinked.
@@ -1499,7 +1564,7 @@ private fun EditSubscriptionDialog(
                                         Text(
                                             CurrencyFormatter.formatCurrency(account.balance, account.currency),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 },
@@ -1526,7 +1591,7 @@ private fun EditSubscriptionDialog(
                 enabled = isValid,
                 onClick = {
                     parsedAmount?.let { amt ->
-                        onSave(merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged)
+                        onSave(merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged, totalPayments, paymentsMade)
                     }
                 },
                 shapes = ButtonDefaults.shapes()
@@ -1566,4 +1631,3 @@ private fun SubscriptionItemSkeleton(
 ) {
     TransactionItemSkeleton(modifier = modifier)
 }
-

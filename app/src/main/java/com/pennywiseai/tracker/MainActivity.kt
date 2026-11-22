@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker
 
-import com.pennywiseai.tracker.utils.withLatinDigits
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -20,6 +19,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.pennywiseai.tracker.data.repository.AppLockRepository
 import com.pennywiseai.tracker.receiver.SmsBroadcastReceiver
+import com.pennywiseai.tracker.utils.withLatinDigits
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -30,6 +30,7 @@ class MainActivity : FragmentActivity() {
 
     companion object {
         const val EXTRA_OPEN_ADD_TRANSACTION = "com.pennywiseai.tracker.OPEN_ADD_TRANSACTION"
+        const val EXTRA_OPEN_UNRECOGNIZED = "com.pennywiseai.tracker.OPEN_UNRECOGNIZED"
 
         /** The quick add sheet's draft, carried into the full form by "More details". */
         const val EXTRA_ADD_AMOUNT = "com.pennywiseai.tracker.ADD_AMOUNT"
@@ -46,9 +47,16 @@ class MainActivity : FragmentActivity() {
 
         /** Goal widgets (#914): open a goal, the Budgets screen, or "New goal" there. */
         const val EXTRA_OPEN_GOAL_ID = "com.pennywiseai.tracker.OPEN_GOAL_ID"
+        const val EXTRA_OPEN_REVIEW = "com.pennywiseai.tracker.OPEN_REVIEW"
+        const val EXTRA_REVIEW_WEEK_START = "com.pennywiseai.tracker.REVIEW_WEEK_START"
+        // Set by the evening recap when Insights has an alert.
+        const val EXTRA_OPEN_INSIGHTS = "com.pennywiseai.tracker.OPEN_INSIGHTS"
         private const val KEY_LAUNCH_PENDING = "launch_request_pending"
         const val EXTRA_OPEN_BUDGETS = "com.pennywiseai.tracker.OPEN_BUDGETS"
         const val EXTRA_CREATE_GOAL = "com.pennywiseai.tracker.CREATE_GOAL"
+
+        /** A question said to the quick add mic: Chat opens with it in the box, not sent. */
+        const val EXTRA_CHAT_TEXT = "com.pennywiseai.tracker.CHAT_TEXT"
 
         /**
          * Deep link that jumps straight to Add Transaction: `pennywise://add`.
@@ -80,7 +88,12 @@ class MainActivity : FragmentActivity() {
     var sharedText by mutableStateOf<String?>(null)
         private set
 
+    // A question said to the quick add mic (its words wait in ChatDraftInbox): when it was asked.
+    var openChat by mutableStateOf<Long?>(null)
+        private set
+
     @Inject lateinit var appLockRepository: AppLockRepository
+    @Inject lateinit var chatDrafts: com.pennywiseai.tracker.data.manager.ChatDraftInbox
 
     // Pre-Android 13 in-app language (a no-op on 13+), then Latin digits.
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -117,7 +130,8 @@ class MainActivity : FragmentActivity() {
         val addShortcutCallback = { openAddTransaction = null }
         val sharedTextCallback = { sharedText = null }
 
-        registerQuickAddShortcut()
+        // A binder call to the system on every launch; nothing on screen waits for it.
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) { registerQuickAddShortcut() }
 
         setContent {
             PennyWiseApp(
@@ -128,7 +142,12 @@ class MainActivity : FragmentActivity() {
                 sharedText = sharedText,
                 onSharedTextHandled = sharedTextCallback,
                 widgetDestination = widgetDestination,
-                onWidgetDestinationHandled = { widgetDestination = null }
+                onWidgetDestinationHandled = { widgetDestination = null },
+                openChat = openChat,
+                onOpenChatHandled = {
+                    openChat = null
+                    chatDrafts.requestOpen()
+                }
             )
         }
     }
@@ -154,7 +173,8 @@ class MainActivity : FragmentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(
             KEY_LAUNCH_PENDING,
-            editTransactionId != null || openAddTransaction != null || sharedText != null || widgetDestination != null
+            editTransactionId != null || openAddTransaction != null || sharedText != null || widgetDestination != null ||
+                openChat != null
         )
     }
 
@@ -172,6 +192,15 @@ class MainActivity : FragmentActivity() {
         val goalId = intent.getLongExtra(EXTRA_OPEN_GOAL_ID, -1L)
         widgetDestination = when {
             goalId > 0 -> com.pennywiseai.tracker.navigation.GoalDetail(goalId)
+            intent.getBooleanExtra(EXTRA_OPEN_UNRECOGNIZED, false) ->
+                com.pennywiseai.tracker.navigation.UnrecognizedSms
+            intent.hasExtra(EXTRA_OPEN_REVIEW) ->
+                com.pennywiseai.tracker.navigation.Review(
+                    kind = intent.getStringExtra(EXTRA_OPEN_REVIEW) ?: "WEEK",
+                    weekStart = intent.getStringExtra(EXTRA_REVIEW_WEEK_START),
+                )
+            intent.getBooleanExtra(EXTRA_OPEN_INSIGHTS, false) ->
+                com.pennywiseai.tracker.navigation.Insights
             intent.getBooleanExtra(EXTRA_OPEN_BUDGETS, false) ->
                 com.pennywiseai.tracker.navigation.BudgetGroups(
                     createGoal = intent.getBooleanExtra(EXTRA_CREATE_GOAL, false),
@@ -193,6 +222,10 @@ class MainActivity : FragmentActivity() {
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             // Capped: it travels as a navigation argument and ends up as a note.
             sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.take(MAX_SHARED_TEXT)?.ifEmpty { null }
+        }
+        intent?.getStringExtra(EXTRA_CHAT_TEXT)?.take(MAX_SHARED_TEXT)?.let {
+            chatDrafts.put(it)
+            openChat = android.os.SystemClock.elapsedRealtime()
         }
         if (intent?.getBooleanExtra(EXTRA_OPEN_ADD_TRANSACTION, false) == true || intent.isAddDeepLink()) {
             openAddTransaction = com.pennywiseai.tracker.navigation.AddTransaction(

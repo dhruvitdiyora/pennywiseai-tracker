@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
+import com.pennywiseai.tracker.ui.components.cards.RolloverLine
+import com.pennywiseai.tracker.ui.components.cards.PaceInfo
+import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
 import androidx.compose.animation.core.tween
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.R
@@ -101,6 +104,7 @@ fun BudgetGroupsScreen(
     onNavigateToCategory: (category: String, yearMonth: String, currency: String) -> Unit = { _, _, _ -> },
     onNavigateToGoal: (Long) -> Unit = {},
     onNavigateToGoalEdit: (Long) -> Unit = {},
+    onNavigateToExchangeRates: () -> Unit = {},
     createGoalOnOpen: Boolean = false
 ) {
     val goalsSection: @Composable () -> Unit = {
@@ -222,7 +226,8 @@ fun BudgetGroupsScreen(
                 onCategoryClick = { category ->
                     val yearMonth = "%04d-%02d".format(uiState.selectedYear, uiState.selectedMonth)
                     onNavigateToCategory(category, yearMonth, uiState.currency)
-                }
+                },
+                onAddRate = onNavigateToExchangeRates
             )
         }
     }
@@ -338,7 +343,8 @@ private fun BudgetGroupsContent(
     onMoveGroupDown: (Long) -> Unit,
     onNavigateToHistory: (Long) -> Unit,
     onNavigateToDetail: (Long) -> Unit,
-    onCategoryClick: (String) -> Unit
+    onCategoryClick: (String) -> Unit,
+    onAddRate: () -> Unit = {}
 ) {
     val summary = uiState.summary ?: return
     val isCurrentMonth = YearMonth.of(uiState.selectedYear, uiState.selectedMonth) == YearMonth.now()
@@ -428,6 +434,7 @@ private fun BudgetGroupsContent(
                     onViewHistory = { onNavigateToHistory(groupSpending.group.budget.id) },
                     onViewDetails = { onNavigateToDetail(groupSpending.group.budget.id) },
                     onCategoryClick = onCategoryClick,
+                    onAddRate = onAddRate,
                     modifier = Modifier.animateItem()
                 )
             }
@@ -534,6 +541,7 @@ internal fun BudgetOverviewCard(
     onViewHistory: () -> Unit,
     onViewDetails: () -> Unit,
     onCategoryClick: (String) -> Unit,
+    onAddRate: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val budget = groupSpending.group.budget
@@ -614,7 +622,7 @@ internal fun BudgetOverviewCard(
                 }
             }
 
-            if (groupSpending.totalBudget > BigDecimal.ZERO) {
+            if (groupSpending.hasLimit) {
                 Spacer(modifier = Modifier.height(Spacing.xs))
                 BudgetHeroFigures(groupSpending = groupSpending, currency = currency)
                 Spacer(modifier = Modifier.height(Spacing.md))
@@ -639,6 +647,7 @@ internal fun BudgetOverviewCard(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
+                RolloverLine(groupSpending, currency, onAddRate = onAddRate)
             } else if (groupSpending.isTrackingAllExpenses) {
                 Spacer(modifier = Modifier.height(Spacing.xs))
                 BudgetCardCaption(text = stringResource(R.string.budgets_card_spent_label))
@@ -730,7 +739,7 @@ internal fun BudgetOverviewCard(
                         val catPctUsed = catSpending.percentageUsed
                         val catStatusColor: Color = when {
                             catPctUsed >= 90f -> MaterialTheme.colorScheme.error
-                            catPctUsed >= 70f -> MaterialTheme.colorScheme.tertiary
+                            catPctUsed >= 70f -> MaterialTheme.colorScheme.warning
                             else -> MaterialTheme.colorScheme.primary
                         }
 
@@ -841,6 +850,7 @@ private fun SpendingPaceChart(
     val spendingColor = if (isOverPace) themeColors.error else themeColors.primary
     val actualLabel = stringResource(R.string.budgets_chart_actual)
     val budgetPaceLabel = stringResource(R.string.budgets_chart_pace)
+    var showPaceInfo by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
             LineChart(
@@ -905,6 +915,11 @@ private fun SpendingPaceChart(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+              // Tapping the legend explains what "pace" means.
+              Row(
+                modifier = Modifier.paceInfoToggle { showPaceInfo = !showPaceInfo },
+                verticalAlignment = Alignment.CenterVertically
+              ) {
                 Box(
                     modifier = Modifier
                         .size(Dimensions.Component.legendDot)
@@ -930,7 +945,9 @@ private fun SpendingPaceChart(
                     style = MaterialTheme.typography.labelSmall,
                     color = themeColors.onSurfaceVariant
                 )
+              }
             }
+            PaceInfo(visible = showPaceInfo, text = stringResource(R.string.budget_pace_explainer))
         }
 }
 

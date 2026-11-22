@@ -1,11 +1,14 @@
 package com.pennywiseai.tracker.data.currency
 
+import com.pennywiseai.shared.domain.money.MinorUnits
 import com.pennywiseai.tracker.data.database.dao.ExchangeRateDao
 import com.pennywiseai.tracker.data.database.entity.ExchangeRateEntity
 import com.pennywiseai.tracker.core.TimeConstants
-import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -26,7 +29,7 @@ import javax.inject.Singleton
 class CurrencyConversionService @Inject constructor(
     private val exchangeRateDao: ExchangeRateDao,
     private val exchangeRateProvider: ExchangeRateProvider,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: CurrencyPreferences
 ) {
     private val backgroundScope = CoroutineScope(Dispatchers.IO)
 
@@ -87,7 +90,7 @@ class CurrencyConversionService @Inject constructor(
         }
 
         val rate = getExchangeRate(fromCurrency, toCurrency, forceRefresh) ?: return null
-        return amount.multiply(rate).setScale(2, RoundingMode.HALF_UP)
+        return amount.multiply(rate).setScale(MinorUnits.digits(toCurrency), RoundingMode.HALF_UP)
     }
 
     /**
@@ -400,6 +403,7 @@ class CurrencyConversionService @Inject constructor(
                 }
             }
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             // Log error but don't crash
             println("Failed to fetch exchange rate for $fromCurrency to $toCurrency: ${e.message}")
         }

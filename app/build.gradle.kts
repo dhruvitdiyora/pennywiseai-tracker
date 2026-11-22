@@ -1,5 +1,5 @@
-import java.util.Properties
 import org.gradle.api.tasks.PathSensitivity
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,12 +8,14 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.androidx.baselineprofile)
+    alias(libs.plugins.dependency.analysis)
 }
 
 android {
     namespace = "com.pennywiseai.tracker"
     compileSdk = 37
-    
+
     buildFeatures {
         buildConfig = true
     }
@@ -22,11 +24,11 @@ android {
         applicationId = "com.pennywiseai.tracker"
         minSdk = 26
         targetSdk = 36
-        versionCode = 108
-        versionName = "2.24.0"
+        versionCode = 110
+        versionName = "2.26.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        
+
         // Load RSA public key from local.properties
         val localPropertiesFile = rootProject.file("local.properties")
         if (localPropertiesFile.exists()) {
@@ -49,7 +51,7 @@ android {
                 create("release") {
                     val localProperties = Properties()
                     localProperties.load(localPropertiesFile.inputStream())
-                    
+
                     val keystorePath = localProperties.getProperty("RELEASE_STORE_FILE", "")
                     if (keystorePath.isNotEmpty()) {
                         storeFile = file(keystorePath)
@@ -61,7 +63,7 @@ android {
             }
         }
     }
-    
+
     flavorDimensions += "version"
     productFlavors {
         create("fdroid") {
@@ -102,7 +104,6 @@ android {
         }
     }
 
-
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -118,7 +119,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            
+
             // Only apply signing config to standard flavor
             for (flavor in productFlavors) {
                 if (flavor.name == "standard") {
@@ -130,7 +131,7 @@ android {
                     }
                 }
             }
-            
+
             // Include debug symbols for native crashes
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
@@ -154,6 +155,9 @@ android {
                 "META-INF/LICENSE.md",
                 "META-INF/LICENSE-notice.md",
                 "META-INF/NOTICE.md",
+                // BouncyCastle (via PDFBox) data files for post-quantum ciphers and X.509 path
+                // review. R8 strips every class that reads them, so they were 4 MB of dead APK.
+                "org/bouncycastle/**",
             )
         }
     }
@@ -172,8 +176,16 @@ android {
         }
     }
     lint {
-        abortOnError = false
+        // New errors fail the build; existing debt lives in the baseline.
+        // Refresh it with ./gradlew :app:updateLintBaselineStandardDebug.
+        abortOnError = true
+        baseline = file("lint-baseline.xml")
         checkReleaseBuilds = false
+        // Version-bump nags go stale as releases ship, and for the root gradle/
+        // files they record machine-specific paths in the baseline.
+        disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "NewerVersionAvailable")
+        // Crowdin fills translations after merge, so new strings ship untranslated.
+        warning += "MissingTranslation"
     }
 }
 
@@ -187,6 +199,43 @@ kotlin {
         // M3 Expressive (motionScheme, button shapes, LoadingIndicator, emphasized
         // type) is still @Experimental; the whole app is built on it.
         optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
+    }
+}
+
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_compiler_config.conf"))
+    // Opt-in stability/skippability reports (docs/performance.md):
+    // ./gradlew :app:compileStandardReleaseKotlin -PcomposeReports=true
+    if (providers.gradleProperty("composeReports").isPresent) {
+        reportsDestination = layout.buildDirectory.dir("compose-reports")
+        metricsDestination = layout.buildDirectory.dir("compose-metrics")
+    }
+}
+
+// Coverage, advisory: only with -Pcoverage, so the normal build stays uninstrumented.
+// ./gradlew -Pcoverage :app:koverXmlReportStandardDebug. See docs/architecture.md.
+// A bare -Pcoverage or -Pcoverage=true turns it on; -Pcoverage=false leaves it off.
+if (providers.gradleProperty("coverage").map { it.isEmpty() || it.toBoolean() }.getOrElse(false)) {
+    apply(plugin = "org.jetbrains.kotlinx.kover")
+}
+
+// A single profile for both flavors. Generation runs only when asked for
+// (docs/performance.md), never as part of assemble.
+baselineProfile {
+    mergeIntoMain = true
+}
+
+// The plugin's two profileable variants (benchmarkRelease measures, nonMinifiedRelease
+// generates) install beside any real build, and they alone carry the benchmark seed.
+// release has no isProfileable and no src/benchmarkSeed.
+val benchmarkBuildTypes = listOf("benchmarkRelease", "nonMinifiedRelease")
+android.sourceSets {
+    benchmarkBuildTypes.forEach { maybeCreate(it).kotlin.directories.add("src/benchmarkSeed/java") }
+}
+androidComponents.onVariants { variant ->
+    if (variant.buildType in benchmarkBuildTypes) {
+        variant.applicationId.set("com.pennywiseai.tracker.benchmark")
+        variant.sources.manifests.addStaticManifestFile("src/benchmarkSeed/AndroidManifest.xml")
     }
 }
 
@@ -215,6 +264,11 @@ tasks.matching { it.name.startsWith("merge") && it.name.contains("Assets") }.con
     dependsOn("copyChangelog")
 }
 
+// Dependency Analysis (buildHealth) reads the asset sources too.
+tasks.matching { it.name.startsWith("explodeAssetSource") }.configureEach {
+    dependsOn("copyChangelog")
+}
+
 // Lint tasks also need to depend on copyChangelog since they analyze generated assets
 tasks.matching { it.name.contains("lint") || it.name.contains("Lint") }.configureEach {
     dependsOn("copyChangelog")
@@ -224,22 +278,26 @@ dependencies {
     // Local modules
     implementation(project(":parser-core"))
     implementation(project(":shared"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":feature:exchangerates"))
+    implementation(project(":feature:learnedcategories"))
+    baselineProfile(project(":baselineprofile"))
 
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    
+
     // Material Icons Extended
     implementation(libs.androidx.compose.material.icons.extended)
-    
+
     // Splash Screen API
     implementation(libs.androidx.core.splashscreen)
-    
+
     // Lifecycle and ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -248,7 +306,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    
+
     // Kotlin Serialization
     implementation(libs.kotlinx.serialization.json)
 
@@ -256,10 +314,10 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
-    // AI access: WebSocket line to the relay (ADR 0002)
+    // AI access: WebSocket line to the relay (ADR 0002). The WebSockets plugin ships
+    // in ktor-client-core; ktor-client-websockets is an empty artifact.
     implementation(libs.ktor.client.okhttp) // platform TLS; CIO rejects Cloudflare certs
-    implementation(libs.ktor.client.websockets)
-    
+
     // DataStore
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.documentfile)
@@ -271,15 +329,15 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
-    
+
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.sqlite.framework) // AndroidSQLiteDriver (system SQLite)
     ksp(libs.androidx.room.compiler)
-    
+
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
-    
+
     // Hilt WorkManager integration
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
@@ -294,13 +352,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // LiteRT-LM for on-device LLM inference
     implementation(libs.litertlm.android)
-    
+
     // Google Play In-App Updates (only for standard flavor)
     "standardImplementation"(libs.app.update)
-    
+
     // Google Play In-App Reviews (only for standard flavor)
     "standardImplementation"(libs.review)
-    
+
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
@@ -311,6 +369,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.room.testing)
+    // Architecture guardrails (ArchitectureTest): parses app sources, test-only.
+    testImplementation(libs.konsist)
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.work.testing)
     androidTestImplementation(libs.androidx.junit)
@@ -320,7 +380,8 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    
+    debugImplementation(libs.leakcanary.android)
+
     // Coil for image loading
     implementation(libs.coil.compose)
     // On-device QR for split-bill UPI requests (#346): pure-Java encoder, no Play services, no network.
@@ -339,7 +400,6 @@ dependencies {
     // PDFBox Android for PDF statement parsing
     implementation(libs.pdfbox.android)
 
-
     // Google Drive cloud backup (Authorization API, drive.appdata scope) — STANDARD
     // FLAVOR ONLY. F-Droid gets WebDAV only and binds UnavailableGoogleDriveFeature.
     "standardImplementation"(libs.play.services.auth)
@@ -348,6 +408,16 @@ dependencies {
 }
 
 android.sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
+// androidx.test asks for concurrent-futures 1.2.0, but AGP holds test classpaths to
+// the app's runtime version (1.1.0, via Glance), so no androidTest resolves without
+// this. Test-only: the app stays on 1.1.0.
+// ponytail: hard-coded versions, drop this once Glance moves the app to 1.2.0.
+configurations.matching { "AndroidTest" in it.name }.configureEach {
+    resolutionStrategy.force(
+        "androidx.concurrent:concurrent-futures:1.1.0",
+        "androidx.concurrent:concurrent-futures-ktx:1.1.0",
+    )
+}
 // StringPlaceholderParityTest reads res/ straight off disk, which Gradle can't
 // infer. Without this the test task stays UP-TO-DATE when only translations
 // change — i.e. for exactly the pull requests it exists to check.
@@ -355,4 +425,21 @@ tasks.withType<Test>().configureEach {
     inputs.dir(layout.projectDirectory.dir("src/main/res"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("androidResourcesForParityTest")
+    // Both tests also read the feature modules (feature/*/src).
+    inputs.files(rootProject.fileTree("feature") { include("*/src/**/res/**/*.xml", "*/src/*/java/**/*.kt", "*/src/*/kotlin/**/*.kt") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("featureSourcesForArchitectureAndParityTests")
+    // Same for ArchitectureTest, which parses the Kotlin sources' imports. An
+    // import edit doesn't always change the bytecode (swap one import line for
+    // another), and then the compiled classes alone wouldn't re-run the test.
+    inputs.files(fileTree("src") { include("*/java/**/*.kt", "*/kotlin/**/*.kt") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("kotlinSourcesForArchitectureTest")
+    // PackageEdgeRatchetTest also reads core/* and its allowlist.
+    inputs.files(rootProject.fileTree("core") { include("*/src/main/**/*.kt") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("coreSourcesForPackageEdgeRatchet")
+    inputs.file(rootProject.layout.projectDirectory.file("config/architecture/package-edges.txt"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("packageEdgeAllowlist")
 }

@@ -1,6 +1,6 @@
 package com.pennywiseai.tracker.utils
 
-import com.pennywiseai.tracker.data.preferences.NumberFormatStyle
+import com.pennywiseai.tracker.core.NumberFormatStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,6 +59,18 @@ class CurrencyFormatterTest {
             CurrencyFormatter.resolveAccountCurrency(
                 sourceType = null,
                 storedCurrency = "INR",
+                bankName = "Totally Unknown Bank"
+            )
+        )
+    }
+
+    @Test
+    fun `an account on a bank with no parser keeps its stored currency`() {
+        assertEquals(
+            "USD",
+            CurrencyFormatter.resolveAccountCurrency(
+                sourceType = null,
+                storedCurrency = "USD",
                 bankName = "Totally Unknown Bank"
             )
         )
@@ -144,6 +156,17 @@ class CurrencyFormatterTest {
         assertTrue("PKR should use its explicit symbol, got: $pkr", pkr.startsWith("Rs"))
         assertTrue("LKR should use its explicit symbol, got: $lkr", lkr.startsWith("රු"))
         assertFalse("PKR and LKR must not render identically", pkr == lkr)
+    }
+
+    @Test
+    fun `formatCurrency keeps the third decimal of every three-decimal currency`() {
+        // The list is shared with iOS (MinorUnits), so both apps show the same digits.
+        for (code in listOf("JOD", "KWD", "BHD", "OMR", "TND", "LYD")) {
+            val text = CurrencyFormatter.formatCurrency(BigDecimal("1.235"), code)
+            assertTrue("$code should keep 1.235, got: $text", text.contains("1.235"))
+        }
+        val usd = CurrencyFormatter.formatCurrency(BigDecimal("1.235"), "USD")
+        assertFalse("USD stays at two decimals, got: $usd", usd.contains("1.235"))
     }
 
     @Test
