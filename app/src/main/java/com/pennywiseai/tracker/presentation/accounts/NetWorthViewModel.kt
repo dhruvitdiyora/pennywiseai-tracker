@@ -5,12 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.spending.NetWorthLoader
+import com.pennywiseai.tracker.domain.spending.NetWorthPoint
+import com.pennywiseai.tracker.domain.spending.NetWorthRange
+import com.pennywiseai.tracker.domain.spending.NetWorthSeries
 import com.pennywiseai.tracker.domain.spending.NetWorthSnapshot
 import com.pennywiseai.tracker.domain.spending.NetWorthTotal
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -37,6 +42,24 @@ internal fun netWorthUiState(snapshot: NetWorthSnapshot, chosen: String?): NetWo
     )
 }
 
+/** The trend card: the selected currency's net worth over [range]. */
+data class NetWorthTrendUiState(
+    val range: NetWorthRange,
+    val currency: String?,
+    /** Oldest first; fewer than two means there's no trend to draw yet. */
+    val points: List<NetWorthPoint>,
+) {
+    val hasTrend: Boolean get() = points.size >= 2
+}
+
+internal fun netWorthTrendUiState(range: NetWorthRange, series: List<NetWorthSeries>, currency: String?) =
+    NetWorthTrendUiState(
+        range = range,
+        currency = currency,
+        points = series.firstOrNull { it.currency == currency }?.points.orEmpty(),
+    )
+
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class NetWorthViewModel @Inject constructor(
     loader: NetWorthLoader,
@@ -51,11 +74,28 @@ class NetWorthViewModel @Inject constructor(
         ::netWorthUiState,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private val range = savedStateHandle.getStateFlow(KEY_RANGE, NetWorthRange.ONE_YEAR.name)
+
+    /** Null while loading. */
+    val trend: StateFlow<NetWorthTrendUiState?> = range
+        .flatMapLatest { name ->
+            val selected = NetWorthRange.entries.firstOrNull { it.name == name } ?: NetWorthRange.ONE_YEAR
+            combine(loader.observeHistory(selected), state) { series, page ->
+                netWorthTrendUiState(selected, series, page?.currency)
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun selectCurrency(currency: String) {
         savedStateHandle[KEY_CURRENCY] = currency
     }
 
+    fun selectRange(range: NetWorthRange) {
+        savedStateHandle[KEY_RANGE] = range.name
+    }
+
     private companion object {
         const val KEY_CURRENCY = "netWorthCurrency"
+        const val KEY_RANGE = "netWorthTrendRange"
     }
 }

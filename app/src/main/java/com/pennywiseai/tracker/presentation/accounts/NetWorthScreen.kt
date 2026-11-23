@@ -36,8 +36,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.spending.NetWorthGroup
+import com.pennywiseai.tracker.domain.spending.NetWorthRange
 import com.pennywiseai.tracker.domain.spending.NetWorthTotal
 import com.pennywiseai.tracker.domain.spending.netWorthGroup
+import com.pennywiseai.tracker.ui.components.BalanceChart
+import com.pennywiseai.tracker.ui.components.BalancePoint
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
@@ -46,6 +49,13 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.expense_dark
+import com.pennywiseai.tracker.ui.theme.expense_light
+import com.pennywiseai.tracker.ui.theme.income_dark
+import com.pennywiseai.tracker.ui.theme.income_light
+import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /**
@@ -59,6 +69,7 @@ fun NetWorthScreen(
     viewModel: NetWorthViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val trend by viewModel.trend.collectAsStateWithLifecycle()
 
     PennyWiseScaffold(
         title = stringResource(R.string.net_worth_title),
@@ -83,7 +94,9 @@ fun NetWorthScreen(
                 )
                 else -> NetWorthContent(
                     state = loaded,
+                    trend = trend,
                     onSelectCurrency = viewModel::selectCurrency,
+                    onSelectRange = viewModel::selectRange,
                     onAccountClick = onAccountClick,
                 )
             }
@@ -94,7 +107,9 @@ fun NetWorthScreen(
 @Composable
 private fun NetWorthContent(
     state: NetWorthUiState,
+    trend: NetWorthTrendUiState?,
     onSelectCurrency: (String) -> Unit,
+    onSelectRange: (NetWorthRange) -> Unit,
     onAccountClick: (String, String) -> Unit,
 ) {
     val sections = listOf(
@@ -127,6 +142,10 @@ private fun NetWorthContent(
         }
         state.total?.let { total ->
             item(key = "summary") { SummaryCard(total) }
+        }
+        // Waits for the trend of the currency the page shows, so it never flashes another's.
+        trend?.takeIf { it.currency == state.currency && it.currency != null }?.let { loaded ->
+            item(key = "trend") { TrendCard(loaded, onSelectRange) }
         }
         sections.forEach { (group, section) ->
             val (title, accounts) = section
@@ -185,6 +204,80 @@ private fun SummaryCard(total: NetWorthTotal) {
         }
     }
 }
+
+/** Net worth over the chosen range, and how much it moved. */
+@Composable
+private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange) -> Unit) {
+    val currency = trend.currency ?: return
+    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Text(
+                text = stringResource(R.string.net_worth_trend_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            ConnectedChoiceRow(
+                options = NetWorthRange.entries,
+                selected = trend.range,
+                onSelect = onSelectRange,
+                label = { stringResource(it.labelRes) },
+                fillMaxWidth = false,
+                textStyle = MaterialTheme.typography.labelMedium,
+            )
+        }
+        if (!trend.hasTrend) {
+            Text(
+                text = stringResource(R.string.net_worth_trend_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.md),
+            )
+            return@PennyWiseCardV2
+        }
+        val first = trend.points.first()
+        val change = trend.points.last().net - first.net
+        val isDark = isAppInDarkTheme()
+        val changeColor = when {
+            AmountPrivacy.hidden || change.signum() == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
+            change.signum() > 0 -> if (isDark) income_dark else income_light
+            else -> if (isDark) expense_dark else expense_light
+        }
+        val amount = CurrencyFormatter.formatCurrency(change.abs(), currency)
+        val signed = when {
+            AmountPrivacy.hidden -> amount
+            change.signum() > 0 -> "+$amount"
+            change.signum() < 0 -> "−$amount"
+            else -> amount
+        }
+        Text(
+            text = stringResource(
+                R.string.net_worth_trend_change_since,
+                signed,
+                first.date.format(AppDates.pattern("MMM yyyy")),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = changeColor,
+            modifier = Modifier.padding(top = Spacing.sm),
+        )
+        BalanceChart(
+            primaryCurrency = currency,
+            balanceHistory = trend.points.map { BalancePoint(it.date.atStartOfDay(), it.net, currency) },
+            seriesLabel = stringResource(R.string.net_worth_title),
+        )
+    }
+}
+
+private val NetWorthRange.labelRes: Int
+    get() = when (this) {
+        NetWorthRange.SIX_MONTHS -> R.string.net_worth_trend_range_6m
+        NetWorthRange.ONE_YEAR -> R.string.net_worth_trend_range_1y
+        NetWorthRange.ALL -> R.string.net_worth_trend_range_all
+    }
 
 /** An account and what it adds to net worth, or takes off it. */
 @Composable
