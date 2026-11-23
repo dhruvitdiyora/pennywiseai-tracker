@@ -342,4 +342,11 @@
     <string name="net_worth_assets">Accounts</string>
     <string name="net_worth_cards">Credit cards</string>
     <string name="net_worth_loans">Loans</string>
+    <string name="net_worth_trend_title">Over time</string>
+    <string name="net_worth_trend_range_6m">6M</string>
+    <string name="net_worth_trend_range_1y">1Y</string>
+    <string name="net_worth_trend_range_all">All</string>
+    <!-- %1$s: signed amount, e.g. +₹12,000; %2$s: month and year the trend starts, e.g. Jun 2026 -->
+    <string name="net_worth_trend_change_since">%1$s since %2$s</string>
+    <string name="net_worth_trend_empty">Not enough balance history yet. The trend appears once your balances span two points in time.</string>
 </resources>
