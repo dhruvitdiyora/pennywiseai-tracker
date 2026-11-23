@@ -1546,24 +1546,26 @@ private fun UpcomingSubscriptionsCard(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.subtitle),
                         modifier = Modifier.padding(bottom = Spacing.xxs)
                     )
-                    val nextDate = nextDue?.nextPaymentDate
-                    if (nextDue != null && nextDate != null) {
-                        val days = ChronoUnit.DAYS.between(LocalDate.now(), nextDate).toInt()
-                        val due = when {
-                            days < 0 -> stringResource(R.string.home_subscriptions_due_overdue)
-                            days == 0 -> stringResource(R.string.home_subscriptions_due_today)
-                            days == 1 -> stringResource(R.string.home_subscriptions_due_tomorrow)
-                            else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
-                        }
-                        Text(
-                            text = stringResource(R.string.home_subscriptions_next_due, nextDue.merchantName, due),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (days < 0) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = Dimensions.Alpha.subtitle),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                }
+                // Its own line under the amount: in the amount's row it was
+                // measured first and squeezed the total to one character wide.
+                val nextDate = nextDue?.nextPaymentDate
+                if (nextDue != null && nextDate != null) {
+                    val days = ChronoUnit.DAYS.between(LocalDate.now(), nextDate).toInt()
+                    val due = when {
+                        days < 0 -> stringResource(R.string.home_subscriptions_due_overdue)
+                        days == 0 -> stringResource(R.string.home_subscriptions_due_today)
+                        days == 1 -> stringResource(R.string.home_subscriptions_due_tomorrow)
+                        else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
                     }
+                    Text(
+                        text = stringResource(R.string.home_subscriptions_next_due, nextDue.merchantName, due),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (days < 0) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = Dimensions.Alpha.subtitle),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
