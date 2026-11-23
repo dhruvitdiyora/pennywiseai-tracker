@@ -42,6 +42,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import kotlin.math.roundToInt
@@ -218,7 +219,7 @@ private fun CategoryLegendRow(
     val hasAllowance = category.budgetAmount > BigDecimal.ZERO
     val allowanceColor = when {
         category.percentageUsed >= 90f -> scheme.error
-        category.percentageUsed >= 70f -> scheme.tertiary
+        category.percentageUsed >= 70f -> scheme.warning
         else -> color
     }
 
