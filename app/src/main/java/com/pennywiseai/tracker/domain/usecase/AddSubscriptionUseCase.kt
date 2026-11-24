@@ -27,7 +27,9 @@ class AddSubscriptionUseCase @Inject constructor(
         bankName: String? = null,
         accountLast4: String? = null,
         totalPayments: Int? = null,
-        paymentsMade: Int = 0
+        paymentsMade: Int = 0,
+        loanPrincipal: BigDecimal? = null,
+        interestRate: BigDecimal? = null
     ): Long {
         Log.d("AddSubscriptionUseCase", "Creating subscription entity...")
 
@@ -49,7 +51,10 @@ class AddSubscriptionUseCase @Inject constructor(
             direction = direction,
             billingCycle = billingCycle,
             totalPayments = totalPayments,
-            paymentsMade = if (totalPayments == null) 0 else paymentsMade
+            paymentsMade = if (totalPayments == null) 0 else paymentsMade,
+            // Loan terms only mean something on a plan with an end.
+            loanPrincipal = loanPrincipal?.takeIf { totalPayments != null },
+            interestRate = interestRate?.takeIf { totalPayments != null }
         )
 
         Log.d("AddSubscriptionUseCase", "Subscription entity created: $subscription")

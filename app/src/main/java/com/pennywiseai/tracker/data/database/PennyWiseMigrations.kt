@@ -751,6 +751,21 @@ object PennyWiseMigrations {
     }
 
     /**
+     * 73 → 74: a fixed-term plan's loan amount and annual interest rate, for the
+     * EMI schedule. Both nullable (BigDecimal as TEXT); guarded so a re-run or a
+     * drifted database doesn't add them twice.
+     */
+    val MIGRATION_73_74 = object : Migration(73, 74) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            for (column in listOf("loan_principal", "interest_rate")) {
+                if (!db.hasColumn("subscriptions", column)) {
+                    db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `$column` TEXT DEFAULT NULL")
+                }
+            }
+        }
+    }
+
+    /**
      * Single source of truth for the migration list. Both the Hilt-built
      * database (DatabaseModule.providePennyWiseDatabase) and the
      * BroadcastReceiver fallback path (PennyWiseDatabase.getInstance) reference this
@@ -791,6 +806,7 @@ object PennyWiseMigrations {
         MIGRATION_70_71,
         MIGRATION_71_72,
         MIGRATION_72_73,
+        MIGRATION_73_74,
     )
 }
 

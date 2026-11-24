@@ -429,7 +429,7 @@ private fun relativeDate(date: LocalDate): String {
 
 /** Tiny letter-spaced uppercase label. */
 @Composable
-private fun EyebrowChip(text: String, isAccent: Boolean) {
+internal fun EyebrowChip(text: String, isAccent: Boolean) {
     val container = if (isAccent) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {

@@ -596,6 +596,37 @@ class BackupModelsTest {
         assertEquals(3, plan.paymentsMade)
     }
 
+    /** A backup from before schema 74 has no loan terms: a plan keeps counts only. */
+    @Test
+    fun oldBackupMissingLoanTerms_defaultsToNull() {
+        val json = """
+        {
+          "database": {
+            "subscriptions": [
+              { "id": 10, "merchantName": "Synthetic EMI", "amount": "1500.00", "nextPaymentDate": "2023-06-05",
+                "totalPayments": 12, "paymentsMade": 3 },
+              { "id": 11, "merchantName": "Synthetic Loan", "amount": "8884.88", "nextPaymentDate": "2023-06-05",
+                "totalPayments": 12, "paymentsMade": 0, "loanPrincipal": "100000.00", "interestRate": "12" }
+            ]
+          }
+        }
+        """.trimIndent()
+
+        val subs = backupJson.decodeFromString<PennyWiseBackup>(json).database.subscriptions
+
+        val legacy = subs.single { it.id == 10L }
+        assertNull(legacy.loanPrincipal)
+        assertNull(legacy.interestRate)
+        val loan = subs.single { it.id == 11L }
+        assertEquals(BigDecimal("100000.00"), loan.loanPrincipal)
+        assertEquals(BigDecimal("12"), loan.interestRate)
+
+        // And the new keys round-trip.
+        val again = backupJson.decodeFromString<SubscriptionEntity>(backupJson.encodeToString(loan))
+        assertEquals(BigDecimal("100000.00"), again.loanPrincipal)
+        assertEquals(BigDecimal("12"), again.interestRate)
+    }
+
     /**
      * #509 regression. An older backup's account_balances row predates the
      * per-account `lowBalanceThreshold` column, so the key is simply absent.

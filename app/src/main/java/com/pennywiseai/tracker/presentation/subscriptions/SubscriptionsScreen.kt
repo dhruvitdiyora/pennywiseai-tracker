@@ -70,6 +70,7 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.getAccountType
+import com.pennywiseai.tracker.domain.spending.EmiSchedule
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
 import com.pennywiseai.tracker.presentation.accounts.icon
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
@@ -435,8 +436,8 @@ fun SubscriptionsScreen(
                             onTap = { markPaidTarget = subscription },
                             onHide = { viewModel.hideSubscription(subscription.id) },
                             onMarkAsEnded = { viewModel.markAsEnded(subscription.id) },
-                            onEdit = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade ->
-                                viewModel.updateSubscription(subscription.id, merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade)
+                            onEdit = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate ->
+                                viewModel.updateSubscription(subscription.id, merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate)
                             },
                             onDelete = { viewModel.deleteSubscription(subscription.id) }
                         )
@@ -523,6 +524,16 @@ fun SubscriptionsScreen(
 internal fun paymentsProgress(subscription: SubscriptionEntity): String? {
     val total = subscription.totalPayments ?: return null
     val left = RecurringCharge.amountLeft(subscription) ?: return null
+    val plan = remember(subscription) { EmiSchedule.of(subscription) }
+    if (plan != null) {
+        return stringResource(
+            R.string.subscriptions_payments_progress_emi,
+            subscription.paymentsMade,
+            total,
+            CurrencyFormatter.formatCurrency(left, subscription.currency),
+            CurrencyFormatter.formatCurrency(plan.outstandingPrincipal, subscription.currency)
+        )
+    }
     return stringResource(
         R.string.subscriptions_payments_progress,
         subscription.paymentsMade,
@@ -877,7 +888,7 @@ internal fun SwipeableSubscriptionItem(
     settled: Boolean = false,
     onHide: () -> Unit,
     onMarkAsEnded: () -> Unit = {},
-    onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int) -> Unit = { _, _, _, _, _, _, _, _, _ -> },
+    onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int, loanPrincipal: BigDecimal?, interestRate: BigDecimal?) -> Unit = { _, _, _, _, _, _, _, _, _, _, _ -> },
     onDelete: () -> Unit = {}
 ) {
     // Display-only alias for the stored merchant (e.g. a resolved contact for
@@ -887,6 +898,8 @@ internal fun SwipeableSubscriptionItem(
     var showMenu by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showSchedule by remember { mutableStateOf(false) }
+    val emiPlan = remember(subscription) { EmiSchedule.of(subscription) }
     val requestEdit = { onEditRequested?.invoke() ?: run { showEditDialog = true } }
 
     // Money out reads in the expense colour, money in (an allowance, a top-up)
@@ -1168,6 +1181,16 @@ internal fun SwipeableSubscriptionItem(
                                         onTap()
                                     }
                                 )
+                                if (emiPlan != null) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.subscriptions_menu_emi_schedule)) },
+                                        leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                                        onClick = {
+                                            showMenu = false
+                                            showSchedule = true
+                                        }
+                                    )
+                                }
                                 if (!subscription.smsBody.isNullOrBlank()) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.subscriptions_menu_view_source)) },
@@ -1269,13 +1292,21 @@ internal fun SwipeableSubscriptionItem(
         }
     )
 
+    if (showSchedule && emiPlan != null) {
+        EmiScheduleSheet(
+            subscription = subscription,
+            plan = emiPlan,
+            onDismiss = { showSchedule = false }
+        )
+    }
+
     if (showEditDialog) {
         EditSubscriptionDialog(
             subscription = subscription,
             accounts = accounts,
             onDismiss = { showEditDialog = false },
-            onSave = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade ->
-                onEdit(merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade)
+            onSave = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate ->
+                onEdit(merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate)
                 showEditDialog = false
             }
         )
@@ -1312,7 +1343,7 @@ private fun EditSubscriptionDialog(
     subscription: SubscriptionEntity,
     accounts: List<AccountBalanceEntity> = emptyList(),
     onDismiss: () -> Unit,
-    onSave: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int) -> Unit
+    onSave: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int, loanPrincipal: BigDecimal?, interestRate: BigDecimal?) -> Unit
 ) {
     var merchantName by remember { mutableStateOf(subscription.merchantName) }
     var amountText by remember { mutableStateOf(subscription.amount.toPlainString()) }
@@ -1363,10 +1394,19 @@ private fun EditSubscriptionDialog(
     val paymentsMade = paymentsMadeText.toIntOrNull() ?: 0
     val totalPaymentsError = totalPaymentsText.isNotEmpty() && totalPayments == null
     val paymentsMadeError = totalPayments != null && paymentsMade >= totalPayments
+    // Optional loan terms of a plan: with both, it gets an EMI schedule.
+    var loanPrincipalText by remember { mutableStateOf(subscription.loanPrincipal?.toPlainString().orEmpty()) }
+    var interestRateText by remember { mutableStateOf(subscription.interestRate?.toPlainString().orEmpty()) }
+    val loanPrincipal = loanPrincipalText.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
+    val interestRate = interestRateText.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 && it <= BigDecimal(100) }
+    val interestRateError = totalPayments != null && interestRateText.isNotEmpty() && interestRate == null
+    val suggestedEmi = if (totalPayments != null && loanPrincipal != null && interestRate != null) {
+        EmiSchedule.emiAmount(loanPrincipal, interestRate, totalPayments, billingCycle)
+    } else null
     val isValid = merchantName.isNotBlank() &&
         parsedAmount != null &&
         parsedAmount > BigDecimal.ZERO &&
-        !totalPaymentsError && !paymentsMadeError &&
+        !totalPaymentsError && !paymentsMadeError && !interestRateError &&
         (!parsedCycle.isCustom || customCycleCountInput.toLongOrNull()?.let {
             it in 1..Int.MAX_VALUE.toLong()
         } == true)
@@ -1514,6 +1554,50 @@ private fun EditSubscriptionDialog(
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
+                        OutlinedTextField(
+                            value = loanPrincipalText,
+                            onValueChange = { v ->
+                                val f = v.filter { c -> c.isDigit() || c == '.' }
+                                if (f.count { it == '.' } <= 1) loanPrincipalText = f
+                            },
+                            label = { Text(stringResource(R.string.add_sub_loan_amount)) },
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = interestRateText,
+                            onValueChange = { v ->
+                                val f = v.filter { c -> c.isDigit() || c == '.' }.take(6)
+                                if (f.count { it == '.' } <= 1) interestRateText = f
+                            },
+                            label = { Text(stringResource(R.string.add_sub_interest_rate)) },
+                            supportingText = if (interestRateError) {
+                                { Text(stringResource(R.string.add_sub_interest_rate_error)) }
+                            } else null,
+                            isError = interestRateError,
+                            singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        // Offer, never overwrite: the amount only changes on a tap.
+                        if (suggestedEmi != null && parsedAmount?.compareTo(suggestedEmi) != 0) {
+                            TextButton(
+                                onClick = { amountText = suggestedEmi.toPlainString() },
+                                shapes = ButtonDefaults.shapes()
+                            ) {
+                                Text(
+                                    stringResource(
+                                        R.string.add_sub_use_emi,
+                                        CurrencyFormatter.formatCurrency(suggestedEmi, subscription.currency)
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -1591,7 +1675,12 @@ private fun EditSubscriptionDialog(
                 enabled = isValid,
                 onClick = {
                     parsedAmount?.let { amt ->
-                        onSave(merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged, totalPayments, paymentsMade)
+                        onSave(
+                            merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged,
+                            totalPayments, paymentsMade,
+                            loanPrincipal.takeIf { totalPayments != null },
+                            interestRate.takeIf { totalPayments != null },
+                        )
                     }
                 },
                 shapes = ButtonDefaults.shapes()
