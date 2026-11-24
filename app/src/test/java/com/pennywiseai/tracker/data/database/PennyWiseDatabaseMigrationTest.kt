@@ -42,11 +42,11 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     @Test
-    fun peopleMigration71To72_handlesPreexistingPersonColumnWithoutDuplicates() = runBlocking {
+    fun forkPeople_handlesPreexistingPersonColumnWithoutDuplicates() = runBlocking {
         db.execSQL("INSERT INTO `loans` (`person_name`) VALUES ('Example')")
 
-        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
-        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
+        PennyWiseMigrations.forkPeople(db)
+        PennyWiseMigrations.forkPeople(db)
 
         db.prepare("PRAGMA table_info(`loans`)").use { stmt ->
             val nameIndex = stmt.getColumnNames().indexOf("name")
@@ -67,7 +67,7 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     @Test
-    fun loanTermsMigration73To74_addsNullableColumnsOnceAndKeepsRows() = runBlocking {
+    fun forkLoanTerms_addsNullableColumnsOnceAndKeepsRows() = runBlocking {
         db.execSQL(
             "CREATE TABLE `subscriptions` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -76,8 +76,8 @@ class PennyWiseDatabaseMigrationTest {
         )
         db.execSQL("INSERT INTO `subscriptions` (`merchant_name`, `amount`, `total_payments`) VALUES ('Synthetic EMI', '1500.00', 12)")
 
-        PennyWiseMigrations.MIGRATION_73_74.migrate(db)
-        PennyWiseMigrations.MIGRATION_73_74.migrate(db)
+        PennyWiseMigrations.forkLoanTerms(db)
+        PennyWiseMigrations.forkLoanTerms(db)
 
         db.prepare("PRAGMA table_info(`subscriptions`)").use { stmt ->
             val nameIndex = stmt.getColumnNames().indexOf("name")
@@ -95,7 +95,7 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     @Test
-    fun loanEventsMigration74To75_createsTableAndBaseColumnsOnceAndKeepsRows() = runBlocking {
+    fun forkLoanEvents_createsTableAndBaseColumnsOnceAndKeepsRows() = runBlocking {
         db.execSQL(
             "CREATE TABLE `subscriptions` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -105,8 +105,8 @@ class PennyWiseDatabaseMigrationTest {
         )
         db.execSQL("INSERT INTO `subscriptions` (`merchant_name`, `amount`, `total_payments`) VALUES ('Synthetic EMI', '1500.00', 12)")
 
-        PennyWiseMigrations.MIGRATION_74_75.migrate(db)
-        PennyWiseMigrations.MIGRATION_74_75.migrate(db)
+        PennyWiseMigrations.forkLoanEvents(db)
+        PennyWiseMigrations.forkLoanEvents(db)
 
         db.prepare("PRAGMA table_info(`subscriptions`)").use { stmt ->
             val nameIndex = stmt.getColumnNames().indexOf("name")
@@ -131,6 +131,56 @@ class PennyWiseDatabaseMigrationTest {
             assertEquals(1L, stmt.getLong(1))
         }
     }
+
+    /**
+     * The fork's single step must be safe to run twice: a phone that already
+     * holds some fork tables from before the squash takes it again.
+     */
+    @Test
+    fun squashedForkStep71To72_runsTwiceAndAddsEveryForkTableAndColumn() = runBlocking {
+        db.execSQL(
+            "CREATE TABLE `subscriptions` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`merchant_name` TEXT NOT NULL, `amount` TEXT NOT NULL, " +
+                "`total_payments` INTEGER DEFAULT NULL, `payments_made` INTEGER NOT NULL DEFAULT 0, " +
+                "`loan_principal` TEXT DEFAULT NULL)",
+        )
+        db.execSQL("CREATE TABLE `cards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` TEXT NOT NULL)")
+        db.execSQL("INSERT INTO `loans` (`person_name`) VALUES ('Example')")
+        db.execSQL("INSERT INTO `subscriptions` (`merchant_name`, `amount`) VALUES ('Synthetic EMI', '1500.00')")
+
+        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
+        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
+
+        for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles")) {
+            db.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?").use { stmt ->
+                stmt.bindText(1, table)
+                assertTrue(stmt.step())
+                assertEquals(table, 1L, stmt.getLong(0))
+            }
+        }
+        val expected = mapOf(
+            "subscriptions" to listOf("loan_principal", "interest_rate", "emi_base_amount", "emi_base_total_payments"),
+            "cards" to listOf("catalog_card_id", "anniversary_date", "cap_period_override", "custom_reward_program"),
+            "transactions" to listOf("reward_tier_id", "reward_channel", "reward_excluded"),
+            "loans" to listOf("person_id"),
+        )
+        for ((table, columns) in expected) {
+            val names = columnNames(table)
+            for (column in columns) assertEquals("$table.$column", 1, names.count { it == column })
+        }
+        db.prepare("SELECT COUNT(*) FROM `subscriptions`").use { stmt ->
+            assertTrue(stmt.step())
+            assertEquals(1L, stmt.getLong(0))
+        }
+    }
+
+    private fun columnNames(table: String): List<String> =
+        db.prepare("PRAGMA table_info(`$table`)").use { stmt ->
+            val nameIndex = stmt.getColumnNames().indexOf("name")
+            buildList { while (stmt.step()) add(stmt.getText(nameIndex)) }
+        }
 
     private companion object {
         const val TEST_DATABASE = "people-migration-test.db"

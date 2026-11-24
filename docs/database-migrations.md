@@ -86,6 +86,25 @@ If the AVD is missing: `sdkmanager "system-images;android-26;google_apis;arm64-v
 ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.pennywiseai.tracker.data.database.FullUpgradeTest
 ```
 
+## Fork: one version above upstream
+
+This fork keeps a single schema version above upstream's (today upstream is
+71, the fork is 72). New fork tables and columns are added to the one
+`MIGRATION_71_72` step as another `fork…()` helper instead of a new version,
+for as long as no real install has taken that version. Rules:
+
+- Every statement in the step is idempotent: `CREATE … IF NOT EXISTS` and
+  `ADD COLUMN` behind `hasColumn`. A device that already has part of the fork
+  schema must be able to run the whole step again.
+- Update the single exported schema JSON for the fork version instead of
+  adding a new one.
+- Test installs that already hold the fork version must be reinstalled after
+  the step changes (Room checks the identity hash).
+- At an upstream merge that brings upstream past 71, renumber the fork step to
+  upstream + 1 and keep it last in `ALL_MIGRATIONS`.
+- Once a real install (one we can't wipe) has taken a fork version, that
+  version is frozen: later fork schema needs its own guarded step.
+
 ## No destructive fallback
 
 Neither builder calls `fallbackToDestructiveMigration()`. A missing migration fails loudly during development instead of silently wiping a user's transaction history in production. That's deliberate; don't add one "temporarily".

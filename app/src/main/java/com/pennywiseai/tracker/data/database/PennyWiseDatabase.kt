@@ -78,7 +78,7 @@ import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
  * that needs to record the version it was exported against. Bump this in lock-
  * step with any schema change.
  */
-const val SCHEMA_VERSION = 75
+const val SCHEMA_VERSION = 72
 
 /**
  * The PennyWise Room database.
@@ -154,8 +154,10 @@ const val SCHEMA_VERSION = 75
         // 68→69 adds the card bill columns to account_balances: manual.
         // 69→70 adds the rollover setting to budgets: manual.
         // 70→71 adds subscriptions.total_payments and payments_made: manual.
-        // This fork: 71→72 adds the people directory and 72→73 card rewards, both
-        // manual and both healing devices that ran this fork's old 68/69.
+        // This fork: one manual 71→72 step adds every fork table and column
+        // (people, card rewards, loan terms, loan events). It is guarded, so it
+        // also heals devices that ran this fork's old 68/69. See the squash
+        // policy in docs/database-migrations.md.
     ]
 )
 @ColumnTypeConverters(Converters::class)

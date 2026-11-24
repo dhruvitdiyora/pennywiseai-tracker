@@ -642,11 +642,28 @@ object PennyWiseMigrations {
      * rewards) before upstream used those numbers for other changes. Such a
      * database lacks upstream's `transactions.transfer_pair_id`, so Room's
      * 68→69 / 69→70 run upstream's 67→68 first when the column is missing. The
-     * fork's own tables are (re)created idempotently in 71→72 and 72→73.
+     * fork's own tables are (re)created idempotently in 71→72.
      */
     private suspend fun healForkTransferPairs(db: SQLiteConnection) {
         if (!db.hasColumn("transactions", "transfer_pair_id")) {
             MIGRATION_67_68.migrate(db)
+        }
+    }
+
+    /**
+     * This fork's whole schema on top of upstream, in one step: 71 is upstream's
+     * latest, 72 is the fork. Every part is idempotent (IF NOT EXISTS, guarded
+     * ADD COLUMN), so it is safe on a database that already has some of it, and
+     * new fork tables/columns are added here rather than as a new version while
+     * no real install has 72. At an upstream merge this step is renumbered to sit
+     * on top of upstream's latest version. See docs/database-migrations.md.
+     */
+    val MIGRATION_71_72 = object : Migration(71, 72) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            forkPeople(db)
+            forkCardRewards(db)
+            forkLoanTerms(db)
+            forkLoanEvents(db)
         }
     }
 
@@ -659,51 +676,49 @@ object PennyWiseMigrations {
      * its even older 62→63, which collided with upstream's webhooks) already
      * have some of it. The webhook DDL is re-run first to heal the latter.
      */
-    val MIGRATION_71_72 = object : Migration(71, 72) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            MIGRATION_62_63.migrate(db)
+    internal suspend fun forkPeople(db: SQLiteConnection) {
+        MIGRATION_62_63.migrate(db)
 
-            db.execSQL(
-                "CREATE TABLE IF NOT EXISTS `people` (" +
-                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                    "`name` TEXT NOT NULL, " +
-                    "`normalized_name` TEXT NOT NULL, " +
-                    "`phone_number` TEXT, " +
-                    "`notes` TEXT, " +
-                    "`avatar` TEXT, " +
-                    "`category` TEXT, " +
-                    "`color` TEXT NOT NULL DEFAULT '#4CAF50', " +
-                    "`is_archived` INTEGER NOT NULL DEFAULT 0, " +
-                    "`created_at` TEXT NOT NULL, " +
-                    "`updated_at` TEXT NOT NULL)"
-            )
-            db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_normalized_name` ON `people` (`normalized_name`)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_is_archived` ON `people` (`is_archived`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `people` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`normalized_name` TEXT NOT NULL, " +
+                "`phone_number` TEXT, " +
+                "`notes` TEXT, " +
+                "`avatar` TEXT, " +
+                "`category` TEXT, " +
+                "`color` TEXT NOT NULL DEFAULT '#4CAF50', " +
+                "`is_archived` INTEGER NOT NULL DEFAULT 0, " +
+                "`created_at` TEXT NOT NULL, " +
+                "`updated_at` TEXT NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_normalized_name` ON `people` (`normalized_name`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_is_archived` ON `people` (`is_archived`)")
 
-            if (!db.hasColumn("loans", "person_id")) {
-                db.execSQL("ALTER TABLE `loans` ADD COLUMN `person_id` INTEGER DEFAULT NULL")
-            }
-            db.execSQL("CREATE INDEX IF NOT EXISTS `index_loans_person_id` ON `loans` (`person_id`)")
-
-            // The first loan's trimmed display name per key, so duplicate legacy
-            // spellings produce one deterministic person.
-            db.execSQL(
-                "INSERT INTO `people` (`name`, `normalized_name`, `color`, `is_archived`, `created_at`, `updated_at`) " +
-                    "SELECT TRIM(l.`person_name`), LOWER(TRIM(l.`person_name`)), '#4CAF50', 0, datetime('now'), datetime('now') " +
-                    "FROM `loans` l " +
-                    "WHERE TRIM(l.`person_name`) <> '' " +
-                    "AND NOT EXISTS (SELECT 1 FROM `people` p " +
-                    "WHERE p.`normalized_name` = LOWER(TRIM(l.`person_name`))) " +
-                    "AND l.`id` = (SELECT MIN(l2.`id`) FROM `loans` l2 " +
-                    "WHERE LOWER(TRIM(l2.`person_name`)) = LOWER(TRIM(l.`person_name`)))"
-            )
-            db.execSQL(
-                "UPDATE `loans` SET `person_id` = (" +
-                    "SELECT p.`id` FROM `people` p " +
-                    "WHERE p.`normalized_name` = LOWER(TRIM(`loans`.`person_name`))" +
-                    ") WHERE `person_id` IS NULL AND TRIM(`person_name`) <> ''"
-            )
+        if (!db.hasColumn("loans", "person_id")) {
+            db.execSQL("ALTER TABLE `loans` ADD COLUMN `person_id` INTEGER DEFAULT NULL")
         }
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_loans_person_id` ON `loans` (`person_id`)")
+
+        // The first loan's trimmed display name per key, so duplicate legacy
+        // spellings produce one deterministic person.
+        db.execSQL(
+            "INSERT INTO `people` (`name`, `normalized_name`, `color`, `is_archived`, `created_at`, `updated_at`) " +
+                "SELECT TRIM(l.`person_name`), LOWER(TRIM(l.`person_name`)), '#4CAF50', 0, datetime('now'), datetime('now') " +
+                "FROM `loans` l " +
+                "WHERE TRIM(l.`person_name`) <> '' " +
+                "AND NOT EXISTS (SELECT 1 FROM `people` p " +
+                "WHERE p.`normalized_name` = LOWER(TRIM(l.`person_name`))) " +
+                "AND l.`id` = (SELECT MIN(l2.`id`) FROM `loans` l2 " +
+                "WHERE LOWER(TRIM(l2.`person_name`)) = LOWER(TRIM(l.`person_name`)))"
+        )
+        db.execSQL(
+            "UPDATE `loans` SET `person_id` = (" +
+                "SELECT p.`id` FROM `people` p " +
+                "WHERE p.`normalized_name` = LOWER(TRIM(`loans`.`person_name`))" +
+                ") WHERE `person_id` IS NULL AND TRIM(`person_name`) <> ''"
+        )
     }
 
     /**
@@ -711,91 +726,84 @@ object PennyWiseMigrations {
      * nullable columns on cards and three on transactions. Purely additive and
      * guarded, since devices on this fork's old v69 already have all of it.
      */
-    val MIGRATION_72_73 = object : Migration(72, 73) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            db.execSQL(
-                "CREATE TABLE IF NOT EXISTS `card_spend_goals` (" +
-                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, " +
-                    "`goal_key` TEXT NOT NULL, `kind` TEXT NOT NULL, `target` TEXT NOT NULL, " +
-                    "`currency` TEXT NOT NULL, `period` TEXT NOT NULL, `benefit` TEXT, " +
-                    "`repeatable` INTEGER NOT NULL, `from_catalog` INTEGER NOT NULL, `created_at` TEXT NOT NULL)"
-            )
-            db.execSQL(
-                "CREATE UNIQUE INDEX IF NOT EXISTS `index_card_spend_goals_card_id_goal_key` " +
-                    "ON `card_spend_goals` (`card_id`, `goal_key`)"
-            )
-            db.execSQL(
-                "CREATE TABLE IF NOT EXISTS `reward_hints` (" +
-                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, " +
-                    "`merchant` TEXT NOT NULL, `tier_id` TEXT, `channel` TEXT, `excluded` INTEGER, " +
-                    "`times_confirmed` INTEGER NOT NULL, `updated_at` TEXT NOT NULL)"
-            )
-            db.execSQL(
-                "CREATE UNIQUE INDEX IF NOT EXISTS `index_reward_hints_card_id_merchant` " +
-                    "ON `reward_hints` (`card_id`, `merchant`)"
-            )
-            for ((table, column, type) in listOf(
-                Triple("cards", "catalog_card_id", "TEXT"),
-                Triple("cards", "anniversary_date", "TEXT"),
-                Triple("cards", "cap_period_override", "TEXT"),
-                Triple("cards", "custom_reward_program", "TEXT"),
-                Triple("transactions", "reward_tier_id", "TEXT"),
-                Triple("transactions", "reward_channel", "TEXT"),
-                Triple("transactions", "reward_excluded", "INTEGER"),
-            )) {
-                if (!db.hasColumn(table, column)) {
-                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $type DEFAULT NULL")
-                }
+    internal suspend fun forkCardRewards(db: SQLiteConnection) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `card_spend_goals` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, " +
+                "`goal_key` TEXT NOT NULL, `kind` TEXT NOT NULL, `target` TEXT NOT NULL, " +
+                "`currency` TEXT NOT NULL, `period` TEXT NOT NULL, `benefit` TEXT, " +
+                "`repeatable` INTEGER NOT NULL, `from_catalog` INTEGER NOT NULL, `created_at` TEXT NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_card_spend_goals_card_id_goal_key` " +
+                "ON `card_spend_goals` (`card_id`, `goal_key`)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reward_hints` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, " +
+                "`merchant` TEXT NOT NULL, `tier_id` TEXT, `channel` TEXT, `excluded` INTEGER, " +
+                "`times_confirmed` INTEGER NOT NULL, `updated_at` TEXT NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_reward_hints_card_id_merchant` " +
+                "ON `reward_hints` (`card_id`, `merchant`)"
+        )
+        for ((table, column, type) in listOf(
+            Triple("cards", "catalog_card_id", "TEXT"),
+            Triple("cards", "anniversary_date", "TEXT"),
+            Triple("cards", "cap_period_override", "TEXT"),
+            Triple("cards", "custom_reward_program", "TEXT"),
+            Triple("transactions", "reward_tier_id", "TEXT"),
+            Triple("transactions", "reward_channel", "TEXT"),
+            Triple("transactions", "reward_excluded", "INTEGER"),
+        )) {
+            if (!db.hasColumn(table, column)) {
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $type DEFAULT NULL")
             }
         }
     }
 
     /**
-     * 73 → 74: a fixed-term plan's loan amount and annual interest rate, for the
-     * EMI schedule. Both nullable (BigDecimal as TEXT); guarded so a re-run or a
-     * drifted database doesn't add them twice.
+     * Fork: a fixed-term plan's loan amount and annual interest rate, for the
+     * EMI schedule. Both nullable (BigDecimal as TEXT); guarded.
      */
-    val MIGRATION_73_74 = object : Migration(73, 74) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            for (column in listOf("loan_principal", "interest_rate")) {
-                if (!db.hasColumn("subscriptions", column)) {
-                    db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `$column` TEXT DEFAULT NULL")
-                }
+    internal suspend fun forkLoanTerms(db: SQLiteConnection) {
+        for (column in listOf("loan_principal", "interest_rate")) {
+            if (!db.hasColumn("subscriptions", column)) {
+                db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `$column` TEXT DEFAULT NULL")
             }
         }
     }
 
     /**
-     * EMI phase 2: a dated log of loan events per fixed-term plan (prepayments,
-     * rate changes, foreclosure, statement re-base) and the plan's base terms
-     * the schedule replays them over. No foreign key (see LoanEventEntity).
+     * Fork: a dated log of loan events per fixed-term plan (prepayments, rate
+     * changes, foreclosure, statement re-base) and the plan's base terms the
+     * schedule replays them over. No foreign key (see LoanEventEntity).
      * Plain CREATE TABLE / CREATE INDEX / ADD COLUMN: valid on SQLite 3.18.
      */
-    val MIGRATION_74_75 = object : Migration(74, 75) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            db.execSQL(
-                "CREATE TABLE IF NOT EXISTS `loan_events` (" +
-                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                    "`uid` TEXT NOT NULL, " +
-                    "`subscription_id` INTEGER NOT NULL, " +
-                    "`date` TEXT NOT NULL, " +
-                    "`type` TEXT NOT NULL, " +
-                    "`amount` TEXT DEFAULT NULL, " +
-                    "`new_rate` TEXT DEFAULT NULL, " +
-                    "`effect` TEXT DEFAULT NULL, " +
-                    "`new_emi` TEXT DEFAULT NULL, " +
-                    "`transaction_id` INTEGER DEFAULT NULL, " +
-                    "`note` TEXT DEFAULT NULL, " +
-                    "`created_at` TEXT NOT NULL)",
-            )
-            db.execSQL("CREATE INDEX IF NOT EXISTS `index_loan_events_subscription_id` ON `loan_events` (`subscription_id`)")
-            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_loan_events_uid` ON `loan_events` (`uid`)")
-            if (!db.hasColumn("subscriptions", "emi_base_amount")) {
-                db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_amount` TEXT DEFAULT NULL")
-            }
-            if (!db.hasColumn("subscriptions", "emi_base_total_payments")) {
-                db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_total_payments` INTEGER DEFAULT NULL")
-            }
+    internal suspend fun forkLoanEvents(db: SQLiteConnection) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `loan_events` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`uid` TEXT NOT NULL, " +
+                "`subscription_id` INTEGER NOT NULL, " +
+                "`date` TEXT NOT NULL, " +
+                "`type` TEXT NOT NULL, " +
+                "`amount` TEXT DEFAULT NULL, " +
+                "`new_rate` TEXT DEFAULT NULL, " +
+                "`effect` TEXT DEFAULT NULL, " +
+                "`new_emi` TEXT DEFAULT NULL, " +
+                "`transaction_id` INTEGER DEFAULT NULL, " +
+                "`note` TEXT DEFAULT NULL, " +
+                "`created_at` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_loan_events_subscription_id` ON `loan_events` (`subscription_id`)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_loan_events_uid` ON `loan_events` (`uid`)")
+        if (!db.hasColumn("subscriptions", "emi_base_amount")) {
+            db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_amount` TEXT DEFAULT NULL")
+        }
+        if (!db.hasColumn("subscriptions", "emi_base_total_payments")) {
+            db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_total_payments` INTEGER DEFAULT NULL")
         }
     }
 
@@ -839,9 +847,6 @@ object PennyWiseMigrations {
         MIGRATION_69_70,
         MIGRATION_70_71,
         MIGRATION_71_72,
-        MIGRATION_72_73,
-        MIGRATION_73_74,
-        MIGRATION_74_75,
     )
 }
 

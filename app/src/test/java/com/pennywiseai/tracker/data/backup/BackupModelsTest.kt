@@ -596,7 +596,7 @@ class BackupModelsTest {
         assertEquals(3, plan.paymentsMade)
     }
 
-    /** A backup from before schema 74 has no loan terms: a plan keeps counts only. */
+    /** A backup from from before the loan-term columns has no loan terms: a plan keeps counts only. */
     @Test
     fun oldBackupMissingLoanTerms_defaultsToNull() {
         val json = """
