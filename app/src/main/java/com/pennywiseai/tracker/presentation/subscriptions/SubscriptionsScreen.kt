@@ -530,7 +530,8 @@ internal fun paymentsProgress(subscription: SubscriptionEntity): String? {
             R.string.subscriptions_payments_progress_emi,
             subscription.paymentsMade,
             total,
-            CurrencyFormatter.formatCurrency(left, subscription.currency),
+            // Principal only: what's left to pay is on the schedule sheet, whose
+            // last instalment absorbs the rounding (count × EMI can differ by paise).
             CurrencyFormatter.formatCurrency(plan.outstandingPrincipal, subscription.currency)
         )
     }
@@ -1114,13 +1115,6 @@ internal fun SwipeableSubscriptionItem(
                                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                                     )
                                 }
-                                paymentsProgress(subscription)?.let { progress ->
-                                    SubscriptionPill(
-                                        text = progress,
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
                                 if (!subscription.smsBody.isNullOrBlank()) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.Chat,
@@ -1131,6 +1125,18 @@ internal fun SwipeableSubscriptionItem(
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
+                            }
+                            // Its own line: as a pill it never fit the one-line row
+                            // above, so a plan's progress was always left out.
+                            paymentsProgress(subscription)?.let { progress ->
+                                Text(
+                                    text = progress,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = Spacing.xxs),
+                                )
                             }
                         }
 

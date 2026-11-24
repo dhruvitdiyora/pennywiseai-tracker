@@ -317,7 +317,7 @@
     <!-- A plan that ends after a set number of payments (#1061). %1$d = paid, %2$d = total, %3$s = amount left -->
     <string name="subscriptions_payments_progress">%1$d of %2$d paid · %3$s left</string>
     <string name="subscriptions_payments_count">%1$d of %2$d paid</string>
-    <string name="subscriptions_payments_progress_emi">%1$d of %2$d paid · %3$s left · %4$s principal owed</string>
+    <string name="subscriptions_payments_progress_emi">%1$d of %2$d paid · %3$s principal owed</string>
     <string name="subscriptions_menu_emi_schedule">EMI schedule</string>
     <string name="emi_sheet_eyebrow">EMI SCHEDULE</string>
     <string name="emi_sheet_terms">%1$s at %2$s%% p.a. · %3$s each</string>
