@@ -21,7 +21,10 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
+import com.pennywiseai.tracker.domain.spending.Bill
+import com.pennywiseai.tracker.domain.spending.BillSource
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
+import com.pennywiseai.tracker.domain.spending.UpcomingPaymentsLoader
 import com.pennywiseai.tracker.receiver.BillReminderActionReceiver
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.bidiIsolate
@@ -31,6 +34,9 @@ import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
 /**
@@ -40,6 +46,10 @@ import java.util.concurrent.TimeUnit
  * (one created from a mandate SMS, or one an SMS charge already paid) gets the heads-up without
  * them: its SMS marks it paid, and a manual payment on top would count it twice. Users silence it from the system's
  * notification settings (channel "Bill reminders").
+ *
+ * Credit card bills get a heads-up too, three days and one day before they fall
+ * due ([cardBillsDueSoon]), with no actions: a card payment is read from the
+ * transfer that pays it.
  */
 @HiltWorker
 class BillReminderWorker @AssistedInject constructor(
@@ -47,7 +57,8 @@ class BillReminderWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val subscriptionRepository: SubscriptionRepository,
     private val transactionDao: TransactionDao,
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val upcomingPaymentsLoader: UpcomingPaymentsLoader,
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -65,9 +76,16 @@ class BillReminderWorker @AssistedInject constructor(
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return Result.success()
         // Recurring income added by hand is stored as EXPENSE today; its category
         // still says income, so it isn't reminded (or booked) as a bill.
-        val due = dueTomorrow(subscriptionRepository.getActiveSubscriptions().first(), LocalDate.now())
+        val today = LocalDate.now()
+        val due = dueTomorrow(subscriptionRepository.getActiveSubscriptions().first(), today)
             .filterNot { sub -> sub.category?.let { categoryDao.getCategoryByName(it)?.isIncome } == true }
-        if (due.isEmpty()) return Result.success()
+        // In the active profile's scope, leaving out ignored and hidden cards, as the
+        // calendar and Safe to spend count them.
+        val cardBills = cardBillsDueSoon(
+            upcomingPaymentsLoader.observe(today, today.plusDays(CARD_LEAD_DAYS.max().toLong())).first(),
+            today
+        )
+        if (due.isEmpty() && cardBills.isEmpty()) return Result.success()
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(
@@ -125,7 +143,45 @@ class BillReminderWorker @AssistedInject constructor(
             }
             notificationManager.notify(notificationId, builder.build())
         }
+        cardBills.forEach { (bill, days) -> notifyCardBill(context, notificationManager, bill, days) }
         return Result.success()
+    }
+
+    private fun notifyCardBill(context: Context, notificationManager: NotificationManager, bill: Bill, days: Int) {
+        val card = bill.source as? BillSource.Card ?: return
+        val name = context.bidiIsolate(bill.name)
+        val title = if (days == 1) {
+            context.getString(R.string.card_bill_reminder_title_tomorrow, name)
+        } else {
+            context.resources.getQuantityString(R.plurals.card_bill_reminder_title_in_days, days, name, days)
+        }
+        val text = context.getString(
+            R.string.card_bill_reminder_text,
+            CurrencyFormatter.formatCurrency(bill.amount.amount, bill.amount.currency, maskIfHidden = false),
+            bill.dueDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        )
+        val tag = cardNotificationTag(card)
+        val open = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            .putExtra(MainActivity.EXTRA_OPEN_ACCOUNT_BANK, card.bankName)
+            .putExtra(MainActivity.EXTRA_OPEN_ACCOUNT_LAST4, card.accountLast4)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    tag.hashCode(),
+                    open,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            // Figures stay off the lock screen, like the other alerts (#734).
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+        notificationManager.notify(tag, CARD_NOTIFICATION_ID, builder.build())
     }
 
     companion object {
@@ -138,6 +194,30 @@ class BillReminderWorker @AssistedInject constructor(
          * and below the fixed ids (-2, -3): transaction alerts use the transaction id.
          */
         fun notificationId(subscriptionId: Long): Int = (-1000L - subscriptionId).toInt()
+
+        /** How many days ahead of a card bill's due date it is reminded. */
+        internal val CARD_LEAD_DAYS = setOf(3, 1)
+
+        /**
+         * A card's reminder is told apart by its tag (one per card, so a re-run
+         * replaces it), under one fixed id: the tag keeps it clear of the untagged
+         * subscription and transaction ids.
+         */
+        private const val CARD_NOTIFICATION_ID = 1
+
+        internal fun cardNotificationTag(card: BillSource.Card): String = "card_bill:${card.bankName}|${card.accountLast4}"
+
+        /**
+         * The card bills to remind of on [today], each with how many days are left:
+         * those still owing that fall due in exactly one of [CARD_LEAD_DAYS] days.
+         * Overdue bills and the due day itself get no reminder.
+         */
+        internal fun cardBillsDueSoon(bills: List<Bill>, today: LocalDate): List<Pair<Bill, Int>> =
+            bills.mapNotNull { bill ->
+                if (!bill.isCardBill || bill.amount.amount.signum() <= 0) return@mapNotNull null
+                val days = ChronoUnit.DAYS.between(today, bill.dueDate).toInt()
+                if (days in CARD_LEAD_DAYS) bill to days else null
+            }
 
         /** Active expense subscriptions whose next payment falls on the day after [today]. */
         internal fun dueTomorrow(subscriptions: List<SubscriptionEntity>, today: LocalDate): List<SubscriptionEntity> {
