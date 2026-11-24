@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
@@ -205,6 +206,7 @@ fun SubscriptionsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val loanEvents by viewModel.loanEvents.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     // Subscription currently being marked-as-paid. Null = sheet closed.
     var markPaidTarget by remember { mutableStateOf<SubscriptionEntity?>(null) }
@@ -439,7 +441,10 @@ fun SubscriptionsScreen(
                             onEdit = { merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate ->
                                 viewModel.updateSubscription(subscription.id, merchantName, amount, nextDate, category, billingCycle, account, accountChanged, totalPayments, paymentsMade, loanPrincipal, interestRate)
                             },
-                            onDelete = { viewModel.deleteSubscription(subscription.id) }
+                            onDelete = { viewModel.deleteSubscription(subscription.id) },
+                            loanEvents = loanEvents[subscription.id].orEmpty(),
+                            onAddLoanEvent = viewModel::addLoanEvent,
+                            onRemoveLoanEvent = viewModel::removeLoanEvent,
                         )
                     }
                 }
@@ -506,6 +511,7 @@ fun SubscriptionsScreen(
     markPaidTarget?.let { target ->
         MarkAsPaidSheet(
             subscription = target,
+            loanEvents = loanEvents[target.id].orEmpty(),
             isPaidThisCycle = target.id in uiState.paidThisCycleIds,
             candidates = markPaidCandidates,
             onDismiss = { markPaidTarget = null },
@@ -521,10 +527,10 @@ fun SubscriptionsScreen(
 
 /** "3 of 12 paid · ₹4,500 left" for a plan with an end (#1061), null for one that keeps renewing. */
 @Composable
-internal fun paymentsProgress(subscription: SubscriptionEntity): String? {
+internal fun paymentsProgress(subscription: SubscriptionEntity, loanEvents: List<LoanEventEntity> = emptyList()): String? {
     val total = subscription.totalPayments ?: return null
     val left = RecurringCharge.amountLeft(subscription) ?: return null
-    val plan = remember(subscription) { EmiSchedule.of(subscription) }
+    val plan = remember(subscription, loanEvents) { EmiSchedule.of(subscription, loanEvents) }
     if (plan != null) {
         return stringResource(
             R.string.subscriptions_payments_progress_emi,
@@ -890,7 +896,10 @@ internal fun SwipeableSubscriptionItem(
     onHide: () -> Unit,
     onMarkAsEnded: () -> Unit = {},
     onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int, loanPrincipal: BigDecimal?, interestRate: BigDecimal?) -> Unit = { _, _, _, _, _, _, _, _, _, _, _ -> },
-    onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {},
+    loanEvents: List<LoanEventEntity> = emptyList(),
+    onAddLoanEvent: ((LoanEventEntity) -> Unit)? = null,
+    onRemoveLoanEvent: ((LoanEventEntity) -> Unit)? = null,
 ) {
     // Display-only alias for the stored merchant (e.g. a resolved contact for
     // a raw VPA); the stored name is never changed.
@@ -900,7 +909,8 @@ internal fun SwipeableSubscriptionItem(
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSchedule by remember { mutableStateOf(false) }
-    val emiPlan = remember(subscription) { EmiSchedule.of(subscription) }
+    var loanAction by remember { mutableStateOf<LoanEventAction?>(null) }
+    val emiPlan = remember(subscription, loanEvents) { EmiSchedule.of(subscription, loanEvents) }
     val requestEdit = { onEditRequested?.invoke() ?: run { showEditDialog = true } }
 
     // Money out reads in the expense colour, money in (an allowance, a top-up)
@@ -1128,7 +1138,7 @@ internal fun SwipeableSubscriptionItem(
                             }
                             // Its own line: as a pill it never fit the one-line row
                             // above, so a plan's progress was always left out.
-                            paymentsProgress(subscription)?.let { progress ->
+                            paymentsProgress(subscription, loanEvents)?.let { progress ->
                                 Text(
                                     text = progress,
                                     style = MaterialTheme.typography.bodySmall,
@@ -1302,7 +1312,21 @@ internal fun SwipeableSubscriptionItem(
         EmiScheduleSheet(
             subscription = subscription,
             plan = emiPlan,
-            onDismiss = { showSchedule = false }
+            onDismiss = { showSchedule = false },
+            onAction = onAddLoanEvent?.let { { action: LoanEventAction -> loanAction = action } },
+            onUndo = onRemoveLoanEvent,
+        )
+    }
+
+    val action = loanAction
+    if (action != null && emiPlan != null && onAddLoanEvent != null) {
+        LoanEventSheet(
+            subscription = subscription,
+            plan = emiPlan,
+            events = loanEvents,
+            action = action,
+            onDismiss = { loanAction = null },
+            onSave = onAddLoanEvent,
         )
     }
 

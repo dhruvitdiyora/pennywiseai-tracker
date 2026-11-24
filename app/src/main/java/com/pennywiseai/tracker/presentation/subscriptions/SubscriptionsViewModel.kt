@@ -9,7 +9,9 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.LoanEventRepository
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
 import com.pennywiseai.tracker.domain.spending.RecurringSuggestion
@@ -40,6 +42,7 @@ class SubscriptionsViewModel @Inject constructor(
     private val transactionRepository: com.pennywiseai.tracker.data.repository.TransactionRepository,
     private val recurringSuggestionsUseCase: RecurringSuggestionsUseCase,
     accountBalanceRepository: AccountBalanceRepository,
+    private val loanEventRepository: LoanEventRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SubscriptionsUiState())
@@ -49,6 +52,21 @@ class SubscriptionsViewModel @Inject constructor(
     val accounts: StateFlow<List<AccountBalanceEntity>> =
         accountBalanceRepository.getAllLatestBalances()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** EMI loan events (prepayments, rate changes…) by plan id. */
+    val loanEvents: StateFlow<Map<Long, List<LoanEventEntity>>> =
+        loanEventRepository.observeByPlan()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** Records a prepayment, rate change, foreclosure or statement re-base on its plan. */
+    fun addLoanEvent(event: LoanEventEntity) {
+        viewModelScope.launch { loanEventRepository.add(event) }
+    }
+
+    /** Undoes a loan event from the plan's history. */
+    fun removeLoanEvent(event: LoanEventEntity) {
+        viewModelScope.launch { loanEventRepository.remove(event) }
+    }
 
     init {
         loadSubscriptions()
@@ -205,6 +223,8 @@ class SubscriptionsViewModel @Inject constructor(
 
     fun reactivateSubscription(subscriptionId: Long) {
         viewModelScope.launch {
+            // A foreclosed plan coming back means the foreclosure was a mistake.
+            loanEventRepository.removeForeclosure(subscriptionId)
             subscriptionRepository.reactivateSubscription(subscriptionId)
         }
     }
@@ -246,14 +266,19 @@ class SubscriptionsViewModel @Inject constructor(
                     // Loan terms belong to a plan with an end only.
                     loanPrincipal = loanPrincipal.takeIf { totalPayments != null },
                     interestRate = interestRate.takeIf { totalPayments != null },
+                    emiBaseAmount = existing.emiBaseAmount.takeIf { totalPayments != null },
+                    emiBaseTotalPayments = existing.emiBaseTotalPayments.takeIf { totalPayments != null },
                     updatedAt = java.time.LocalDateTime.now()
                 )
             )
+            // A plan with loan events keeps its EMI and count from the replayed schedule.
+            if (totalPayments != null) loanEventRepository.resync(id) else loanEventRepository.deleteForPlan(id)
         }
     }
 
     fun deleteSubscription(subscriptionId: Long) {
         viewModelScope.launch {
+            loanEventRepository.deleteForPlan(subscriptionId)
             subscriptionRepository.deleteSubscription(subscriptionId)
         }
     }

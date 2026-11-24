@@ -335,6 +335,81 @@
     <string name="emi_sheet_instalment_number">#%1$d</string>
     <string name="emi_sheet_instalment_split">Principal %1$s · Interest %2$s · Owed after %3$s</string>
     <string name="emi_sheet_paid">Paid</string>
+    <!-- EMI loan events: prepayment, rate change, foreclosure, statement match, what-if -->
+    <string name="emi_action_prepay">Prepay</string>
+    <string name="emi_action_rate_change">Rate change</string>
+    <string name="emi_action_foreclose">Foreclose</string>
+    <string name="emi_action_rebase">Match statement</string>
+    <string name="emi_action_what_if">What if</string>
+    <string name="emi_sheet_current_emi">EMI now</string>
+    <string name="emi_sheet_rate_now">Rate now</string>
+    <string name="emi_rate_value">%1$s%% p.a.</string>
+    <string name="emi_sheet_interest_saved">Interest saved by changes</string>
+    <string name="emi_sheet_interest_added">Interest added by changes</string>
+    <string name="emi_sheet_truncated">Showing the first 1,200 instalments</string>
+    <string name="emi_sheet_history">Changes</string>
+    <string name="emi_history_prepayment">Prepaid %1$s · %2$s</string>
+    <string name="emi_history_rate">Rate to %1$s%% · %2$s</string>
+    <string name="emi_history_foreclosure">Foreclosed with %1$s</string>
+    <string name="emi_history_rebase">Matched statement · %1$s owed</string>
+    <string name="emi_history_ignored">After the loan was paid off, so it changes nothing</string>
+    <string name="emi_history_negative">EMI raised: the old one didn\'t cover the interest</string>
+    <string name="emi_history_undo">Undo</string>
+    <string name="emi_effect_reduce_emi">lower EMI</string>
+    <string name="emi_effect_reduce_tenure">shorter tenure</string>
+    <string name="emi_effect_keep_emi">same EMI, longer tenure</string>
+    <string name="emi_effect_raise_emi">higher EMI, same end</string>
+    <string name="emi_effect_both">new EMI %1$s</string>
+    <string name="emi_undo_title">Undo this change?</string>
+    <string name="emi_undo_body">The schedule is worked out again without it. This can\'t be undone.</string>
+    <string name="emi_undo_confirm">Undo change</string>
+    <string name="emi_row_changed">Terms changed: %1$s</string>
+    <string name="emi_row_foreclosure">Foreclosure payment</string>
+    <string name="emi_event_eyebrow_prepay">PREPAYMENT</string>
+    <string name="emi_event_eyebrow_rate">RATE CHANGE</string>
+    <string name="emi_event_eyebrow_foreclose">FORECLOSURE</string>
+    <string name="emi_event_eyebrow_rebase">MATCH STATEMENT</string>
+    <string name="emi_event_eyebrow_what_if">WHAT IF</string>
+    <string name="emi_event_date">On %1$s</string>
+    <string name="emi_event_change_date">Change date</string>
+    <string name="emi_event_amount">Amount</string>
+    <string name="emi_event_new_rate" formatted="false">New rate (% p.a.)</string>
+    <string name="emi_event_new_emi">EMI set by the lender</string>
+    <string name="emi_event_note">Note (optional)</string>
+    <string name="emi_event_save">Save</string>
+    <string name="emi_prepay_compare_title">How does the lender apply it?</string>
+    <string name="emi_option_reduce_emi">Reduce EMI</string>
+    <string name="emi_option_reduce_tenure">Reduce tenure</string>
+    <string name="emi_option_emi">EMI %1$s</string>
+    <string name="emi_option_ends">Ends %1$s</string>
+    <plurals name="emi_option_payments_left">
+        <item quantity="one">%1$d instalment left</item>
+        <item quantity="other">%1$d instalments left</item>
+    </plurals>
+    <string name="emi_option_interest_saved">Saves %1$s interest</string>
+    <string name="emi_option_interest_added">Adds %1$s interest</string>
+    <string name="emi_rate_effect_title">What did the lender change?</string>
+    <string name="emi_rate_option_keep">Same EMI, longer tenure</string>
+    <string name="emi_rate_option_raise">Higher EMI, same end date</string>
+    <string name="emi_rate_option_both">The lender set a new EMI</string>
+    <string name="emi_rate_warning_negative">%1$s doesn\'t cover a cycle\'s interest at this rate, so the loan would never shrink. The EMI has to rise; the preview shows the EMI that keeps the end date.</string>
+    <plurals name="emi_rate_warning_longer">
+        <item quantity="one">The plan runs %1$d instalment longer. Lenders often cap tenure, so check their letter.</item>
+        <item quantity="other">The plan runs %1$d instalments longer. Lenders often cap tenure, so check their letter.</item>
+    </plurals>
+    <string name="emi_foreclose_hint">Prefilled with the principal owed. Add any charges the lender takes.</string>
+    <string name="emi_foreclose_charges">Charges over principal: %1$s</string>
+    <string name="emi_rebase_hint">The principal outstanding on your lender\'s statement.</string>
+    <string name="emi_rebase_more">%1$s more than the schedule</string>
+    <string name="emi_rebase_less">%1$s less than the schedule</string>
+    <string name="emi_rebase_same">Matches the schedule</string>
+    <string name="emi_whatif_extra">Extra with each instalment</string>
+    <string name="emi_whatif_lump">One-time prepayment now</string>
+    <string name="emi_whatif_hint">Nothing is saved. Try amounts to see what they would do.</string>
+    <plurals name="emi_whatif_fewer">
+        <item quantity="one">%1$d fewer instalment</item>
+        <item quantity="other">%1$d fewer instalments</item>
+    </plurals>
 
     <!-- Mark-as-paid results (snackbar); %1$s = merchant, %2$s = next payment date -->
     <string name="subscriptions_msg_marked_paid">%1$s marked paid · next cycle on %2$s</string>

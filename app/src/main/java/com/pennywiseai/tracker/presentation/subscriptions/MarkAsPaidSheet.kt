@@ -92,6 +92,7 @@ fun MarkAsPaidSheet(
     onDismiss: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
     onLinkExisting: (TransactionEntity) -> Unit = {},
+    loanEvents: List<com.pennywiseai.tracker.data.database.entity.LoanEventEntity> = emptyList(),
 ) {
     val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
@@ -187,7 +188,7 @@ fun MarkAsPaidSheet(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
-            paymentsProgress(subscription)?.let { progress ->
+            paymentsProgress(subscription, loanEvents)?.let { progress ->
                 Text(
                     text = progress,
                     style = MaterialTheme.typography.bodyMedium,
