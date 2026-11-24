@@ -110,6 +110,24 @@ data class SubscriptionEntity(
      */
     @ColumnInfo(name = "payments_made", defaultValue = "0")
     val paymentsMade: Int = 0,
+
+    /**
+     * The amount borrowed on a fixed-term plan (an EMI's loan amount), in
+     * [currency]. Optional: with [interestRate] it drives the EMI schedule's
+     * principal/interest split; null for a plan entered by its instalment only.
+     */
+    @ColumnInfo(name = "loan_principal", defaultValue = "NULL")
+    @Contextual
+    val loanPrincipal: BigDecimal? = null,
+
+    /**
+     * Annual interest rate of a fixed-term plan, in percent (12 = 12% p.a.,
+     * reducing balance). Null when unknown: the plan then shows counts and
+     * amount left only.
+     */
+    @ColumnInfo(name = "interest_rate", defaultValue = "NULL")
+    @Contextual
+    val interestRate: BigDecimal? = null,
 )
 
 @Serializable
