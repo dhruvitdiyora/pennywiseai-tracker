@@ -118,10 +118,13 @@ fun EmiScheduleSheet(
                             )
                             Text(
                                 text = stringResource(
+                                    // The loan as taken out. Rate changes and prepayments
+                                    // show in "EMI now" and "Rate now" below, so the header
+                                    // never pairs the original amount with a later rate.
                                     R.string.emi_sheet_terms,
                                     money(plan.principal),
-                                    plan.ratePercent.stripTrailingZeros().toPlainString(),
-                                    money(subscription.amount),
+                                    (subscription.interestRate ?: plan.ratePercent).stripTrailingZeros().toPlainString(),
+                                    money(subscription.emiBaseAmount ?: subscription.amount),
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -358,7 +358,7 @@
     <string name="emi_effect_reduce_emi">lower EMI</string>
     <string name="emi_effect_reduce_tenure">shorter tenure</string>
     <string name="emi_effect_keep_emi">same EMI, longer tenure</string>
-    <string name="emi_effect_raise_emi">higher EMI, same end</string>
+    <string name="emi_effect_raise_emi">new EMI, same end</string>
     <string name="emi_effect_both">new EMI %1$s</string>
     <string name="emi_undo_title">Undo this change?</string>
     <string name="emi_undo_body">The schedule is worked out again without it. This can\'t be undone.</string>
@@ -390,7 +390,7 @@
     <string name="emi_option_interest_added">Adds %1$s interest</string>
     <string name="emi_rate_effect_title">What did the lender change?</string>
     <string name="emi_rate_option_keep">Same EMI, longer tenure</string>
-    <string name="emi_rate_option_raise">Higher EMI, same end date</string>
+    <string name="emi_rate_option_raise">New EMI, same end date</string>
     <string name="emi_rate_option_both">The lender set a new EMI</string>
     <string name="emi_rate_warning_negative">%1$s doesn\'t cover a cycle\'s interest at this rate, so the loan would never shrink. The EMI has to rise; the preview shows the EMI that keeps the end date.</string>
     <plurals name="emi_rate_warning_longer">
