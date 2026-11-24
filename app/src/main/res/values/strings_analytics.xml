@@ -317,6 +317,24 @@
     <!-- A plan that ends after a set number of payments (#1061). %1$d = paid, %2$d = total, %3$s = amount left -->
     <string name="subscriptions_payments_progress">%1$d of %2$d paid · %3$s left</string>
     <string name="subscriptions_payments_count">%1$d of %2$d paid</string>
+    <string name="subscriptions_payments_progress_emi">%1$d of %2$d paid · %3$s left · %4$s principal owed</string>
+    <string name="subscriptions_menu_emi_schedule">EMI schedule</string>
+    <string name="emi_sheet_eyebrow">EMI SCHEDULE</string>
+    <string name="emi_sheet_terms">%1$s at %2$s%% p.a. · %3$s each</string>
+    <string name="emi_sheet_outstanding">Principal still owed</string>
+    <plurals name="emi_sheet_paid_of">
+        <item quantity="one">%1$d of %2$d instalment paid</item>
+        <item quantity="other">%1$d of %2$d instalments paid</item>
+    </plurals>
+    <string name="emi_sheet_interest_paid">Interest paid</string>
+    <string name="emi_sheet_interest_left">Interest left</string>
+    <string name="emi_sheet_total_interest">Total interest</string>
+    <string name="emi_sheet_amount_left">Left to pay</string>
+    <string name="emi_sheet_payoff">Paid off on</string>
+    <string name="emi_sheet_schedule">Schedule</string>
+    <string name="emi_sheet_instalment_number">#%1$d</string>
+    <string name="emi_sheet_instalment_split">Principal %1$s · Interest %2$s · Owed after %3$s</string>
+    <string name="emi_sheet_paid">Paid</string>
 
     <!-- Mark-as-paid results (snackbar); %1$s = merchant, %2$s = next payment date -->
     <string name="subscriptions_msg_marked_paid">%1$s marked paid · next cycle on %2$s</string>

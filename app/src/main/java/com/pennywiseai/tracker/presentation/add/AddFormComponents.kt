@@ -346,7 +346,7 @@ private class CurrencyPrefixTransformation(private val symbol: String) : VisualT
 }
 
 @Composable
-private fun addChipColors() = AssistChipDefaults.assistChipColors(
+internal fun addChipColors() = AssistChipDefaults.assistChipColors(
     // The glass pill behind the chip ([addGlassField]) is its container.
     containerColor = Color.Transparent,
     labelColor = MaterialTheme.colorScheme.onSurface,

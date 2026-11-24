@@ -27,6 +27,7 @@ import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
 import com.pennywiseai.tracker.domain.usecase.GetCategoriesUseCase
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.SubscriptionCycleUnit
+import com.pennywiseai.tracker.domain.spending.EmiSchedule
 import com.pennywiseai.tracker.presentation.transactions.normalizeReference
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.pickerDefault
@@ -775,6 +776,26 @@ class AddViewModel @Inject constructor(
         _subscriptionUiState.update { it.copy(paymentsMade = count.filter { c -> c.isDigit() }.take(3)) }
     }
 
+    fun updateSubscriptionLoanPrincipal(value: String) {
+        _subscriptionUiState.update { it.copy(loanPrincipal = decimalInput(value, it.loanPrincipal)) }
+    }
+
+    fun updateSubscriptionInterestRate(value: String) {
+        _subscriptionUiState.update { it.copy(interestRate = decimalInput(value, it.interestRate).take(6)) }
+    }
+
+    /** "Calculate EMI": fills the amount from the loan amount and rate, on the user's tap only. */
+    fun applySuggestedEmi() {
+        val emi = _subscriptionUiState.value.suggestedEmi ?: return
+        updateSubscriptionAmount(emi.toPlainString())
+    }
+
+    /** Digits and at most one dot; anything else keeps [previous]. */
+    private fun decimalInput(value: String, previous: String): String {
+        val filtered = value.filter { it.isDigit() || it == '.' }
+        return if (filtered.count { it == '.' } <= 1) filtered else previous
+    }
+
     fun updateSubscriptionCurrency(currency: String) {
         _subscriptionUiState.update { currentState ->
             currentState.copy(currency = currency)
@@ -849,7 +870,9 @@ class AddViewModel @Inject constructor(
                     accountLast4 = state.selectedAccount?.accountLast4,
                     // An income has no end here: scheduled income is booked without counting.
                     totalPayments = state.endsAfter,
-                    paymentsMade = state.paymentsMade.toIntOrNull() ?: 0
+                    paymentsMade = state.paymentsMade.toIntOrNull() ?: 0,
+                    loanPrincipal = state.loanPrincipalValue,
+                    interestRate = state.interestRateValue
                 )
 
                 Log.d("AddViewModel", "Subscription saved successfully with ID: $subscriptionId")
@@ -992,8 +1015,34 @@ data class SubscriptionUiState(
     /** Optional "Ends after N payments" (#1061), digits only; blank recurs until stopped. */
     val totalPayments: String = "",
     /** Payments already made on a plan added part way through, digits only; blank = none. */
-    val paymentsMade: String = ""
+    val paymentsMade: String = "",
+    /** Optional loan amount of a plan (an EMI's principal); blank = unknown. */
+    val loanPrincipal: String = "",
+    /** Optional annual interest rate of a plan, in percent; blank = unknown. */
+    val interestRate: String = ""
 ) {
+    /** The plan's loan amount, only while it has an end. */
+    val loanPrincipalValue: BigDecimal?
+        get() = endsAfter?.let { loanPrincipal.toBigDecimalOrNull()?.takeIf { it.signum() > 0 } }
+
+    /** The plan's rate in percent (0–100), only while it has an end. */
+    val interestRateValue: BigDecimal?
+        get() = endsAfter?.let { interestRate.toBigDecimalOrNull()?.takeIf { it.signum() >= 0 && it <= MAX_RATE } }
+
+    /** A rate was typed but isn't one (above 100%, or two dots). */
+    val interestRateError: Boolean
+        get() = endsAfter != null && interestRate.isNotBlank() && interestRateValue == null
+
+    /** The instalment the loan amount and rate imply, for the "Calculate EMI" action. */
+    val suggestedEmi: BigDecimal?
+        get() {
+            val total = endsAfter ?: return null
+            val principal = loanPrincipalValue ?: return null
+            val rate = interestRateValue ?: return null
+            // A custom cycle is already stored encoded here; parse reads both forms.
+            return EmiSchedule.emiAmount(principal, rate, total, billingCycle)
+        }
+
     /** The plan's end, or null: blank, 0, or an income (scheduled income is booked without counting). */
     val endsAfter: Int?
         get() = totalPayments.toIntOrNull()?.takeIf {
@@ -1017,7 +1066,12 @@ data class SubscriptionUiState(
                 serviceError == null &&
                 amountError == null &&
                 categoryError == null &&
-                !paymentsMadeError
+                !paymentsMadeError &&
+                !interestRateError
+
+    private companion object {
+        val MAX_RATE = BigDecimal(100)
+    }
 }
 
 private const val CUSTOM_CYCLE_LABEL = "Custom"

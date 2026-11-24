@@ -220,6 +220,8 @@ class SubscriptionsViewModel @Inject constructor(
         accountChanged: Boolean,
         totalPayments: Int?,
         paymentsMade: Int,
+        loanPrincipal: BigDecimal? = null,
+        interestRate: BigDecimal? = null,
     ) {
         viewModelScope.launch {
             val existing = subscriptionRepository.getSubscriptionById(id) ?: return@launch
@@ -241,6 +243,9 @@ class SubscriptionsViewModel @Inject constructor(
                     // The count runs only while the plan has an end, so removing the end resets it.
                     totalPayments = totalPayments,
                     paymentsMade = if (totalPayments == null) 0 else paymentsMade,
+                    // Loan terms belong to a plan with an end only.
+                    loanPrincipal = loanPrincipal.takeIf { totalPayments != null },
+                    interestRate = interestRate.takeIf { totalPayments != null },
                     updatedAt = java.time.LocalDateTime.now()
                 )
             )

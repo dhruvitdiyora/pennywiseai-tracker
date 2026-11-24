@@ -33,4 +33,26 @@ class SubscriptionPlanFieldsTest {
         assertFalse(form("12", "20", SubscriptionDirection.INCOME).paymentsMadeError)
         assertEquals(12, form("12").endsAfter)
     }
+
+    @Test
+    fun `loan amount and rate suggest the EMI`() {
+        val plan = form("12").copy(loanPrincipal = "100000", interestRate = "12")
+        assertEquals(java.math.BigDecimal("8884.88"), plan.suggestedEmi)
+        assertTrue(plan.isValid)
+        // Either one alone suggests nothing.
+        assertNull(form("12").copy(loanPrincipal = "100000").suggestedEmi)
+        assertNull(form("12").copy(interestRate = "12").suggestedEmi)
+        // No end, no loan terms.
+        assertNull(form("").copy(loanPrincipal = "100000", interestRate = "12").loanPrincipalValue)
+    }
+
+    @Test
+    fun `a rate above 100 percent is an error`() {
+        val plan = form("12").copy(interestRate = "120")
+        assertTrue(plan.interestRateError)
+        assertFalse(plan.isValid)
+        // A blank rate is fine; so is one left over once the end is cleared.
+        assertFalse(form("12").interestRateError)
+        assertFalse(form("").copy(interestRate = "120").interestRateError)
+    }
 }

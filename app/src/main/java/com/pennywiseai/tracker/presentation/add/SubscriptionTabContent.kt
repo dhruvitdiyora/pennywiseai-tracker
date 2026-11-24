@@ -2,7 +2,12 @@ package com.pennywiseai.tracker.presentation.add
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Percent
+import androidx.compose.foundation.shape.CircleShape
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,6 +64,7 @@ fun SubscriptionTabContent(
     val focusManager = LocalFocusManager.current
 
     val topShape = ListItemPosition.Top.toShape()
+    val middleShape = ListItemPosition.Middle.toShape()
     val bottomShape = ListItemPosition.Bottom.toShape()
     val fullShape = ListItemPosition.Single.toShape()
     val scrollState = rememberScrollState()
@@ -219,10 +225,57 @@ fun SubscriptionTabContent(
                             singleLine = true,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .addGlassField(bottomShape, isError = uiState.paymentsMadeError),
+                                .addGlassField(middleShape, isError = uiState.paymentsMadeError),
+                            shape = middleShape,
+                            colors = addGlassFieldColors()
+                        )
+                        // Optional loan terms: with both, the plan gets an EMI schedule.
+                        TextField(
+                            value = uiState.loanPrincipal,
+                            onValueChange = viewModel::updateSubscriptionLoanPrincipal,
+                            label = { Text(stringResource(R.string.add_sub_loan_amount), fontWeight = FontWeight.SemiBold) },
+                            leadingIcon = { Icon(Icons.Default.AccountBalance, contentDescription = null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .addGlassField(middleShape),
+                            shape = middleShape,
+                            colors = addGlassFieldColors()
+                        )
+                        TextField(
+                            value = uiState.interestRate,
+                            onValueChange = viewModel::updateSubscriptionInterestRate,
+                            label = { Text(stringResource(R.string.add_sub_interest_rate), fontWeight = FontWeight.SemiBold) },
+                            isError = uiState.interestRateError,
+                            supportingText = {
+                                Text(
+                                    stringResource(
+                                        if (uiState.interestRateError) R.string.add_sub_interest_rate_error
+                                        else R.string.add_sub_loan_terms_hint
+                                    )
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Percent, contentDescription = null) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .addGlassField(bottomShape, isError = uiState.interestRateError),
                             shape = bottomShape,
                             colors = addGlassFieldColors()
                         )
+                        // Offer, never overwrite: the amount only changes on a tap.
+                        val suggested = uiState.suggestedEmi
+                        if (suggested != null && uiState.amount.toBigDecimalOrNull()?.compareTo(suggested) != 0) {
+                            EmiSuggestionChip(
+                                label = stringResource(
+                                    R.string.add_sub_use_emi,
+                                    CurrencyFormatter.formatCurrency(suggested, uiState.currency)
+                                ),
+                                onClick = viewModel::applySuggestedEmi
+                            )
+                        }
                     }
                 }
             }
@@ -445,4 +498,24 @@ internal fun SubscriptionDirectionSection(
             }
         }
     }
+}
+
+/** "Use EMI ₹x": fills the instalment from the loan amount and rate, on tap. */
+@Composable
+private fun EmiSuggestionChip(label: String, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = Modifier.addGlassField(CircleShape),
+        leadingIcon = {
+            Icon(
+                Icons.Default.Calculate,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize)
+            )
+        },
+        shape = CircleShape,
+        colors = addChipColors(),
+        border = null
+    )
 }
