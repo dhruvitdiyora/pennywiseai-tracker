@@ -1143,7 +1143,7 @@ internal fun SwipeableSubscriptionItem(
                                     text = progress,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = Spacing.xxs),
                                 )

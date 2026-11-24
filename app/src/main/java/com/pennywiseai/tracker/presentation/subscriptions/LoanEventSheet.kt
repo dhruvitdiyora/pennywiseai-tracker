@@ -400,8 +400,11 @@ private fun OptionCard(
         contentPadding = Dimensions.Padding.cardCompact,
     ) {
         Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        // On the selected card's primaryContainer tint, onSurfaceVariant is
+        // pale-on-pale in dark theme; follow the container's own colour.
+        val lineColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
         lines.forEach { line ->
-            Text(text = line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = line, style = MaterialTheme.typography.bodySmall, color = lineColor)
         }
     }
 }
