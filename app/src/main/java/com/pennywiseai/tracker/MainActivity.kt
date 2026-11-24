@@ -55,6 +55,10 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_OPEN_BUDGETS = "com.pennywiseai.tracker.OPEN_BUDGETS"
         const val EXTRA_CREATE_GOAL = "com.pennywiseai.tracker.CREATE_GOAL"
 
+        /** A card bill reminder: open that card's Account detail. */
+        const val EXTRA_OPEN_ACCOUNT_BANK = "com.pennywiseai.tracker.OPEN_ACCOUNT_BANK"
+        const val EXTRA_OPEN_ACCOUNT_LAST4 = "com.pennywiseai.tracker.OPEN_ACCOUNT_LAST4"
+
         /** A question said to the quick add mic: Chat opens with it in the box, not sent. */
         const val EXTRA_CHAT_TEXT = "com.pennywiseai.tracker.CHAT_TEXT"
 
@@ -190,8 +194,12 @@ class MainActivity : FragmentActivity() {
     private fun handleWidgetIntent(intent: Intent?) {
         intent ?: return
         val goalId = intent.getLongExtra(EXTRA_OPEN_GOAL_ID, -1L)
+        val accountBank = intent.getStringExtra(EXTRA_OPEN_ACCOUNT_BANK)
+        val accountLast4 = intent.getStringExtra(EXTRA_OPEN_ACCOUNT_LAST4)
         widgetDestination = when {
             goalId > 0 -> com.pennywiseai.tracker.navigation.GoalDetail(goalId)
+            accountBank != null && accountLast4 != null ->
+                com.pennywiseai.tracker.navigation.AccountDetail(accountBank, accountLast4)
             intent.getBooleanExtra(EXTRA_OPEN_UNRECOGNIZED, false) ->
                 com.pennywiseai.tracker.navigation.UnrecognizedSms
             intent.hasExtra(EXTRA_OPEN_REVIEW) ->
