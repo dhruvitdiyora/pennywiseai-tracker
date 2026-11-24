@@ -128,6 +128,19 @@ data class SubscriptionEntity(
     @ColumnInfo(name = "interest_rate", defaultValue = "NULL")
     @Contextual
     val interestRate: BigDecimal? = null,
+
+    /**
+     * The instalment the plan started with, kept once it has loan events
+     * (prepayments, rate changes): [amount] then tracks the current EMI and the
+     * schedule replays the events over this. Null while the plan has none.
+     */
+    @ColumnInfo(name = "emi_base_amount", defaultValue = "NULL")
+    @Contextual
+    val emiBaseAmount: BigDecimal? = null,
+
+    /** The plan's original [totalPayments], kept alongside [emiBaseAmount]. */
+    @ColumnInfo(name = "emi_base_total_payments", defaultValue = "NULL")
+    val emiBaseTotalPayments: Int? = null,
 )
 
 @Serializable

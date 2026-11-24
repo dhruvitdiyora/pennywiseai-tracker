@@ -766,6 +766,40 @@ object PennyWiseMigrations {
     }
 
     /**
+     * EMI phase 2: a dated log of loan events per fixed-term plan (prepayments,
+     * rate changes, foreclosure, statement re-base) and the plan's base terms
+     * the schedule replays them over. No foreign key (see LoanEventEntity).
+     * Plain CREATE TABLE / CREATE INDEX / ADD COLUMN: valid on SQLite 3.18.
+     */
+    val MIGRATION_74_75 = object : Migration(74, 75) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `loan_events` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`uid` TEXT NOT NULL, " +
+                    "`subscription_id` INTEGER NOT NULL, " +
+                    "`date` TEXT NOT NULL, " +
+                    "`type` TEXT NOT NULL, " +
+                    "`amount` TEXT DEFAULT NULL, " +
+                    "`new_rate` TEXT DEFAULT NULL, " +
+                    "`effect` TEXT DEFAULT NULL, " +
+                    "`new_emi` TEXT DEFAULT NULL, " +
+                    "`transaction_id` INTEGER DEFAULT NULL, " +
+                    "`note` TEXT DEFAULT NULL, " +
+                    "`created_at` TEXT NOT NULL)",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_loan_events_subscription_id` ON `loan_events` (`subscription_id`)")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_loan_events_uid` ON `loan_events` (`uid`)")
+            if (!db.hasColumn("subscriptions", "emi_base_amount")) {
+                db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_amount` TEXT DEFAULT NULL")
+            }
+            if (!db.hasColumn("subscriptions", "emi_base_total_payments")) {
+                db.execSQL("ALTER TABLE `subscriptions` ADD COLUMN `emi_base_total_payments` INTEGER DEFAULT NULL")
+            }
+        }
+    }
+
+    /**
      * Single source of truth for the migration list. Both the Hilt-built
      * database (DatabaseModule.providePennyWiseDatabase) and the
      * BroadcastReceiver fallback path (PennyWiseDatabase.getInstance) reference this
@@ -807,6 +841,7 @@ object PennyWiseMigrations {
         MIGRATION_71_72,
         MIGRATION_72_73,
         MIGRATION_73_74,
+        MIGRATION_74_75,
     )
 }
 

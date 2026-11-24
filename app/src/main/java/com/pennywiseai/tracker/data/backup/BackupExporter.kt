@@ -119,6 +119,7 @@ class BackupExporter @Inject constructor(
         val loanShares = database.loanDao().getAllShares()
         val cardSpendGoals = database.cardRewardsDao().getAllGoals()
         val rewardHints = database.cardRewardsDao().getAllHints()
+        val loanEvents = database.loanEventDao().getAll()
         
         // Get preferences from repository
         val prefs = userPreferencesRepository.userPreferences.first()
@@ -208,6 +209,11 @@ class BackupExporter @Inject constructor(
         // they follow merchant aliases: FULL only.
         val exportedCardSpendGoals = cardSpendGoals
         val exportedRewardHints = if (privacy == ExportPrivacy.FULL) rewardHints else emptyList()
+        // Loan events go in every export: the subscriptions do, and a plan's
+        // current EMI and tenure come from replaying its events over the base
+        // terms. The user's note and the linked transaction id are FULL only.
+        val exportedLoanEvents = if (privacy == ExportPrivacy.FULL) loanEvents
+            else loanEvents.map { it.copy(note = null, transactionId = null) }
         // Receipt photos (#839): only when the caller opts in, and only in FULL
         // exports — a photo of a bill is exactly what masking is meant to hide.
         val collectedReceipts = if (includeReceipts && privacy == ExportPrivacy.FULL) {
@@ -250,6 +256,7 @@ class BackupExporter @Inject constructor(
                     totalLoanShares = exportedLoanShares.size,
                     totalCardSpendGoals = exportedCardSpendGoals.size,
                     totalRewardHints = exportedRewardHints.size,
+                    totalLoanEvents = exportedLoanEvents.size,
                     dateRange = dateRange
                 )
             ),
@@ -283,7 +290,8 @@ class BackupExporter @Inject constructor(
                 goalContributions = exportedGoalContributions,
                 loanShares = exportedLoanShares,
                 cardSpendGoals = exportedCardSpendGoals,
-                rewardHints = exportedRewardHints
+                rewardHints = exportedRewardHints,
+                loanEvents = exportedLoanEvents
             ),
             preferences = PreferencesSnapshot(
                 theme = ThemePreferences(

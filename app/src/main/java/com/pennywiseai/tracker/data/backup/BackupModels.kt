@@ -179,6 +179,9 @@ data class BackupStatistics(
     @SerialName("total_reward_hints")
     val totalRewardHints: Int = 0,
 
+    @SerialName("total_loan_events")
+    val totalLoanEvents: Int = 0,
+
     @SerialName("date_range")
     val dateRange: DateRange? = null
 )
@@ -298,7 +301,12 @@ data class DatabaseSnapshot(
     val cardSpendGoals: List<CardSpendGoalEntity> = emptyList(),
 
     @SerialName("reward_hints")
-    val rewardHints: List<RewardHintEntity> = emptyList()
+    val rewardHints: List<RewardHintEntity> = emptyList(),
+
+    // EMI loan events (prepayments, rate changes, foreclosure, statement
+    // re-base), each pointing at a subscription by id; the importer remaps it.
+    @SerialName("loan_events")
+    val loanEvents: List<LoanEventEntity> = emptyList()
 )
 
 /**

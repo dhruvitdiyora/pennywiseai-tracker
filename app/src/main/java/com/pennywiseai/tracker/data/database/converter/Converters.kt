@@ -8,6 +8,8 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
+import com.pennywiseai.tracker.data.database.entity.LoanEventEffect
+import com.pennywiseai.tracker.data.database.entity.LoanEventType
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.WebhookDataType
 import com.pennywiseai.tracker.data.database.entity.WebhookLogStatus
@@ -161,4 +163,8 @@ class Converters {
     @ColumnTypeConverter fun toWebhookRangePreset(value: String): WebhookRangePreset = WebhookRangePreset.valueOf(value)
     @ColumnTypeConverter fun fromWebhookSyncReason(value: WebhookSyncReason): String = value.name
     @ColumnTypeConverter fun toWebhookSyncReason(value: String): WebhookSyncReason = WebhookSyncReason.valueOf(value)
+    @ColumnTypeConverter fun fromLoanEventType(value: LoanEventType): String = value.name
+    @ColumnTypeConverter fun toLoanEventType(value: String): LoanEventType = LoanEventType.valueOf(value)
+    @ColumnTypeConverter fun fromLoanEventEffect(value: LoanEventEffect): String = value.name
+    @ColumnTypeConverter fun toLoanEventEffect(value: String): LoanEventEffect = LoanEventEffect.valueOf(value)
 }
