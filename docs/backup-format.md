@@ -195,6 +195,30 @@ Earnings are never in the backup: they are derived from transactions.
   card + `goalKey` / card + `merchant` wins, so a repeat merge is a no-op.
 - **REPLACE_ALL** clears both tables first.
 
+## EMI loan events (DB v75)
+
+One table in `DatabaseSnapshot` as a defaulted list (`loan_events`) with a
+defaulted `total_loan_events` counter, and two nullable fields on each
+subscription (`emiBaseAmount`, `emiBaseTotalPayments`): the plan's terms
+before its first event, which the schedule replays the events over. Older
+backups lack the keys and decode to null / empty; older apps ignore them.
+
+```json
+"loan_events": [ { "id": 1, "uid": "…", "subscriptionId": 5, "date": "2026-03-10",
+                   "type": "PREPAYMENT", "amount": "20000", "effect": "REDUCE_TENURE", … } ]
+```
+
+- **Export:** every privacy mode, since the subscriptions are too and a plan's
+  stored EMI and count come from its events. `note` and `transactionId` are
+  `FULL` only (blanked otherwise).
+- **REPLACE_ALL** clears the table; subscription ids are kept, so events go in
+  as they are. One whose plan isn't in the backup is skipped and counted; a
+  link to a transaction that didn't restore is cleared.
+- **MERGE:** events land only on a plan this merge inserted (its id remapped);
+  a plan that matched a local one keeps its own history, so a repeat merge is
+  a no-op. Dedup on `uid`.
+- No foreign key: deleting a plan deletes its events in code.
+
 ## Resilience
 
 Beyond schema tolerance, the importer skips and **counts** any single row that

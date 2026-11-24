@@ -173,6 +173,7 @@ class BackupImporter @Inject constructor(
                 database.cardRewardsDao().deleteAllHints()
                 database.accountBalanceDao().deleteAllBalances()
                 database.subscriptionDao().deleteAllSubscriptions()
+                database.loanEventDao().deleteAll()
                 database.merchantMappingDao().deleteAllMappings()
                 database.merchantAliasDao().deleteAllAliases()
                 database.unrecognizedSmsDao().deleteAll()
@@ -391,6 +392,20 @@ class BackupImporter @Inject constructor(
                     )
                 }
 
+                // EMI loan events: subscription ids are preserved like every cleared
+                // table; an event whose plan didn't restore is skipped, and a link
+                // to a transaction that didn't restore is cleared.
+                val restoredSubscriptionIds = backup.database.subscriptions.mapTo(HashSet()) { it.id }
+                backup.database.loanEvents.insertEachCounting({ skippedRows++ }) { event ->
+                    require(event.subscriptionId in restoredSubscriptionIds) { "loan event without its plan" }
+                    database.loanEventDao().insert(
+                        event.copy(
+                            uid = event.uid.ifBlank { java.util.UUID.randomUUID().toString() },
+                            transactionId = event.transactionId?.let { restoredTransactionIds[it] }
+                        )
+                    )
+                }
+
                 // Split-bill shares (#346): loan ids are preserved here, transaction
                 // ids go through the restored map; a share whose loan or bill
                 // didn't restore is skipped. Then each bill's total is rebuilt.
@@ -597,7 +612,10 @@ class BackupImporter @Inject constructor(
                 importCardsWithMerge(backup.database.cards) { skippedRows++ }
                 importCardRewards(backup.database) { skippedRows++ }
                 importAccountBalancesWithMerge(backup.database.accountBalances, { resolveProfileId(it) }) { skippedRows++ }
-                importSubscriptionsWithMerge(backup.database.subscriptions) { skippedRows++ }
+                val insertedSubscriptionIds = importSubscriptionsWithMerge(backup.database.subscriptions) { skippedRows++ }
+                // EMI loan events only onto a plan this merge inserted: a matched
+                // local plan keeps its own history, so a repeat merge is a no-op.
+                importLoanEventsWithMerge(backup.database.loanEvents, insertedSubscriptionIds, oldToNewTransactionIdMap) { skippedRows++ }
                 importRecurringTransactionsWithMerge(backup.database.recurringTransactions, { resolveProfileId(it) }) { skippedRows++ }
                 importMerchantMappingsWithMerge(backup.database.merchantMappings) { skippedRows++ }
                 importMerchantAliasesWithMerge(backup.database.merchantAliases) { skippedRows++ }
@@ -805,16 +823,50 @@ class BackupImporter @Inject constructor(
     /**
      * Import subscriptions with duplicate checking
      */
-    private suspend fun importSubscriptionsWithMerge(subscriptions: List<SubscriptionEntity>, onSkip: () -> Unit) {
+    private suspend fun importSubscriptionsWithMerge(subscriptions: List<SubscriptionEntity>, onSkip: () -> Unit): Map<Long, Long> {
         val existingSubscriptions = database.subscriptionDao().getAllSubscriptions().first()
         val existingKeys = existingSubscriptions.map { "${it.merchantName}_${it.amount}" }.toSet()
+        // Backup id → new local id, for the plans this merge inserted only.
+        val inserted = HashMap<Long, Long>()
 
         subscriptions.insertEachCounting(onSkip) { subscription ->
             val key = "${subscription.merchantName}_${subscription.amount}"
             if (!existingKeys.contains(key)) {
                 val newSubscription = subscription.copy(id = 0)
-                database.subscriptionDao().insertSubscription(newSubscription)
+                val newId = database.subscriptionDao().insertSubscription(newSubscription)
+                if (newId > 0L) inserted[subscription.id] = newId
             }
+        }
+        return inserted
+    }
+
+    /**
+     * EMI loan events onto the plans this merge inserted ([insertedSubscriptionIds],
+     * backup id → local id). An event whose plan matched a local one is left out
+     * silently (the local plan's own history wins); one whose plan is missing from
+     * the backup is skipped and counted. Dedup on uid.
+     */
+    internal suspend fun importLoanEventsWithMerge(
+        events: List<LoanEventEntity>,
+        insertedSubscriptionIds: Map<Long, Long>,
+        transactionIdMap: Map<Long, Long>,
+        onSkip: () -> Unit,
+    ) {
+        if (events.isEmpty()) return
+        val existingUids = database.loanEventDao().getAll().mapTo(HashSet()) { it.uid }
+        events.insertEachCounting(onSkip) { event ->
+            val localPlan = insertedSubscriptionIds[event.subscriptionId] ?: return@insertEachCounting
+            val uid = event.uid.ifBlank { java.util.UUID.randomUUID().toString() }
+            if (uid in existingUids) return@insertEachCounting
+            database.loanEventDao().insert(
+                event.copy(
+                    id = 0,
+                    uid = uid,
+                    subscriptionId = localPlan,
+                    transactionId = event.transactionId?.let { transactionIdMap[it] },
+                )
+            )
+            existingUids += uid
         }
     }
 
