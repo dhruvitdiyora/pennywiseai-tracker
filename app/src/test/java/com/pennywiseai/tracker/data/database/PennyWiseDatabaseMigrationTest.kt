@@ -94,6 +94,44 @@ class PennyWiseDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun loanEventsMigration74To75_createsTableAndBaseColumnsOnceAndKeepsRows() = runBlocking {
+        db.execSQL(
+            "CREATE TABLE `subscriptions` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`merchant_name` TEXT NOT NULL, `amount` TEXT NOT NULL, " +
+                "`total_payments` INTEGER DEFAULT NULL, `payments_made` INTEGER NOT NULL DEFAULT 0, " +
+                "`loan_principal` TEXT DEFAULT NULL, `interest_rate` TEXT DEFAULT NULL)",
+        )
+        db.execSQL("INSERT INTO `subscriptions` (`merchant_name`, `amount`, `total_payments`) VALUES ('Synthetic EMI', '1500.00', 12)")
+
+        PennyWiseMigrations.MIGRATION_74_75.migrate(db)
+        PennyWiseMigrations.MIGRATION_74_75.migrate(db)
+
+        db.prepare("PRAGMA table_info(`subscriptions`)").use { stmt ->
+            val nameIndex = stmt.getColumnNames().indexOf("name")
+            val names = mutableListOf<String>()
+            while (stmt.step()) names += stmt.getText(nameIndex)
+            assertEquals(1, names.count { it == "emi_base_amount" })
+            assertEquals(1, names.count { it == "emi_base_total_payments" })
+        }
+        db.execSQL(
+            "INSERT INTO `loan_events` (`uid`, `subscription_id`, `date`, `type`, `amount`, `effect`, `created_at`) " +
+                "VALUES ('u-1', 1, '2026-01-05', 'PREPAYMENT', '10000', 'REDUCE_TENURE', '2026-01-05T10:00:00')",
+        )
+        db.prepare("SELECT `type`, `amount`, `new_rate` IS NULL FROM `loan_events`").use { stmt ->
+            assertTrue(stmt.step())
+            assertEquals("PREPAYMENT", stmt.getText(0))
+            assertEquals("10000", stmt.getText(1))
+            assertEquals(1L, stmt.getLong(2))
+        }
+        db.prepare("SELECT `merchant_name`, `emi_base_amount` IS NULL FROM `subscriptions`").use { stmt ->
+            assertTrue(stmt.step())
+            assertEquals("Synthetic EMI", stmt.getText(0))
+            assertEquals(1L, stmt.getLong(1))
+        }
+    }
+
     private companion object {
         const val TEST_DATABASE = "people-migration-test.db"
     }
