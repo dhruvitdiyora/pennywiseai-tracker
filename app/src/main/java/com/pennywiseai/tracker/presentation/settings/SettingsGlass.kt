@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.presentation.settings
 
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import com.pennywiseai.tracker.ui.components.PennyWiseModalDefaults
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -202,16 +204,12 @@ internal fun GlassPreferenceSwitch(
 }
 
 /**
- * Glass dialog surface. Pass `containerColor = Color.Transparent` to the
- * AlertDialog and this as its modifier, with the dialog's [shape]. Near-solid,
- * like a sheet: a dialog floats over a scrim.
+ * Legacy dialog surface for an `AlertDialog(containerColor = Color.Transparent,
+ * modifier = Modifier.glassDialog())`. It paints the same solid container
+ * `PennyWiseAlertDialog` uses ([PennyWiseModalDefaults]), so the two recipes no
+ * longer disagree. New code: use `PennyWiseAlertDialog` / `PennyWiseConfirmDialog`.
  */
 @Composable
 internal fun Modifier.glassDialog(
     shape: Shape = AlertDialogDefaults.shape,
-): Modifier = glassSurface(
-    shape = shape,
-    blurEffects = LocalBlurEffects.current,
-    tint = AlertDialogDefaults.containerColor,
-    solidFillAlpha = SheetFillAlpha,
-)
+): Modifier = background(PennyWiseModalDefaults.containerColor, shape)
