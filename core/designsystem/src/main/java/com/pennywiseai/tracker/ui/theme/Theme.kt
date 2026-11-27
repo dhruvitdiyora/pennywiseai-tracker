@@ -8,7 +8,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -21,6 +20,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -259,6 +259,10 @@ internal fun typographyFor(appFont: AppFont, latinScript: Boolean): Typography =
         }
     }
 
+/** androidx.activity's default navigation-bar scrims, as enableEdgeToEdge() uses them. */
+private const val NAV_SCRIM_DARK = 0x801B1B1B.toInt()
+private const val NAV_SCRIM_LIGHT = 0xE6FFFFFF.toInt()
+
 @Composable
 fun PennyWiseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -285,6 +289,13 @@ fun PennyWiseTheme(
             val windowInsetsController = WindowCompat.getInsetsController(window, view)
             windowInsetsController.isAppearanceLightStatusBars = !darkTheme
             windowInsetsController.isAppearanceLightNavigationBars = !darkTheme
+            // Android 8-9 draw a scrim behind the navigation bar that enableEdgeToEdge()
+            // picks from the system's night mode, so the app's own dark theme on a
+            // light system put light icons on a light bar. Pick it from the app theme.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = if (darkTheme) NAV_SCRIM_DARK else NAV_SCRIM_LIGHT
+            }
         }
     }
 
