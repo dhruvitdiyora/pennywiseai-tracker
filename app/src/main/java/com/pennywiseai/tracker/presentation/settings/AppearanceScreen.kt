@@ -789,7 +789,8 @@ private fun CoverStyleSelector(
                     Icon(
                         Icons.Rounded.Check,
                         contentDescription = stringResource(R.string.appearance_cover_selected),
-                        tint = Color.White,
+                        // The NONE tile is a plain glass panel, where white would vanish.
+                        tint = if (style == CoverStyle.NONE) MaterialTheme.colorScheme.primary else Color.White,
                         modifier = Modifier.size(Dimensions.Icon.medium)
                     )
                 }

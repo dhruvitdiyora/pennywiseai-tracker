@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -224,10 +225,8 @@ internal fun ProfileScreenContent(
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)) {
                     SectionHeaderV2(title = stringResource(R.string.profile_your_profiles), topSpacing = Spacing.none)
                     if (profiles.isEmpty()) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .size(Dimensions.Component.progressIndicatorSize),
+                        LoadingIndicator(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     } else {
                         GroupedList {

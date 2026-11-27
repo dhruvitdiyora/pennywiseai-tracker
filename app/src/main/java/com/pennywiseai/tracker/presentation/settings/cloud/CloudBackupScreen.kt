@@ -28,10 +28,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +67,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
@@ -582,7 +583,9 @@ private fun WebDavDialog(onDismiss: () -> Unit, onConnect: (String, String, Stri
         title = { Text(stringResource(R.string.cloud_backup_webdav_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = url,
                     onValueChange = { url = it },
                     label = { Text(stringResource(R.string.cloud_backup_webdav_url)) },
@@ -599,14 +602,18 @@ private fun WebDavDialog(onDismiss: () -> Unit, onConnect: (String, String, Stri
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = user,
                     onValueChange = { user = it },
                     label = { Text(stringResource(R.string.cloud_backup_webdav_username)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(R.string.cloud_backup_webdav_password)) },
@@ -660,7 +667,9 @@ private fun PassphraseDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = first,
                     onValueChange = { first = it },
                     label = { Text(stringResource(R.string.cloud_backup_passphrase_new)) },
@@ -673,7 +682,9 @@ private fun PassphraseDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = second,
                     onValueChange = { second = it },
                     label = { Text(stringResource(R.string.cloud_backup_passphrase_confirm)) },
@@ -722,7 +733,9 @@ private fun PassphrasePromptDialog(wrongAttempt: Boolean, onDismiss: () -> Unit,
                     ),
                     color = if (wrongAttempt) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 )
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                     value = value,
                     onValueChange = { value = it },
                     label = { Text(stringResource(R.string.cloud_backup_passphrase_new)) },

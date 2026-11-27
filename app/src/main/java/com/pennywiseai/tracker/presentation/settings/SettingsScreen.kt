@@ -970,6 +970,7 @@ internal fun SettingsDropdownItem(
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { onExpandedChange(false) },
+                shape = MaterialTheme.shapes.large,
                 content = dropdownContent
             )
         }

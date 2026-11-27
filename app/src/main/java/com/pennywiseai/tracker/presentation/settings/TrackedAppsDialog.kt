@@ -17,11 +17,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +44,9 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.notification.BankNotificationConfig
 import com.pennywiseai.tracker.data.preferences.TrackedNotificationAppsStore
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -132,7 +136,10 @@ fun TrackedAppsDialog(
                         Text(stringResource(R.string.settings_tracked_apps_enable_access))
                     }
                 }
-                OutlinedTextField(
+                TextField(
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    leadingIcon = { Icon(Iconax.Search, contentDescription = null) },
                     value = query,
                     onValueChange = { query = it },
                     placeholder = { Text(stringResource(R.string.settings_tracked_apps_search)) },
