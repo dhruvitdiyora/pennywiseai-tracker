@@ -24,22 +24,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -72,11 +68,13 @@ import com.pennywiseai.tracker.data.repository.GoalDetail
 import com.pennywiseai.tracker.data.repository.GoalProgress
 import com.pennywiseai.tracker.data.repository.GoalStatus
 import com.pennywiseai.tracker.domain.goals.monthlyDisplay
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import com.pennywiseai.tracker.presentation.settings.glassDialog
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.GoalRing
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
@@ -162,9 +160,11 @@ fun GoalDetailScreen(
                 },
                 actionContent = {
                     if (progress != null) {
-                        IconButton(onClick = { onShare(progress.goal.id) }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Iconax.Share, contentDescription = stringResource(R.string.goal_share))
-                        }
+                        PeopleTonalActionButton(
+                            onClick = { onShare(progress.goal.id) },
+                            icon = Iconax.Share,
+                            contentDescription = stringResource(R.string.goal_share),
+                        )
                         GoalOverflowMenu(
                             progress = progress,
                             onEdit = { onEdit(progress.goal.id) },
@@ -185,7 +185,7 @@ fun GoalDetailScreen(
                     .background(MaterialTheme.colorScheme.background)
                     .padding(padding),
                 contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
+            ) { LoadingIndicator() }
             return@Scaffold
         }
         GoalDetailContent(
@@ -223,20 +223,15 @@ fun GoalDetailScreen(
     }
 
     if (showDelete && goal != null) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            onDismissRequest = { showDelete = false },
-            title = { Text(stringResource(R.string.goal_delete_title, goal.name)) },
-            text = { Text(stringResource(R.string.goal_delete_message)) },
-            confirmButton = {
-                Button(
-                    onClick = { showDelete = false; viewModel.delete() },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(R.string.goal_menu_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { showDelete = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.goal_action_cancel)) } },
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.goal_delete_title, goal.name),
+            message = stringResource(R.string.goal_delete_message),
+            confirmLabel = stringResource(R.string.goal_menu_delete),
+            onConfirm = { showDelete = false; viewModel.delete() },
+            dismissLabel = stringResource(R.string.goal_action_cancel),
+            onDismiss = { showDelete = false },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }
@@ -259,28 +254,29 @@ private fun GoalOverflowMenu(
             icon = Icons.Rounded.MoreVert,
             contentDescription = stringResource(R.string.goal_more),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.large) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.goal_menu_edit)) },
-                leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
+        PennyWiseDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            AccountMenuItem(
+                text = stringResource(R.string.goal_menu_edit),
+                icon = Iconax.Edit2,
                 onClick = { open = false; onEdit() },
             )
             if (canRepeat) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.goal_menu_repeat)) },
-                    leadingIcon = { Icon(Iconax.Repeat, contentDescription = null) },
+                AccountMenuItem(
+                    text = stringResource(R.string.goal_menu_repeat),
+                    icon = Iconax.Repeat,
                     onClick = { open = false; onRepeat() },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(if (archived) R.string.goal_menu_unarchive else R.string.goal_menu_archive)) },
-                leadingIcon = { Icon(if (archived) Iconax.ArchiveBook else Iconax.ArchiveBook, contentDescription = null) },
+            AccountMenuItem(
+                text = stringResource(if (archived) R.string.goal_menu_unarchive else R.string.goal_menu_archive),
+                icon = Iconax.ArchiveBook,
                 onClick = { open = false; onArchive() },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.goal_menu_delete), color = MaterialTheme.colorScheme.error) },
-                leadingIcon = { Icon(Iconax.Trash, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            AccountMenuItem(
+                text = stringResource(R.string.goal_menu_delete),
+                icon = Iconax.Trash,
                 onClick = { open = false; onDelete() },
+                destructive = true,
             )
         }
     }

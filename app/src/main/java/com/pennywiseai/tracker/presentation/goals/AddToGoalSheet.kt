@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -210,7 +211,12 @@ private fun GoalPickRow(progress: GoalProgress, selected: Boolean, position: Lis
     GroupedRow(
         position = position,
         onClick = onClick,
-        containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.selectedIndicator)
+                .compositeOver(MaterialTheme.colorScheme.surfaceContainerLow)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
     ) {
         GoalRing(progress, Dimensions.Component.goalRingSmall, Dimensions.Component.goalRingSmallStroke) {}
         RowLabels(

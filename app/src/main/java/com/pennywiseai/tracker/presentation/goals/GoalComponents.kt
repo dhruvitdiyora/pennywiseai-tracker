@@ -3,7 +3,6 @@ package com.pennywiseai.tracker.presentation.goals
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,10 +55,10 @@ import com.pennywiseai.tracker.domain.goals.tone
 import com.pennywiseai.tracker.ui.components.GoalRing
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.components.cards.tintedSurface
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.components.statusLine
@@ -91,11 +90,10 @@ fun GoalStatusPill(progress: GoalProgress, modifier: Modifier = Modifier) {
         GoalPill.Reached -> stringResource(R.string.goals_reached) to scheme.success
         is GoalPill.MissedBy -> stringResource(R.string.goals_missed_by, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.error
         is GoalPill.Behind -> stringResource(R.string.goals_behind, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.warning
-        is GoalPill.PerMonth -> stringResource(R.string.goals_per_month, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.onSecondaryContainer
+        is GoalPill.PerMonth -> stringResource(R.string.goals_per_month, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.primary
         GoalPill.Archived -> stringResource(R.string.goals_archived) to scheme.onSurfaceVariant
     }
     val container = when (progress.pill()) {
-        is GoalPill.PerMonth -> scheme.secondaryContainer
         GoalPill.Archived -> scheme.surfaceContainerHighest
         else -> content.copy(alpha = Dimensions.Alpha.divider).compositeOver(scheme.surface)
     }
@@ -209,11 +207,10 @@ fun GoalsHomeCard(
 fun GoalCard(progress: GoalProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val goal = progress.goal
     // Cashiro glass like the budget cards below it, with the goal's colour as a
-    // faint rim and a tinted fill.
+    // faint rim only: a tinted fill turned a dark goal colour into a navy card.
     com.pennywiseai.tracker.ui.components.cards.GlassCard(
         modifier = modifier.fillMaxWidth(),
-        tint = progress.color().tintedSurface(),
-        rimColor = progress.color().copy(alpha = 0.1f),
+        rimColor = progress.color().copy(alpha = Dimensions.Alpha.divider),
         onClick = onClick,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -368,14 +365,11 @@ private fun GoalsEmptyCard(onCreate: () -> Unit, mascot: Boolean) {
                 // An empty jar: nothing is saved toward a goal yet.
                 Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Jar, interactive = true)
             } else {
-                Box(
-                    Modifier
-                        .size(Dimensions.Icon.avatarLarge)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Iconax.WalletMoney, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
+                IconTile(
+                    icon = Iconax.WalletMoney,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 Text(stringResource(R.string.goals_empty_title), style = MaterialTheme.typography.titleMedium)
