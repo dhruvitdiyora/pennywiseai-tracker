@@ -3,6 +3,7 @@ package com.pennywiseai.tracker.presentation.categories
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -513,14 +514,17 @@ private fun CategoryGroupCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    // Dim a hidden category so it reads as "tucked away" in the manager.
-                    .alpha(if (category.isHidden) 0.5f else 1f),
+                modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CategoryAvatar(category = category, size = Dimensions.Icon.avatarLarge)
+                // Dim only the avatar of a hidden category, so it reads as "tucked away"
+                // while its name keeps full contrast.
+                CategoryAvatar(
+                    category = category,
+                    size = Dimensions.Icon.avatarLarge,
+                    modifier = Modifier.alpha(if (category.isHidden) Dimensions.Alpha.medium else 1f)
+                )
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
@@ -539,7 +543,7 @@ private fun CategoryGroupCard(
                             if (category.isSystem) {
                                 SubtitleTag(
                                     text = stringResource(R.string.categories_system_badge),
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             if (children.isNotEmpty()) {
@@ -613,15 +617,17 @@ private fun SubCategoryChip(
         Surface(
             onClick = { menuOpen = true },
             shape = CircleShape,
-            color = tint.container,
-            modifier = Modifier.alpha(if (category.isHidden) 0.5f else 1f)
+            color = tint.container
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CategoryGlyph(category = category, size = Dimensions.Icon.small, tint = tint.glyph)
+                // Only the glyph dims for a hidden subcategory; the label keeps its contrast.
+                Box(Modifier.alpha(if (category.isHidden) Dimensions.Alpha.medium else 1f)) {
+                    CategoryGlyph(category = category, size = Dimensions.Icon.small, tint = tint.glyph)
+                }
                 Text(
                     text = category.name,
                     style = MaterialTheme.typography.labelLarge,
