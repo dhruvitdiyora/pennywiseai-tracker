@@ -52,6 +52,7 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -63,6 +64,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /*
@@ -112,14 +114,14 @@ internal fun AccountAvatar(
             modifier = modifier
                 .size(size)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                .background(MaterialTheme.colorScheme.loan.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Iconax.WalletMinus,
                 contentDescription = bankName.ifBlank { null },
                 modifier = Modifier.size(Dimensions.Icon.medium),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                tint = MaterialTheme.colorScheme.loan,
             )
         }
     } else if (isCash) {
@@ -137,6 +139,9 @@ internal fun AccountAvatar(
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+    } else if (bankName.isNotBlank() && BrandIcons.getIconResource(bankName) == null) {
+        // An unknown bank: its own initials, not the generic "Others" glyph.
+        IdentityAvatar(name = bankName, modifier = modifier, size = size)
     } else {
         BrandIcon(
             merchantName = bankName,
