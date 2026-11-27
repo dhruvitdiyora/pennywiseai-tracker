@@ -289,7 +289,7 @@ data class TransactionDraft(
                 type = type,
                 bankName = account?.bankName,
                 accountLast4 = account?.accountLast4,
-                accountLabel = account?.let { "${it.bankName} ••${it.accountLast4}" }
+                accountLabel = account?.let { AccountBalanceEntity.accountLabel(it.bankName, it.accountLast4) }
                     ?: if (ambiguous) ambiguousAccountLabel else noAccountLabel,
                 sourceText = sourceText,
                 amountInMessage = ChatMessageFacts.statesAmount(sourceText, amount)
