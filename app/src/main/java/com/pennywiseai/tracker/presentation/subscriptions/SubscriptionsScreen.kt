@@ -3,9 +3,14 @@ package com.pennywiseai.tracker.presentation.subscriptions
 import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -22,14 +27,17 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -39,14 +47,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -60,21 +67,36 @@ import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.domain.spending.EmiSchedule
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
+import com.pennywiseai.tracker.presentation.accounts.AccountPickerField
 import com.pennywiseai.tracker.presentation.accounts.icon
+import com.pennywiseai.tracker.presentation.loans.LoanSheetTitle
+import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
 import com.pennywiseai.tracker.ui.animations.pwCollapse
 import com.pennywiseai.tracker.ui.animations.pwExpand
 import com.pennywiseai.tracker.ui.animations.rememberEntranceDone
 import com.pennywiseai.tracker.ui.animations.staggerDelayMs
 import com.pennywiseai.tracker.ui.components.*
+import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.BrandIcons
+import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -87,6 +109,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -120,6 +143,9 @@ internal enum class SubscriptionDueStatusKind {
 
 /** Fill alpha for a swipeable glass row, so the swipe colour behind can't tint through. */
 private const val SWIPE_ROW_FILL_ALPHA = 1f
+
+/** A row's amount column may take at most this share against the content column's 1. */
+private const val AMOUNT_COLUMN_WEIGHT = 0.6f
 
 internal data class SubscriptionDueStatus(
     val kind: SubscriptionDueStatusKind,
@@ -226,6 +252,7 @@ fun SubscriptionsScreen(
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
+    val fabVisible by rememberFabStackVisible(lazyListState)
 
     // Staggered entrance — only animates on first composition
     val hasAnimated = rememberEntranceDone()
@@ -319,16 +346,23 @@ fun SubscriptionsScreen(
         },
         floatingActionButton = {
             // A square "+" like Cashiro's, in the same container tone as the
-            // other primary actions.
-            FloatingActionButton(
-                onClick = onAddSubscriptionClick,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            // other primary actions; hidden while scrolling forward so it never
+            // rests on a row's amount.
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = stringResource(R.string.subscriptions_add)
-                )
+                FloatingActionButton(
+                    onClick = onAddSubscriptionClick,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.subscriptions_add)
+                    )
+                }
             }
         }
     ) { paddingValues ->
@@ -345,7 +379,7 @@ fun SubscriptionsScreen(
                 top = Dimensions.Padding.content + paddingValues.calculateTopPadding(),
                 // Leaves room to scroll the last row clear of the FAB.
                 bottom = paddingValues.calculateBottomPadding() +
-                    Dimensions.Component.fabScrollClearance
+                    Dimensions.Component.fabStackScrollClearance
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
             flingBehavior = rememberOverscrollFlingBehavior { lazyListState }
@@ -418,9 +452,7 @@ fun SubscriptionsScreen(
             // Active Subscriptions (staggered 50ms per item, starting at 50ms)
             if (uiState.activeSubscriptions.isNotEmpty()) {
                 item {
-                    SubscriptionsSectionHeader(
-                        title = stringResource(R.string.subscriptions_active_section)
-                    )
+                    SectionHeaderV2(title = stringResource(R.string.subscriptions_active_section))
                 }
                 itemsIndexed(
                     items = uiState.activeSubscriptions,
@@ -551,6 +583,32 @@ internal fun paymentsProgress(subscription: SubscriptionEntity, loanEvents: List
 /** Suggestions shown before "Show all". */
 private const val SUGGESTIONS_PREVIEW = 3
 
+/** Category names that carry no glyph of their own: an unknown merchant falls back to initials. */
+private val GENERIC_CATEGORIES = setOf("others", "other", "uncategorized")
+
+/**
+ * A subscription's avatar: the brand logo or its category's illustration when
+ * either is known, else the merchant's identity initials, never the generic
+ * "Others" shapes glyph that made every unknown plan look the same.
+ */
+@Composable
+internal fun SubscriptionAvatar(
+    merchantName: String,
+    category: String?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val hasGlyph = remember(merchantName, category) {
+        val effective = category?.takeIf { it.isNotBlank() } ?: CategoryMapping.getCategory(merchantName)
+        BrandIcons.getIconResource(merchantName) != null || effective.lowercase() !in GENERIC_CATEGORIES
+    }
+    if (hasGlyph) {
+        BrandIcon(merchantName = merchantName, category = category, modifier = modifier, size = size)
+    } else {
+        IdentityAvatar(name = merchantName, modifier = modifier, size = size)
+    }
+}
+
 @Composable
 private fun EndedSubscriptionsSection(
     endedSubscriptions: List<SubscriptionEntity>,
@@ -645,26 +703,18 @@ private fun EndedSubscriptionItem(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(stringResource(R.string.subscriptions_delete_title)) },
-            text = {
-                Text(stringResource(R.string.subscriptions_delete_permanently_message, subscription.merchantName))
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.subscriptions_delete_title),
+            message = stringResource(R.string.subscriptions_delete_permanently_message, subscription.merchantName),
+            confirmLabel = stringResource(R.string.subscriptions_action_delete),
+            onConfirm = {
+                showDeleteConfirm = false
+                onDelete()
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirm = false
-                        onDelete()
-                    },
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.subscriptions_action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.subscriptions_action_cancel)) }
-            }
+            dismissLabel = stringResource(R.string.subscriptions_action_cancel),
+            onDismiss = { showDeleteConfirm = false },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }
@@ -715,23 +765,14 @@ private fun TotalSubscriptionsSummary(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Box(
-                modifier = Modifier
-                    .padding(start = Spacing.sm)
-                    .size(Dimensions.Icon.list)
-                    .background(
-                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = Dimensions.Alpha.medium),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Iconax.VideoPlay,
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimensions.Icon.medium),
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer
-                )
-            }
+            IconTile(
+                icon = Iconax.VideoPlay,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = Spacing.sm),
+                size = Dimensions.Icon.list,
+                glyphSize = Dimensions.Icon.inline
+            )
         }
 
         Spacer(modifier = Modifier.height(Spacing.md))
@@ -748,8 +789,8 @@ private fun TotalSubscriptionsSummary(
                     totals.monthly,
                     fallbackCurrency = fallbackCurrency
                 ),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -791,50 +832,23 @@ private fun SubscriptionCostTile(
     ) {
         Text(
             text = label.uppercase(Locale.getDefault()),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
+            style = PennyWiseText.overline,
             color = contentColor,
-            letterSpacing = 1.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
-        Text(
+        // A mixed-currency figure ("₹3,999 · $300") is long: it shrinks to fit
+        // on one line rather than wrapping or being cut off.
+        AmountText(
             text = amount,
-            // A mixed-currency figure ("₹3,999 · $300") is long: step the size
-            // down and let it wrap at the separator instead of cutting it off.
-            style = if (amount.length > 11) {
-                MaterialTheme.typography.titleMedium
-            } else {
-                MaterialTheme.typography.titleLarge
-            },
+            style = PennyWiseText.amountMedium,
             fontWeight = FontWeight.Bold,
             color = contentColor,
             textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth()
         )
     }
-}
-
-/** The accent heading above the active list, like Home's "Recent". */
-@Composable
-private fun SubscriptionsSectionHeader(
-    title: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = Spacing.sm, top = Spacing.sm)
-            .semantics { heading() }
-    )
 }
 
 /**
@@ -1008,10 +1022,10 @@ internal fun SwipeableSubscriptionItem(
                     ) {
                         // Brand Icon
                         SettledCheck(settled = settled, size = Dimensions.Icon.avatarLarge) {
-                            BrandIcon(
+                            SubscriptionAvatar(
                                 merchantName = subscription.merchantName,
+                                category = subscription.category,
                                 size = Dimensions.Icon.avatarLarge,
-                                showBackground = true
                             )
                         }
 
@@ -1114,14 +1128,16 @@ internal fun SwipeableSubscriptionItem(
                                 }
                                 SubscriptionPill(
                                     text = subscriptionBillingCycleLabel(subscription.billingCycle),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 subscription.category?.takeIf { it.isNotBlank() }?.let { category ->
+                                    // The category's own colour, as everywhere else it is named.
+                                    val tone = categoryColor(category)
                                     SubscriptionPill(
                                         text = categoryLabel(category),
-                                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        containerColor = tone.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                                        contentColor = tone,
                                     )
                                 }
                                 if (!subscription.smsBody.isNullOrBlank()) {
@@ -1138,38 +1154,82 @@ internal fun SwipeableSubscriptionItem(
                             // Its own line: as a pill it never fit the one-line row
                             // above, so a plan's progress was always left out.
                             paymentsProgress(subscription, loanEvents)?.let { progress ->
-                                Text(
-                                    text = progress,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = Spacing.xxs),
-                                )
+                                // One line, shrinking to fit: it carries an amount,
+                                // which is never cut off, and the row stays at most
+                                // name + pills + this line. On an EMI plan the line is
+                                // the visible way into the schedule (the row tap marks
+                                // it paid), so it reads as a link.
+                                val scheduleLabel = stringResource(R.string.subscriptions_menu_emi_schedule)
+                                val lineColor = if (emiPlan != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = Spacing.xxs)
+                                        .then(
+                                            if (emiPlan != null) {
+                                                Modifier
+                                                    .clip(CircleShape)
+                                                    .clickable(onClickLabel = scheduleLabel, role = Role.Button) {
+                                                        showSchedule = true
+                                                    }
+                                            } else {
+                                                Modifier
+                                            }
+                                        ),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (emiPlan != null) {
+                                        Icon(
+                                            imageVector = Iconax.Calendar,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(Dimensions.Icon.small),
+                                            tint = lineColor,
+                                        )
+                                    }
+                                    AmountText(
+                                        text = progress,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = lineColor,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                             }
                         }
 
-                        if (convertedAmount != null && displayCurrency != null) {
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
+                        // Capped below the content column, so a long figure shrinks
+                        // to fit instead of squeezing the name and pills.
+                        Column(
+                            modifier = Modifier.weight(AMOUNT_COLUMN_WEIGHT, fill = false),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            if (convertedAmount != null && displayCurrency != null) {
+                                AmountText(
                                     text = CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = PennyWiseText.amountRow,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = amountColor
+                                    color = amountColor,
+                                    textAlign = TextAlign.End
                                 )
-                                Text(
+                                AmountText(
                                     text = "(${subscription.formatAmount()})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = PennyWiseText.amountSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.End
+                                )
+                            } else {
+                                AmountText(
+                                    text = CurrencyFormatter.signed(amountPrefix, subscription.formatAmount()),
+                                    style = PennyWiseText.amountRow,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = amountColor,
+                                    textAlign = TextAlign.End
                                 )
                             }
-                        } else {
-                            Text(
-                                text = CurrencyFormatter.signed(amountPrefix, subscription.formatAmount()),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = amountColor
-                            )
                         }
 
                         Box {
@@ -1184,22 +1244,22 @@ internal fun SwipeableSubscriptionItem(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            DropdownMenu(
+                            PennyWiseDropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false }
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.subscriptions_menu_mark_paid)) },
-                                    leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
+                                AccountMenuItem(
+                                    text = stringResource(R.string.subscriptions_menu_mark_paid),
+                                    icon = Icons.Rounded.CheckCircle,
                                     onClick = {
                                         showMenu = false
                                         onTap()
                                     }
                                 )
                                 if (emiPlan != null) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.subscriptions_menu_emi_schedule)) },
-                                        leadingIcon = { Icon(Iconax.Calendar, contentDescription = null) },
+                                    AccountMenuItem(
+                                        text = stringResource(R.string.subscriptions_menu_emi_schedule),
+                                        icon = Iconax.Calendar,
                                         onClick = {
                                             showMenu = false
                                             showSchedule = true
@@ -1207,44 +1267,39 @@ internal fun SwipeableSubscriptionItem(
                                     )
                                 }
                                 if (!subscription.smsBody.isNullOrBlank()) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.subscriptions_menu_view_source)) },
-                                        leadingIcon = { Icon(Iconax.Messages, contentDescription = null) },
+                                    AccountMenuItem(
+                                        text = stringResource(R.string.subscriptions_menu_view_source),
+                                        icon = Iconax.Messages,
                                         onClick = {
                                             showMenu = false
                                             showSmsBody = !showSmsBody
                                         }
                                     )
                                 }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.subscriptions_menu_edit)) },
-                                    leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
+                                AccountMenuItem(
+                                    text = stringResource(R.string.subscriptions_menu_edit),
+                                    icon = Iconax.Edit2,
                                     onClick = {
                                         showMenu = false
                                         requestEdit()
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.subscriptions_menu_end)) },
-                                    leadingIcon = { Icon(Iconax.CloseCircle, contentDescription = null) },
+                                AccountMenuItem(
+                                    text = stringResource(R.string.subscriptions_menu_end),
+                                    icon = Iconax.CloseCircle,
                                     onClick = {
                                         showMenu = false
                                         onMarkAsEnded()
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.subscriptions_action_delete), color = MaterialTheme.colorScheme.error) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Iconax.Trash,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
+                                AccountMenuItem(
+                                    text = stringResource(R.string.subscriptions_action_delete),
+                                    icon = Iconax.Trash,
                                     onClick = {
                                         showMenu = false
                                         showDeleteConfirm = true
-                                    }
+                                    },
+                                    destructive = true
                                 )
                             }
                         }
@@ -1342,26 +1397,18 @@ internal fun SwipeableSubscriptionItem(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(stringResource(R.string.subscriptions_delete_title)) },
-            text = {
-                Text(stringResource(R.string.subscriptions_delete_message, subscription.merchantName))
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.subscriptions_delete_title),
+            message = stringResource(R.string.subscriptions_delete_message, subscription.merchantName),
+            confirmLabel = stringResource(R.string.subscriptions_action_delete),
+            onConfirm = {
+                onDelete()
+                showDeleteConfirm = false
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDelete()
-                        showDeleteConfirm = false
-                    },
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.subscriptions_action_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.subscriptions_action_cancel)) }
-            }
+            dismissLabel = stringResource(R.string.subscriptions_action_cancel),
+            onDismiss = { showDeleteConfirm = false },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }
@@ -1440,269 +1487,256 @@ private fun EditSubscriptionDialog(
             it in 1..Int.MAX_VALUE.toLong()
         } == true)
 
-    AlertDialog(
+    // A full-height sheet, not a dialog: ten fields don't fit an AlertDialog,
+    // and the tonal fields match the other editors.
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.subscriptions_edit_title)) },
-        text = {
-            // Scrolls so the last field stays reachable on a short screen with the keyboard up.
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Scrolls so the last field stays reachable on a short screen with the keyboard up.
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = Dimensions.Padding.content)
+                .padding(bottom = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            LoanSheetTitle(title = stringResource(R.string.subscriptions_edit_title))
+            TonalTextField(
+                value = merchantName,
+                onValueChange = { merchantName = it },
+                label = stringResource(R.string.subscriptions_edit_name),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            TonalTextField(
+                value = amountText,
+                onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
+                label = stringResource(R.string.subscriptions_edit_amount, subscription.currency),
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                isError = parsedAmount == null || parsedAmount <= BigDecimal.ZERO
+            )
+            AccountPickerField(
+                label = stringResource(R.string.subscriptions_edit_next_date),
+                value = nextDate?.format(AppDates.dateFormatter()) ?: stringResource(R.string.subscriptions_edit_tap_to_set),
+                trailingIcon = Iconax.Calendar,
+                onClick = { showDatePicker = true },
+            )
+            ExposedDropdownMenuBox(
+                expanded = showBillingCycleMenu,
+                onExpandedChange = { showBillingCycleMenu = it },
             ) {
-                OutlinedTextField(
-                    value = merchantName,
-                    onValueChange = { merchantName = it },
-                    label = { Text(stringResource(R.string.subscriptions_edit_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
-                    label = { Text(stringResource(R.string.subscriptions_edit_amount, subscription.currency)) },
-                    singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = parsedAmount == null || parsedAmount <= BigDecimal.ZERO
-                )
-                OutlinedTextField(
-                    value = nextDate?.format(AppDates.dateFormatter()) ?: stringResource(R.string.subscriptions_edit_tap_to_set),
+                TonalTextField(
+                    value = if (parsedCycle.isCustom) {
+                        stringResource(R.string.subscription_cycle_custom)
+                    } else {
+                        subscriptionBillingCycleLabel(billingCycle)
+                    },
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text(stringResource(R.string.subscriptions_edit_next_date)) },
+                    label = stringResource(R.string.subscription_cycle_billing_cycle),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { showDatePicker = true },
-                    enabled = false,
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                     trailingIcon = {
-                        IconButton(onClick = { showDatePicker = true }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Iconax.Calendar, contentDescription = stringResource(R.string.subscriptions_edit_pick_date))
-                        }
-                    }
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = showBillingCycleMenu)
+                    },
                 )
-                ExposedDropdownMenuBox(
+                ExposedDropdownMenu(
                     expanded = showBillingCycleMenu,
-                    onExpandedChange = { showBillingCycleMenu = it },
+                    onDismissRequest = { showBillingCycleMenu = false },
+                    shape = MaterialTheme.shapes.large,
+                    containerColor = MenuDefaults.containerColor,
                 ) {
-                    OutlinedTextField(
-                        value = if (parsedCycle.isCustom) {
-                            stringResource(R.string.subscription_cycle_custom)
-                        } else {
-                            subscriptionBillingCycleLabel(billingCycle)
-                        },
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.subscription_cycle_billing_cycle)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = showBillingCycleMenu)
-                        },
-                    )
-                    ExposedDropdownMenu(
-                        expanded = showBillingCycleMenu,
-                        onDismissRequest = { showBillingCycleMenu = false },
-                    ) {
-                        listOf(
-                            "Weekly" to R.string.subscription_cycle_weekly,
-                            "Monthly" to R.string.subscription_cycle_monthly,
-                            "Quarterly" to R.string.subscription_cycle_quarterly,
-                            "Semi-Annual" to R.string.subscription_cycle_semi_annual,
-                            "Annual" to R.string.subscription_cycle_annual,
-                            "Custom" to R.string.subscription_cycle_custom,
-                        ).forEach { (cycle, labelResource) ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(labelResource)) },
-                                onClick = {
-                                    if (cycle == "Custom") {
-                                        billingCycle = SubscriptionBillingCycle.encodeCustom(
-                                            customCycleCount.toLong(),
-                                            customCycleUnit,
-                                        )
-                                    } else {
-                                        billingCycle = cycle
-                                    }
-                                    showBillingCycleMenu = false
-                                },
-                            )
-                        }
+                    listOf(
+                        "Weekly" to R.string.subscription_cycle_weekly,
+                        "Monthly" to R.string.subscription_cycle_monthly,
+                        "Quarterly" to R.string.subscription_cycle_quarterly,
+                        "Semi-Annual" to R.string.subscription_cycle_semi_annual,
+                        "Annual" to R.string.subscription_cycle_annual,
+                        "Custom" to R.string.subscription_cycle_custom,
+                    ).forEach { (cycle, labelResource) ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(labelResource)) },
+                            onClick = {
+                                if (cycle == "Custom") {
+                                    billingCycle = SubscriptionBillingCycle.encodeCustom(
+                                        customCycleCount.toLong(),
+                                        customCycleUnit,
+                                    )
+                                } else {
+                                    billingCycle = cycle
+                                }
+                                showBillingCycleMenu = false
+                            },
+                        )
                     }
                 }
-                if (parsedCycle.isCustom) {
-                    CustomBillingCycleEditor(
-                        countInput = customCycleCountInput,
-                        unit = customCycleUnit,
-                        onCountChanged = { input ->
-                            customCycleCountInput = input
-                            input.toLongOrNull()?.takeIf { it > 0 }?.let { count ->
-                                customCycleCount = count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                                billingCycle = SubscriptionBillingCycle.encodeCustom(count, customCycleUnit)
-                            }
-                        },
-                        onUnitChanged = { unit ->
-                            customCycleUnit = unit
-                            billingCycle = SubscriptionBillingCycle.encodeCustom(customCycleCount.toLong(), unit)
-                        },
-                    )
-                }
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = { category = it },
-                    label = { Text(stringResource(R.string.subscriptions_edit_category)) },
+            }
+            if (parsedCycle.isCustom) {
+                CustomBillingCycleEditor(
+                    countInput = customCycleCountInput,
+                    unit = customCycleUnit,
+                    onCountChanged = { input ->
+                        customCycleCountInput = input
+                        input.toLongOrNull()?.takeIf { it > 0 }?.let { count ->
+                            customCycleCount = count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                            billingCycle = SubscriptionBillingCycle.encodeCustom(count, customCycleUnit)
+                        }
+                    },
+                    onUnitChanged = { unit ->
+                        customCycleUnit = unit
+                        billingCycle = SubscriptionBillingCycle.encodeCustom(customCycleCount.toLong(), unit)
+                    },
+                )
+            }
+            TonalTextField(
+                value = category,
+                onValueChange = { category = it },
+                label = stringResource(R.string.subscriptions_edit_category),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            // Ends after N payments (#1061). Scheduled income is booked without counting, so expenses only.
+            if (subscription.direction == SubscriptionDirection.EXPENSE) {
+                TonalTextField(
+                    value = totalPaymentsText,
+                    onValueChange = { totalPaymentsText = it.filter { c -> c.isDigit() }.take(3) },
+                    label = stringResource(R.string.subscriptions_edit_ends_after),
+                    isError = totalPaymentsError,
                     singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Ends after N payments (#1061). Scheduled income is booked without counting, so expenses only.
-                if (subscription.direction == SubscriptionDirection.EXPENSE) {
-                    OutlinedTextField(
-                        value = totalPaymentsText,
-                        onValueChange = { totalPaymentsText = it.filter { c -> c.isDigit() }.take(3) },
-                        label = { Text(stringResource(R.string.subscriptions_edit_ends_after)) },
-                        isError = totalPaymentsError,
+                if (totalPaymentsText.isNotEmpty()) {
+                    TonalTextField(
+                        value = paymentsMadeText,
+                        onValueChange = { paymentsMadeText = it.filter { c -> c.isDigit() }.take(3) },
+                        label = stringResource(R.string.add_sub_already_paid),
+                        supportingText = if (paymentsMadeError) stringResource(R.string.add_sub_already_paid_error) else null,
+                        isError = paymentsMadeError,
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (totalPaymentsText.isNotEmpty()) {
-                        OutlinedTextField(
-                            value = paymentsMadeText,
-                            onValueChange = { paymentsMadeText = it.filter { c -> c.isDigit() }.take(3) },
-                            label = { Text(stringResource(R.string.add_sub_already_paid)) },
-                            supportingText = if (paymentsMadeError) {
-                                { Text(stringResource(R.string.add_sub_already_paid_error)) }
-                            } else null,
-                            isError = paymentsMadeError,
-                            singleLine = true,
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            value = loanPrincipalText,
-                            onValueChange = { v ->
-                                val f = v.filter { c -> c.isDigit() || c == '.' }
-                                if (f.count { it == '.' } <= 1) loanPrincipalText = f
-                            },
-                            label = { Text(stringResource(R.string.add_sub_loan_amount)) },
-                            singleLine = true,
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            value = interestRateText,
-                            onValueChange = { v ->
-                                val f = v.filter { c -> c.isDigit() || c == '.' }.take(6)
-                                if (f.count { it == '.' } <= 1) interestRateText = f
-                            },
-                            label = { Text(stringResource(R.string.add_sub_interest_rate)) },
-                            supportingText = if (interestRateError) {
-                                { Text(stringResource(R.string.add_sub_interest_rate_error)) }
-                            } else null,
-                            isError = interestRateError,
-                            singleLine = true,
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        // Offer, never overwrite: the amount only changes on a tap.
-                        if (suggestedEmi != null && parsedAmount?.compareTo(suggestedEmi) != 0) {
-                            TextButton(
-                                onClick = { amountText = suggestedEmi.toPlainString() },
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(
-                                    stringResource(
-                                        R.string.add_sub_use_emi,
-                                        CurrencyFormatter.formatCurrency(suggestedEmi, subscription.currency)
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Funding account (#570). Marking this subscription paid moves
-                // the chosen account's balance; "No account" keeps it unlinked.
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    OutlinedTextField(
-                        value = selectedAccount?.displayLabel ?: stringResource(R.string.subscriptions_edit_no_account),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.subscriptions_edit_paid_from)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showAccountMenu = true },
-                        enabled = false,
-                        trailingIcon = {
-                            IconButton(onClick = { showAccountMenu = true }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Iconax.Balance, contentDescription = stringResource(R.string.subscriptions_edit_pick_account))
-                            }
-                        }
+                    TonalTextField(
+                        value = loanPrincipalText,
+                        onValueChange = { v ->
+                            val f = v.filter { c -> c.isDigit() || c == '.' }
+                            if (f.count { it == '.' } <= 1) loanPrincipalText = f
+                        },
+                        label = stringResource(R.string.add_sub_loan_amount),
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     )
-                    DropdownMenu(
-                        expanded = showAccountMenu,
-                        onDismissRequest = { showAccountMenu = false }
-                    ) {
-                        SelectableDropdownMenuItem(
-                            selected = selectedAccount == null,
-                            shapes = MenuDefaults.itemShape(0, 1),
-                            colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                            text = { Text(stringResource(R.string.subscriptions_edit_no_account)) },
-                            onClick = {
-                                selectedAccount = null
-                                accountChanged = true
-                                showAccountMenu = false
-                            },
-                            leadingIcon = { Icon(Iconax.CloseCircle, contentDescription = null) },
-                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
-                        )
-                        HorizontalDivider()
-                        accounts.forEachIndexed { index, account ->
-                            SelectableDropdownMenuItem(
-                                selected = selectedAccount?.id == account.id,
-                                shapes = MenuDefaults.itemShape(index, accounts.size),
-                                colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                                text = {
-                                    Column {
-                                        Text(account.displayLabel)
-                                        Text(
-                                            CurrencyFormatter.formatCurrency(account.balance, account.currency),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                },
-                                onClick = {
-                                    selectedAccount = account
-                                    accountChanged = true
-                                    showAccountMenu = false
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        account.getAccountType().icon,
-                                        contentDescription = null
-                                    )
-                                },
-                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
+                    TonalTextField(
+                        value = interestRateText,
+                        onValueChange = { v ->
+                            val f = v.filter { c -> c.isDigit() || c == '.' }.take(6)
+                            if (f.count { it == '.' } <= 1) interestRateText = f
+                        },
+                        label = stringResource(R.string.add_sub_interest_rate),
+                        supportingText = if (interestRateError) stringResource(R.string.add_sub_interest_rate_error) else null,
+                        isError = interestRateError,
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    // Offer, never overwrite: the amount only changes on a tap.
+                    if (suggestedEmi != null && parsedAmount?.compareTo(suggestedEmi) != 0) {
+                        TextButton(
+                            onClick = { amountText = suggestedEmi.toPlainString() },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(
+                                stringResource(
+                                    R.string.add_sub_use_emi,
+                                    CurrencyFormatter.formatCurrency(suggestedEmi, subscription.currency)
+                                )
                             )
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = isValid,
-                onClick = {
+
+            // Funding account (#570). Marking this subscription paid moves
+            // the chosen account's balance; "No account" keeps it unlinked.
+            Box(modifier = Modifier.fillMaxWidth()) {
+                AccountPickerField(
+                    label = stringResource(R.string.subscriptions_edit_paid_from),
+                    value = selectedAccount?.displayLabel ?: stringResource(R.string.subscriptions_edit_no_account),
+                    trailingIcon = Iconax.Balance,
+                    onClick = { showAccountMenu = true },
+                )
+                PennyWiseDropdownMenu(
+                    expanded = showAccountMenu,
+                    onDismissRequest = { showAccountMenu = false }
+                ) {
+                    SelectableDropdownMenuItem(
+                        selected = selectedAccount == null,
+                        shapes = MenuDefaults.itemShape(0, 1),
+                        colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
+                        text = { Text(stringResource(R.string.subscriptions_edit_no_account)) },
+                        onClick = {
+                            selectedAccount = null
+                            accountChanged = true
+                            showAccountMenu = false
+                        },
+                        leadingIcon = { Icon(Iconax.CloseCircle, contentDescription = null) },
+                        selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
+                    )
+                    HorizontalDivider()
+                    accounts.forEachIndexed { index, account ->
+                        SelectableDropdownMenuItem(
+                            selected = selectedAccount?.id == account.id,
+                            shapes = MenuDefaults.itemShape(index, accounts.size),
+                            colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
+                            text = {
+                                Column {
+                                    Text(account.displayLabel)
+                                    Text(
+                                        CurrencyFormatter.formatCurrency(account.balance, account.currency),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            },
+                            onClick = {
+                                selectedAccount = account
+                                accountChanged = true
+                                showAccountMenu = false
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    account.getAccountType().icon,
+                                    contentDescription = null
+                                )
+                            },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
+                        )
+                    }
+                }
+            }
+            ConnectedButtonPair(
+                dismissLabel = stringResource(R.string.subscriptions_action_cancel),
+                onDismiss = onDismiss,
+                confirmLabel = stringResource(R.string.subscriptions_edit_save),
+                onConfirm = {
                     parsedAmount?.let { amt ->
                         onSave(
                             merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged,
@@ -1712,13 +1746,11 @@ private fun EditSubscriptionDialog(
                         )
                     }
                 },
-                shapes = ButtonDefaults.shapes()
-            ) { Text(stringResource(R.string.subscriptions_edit_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.subscriptions_action_cancel)) }
+                modifier = Modifier.padding(top = Spacing.sm),
+                confirmEnabled = isValid,
+            )
         }
-    )
+    }
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -41,15 +42,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
-import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -149,10 +150,10 @@ fun MarkAsPaidSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                BrandIcon(
+                SubscriptionAvatar(
                     merchantName = subscription.merchantName,
-                    size = 44.dp,
-                    showBackground = true,
+                    category = subscription.category,
+                    size = Dimensions.Icon.avatarLarge,
                 )
                 Spacer(Modifier.width(Spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
@@ -200,38 +201,15 @@ fun MarkAsPaidSheet(
             // cycle check), passed in via [isPaidThisCycle] so the sheet
             // and row badge can't disagree.
             if (isPaidThisCycle) {
-                GlassCard(
-                    shape = RoundedCornerShape(Dimensions.CornerRadius.large),
-                    tint = MaterialTheme.colorScheme.secondaryContainer,
-                    solidFillAlpha = Dimensions.Glass.fillAlphaTinted,
-                    contentPadding = 0.dp,
+                NoticeCard(
+                    icon = Icons.Rounded.CheckCircle,
+                    title = stringResource(
+                        R.string.mark_paid_already_marked,
+                        "${subscription.lastPaidAt?.format(AppDates.dayMonthFormatter())}"
+                    ),
+                    tone = NoticeTone.Info,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(
-                            horizontal = Dimensions.Padding.card,
-                            vertical = Spacing.md,
-                        ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(Spacing.sm))
-                        Text(
-                            text = stringResource(
-                                R.string.mark_paid_already_marked,
-                                "${subscription.lastPaidAt?.format(AppDates.dayMonthFormatter())}"
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-                }
+                )
                 Spacer(Modifier.height(Spacing.lg))
             }
 
@@ -352,8 +330,8 @@ private fun CandidateCard(
     val amountColor = MaterialTheme.colorScheme.spending
     GlassCard(
         onClick = onClick,
-        shape = RoundedCornerShape(Dimensions.CornerRadius.large),
-        contentPadding = 0.dp,
+        shape = MaterialTheme.shapes.large,
+        contentPadding = Dimensions.Padding.none,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -382,7 +360,7 @@ private fun CandidateCard(
                 imageVector = Icons.Rounded.CheckCircle,
                 contentDescription = stringResource(R.string.mark_paid_link_payment),
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(Dimensions.Icon.inline),
             )
         }
     }
@@ -428,27 +406,24 @@ private fun relativeDate(date: LocalDate): String {
 @Composable
 internal fun EyebrowChip(text: String, isAccent: Boolean) {
     val container = if (isAccent) {
-        MaterialTheme.colorScheme.secondaryContainer
+        MaterialTheme.colorScheme.primaryContainer
     } else {
         MaterialTheme.colorScheme.surfaceContainerLow
     }
     val content = if (isAccent) {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        MaterialTheme.colorScheme.onPrimaryContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     androidx.compose.material3.Surface(
         color = container,
-        shape = RoundedCornerShape(50),
+        shape = CircleShape,
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall.copy(
-                letterSpacing = 1.6.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
+            style = PennyWiseText.overline,
             color = content,
-            modifier = Modifier.padding(horizontal = Spacing.md, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
         )
     }
 }
@@ -475,20 +450,14 @@ private fun DateChips(
             shapes = FilterChipDefaults.shapes(),
             onClick = { onSelect(today) },
             label = { Text(stringResource(R.string.mark_paid_today)) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+            colors = pennyWiseChipColors(),
         )
         FilterChip(
             selected = isYesterday,
             shapes = FilterChipDefaults.shapes(),
             onClick = { onSelect(yesterday) },
             label = { Text(stringResource(R.string.mark_paid_yesterday)) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+            colors = pennyWiseChipColors(),
         )
         FilterChip(
             selected = isCustom,
@@ -508,14 +477,11 @@ private fun DateChips(
                     Icon(
                         imageVector = Iconax.Calendar,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(Dimensions.Icon.small),
                     )
                 }
             },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+            colors = pennyWiseChipColors(),
         )
     }
 }
