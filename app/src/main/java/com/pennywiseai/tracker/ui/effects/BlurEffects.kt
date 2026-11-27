@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.ui.effects
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -27,14 +28,19 @@ fun Modifier.frostedBlur(
     edgeTreatment: BlurredEdgeTreatment = BlurredEdgeTreatment.Unbounded,
     progressive: HazeProgressive? = null,
 ): Modifier {
+    // Below Android 12 there is no blur, only this wash: near-opaque, so the text
+    // scrolling underneath doesn't read through the glass.
+    val fallback = (if (tint.isSpecified) tint else MaterialTheme.colorScheme.surface)
+        .copy(alpha = FALLBACK_ALPHA)
     // Haze 2 styles compare by identity, so remember it or every recomposition re-resolves it.
-    val style = remember(tint, blurRadius, edgeTreatment, progressive) {
+    val style = remember(tint, fallback, blurRadius, edgeTreatment, progressive) {
         HazeBlurStyle {
             blurRadius(blurRadius)
             noiseFactor(0f)
             if (tint.isSpecified) {
                 colorEffects(listOf(HazeColorEffect.tint(tint.copy(alpha = tint.alpha * 0.7f))))
             }
+            fallbackColorEffect(HazeColorEffect.tint(fallback))
             blurredEdgeTreatment(edgeTreatment)
             progressive(progressive)
         }
@@ -42,3 +48,6 @@ fun Modifier.frostedBlur(
     val input = remember(state) { HazeInput.Sources(state) }
     return hazeBlur(input = input, style = style)
 }
+
+/** Opacity of the wash that stands in for the blur where the system cannot blur. */
+private const val FALLBACK_ALPHA = 0.9f
