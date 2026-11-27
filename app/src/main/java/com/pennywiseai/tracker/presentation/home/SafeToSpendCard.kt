@@ -39,6 +39,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.formatBalance
 import com.pennywiseai.tracker.domain.spending.SafeToSpend
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
@@ -52,12 +53,11 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import dev.chrisbanes.haze.HazeState
 import java.time.LocalDate
-
-private const val MASK = "••••••"
 
 private fun SafeToSpend.formatAmount() = CurrencyFormatter.formatCurrency(amount, currency)
 
@@ -112,8 +112,9 @@ fun SafeToSpendCard(
             }
         }
         Spacer(Modifier.height(Spacing.xs))
-        Text(
-            text = if (isBalanceHidden) MASK else primary.formatAmount(),
+        // Shrinks to fit a long figure instead of wrapping it.
+        AmountText(
+            text = if (isBalanceHidden) AmountPrivacy.MASK else primary.formatAmount(),
             style = PennyWiseText.amountLarge,
             fontWeight = FontWeight.Bold,
             color = if (!isBalanceHidden && primary.amount.signum() < 0) MaterialTheme.colorScheme.error
@@ -229,7 +230,7 @@ fun SafeToSpendSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
+            AmountText(
                 text = primary.formatAmount(),
                 style = PennyWiseText.amountLarge,
                 fontWeight = FontWeight.Bold,
@@ -306,7 +307,7 @@ fun SafeToSpendSheet(
                                 subtitleColor = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             )
-                            Text(
+                            AmountText(
                                 text = "-" + CurrencyFormatter.formatCurrency(bill.amount.amount, bill.amount.currency),
                                 style = PennyWiseText.amountRow,
                                 color = MaterialTheme.colorScheme.spending
