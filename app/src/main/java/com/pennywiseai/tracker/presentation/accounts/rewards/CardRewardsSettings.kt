@@ -65,6 +65,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
+import com.pennywiseai.tracker.domain.rewards.FeeWaiverGoals
 
 /*
  * Everything a user can change about a card's rewards after picking it: the
@@ -148,6 +149,7 @@ private fun CardRewardsSettingsSheet(
     val rowColor = scheme.surfaceContainer
     var editingGoal by remember { mutableStateOf<GoalEdit?>(null) }
     var confirmStop by remember { mutableStateOf(false) }
+    var editingFee by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -265,6 +267,22 @@ private fun CardRewardsSettingsSheet(
                 }
             }
 
+            // Annual fee and the spend that waives it.
+            SheetSection(stringResource(R.string.annual_fee_title), hint = stringResource(R.string.annual_fee_hint)) {
+                val waiver = FeeWaiverGoals.find(rewards.goals)
+                GroupedRow(position = ListItemPosition.Single, onClick = { editingFee = true }, containerColor = rowColor) {
+                    IconTile(icon = Iconax.MedalStar, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    RowLabels(
+                        title = rewards.card.annualFee?.let { CurrencyFormatter.formatCurrency(it, currency) }
+                            ?: stringResource(R.string.annual_fee_not_set),
+                        subtitle = waiver?.let {
+                            stringResource(R.string.annual_fee_waiver_value, CurrencyFormatter.formatCurrency(it.target, it.currency))
+                        } ?: stringResource(R.string.annual_fee_no_waiver),
+                    )
+                    Chevron()
+                }
+            }
+
             // Spend goals, with "Add goal" as the group's last row.
             SheetSection(
                 stringResource(R.string.card_setup_goals_title),
@@ -323,6 +341,18 @@ private fun CardRewardsSettingsSheet(
                 }
             }
         }
+    }
+
+    if (editingFee) {
+        AnnualFeeDialog(
+            rewards = rewards,
+            currency = currency,
+            onSave = { fee, waiver, start ->
+                viewModel.setAnnualFee(bankName, accountLast4, currency, fee, waiver, start)
+                editingFee = false
+            },
+            onDismiss = { editingFee = false },
+        )
     }
 
     if (showAnniversary) {

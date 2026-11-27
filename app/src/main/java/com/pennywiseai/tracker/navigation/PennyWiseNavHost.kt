@@ -318,7 +318,27 @@ fun PennyWiseNavHost(
                             onNavigateBack = { backStack.pop(key) },
                             onTransactionClick = { id ->
                                 backStack.navigate(TransactionDetail(id))
-                            }
+                            },
+                            onOpenCardBills = { bankName, accountLast4 ->
+                                backStack.navigate(CardBills(bankName, accountLast4))
+                            },
+                        )
+                    }
+
+                    entry<CardBills> { key ->
+                        com.pennywiseai.tracker.presentation.accounts.bills.CardBillsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onPay = { pay ->
+                                backStack.navigate(
+                                    AddTransaction(
+                                        amount = pay.amount.toPlainString(),
+                                        currency = pay.currency,
+                                        type = "TRANSFER",
+                                        toBankName = pay.bankName,
+                                        toAccountLast4 = pay.accountLast4,
+                                    )
+                                )
+                            },
                         )
                     }
 
@@ -536,6 +556,9 @@ fun PennyWiseNavHost(
                                 backStack.navigate(BalanceHistory(bankName, accountLast4))
                             },
                             onNavigateToNetWorth = { backStack.navigate(NetWorth()) },
+                            onNavigateToCardBills = { bankName, accountLast4 ->
+                                backStack.navigate(CardBills(bankName, accountLast4))
+                            },
                         )
                     }
 

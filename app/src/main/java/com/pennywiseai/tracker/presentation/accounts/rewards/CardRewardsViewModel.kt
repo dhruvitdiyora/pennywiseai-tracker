@@ -95,6 +95,19 @@ class CardRewardsViewModel @Inject constructor(
         viewModelScope.launch { repository.setCapPeriodOverride(bankName, accountLast4, period) }
     }
 
+    fun setAnnualFee(
+        bankName: String,
+        accountLast4: String,
+        currency: String,
+        fee: BigDecimal?,
+        waiverSpend: BigDecimal?,
+        cardYearStart: LocalDate?,
+    ) {
+        viewModelScope.launch {
+            repository.setAnnualFee(bankName, accountLast4, currency, fee, waiverSpend, cardYearStart)
+        }
+    }
+
     fun setStatementDay(bankName: String, accountLast4: String, day: Int?) {
         viewModelScope.launch { repository.setStatementDay(bankName, accountLast4, day) }
     }

@@ -88,6 +88,9 @@ class AddViewModel @Inject constructor(
     private val draftDateTime: LocalDateTime? = savedStateHandle.get<String>("dateTime")
         ?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
     private val unrecognizedSmsId: Long? = savedStateHandle.get<Long>("unrecognizedSmsId")
+    // A transfer's TO account, e.g. the card a bill is paid to (Card bills' Pay).
+    private val draftToBankName: String? = savedStateHandle.get<String>("toBankName")
+    private val draftToAccountLast4: String? = savedStateHandle.get<String>("toAccountLast4")
 
     // General UI State
     private val _uiState = MutableStateFlow(AddUiState())
@@ -145,6 +148,7 @@ class AddViewModel @Inject constructor(
                 )
             }
             selectAccount(draftBankName, draftAccountLast4)
+            selectToAccount(draftToBankName, draftToAccountLast4)
             _transactionUiState.update { it.copy(draftLoaded = true) }
         }
     }
@@ -179,6 +183,17 @@ class AddViewModel @Inject constructor(
         }
 
         selectAccount(source.bankName, source.accountNumber?.takeLast(4))
+    }
+
+    /** Prefills a transfer's TO account when it matches a saved one exactly. */
+    private fun selectToAccount(bankName: String?, last4: String?) {
+        if (bankName == null || last4 == null) return
+        viewModelScope.launch {
+            val all = accountBalanceRepository.getAllLatestBalances().first { it.isNotEmpty() }
+            all.firstOrNull { it.bankName == bankName && it.accountLast4 == last4 }?.let { account ->
+                if (_transactionUiState.value.transactionType == TransactionType.TRANSFER) updateToAccount(account)
+            }
+        }
     }
 
     /**

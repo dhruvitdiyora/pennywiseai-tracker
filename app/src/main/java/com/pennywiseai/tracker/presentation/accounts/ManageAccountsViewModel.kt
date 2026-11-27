@@ -54,6 +54,14 @@ data class AccountFormState(
     val errorMessage: UiText? = null
 )
 
+/** The editor's account options: counted in net worth, group, icon and note. */
+data class AccountOptionsEdit(
+    val includeInNetWorth: Boolean,
+    val group: String?,
+    val icon: String?,
+    val note: String?,
+)
+
 data class PendingProfileReassign(
     val bankName: String,
     val accountLast4: String,
@@ -310,6 +318,21 @@ class ManageAccountsViewModel @Inject constructor(
 
         // Update UI state
         _uiState.update { it.copy(hiddenAccounts = hidden) }
+    }
+
+    /** Counts the account in net worth, or leaves it out; it stays listed either way. */
+    fun setIncludeInNetWorth(bankName: String, accountLast4: String, include: Boolean) {
+        viewModelScope.launch { accountBalanceRepository.setIncludeInNetWorth(bankName, accountLast4, include) }
+    }
+
+    /** Hides the account from lists, pickers and Home (history stays), or restores it. */
+    fun setAccountHidden(bankName: String, accountLast4: String, hidden: Boolean) {
+        viewModelScope.launch { accountBalanceRepository.setAccountHidden(bankName, accountLast4, hidden) }
+    }
+
+    /** Archives a closed account (out of lists, pickers and net worth), or restores it. */
+    fun setAccountArchived(bankName: String, accountLast4: String, archived: Boolean) {
+        viewModelScope.launch { accountBalanceRepository.setAccountArchived(bankName, accountLast4, archived) }
     }
 
     fun isAccountHidden(bankName: String, accountLast4: String): Boolean {
@@ -753,7 +776,8 @@ class ManageAccountsViewModel @Inject constructor(
         newBalance: BigDecimal,
         newCreditLimit: BigDecimal?,
         newType: AccountType,
-        newCurrency: String? = null
+        newCurrency: String? = null,
+        options: AccountOptionsEdit? = null,
     ) {
         viewModelScope.launch {
             try {
@@ -782,6 +806,12 @@ class ManageAccountsViewModel @Inject constructor(
                 val beforeTypeChange = accountBalanceRepository.getLatestBalance(newBankName, accountLast4)
                 if (beforeTypeChange != null && beforeTypeChange.getAccountType() != newType) {
                     accountBalanceRepository.setAccountType(newBankName, accountLast4, newType)
+                }
+
+                // Account options, on every row (account-level), under the new name.
+                if (options != null) {
+                    accountBalanceRepository.setIncludeInNetWorth(newBankName, accountLast4, options.includeInNetWorth)
+                    accountBalanceRepository.setAccountDetails(newBankName, accountLast4, options.group, options.icon, options.note)
                 }
 
                 // Get existing balance to preserve profileId and other properties

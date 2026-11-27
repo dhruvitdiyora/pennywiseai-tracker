@@ -39,6 +39,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.pennywiseai.tracker.domain.rewards.FeeWaiverGoals
 
 /** Everything the UI shows about one credit card's rewards. Derived, never stored. */
 data class CardRewards(
@@ -298,6 +299,37 @@ class CardRewardsRepository @Inject constructor(
                 benefit = if (goal.fromCatalog) goal.benefit else benefit?.trim()?.takeIf { it.isNotEmpty() }
             )
         )
+    }
+
+    /**
+     * The card's annual fee and the spend that waives it over the card year
+     * ([cardYearStart] is the anniversary; null keeps the one set). A cleared
+     * waiver spend removes the user's own waiver goal; the catalog's stays.
+     */
+    suspend fun setAnnualFee(
+        bankName: String,
+        accountLast4: String,
+        currency: String,
+        fee: java.math.BigDecimal?,
+        waiverSpend: java.math.BigDecimal?,
+        cardYearStart: LocalDate?,
+    ) {
+        database.withTransaction {
+            val card = cardRepository.findOrCreateCard(accountLast4, bankName, isCredit = true)
+            cardDao.updateCard(
+                card.copy(
+                    annualFee = fee?.takeIf { it.signum() > 0 },
+                    anniversaryDate = cardYearStart ?: card.anniversaryDate,
+                    updatedAt = LocalDateTime.now(),
+                )
+            )
+            when (val change = FeeWaiverGoals.change(rewardsDao.getGoals(card.id), card.id, waiverSpend, currency)) {
+                is FeeWaiverGoals.Change.Insert -> rewardsDao.insertGoal(change.goal)
+                is FeeWaiverGoals.Change.Update -> rewardsDao.updateGoal(change.goal)
+                is FeeWaiverGoals.Change.Delete -> rewardsDao.deleteGoal(change.goalId)
+                FeeWaiverGoals.Change.None -> Unit
+            }
+        }
     }
 
     /** The account's statement day; it decides the cycle that statement caps follow. */

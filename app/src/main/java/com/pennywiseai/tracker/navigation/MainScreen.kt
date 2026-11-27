@@ -615,7 +615,10 @@ fun MainScreen(
                 },
                 onNavigateToNetWorth = {
                     openRoot(NetWorth())
-                }
+                },
+                onNavigateToCardBills = { bankName, accountLast4 ->
+                    openRoot(CardBills(bankName, accountLast4))
+                },
             )
         }
 

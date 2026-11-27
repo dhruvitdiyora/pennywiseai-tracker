@@ -104,6 +104,14 @@ import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.theme.*
 import java.math.BigDecimal
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.presentation.accounts.rewards.AnnualFeeDialogHost
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +123,7 @@ fun ManageAccountsScreen(
     viewModel: ManageAccountsViewModel = hiltViewModel(),
     onNavigateToAccountDetail: ((bankName: String, accountLast4: String) -> Unit)? = null,
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
+    onNavigateToCardBills: ((bankName: String, accountLast4: String) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Card rewards: every linked card's figures for the tiles, and the picker.
@@ -178,6 +187,47 @@ fun ManageAccountsScreen(
     val toggleVisibility: (AccountBalanceEntity, Boolean) -> Unit = { account, isHidden ->
         if (isHidden) viewModel.toggleAccountVisibility(account.bankName, account.accountLast4)
         else ignoreAccount(account)
+    }
+
+    // Hide and Archive move the card into a collapsed section: say so, with Undo.
+    var showHiddenList by rememberSaveable { mutableStateOf(false) }
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    val collapsedGroups = remember { mutableStateListOf<String>() }
+    var annualFeeTarget by remember { mutableStateOf<AccountBalanceEntity?>(null) }
+    val announceWithUndo: (String, () -> Unit) -> Unit = { message, undo ->
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = undoLabel,
+                duration = SnackbarDuration.Short,
+            )
+            if (result == SnackbarResult.ActionPerformed) undo()
+        }
+    }
+    val menuOptions: (AccountBalanceEntity) -> AccountMenuOptions = { account ->
+        val label = account.displayLabel
+        AccountMenuOptions(
+            onToggleNetWorth = {
+                viewModel.setIncludeInNetWorth(account.bankName, account.accountLast4, !account.includeInNetWorth)
+            },
+            onHide = {
+                viewModel.setAccountHidden(account.bankName, account.accountLast4, true)
+                announceWithUndo(context.getString(R.string.account_options_hidden_snackbar, label)) {
+                    viewModel.setAccountHidden(account.bankName, account.accountLast4, false)
+                }
+            },
+            onArchive = {
+                viewModel.setAccountArchived(account.bankName, account.accountLast4, true)
+                announceWithUndo(context.getString(R.string.account_options_archived_snackbar, label)) {
+                    viewModel.setAccountArchived(account.bankName, account.accountLast4, false)
+                }
+            },
+            onOpenBills = onNavigateToCardBills
+                ?.takeIf { account.isCreditCard }
+                ?.let { navigate -> { navigate(account.bankName, account.accountLast4) } },
+            onAnnualFee = if (account.isCreditCard) ({ annualFeeTarget = account }) else null,
+        )
     }
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
@@ -271,28 +321,29 @@ fun ManageAccountsScreen(
                 )
             }
         } else {
-            // Loan accounts (#792) get their own section. The rest: cash accounts and
+            // Ignored (SMS not tracked), archived and hidden accounts each get their own
+            // collapsed block; grouped ones their group's section; the rest the type
+            // sections. Loan accounts (#792) get their own section. Cash accounts and
             // mobile-money wallets sit in their own section, apart from the bank accounts.
-            val (loanAccounts, nonLoanAccounts) = uiState.accounts.partition { it.isLoan }
-            val (hiddenLoanAccounts, visibleLoanAccounts) = loanAccounts.partition {
+            val buckets = manageAccountBuckets(uiState.accounts) {
                 viewModel.isAccountHidden(it.bankName, it.accountLast4)
             }
+            val (visibleLoanAccounts, nonLoanAccounts) = buckets.ungrouped.partition { it.isLoan }
+            val visibleInvestmentAccounts = nonLoanAccounts.filter {
+                !it.isCreditCard && it.getAccountType() == AccountType.INVESTMENT
+            }
+            val visiblePropertyAccounts = nonLoanAccounts.filter {
+                !it.isCreditCard && it.getAccountType() == AccountType.PROPERTY
+            }
             val visibleBankAccounts = nonLoanAccounts.filter {
-                !it.isCreditCard && !it.isCashOrWallet() && !viewModel.isAccountHidden(it.bankName, it.accountLast4)
+                !it.isCreditCard && !it.isCashOrWallet() && it !in visibleInvestmentAccounts && it !in visiblePropertyAccounts
             }
-            val visibleCashAccounts = nonLoanAccounts.filter {
-                !it.isCreditCard && it.isCashOrWallet() && !viewModel.isAccountHidden(it.bankName, it.accountLast4)
-            }
-            val visibleCreditCards = nonLoanAccounts.filter {
-                it.isCreditCard && !viewModel.isAccountHidden(it.bankName, it.accountLast4)
-            }
-            val hiddenRegularAccounts = nonLoanAccounts.filter {
-                !it.isCreditCard && viewModel.isAccountHidden(it.bankName, it.accountLast4)
-            }
-            val hiddenCreditCards = nonLoanAccounts.filter {
-                it.isCreditCard && viewModel.isAccountHidden(it.bankName, it.accountLast4)
-            }
-            val allRegularAccounts = nonLoanAccounts.filter { !it.isCreditCard }
+            val visibleCashAccounts = nonLoanAccounts.filter { !it.isCreditCard && it.isCashOrWallet() }
+            val visibleCreditCards = nonLoanAccounts.filter { it.isCreditCard }
+            val hiddenLoanAccounts = buckets.ignored.filter { it.isLoan }
+            val hiddenRegularAccounts = buckets.ignored.filter { !it.isLoan && !it.isCreditCard }
+            val hiddenCreditCards = buckets.ignored.filter { !it.isLoan && it.isCreditCard }
+            val allRegularAccounts = uiState.accounts.filter { !it.isLoan && !it.isCreditCard }
 
             LazyColumn(
                 state = lazyListState,
@@ -394,6 +445,7 @@ fun ManageAccountsScreen(
                             onOpenDetail = openDetail,
                             onDelete = { askDelete(account) },
                             onEdit = { openEdit(account) },
+                            options = menuOptions(account),
                         )
                     }
                 }
@@ -423,6 +475,7 @@ fun ManageAccountsScreen(
                             onEdit = { openEdit(card) },
                             onPickRewardsCard = { openRewardsPicker(card) },
                             rewards = rewardsByAccount[CardRewardsRepository.key(card.bankName, card.accountLast4)],
+                            options = menuOptions(card),
                         )
                     }
                 }
@@ -444,7 +497,34 @@ fun ManageAccountsScreen(
                             onDelete = { askDelete(account) },
                             onEdit = { openEdit(account) },
                             isUnanchored = (account.bankName to account.accountLast4) in uiState.unanchoredAccounts,
+                            options = menuOptions(account),
                         )
+                    }
+                }
+
+                // Investments and property: assets the user tracks by hand.
+                listOf(
+                    Triple("investment", R.string.account_options_section_investments, visibleInvestmentAccounts),
+                    Triple("property", R.string.account_options_section_property, visiblePropertyAccounts),
+                ).forEach { (prefix, titleRes, list) ->
+                    if (list.isNotEmpty()) {
+                        manageSectionHeader("$prefix-header", titleRes, sectionsShown++ == 0)
+                        items(list, key = { "$prefix-${it.bankName}-${it.accountLast4}" }) { account ->
+                            ManageBankAccountRow(
+                                modifier = Modifier.animateItem(),
+                                account = account,
+                                isHidden = false,
+                                linkedCards = emptyList(),
+                                viewModel = viewModel,
+                                onToggleVisibility = { toggleVisibility(account, false) },
+                                onUpdateBalance = { openUpdateBalance(account) },
+                                onViewHistory = { openHistory(account) },
+                                onOpenDetail = openDetail,
+                                onDelete = { askDelete(account) },
+                                onEdit = { openEdit(account) },
+                                options = menuOptions(account),
+                            )
+                        }
                     }
                 }
 
@@ -485,7 +565,111 @@ fun ManageAccountsScreen(
                             onOpenDetail = openDetail,
                             onDelete = { askDelete(account) },
                             onEdit = { openEdit(account) },
+                            options = menuOptions(account),
                         )
+                    }
+                }
+
+                // The user's own groups, each a collapsible section (open by default).
+                buckets.groups.forEach { (groupName, members) ->
+                    val groupKey = groupName.lowercase()
+                    val expanded = groupKey !in collapsedGroups
+                    val groupTopGap = if (sectionsShown++ == 0) Spacing.none else Spacing.sm
+                    item(key = "group-header-$groupKey") {
+                        CollapsibleAccountsToggle(
+                            title = stringResource(R.string.account_options_group_header, groupName, members.size),
+                            icon = Iconax.Folder2,
+                            expanded = expanded,
+                            onClick = {
+                                if (expanded) collapsedGroups.add(groupKey) else collapsedGroups.remove(groupKey)
+                            },
+                            modifier = Modifier
+                                .animateItem()
+                                .padding(top = groupTopGap, bottom = Spacing.md),
+                        )
+                    }
+                    if (expanded) {
+                        items(members, key = { "group-$groupKey-${it.bankName}-${it.accountLast4}" }) { account ->
+                            if (account.isCreditCard) {
+                                ManageCreditCardRow(
+                                    modifier = Modifier.animateItem(),
+                                    card = account,
+                                    isHidden = false,
+                                    viewModel = viewModel,
+                                    onToggleVisibility = { toggleVisibility(account, false) },
+                                    onUpdateBalance = { openUpdateBalance(account) },
+                                    onViewHistory = { openHistory(account) },
+                                    onOpenDetail = openDetail,
+                                    onDelete = { askDelete(account) },
+                                    onEdit = { openEdit(account) },
+                                    onPickRewardsCard = { openRewardsPicker(account) },
+                                    rewards = rewardsByAccount[CardRewardsRepository.key(account.bankName, account.accountLast4)],
+                                    options = menuOptions(account),
+                                )
+                            } else {
+                                ManageBankAccountRow(
+                                    modifier = Modifier.animateItem(),
+                                    account = account,
+                                    isHidden = false,
+                                    linkedCards = if (account.isLoan) emptyList() else uiState.linkedCards[account.accountLast4] ?: emptyList(),
+                                    viewModel = viewModel,
+                                    onToggleVisibility = { toggleVisibility(account, false) },
+                                    onUpdateBalance = { openUpdateBalance(account) },
+                                    onViewHistory = { openHistory(account) },
+                                    onOpenDetail = openDetail,
+                                    onDelete = { askDelete(account) },
+                                    onEdit = { openEdit(account) },
+                                    isUnanchored = account.isCashOrWallet() &&
+                                        (account.bankName to account.accountLast4) in uiState.unanchoredAccounts,
+                                    options = menuOptions(account),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Hidden (history kept) and archived (closed) accounts: compact rows with Restore.
+                listOf(
+                    Triple("hidden-accounts", buckets.hidden, false),
+                    Triple("archived-accounts", buckets.archived, true),
+                ).forEach { (prefix, list, archived) ->
+                    if (list.isNotEmpty()) {
+                        val open = if (archived) showArchived else showHiddenList
+                        val topGap = if (sectionsShown++ == 0) Spacing.none else Spacing.sm
+                        item(key = "$prefix-toggle") {
+                            CollapsibleAccountsToggle(
+                                title = stringResource(
+                                    if (archived) R.string.account_options_archived_header else R.string.account_options_hidden_header,
+                                    list.size,
+                                ),
+                                icon = if (archived) Iconax.ArchiveBook else Iconax.EyeSlash,
+                                expanded = open,
+                                onClick = {
+                                    if (archived) showArchived = !showArchived else showHiddenList = !showHiddenList
+                                },
+                                modifier = Modifier
+                                    .animateItem()
+                                    .padding(top = topGap, bottom = if (open) Spacing.sm else Spacing.md),
+                            )
+                        }
+                        if (open) {
+                            item(key = "$prefix-list") {
+                                RestorableAccountsList(
+                                    accounts = list,
+                                    onRestore = { account ->
+                                        if (archived) {
+                                            viewModel.setAccountArchived(account.bankName, account.accountLast4, false)
+                                        } else {
+                                            viewModel.setAccountHidden(account.bankName, account.accountLast4, false)
+                                        }
+                                    },
+                                    onOpen = openDetail,
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(bottom = Spacing.md),
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -493,8 +677,12 @@ fun ManageAccountsScreen(
                 if (hiddenRegularAccounts.isNotEmpty() || hiddenCreditCards.isNotEmpty() || hiddenLoanAccounts.isNotEmpty()) {
                     val hiddenToggleTopGap = if (sectionsShown == 0) Spacing.none else Spacing.sm
                     item(key = "hidden-toggle") {
-                        HiddenAccountsToggle(
-                            count = hiddenRegularAccounts.size + hiddenCreditCards.size + hiddenLoanAccounts.size,
+                        CollapsibleAccountsToggle(
+                            title = stringResource(
+                                R.string.manage_accounts_hidden_header,
+                                hiddenRegularAccounts.size + hiddenCreditCards.size + hiddenLoanAccounts.size,
+                            ),
+                            icon = Iconax.EyeSlash,
                             expanded = showHiddenAccounts,
                             onClick = { showHiddenAccounts = !showHiddenAccounts },
                             modifier = Modifier.padding(
@@ -636,6 +824,7 @@ fun ManageAccountsScreen(
     // Edit Account Sheet
     val editTarget = accountToEdit
     if (showEditDialog && editTarget != null) {
+        var editedOptions by remember(editTarget) { mutableStateOf<AccountOptionsEdit?>(null) }
         EditAccountSheet(
             account = editTarget,
             onDismiss = {
@@ -650,11 +839,14 @@ fun ManageAccountsScreen(
                     newBalance = newBalance,
                     newCreditLimit = newCreditLimit,
                     newType = newType,
-                    newCurrency = newCurrency
+                    newCurrency = newCurrency,
+                    options = editedOptions,
                 )
                 showEditDialog = false
                 accountToEdit = null
             },
+            groupNames = accountGroupNames(uiState.accounts),
+            onOptionsChange = { editedOptions = it },
             rewardsCardName = rewardsByAccount[CardRewardsRepository.key(editTarget.bankName, editTarget.accountLast4)]
                 ?.let { it.catalogCard?.name ?: stringResource(R.string.card_picker_field_custom) },
             onPickRewardsCard = { openRewardsPicker(editTarget) },
@@ -667,6 +859,16 @@ fun ManageAccountsScreen(
         viewModel = rewardsViewModel,
         onDismiss = { rewardsSheet = null },
     )
+
+    annualFeeTarget?.let { card ->
+        AnnualFeeDialogHost(
+            bankName = card.bankName,
+            accountLast4 = card.accountLast4,
+            currency = card.currency,
+            viewModel = rewardsViewModel,
+            onDismiss = { annualFeeTarget = null },
+        )
+    }
 
     // Two rows for one account (#873): offer to merge them, once per pair.
     if (!showMergeSheet && !showDeleteConfirmDialog && !showEditDialog && !showUpdateDialog &&
@@ -767,6 +969,7 @@ private fun ManageBankAccountRow(
     onEdit: () -> Unit,
     onOpenDetail: ((AccountBalanceEntity) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    options: AccountMenuOptions? = null,
 ) {
     AccountItem(
         account = account,
@@ -790,6 +993,7 @@ private fun ManageBankAccountRow(
         onSetLowBalanceThreshold = { threshold ->
             viewModel.setLowBalanceThreshold(account.bankName, account.accountLast4, threshold)
         },
+        options = options,
         modifier = modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(account) } }),
@@ -811,6 +1015,7 @@ private fun ManageCreditCardRow(
     onPickRewardsCard: () -> Unit = {},
     rewards: CardRewards? = null,
     modifier: Modifier = Modifier,
+    options: AccountMenuOptions? = null,
 ) {
     CreditCardItem(
         card = card,
@@ -825,6 +1030,7 @@ private fun ManageCreditCardRow(
         },
         onPickRewardsCard = onPickRewardsCard,
         rewards = rewards,
+        options = options,
         modifier = modifier
             .padding(bottom = Spacing.md)
             .openDetailOnClick(onOpenDetail?.let { open -> { open(card) } }),
@@ -878,10 +1084,11 @@ internal fun AccountMessageBanner(
     }
 }
 
-/** The "Ignored Accounts (n)" row that shows or hides the accounts set aside. */
+/** A collapsible block's header row: an icon, its title (with a count) and a chevron. */
 @Composable
-private fun HiddenAccountsToggle(
-    count: Int,
+private fun CollapsibleAccountsToggle(
+    title: String,
+    icon: ImageVector,
     expanded: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -906,12 +1113,12 @@ private fun HiddenAccountsToggle(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Iconax.EyeSlash,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = stringResource(R.string.manage_accounts_hidden_header, count),
+                    text = title,
                     style = PennyWiseText.sectionHeader,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -923,6 +1130,48 @@ private fun HiddenAccountsToggle(
                 ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/**
+ * Hidden or archived accounts as compact grouped rows: avatar, name, balance in
+ * the account's own currency, and Restore. A tap opens Account Detail.
+ */
+@Composable
+private fun RestorableAccountsList(
+    accounts: List<AccountBalanceEntity>,
+    onRestore: (AccountBalanceEntity) -> Unit,
+    onOpen: ((AccountBalanceEntity) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    GroupedList(modifier = modifier) {
+        accounts.forEachIndexed { index, account ->
+            val currencyCode = CurrencyFormatter.resolveAccountCurrency(account.sourceType, account.currency, account.bankName)
+            GroupedRow(
+                position = ListItemPosition.from(index, accounts.size),
+                onClick = onOpen?.let { open -> { open(account) } },
+                containerColor = glassFill(MaterialTheme.colorScheme.surfaceContainerLow, blurLive = false),
+            ) {
+                AccountAvatar(account = account, size = Dimensions.Icon.avatar)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = account.displayLabel,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = CurrencyFormatter.formatCurrency(account.balance, currencyCode),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { onRestore(account) }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.account_options_restore))
+                }
+            }
         }
     }
 }

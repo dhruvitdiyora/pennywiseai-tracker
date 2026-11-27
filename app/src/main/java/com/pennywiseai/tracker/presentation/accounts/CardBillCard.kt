@@ -46,6 +46,8 @@ fun CardBillCard(
     status: CardBillStatus,
     onSave: (dueDay: Int?, amount: BigDecimal?) -> Unit,
     onClear: () -> Unit,
+    /** Opens the card's bills by statement; the link is hidden when null. */
+    onOpenBills: (() -> Unit)? = null,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val card = status.card
@@ -111,6 +113,11 @@ fun CardBillCard(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dimensions.Icon.inline)
             )
+        }
+        if (onOpenBills != null) {
+            TextButton(onClick = onOpenBills, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.card_bills_open))
+            }
         }
     }
 
