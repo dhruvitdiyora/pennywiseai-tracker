@@ -72,6 +72,9 @@ import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.bestInk
+import com.pennywiseai.tracker.ui.theme.identityColorAt
+import com.pennywiseai.tracker.ui.theme.isDark
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -81,12 +84,27 @@ import java.time.ZoneId
 
 private data class FieldColors(val container: Color, val content: Color)
 
+/**
+ * Three fixed identity hues (blue, amber, purple), so the fields stay apart in every
+ * palette; secondary and tertiary containers are near-twins in some. Ink is picked
+ * for contrast on each.
+ */
 @Composable
-private fun TeachField.colors(): FieldColors = when (this) {
-    TeachField.AMOUNT -> FieldColors(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-    TeachField.MERCHANT -> FieldColors(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
-    TeachField.ACCOUNT -> FieldColors(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+private fun TeachField.colors(): FieldColors {
+    val hue = identityColorAt(
+        when (this) {
+            TeachField.AMOUNT -> FIELD_HUE_AMOUNT
+            TeachField.MERCHANT -> FIELD_HUE_MERCHANT
+            TeachField.ACCOUNT -> FIELD_HUE_ACCOUNT
+        },
+        MaterialTheme.colorScheme.isDark
+    )
+    return FieldColors(hue, hue.bestInk())
 }
+
+private const val FIELD_HUE_AMOUNT = 5
+private const val FIELD_HUE_MERCHANT = 10
+private const val FIELD_HUE_ACCOUNT = 2
 
 /** Keeps every character in place, so tap positions still line up while amounts are hidden. */
 private fun maskedDigits(text: String): String =
@@ -461,7 +479,7 @@ private fun InboxRow(message: SmsInboxReader.Message, onClick: () -> Unit) {
             Text(
                 remember(message.sender) { BankNotificationConfig.displayName(context, message.sender) },
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 LocalDateTime.ofInstant(Instant.ofEpochMilli(message.timestamp), ZoneId.systemDefault())
@@ -516,7 +534,7 @@ fun TaughtTemplatesSheet(
                                 Text(
                                     template.bankName,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     shapeText(template),
