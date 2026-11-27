@@ -17,14 +17,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.work.WorkInfo
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.worker.OptimizedSmsReaderWorker
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,34 +37,25 @@ fun SmsParsingProgressDialog(
     modifier: Modifier = Modifier
 ) {
     if (isVisible && workInfo != null) {
-        Dialog(onDismissRequest = { }) {
-            PennyWiseCardV2(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(Spacing.md),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                contentPadding = Spacing.lg,
-                // Own window: no blur behind it, so near-opaque modal glass.
-                glassFillAlpha = Dimensions.Glass.fillAlphaSheet,
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+        PennyWiseAlertDialog(
+            // A scan in progress isn't dismissed by tapping outside; Cancel stops it.
+            onDismissRequest = { },
+            modifier = modifier,
+            title = {
+                Text(
+                    text = stringResource(R.string.sms_scan_title),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
-                    // Title
-                    Text(
-                        text = stringResource(R.string.sms_scan_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-
-                    // Progress Details
                     ProgressDetails(workInfo = workInfo)
 
-                    // Progress Bar
                     if (workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_TOTAL, 0) > 0) {
                         val progress = workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_PROCESSED, 0).toFloat() /
                             workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_TOTAL, 1).toFloat()
@@ -74,45 +65,31 @@ fun SmsParsingProgressDialog(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-
-                    // Cancel Button
-                    if (onCancel != null && workInfo.state == WorkInfo.State.RUNNING) {
-                        OutlinedButton(
-                            onClick = onCancel,
-                            modifier = Modifier.fillMaxWidth(),
-                            shapes = ButtonDefaults.shapes()
-                        ) {
-                            Icon(
-                                Icons.Rounded.Cancel,
-                                contentDescription = null,
-                                modifier = Modifier.size(Dimensions.Icon.small)
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(stringResource(R.string.sms_scan_cancel))
-                        }
-                    } else if (workInfo.state == WorkInfo.State.SUCCEEDED) {
-                        TextButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
-                            shapes = ButtonDefaults.shapes()
-                        ) {
-                            Text(stringResource(R.string.sms_scan_done))
-                        }
-                    } else if (workInfo.state == WorkInfo.State.FAILED) {
-                        TextButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            ),
-                            shapes = ButtonDefaults.shapes()
-                        ) {
-                            Text(stringResource(R.string.sms_scan_close))
-                        }
+                }
+            },
+            confirmButton = {
+                when {
+                    onCancel != null && workInfo.state == WorkInfo.State.RUNNING -> TextButton(
+                        onClick = onCancel,
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(stringResource(R.string.sms_scan_cancel))
+                    }
+                    workInfo.state == WorkInfo.State.SUCCEEDED -> TextButton(
+                        onClick = onDismiss,
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(stringResource(R.string.sms_scan_done))
+                    }
+                    workInfo.state == WorkInfo.State.FAILED -> TextButton(
+                        onClick = onDismiss,
+                        shapes = ButtonDefaults.shapes()
+                    ) {
+                        Text(stringResource(R.string.sms_scan_close))
                     }
                 }
             }
-        }
+        )
     }
 }
 
@@ -170,7 +147,7 @@ private fun ProgressDetails(workInfo: WorkInfo) {
             Text(
                 text = detailsText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
@@ -234,13 +211,13 @@ private fun ProgressDetails(workInfo: WorkInfo) {
                     Icon(
                         Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.success,
                         modifier = Modifier.size(Dimensions.Icon.medium)
                     )
                     Text(
                         text = stringResource(R.string.sms_scan_completed),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.success
                     )
                 }
             }

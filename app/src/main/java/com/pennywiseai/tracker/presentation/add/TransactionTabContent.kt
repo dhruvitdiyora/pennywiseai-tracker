@@ -15,14 +15,11 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -33,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.TransactionType
@@ -44,7 +40,8 @@ import com.pennywiseai.tracker.presentation.transactions.transactionTypeLabel
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
 import com.pennywiseai.tracker.ui.components.CategoryIcon
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
@@ -65,7 +62,6 @@ import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.utils.AppDates
-import java.util.Locale
 
 /** Which account picker the shared account sheet is currently assigning to. */
 private enum class AccountPickerTarget { FROM, TO }
@@ -439,23 +435,20 @@ fun TransactionTabContent(
             initialMinute = uiState.date.minute
         )
 
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text(stringResource(R.string.add_select_time)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.add_cancel),
+                    onDismiss = { showTimePicker = false },
+                    confirmLabel = stringResource(R.string.add_ok),
+                    onConfirm = {
                         viewModel.updateTransactionTime(timePickerState.hour, timePickerState.minute)
                         showTimePicker = false
-                    },
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.add_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.add_cancel))
-                }
+                    }
+                )
             }
         )
     }

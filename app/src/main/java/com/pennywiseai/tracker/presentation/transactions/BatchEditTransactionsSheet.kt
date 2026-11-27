@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -53,6 +52,8 @@ import com.pennywiseai.tracker.domain.usecase.BatchEditTransactionsUseCase
 import com.pennywiseai.tracker.domain.usecase.FieldEdit
 import com.pennywiseai.tracker.domain.usecase.TagEdit
 import com.pennywiseai.tracker.domain.usecase.TagEditMode
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
@@ -480,18 +481,17 @@ private fun BatchTimePickerDialog(
     onDismiss: () -> Unit,
 ) {
     val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute)
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(R.string.txn_detail_select_time)) },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) {
-                Text(stringResource(R.string.txn_detail_action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.txn_detail_action_cancel)) }
+            ConnectedButtonPair(
+                dismissLabel = stringResource(R.string.txn_detail_action_cancel),
+                onDismiss = onDismiss,
+                confirmLabel = stringResource(R.string.txn_detail_action_ok),
+                onConfirm = { onConfirm(LocalTime.of(state.hour, state.minute)) }
+            )
         },
     )
 }

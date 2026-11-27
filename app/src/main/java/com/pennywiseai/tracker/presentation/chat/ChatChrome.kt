@@ -21,9 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -56,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.glassFill
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
@@ -162,26 +161,15 @@ fun ChatClearConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Iconax.Trash, contentDescription = null) },
-        title = { Text(stringResource(R.string.chat_clear_confirmation_title)) },
-        text = { Text(stringResource(R.string.chat_clear_confirmation_message)) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            ) {
-                Text(stringResource(R.string.chat_clear_action))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.chat_cancel))
-            }
-        },
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.chat_clear_confirmation_title),
+        message = stringResource(R.string.chat_clear_confirmation_message),
+        icon = Iconax.Trash,
+        confirmLabel = stringResource(R.string.chat_clear_action),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.chat_cancel),
+        onDismiss = onDismiss,
+        destructive = true,
     )
 }
 

@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -30,7 +29,7 @@ fun LoanOverflowDialog(
     onDismiss: () -> Unit
 ) {
     val extraText = CurrencyFormatter.formatCurrency(extra, currency)
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.loan_overflow_title, extraText)) },
         text = {

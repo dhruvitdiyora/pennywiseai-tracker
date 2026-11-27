@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.*
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,14 +43,16 @@ import com.pennywiseai.tracker.data.statement.StatementBalanceCheck
 import com.pennywiseai.tracker.data.statement.StatementColumnMapping
 import com.pennywiseai.tracker.data.statement.StatementTableParser
 import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
-import com.pennywiseai.tracker.presentation.settings.glassDialog
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
@@ -1007,18 +1010,18 @@ private fun PdfPasswordDialog(
     onDismiss: () -> Unit
 ) {
     var password by remember { mutableStateOf("") }
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.import_statement_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(R.string.import_statement_password_body))
-                OutlinedTextField(
+                TextField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(R.string.import_statement_password_label)) },
+                    shape = MaterialTheme.shapes.large,
+                    colors = tonalTextFieldColors(),
                     singleLine = true,
                     isError = wrongPassword,
                     supportingText = if (wrongPassword) {
@@ -1033,12 +1036,13 @@ private fun PdfPasswordDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSubmit(password) }, enabled = password.isNotEmpty(), shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.import_statement_password_open))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.import_statement_password_cancel)) }
+            ConnectedButtonPair(
+                dismissLabel = stringResource(R.string.import_statement_password_cancel),
+                onDismiss = onDismiss,
+                confirmLabel = stringResource(R.string.import_statement_password_open),
+                onConfirm = { onSubmit(password) },
+                confirmEnabled = password.isNotEmpty()
+            )
         }
     )
 }

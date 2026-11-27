@@ -11,19 +11,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.export.ExportResult
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
@@ -32,8 +34,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.utils.CurrencyFormatter
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 
@@ -59,113 +61,99 @@ fun ExportTransactionsDialog(
         }
     }
 
-    Dialog(onDismissRequest = {
-        if (exportState !is ExportState.Exporting) {
-            onDismiss()
-        }
-    }) {
-        PennyWiseCardV2(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            contentPadding = 24.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Icon
-                val icon = when (exportState) {
-                    is ExportState.Ready -> Iconax.ExportArrow02
-                    is ExportState.Exporting -> Iconax.Clock
-                    is ExportState.Success -> Icons.Rounded.CheckCircle
-                    is ExportState.Error -> Iconax.Danger
-                }
-
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = when (exportState) {
-                        is ExportState.Success -> MaterialTheme.colorScheme.primary
-                        is ExportState.Error -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    val startExport: () -> Unit = {
+        scope.launch {
+            viewModel.exportTransactions(transactions).collect { result ->
+                when (result) {
+                    is ExportResult.Progress -> {
+                        exportState = ExportState.Exporting(
+                            progress = result.progress,
+                            message = result.message
+                        )
                     }
-                )
+                    is ExportResult.Success -> {
+                        exportState = ExportState.Success(
+                            uri = result.uri,
+                            fileName = result.fileName,
+                            transactionCount = result.transactionCount,
+                            fileSizeBytes = result.fileSizeBytes
+                        )
+                    }
+                    is ExportResult.Error -> {
+                        exportState = ExportState.Error(
+                            message = result.message
+                        )
+                    }
+                }
+            }
+        }
+    }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Title
-                Text(
-                    text = when (exportState) {
-                        is ExportState.Ready -> stringResource(R.string.txn_export_title_ready)
-                        is ExportState.Exporting -> stringResource(R.string.txn_export_title_exporting)
-                        is ExportState.Success -> stringResource(R.string.txn_export_title_success)
-                        is ExportState.Error -> stringResource(R.string.txn_export_title_error)
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Content based on state
+    PennyWiseAlertDialog(
+        onDismissRequest = {
+            if (exportState !is ExportState.Exporting) {
+                onDismiss()
+            }
+        },
+        icon = {
+            val icon = when (exportState) {
+                is ExportState.Ready -> Iconax.ExportArrow02
+                is ExportState.Exporting -> Iconax.Clock
+                is ExportState.Success -> Icons.Rounded.CheckCircle
+                is ExportState.Error -> Iconax.Danger
+            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = when (exportState) {
+                    is ExportState.Success -> MaterialTheme.colorScheme.success
+                    is ExportState.Error -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        },
+        title = {
+            Text(
+                text = when (exportState) {
+                    is ExportState.Ready -> stringResource(R.string.txn_export_title_ready)
+                    is ExportState.Exporting -> stringResource(R.string.txn_export_title_exporting)
+                    is ExportState.Success -> stringResource(R.string.txn_export_title_success)
+                    is ExportState.Error -> stringResource(R.string.txn_export_title_error)
+                },
+                textAlign = TextAlign.Center
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
                 when (val state = exportState) {
                     is ExportState.Ready -> {
                         Text(
                             text = pluralStringResource(R.plurals.txn_export_ready_message, transactions.size, transactions.size),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Summary info
-                        PennyWiseCardV2(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = 12.dp
-                        ) {
-                            // Total transactions row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.txn_export_total_transactions),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
+                        GroupedList {
+                            val hasRange = transactions.isNotEmpty()
+                            GroupedRow(position = if (hasRange) ListItemPosition.Top else ListItemPosition.Single) {
+                                RowLabels(title = stringResource(R.string.txn_export_total_transactions))
                                 Text(
                                     text = transactions.size.toString(),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-
-                            // Date range in column layout to prevent wrapping
-                            if (transactions.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(8.dp))
-
+                            if (hasRange) {
                                 val dateFormatter = AppDates.dateFormatter()
                                 val startDate = transactions.last().dateTime.format(dateFormatter)
                                 val endDate = transactions.first().dateTime.format(dateFormatter)
-
-                                Column(
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.txn_export_date_range),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.txn_export_date_range_value, startDate, endDate),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                GroupedRow(position = ListItemPosition.Bottom) {
+                                    RowLabels(
+                                        title = stringResource(R.string.txn_export_date_range),
+                                        subtitle = stringResource(R.string.txn_export_date_range_value, startDate, endDate)
                                     )
                                 }
                             }
@@ -177,9 +165,6 @@ fun ExportTransactionsDialog(
                             progress = { state.progress },
                             modifier = Modifier.fillMaxWidth(),
                         )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
                         Text(
                             text = state.message,
                             style = MaterialTheme.typography.bodySmall,
@@ -191,50 +176,27 @@ fun ExportTransactionsDialog(
                         Text(
                             text = pluralStringResource(R.plurals.txn_export_success_message, state.transactionCount, state.transactionCount),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // File info
-                        PennyWiseCardV2(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer
-                            ),
-                            modifier = Modifier.fillMaxWidth(),
-                            contentPadding = 12.dp
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Iconax.DocumentText2,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(Dimensions.Icon.small),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                    Text(
-                                        text = state.fileName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(R.string.txn_export_file_size, formatFileSize(state.fileSizeBytes)),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        GroupedList {
+                            GroupedRow(position = ListItemPosition.Single) {
+                                IconTile(
+                                    icon = Iconax.DocumentText2,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    size = Dimensions.Icon.list,
+                                    glyphSize = Dimensions.Icon.inline
+                                )
+                                RowLabels(
+                                    title = state.fileName,
+                                    subtitle = stringResource(R.string.txn_export_file_size, formatFileSize(state.fileSizeBytes)),
+                                    titleMaxLines = 2
                                 )
                             }
                         }
 
                         // F-Droid-only, frequency-capped tip-jar nudge.
                         if (showSupportNudge) {
-                            Spacer(modifier = Modifier.height(12.dp))
                             SupportNudgeCard(onClick = { showSupportDialog = true })
                         }
                     }
@@ -248,122 +210,45 @@ fun ExportTransactionsDialog(
                         )
                     }
                 }
+            }
+        },
+        confirmButton = {
+            when (val state = exportState) {
+                is ExportState.Ready -> ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.txn_export_action_cancel),
+                    onDismiss = onDismiss,
+                    confirmLabel = stringResource(R.string.txn_export_action_export),
+                    onConfirm = startExport
+                )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                // No buttons during export
+                is ExportState.Exporting -> Unit
 
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    when (exportState) {
-                        is ExportState.Ready -> {
-                            TextButton(
-                                onClick = onDismiss,
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(stringResource(R.string.txn_export_action_cancel))
-                            }
-
-                            Button(
-                                onClick = {
-                                    scope.launch {
-                                        viewModel.exportTransactions(transactions).collect { result ->
-                                            when (result) {
-                                                is ExportResult.Progress -> {
-                                                    exportState = ExportState.Exporting(
-                                                        progress = result.progress,
-                                                        message = result.message
-                                                    )
-                                                }
-                                                is ExportResult.Success -> {
-                                                    exportState = ExportState.Success(
-                                                        uri = result.uri,
-                                                        fileName = result.fileName,
-                                                        transactionCount = result.transactionCount,
-                                                        fileSizeBytes = result.fileSizeBytes
-                                                    )
-                                                }
-                                                is ExportResult.Error -> {
-                                                    exportState = ExportState.Error(
-                                                        message = result.message
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(
-                                    stringResource(R.string.txn_export_action_export)
-                                )
-                            }
+                is ExportState.Success -> ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.txn_export_action_done),
+                    onDismiss = onDismiss,
+                    confirmLabel = stringResource(R.string.txn_export_action_share),
+                    onConfirm = {
+                        // Share the exported file
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/csv"
+                            putExtra(Intent.EXTRA_STREAM, state.uri)
+                            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.txn_export_share_subject))
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-
-                        is ExportState.Exporting -> {
-                            // No buttons during export
-                        }
-
-                        is ExportState.Success -> {
-                            TextButton(
-                                onClick = onDismiss,
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(stringResource(R.string.txn_export_action_done))
-                            }
-
-                            Button(
-                                onClick = {
-                                    // Share the exported file
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/csv"
-                                        putExtra(Intent.EXTRA_STREAM, (exportState as ExportState.Success).uri)
-                                        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.txn_export_share_subject))
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.txn_export_share_chooser_title)))
-                                },
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Icon(
-                                    imageVector = Iconax.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(Dimensions.Icon.small)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(stringResource(R.string.txn_export_action_share))
-                            }
-                        }
-
-                        is ExportState.Error -> {
-                            TextButton(
-                                onClick = onDismiss,
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(stringResource(R.string.txn_export_action_close))
-                            }
-
-                            Button(
-                                onClick = {
-                                    exportState = ExportState.Ready
-                                },
-                                modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes()
-                            ) {
-                                Text(stringResource(R.string.txn_export_action_retry))
-                            }
-                        }
+                        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.txn_export_share_chooser_title)))
                     }
-                }
+                )
+
+                is ExportState.Error -> ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.txn_export_action_close),
+                    onDismiss = onDismiss,
+                    confirmLabel = stringResource(R.string.txn_export_action_retry),
+                    onConfirm = { exportState = ExportState.Ready }
+                )
             }
         }
-    }
+    )
 
     if (showSupportDialog) {
         SupportDevelopmentDialog(onDismiss = { showSupportDialog = false })

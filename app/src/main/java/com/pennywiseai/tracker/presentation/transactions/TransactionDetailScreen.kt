@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,9 +19,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -54,7 +51,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -79,9 +75,11 @@ import com.pennywiseai.tracker.presentation.split.SplitBillSheet
 import com.pennywiseai.tracker.presentation.split.SplitBillViewModel
 import com.pennywiseai.tracker.presentation.split.SplitSection
 import com.pennywiseai.tracker.presentation.split.canSplit
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.SETTLED_HOLD_MILLIS
 import com.pennywiseai.tracker.ui.components.SplitItem
@@ -412,47 +410,23 @@ fun TransactionDetailScreen(
 
     // Delete Confirmation Dialog
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { viewModel.hideDeleteDialog() },
-            shape = MaterialTheme.shapes.extraLarge,
-            iconContentColor = MaterialTheme.colorScheme.error,
-            icon = { Icon(Iconax.Trash, contentDescription = null) },
-            title = { Text(stringResource(R.string.txn_detail_delete_title)) },
-            text = {
-                Text(stringResource(R.string.txn_detail_delete_message))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { viewModel.deleteTransaction() },
-                    enabled = !isDeleting,
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    if (isDeleting) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(Dimensions.Icon.small),
-                            strokeWidth = Spacing.xxs,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    } else {
-                        Text(
-                            stringResource(R.string.txn_detail_action_delete),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.hideDeleteDialog() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.txn_detail_action_cancel))
-                }
-            }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.txn_detail_delete_title),
+            message = stringResource(R.string.txn_detail_delete_message),
+            icon = Iconax.Trash,
+            confirmLabel = stringResource(R.string.txn_detail_action_delete),
+            onConfirm = { viewModel.deleteTransaction() },
+            dismissLabel = stringResource(R.string.txn_detail_action_cancel),
+            onDismiss = { viewModel.hideDeleteDialog() },
+            destructive = true,
+            confirmEnabled = !isDeleting
         )
     }
 
     // "Between my accounts" found the other leg: confirm it before both rows change.
     val proposedPartner by viewModel.proposedTransferPartner.collectAsStateWithLifecycle()
     proposedPartner?.let { partner ->
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { viewModel.dismissTransferPartner() },
             title = { Text(stringResource(R.string.own_transfer_partner_title)) },
             text = {
@@ -465,15 +439,14 @@ fun TransactionDetailScreen(
                     )
                 )
             },
+            icon = { Icon(Iconax.Transfer, contentDescription = null) },
             confirmButton = {
-                TextButton(onClick = { viewModel.confirmTransferPartner() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.own_transfer_partner_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.declineTransferPartner() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.own_transfer_partner_decline))
-                }
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.own_transfer_partner_decline),
+                    onDismiss = { viewModel.declineTransferPartner() },
+                    confirmLabel = stringResource(R.string.own_transfer_partner_confirm),
+                    onConfirm = { viewModel.confirmTransferPartner() }
+                )
             }
         )
     }
@@ -535,9 +508,8 @@ fun TransactionDetailScreen(
         } else {
             null
         }
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { showUnmarkLoanConfirm = false },
-            shape = MaterialTheme.shapes.extraLarge,
             icon = { Icon(Iconax.Transfer, contentDescription = null) },
             title = { Text(stringResource(R.string.txn_detail_unmark_loan_title)) },
             text = {
@@ -586,7 +558,7 @@ fun TransactionDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
+                    .background(MaterialTheme.colorScheme.scrim)
             ) {
                 AsyncImage(
                     model = receiptUri,
@@ -603,7 +575,7 @@ fun TransactionDetailScreen(
                         .padding(Spacing.md)
                         .statusBarsPadding(),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = Color.Black.copy(alpha = 0.5f),
+                        containerColor = MaterialTheme.colorScheme.scrim.copy(alpha = Dimensions.Alpha.medium),
                         contentColor = Color.White
                     ),
                     shapes = IconButtonDefaults.shapes()

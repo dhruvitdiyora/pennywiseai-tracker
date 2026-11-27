@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
@@ -30,7 +28,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +68,8 @@ import com.pennywiseai.tracker.presentation.add.ReceiptPickerSection
 import com.pennywiseai.tracker.presentation.categories.CategoryEditDialog
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryChip
-import com.pennywiseai.tracker.ui.components.CategoryMenuItems
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PreferenceSwitch
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.SplitEditor
@@ -96,7 +94,6 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import java.util.Locale
 
 /*
  * The edit-mode form of the Transaction Detail screen. Same fields and the same
@@ -580,26 +577,23 @@ private fun TxnEditDateTime(
             initialHour = dateTime.hour,
             initialMinute = dateTime.minute
         )
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { showTimePicker = false },
-            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.txn_detail_select_time)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
-                TextButton(onClick = {
-                    onDateTimeChange(
-                        dateTime.withHour(timePickerState.hour)
-                            .withMinute(timePickerState.minute)
-                    )
-                    showTimePicker = false
-                }) {
-                    Text(stringResource(R.string.txn_detail_action_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.txn_detail_action_cancel))
-                }
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.txn_detail_action_cancel),
+                    onDismiss = { showTimePicker = false },
+                    confirmLabel = stringResource(R.string.txn_detail_action_ok),
+                    onConfirm = {
+                        onDateTimeChange(
+                            dateTime.withHour(timePickerState.hour)
+                                .withMinute(timePickerState.minute)
+                        )
+                        showTimePicker = false
+                    }
+                )
             }
         )
     }
