@@ -1,9 +1,9 @@
 package com.pennywiseai.tracker.aiaccess
 
+import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
@@ -15,21 +15,20 @@ import com.pennywiseai.tracker.data.rules.RuleSharingCodec
 import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.domain.usecase.ApplyRulesToPastTransactionsUseCase
 import com.pennywiseai.tracker.domain.usecase.LearnCategoryUseCase
-import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import kotlinx.serialization.json.JsonArray
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.add
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.add
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
@@ -159,8 +158,7 @@ class AiTools @Inject constructor(
     private suspend fun createCategory(name: String, isIncome: Boolean): JsonObject {
         if (name.isEmpty()) throw Refused("Give the category a name.")
         findCategory(name)?.let { throw Refused("A category named \"${it.name}\" already exists.") }
-        // The editor's default: the name's own automatic hue, not one green for all.
-        categories.createCategory(name, CategoryMapping.defaultColorHexFor(name), isIncome)
+        categories.createCategory(name, DEFAULT_CATEGORY_COLOR, isIncome)
         return buildJsonObject { put("created", name); put("kind", if (isIncome) "income" else "expense") }
     }
 
@@ -208,6 +206,7 @@ class AiTools @Inject constructor(
     private companion object {
         val WRITE_TOOLS = setOf("categorize_merchants", "set_merchant_aliases", "create_category", "create_rule")
         const val MAX_BATCH = 100
+        const val DEFAULT_CATEGORY_COLOR = "#4CAF50" // the category editor's default
     }
 
     private fun text(s: String, isError: Boolean) = buildJsonObject {
