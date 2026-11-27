@@ -58,7 +58,8 @@ internal fun ColorScheme.contractFailures(): List<String> {
     val inks = listOf(
         "onSurface" to onSurface, "onSurfaceVariant" to onSurfaceVariant, "primary" to primary, "error" to error,
         "income" to income, "expense" to expense, "success" to success, "warning" to warning,
-        "credit" to credit, "transfer" to transfer, "investment" to investment, "loan" to loan,
+        "credit" to credit, "transfer" to transfer, "neutral" to neutral, "investment" to investment,
+        "loan" to loan,
     )
     val pairs = listOf(
         "onPrimary/primary" to (onPrimary to primary),

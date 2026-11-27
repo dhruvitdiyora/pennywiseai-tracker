@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.R
 import androidx.compose.ui.res.stringResource
@@ -25,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import androidx.compose.material.icons.Icons
@@ -146,6 +149,7 @@ fun TransactionsScreen(
     val selectedProfileId by viewModel.selectedProfileId.collectAsState()
     val profiles by viewModel.profiles.collectAsState()
     val profileAccountKeys by viewModel.profileAccountKeys.collectAsState()
+    val accountAliases by viewModel.accountAliases.collectAsState()
     val accountFilter by viewModel.accountFilter.collectAsState()
     val accountOptions by viewModel.accountOptions.collectAsState()
     val tagFilter by viewModel.tagFilter.collectAsState()
@@ -366,6 +370,12 @@ fun TransactionsScreen(
         )
     }
 
+    // The floating Export + Add stack: it hides while scrolling forward (see
+    // rememberFabStackVisible) and the list reserves room for it at the end, so
+    // the last row's amount always scrolls clear of both buttons.
+    val showFabStack by rememberFabStackVisible(listState)
+    val fabStackClearance = if (selectionMode) 0.dp else Dimensions.Component.fabStackScrollClearance
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -500,6 +510,11 @@ fun TransactionsScreen(
                     }
                 }
             } else
+            AnimatedVisibility(
+                visible = showFabStack,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
             Column(
                 modifier = Modifier.padding(bottom = bottomBarClearance),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -532,6 +547,7 @@ fun TransactionsScreen(
                         contentDescription = stringResource(R.string.txn_list_add_transaction)
                     )
                 }
+            }
             }
         }
     ) { paddingValues ->
@@ -627,7 +643,8 @@ fun TransactionsScreen(
                         start = Dimensions.Padding.content,
                         end = Dimensions.Padding.content,
                         top = Spacing.md,
-                        bottom = paddingValues.calculateBottomPadding() + bottomBarClearance
+                        bottom = paddingValues.calculateBottomPadding() + bottomBarClearance +
+                            fabStackClearance
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
                     flingBehavior = rememberOverscrollFlingBehavior { listState }
@@ -745,6 +762,7 @@ fun TransactionsScreen(
                                         convertedAmount = convertedAmounts[transaction.id],
                                         displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                         profileAccountKeys = profileAccountKeys,
+                                        accountAliases = accountAliases,
                                         onClick = { viewModel.toggleSelection(transaction.id) },
                                         onLongClick = longPressToggle,
                                         containerColor = rowContainerColor,
@@ -763,6 +781,7 @@ fun TransactionsScreen(
                                                 convertedAmount = convertedAmounts[transaction.id],
                                                 displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                                 profileAccountKeys = profileAccountKeys,
+                                                accountAliases = accountAliases,
                                                 onClick = { onTransactionClick(transaction.id) },
                                                 onLongClick = longPressToggle
                                             )

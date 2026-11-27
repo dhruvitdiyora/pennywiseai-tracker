@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.ui.components.aliasesByKey
 import com.pennywiseai.tracker.domain.model.filterTransactionsByProfile
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -131,6 +132,11 @@ class TransactionsViewModel @Inject constructor(
     private val _ignoredAccountKeys = MutableStateFlow<Set<String>>(emptySet())
     private val _profileAccountKeys = MutableStateFlow<Map<Long, Set<String>>>(emptyMap())
     val profileAccountKeys: StateFlow<Map<Long, Set<String>>> = _profileAccountKeys.asStateFlow()
+
+    /** The aliases the user set on accounts, so a transfer row names the other account as they do. */
+    val accountAliases: StateFlow<Map<String, String>> = accountBalanceRepository.getAllLatestBalances()
+        .map { it.aliasesByKey() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     // Account filter — null means "All accounts". Key is "bankName_accountLast4".
     private val _accountFilter = MutableStateFlow<String?>(null)

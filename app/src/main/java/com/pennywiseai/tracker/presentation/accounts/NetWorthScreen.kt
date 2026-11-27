@@ -49,11 +49,8 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense_dark
-import com.pennywiseai.tracker.ui.theme.expense_light
-import com.pennywiseai.tracker.ui.theme.income_dark
-import com.pennywiseai.tracker.ui.theme.income_light
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
+import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -241,11 +238,10 @@ private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange
         }
         val first = trend.points.first()
         val change = trend.points.last().net - first.net
-        val isDark = isAppInDarkTheme()
         val changeColor = when {
             AmountPrivacy.hidden || change.signum() == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
-            change.signum() > 0 -> if (isDark) income_dark else income_light
-            else -> if (isDark) expense_dark else expense_light
+            change.signum() > 0 -> MaterialTheme.colorScheme.income
+            else -> MaterialTheme.colorScheme.expense
         }
         val amount = CurrencyFormatter.formatCurrency(change.abs(), currency)
         val signed = when {

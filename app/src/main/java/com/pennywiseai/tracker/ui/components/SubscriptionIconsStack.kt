@@ -1,21 +1,30 @@
 package com.pennywiseai.tracker.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
+import androidx.core.graphics.toColorInt
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
+import com.pennywiseai.tracker.ui.icons.BrandIcons
+import com.pennywiseai.tracker.ui.icons.IconProvider
+import com.pennywiseai.tracker.ui.icons.IconResource
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -61,15 +70,10 @@ fun SubscriptionIconsStack(
                     .offset(x = step * index)
                     .zIndex(index.toFloat())
                     .size(outerSize)
-                    .background(borderColor, CircleShape)
-                    .clip(CircleShape),
+                    .background(borderColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                BrandIcon(
-                    merchantName = subscription.merchantName,
-                    size = iconSize,
-                    showBackground = true
-                )
+                SubscriptionMark(merchantName = subscription.merchantName, size = iconSize)
             }
         }
         if (extraCount > 0) {
@@ -78,24 +82,58 @@ fun SubscriptionIconsStack(
                     .offset(x = step * shown.size)
                     .zIndex(shown.size.toFloat())
                     .size(outerSize)
-                    .background(borderColor, CircleShape)
-                    .clip(CircleShape),
+                    .background(borderColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(iconSize)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "+$extraCount",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         }
     }
 }
+
+/**
+ * One round mark in the stack. A known brand shows its logo on its brand colour (or a
+ * neutral disc); anything else gets an [IdentityAvatar] circle. Every mark is a circle
+ * the size of the ring's hole, so overlaps read as clean cut-outs — a cookie-shaped
+ * category glyph clipped by the next mark used to leave dark, chopped rectangles.
+ */
+@Composable
+private fun SubscriptionMark(merchantName: String, size: Dp) {
+    val icon = remember(merchantName) { IconProvider.getTransactionIcon(merchantName, null) }
+    if (icon is IconResource.DrawableResource) {
+        val brandColor = remember(merchantName) {
+            BrandIcons.getBrandColor(merchantName)?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
+        }
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(brandColor ?: MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(size * LOGO_INSET_FRACTION),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = icon.resId),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    } else {
+        IdentityAvatar(name = merchantName, size = size, shape = CircleShape)
+    }
+}
+
+/** Inset of a logo inside its disc, as a share of the disc. */
+private const val LOGO_INSET_FRACTION = 0.18f

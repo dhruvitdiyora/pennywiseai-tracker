@@ -11,7 +11,10 @@ import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
 import com.pennywiseai.tracker.ui.components.SmsAccessCard
 import com.pennywiseai.tracker.ui.components.TrackingProblemCard
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
+import com.pennywiseai.tracker.ui.components.aliasesByKey
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.utils.TrackingProblem
 import com.pennywiseai.tracker.utils.canReceiveSms
 import com.pennywiseai.tracker.utils.trackingProblem
@@ -41,7 +44,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -85,9 +87,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.pennywiseai.tracker.ui.components.legibleOn
@@ -889,6 +889,9 @@ fun HomeScreen(
                                             val profileAccountKeys = remember(uiState.accountBalances) {
                                                 buildProfileAccountKeys(uiState.accountBalances)
                                             }
+                                            val accountAliases = remember(uiState.accountBalances, uiState.creditCards, uiState.loanAccounts) {
+                                                (uiState.accountBalances + uiState.creditCards + uiState.loanAccounts).aliasesByKey()
+                                            }
                                             Column(
                                                 verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
                                             ) {
@@ -904,6 +907,7 @@ fun HomeScreen(
                                                             listItemPosition = position,
                                                             dense = true,
                                                             profileAccountKeys = profileAccountKeys,
+                                                            accountAliases = accountAliases,
                                                             onClick = { onTransactionClick(item.transaction.id) }
                                                         )
                                                         is HomeRecentItem.GroupItem -> GroupCard(
@@ -1070,34 +1074,28 @@ fun HomeScreen(
         val scanRotation = if (uiState.isScanning) continuousRotation else 0f
 
         // FABs - Direct access (no speed dial). A small Sync FAB stacked above
-        // the large primary Add FAB.
-        Column(
+        // the large primary Add FAB. The whole stack tucks away while scrolling
+        // down, so neither button rests on a card's trailing figure, and returns
+        // on scroll up, at the top, or at the end, where the list's bottom
+        // padding (HomeFabStackClearance) already clears it.
+        val showFabStack by rememberFabStackVisible(lazyListState)
+        AnimatedVisibility(
+            visible = showFabStack,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = Dimensions.Padding.content,
                     bottom = Dimensions.Component.fabBottomInset
                 ),
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut()
+        ) {
+        Column(
             verticalArrangement = Arrangement.spacedBy(HomeFabStackGap),
             horizontalAlignment = Alignment.End
         ) {
-            // Sync FAB (top, small, secondary)
-            // Single tap: incremental scan, Long press: full resync.
-            // Tucks away while scrolling down so it doesn't rest on a card's
-            // trailing figure (the Goals %), and returns on scroll up, at the
-            // top, or at the end where the list already clears the stack.
-            val showSyncFab by remember {
-                derivedStateOf {
-                    !lazyListState.canScrollBackward ||
-                        !lazyListState.canScrollForward ||
-                        !lazyListState.lastScrolledForward
-                }
-            }
-            AnimatedVisibility(
-                visible = showSyncFab,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut()
-            ) {
+            // Sync FAB (top, small). Single tap: incremental scan, long press:
+            // full resync.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -1126,39 +1124,21 @@ fun HomeScreen(
                             )
                         },
                     shape = FloatingActionButtonDefaults.shape,
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     shadowElevation = Dimensions.Elevation.fab,
                     tonalElevation = Dimensions.Elevation.fab,
                 ) {
-                    Surface(
-                        modifier = Modifier
-                            .spotlightTarget(onFabPositioned)
-                            .size(Dimensions.Component.fab)
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onTap = { viewModel.scanSmsMessages() },
-                                    onLongPress = {
-                                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                        showFullResyncDialog = true
-                                    }
-                                )
-                            },
-                        shape = FloatingActionButtonDefaults.shape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shadowElevation = Dimensions.Elevation.fab,
-                        tonalElevation = Dimensions.Elevation.fab,
-                    ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Sync,
                             contentDescription = stringResource(R.string.home_fab_sync),
                             modifier = Modifier
                                 .size(Dimensions.Icon.inline)
                                 .then(if (uiState.isScanning) Modifier.rotate(scanRotation) else Modifier),
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
-            }
             }
 
             // Add FAB (bottom, large, primary)
@@ -1172,6 +1152,7 @@ fun HomeScreen(
                     contentDescription = stringResource(R.string.home_fab_add)
                 )
             }
+        }
         }
 
         // Full Resync Confirmation Dialog
@@ -1454,11 +1435,7 @@ private fun BreakdownRow(
             style = if (isBold) PennyWiseText.amountRow else PennyWiseText.amountRow.copy(
                 fontWeight = FontWeight.Normal
             ),
-            color = if (isIncome) {
-                if (!isAppInDarkTheme()) income_light else income_dark
-            } else {
-                if (!isAppInDarkTheme()) expense_light else expense_dark
-            }
+            color = if (isIncome) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
         )
     }
 }
@@ -1731,26 +1708,25 @@ private fun LoanPeopleStack(
     val step = LOAN_PERSON_SIZE * LOAN_PERSON_OVERLAP
     val outer = LOAN_PERSON_SIZE + Spacing.xs
     Box(modifier = modifier.width(step * (circles - 1) + outer)) {
+        // Each avatar sits in a ring of the card's surface, so overlaps read as
+        // clean cut-outs (as SubscriptionIconsStack); no shadow.
+        val ring = MaterialTheme.colorScheme.surfaceContainerLow
         shown.forEachIndexed { index, person ->
-            val fill = person.colorHex?.let { hex ->
-                runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull()
-            } ?: MaterialTheme.colorScheme.primaryContainer
             Box(
                 modifier = Modifier
                     .offset(x = step * index)
                     .zIndex(index.toFloat())
                     .size(outer)
-                    .shadow(Spacing.xxs, CircleShape)
-                    .clip(CircleShape)
-                    .background(fill),
+                    .background(ring, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                IdentityAvatar(
+                    name = person.name,
+                    size = LOAN_PERSON_SIZE,
+                    colorHex = person.colorHex,
+                    shape = CircleShape,
                     // Same initials as the Loans screen draws for this person.
-                    text = initialsOf(person.name),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = if (fill.luminance() > 0.5f) Color.Black else Color.White
+                    initials = initialsOf(person.name),
                 )
             }
         }
@@ -1760,16 +1736,23 @@ private fun LoanPeopleStack(
                     .offset(x = step * shown.size)
                     .zIndex(shown.size.toFloat())
                     .size(outer)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(ring, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "+$remaining",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
+                Box(
+                    modifier = Modifier
+                        .size(LOAN_PERSON_SIZE)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "+$remaining",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }

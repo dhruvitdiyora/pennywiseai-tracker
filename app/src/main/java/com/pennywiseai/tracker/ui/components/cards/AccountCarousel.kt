@@ -37,9 +37,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.formatBalance
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.accountBrandTint
+import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -159,13 +161,9 @@ private fun AccountCarouselCard(
     }
 
     val cardShape = MaterialTheme.shapes.extraLarge
-    val accountAlias = account.alias?.trim()?.takeIf(String::isNotEmpty)
-    // "BANK ••1234" (or just the name for a wallet, which has no number). An
-    // alias the user chose replaces the bank name, as it does everywhere else.
-    val captionText = AccountBalanceEntity.accountLabel(
-        accountAlias ?: account.bankName,
-        account.accountLast4
-    ).uppercase()
+    // The alias the user chose, else "BANK ••1234" — just the name for a wallet or
+    // an imported account whose code isn't real digits.
+    val captionText = account.shownName.uppercase()
     val accountTypeLabel = when {
         isCreditCard || account.accountType.equals("CREDIT", ignoreCase = true) -> {
             stringResource(R.string.account_type_credit)
@@ -277,7 +275,7 @@ private fun AccountCarouselCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(Spacing.xs))
-                        Text(
+                        AmountText(
                             // The amount remains hidden by default. In unified
                             // mode the entity already holds the display currency,
                             // so account.formatBalance() preserves its semantics.
@@ -285,8 +283,7 @@ private fun AccountCarouselCard(
                             style = PennyWiseText.amountLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = primaryContentColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(Spacing.xs))
                         Row(

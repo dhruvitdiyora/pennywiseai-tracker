@@ -52,9 +52,11 @@ import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
+import com.pennywiseai.tracker.ui.components.LocalAccountAliases
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.transferLegName
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.IconProvider
@@ -105,6 +107,8 @@ fun TransactionItem(
     showTypeLabel: Boolean = true,
     listItemPosition: ListItemPosition = ListItemPosition.Single,
     profileAccountKeys: Map<Long, Set<String>> = emptyMap(),
+    /** Account aliases by `accountAliasKey`, to name a transfer's other account. */
+    accountAliases: Map<String, String> = LocalAccountAliases.current,
     onClick: () -> Unit = {},
     /** Optional long-press handler — used for bulk-edit selection entry. */
     onLongClick: (() -> Unit)? = null,
@@ -124,7 +128,6 @@ fun TransactionItem(
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
-    val isDark = isAppInDarkTheme()
     val colorScheme = MaterialTheme.colorScheme
     val amountColor = when (transaction.transactionType) {
         TransactionType.INCOME -> colorScheme.income
@@ -152,15 +155,9 @@ fun TransactionItem(
     val dateChipText = remember(transaction.dateTime, chipDateFormatter) {
         transaction.dateTime.format(chipDateFormatter)
     }
-    // Like Cashiro, tint the date chip by day so a run of rows reads in blocks.
-    val dateChipTint = remember(transaction.dateTime, isDark) {
-        val palette = if (isDark) {
-            listOf(income_dark, expense_dark, credit_dark, transfer_dark, investment_dark)
-        } else {
-            listOf(income_light, expense_light, credit_light, transfer_light, investment_light)
-        }
-        palette[transaction.dateTime.toLocalDate().hashCode().mod(palette.size)]
-    }
+    // A neutral tonal chip: money hues on a date would make an income row carry a
+    // red "expense" chip, and red means a problem (docs/design.md, What colour means).
+    val dateChipTint = colorScheme.onSurfaceVariant
 
     val isEffectivelyBusiness = remember(transaction, profileAccountKeys) {
         val effectiveProfileId = transaction.profileId ?: run {
@@ -175,7 +172,9 @@ fun TransactionItem(
     val description = transaction.description?.takeIf { it.isNotBlank() }?.let(CurrencyFormatter::maskAmountsIn)
     val categoryText = categoryLabel(transaction.category)
     val resources = LocalContext.current.resources
-    val transferTitle = transferTitleOverride(transaction, resources)
+    val transferTitle = remember(transaction, accountAliases) {
+        transferTitleOverride(transaction, resources, accountAliases)
+    }
     // The part of a split row shown in a category-filtered list (#1192), named first.
     val splitLabel = splitShare?.let { stringResource(R.string.txn_item_tag_split_of, transaction.formatAmount()) }
     val hasCategory = transaction.category.isNotBlank() &&
@@ -572,22 +571,30 @@ private fun transactionTypeIcon(type: TransactionType): ImageVector = when (type
 /**
  * For TRANSFER rows that have `fromAccount` and `toAccount` populated,
  * synthesise a title that describes the event (which leg + the other
- * account's last-4) rather than the merchant. Returns null for any other
+ * account's name) rather than the merchant. Returns null for any other
  * row, in which case the default merchant-as-title rendering wins.
  */
-private fun transferTitleOverride(transaction: TransactionEntity, resources: Resources): String? {
+private fun transferTitleOverride(
+    transaction: TransactionEntity,
+    resources: Resources,
+    aliases: Map<String, String>,
+): String? {
     if (transaction.transactionType != TransactionType.TRANSFER) return null
     val mine = transaction.accountNumber
     val from = transaction.fromAccount
     val to = transaction.toAccount
-    // A Cash wallet saved without an identifier has a blank last4: name it by its bank name instead.
-    val toLabel = to?.takeLast(4)?.ifBlank { transaction.toBankName.orEmpty() }
-    val fromLabel = from?.takeLast(4)?.ifBlank { transaction.fromBankName.orEmpty() }
+    // Name the other account as the user does: its alias, else bank and real digits.
+    // A placeholder code ("S025") is never shown as digits; with nothing to name,
+    // the row keeps its merchant title.
+    val toLabel = transferLegName(transaction.toBankName, to, aliases)
+    val fromLabel = transferLegName(transaction.fromBankName, from, aliases)
+    fun towards(label: String?) = label?.let { resources.getString(R.string.txn_item_transfer_to, it) }
+    fun awayFrom(label: String?) = label?.let { resources.getString(R.string.txn_item_transfer_from, it) }
     return when {
-        from != null && to != null && mine == from -> resources.getString(R.string.txn_item_transfer_to, toLabel)
-        from != null && to != null && mine == to -> resources.getString(R.string.txn_item_transfer_from, fromLabel)
-        to != null && mine != to -> resources.getString(R.string.txn_item_transfer_to, toLabel)
-        from != null && mine != from -> resources.getString(R.string.txn_item_transfer_from, fromLabel)
+        from != null && to != null && mine == from -> towards(toLabel)
+        from != null && to != null && mine == to -> awayFrom(fromLabel)
+        to != null && mine != to -> towards(toLabel)
+        from != null && mine != from -> awayFrom(fromLabel)
         else -> null
     }
 }

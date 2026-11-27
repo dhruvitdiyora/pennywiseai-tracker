@@ -34,7 +34,7 @@ object PennyWiseWidgetTheme {
     /** A row's amount: income stands out; spending, most rows, stays plain rather than a wall of red. */
     @Composable
     fun transactionAmountColor(type: TransactionType): ColorProvider = when (type) {
-        TransactionType.INCOME -> ColorProvider(day = income_light, night = income_dark)
+        TransactionType.INCOME -> ColorProvider(day = WidgetSemanticColors.incomeDay, night = WidgetSemanticColors.incomeNight)
         TransactionType.TRANSFER -> GlanceTheme.colors.onSurfaceVariant
         else -> GlanceTheme.colors.onSurface
     }

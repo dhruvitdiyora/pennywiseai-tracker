@@ -4,10 +4,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.domain.loan.LoanMath
 import com.pennywiseai.tracker.ui.theme.loan
-import com.pennywiseai.tracker.ui.theme.expense_light
-import com.pennywiseai.tracker.ui.theme.expense_dark
-import com.pennywiseai.tracker.ui.theme.income_light
-import com.pennywiseai.tracker.ui.theme.income_dark
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -27,7 +23,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.spending
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -122,8 +119,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.loan_dark
-import com.pennywiseai.tracker.ui.theme.loan_light
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -882,12 +877,7 @@ private fun BalanceAdjustmentSheet(
     var pickedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     val shownCategory = pickedCategory ?: categories.balanceAdjustmentDefaultCategory(type)
     var expanded by remember { mutableStateOf(false) }
-    val isDark = isAppInDarkTheme()
-    val amountColor = if (isIncome) {
-        if (isDark) income_dark else income_light
-    } else {
-        if (isDark) expense_dark else expense_light
-    }
+    val amountColor = if (isIncome) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

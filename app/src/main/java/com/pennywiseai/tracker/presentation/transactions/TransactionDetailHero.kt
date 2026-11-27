@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.animateContentSize
@@ -243,12 +244,12 @@ internal fun TxnDetailReceipt(
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant
             )
-            Text(
+            AmountText(
                 text = CurrencyFormatter.signed(txnDetailSign(transaction.transactionType), transaction.formatAmount()),
                 style = PennyWiseText.heroAmount,
                 color = typeColor,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = Dimensions.Padding.card)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Dimensions.Padding.card)
             )
             if (transaction.currency.isNotEmpty() &&
                 !transaction.currency.equals(primaryCurrency, ignoreCase = true) &&
