@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
+import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,8 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RangeSlider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextButton
@@ -549,7 +548,7 @@ private fun FilterDescription(text: String) {
     )
 }
 
-/** A borderless pill chip; the selected one takes Cashiro's tertiary container. */
+/** A borderless pill chip; the selected one takes the app's one selected-chip colour. */
 @Composable
 private fun ChoiceChip(
     label: String,
@@ -577,9 +576,10 @@ private fun ChoiceChip(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = CHIP_FILL_ALPHA),
             labelColor = MaterialTheme.colorScheme.onSurface,
             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            // Same selected colour as pennyWiseChipColors(), the app-wide chip rule.
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
         border = null,
         modifier = Modifier.defaultMinSize(minHeight = Dimensions.Component.minTouchTarget),
@@ -650,13 +650,13 @@ private fun CheckBadge(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(CheckBadgeSize)
-            .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Default.Check,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onTertiary,
+            tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .padding(Spacing.xxs)
                 .fillMaxSize(),
@@ -700,7 +700,7 @@ private fun AmountRangeCard(
         if (bound != null) {
             val start = (minimumText.toFloatOrNull() ?: 0f).coerceIn(0f, bound)
             val end = (maximumText.toFloatOrNull() ?: bound).coerceIn(start, bound)
-            RangeSlider(
+            PennyWiseRangeSlider(
                 value = start..end,
                 onValueChange = { range ->
                     val min = range.start.roundToLong()
@@ -711,11 +711,6 @@ private fun AmountRangeCard(
                     )
                 },
                 valueRange = 0f..bound,
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
             )
         }
         Row(
