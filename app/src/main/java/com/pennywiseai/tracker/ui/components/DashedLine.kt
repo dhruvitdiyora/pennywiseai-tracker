@@ -3,6 +3,7 @@ package com.pennywiseai.tracker.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -12,7 +13,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun DashedLine(
     modifier: Modifier = Modifier,
-    color: Color = Color.Gray,
+    color: Color = MaterialTheme.colorScheme.outlineVariant,
     dashWidth: Float = 10f,
     gapWidth: Float = 10f
 ) {

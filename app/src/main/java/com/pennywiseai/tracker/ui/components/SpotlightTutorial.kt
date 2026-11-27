@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -11,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.graphicsLayer
@@ -19,8 +16,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.theme.Dimensions
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -33,16 +33,17 @@ fun SpotlightTutorial(
     onTargetClick: (() -> Unit)? = null
 ) {
     if (!isVisible || targetPosition == null) return
-    
+
     val alpha by animateFloatAsState(
         targetValue = 1f,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "spotlight_alpha"
     )
-    
+
     val density = LocalDensity.current
     val padding = with(density) { 12.dp.toPx() }
-    
+    val scrimColor = MaterialTheme.colorScheme.scrim
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -59,10 +60,10 @@ fun SpotlightTutorial(
                         val center = targetPosition.center
                         val radius = (targetPosition.width / 2) + padding
                         val distance = sqrt(
-                            (position.x - center.x).pow(2) + 
-                            (position.y - center.y).pow(2)
+                            (position.x - center.x).pow(2) +
+                                (position.y - center.y).pow(2)
                         )
-                        
+
                         if (distance > radius) {
                             // Click outside spotlight - just dismiss
                             down.consume()
@@ -79,11 +80,11 @@ fun SpotlightTutorial(
             val path = Path().apply {
                 // First add the full screen rectangle
                 addRect(Rect(0f, 0f, size.width, size.height))
-                
+
                 // Then add the circular cutout for the FAB
                 val center = targetPosition.center
                 val radius = (targetPosition.width / 2) + padding
-                
+
                 addOval(
                     Rect(
                         center.x - radius,
@@ -92,18 +93,18 @@ fun SpotlightTutorial(
                         center.y + radius
                     )
                 )
-                
+
                 // Set fill type to EvenOdd to create the hole effect
                 fillType = PathFillType.EvenOdd
             }
-            
+
             // Draw the path with a dark color
             drawPath(
                 path = path,
-                color = Color.Black.copy(alpha = 0.8f)
+                color = scrimColor.copy(alpha = SPOTLIGHT_SCRIM_ALPHA)
             )
         }
-        
+
         // Tutorial message positioned to the left of FAB
         Box(
             modifier = Modifier
@@ -114,8 +115,9 @@ fun SpotlightTutorial(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = Color.White,
-                shadowElevation = 4.dp
+                // The M3 tooltip roles: a dark bubble in light theme, a light one in dark.
+                color = MaterialTheme.colorScheme.inverseSurface,
+                shadowElevation = Dimensions.Elevation.fab
             ) {
                 Column(
                     modifier = Modifier
@@ -125,14 +127,14 @@ fun SpotlightTutorial(
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.spotlight_tap_to_dismiss),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.Black.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = Dimensions.Alpha.subtitle)
                     )
                 }
             }
@@ -149,3 +151,6 @@ fun Modifier.spotlightTarget(
     val bounds = coordinates.boundsInWindow()
     onPositioned(bounds)
 }
+
+/** How much of the page the spotlight dims around its cut-out. */
+private const val SPOTLIGHT_SCRIM_ALPHA = 0.8f

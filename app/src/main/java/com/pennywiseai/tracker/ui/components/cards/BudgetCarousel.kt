@@ -61,20 +61,11 @@ fun BudgetCarousel(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(Dimensions.Icon.avatarLarge)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Iconax.WalletMoney,
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimensions.Icon.medium),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+                IconTile(
+                    icon = Iconax.WalletMoney,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -161,7 +152,7 @@ fun BudgetCarousel(
                             .clip(CircleShape)
                             .background(
                                 if (isActive) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                                else MaterialTheme.colorScheme.outlineVariant
                             )
                     )
                 }

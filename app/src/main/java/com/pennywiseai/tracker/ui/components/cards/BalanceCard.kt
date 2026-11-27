@@ -11,7 +11,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -107,6 +106,7 @@ import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.sumByCurrency
@@ -521,7 +521,7 @@ private fun NetWorthChangeRow(
                 )
                 Text(
                     text = if (isBalanceHidden) {
-                        "••••"
+                        AmountPrivacy.MASK
                     } else {
                         stringResource(
                             R.string.net_worth_change_this_month,
@@ -561,8 +561,8 @@ private fun TrioItem(label: String, value: String, modifier: Modifier = Modifier
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = TRIO_LABEL_SIZE),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
@@ -606,7 +606,7 @@ private fun SpendingSection(
     }
     val changeText = monthlyChangePercent?.let { percent ->
         when {
-            isBalanceHidden -> "••••"
+            isBalanceHidden -> AmountPrivacy.MASK
             isMoreSpending -> stringResource(R.string.balance_card_change_more_same_point, kotlin.math.abs(percent))
             else -> stringResource(R.string.balance_card_change_less_same_point, kotlin.math.abs(percent))
         }
@@ -617,7 +617,7 @@ private fun SpendingSection(
     Text(
         text = stringResource(R.string.balance_card_spent_this_month),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Medium
     )
     Spacer(modifier = Modifier.height(Spacing.xs))
@@ -630,10 +630,10 @@ private fun SpendingSection(
     Text(
         text = stringResource(
             R.string.balance_card_last_month_amount,
-            if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(lastMonthSpending, currency)
+            if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(lastMonthSpending, currency)
         ),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(Spacing.xs))
     if (changeText != null) {
@@ -677,7 +677,7 @@ private fun SpendingSection(
                 Text(
                     text = stringResource(R.string.balance_card_this_month),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.width(Spacing.md))
                 Box(
@@ -693,7 +693,7 @@ private fun SpendingSection(
                 Text(
                     text = stringResource(R.string.balance_card_last_month),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -715,24 +715,24 @@ private fun SpendingSection(
 
         SummaryItem(
             label = stringResource(R.string.home_breakdown_income),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthIncome, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthIncome, currency),
             accentColor = incomeColor
         )
         SummaryItem(
             label = stringResource(R.string.home_breakdown_expenses),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
             accentColor = MaterialTheme.colorScheme.spending
         )
         if (currentMonthLent > BigDecimal.ZERO) {
             SummaryItem(
                 label = stringResource(R.string.loans_direction_lent),
-                value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthLent, currency),
+                value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthLent, currency),
                 accentColor = MaterialTheme.colorScheme.loan
             )
         }
         SummaryItem(
             label = stringResource(R.string.home_summary_saved),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthTotal, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthTotal, currency),
             accentColor = netColor
         )
     }
@@ -750,7 +750,7 @@ private fun AccountsSection(
     Text(
         text = stringResource(R.string.balance_card_accounts),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Medium
     )
     Spacer(modifier = Modifier.height(Spacing.sm))
@@ -805,7 +805,7 @@ private fun AccountsSection(
         Text(
             text = stringResource(R.string.balance_card_credit_cards),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
@@ -826,7 +826,7 @@ private fun AccountsSection(
         Text(
             text = stringResource(R.string.manage_accounts_section_loan_accounts),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
@@ -896,7 +896,7 @@ private fun NetWorthTrendChart(
     val low = values.minOrNull()
     fun money(value: BigDecimal?): String = when {
         value == null -> ""
-        isBalanceHidden -> "••••"
+        isBalanceHidden -> AmountPrivacy.MASK
         else -> CurrencyFormatter.formatCurrency(value, currency)
     }
     val highDescription = stringResource(R.string.net_worth_trend_high, money(high))
@@ -923,8 +923,8 @@ private fun NetWorthTrendChart(
                 if (isApproximate) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ) {
                         Text(
                             text = stringResource(R.string.balance_trend_approximate),
@@ -1052,7 +1052,7 @@ private fun NetWorthTrendChart(
                 text = pluralStringResource(R.plurals.net_worth_trend_last_days, days, days),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1203,7 +1203,7 @@ private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
         Text(
             text = stringResource(
                 R.string.forecast_on_track,
-                if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(forecast.projected, forecast.currency),
+                if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(forecast.projected, forecast.currency),
                 forecast.periodEnd.format(SHORT_DATE)
             ),
             style = MaterialTheme.typography.bodySmall,
@@ -1217,7 +1217,7 @@ private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
                 Text(
                     text = stringResource(
                         R.string.forecast_over_usual,
-                        if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(over, forecast.currency)
+                        if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(over, forecast.currency)
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
@@ -1246,11 +1246,9 @@ private fun CurrencyChip(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(Dimensions.CornerRadius.medium),
-        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.8f),
-        border = BorderStroke(
-            Dimensions.Component.hairline,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-        )
+        // A glass control, like the dismiss half of ConnectedButtonPair: no accent fill.
+        color = MaterialTheme.colorScheme.surface.copy(alpha = Dimensions.Glass.fillAlphaControl),
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
             modifier = Modifier.padding(
@@ -1309,7 +1307,7 @@ private fun SummaryItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -1349,5 +1347,4 @@ private const val SUBTITLE_ALPHA = 0.55f
 /** Line height Cashiro gives the expanded amount so it sits level with the name. */
 private val HEADLINE_AMOUNT_LINE_HEIGHT = 24.sp
 
-private val TRIO_LABEL_SIZE = 10.sp
 private val TRIO_DIVIDER_HEIGHT = 30.dp
