@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -547,7 +548,7 @@ internal fun RecurringItem(
 
             // Capped so a long figure shrinks to fit instead of squeezing the name.
             Column(
-                modifier = Modifier.weight(AMOUNT_COLUMN_WEIGHT, fill = false),
+                modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
                 horizontalAlignment = Alignment.End
             ) {
                 AmountText(
@@ -914,6 +915,3 @@ internal fun RecurringEditorDialog(
         }
     }
 }
-
-/** A row's amount column may take at most this share against the name column's 1. */
-private const val AMOUNT_COLUMN_WEIGHT = 0.6f

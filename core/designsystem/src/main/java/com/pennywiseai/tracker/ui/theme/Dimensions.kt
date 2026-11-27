@@ -158,6 +158,9 @@ object Dimensions {
         /** Widest a current value may get at the end of a settings row. */
         val rowValueMaxWidth = 96.dp
 
+        /** Widest the amount column of a list row gets; a longer figure shrinks to fit. */
+        val rowAmountMaxWidth = 128.dp
+
         /** Height of the floating nav pill, and the side of the action docked beside it. */
         val floatingNavHeight = 64.dp
 
