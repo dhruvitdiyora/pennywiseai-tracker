@@ -98,6 +98,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.HierarchySquare3
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -678,7 +679,7 @@ fun ManageAccountsScreen(
                                 R.string.manage_accounts_hidden_header,
                                 hiddenRegularAccounts.size + hiddenCreditCards.size + hiddenLoanAccounts.size,
                             ),
-                            icon = Iconax.EyeSlash,
+                            icon = Iconax.Messages,
                             expanded = showHiddenAccounts,
                             onClick = { showHiddenAccounts = !showHiddenAccounts },
                             modifier = Modifier.padding(

@@ -63,13 +63,13 @@ import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
-import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Link
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.User
@@ -436,7 +436,7 @@ internal fun AccountItem(
                     text = stringResource(
                         if (isHidden) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
                     ),
-                    icon = if (isHidden) Iconax.Eye else Iconax.EyeSlash,
+                    icon = Iconax.Messages,
                     onClick = {
                         closeMenu()
                         onToggleVisibility()
@@ -740,7 +740,7 @@ internal fun CreditCardItem(
                     text = stringResource(
                         if (isHidden) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
                     ),
-                    icon = if (isHidden) Iconax.Eye else Iconax.EyeSlash,
+                    icon = Iconax.Messages,
                     onClick = {
                         closeMenu()
                         onToggleVisibility()
