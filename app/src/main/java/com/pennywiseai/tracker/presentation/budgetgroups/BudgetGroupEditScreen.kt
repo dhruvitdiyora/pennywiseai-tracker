@@ -29,12 +29,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -79,6 +75,8 @@ import com.pennywiseai.tracker.presentation.add.AddSectionLabel
 import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.ui.components.ColorSwatchRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
@@ -90,6 +88,7 @@ import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
@@ -459,7 +458,7 @@ fun BudgetGroupEditScreen(
                                 Text(stringResource(R.string.budget_edit_add_category))
                             }
 
-                            DropdownMenu(
+                            PennyWiseDropdownMenu(
                                 expanded = showAddCategoryDropdown,
                                 onDismissRequest = { showAddCategoryDropdown = false }
                             ) {
@@ -553,28 +552,18 @@ fun BudgetGroupEditScreen(
 
     // Delete confirmation dialog
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.budgets_delete_title)) },
-            text = { Text(stringResource(R.string.budgets_delete_message, uiState.name)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        viewModel.deleteGroup()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text(stringResource(R.string.budgets_action_delete))
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.budgets_delete_title),
+            message = stringResource(R.string.budgets_delete_message, uiState.name),
+            confirmLabel = stringResource(R.string.budgets_action_delete),
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteGroup()
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.budgets_action_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.budgets_action_cancel),
+            onDismiss = { showDeleteDialog = false },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }

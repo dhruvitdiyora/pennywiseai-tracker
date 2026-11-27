@@ -54,8 +54,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
@@ -444,29 +447,18 @@ private fun BudgetGroupsContent(
 
     // Delete confirmation dialog
     if (deleteGroupId != null) {
-        AlertDialog(
-            onDismissRequest = { deleteGroupId = null },
-            title = { Text(stringResource(R.string.budgets_delete_title)) },
-            text = { Text(stringResource(R.string.budgets_delete_message, deleteGroupName)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        deleteGroupId?.let { onDeleteGroup(it) }
-                        deleteGroupId = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    ),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.budgets_action_delete))
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.budgets_delete_title),
+            message = stringResource(R.string.budgets_delete_message, deleteGroupName),
+            confirmLabel = stringResource(R.string.budgets_action_delete),
+            onConfirm = {
+                deleteGroupId?.let { onDeleteGroup(it) }
+                deleteGroupId = null
             },
-            dismissButton = {
-                TextButton(onClick = { deleteGroupId = null }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.budgets_action_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.budgets_action_cancel),
+            onDismiss = { deleteGroupId = null },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }
@@ -501,14 +493,14 @@ private fun MonthSelector(
         Spacer(modifier = Modifier.width(Spacing.md))
 
         Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.secondaryContainer
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Text(
                 text = yearMonth.format(formatter),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)
             )
         }
@@ -579,7 +571,7 @@ internal fun BudgetOverviewCard(
                 if (hasBreakdown) stateDescription = expansionState
             },
         // Cashiro BudgetCard: 1dp border at 10% of the budget colour.
-        rimColor = budgetColor.copy(alpha = 0.1f),
+        rimColor = budgetColor.copy(alpha = Dimensions.Alpha.divider),
         // The wash is painted by the column below so it covers the whole card.
         contentPadding = Dimensions.Padding.none
     ) {
@@ -758,7 +750,7 @@ internal fun BudgetOverviewCard(
                                     modifier = Modifier
                                         .size(Dimensions.Icon.list)
                                         .clip(CircleShape)
-                                        .background(CategoryMapping.colorFor(catSpending.categoryName).copy(alpha = 0.12f)),
+                                        .background(CategoryMapping.colorFor(catSpending.categoryName).copy(alpha = Dimensions.Alpha.tonalIconContainer)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CategoryIcon(
@@ -800,7 +792,7 @@ internal fun BudgetOverviewCard(
                                                 .fillMaxWidth()
                                                 .height(Dimensions.Component.progressBarHeight)
                                                 .clip(catBarShape)
-                                                .background(catStatusColor.copy(alpha = 0.15f))
+                                                .background(catStatusColor.copy(alpha = Dimensions.Alpha.tonalIconContainer))
                                         ) {
                                             Box(
                                                 modifier = Modifier
@@ -965,62 +957,52 @@ private fun BudgetOverflowMenu(
     onMoveDown: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    DropdownMenu(
+    PennyWiseDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss
     ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budget_edit)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budget_edit),
+            icon = Iconax.Edit2,
             onClick = {
                 onDismiss()
                 onEdit()
             },
-            leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) }
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_view_history)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_view_history),
+            icon = Iconax.History,
             onClick = {
                 onDismiss()
                 onViewHistory()
             },
-            leadingIcon = { Icon(Iconax.History, contentDescription = null) }
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_move_up)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_move_up),
+            icon = Icons.Rounded.KeyboardArrowUp,
             onClick = {
                 onDismiss()
                 onMoveUp()
             },
-            leadingIcon = { Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = null) },
-            enabled = !isFirst
+            enabled = !isFirst,
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_move_down)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_move_down),
+            icon = Icons.Rounded.KeyboardArrowDown,
             onClick = {
                 onDismiss()
                 onMoveDown()
             },
-            leadingIcon = { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null) },
-            enabled = !isLast
+            enabled = !isLast,
         )
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = stringResource(R.string.budget_delete),
-                    color = MaterialTheme.colorScheme.error
-                )
-            },
+        AccountMenuItem(
+            text = stringResource(R.string.budget_delete),
+            icon = Iconax.Trash,
             onClick = {
                 onDismiss()
                 onDelete()
             },
-            leadingIcon = {
-                Icon(
-                    Iconax.Trash,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+            destructive = true,
         )
     }
 }

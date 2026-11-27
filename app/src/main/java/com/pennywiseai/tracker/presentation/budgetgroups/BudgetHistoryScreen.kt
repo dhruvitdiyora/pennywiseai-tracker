@@ -70,6 +70,8 @@ import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
@@ -155,7 +157,7 @@ fun BudgetHistoryScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     val loadingLabel = stringResource(R.string.budget_history_loading)
-                    CircularProgressIndicator(
+                    LoadingIndicator(
                         modifier = Modifier.semantics { contentDescription = loadingLabel }
                     )
                 }
@@ -350,7 +352,7 @@ internal fun HistoryRow(
     val isOver = hasBudget && window.spent > budgetAmount
     val progressColor = when {
         percentageUsed >= BigDecimal(90) -> scheme.error
-        percentageUsed >= BigDecimal(70) -> scheme.tertiary
+        percentageUsed >= BigDecimal(70) -> scheme.warning
         else -> scheme.primary
     }
     GlassCard(
@@ -471,7 +473,7 @@ internal fun HistoryRow(
                 modifier = Modifier
                     .size(Dimensions.Component.progressRingCompact)
                     .clip(CircleShape)
-                    .background(progressColor.copy(alpha = 0.1f)),
+                    .background(progressColor.copy(alpha = Dimensions.Alpha.divider)),
             ) {
                 CircularProgressIndicator(
                     progress = { percentageUsed.toFloat().div(100f).coerceIn(0f, 1f) },
@@ -629,12 +631,12 @@ private fun LiveBadge() {
             modifier = Modifier
                 .size(Spacing.sm)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.tertiary)
+                .background(MaterialTheme.colorScheme.success)
         )
         Text(
             text = stringResource(R.string.budget_history_live),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.success
         )
     }
 }

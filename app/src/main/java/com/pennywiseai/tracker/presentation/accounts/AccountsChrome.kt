@@ -193,11 +193,13 @@ internal fun AccountMenuItem(
     icon: ImageVector,
     onClick: () -> Unit,
     destructive: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
+        enabled = enabled,
         leadingIcon = {
             Icon(
                 imageVector = icon,

@@ -123,7 +123,7 @@ internal fun BudgetCategoryBreakdownCard(
                         modifier = Modifier
                             .size(DonutCenterSize)
                             .clip(CircleShape)
-                            .background(color.copy(alpha = 0.2f)),
+                            .background(color.copy(alpha = Dimensions.Alpha.selectedIndicator)),
                         contentAlignment = Alignment.Center,
                     ) {
                         CategoryIcon(
@@ -228,7 +228,7 @@ private fun CategoryLegendRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(
-                if (isSelected) scheme.surfaceContainerHighest.copy(alpha = 0.6f) else Color.Transparent,
+                if (isSelected) scheme.surfaceContainerHighest else Color.Transparent,
             )
             .selectable(selected = isSelected, onClick = onClick, role = Role.Button)
             .defaultMinSize(minHeight = Dimensions.Component.minTouchTarget)

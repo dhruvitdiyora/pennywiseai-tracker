@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -69,6 +69,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
@@ -147,7 +148,7 @@ fun BudgetDetailScreen(
                 .background(MaterialTheme.colorScheme.background),
         ) {
             when {
-                uiState.isLoading || !isRequestedPeriod -> CircularProgressIndicator(
+                uiState.isLoading || !isRequestedPeriod -> LoadingIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )
 
@@ -382,7 +383,7 @@ private fun BudgetDetailSummaryCard(
                     } else {
                         stringResource(R.string.budget_detail_frozen)
                     },
-                    color = if (groupSpending.displayedIsLive) scheme.tertiary else scheme.onSurfaceVariant,
+                    color = if (groupSpending.displayedIsLive) scheme.success else scheme.onSurfaceVariant,
                 )
             }
 
@@ -460,7 +461,7 @@ private fun BudgetWindowDivider(groupSpending: BudgetGroupSpending) {
         groupSpending.windowStart.format(dateFormatter),
         groupSpending.windowEnd.format(dateFormatter),
     )
-    val ruleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    val ruleColor = MaterialTheme.colorScheme.outlineVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
