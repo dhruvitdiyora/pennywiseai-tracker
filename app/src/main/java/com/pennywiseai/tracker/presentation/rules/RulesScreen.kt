@@ -479,7 +479,7 @@ private fun RuleRow(
         minHeight = Dimensions.Component.listItemMinHeightTwoLine,
         contentPadding = PaddingValues(
             start = Spacing.md,
-            end = Spacing.sm,
+            end = Spacing.md,
             top = Spacing.sm,
             bottom = Spacing.sm
         ),
