@@ -2,11 +2,7 @@ package com.pennywiseai.tracker.presentation.goals
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,18 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,14 +33,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -61,14 +55,17 @@ import com.pennywiseai.tracker.domain.goals.tone
 import com.pennywiseai.tracker.ui.components.GoalRing
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.components.cards.tintedSurface
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.components.statusLine
 import com.pennywiseai.tracker.ui.components.toColorOr
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -93,11 +90,10 @@ fun GoalStatusPill(progress: GoalProgress, modifier: Modifier = Modifier) {
         GoalPill.Reached -> stringResource(R.string.goals_reached) to scheme.success
         is GoalPill.MissedBy -> stringResource(R.string.goals_missed_by, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.error
         is GoalPill.Behind -> stringResource(R.string.goals_behind, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.warning
-        is GoalPill.PerMonth -> stringResource(R.string.goals_per_month, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.onSecondaryContainer
+        is GoalPill.PerMonth -> stringResource(R.string.goals_per_month, CurrencyFormatter.formatCurrency(pill.amount, currency)) to scheme.primary
         GoalPill.Archived -> stringResource(R.string.goals_archived) to scheme.onSurfaceVariant
     }
     val container = when (progress.pill()) {
-        is GoalPill.PerMonth -> scheme.secondaryContainer
         GoalPill.Archived -> scheme.surfaceContainerHighest
         else -> content.copy(alpha = Dimensions.Alpha.divider).compositeOver(scheme.surface)
     }
@@ -172,7 +168,7 @@ fun GoalsHomeCard(
                 TextButton(onClick = onViewAll) {
                     Text(stringResource(R.string.home_view_all), style = MaterialTheme.typography.labelLarge)
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.small),
                     )
@@ -211,11 +207,10 @@ fun GoalsHomeCard(
 fun GoalCard(progress: GoalProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val goal = progress.goal
     // Cashiro glass like the budget cards below it, with the goal's colour as a
-    // faint rim and a tinted fill.
+    // faint rim only: a tinted fill turned a dark goal colour into a navy card.
     com.pennywiseai.tracker.ui.components.cards.GlassCard(
         modifier = modifier.fillMaxWidth(),
-        tint = progress.color().tintedSurface(),
-        rimColor = progress.color().copy(alpha = 0.1f),
+        rimColor = progress.color().copy(alpha = Dimensions.Alpha.divider),
         onClick = onClick,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -292,7 +287,7 @@ fun GoalsSection(
             action = if (active.isNotEmpty()) {
                 {
                     TextButton(onClick = create, shapes = ButtonDefaults.shapes()) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                         Spacer(Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.goals_new))
                     }
@@ -309,10 +304,10 @@ fun GoalsSection(
         if (archived.isNotEmpty()) {
             GroupedList {
                 GroupedRow(position = ListItemPosition.Single, onClick = { showArchived = true }) {
-                    Icon(Icons.Default.Archive, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Iconax.ArchiveBook, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     RowLabels(title = stringResource(R.string.goals_archived_row, archived.size))
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.inline),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -360,7 +355,6 @@ fun GoalsSection(
             }
         }
     }
-
 }
 
 @Composable
@@ -371,14 +365,11 @@ private fun GoalsEmptyCard(onCreate: () -> Unit, mascot: Boolean) {
                 // An empty jar: nothing is saved toward a goal yet.
                 Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Jar, interactive = true)
             } else {
-                Box(
-                    Modifier
-                        .size(Dimensions.Icon.avatarLarge)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Default.Savings, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
+                IconTile(
+                    icon = Iconax.WalletMoney,
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                 Text(stringResource(R.string.goals_empty_title), style = MaterialTheme.typography.titleMedium)

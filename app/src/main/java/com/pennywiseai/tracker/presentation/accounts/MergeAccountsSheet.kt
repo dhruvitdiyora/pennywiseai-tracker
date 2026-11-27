@@ -9,21 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,9 +35,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -78,11 +76,9 @@ fun MergeAccountsSheet(
         sourceTxnCount = source?.let { countTransactionsOn(it.bankName, it.accountLast4) }
     }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The account rows are tonal, so the sheet sits one step lighter.
-        containerColor = glassSheetContainerColor()
     ) {
         // A single LazyColumn drives the whole sheet so that, with many accounts,
         // the source and target lists share one scroll surface — the second list
@@ -157,7 +153,7 @@ fun MergeAccountsSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.ArrowDownward,
+                                    imageVector = Iconax.ImportArrow01,
                                     contentDescription = null,
                                     modifier = Modifier.size(Dimensions.Icon.small),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -186,27 +182,21 @@ fun MergeAccountsSheet(
     val s = source
     val t = target
     if (s != null && t != null) {
-        AlertDialog(
-            onDismissRequest = { target = null },
-            shape = MaterialTheme.shapes.extraLarge,
-            iconContentColor = MaterialTheme.colorScheme.error,
-            icon = { Icon(Iconax.Danger, contentDescription = null) },
-            title = { Text(stringResource(R.string.merge_accounts_confirm_title)) },
-            text = {
-                val n = sourceTxnCount
-                Text(
-                    if (n != null)
-                        pluralStringResource(R.plurals.merge_accounts_confirm_message_count, n, n, AccountBalanceEntity.accountLabel(s.bankName, s.accountLast4), AccountBalanceEntity.accountLabel(t.bankName, t.accountLast4))
-                    else
-                        stringResource(R.string.merge_accounts_confirm_message_all, AccountBalanceEntity.accountLabel(s.bankName, s.accountLast4), AccountBalanceEntity.accountLabel(t.bankName, t.accountLast4))
-                )
+        val n = sourceTxnCount
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.merge_accounts_confirm_title),
+            message = if (n != null) {
+                pluralStringResource(R.plurals.merge_accounts_confirm_message_count, n, n, AccountBalanceEntity.accountLabel(s.bankName, s.accountLast4), AccountBalanceEntity.accountLabel(t.bankName, t.accountLast4))
+            } else {
+                stringResource(R.string.merge_accounts_confirm_message_all, AccountBalanceEntity.accountLabel(s.bankName, s.accountLast4), AccountBalanceEntity.accountLabel(t.bankName, t.accountLast4))
             },
-            confirmButton = {
-                TextButton(onClick = { onConfirm(s, t) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.merge_accounts_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { target = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.accounts_action_cancel)) }
-            }
+            icon = Iconax.Danger,
+            confirmLabel = stringResource(R.string.merge_accounts_confirm),
+            onConfirm = { onConfirm(s, t) },
+            dismissLabel = stringResource(R.string.accounts_action_cancel),
+            onDismiss = { target = null },
+            // One-way and not undoable.
+            destructive = true,
         )
     }
 }
@@ -286,7 +276,7 @@ private fun AccountPickerRow(
             )
         }
         Icon(
-            imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+            imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
             contentDescription = null,
             tint = if (isSelected) titleColor else supportingColor
         )

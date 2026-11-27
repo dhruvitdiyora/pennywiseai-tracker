@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.people
 
-import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,15 +18,12 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
@@ -39,11 +35,13 @@ import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.bestInk
 
 /*
  * Small pieces shared by the Contacts, Person detail and Lend & Borrow screens,
@@ -64,14 +62,11 @@ internal fun initialsOf(name: String): String {
 internal fun PersonEntity.initials(): String = initialsOf(name)
 
 /**
- * Text colour that reads on a solid, user-chosen [color] (a contact's swatch).
- * Chosen by luminance, because a contact colour is arbitrary and no theme role
- * is guaranteed to contrast with it.
+ * Text colour that reads on a solid, user-chosen [color] (a contact's swatch):
+ * the design system's best ink, because a contact colour is arbitrary and no
+ * theme role is guaranteed to contrast with it.
  */
-internal fun contentColorOn(color: Color): Color =
-    if (color.luminance() > CONTENT_LUMINANCE_THRESHOLD) Color.Black else Color.White
-
-private const val CONTENT_LUMINANCE_THRESHOLD = 0.5f
+internal fun contentColorOn(color: Color): Color = color.bestInk()
 
 /** The avatar that heads a person or loan detail screen: a step above a row avatar. */
 internal val PersonHeaderAvatarSize: Dp = Dimensions.Icon.avatarLarge + Spacing.lg
@@ -172,7 +167,7 @@ internal fun PeopleExtendedFab(
         icon = {
             // While the label is showing it already names the action.
             Icon(
-                imageVector = Icons.Default.Add,
+                imageVector = Icons.Rounded.Add,
                 contentDescription = if (expanded) null else label,
             )
         },

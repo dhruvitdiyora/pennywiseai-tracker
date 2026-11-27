@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -37,27 +36,35 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.cards.glassBorder
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
-import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
 /*
  * The small confirmation and entry dialogs of Manage Accounts. They share one
- * look: a rounded dialog, a tonal icon on top, tonal fields for input and
- * plain text buttons, matching the Lend & Borrow dialogs.
+ * look: the app's confirm dialog with a quiet icon on top, tonal fields for
+ * input and Cashiro's split Cancel / Confirm footer. A third action (Clear)
+ * sits as a text button under the fields.
  */
 
 /** Earliest and latest day of the month a statement date can fall on. */
@@ -72,67 +79,68 @@ internal fun StatementDayPickerDialog(
 ) {
     var selectedDay by remember { mutableIntStateOf(currentDay ?: STATEMENT_DAY_MIN) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        icon = { Icon(Iconax.CalendarEdit, contentDescription = null) },
-        title = { Text(stringResource(R.string.manage_accounts_statement_dialog_title)) },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_statement_dialog_title),
+        icon = Iconax.CalendarEdit,
+        confirmLabel = stringResource(R.string.accounts_action_save),
+        onConfirm = { onConfirm(selectedDay) },
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            Text(
+                text = stringResource(R.string.manage_accounts_statement_dialog_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
-                Text(
-                    text = stringResource(R.string.manage_accounts_statement_dialog_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
+                FilledTonalIconButton(
+                    onClick = { if (selectedDay > STATEMENT_DAY_MIN) selectedDay-- }
                 ) {
-                    FilledTonalIconButton(
-                        onClick = { if (selectedDay > STATEMENT_DAY_MIN) selectedDay-- }
-                    ) {
-                        Icon(
-                            Icons.Default.Remove,
-                            contentDescription = stringResource(R.string.manage_accounts_decrease)
-                        )
-                    }
-                    Text(
-                        text = "$selectedDay",
-                        style = MaterialTheme.typography.headlineMedium
+                    Icon(
+                        Icons.Rounded.Remove,
+                        contentDescription = stringResource(R.string.manage_accounts_decrease)
                     )
-                    FilledTonalIconButton(
-                        onClick = { if (selectedDay < STATEMENT_DAY_MAX) selectedDay++ }
-                    ) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(R.string.manage_accounts_increase)
-                        )
-                    }
+                }
+                Text(
+                    text = "$selectedDay",
+                    style = MaterialTheme.typography.headlineMedium.tabular()
+                )
+                FilledTonalIconButton(
+                    onClick = { if (selectedDay < STATEMENT_DAY_MAX) selectedDay++ }
+                ) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.manage_accounts_increase)
+                    )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(selectedDay) }) {
-                Text(stringResource(R.string.accounts_action_save))
-            }
-        },
-        dismissButton = {
             if (currentDay != null) {
-                TextButton(onClick = { onConfirm(null) }) {
-                    Text(stringResource(R.string.manage_accounts_action_clear))
-                }
-            } else {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.accounts_action_cancel))
-                }
+                ClearTextButton(onClick = { onConfirm(null) })
             }
         }
-    )
+    }
+}
+
+/** The quiet third action of an entry dialog: removes the saved value. */
+@Composable
+private fun ClearTextButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        shapes = ButtonDefaults.shapes(),
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    ) {
+        Text(stringResource(R.string.manage_accounts_action_clear))
+    }
 }
 
 @Composable
@@ -147,53 +155,40 @@ internal fun LowBalanceThresholdDialog(
     var text by remember { mutableStateOf(currentThreshold?.toPlainString().orEmpty()) }
     val parsed = text.trim().toBigDecimalOrNull()
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        icon = { Icon(Iconax.NotificationBing, contentDescription = null) },
-        title = { Text(stringResource(R.string.manage_accounts_low_balance_alert)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(
-                    text = accountLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(
-                        R.string.manage_accounts_low_balance_alert_description,
-                        CurrencyFormatter.formatCurrency(currentBalance, currency)
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TonalTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = stringResource(R.string.manage_accounts_threshold_label, currency),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(parsed) },
-                enabled = parsed != null && parsed >= BigDecimal.ZERO
-            ) { Text(stringResource(R.string.accounts_action_save)) }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                if (currentThreshold != null) {
-                    TextButton(onClick = { onConfirm(null) }) {
-                        Text(stringResource(R.string.manage_accounts_action_clear))
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.accounts_action_cancel))
-                }
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_low_balance_alert),
+        icon = Iconax.NotificationBing,
+        confirmLabel = stringResource(R.string.accounts_action_save),
+        onConfirm = { onConfirm(parsed) },
+        confirmEnabled = parsed != null && parsed >= BigDecimal.ZERO,
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text(
+                text = accountLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(
+                    R.string.manage_accounts_low_balance_alert_description,
+                    CurrencyFormatter.formatCurrency(currentBalance, currency)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TonalTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = stringResource(R.string.manage_accounts_threshold_label, currency),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+            if (currentThreshold != null) {
+                ClearTextButton(onClick = { onConfirm(null) }, modifier = Modifier.align(Alignment.End))
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -205,42 +200,33 @@ internal fun AccountAliasDialog(
 ) {
     var aliasText by remember { mutableStateOf(currentAlias.orEmpty()) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        icon = { Icon(Iconax.Edit2, contentDescription = null) },
-        title = { Text(stringResource(R.string.manage_accounts_rename_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(
-                    text = accountLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TonalTextField(
-                    value = aliasText,
-                    onValueChange = { aliasText = it },
-                    label = stringResource(R.string.manage_accounts_alias_label),
-                    placeholder = stringResource(R.string.manage_accounts_alias_placeholder)
-                )
-                Text(
-                    text = stringResource(R.string.manage_accounts_alias_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(aliasText.trim().ifBlank { null }) }) {
-                Text(stringResource(R.string.accounts_action_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.accounts_action_cancel))
-            }
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_rename_title),
+        icon = Iconax.Edit2,
+        confirmLabel = stringResource(R.string.accounts_action_save),
+        onConfirm = { onConfirm(aliasText.trim().ifBlank { null }) },
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text(
+                text = accountLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TonalTextField(
+                value = aliasText,
+                onValueChange = { aliasText = it },
+                label = stringResource(R.string.manage_accounts_alias_label),
+                placeholder = stringResource(R.string.manage_accounts_alias_placeholder)
+            )
+            Text(
+                text = stringResource(R.string.manage_accounts_alias_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -258,66 +244,55 @@ internal fun EditCardDialog(
     var cardType by remember { mutableStateOf(card.cardType) }
     var nickname by remember { mutableStateOf(card.nickname.orEmpty()) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        icon = { Icon(Iconax.Card, contentDescription = null) },
-        title = { Text(stringResource(R.string.manage_accounts_edit_card_title)) },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_edit_card_title),
+        icon = Iconax.Card,
+        confirmLabel = stringResource(R.string.accounts_action_save),
+        onConfirm = { onConfirm(bankName, cardType, nickname.ifBlank { null }) },
+        confirmEnabled = bankName.isNotBlank(),
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            Text(
+                text = maskedAccountDigits(card.cardLast4) ?: card.cardLast4,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TonalTextField(
+                value = bankName,
+                onValueChange = { bankName = it },
+                label = stringResource(R.string.manage_accounts_bank_label)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
-                    text = stringResource(R.string.manage_accounts_masked_number, card.cardLast4),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(R.string.manage_accounts_card_type_label),
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TonalTextField(
-                    value = bankName,
-                    onValueChange = { bankName = it },
-                    label = stringResource(R.string.manage_accounts_bank_label)
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text(
-                        text = stringResource(R.string.manage_accounts_card_type_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val options = listOf(
+                        CardType.DEBIT to stringResource(R.string.manage_accounts_card_type_debit),
+                        CardType.CREDIT to stringResource(R.string.manage_accounts_card_type_credit)
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        val options = listOf(
-                            CardType.DEBIT to stringResource(R.string.manage_accounts_card_type_debit),
-                            CardType.CREDIT to stringResource(R.string.manage_accounts_card_type_credit)
-                        )
-                        options.forEachIndexed { index, (type, label) ->
-                            SegmentedButton(
-                                selected = cardType == type,
-                                onClick = { cardType = type },
-                                shape = SegmentedButtonDefaults.itemShape(index, options.size)
-                            ) { Text(label) }
-                        }
+                    options.forEachIndexed { index, (type, label) ->
+                        SegmentedButton(
+                            selected = cardType == type,
+                            onClick = { cardType = type },
+                            shape = SegmentedButtonDefaults.itemShape(index, options.size)
+                        ) { Text(label) }
                     }
                 }
-                TonalTextField(
-                    value = nickname,
-                    onValueChange = { nickname = it },
-                    label = stringResource(R.string.manage_accounts_nickname_label)
-                )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(bankName, cardType, nickname.ifBlank { null })
-                },
-                enabled = bankName.isNotBlank()
-            ) { Text(stringResource(R.string.accounts_action_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.accounts_action_cancel))
-            }
+            TonalTextField(
+                value = nickname,
+                onValueChange = { nickname = it },
+                label = stringResource(R.string.manage_accounts_nickname_label)
+            )
         }
-    )
+    }
 }
 
 @Composable
@@ -330,108 +305,95 @@ internal fun LinkCardDialog(
     var selectedAccount by remember { mutableStateOf<String?>(null) }
     val scheme = MaterialTheme.colorScheme
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        icon = { Icon(Iconax.Card, contentDescription = null) },
-        title = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(stringResource(R.string.manage_accounts_link_card_title))
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_link_card_title),
+        icon = Iconax.Card,
+        confirmLabel = stringResource(R.string.manage_accounts_action_link),
+        onConfirm = { selectedAccount?.let(onConfirm) },
+        confirmEnabled = selectedAccount != null,
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Text(
+            text = stringResource(
+                R.string.manage_accounts_card_identity,
+                card.bankName,
+                card.cardLast4
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = scheme.onSurfaceVariant
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            if (accounts.isEmpty()) {
                 Text(
-                    text = stringResource(
-                        R.string.manage_accounts_card_identity,
-                        card.bankName,
-                        card.cardLast4
-                    ),
+                    text = stringResource(R.string.manage_accounts_link_no_accounts, card.bankName),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant
                 )
-            }
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                if (accounts.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.manage_accounts_link_no_accounts, card.bankName),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.manage_accounts_link_select_account),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    accounts.forEach { account ->
-                        val isSelected = selectedAccount == account.accountLast4
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = if (isSelected) scheme.primaryContainer else scheme.surfaceContainerLow,
-                            shape = MaterialTheme.shapes.large
+            } else {
+                Text(
+                    text = stringResource(R.string.manage_accounts_link_select_account),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                accounts.forEach { account ->
+                    val isSelected = selectedAccount == account.accountLast4
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = if (isSelected) scheme.primaryContainer else scheme.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.large,
+                        border = if (isSelected) glassBorder(scheme.primary) else null,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = isSelected,
+                                    role = Role.RadioButton,
+                                    onClick = { selectedAccount = account.accountLast4 }
+                                )
+                                .padding(Spacing.smd),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .selectable(
-                                        selected = isSelected,
-                                        role = Role.RadioButton,
-                                        onClick = { selectedAccount = account.accountLast4 }
-                                    )
-                                    .padding(Spacing.smd),
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                AccountAvatar(account = account, size = Dimensions.Icon.list)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    if (account.accountLast4 != AccountBalanceEntity.WALLET_ACCOUNT_MARKER) {
-                                        Text(
-                                            text = stringResource(
-                                                R.string.manage_accounts_masked_number,
-                                                account.accountLast4
-                                            ),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium,
-                                            color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface
-                                        )
-                                    }
+                            AccountAvatar(account = account, size = Dimensions.Icon.list)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = account.shownName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                maskedAccountDigits(account.accountLast4)?.takeIf { !account.alias.isNullOrBlank() }?.let { digits ->
                                     Text(
-                                        text = CurrencyFormatter.formatCurrency(account.balance, account.currency),
+                                        text = digits,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
                                     )
                                 }
-                                if (isSelected) {
-                                    Icon(
-                                        Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = scheme.onPrimaryContainer,
-                                        modifier = Modifier.size(Dimensions.Icon.medium)
-                                    )
-                                }
+                                Text(
+                                    text = CurrencyFormatter.formatCurrency(account.balance, account.currency),
+                                    style = PennyWiseText.amountSmall,
+                                    color = if (isSelected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+                                )
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = scheme.onPrimaryContainer,
+                                    modifier = Modifier.size(Dimensions.Icon.medium)
+                                )
                             }
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { selectedAccount?.let(onConfirm) },
-                enabled = selectedAccount != null
-            ) {
-                Text(stringResource(R.string.manage_accounts_action_link))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.accounts_action_cancel))
-            }
         }
-    )
+    }
 }
 
 @Composable
@@ -443,74 +405,61 @@ internal fun DeleteAccountConfirmDialog(
 ) {
     val scheme = MaterialTheme.colorScheme
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        iconContentColor = scheme.error,
-        icon = { Icon(Iconax.Danger, contentDescription = null) },
-        title = {
-            Text(stringResource(R.string.manage_accounts_delete_title))
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.manage_accounts_delete_title),
+        icon = Iconax.Trash,
+        confirmLabel = stringResource(R.string.accounts_action_delete),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+        destructive = true,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Text(
+                text = stringResource(R.string.manage_accounts_delete_message),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = scheme.surfaceContainerLow
             ) {
-                Text(
-                    text = stringResource(R.string.manage_accounts_delete_message),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = scheme.surfaceContainerLow
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Spacing.smd),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Spacing.smd),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        BrandIcon(
-                            merchantName = bankName,
-                            size = Dimensions.Icon.list,
-                            showBackground = true
+                    BrandIcon(
+                        merchantName = bankName,
+                        size = Dimensions.Icon.list,
+                        showBackground = true
+                    )
+                    Column {
+                        Text(
+                            text = bankName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
                         )
-                        Column {
+                        // A placeholder code ("S025") is not an account number.
+                        if (maskedAccountDigits(accountLast4) != null) {
                             Text(
-                                text = bankName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.manage_accounts_account_ending_in, accountLast4),
+                                text = stringResource(R.string.manage_accounts_account_ending_in, accountLast4.takeLast(4)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = scheme.onSurfaceVariant
                             )
                         }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.manage_accounts_delete_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.error
-                )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = scheme.error
-                )
-            ) {
-                Text(stringResource(R.string.accounts_action_delete))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.accounts_action_cancel))
-            }
+            Text(
+                text = stringResource(R.string.manage_accounts_delete_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.error
+            )
         }
-    )
+    }
 }

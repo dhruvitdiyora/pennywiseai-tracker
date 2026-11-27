@@ -1,9 +1,9 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,23 +15,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,11 +51,21 @@ import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.domain.spending.AppliedLoanEvent
 import com.pennywiseai.tracker.domain.spending.EmiInstalment
 import com.pennywiseai.tracker.domain.spending.EmiPlan
-import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.SubtitleTag
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
@@ -85,27 +92,27 @@ fun EmiScheduleSheet(
     val currency = plan.currency
     fun money(amount: BigDecimal) = CurrencyFormatter.formatCurrency(amount, currency)
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         // The schedule fills the screen: keep its top clear of the status bar.
         contentWindowInsets = { WindowInsets.systemBars },
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = Dimensions.Padding.content, vertical = Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            // The instalments below the header read as one connected list.
+            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
         ) {
             item {
                 Column {
                     EyebrowChip(text = stringResource(R.string.emi_sheet_eyebrow), isAccent = false)
                     Spacer(Modifier.height(Spacing.md))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BrandIcon(
+                        SubscriptionAvatar(
                             merchantName = subscription.merchantName,
+                            category = subscription.category,
                             size = Dimensions.Icon.avatarLarge,
-                            showBackground = true,
                         )
                         Spacer(Modifier.width(Spacing.md))
                         Column(modifier = Modifier.weight(1f)) {
@@ -132,7 +139,7 @@ fun EmiScheduleSheet(
                         }
                     }
                     Spacer(Modifier.height(Spacing.lg))
-                    Text(
+                    AmountText(
                         text = money(plan.outstandingPrincipal),
                         style = PennyWiseText.amountHeadline,
                         fontWeight = FontWeight.Bold,
@@ -147,14 +154,10 @@ fun EmiScheduleSheet(
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(Spacing.md))
-                    LinearProgressIndicator(
-                        progress = { if (plan.totalPayments == 0) 0f else plan.paymentsMade / plan.totalPayments.toFloat() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(Dimensions.Component.progressBarHeight)
-                            .clip(CircleShape),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    BudgetProgressTrack(
+                        progress = if (plan.totalPayments == 0) 0f else plan.paymentsMade / plan.totalPayments.toFloat(),
+                        color = MaterialTheme.colorScheme.success,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(Spacing.xs))
                     Text(
@@ -170,7 +173,7 @@ fun EmiScheduleSheet(
                     Spacer(Modifier.height(Spacing.md))
                     GlassCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(Dimensions.CornerRadius.large),
+                        shape = MaterialTheme.shapes.large,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             SummaryLine(stringResource(R.string.emi_sheet_interest_paid), money(plan.interestPaid))
@@ -204,22 +207,45 @@ fun EmiScheduleSheet(
                     }
                     if (onAction != null && !plan.isForeclosed) {
                         Spacer(Modifier.height(Spacing.md))
+                        // The two money moves are real buttons; the rest are lighter
+                        // actions. None of them is a toggle, so no filter chips.
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            FilledTonalButton(
+                                onClick = { onAction(LoanEventAction.PREPAY) },
+                                modifier = Modifier.weight(1f),
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(R.string.emi_action_prepay), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            OutlinedButton(
+                                onClick = { onAction(LoanEventAction.FORECLOSE) },
+                                modifier = Modifier.weight(1f),
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(R.string.emi_action_foreclose), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        Spacer(Modifier.height(Spacing.xs))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             listOf(
-                                LoanEventAction.PREPAY to R.string.emi_action_prepay,
                                 LoanEventAction.RATE_CHANGE to R.string.emi_action_rate_change,
-                                LoanEventAction.FORECLOSE to R.string.emi_action_foreclose,
                                 LoanEventAction.REBASE to R.string.emi_action_rebase,
                                 LoanEventAction.WHAT_IF to R.string.emi_action_what_if,
                             ).forEach { (action, label) ->
-                                FilterChip(
-                                    selected = false,
-                                    shapes = FilterChipDefaults.shapes(),
+                                AssistChip(
                                     onClick = { onAction(action) },
                                     label = { Text(stringResource(label)) },
+                                    shape = CircleShape,
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ),
+                                    border = null,
                                 )
                             }
                         }
@@ -232,9 +258,15 @@ fun EmiScheduleSheet(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(Spacing.sm))
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            plan.events.asReversed().forEach { applied ->
-                                HistoryRow(applied, ::money, onUndo = onUndo?.let { { undoTarget = applied.event } })
+                        GroupedList {
+                            val history = plan.events.asReversed()
+                            history.forEachIndexed { index, applied ->
+                                HistoryRow(
+                                    applied = applied,
+                                    money = ::money,
+                                    position = ListItemPosition.from(index, history.size),
+                                    onUndo = onUndo?.let { { undoTarget = applied.event } },
+                                )
                             }
                         }
                     }
@@ -252,35 +284,28 @@ fun EmiScheduleSheet(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    Spacer(Modifier.height(Spacing.sm))
                 }
             }
-            items(plan.instalments, key = { it.number }) { instalment ->
-                InstalmentRow(instalment, ::money)
+            itemsIndexed(plan.instalments, key = { _, it -> it.number }) { index, instalment ->
+                InstalmentRow(instalment, ::money, ListItemPosition.from(index, plan.instalments.size))
             }
         }
     }
 
     undoTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { undoTarget = null },
-            title = { Text(stringResource(R.string.emi_undo_title)) },
-            text = { Text(stringResource(R.string.emi_undo_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onUndo?.invoke(target)
-                        undoTarget = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(R.string.emi_undo_confirm), color = MaterialTheme.colorScheme.error)
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.emi_undo_title),
+            message = stringResource(R.string.emi_undo_body),
+            confirmLabel = stringResource(R.string.emi_undo_confirm),
+            onConfirm = {
+                onUndo?.invoke(target)
+                undoTarget = null
             },
-            dismissButton = {
-                TextButton(onClick = { undoTarget = null }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.subscriptions_action_cancel))
-                }
-            },
+            dismissLabel = stringResource(R.string.subscriptions_action_cancel),
+            onDismiss = { undoTarget = null },
+            icon = Iconax.RefreshArrow01,
+            destructive = true,
         )
     }
 }
@@ -308,42 +333,41 @@ private fun loanEventSummary(event: LoanEventEntity, money: (BigDecimal) -> Stri
 }
 
 @Composable
-private fun HistoryRow(applied: AppliedLoanEvent, money: (BigDecimal) -> String, onUndo: (() -> Unit)?) {
+private fun HistoryRow(
+    applied: AppliedLoanEvent,
+    money: (BigDecimal) -> String,
+    position: ListItemPosition,
+    onUndo: (() -> Unit)?,
+) {
     val event = applied.event
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimensions.CornerRadius.card),
-        contentPadding = Dimensions.Padding.cardCompact,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = loanEventSummary(event, money),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = listOfNotNull(event.date.format(AppDates.dateFormatter()), event.note).joinToString(" · "),
+    GroupedRow(position = position) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = loanEventSummary(event, money),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = listOfNotNull(event.date.format(AppDates.dateFormatter()), event.note).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            when {
+                applied.ignored -> Text(
+                    text = stringResource(R.string.emi_history_ignored),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                when {
-                    applied.ignored -> Text(
-                        text = stringResource(R.string.emi_history_ignored),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    applied.negativeAmortisation -> Text(
-                        text = stringResource(R.string.emi_history_negative),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+                applied.negativeAmortisation -> Text(
+                    text = stringResource(R.string.emi_history_negative),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
-            if (onUndo != null) {
-                TextButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.emi_history_undo))
-                }
+        }
+        if (onUndo != null) {
+            TextButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.emi_history_undo))
             }
         }
     }
@@ -358,69 +382,64 @@ private fun SummaryLine(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(text = value, style = PennyWiseText.amountSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
+/** One instalment as a row of the schedule's single grouped list; paid rows are muted with a check. */
 @Composable
-private fun InstalmentRow(instalment: EmiInstalment, money: (BigDecimal) -> String) {
+private fun InstalmentRow(instalment: EmiInstalment, money: (BigDecimal) -> String, position: ListItemPosition) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
-    GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimensions.CornerRadius.card),
-        contentPadding = Dimensions.Padding.cardCompact,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = listOfNotNull(
-                        stringResource(R.string.emi_sheet_instalment_number, instalment.number),
-                        instalment.dueDate?.format(AppDates.dateFormatter()),
-                    ).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = stringResource(
-                        R.string.emi_sheet_instalment_split,
-                        money(instalment.principal),
-                        money(instalment.interest),
-                        money(instalment.outstandingAfter),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = dim,
-                )
-                if (instalment.isForeclosure) {
-                    Text(
-                        text = stringResource(R.string.emi_row_foreclosure),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                instalment.events.filterNot { it.event.type == LoanEventType.FORECLOSURE }.forEach { applied ->
-                    Text(
-                        text = stringResource(R.string.emi_row_changed, loanEventSummary(applied.event, money)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            Spacer(Modifier.width(Spacing.sm))
+    GroupedRow(position = position, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = money(instalment.payment),
+                text = listOfNotNull(
+                    stringResource(R.string.emi_sheet_instalment_number, instalment.number),
+                    instalment.dueDate?.format(AppDates.dateFormatter()),
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = if (instalment.isPaid) dim else MaterialTheme.colorScheme.onSurface,
             )
-            if (instalment.isPaid) {
-                Spacer(Modifier.width(Spacing.xs))
-                Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
-                    contentDescription = stringResource(R.string.emi_sheet_paid),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(Dimensions.Icon.small),
+            Text(
+                text = stringResource(
+                    R.string.emi_sheet_instalment_split,
+                    money(instalment.principal),
+                    money(instalment.interest),
+                    money(instalment.outstandingAfter),
+                ),
+                style = PennyWiseText.amountSmall,
+                color = dim,
+            )
+            if (instalment.isForeclosure) {
+                SubtitleTag(
+                    text = stringResource(R.string.emi_row_foreclosure),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = Spacing.xxs),
                 )
             }
+            instalment.events.filterNot { it.event.type == LoanEventType.FORECLOSURE }.forEach { applied ->
+                SubtitleTag(
+                    text = stringResource(R.string.emi_row_changed, loanEventSummary(applied.event, money)),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = Spacing.xxs),
+                )
+            }
+        }
+        Text(
+            text = money(instalment.payment),
+            style = PennyWiseText.amountRow,
+            fontWeight = FontWeight.SemiBold,
+            color = if (instalment.isPaid) dim else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        if (instalment.isPaid) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = stringResource(R.string.emi_sheet_paid),
+                tint = MaterialTheme.colorScheme.success,
+                modifier = Modifier.size(Dimensions.Icon.small),
+            )
         }
     }
 }

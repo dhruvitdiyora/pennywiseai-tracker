@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.CardRewards
 import com.pennywiseai.tracker.domain.rewards.CapUnit
@@ -41,6 +40,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
@@ -72,7 +72,7 @@ internal fun UtilisationRing(percent: Int, color: Color, modifier: Modifier = Mo
             progress = { (percent / 100f).coerceIn(0f, 1f) },
             modifier = Modifier.size(Dimensions.Component.goalRingSmall),
             color = color,
-            strokeWidth = 4.dp,
+            strokeWidth = Dimensions.Component.goalRingSmallStroke,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             strokeCap = StrokeCap.Round,
         )
@@ -92,7 +92,7 @@ internal fun TilePill(icon: ImageVector, text: String, onClick: () -> Unit, modi
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.divider),
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
     ) {
@@ -203,7 +203,8 @@ internal fun CardRewardsTileSection(
                 BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
                 Text(
                     text = rewardText(snapshot.earnedInCycle, snapshot.unit, currency),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    style = PennyWiseText.amountMedium,
+                    fontWeight = FontWeight.Bold,
                     color = scheme.onSurface,
                     maxLines = 1,
                 )
@@ -253,7 +254,7 @@ private fun RewardsInset(modifier: Modifier = Modifier, content: @Composable () 
             .fillMaxWidth()
             .animateContentSize(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.decorativeWatermark),
     ) {
         Column(
             modifier = Modifier.padding(Spacing.md),
@@ -265,7 +266,7 @@ private fun RewardsInset(modifier: Modifier = Modifier, content: @Composable () 
 @Composable
 private fun NeedsInputBadge(count: Int) {
     val scheme = MaterialTheme.colorScheme
-    Surface(shape = CircleShape, color = scheme.warning.copy(alpha = 0.16f)) {
+    Surface(shape = CircleShape, color = scheme.warning.copy(alpha = Dimensions.Alpha.tonalIconContainer)) {
         Text(
             text = stringResource(R.string.card_tile_needs_input, count),
             style = MaterialTheme.typography.labelSmall,
@@ -286,7 +287,7 @@ internal fun headlineGoal(goals: List<GoalProgress>): GoalProgress? =
 @Composable
 private fun GoalBlock(goal: GoalProgress, currency: String, annualFee: java.math.BigDecimal? = null) {
     val scheme = MaterialTheme.colorScheme
-    val color = if (goal.achieved) scheme.success else scheme.tertiary
+    val color = if (goal.achieved) scheme.success else scheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BudgetCardCaption(goalName(goal), modifier = Modifier.weight(1f))

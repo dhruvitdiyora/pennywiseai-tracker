@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -25,15 +24,16 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -76,17 +75,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.ui.components.CategoryIcon
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -240,7 +240,7 @@ internal fun BudgetDeleteActionButton(
         ),
     ) {
         Icon(
-            imageVector = Icons.Default.Delete,
+            imageVector = Iconax.Trash,
             contentDescription = contentDescription,
             modifier = Modifier.size(Dimensions.Icon.inline),
         )
@@ -298,7 +298,7 @@ internal fun BoxScope.BudgetSaveBar(
                         strokeWidth = Spacing.xxs,
                     )
                 } else {
-                    Icon(Icons.Default.Done, contentDescription = null)
+                    Icon(Icons.Rounded.Check, contentDescription = null)
                 }
                 Spacer(Modifier.width(Spacing.sm))
                 Text(text = label, style = MaterialTheme.typography.titleMedium)
@@ -434,7 +434,7 @@ internal fun BudgetMonthDayRow(
             colors = stepperColors,
         ) {
             Icon(
-                imageVector = Icons.Default.Remove,
+                imageVector = Icons.Rounded.Remove,
                 contentDescription = stringResource(R.string.budget_edit_decrease_day),
             )
         }
@@ -450,7 +450,7 @@ internal fun BudgetMonthDayRow(
             colors = stepperColors,
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
+                imageVector = Icons.Rounded.Add,
                 contentDescription = stringResource(R.string.budget_edit_increase_day),
             )
         }
@@ -627,7 +627,7 @@ internal fun BudgetCategoryLimitRow(
             }
             IconButton(onClick = onRemove) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.budget_edit_remove),
                     modifier = Modifier.size(Dimensions.Icon.inline),
                     tint = scheme.error,

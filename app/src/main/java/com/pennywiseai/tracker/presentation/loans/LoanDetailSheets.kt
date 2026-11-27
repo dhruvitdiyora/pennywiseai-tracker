@@ -1,19 +1,17 @@
 package com.pennywiseai.tracker.presentation.loans
 
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,9 +38,11 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
@@ -60,7 +60,7 @@ internal fun SettleLoanDialog(
 ) {
     PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
         title = { Text(stringResource(R.string.loan_detail_settle_title)) },
         text = { Text(stringResource(R.string.loan_detail_settle_message)) },
         confirmButton = {
@@ -85,7 +85,7 @@ internal fun EditExpectedReturnDialog(
     val parsed = editAmount.toBigDecimalOrNull()
     PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.Edit, contentDescription = null) },
+        icon = { Icon(Iconax.Edit2, contentDescription = null) },
         title = { Text(stringResource(R.string.loan_detail_expected_return_title)) },
         text = {
             TonalTextField(

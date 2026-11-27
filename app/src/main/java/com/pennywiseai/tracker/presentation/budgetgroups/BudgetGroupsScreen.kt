@@ -1,54 +1,48 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
-import com.pennywiseai.tracker.ui.components.cards.RolloverLine
-import com.pennywiseai.tracker.ui.components.cards.PaceInfo
-import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
-import androidx.compose.animation.core.tween
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.rounded.Api
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -56,42 +50,52 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.pennywiseai.tracker.data.database.entity.BudgetPeriodType
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
-import com.pennywiseai.tracker.data.repository.BudgetOverallSummary
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.toColorOr
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
 import com.pennywiseai.tracker.ui.components.cards.BudgetHeroFigures
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.PaceInfo
+import com.pennywiseai.tracker.ui.components.cards.RolloverLine
 import com.pennywiseai.tracker.ui.components.cards.budgetBarColor
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
+import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
+import com.pennywiseai.tracker.ui.components.toColorOr
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
-import com.pennywiseai.tracker.ui.icons.iconax.History as IconaxHistory
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.Status
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.*
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import androidx.compose.ui.graphics.SolidColor
-import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import ir.ehsannarmani.compose_charts.LineChart
 import ir.ehsannarmani.compose_charts.models.*
 import kotlinx.coroutines.delay
-import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import java.math.BigDecimal
 import java.time.YearMonth
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import java.util.Locale
+import com.pennywiseai.tracker.ui.icons.iconax.History as IconaxHistory
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -149,7 +153,7 @@ fun BudgetGroupsScreen(
                     // The label Text reached the accessibility tree empty, so
                     // name the button explicitly for TalkBack.
                     modifier = Modifier.semantics { contentDescription = newBudgetLabel },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                     text = { Text(newBudgetLabel) },
                     shape = MaterialTheme.shapes.extraLarge,
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -272,7 +276,7 @@ private fun EmptyBudgetState(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.TrackChanges,
+                    imageVector = Iconax.Status,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.emptyStateGlyph),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -306,7 +310,7 @@ private fun EmptyBudgetState(
                 modifier = Modifier.defaultMinSize(minHeight = Dimensions.Component.minTouchTarget)
             ) {
                 Icon(
-                    Icons.Default.AutoAwesome,
+                    Iconax.Magicpen,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small)
                 )
@@ -443,29 +447,18 @@ private fun BudgetGroupsContent(
 
     // Delete confirmation dialog
     if (deleteGroupId != null) {
-        AlertDialog(
-            onDismissRequest = { deleteGroupId = null },
-            title = { Text(stringResource(R.string.budgets_delete_title)) },
-            text = { Text(stringResource(R.string.budgets_delete_message, deleteGroupName)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        deleteGroupId?.let { onDeleteGroup(it) }
-                        deleteGroupId = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    ),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.budgets_action_delete))
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.budgets_delete_title),
+            message = stringResource(R.string.budgets_delete_message, deleteGroupName),
+            confirmLabel = stringResource(R.string.budgets_action_delete),
+            onConfirm = {
+                deleteGroupId?.let { onDeleteGroup(it) }
+                deleteGroupId = null
             },
-            dismissButton = {
-                TextButton(onClick = { deleteGroupId = null }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.budgets_action_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.budgets_action_cancel),
+            onDismiss = { deleteGroupId = null },
+            icon = Iconax.Trash,
+            destructive = true,
         )
     }
 }
@@ -491,7 +484,7 @@ private fun MonthSelector(
             modifier = Modifier.size(Dimensions.Component.minTouchTarget)
         ) {
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                 contentDescription = stringResource(R.string.budgets_previous_month),
                 modifier = Modifier.size(Dimensions.Icon.medium)
             )
@@ -500,14 +493,14 @@ private fun MonthSelector(
         Spacer(modifier = Modifier.width(Spacing.md))
 
         Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.secondaryContainer
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Text(
                 text = yearMonth.format(formatter),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)
             )
         }
@@ -520,7 +513,7 @@ private fun MonthSelector(
             modifier = Modifier.size(Dimensions.Component.minTouchTarget)
         ) {
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.budgets_next_month),
                 modifier = Modifier.size(Dimensions.Icon.medium)
             )
@@ -578,7 +571,7 @@ internal fun BudgetOverviewCard(
                 if (hasBreakdown) stateDescription = expansionState
             },
         // Cashiro BudgetCard: 1dp border at 10% of the budget colour.
-        rimColor = budgetColor.copy(alpha = 0.1f),
+        rimColor = budgetColor.copy(alpha = Dimensions.Alpha.divider),
         // The wash is painted by the column below so it covers the whole card.
         contentPadding = Dimensions.Padding.none
     ) {
@@ -602,7 +595,7 @@ internal fun BudgetOverviewCard(
                     var showMenu by remember { mutableStateOf(false) }
                     BudgetHeroIconButton(
                         onClick = { showMenu = true },
-                        icon = Icons.Default.MoreVert,
+                        icon = Icons.Rounded.MoreVert,
                         contentDescription = stringResource(
                             R.string.budget_more_actions,
                             budget.name
@@ -685,7 +678,7 @@ internal fun BudgetOverviewCard(
                         )
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Icon(
-                            imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                             contentDescription = null,
                             modifier = Modifier.size(Dimensions.Icon.inline),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -699,7 +692,7 @@ internal fun BudgetOverviewCard(
                     Text(stringResource(R.string.budget_view_details))
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.inline),
                     )
@@ -732,103 +725,103 @@ internal fun BudgetOverviewCard(
                         Spacer(modifier = Modifier.height(Spacing.xs))
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.xs))
+                        )
+                        Spacer(modifier = Modifier.height(Spacing.xs))
 
-                    groupSpending.categorySpending.forEach { catSpending ->
-                        val catPctUsed = catSpending.percentageUsed
-                        val catStatusColor: Color = when {
-                            catPctUsed >= 90f -> MaterialTheme.colorScheme.error
-                            catPctUsed >= 70f -> MaterialTheme.colorScheme.warning
-                            else -> MaterialTheme.colorScheme.primary
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(Spacing.sm))
-                                .clickable { onCategoryClick(catSpending.categoryName) }
-                                .padding(vertical = Spacing.sm, horizontal = Spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                        ) {
-                            // Category icon in colored circle
-                            Box(
-                                modifier = Modifier
-                                    .size(Dimensions.Icon.list)
-                                    .clip(CircleShape)
-                                    .background(CategoryMapping.colorFor(catSpending.categoryName).copy(alpha = 0.12f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CategoryIcon(
-                                    category = catSpending.categoryName,
-                                    size = Dimensions.Icon.inline,
-                                    tint = CategoryMapping.colorFor(catSpending.categoryName)
-                                )
+                        groupSpending.categorySpending.forEach { catSpending ->
+                            val catPctUsed = catSpending.percentageUsed
+                            val catStatusColor: Color = when {
+                                catPctUsed >= 90f -> MaterialTheme.colorScheme.error
+                                catPctUsed >= 70f -> MaterialTheme.colorScheme.warning
+                                else -> MaterialTheme.colorScheme.primary
                             }
 
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(Spacing.sm))
+                                    .clickable { onCategoryClick(catSpending.categoryName) }
+                                    .padding(vertical = Spacing.sm, horizontal = Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                            ) {
+                                // Category icon in colored circle
+                                Box(
+                                    modifier = Modifier
+                                        .size(Dimensions.Icon.list)
+                                        .clip(CircleShape)
+                                        .background(CategoryMapping.colorFor(catSpending.categoryName).copy(alpha = Dimensions.Alpha.tonalIconContainer)),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = categoryLabel(catSpending.categoryName),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        // Explicit: the card's tinted container doesn't supply a
-                                        // content colour, so this inherited black in dark mode.
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f, fill = false)
+                                    CategoryIcon(
+                                        category = catSpending.categoryName,
+                                        size = Dimensions.Icon.inline,
+                                        tint = CategoryMapping.colorFor(catSpending.categoryName)
                                     )
-                                    if (catSpending.budgetAmount > BigDecimal.ZERO) {
-                                        Text(
-                                            text = stringResource(R.string.budgets_percent, catPctUsed.toInt()),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = catStatusColor
-                                        )
-                                    }
                                 }
 
-                                if (catSpending.budgetAmount > BigDecimal.ZERO) {
-                                    Spacer(modifier = Modifier.height(Spacing.xs))
-                                    val catBarShape = RoundedCornerShape(50)
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(Dimensions.Component.progressBarHeight)
-                                            .clip(catBarShape)
-                                            .background(catStatusColor.copy(alpha = 0.15f))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        Text(
+                                            text = categoryLabel(catSpending.categoryName),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            // Explicit: the card's tinted container doesn't supply a
+                                            // content colour, so this inherited black in dark mode.
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        if (catSpending.budgetAmount > BigDecimal.ZERO) {
+                                            Text(
+                                                text = stringResource(R.string.budgets_percent, catPctUsed.toInt()),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = catStatusColor
+                                            )
+                                        }
+                                    }
+
+                                    if (catSpending.budgetAmount > BigDecimal.ZERO) {
+                                        Spacer(modifier = Modifier.height(Spacing.xs))
+                                        val catBarShape = RoundedCornerShape(50)
                                         Box(
                                             modifier = Modifier
-                                                .fillMaxWidth(fraction = (catPctUsed / 100f).coerceIn(0f, 1f))
-                                                .fillMaxHeight()
+                                                .fillMaxWidth()
+                                                .height(Dimensions.Component.progressBarHeight)
                                                 .clip(catBarShape)
-                                                .background(catStatusColor)
+                                                .background(catStatusColor.copy(alpha = Dimensions.Alpha.tonalIconContainer))
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth(fraction = (catPctUsed / 100f).coerceIn(0f, 1f))
+                                                    .fillMaxHeight()
+                                                    .clip(catBarShape)
+                                                    .background(catStatusColor)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(Spacing.xs))
+                                        Text(
+                                            text = stringResource(
+                                                R.string.budgets_amount_of,
+                                                CurrencyFormatter.formatCurrency(catSpending.actualAmount, currency),
+                                                CurrencyFormatter.formatCurrency(catSpending.budgetAmount, currency)
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    } else {
+                                        Text(
+                                            text = CurrencyFormatter.formatCurrency(catSpending.actualAmount, currency),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(Spacing.xs))
-                                    Text(
-                                        text = stringResource(
-                                            R.string.budgets_amount_of,
-                                            CurrencyFormatter.formatCurrency(catSpending.actualAmount, currency),
-                                            CurrencyFormatter.formatCurrency(catSpending.budgetAmount, currency)
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                } else {
-                                    Text(
-                                        text = CurrencyFormatter.formatCurrency(catSpending.actualAmount, currency),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
                                 }
                             }
                         }
-                    }
                     }
                 }
             }
@@ -853,73 +846,73 @@ private fun SpendingPaceChart(
     var showPaceInfo by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-            LineChart(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimensions.Component.chartCompactHeight),
-                data = listOf(
-                    Line(
-                        label = actualLabel,
-                        values = cumulativeSpending,
-                        color = SolidColor(spendingColor),
-                        firstGradientFillColor = spendingColor.copy(alpha = 0.2f),
-                        secondGradientFillColor = Color.Transparent,
-                        strokeAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                        gradientAnimationDelay = 600,
-                        drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartStroke),
-                        curvedEdges = true,
-                        dotProperties = DotProperties(
-                            enabled = false
-                        )
-                    ),
-                    Line(
-                        label = budgetPaceLabel,
-                        values = budgetPace,
-                        color = SolidColor(themeColors.onSurfaceVariant.copy(alpha = 0.4f)),
-                        drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartReferenceStroke),
-                        strokeAnimationSpec = tween(1200),
-                        curvedEdges = false,
-                        dotProperties = DotProperties(enabled = false)
-                    )
-                ),
-                dividerProperties = DividerProperties(enabled = false),
-                indicatorProperties = HorizontalIndicatorProperties(
-                    enabled = true,
-                    textStyle = PennyWiseText.chartLabel.copy(
-                        color = themeColors.onSurfaceVariant
-                    ),
-                    contentBuilder = { value ->
-                        CurrencyFormatter.formatAbbreviated(value, currency)
-                    }
-                ),
-                labelHelperProperties = LabelHelperProperties(enabled = false),
-                labelProperties = LabelProperties(enabled = false),
-                gridProperties = GridProperties(
-                    enabled = true,
-                    xAxisProperties = GridProperties.AxisProperties(
+        LineChart(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Dimensions.Component.chartCompactHeight),
+            data = listOf(
+                Line(
+                    label = actualLabel,
+                    values = cumulativeSpending,
+                    color = SolidColor(spendingColor),
+                    firstGradientFillColor = spendingColor.copy(alpha = 0.2f),
+                    secondGradientFillColor = Color.Transparent,
+                    strokeAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                    gradientAnimationDelay = 600,
+                    drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartStroke),
+                    curvedEdges = true,
+                    dotProperties = DotProperties(
                         enabled = false
-                    ),
-                    yAxisProperties = GridProperties.AxisProperties(
-                        enabled = true,
-                        style = StrokeStyle.Dashed(),
-                        color = SolidColor(themeColors.onSurface.copy(alpha = 0.08f))
                     )
                 ),
-                animationMode = AnimationMode.Together(delayBuilder = { it * 100L }),
-            )
+                Line(
+                    label = budgetPaceLabel,
+                    values = budgetPace,
+                    color = SolidColor(themeColors.onSurfaceVariant.copy(alpha = 0.4f)),
+                    drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartReferenceStroke),
+                    strokeAnimationSpec = tween(1200),
+                    curvedEdges = false,
+                    dotProperties = DotProperties(enabled = false)
+                )
+            ),
+            dividerProperties = DividerProperties(enabled = false),
+            indicatorProperties = HorizontalIndicatorProperties(
+                enabled = true,
+                textStyle = PennyWiseText.chartLabel.copy(
+                    color = themeColors.onSurfaceVariant
+                ),
+                contentBuilder = { value ->
+                    CurrencyFormatter.formatAbbreviated(value, currency)
+                }
+            ),
+            labelHelperProperties = LabelHelperProperties(enabled = false),
+            labelProperties = LabelProperties(enabled = false),
+            gridProperties = GridProperties(
+                enabled = true,
+                xAxisProperties = GridProperties.AxisProperties(
+                    enabled = false
+                ),
+                yAxisProperties = GridProperties.AxisProperties(
+                    enabled = true,
+                    style = StrokeStyle.Dashed(),
+                    color = SolidColor(themeColors.onSurface.copy(alpha = 0.08f))
+                )
+            ),
+            animationMode = AnimationMode.Together(delayBuilder = { it * 100L }),
+        )
 
-            Spacer(modifier = Modifier.height(Spacing.xs))
+        Spacer(modifier = Modifier.height(Spacing.xs))
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Tapping the legend explains what "pace" means.
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-              // Tapping the legend explains what "pace" means.
-              Row(
                 modifier = Modifier.paceInfoToggle { showPaceInfo = !showPaceInfo },
                 verticalAlignment = Alignment.CenterVertically
-              ) {
+            ) {
                 Box(
                     modifier = Modifier
                         .size(Dimensions.Component.legendDot)
@@ -945,10 +938,10 @@ private fun SpendingPaceChart(
                     style = MaterialTheme.typography.labelSmall,
                     color = themeColors.onSurfaceVariant
                 )
-              }
             }
-            PaceInfo(visible = showPaceInfo, text = stringResource(R.string.budget_pace_explainer))
         }
+        PaceInfo(visible = showPaceInfo, text = stringResource(R.string.budget_pace_explainer))
+    }
 }
 
 /** The overview card's overflow actions; Delete still goes through the confirmation dialog. */
@@ -964,62 +957,52 @@ private fun BudgetOverflowMenu(
     onMoveDown: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    DropdownMenu(
+    PennyWiseDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss
     ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budget_edit)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budget_edit),
+            icon = Iconax.Edit2,
             onClick = {
                 onDismiss()
                 onEdit()
             },
-            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_view_history)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_view_history),
+            icon = Iconax.History,
             onClick = {
                 onDismiss()
                 onViewHistory()
             },
-            leadingIcon = { Icon(Icons.Default.History, contentDescription = null) }
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_move_up)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_move_up),
+            icon = Icons.Rounded.KeyboardArrowUp,
             onClick = {
                 onDismiss()
                 onMoveUp()
             },
-            leadingIcon = { Icon(Icons.Default.KeyboardArrowUp, contentDescription = null) },
-            enabled = !isFirst
+            enabled = !isFirst,
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.budgets_move_down)) },
+        AccountMenuItem(
+            text = stringResource(R.string.budgets_move_down),
+            icon = Icons.Rounded.KeyboardArrowDown,
             onClick = {
                 onDismiss()
                 onMoveDown()
             },
-            leadingIcon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null) },
-            enabled = !isLast
+            enabled = !isLast,
         )
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = stringResource(R.string.budget_delete),
-                    color = MaterialTheme.colorScheme.error
-                )
-            },
+        AccountMenuItem(
+            text = stringResource(R.string.budget_delete),
+            icon = Iconax.Trash,
             onClick = {
                 onDismiss()
                 onDelete()
             },
-            leadingIcon = {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
+            destructive = true,
         )
     }
 }

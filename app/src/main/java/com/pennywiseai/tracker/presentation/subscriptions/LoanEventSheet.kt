@@ -20,8 +20,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +44,8 @@ import com.pennywiseai.tracker.data.database.entity.LoanEventType
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.domain.spending.EmiPlan
 import com.pennywiseai.tracker.domain.spending.EmiSchedule
+import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -135,11 +135,10 @@ fun LoanEventSheet(
         },
     )
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         contentWindowInsets = { WindowInsets.systemBars },
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
@@ -296,12 +295,10 @@ fun LoanEventSheet(
             }
 
             if (action != LoanEventAction.WHAT_IF) {
-                OutlinedTextField(
+                TonalTextField(
                     value = note,
                     onValueChange = { note = it.take(200) },
-                    label = { Text(stringResource(R.string.emi_event_note)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(R.string.emi_event_note),
                 )
                 val event = candidate()
                 Button(
@@ -430,15 +427,13 @@ private fun MoneyField(value: String, onChange: (String) -> Unit, label: String)
 
 @Composable
 private fun DecimalField(value: String, onChange: (String) -> Unit, label: String) {
-    OutlinedTextField(
+    TonalTextField(
         value = value,
         onValueChange = { v ->
             val f = v.filter { c -> c.isDigit() || c == '.' }
             if (f.count { it == '.' } <= 1) onChange(f)
         },
-        label = { Text(label) },
-        singleLine = true,
+        label = label,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
     )
 }

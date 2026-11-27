@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.accounts
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,61 +9,72 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.model.AccountType
+import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.domain.spending.NetWorthGroup
 import com.pennywiseai.tracker.domain.spending.NetWorthRange
 import com.pennywiseai.tracker.domain.spending.NetWorthTotal
 import com.pennywiseai.tracker.domain.spending.netWorthGroup
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BalanceChart
 import com.pennywiseai.tracker.ui.components.BalancePoint
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.shownName
+import com.pennywiseai.tracker.ui.icons.iconax.Balance
+import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.Switch
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import com.pennywiseai.tracker.domain.model.AccountType
-import com.pennywiseai.tracker.domain.model.getAccountType
 
 /**
  * What you own minus what you owe, one currency at a time: credit cards and loan
@@ -79,11 +91,8 @@ fun NetWorthScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.net_worth_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.net_worth_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.net_worth_back),
     ) { padding ->
         val loaded = state
         Box(
@@ -94,7 +103,7 @@ fun NetWorthScreen(
             when {
                 loaded == null -> LoadingIndicator(Modifier.align(Alignment.Center))
                 loaded.isEmpty -> PennyWiseEmptyState(
-                    icon = Icons.Default.AccountBalance,
+                    icon = Iconax.Balance,
                     headline = stringResource(R.string.net_worth_empty_headline),
                     description = stringResource(R.string.net_worth_empty_body),
                 )
@@ -125,14 +134,18 @@ private fun NetWorthContent(
         state.accounts.filter { it.netWorthSection == section }.takeIf { it.isNotEmpty() }?.let { section to it }
     }
     var showNotCounted by rememberSaveable { mutableStateOf(false) }
+    // Rows of one section sit the grouped-list gap apart; every other block adds
+    // the difference below itself so sections stay `Spacing.md` apart.
+    val sectionGap = Spacing.md - Spacing.Layout.groupedListGap
 
     LazyColumn(
         contentPadding = PaddingValues(
             start = Dimensions.Padding.content,
             end = Dimensions.Padding.content,
+            top = Spacing.sm,
             bottom = Spacing.Layout.scrollBottomPadding,
         ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
     ) {
         if (state.currencies.size > 1 && state.currency != null) {
             item(key = "currencies") {
@@ -142,26 +155,38 @@ private fun NetWorthContent(
                     onSelect = onSelectCurrency,
                     label = { it },
                     fillMaxWidth = false,
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .padding(bottom = sectionGap)
+                        .horizontalScroll(rememberScrollState()),
                 )
             }
         }
         state.total?.let { total ->
-            item(key = "summary") { SummaryCard(total) }
+            item(key = "summary") { SummaryCard(total, modifier = Modifier.padding(bottom = sectionGap)) }
         }
         // Waits for the trend of the currency the page shows, so it never flashes another's.
         trend?.takeIf { it.currency == state.currency && it.currency != null }?.let { loaded ->
-            item(key = "trend") { TrendCard(loaded, onSelectRange, accountsOnly = state.countsLentBorrowed) }
+            item(key = "trend") {
+                TrendCard(
+                    loaded,
+                    onSelectRange,
+                    accountsOnly = state.countsLentBorrowed,
+                    modifier = Modifier.padding(bottom = sectionGap),
+                )
+            }
         }
         sections.forEach { (section, accounts) ->
             item(key = "header_${section.name}") {
                 SectionHeaderV2(title = stringResource(section.titleRes), modifier = Modifier.animateItem())
             }
-            items(accounts, key = { "account_${it.bankName}_${it.accountLast4}" }) { account ->
+            itemsIndexed(accounts, key = { _, it -> "account_${it.bankName}_${it.accountLast4}" }) { index, account ->
                 AccountLine(
                     account,
+                    position = ListItemPosition.from(index, accounts.size),
                     onClick = { onAccountClick(account.bankName, account.accountLast4) },
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(bottom = if (index == accounts.lastIndex) sectionGap else Spacing.none),
                 )
             }
         }
@@ -172,15 +197,21 @@ private fun NetWorthContent(
                     count = state.notCounted.size,
                     expanded = showNotCounted,
                     onClick = { showNotCounted = !showNotCounted },
-                    modifier = Modifier.animateItem(),
+                    position = if (showNotCounted) ListItemPosition.Top else ListItemPosition.Single,
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(bottom = if (showNotCounted) Spacing.none else sectionGap),
                 )
             }
             if (showNotCounted) {
-                items(state.notCounted, key = { "not_counted_${it.bankName}_${it.accountLast4}" }) { account ->
+                itemsIndexed(state.notCounted, key = { _, it -> "not_counted_${it.bankName}_${it.accountLast4}" }) { index, account ->
                     AccountLine(
                         account,
+                        position = if (index == state.notCounted.lastIndex) ListItemPosition.Bottom else ListItemPosition.Middle,
                         onClick = { onAccountClick(account.bankName, account.accountLast4) },
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier
+                            .animateItem()
+                            .padding(bottom = if (index == state.notCounted.lastIndex) sectionGap else Spacing.none),
                         counted = false,
                     )
                 }
@@ -214,98 +245,130 @@ private val AccountBalanceEntity.netWorthSection: NetWorthSection
 
 /** The "Not counted (n)" row that shows or hides the accounts left out of net worth. */
 @Composable
-private fun NotCountedHeader(count: Int, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    PennyWiseCardV2(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.net_worth_not_counted_header, count),
-                    style = PennyWiseText.rowTitle,
-                )
-                Text(
-                    text = stringResource(R.string.net_worth_not_counted_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Icon(
-                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                contentDescription = stringResource(if (expanded) R.string.accounts_collapse else R.string.accounts_expand),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+private fun NotCountedHeader(
+    count: Int,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    position: ListItemPosition,
+    modifier: Modifier = Modifier,
+) {
+    GroupedRow(position = position, modifier = modifier, onClick = onClick) {
+        IconTile(
+            icon = Iconax.EyeSlash,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            size = Dimensions.Icon.list,
+            glyphSize = Dimensions.Icon.inline,
+        )
+        RowLabels(
+            title = stringResource(R.string.net_worth_not_counted_header, count),
+            subtitle = stringResource(R.string.net_worth_not_counted_hint),
+        )
+        Icon(
+            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            contentDescription = stringResource(if (expanded) R.string.accounts_collapse else R.string.accounts_expand),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 /** The page's one setting: count money lent and borrowed (Loans) in net worth. */
 @Composable
 private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth(), onClick = { onCheckedChange(!checked) }) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.net_worth_count_lent_borrowed), style = PennyWiseText.rowTitle)
-                Text(
-                    text = stringResource(R.string.net_worth_count_lent_borrowed_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
-        }
+    GroupedRow(position = ListItemPosition.Single, onClick = { onCheckedChange(!checked) }) {
+        IconTile(
+            icon = Iconax.Profile2User,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            size = Dimensions.Icon.list,
+            glyphSize = Dimensions.Icon.inline,
+        )
+        RowLabels(
+            title = stringResource(R.string.net_worth_count_lent_borrowed),
+            subtitle = stringResource(R.string.net_worth_count_lent_borrowed_hint),
+            subtitleMaxLines = 3,
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
-/** The one number, then what it's made of. */
+/** The one number, then what it's made of, and how assets weigh against what's owed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryCard(total: NetWorthTotal) {
+private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
     val currency = total.currency
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+    val scheme = MaterialTheme.colorScheme
+    GlassCard(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.net_worth_title),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = scheme.onSurfaceVariant,
         )
-        Text(
+        AmountText(
             text = CurrencyFormatter.formatCurrency(total.net, currency),
-            style = PennyWiseText.amountLarge,
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = PennyWiseText.autoSizeFloor,
-                maxFontSize = PennyWiseText.amountLarge.fontSize,
-            ),
-            modifier = Modifier.padding(top = Spacing.xs),
+            style = PennyWiseText.heroAmount,
+            // Owing more than you hold is the one figure worth a colour here.
+            color = if (total.net.signum() < 0 && !AmountPrivacy.hidden) scheme.expense else scheme.onSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Spacing.xs),
         )
         Text(
             text = stringResource(R.string.net_worth_summary_hint),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = scheme.onSurfaceVariant,
         )
+        // Assets against everything owed, in one currency: a thin split bar.
+        val owed = total.cards.abs() + total.loans.abs() + total.payables.abs()
+        val held = total.assets.abs() + total.receivables.abs()
+        val whole = held + owed
+        if (whole.signum() > 0 && owed.signum() > 0) {
+            val share = held.divide(whole, 4, java.math.RoundingMode.HALF_UP).toFloat()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.md)
+                    .height(Dimensions.Component.progressBarHeight)
+                    .clip(CircleShape),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
+            ) {
+                if (share > 0f) {
+                    Box(
+                        Modifier
+                            .weight(share)
+                            .fillMaxHeight()
+                            .background(scheme.income)
+                    )
+                }
+                if (share < 1f) {
+                    Box(
+                        Modifier
+                            .weight(1f - share)
+                            .fillMaxHeight()
+                            .background(scheme.expense)
+                    )
+                }
+            }
+        }
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Spacing.md),
             horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Figure(stringResource(R.string.net_worth_assets), CurrencyFormatter.formatCurrency(total.assets, currency))
+            Figure(stringResource(R.string.net_worth_assets), CurrencyFormatter.formatCurrency(total.assets, currency), scheme.income)
             if (total.cards.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_cards), CurrencyFormatter.formatCurrency(total.cards.negate(), currency))
+                Figure(stringResource(R.string.net_worth_cards), CurrencyFormatter.formatCurrency(total.cards.negate(), currency), scheme.expense)
             }
             if (total.loans.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_loans), CurrencyFormatter.formatCurrency(total.loans.negate(), currency))
+                Figure(stringResource(R.string.net_worth_loans), CurrencyFormatter.formatCurrency(total.loans.negate(), currency), scheme.expense)
             }
             if (total.receivables.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_lent), CurrencyFormatter.formatCurrency(total.receivables, currency))
+                Figure(stringResource(R.string.net_worth_lent), CurrencyFormatter.formatCurrency(total.receivables, currency), scheme.income)
             }
             if (total.payables.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_borrowed), CurrencyFormatter.formatCurrency(total.payables.negate(), currency))
+                Figure(stringResource(R.string.net_worth_borrowed), CurrencyFormatter.formatCurrency(total.payables.negate(), currency), scheme.expense)
             }
         }
     }
@@ -313,29 +376,29 @@ private fun SummaryCard(total: NetWorthTotal) {
 
 /** Net worth over the chosen range, and how much it moved. */
 @Composable
-private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange) -> Unit, accountsOnly: Boolean = false) {
+private fun TrendCard(
+    trend: NetWorthTrendUiState,
+    onSelectRange: (NetWorthRange) -> Unit,
+    accountsOnly: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val currency = trend.currency ?: return
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Text(
-                text = stringResource(R.string.net_worth_trend_title),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            ConnectedChoiceRow(
-                options = NetWorthRange.entries,
-                selected = trend.range,
-                onSelect = onSelectRange,
-                label = { stringResource(it.labelRes) },
-                fillMaxWidth = false,
-                textStyle = MaterialTheme.typography.labelMedium,
-            )
-        }
+    GlassCard(modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        Text(
+            text = stringResource(R.string.net_worth_trend_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        // On its own row, so a large font never squeezes the title to nothing.
+        ConnectedChoiceRow(
+            options = NetWorthRange.entries,
+            selected = trend.range,
+            onSelect = onSelectRange,
+            label = { stringResource(it.labelRes) },
+            fillMaxWidth = false,
+            textStyle = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(top = Spacing.sm),
+        )
         if (!trend.hasTrend) {
             Text(
                 text = stringResource(R.string.net_worth_trend_empty),
@@ -343,7 +406,7 @@ private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Spacing.md),
             )
-            return@PennyWiseCardV2
+            return@GlassCard
         }
         val first = trend.points.first()
         val change = trend.points.last().net - first.net
@@ -365,7 +428,7 @@ private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange
                 signed,
                 first.date.format(AppDates.pattern("MMM yyyy")),
             ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.tabular(),
             color = changeColor,
             modifier = Modifier.padding(top = Spacing.sm),
         )
@@ -393,44 +456,56 @@ private val NetWorthRange.labelRes: Int
         NetWorthRange.ALL -> R.string.net_worth_trend_range_all
     }
 
-/** An account and what it adds to net worth, or takes off it. */
+/** An account (with its bank's logo) and what it adds to net worth, or takes off it. */
 @Composable
 private fun AccountLine(
     account: AccountBalanceEntity,
+    position: ListItemPosition,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     /** False for an account left out of net worth: its figure is shown muted, unsigned. */
     counted: Boolean = true,
 ) {
     val signed = if (account.isLiability && counted) account.balance.negate() else account.balance
-    PennyWiseCardV2(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Text(
-                text = account.displayLabel,
-                style = PennyWiseText.rowTitle,
-                // Two lines, so a large font still shows the digits that tell two accounts apart.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = CurrencyFormatter.formatCurrency(signed, account.currency),
-                style = PennyWiseText.amountRow,
-                color = if (counted) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
+    val alias = account.alias?.trim()?.takeIf { it.isNotEmpty() }
+    val subtitle = listOfNotNull(
+        account.getAccountType().displayName(),
+        alias?.let { account.bankName },
+        maskedAccountDigits(account.accountLast4)?.takeIf { alias != null },
+    ).joinToString(" · ")
+    GroupedRow(position = position, modifier = modifier, onClick = onClick) {
+        AccountAvatar(account = account, size = Dimensions.Icon.list)
+        RowLabels(
+            title = account.shownName,
+            subtitle = subtitle,
+            // Two lines, so a large font still shows the digits that tell two accounts apart.
+            titleMaxLines = 2,
+            subtitleMaxLines = 1,
+        )
+        Text(
+            text = CurrencyFormatter.formatCurrency(signed, account.currency),
+            style = PennyWiseText.amountRow,
+            color = if (counted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
-private fun Figure(label: String, value: String) {
+private fun Figure(label: String, value: String, dot: Color) {
     Column(Modifier.semantics(mergeDescendants = true) {}) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = value, style = PennyWiseText.amountRow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Box(
+                Modifier
+                    .size(Dimensions.Component.legendDot)
+                    .clip(CircleShape)
+                    .background(dot)
+            )
+            Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(text = value, style = PennyWiseText.amountRow, maxLines = 1)
     }
 }

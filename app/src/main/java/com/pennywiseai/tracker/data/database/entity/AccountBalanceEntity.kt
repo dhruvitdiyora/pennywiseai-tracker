@@ -197,16 +197,19 @@ data class AccountBalanceEntity(
         const val LOAN_TYPE = "LOAN"
 
         /**
-         * Human-readable label for an account. Mobile-money wallets have no
-         * account number (and a blank last4 is meaningless), so show just the
-         * name; otherwise "Name ••1234". Use this everywhere an account is
-         * labelled so the [WALLET_ACCOUNT_MARKER] never leaks into the UI.
+         * Human-readable label for an account: "Name ••1234" when the code ends in
+         * real digits, otherwise just the name. Mobile-money wallets have no account
+         * number, a blank last4 is meaningless, and imported accounts can carry a
+         * placeholder code ("S025") that reads like a broken number when masked —
+         * the same rule as `maskedAccountDigits` in the UI layer. Use this
+         * everywhere an account is labelled so the [WALLET_ACCOUNT_MARKER] never
+         * leaks into the UI.
          */
-        fun accountLabel(name: String, accountLast4: String?): String =
-            if (accountLast4.isNullOrBlank() || accountLast4 == WALLET_ACCOUNT_MARKER) {
-                name
-            } else {
-                "$name ••$accountLast4"
-            }
+        fun accountLabel(name: String, accountLast4: String?): String {
+            val code = accountLast4?.trim().orEmpty()
+            if (code.isEmpty() || code == WALLET_ACCOUNT_MARKER) return name
+            val tail = code.takeLast(4)
+            return if (tail.all(Char::isDigit)) "$name ••$tail" else name
+        }
     }
 }

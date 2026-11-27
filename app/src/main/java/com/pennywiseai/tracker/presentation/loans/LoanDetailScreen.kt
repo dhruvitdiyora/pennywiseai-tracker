@@ -1,18 +1,6 @@
 package com.pennywiseai.tracker.presentation.loans
 
-import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.foundation.background
-import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,38 +8,30 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -60,13 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -75,16 +55,21 @@ import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
-import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import com.pennywiseai.tracker.presentation.people.LiftedHeaderAvatarSize
-import com.pennywiseai.tracker.presentation.people.PersonAvatar
-import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.domain.loan.LoanMath
 import com.pennywiseai.tracker.domain.loan.LoanOverflow
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
+import com.pennywiseai.tracker.presentation.people.LiftedHeaderAvatarSize
+import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
+import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
+import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -92,11 +77,19 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -297,36 +290,36 @@ private fun LoanOverflowMenu(
     Box {
         PeopleTonalActionButton(
             onClick = { showMenu = true },
-            icon = Icons.Default.MoreVert,
+            icon = Icons.Rounded.MoreVert,
             contentDescription = stringResource(R.string.loan_detail_more),
         )
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
-            shape = MaterialTheme.shapes.large,
         ) {
             if (loan.status == LoanStatus.ACTIVE) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.loan_detail_menu_set_expected_return)) },
+                AccountMenuItem(
+                    text = stringResource(R.string.loan_detail_menu_set_expected_return),
+                    icon = Iconax.Edit2,
                     onClick = { showMenu = false; onSetExpectedReturn() },
-                    leadingIcon = { Icon(Icons.Default.Edit, null) }
                 )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.loan_detail_settle)) },
+                AccountMenuItem(
+                    text = stringResource(R.string.loan_detail_settle),
+                    icon = Icons.Rounded.CheckCircle,
                     onClick = { showMenu = false; onSettle() },
-                    leadingIcon = { Icon(Icons.Default.CheckCircle, null) }
                 )
             } else {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.loan_detail_menu_reopen)) },
+                AccountMenuItem(
+                    text = stringResource(R.string.loan_detail_menu_reopen),
+                    icon = Iconax.RefreshArrow01,
                     onClick = { showMenu = false; onReopen() },
-                    leadingIcon = { Icon(Icons.Default.Refresh, null) }
                 )
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.accounts_action_delete), color = MaterialTheme.colorScheme.error) },
+            AccountMenuItem(
+                text = stringResource(R.string.accounts_action_delete),
+                icon = Iconax.Trash,
                 onClick = { showMenu = false; onDelete() },
-                leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) }
+                destructive = true,
             )
         }
     }
@@ -359,13 +352,7 @@ private fun LoanHeroCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        PersonAvatar(
-            initials = initialsOf(loan.personName),
-            color = directionColor,
-            modifier = Modifier.shadow(Spacing.xxs, CircleShape),
-            size = LiftedHeaderAvatarSize,
-            textStyle = MaterialTheme.typography.headlineMedium,
-        )
+        IdentityAvatar(name = loan.personName, size = LiftedHeaderAvatarSize)
         SubtitleTag(
             text = stringResource(
                 if (loan.direction == LoanDirection.LENT) {
@@ -378,10 +365,12 @@ private fun LoanHeroCard(
             modifier = Modifier.padding(top = Spacing.xs),
         )
 
-        Text(
+        AmountText(
             text = CurrencyFormatter.formatCurrency(loan.remainingAmount, loan.currency),
             style = PennyWiseText.heroAmount,
             color = if (settled) scheme.onSurfaceVariant else directionColor,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         Text(
             text = if (settled) {
@@ -397,16 +386,12 @@ private fun LoanHeroCard(
         )
 
         if (!settled) {
-            LinearProgressIndicator(
-                progress = { progress },
+            BudgetProgressTrack(
+                progress = progress,
+                color = scheme.income,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Spacing.xs)
-                    .height(Dimensions.Component.progressBarHeight)
-                    .clip(CircleShape),
-                color = scheme.income,
-                trackColor = scheme.surfaceContainerHighest,
-                drawStopIndicator = {},
+                    .padding(top = Spacing.xs),
             )
         }
 
@@ -551,7 +536,7 @@ private fun LoanTransactionItem(
     val moneyIn = transaction.transactionType == TransactionType.INCOME
     val color = if (moneyIn) scheme.income else scheme.expense
     val sign = if (moneyIn) "+" else "-"
-    val icon = if (moneyIn) Icons.Default.ArrowDownward else Icons.Default.ArrowUpward
+    val icon = if (moneyIn) Iconax.ImportArrow01 else Iconax.ExportArrow01
     val date = transaction.dateTime.format(AppDates.dateFormatter())
     val originalLabel = stringResource(R.string.loan_detail_original_chip)
     val note = transaction.description?.takeIf { it.isNotBlank() }?.let(CurrencyFormatter::maskAmountsIn)

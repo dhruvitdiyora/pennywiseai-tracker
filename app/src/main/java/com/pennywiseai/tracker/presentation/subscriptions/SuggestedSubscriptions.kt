@@ -11,20 +11,18 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,10 +37,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.spending.RecurringSuggestion
+import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -102,7 +101,7 @@ internal fun SuggestedSubscriptionItem(
     PennyWiseCardV2(
         modifier = modifier.fillMaxWidth(),
         onClick = onReview,
-        contentPadding = 0.dp,
+        contentPadding = Dimensions.Padding.none,
     ) {
         Row(
             modifier = Modifier
@@ -111,7 +110,7 @@ internal fun SuggestedSubscriptionItem(
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BrandIcon(merchantName = suggestion.merchantName, category = suggestion.category, size = 40.dp)
+            BrandIcon(merchantName = suggestion.merchantName, category = suggestion.category, size = Dimensions.Icon.list)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = suggestion.merchantName,
@@ -195,11 +194,10 @@ internal fun RecurringSuggestionSheet(
         }
     }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         contentWindowInsets = { WindowInsets.navigationBars },
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         // Scrolls, so a year of payments on a small screen can't push the amount
         // and Track bill out of reach.
@@ -210,7 +208,7 @@ internal fun RecurringSuggestionSheet(
                 .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.md),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BrandIcon(merchantName = suggestion.merchantName, category = suggestion.category, size = 44.dp)
+                BrandIcon(merchantName = suggestion.merchantName, category = suggestion.category, size = Dimensions.Icon.avatarLarge)
                 Spacer(Modifier.width(Spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -274,17 +272,15 @@ internal fun RecurringSuggestionSheet(
             }
             Spacer(Modifier.height(Spacing.md))
 
-            OutlinedTextField(
+            TonalTextField(
                 value = amountText,
                 onValueChange = { amountText = it },
-                label = { Text(stringResource(R.string.subscription_suggestion_sheet_amount, suggestion.currency)) },
-                singleLine = true,
+                label = stringResource(R.string.subscription_suggestion_sheet_amount, suggestion.currency),
                 isError = amount == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 supportingText = if (suggestion.isVariable) {
-                    { Text(stringResource(R.string.subscription_suggestion_sheet_variable_hint)) }
+                    stringResource(R.string.subscription_suggestion_sheet_variable_hint)
                 } else null,
-                modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(Spacing.sm))
             Text(

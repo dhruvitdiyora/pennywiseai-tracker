@@ -1,27 +1,23 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.draw.rotate
-import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.Receipt
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -32,28 +28,34 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.repository.CardRewardsRepository
+import com.pennywiseai.tracker.domain.model.AccountType
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
+import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
+import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.presentation.transactions.TransactionTotalsCard
 import com.pennywiseai.tracker.ui.components.*
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Chart2
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.theme.*
-import com.pennywiseai.tracker.ui.theme.spending
-import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import com.pennywiseai.tracker.data.repository.CardRewardsRepository
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
-import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
-import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +119,7 @@ fun AccountDetailScreen(
                 },
                 actionContent = {
                     if (isCardAccount && onOpenCardBills != null) {
-                        com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton(
+                        PeopleTonalActionButton(
                             onClick = { onOpenCardBills(uiState.bankName, uiState.accountLast4) },
                             icon = Iconax.Receipt1,
                             contentDescription = stringResource(R.string.card_bills_title),
@@ -186,6 +188,9 @@ fun AccountDetailScreen(
                         onSave = viewModel::setCardBill,
                         onClear = viewModel::clearCardBill,
                         onOpenBills = onOpenCardBills?.let { open -> { open(uiState.bankName, uiState.accountLast4) } },
+                        modifier = Modifier
+                            .padding(horizontal = gutter)
+                            .padding(bottom = sectionGap),
                     )
                 }
             }
@@ -264,7 +269,7 @@ fun AccountDetailScreen(
             if (uiState.transactions.isEmpty() && !uiState.isLoading) {
                 item {
                     PennyWiseEmptyState(
-                        icon = Icons.Outlined.Receipt,
+                        icon = Iconax.Receipt1,
                         headline = stringResource(R.string.account_detail_empty_title),
                         description = stringResource(R.string.account_detail_empty_description),
                         modifier = Modifier.padding(horizontal = gutter)
@@ -334,9 +339,9 @@ private fun ExpandableBalanceChart(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ShowChart,
+                        imageVector = Iconax.Chart2,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(Dimensions.Icon.inline)
                     )
                     Text(
@@ -355,7 +360,7 @@ private fun ExpandableBalanceChart(
             }
 
             Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
+                imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = if (isExpanded) stringResource(R.string.accounts_collapse) else stringResource(R.string.accounts_expand),
                 modifier = Modifier
                     .size(Dimensions.Icon.medium)
@@ -441,7 +446,9 @@ private fun AccountBalanceCard(
                 it != AccountBalanceEntity.WALLET_ACCOUNT_MARKER &&
                 !(isCashAccount && it.equals(CASH_ACCOUNT_LAST4, ignoreCase = true))
         }
-        ?.let { last4 -> if (isCardAccount) "•••• •••• •••• $last4" else "••$last4" }
+        // A placeholder code ("S025") is not a number; only real digits are masked.
+        ?.let(::maskedAccountDigits)
+        ?.let { masked -> if (isCardAccount) "•••• •••• •••• ${masked.removePrefix("••")}" else masked }
     val supportingLine = listOfNotNull(bankName.takeIf { alias != null }, maskedNumber)
         .joinToString(" · ")
         .ifBlank { null }
@@ -469,13 +476,13 @@ private fun AccountBalanceCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Spacing.md, end = Spacing.md, top = Spacing.md)
                 )
-                Text(
+                AmountText(
                     text = CurrencyFormatter.formatCurrency(headlineAmount, primaryCurrency),
                     style = PennyWiseText.heroAmount,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = Spacing.md)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.md)
                 )
 
                 // Credit cards: what is owed, and how much of it is billed.
@@ -489,8 +496,8 @@ private fun AccountBalanceCard(
                                 R.string.account_detail_outstanding,
                                 CurrencyFormatter.formatCurrency(balance, primaryCurrency)
                             ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         if (billedOutstanding != null && unbilledOutstanding != null) {
                             Row(
@@ -500,9 +507,9 @@ private fun AccountBalanceCard(
                                 Column {
                                     Text(
                                         text = CurrencyFormatter.formatCurrency(billedOutstanding, primaryCurrency),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.error
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = stringResource(R.string.account_detail_billed),
@@ -513,9 +520,9 @@ private fun AccountBalanceCard(
                                 Column {
                                     Text(
                                         text = CurrencyFormatter.formatCurrency(unbilledOutstanding, primaryCurrency),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.tertiary
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = stringResource(R.string.account_detail_unbilled),

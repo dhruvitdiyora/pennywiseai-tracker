@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,22 +16,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,21 +40,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.isSpecified
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.BrandIcons
@@ -65,6 +64,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /*
@@ -96,6 +96,7 @@ internal fun AccountAvatar(
 }
 
 /** [AccountAvatar] for an account that is not saved yet (the editor's live preview). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AccountAvatar(
     bankName: String,
@@ -112,22 +113,22 @@ internal fun AccountAvatar(
         Box(
             modifier = modifier
                 .size(size)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                .clip(MaterialShapes.Cookie9Sided.toShape())
+                .background(MaterialTheme.colorScheme.loan.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Iconax.WalletMinus,
                 contentDescription = bankName.ifBlank { null },
                 modifier = Modifier.size(Dimensions.Icon.medium),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                tint = MaterialTheme.colorScheme.loan,
             )
         }
     } else if (isCash) {
         Box(
             modifier = modifier
                 .size(size)
-                .clip(CircleShape)
+                .clip(MaterialShapes.Cookie9Sided.toShape())
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -138,6 +139,9 @@ internal fun AccountAvatar(
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
+    } else if (bankName.isNotBlank() && BrandIcons.getIconResource(bankName) == null) {
+        // An unknown bank: its own initials, not the generic "Others" glyph.
+        IdentityAvatar(name = bankName, modifier = modifier, size = size)
     } else {
         BrandIcon(
             merchantName = bankName,
@@ -146,45 +150,6 @@ internal fun AccountAvatar(
             showBackground = true,
         )
     }
-}
-
-/** Never shrink a headline amount below this share of its natural size. */
-private const val FIT_MIN_SCALE = 0.5f
-
-/** Each shrink step while an amount is still wider than its container. */
-private const val FIT_STEP = 0.9f
-
-/**
- * A single-line money figure that shrinks to fit instead of being cut off.
- * A balance that reads "₹1,23,4…" is worse than a smaller, complete one, and
- * at large font scales a headline amount is wider than a phone card.
- */
-@Composable
-internal fun FittedAmountText(
-    text: String,
-    style: TextStyle,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
-    var fontSize by remember(text, style) { mutableStateOf(style.fontSize) }
-    var fits by remember(text, style) { mutableStateOf(false) }
-    Text(
-        text = text,
-        modifier = modifier.drawWithContent { if (fits) drawContent() },
-        color = color,
-        style = style.copy(fontSize = fontSize),
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        onTextLayout = { result ->
-            val canShrink = fontSize.isSpecified && fontSize.value > style.fontSize.value * FIT_MIN_SCALE
-            if (result.didOverflowWidth && canShrink) {
-                fontSize *= FIT_STEP
-            } else {
-                fits = true
-            }
-        },
-    )
 }
 
 /**
@@ -207,15 +172,14 @@ internal fun AccountMoreMenu(
             ),
         ) {
             Icon(
-                imageVector = Icons.Default.MoreHoriz,
+                imageVector = Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(R.string.manage_accounts_more_options),
                 modifier = Modifier.size(Dimensions.Icon.inline),
             )
         }
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = MaterialTheme.shapes.large,
         ) {
             content { expanded = false }
         }
@@ -229,11 +193,13 @@ internal fun AccountMenuItem(
     icon: ImageVector,
     onClick: () -> Unit,
     destructive: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
+        enabled = enabled,
         leadingIcon = {
             Icon(
                 imageVector = icon,
@@ -380,10 +346,9 @@ internal fun AccountCurrencySheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val currencies = remember { CurrencyFormatter.getSupportedCurrencies().sorted() }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = glassSheetContainerColor(),
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
@@ -425,7 +390,7 @@ internal fun AccountCurrencySheet(
                     )
                     if (isSelected) {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = Icons.Rounded.Check,
                             contentDescription = null,
                             modifier = Modifier.size(Dimensions.Icon.inline),
                             tint = titleColor,

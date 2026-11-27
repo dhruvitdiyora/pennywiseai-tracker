@@ -1,8 +1,5 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import androidx.compose.material.icons.Icons
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.ui.icons.iconax.Information
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,15 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -49,38 +41,46 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.data.repository.CardRewards
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardTileRewardsArea
+import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
+import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
+import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.accountBrandTint
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
+import com.pennywiseai.tracker.ui.icons.iconax.Briefcase
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Link
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.data.repository.CardRewards
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardTileRewardsArea
-import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
-import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
-import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
-import com.pennywiseai.tracker.ui.icons.iconax.Chart2
-import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
 
 /**
  * The account identity card shared by bank accounts, credit cards and the live
@@ -167,11 +167,13 @@ internal fun AccountCardShell(
                     menu?.invoke()
                 }
 
-                FittedAmountText(
+                AmountText(
                     text = amount,
                     style = PennyWiseText.heroAmount,
                     color = amountColor ?: onTopColor,
-                    modifier = Modifier.padding(horizontal = Spacing.md),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.md),
                 )
 
                 Spacer(modifier = Modifier.height(Spacing.sm))
@@ -246,17 +248,11 @@ internal fun AccountCardShell(
 /** The small "Business" tag beside an account's name. */
 @Composable
 private fun BusinessBadge() {
-    Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        shape = MaterialTheme.shapes.extraSmall,
-    ) {
-        Text(
-            text = stringResource(R.string.manage_accounts_business_badge),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
-        )
-    }
+    SubtitleTag(
+        text = stringResource(R.string.manage_accounts_business_badge),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        icon = Iconax.Briefcase,
+    )
 }
 
 /**
@@ -327,17 +323,10 @@ private fun AccountOptionMenuItems(account: AccountBalanceEntity, options: Accou
 /** The small "Not counted" tag beside the name of an account left out of net worth. */
 @Composable
 private fun NotCountedBadge() {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = MaterialTheme.shapes.extraSmall,
-    ) {
-        Text(
-            text = stringResource(R.string.account_options_not_counted_badge),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
-        )
-    }
+    SubtitleTag(
+        text = stringResource(R.string.account_options_not_counted_badge),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The account's note under its card's identity strip, one line. */
@@ -462,7 +451,7 @@ internal fun AccountItem(
                             R.string.manage_accounts_menu_mark_business
                         }
                     ),
-                    icon = if (isBusiness) Icons.Default.Person else Icons.Default.Business,
+                    icon = if (isBusiness) Iconax.User else Iconax.Briefcase,
                     onClick = {
                         closeMenu()
                         onSetProfile(
@@ -663,7 +652,7 @@ private fun LinkedCardsSection(
                     }
                     IconButton(onClick = { onUnlinkCard(card.id) }) {
                         Icon(
-                            imageVector = Icons.Default.LinkOff,
+                            imageVector = Icons.Rounded.LinkOff,
                             contentDescription = stringResource(R.string.manage_accounts_unlink_card),
                             modifier = Modifier.size(Dimensions.Icon.inline),
                             tint = scheme.onSurfaceVariant,
@@ -717,13 +706,14 @@ internal fun CreditCardItem(
         // catalog card's name and network once it is picked for rewards.
         subtitle = listOfNotNull(
             catalogCard?.name,
-            stringResource(R.string.manage_accounts_masked_number, card.accountLast4),
+            maskedAccountDigits(card.accountLast4),
             catalogCard?.networks?.firstOrNull()?.let(::networkDisplayName),
         ).joinToString(" \u00b7 "),
         avatar = { AccountAvatar(account = card) },
         modifier = modifier,
         isHidden = isHidden,
-        amountColor = if (card.balance > BigDecimal.ZERO) scheme.error else null,
+        // An outstanding balance is normal on a card; red only once it is over the limit.
+        amountColor = if (creditLimit != null && card.balance > creditLimit) scheme.error else null,
         menu = {
             AccountMoreMenu { closeMenu ->
                 // SMS-tracked accounts reach the edit sheet (name, currency, type)
@@ -795,60 +785,60 @@ internal fun CreditCardItem(
         footer = {
             card.accountNote?.takeIf { it.isNotBlank() }?.let { AccountNoteLine(it) }
             if (creditLimit != null) {
-              // How much of the limit is in use, at a glance: a ring beside the figures.
-              Row(
-                  modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-                  verticalAlignment = Alignment.CenterVertically,
-              ) {
-                UtilisationRing(percent = utilization, color = utilizationColor)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                // How much of the limit is in use, at a glance: a ring beside the figures.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Available Credit
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                    UtilisationRing(percent = utilization, color = utilizationColor)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
-                        Text(
-                            text = stringResource(R.string.manage_accounts_available),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = Spacing.sm),
-                        )
-                        Text(
-                            text = CurrencyFormatter.formatCurrency(available, card.currency),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = scheme.success,
-                        )
-                    }
-                    // Credit Limit with Utilization
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.manage_accounts_credit_limit),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = CurrencyFormatter.formatCurrency(creditLimit, card.currency),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = scheme.onSurface,
-                        )
+                        // Available Credit
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.manage_accounts_available),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = scheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = Spacing.sm),
+                            )
+                            Text(
+                                text = CurrencyFormatter.formatCurrency(available, card.currency),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = scheme.success,
+                            )
+                        }
+                        // Credit Limit with Utilization
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.manage_accounts_credit_limit),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = scheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = CurrencyFormatter.formatCurrency(creditLimit, card.currency),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = scheme.onSurface,
+                            )
+                        }
                     }
                 }
-              }
             } else {
                 Text(
                     text = stringResource(R.string.manage_accounts_credit_limit_prompt),
@@ -1020,7 +1010,7 @@ internal fun OrphanedCardItem(
 
             FilledTonalButton(onClick = { showLinkDialog = true }) {
                 Icon(
-                    imageVector = Icons.Default.Link,
+                    imageVector = Iconax.Link,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small),
                 )

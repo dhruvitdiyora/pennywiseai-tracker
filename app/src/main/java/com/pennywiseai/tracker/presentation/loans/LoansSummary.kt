@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -36,7 +33,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
+import com.pennywiseai.tracker.ui.icons.iconax.DirectboxSend
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -73,12 +74,6 @@ internal fun loanBalancesByCurrency(activeLoans: List<LoanEntity>): List<Currenc
         )
     }
 }
-
-/** How strongly a tile's colour washes its background (Cashiro's `LoanSummaryItem`). */
-private const val TILE_TINT_ALPHA = 0.2f
-
-/** The de-emphasised decimals of the headline figure (Cashiro's `Alpha.faint`). */
-private const val DECIMAL_ALPHA = 0.65f
 
 /** Zero reads quieter than money (Cashiro dims a zero headline the same way). */
 private const val ZERO_ALPHA = 0.65f
@@ -151,8 +146,8 @@ internal fun LoanSummaryCard(
                 SummaryTile(
                     label = stringResource(R.string.loans_owed_to_you),
                     amount = CurrencyFormatter.formatCurrency(totalLent, currency),
-                    color = scheme.primary,
-                    icon = Icons.Default.ArrowUpward,
+                    color = loanDirectionColor(LoanDirection.LENT),
+                    icon = Iconax.DirectboxSend,
                     faces = lentFaces,
                     modifier = Modifier
                         .weight(1f)
@@ -161,8 +156,8 @@ internal fun LoanSummaryCard(
                 SummaryTile(
                     label = stringResource(R.string.loans_you_owe),
                     amount = CurrencyFormatter.formatCurrency(totalBorrowed, currency),
-                    color = scheme.secondary,
-                    icon = Icons.Default.ArrowDownward,
+                    color = loanDirectionColor(LoanDirection.BORROWED),
+                    icon = Iconax.DirectboxReceive,
                     faces = borrowedFaces,
                     modifier = Modifier
                         .weight(1f)
@@ -196,26 +191,26 @@ private fun NetFigure(amount: BigDecimal, currency: String) {
     val (whole, decimal) = remember(formatted) { splitDecimalPart(formatted) }
     val isZero = amount.signum() == 0
     Row(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = formatted },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { contentDescription = formatted },
         verticalAlignment = Alignment.Bottom,
     ) {
-        Text(
+        // The hero money style, shrinking to fit rather than ellipsizing a large balance.
+        AmountText(
             text = whole,
-            // Cashiro's 44sp balance figure; tabular so digits keep their width.
-            style = MaterialTheme.typography.displayMedium.copy(
-                fontWeight = FontWeight.Bold,
-                fontFeatureSettings = "tnum",
-            ),
+            style = PennyWiseText.heroAmount,
+            fontWeight = FontWeight.Bold,
             color = if (isZero) scheme.onSurface.copy(alpha = ZERO_ALPHA) else scheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         if (decimal.isNotEmpty()) {
             Text(
                 text = decimal,
                 modifier = Modifier.padding(bottom = Spacing.xs),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
-                color = scheme.onSurfaceVariant.copy(alpha = DECIMAL_ALPHA),
+                style = PennyWiseText.amountHeadline,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }
@@ -280,7 +275,7 @@ private fun SummaryTile(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(Dimensions.Glass.heroRadius),
-        color = color.copy(alpha = TILE_TINT_ALPHA),
+        color = color.copy(alpha = Dimensions.Alpha.tonalIconContainer),
     ) {
         Column(
             modifier = Modifier.padding(Spacing.md),
@@ -294,7 +289,7 @@ private fun SummaryTile(
                     modifier = Modifier
                         .size(Dimensions.Icon.inline)
                         .clip(RoundedCornerShape(ICON_CHIP_RADIUS))
-                        .background(color.copy(alpha = TILE_TINT_ALPHA)),
+                        .background(color.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -309,24 +304,18 @@ private fun SummaryTile(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
+            // Both tiles use one style, so neither side reads smaller or dimmer;
+            // a long figure shrinks to fit instead of wrapping or being cut off.
+            AmountText(
                 text = amount,
-                // A long figure steps down a size and wraps rather than being cut off:
-                // a truncated amount of money is worse than a smaller one.
-                style = if (amount.length > LONG_AMOUNT_LENGTH) {
-                    MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                } else {
-                    MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFeatureSettings = "tnum",
-                    )
-                },
+                style = PennyWiseText.amountMedium,
+                fontWeight = FontWeight.ExtraBold,
                 color = color,
-                maxLines = 2,
+                modifier = Modifier.fillMaxWidth(),
             )
             if (faces.isNotEmpty()) {
                 Spacer(modifier = Modifier.weight(1f))
@@ -340,8 +329,6 @@ private fun SummaryTile(
 }
 
 private val ICON_CHIP_RADIUS = Spacing.xs + Spacing.xxs
-
-private const val LONG_AMOUNT_LENGTH = 11
 
 @Composable
 private fun CurrencyBalanceRow(balance: CurrencyBalance) {

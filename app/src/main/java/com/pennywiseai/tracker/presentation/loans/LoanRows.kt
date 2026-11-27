@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -25,15 +24,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,12 +40,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
@@ -55,13 +54,17 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
-import com.pennywiseai.tracker.presentation.people.PersonAvatar
-import com.pennywiseai.tracker.presentation.people.initialsOf
+import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.SubtitleTag
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -97,50 +100,32 @@ internal fun loanRepaidFraction(loan: LoanEntity): Float =
         0f
     }
 
-/** The accent a person's avatar falls back to: their first open balance's direction, neutral once settled. */
-@Composable
-internal fun LoanPerson.accentColor(): Color =
-    net.values.firstOrNull()?.let { loanBalanceColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant
-
 /**
- * A person's avatar on the lend & borrow screens. A linked contact gets
- * Cashiro's solid circle in the contact's own colour; a name without a contact
- * keeps the direction-tinted initials, so the colour still means something.
+ * A person's avatar on the lend & borrow screens: the app's identity avatar,
+ * filled with the linked contact's own colour when they picked one, else the
+ * name's stable hue, so the same person looks the same on every screen.
  */
 @Composable
 internal fun LoanPersonAvatar(
     name: String,
     contact: LoanContactStyle?,
-    accent: Color,
     modifier: Modifier = Modifier,
     size: Dp = Dimensions.Icon.avatar,
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    shape: Shape = MaterialShapes.Cookie9Sided.toShape(),
 ) {
-    if (contact != null) {
-        PersonAvatar(
-            initials = initialsOf(name),
-            color = parseProfileColor(contact.color, MaterialTheme.colorScheme.primary),
-            modifier = modifier,
-            size = size,
-            textStyle = textStyle,
-        )
-    } else {
-        PersonAvatar(
-            initials = initialsOf(name),
-            color = accent,
-            modifier = modifier,
-            size = size,
-            textStyle = textStyle,
-            tinted = true,
-        )
-    }
+    IdentityAvatar(
+        name = name,
+        modifier = modifier,
+        size = size,
+        colorHex = contact?.color,
+        shape = shape,
+    )
 }
 
 /** One face in a [LoanAvatarStack]. */
 internal data class LoanAvatarFace(
     val name: String,
     val contact: LoanContactStyle?,
-    val accent: Color,
 )
 
 /**
@@ -177,9 +162,8 @@ internal fun LoanAvatarStack(
                 LoanPersonAvatar(
                     name = face.name,
                     contact = face.contact,
-                    accent = face.accent,
                     size = faceSize,
-                    textStyle = MaterialTheme.typography.labelSmall,
+                    shape = CircleShape,
                 )
             }
         }
@@ -257,11 +241,7 @@ fun LoanListItem(
         onClick = onClick,
         leadingContent = {
             if (showPerson) {
-                PersonAvatar(
-                    initials = initialsOf(loan.personName),
-                    color = directionColor,
-                    tinted = true,
-                )
+                IdentityAvatar(name = loan.personName, size = Dimensions.Icon.avatar)
             } else {
                 Box(
                     modifier = Modifier
@@ -272,9 +252,9 @@ fun LoanListItem(
                 ) {
                     Icon(
                         imageVector = if (loan.direction == LoanDirection.LENT) {
-                            Icons.Default.ArrowUpward
+                            Iconax.ExportArrow01
                         } else {
-                            Icons.Default.ArrowDownward
+                            Iconax.ImportArrow01
                         },
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.inline),
@@ -295,15 +275,10 @@ fun LoanListItem(
                     }
                 }
                 if (!settled) {
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(Spacing.xs)
-                            .clip(CircleShape),
+                    BudgetProgressTrack(
+                        progress = progress,
                         color = MaterialTheme.colorScheme.income,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        drawStopIndicator = {},
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -382,7 +357,6 @@ internal fun LoanPersonBlock(
                 LoanPersonAvatar(
                     name = person.name,
                     contact = contact,
-                    accent = person.accentColor(),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -416,7 +390,10 @@ internal fun LoanPersonBlock(
                         )
                     }
                 }
+                // At most half the row, so a long balance never squeezes the
+                // name into breaking mid-word; the figure shrinks to fit instead.
                 Column(
+                    modifier = Modifier.weight(1f, fill = false),
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                 ) {
@@ -435,21 +412,21 @@ internal fun LoanPersonBlock(
                         // One line per currency: balances in different currencies are never added.
                         person.net.values.forEach { money ->
                             val formatted = CurrencyFormatter.formatCurrency(money.amount.abs(), money.currency)
-                            Text(
+                            AmountText(
                                 text = stringResource(
                                     if (money.isOwedToYou) R.string.loans_person_owes_you else R.string.loans_person_you_owe,
                                     formatted,
                                 ),
-                                style = MaterialTheme.typography.bodyLarge,
+                                style = PennyWiseText.amountRow,
                                 fontWeight = FontWeight.SemiBold,
                                 color = loanBalanceColor(money),
-                                maxLines = 1,
+                                textAlign = TextAlign.End,
                             )
                         }
                     }
                 }
                 Icon(
-                    imageVector = Icons.Default.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     modifier = Modifier
                         .size(Dimensions.Icon.inline)

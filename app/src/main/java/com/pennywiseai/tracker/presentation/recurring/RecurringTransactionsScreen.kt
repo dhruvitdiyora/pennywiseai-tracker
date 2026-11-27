@@ -1,7 +1,10 @@
 package com.pennywiseai.tracker.presentation.recurring
 
-import androidx.compose.material3.ExposedDropdownMenu
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,23 +32,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EventRepeat
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -65,7 +65,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,33 +77,42 @@ import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringFrequency
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.add.AddChoiceChip
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
+import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.CategoryMenuItems
-import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
-import com.pennywiseai.tracker.ui.components.pickerDefault
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pickerDefault
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotShape
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -119,7 +127,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
-import com.pennywiseai.tracker.utils.AppDates
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,6 +148,7 @@ fun RecurringTransactionsScreen(
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
+    val fabVisible by rememberFabStackVisible(lazyListState)
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
 
@@ -163,11 +171,18 @@ fun RecurringTransactionsScreen(
             )
         },
         floatingActionButton = {
-            PeopleExtendedFab(
-                label = stringResource(R.string.recurring_fab_label),
-                onClick = { editing = RecurringFormState(currency = baseCurrency) },
-                expanded = fabExpanded
-            )
+            // Hidden while scrolling forward so it never rests on a row's amount.
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut()
+            ) {
+                PeopleExtendedFab(
+                    label = stringResource(R.string.recurring_fab_label),
+                    onClick = { editing = RecurringFormState(currency = baseCurrency) },
+                    expanded = fabExpanded
+                )
+            }
         }
     ) { padding ->
         if (templates.isEmpty()) {
@@ -179,7 +194,7 @@ fun RecurringTransactionsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 PennyWiseEmptyState(
-                    icon = Icons.Default.EventRepeat,
+                    icon = Iconax.RefreshCircle,
                     headline = stringResource(R.string.recurring_empty_title),
                     description = stringResource(R.string.recurring_empty_hint),
                     mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bell, interactive = true) }
@@ -199,7 +214,7 @@ fun RecurringTransactionsScreen(
                 start = Dimensions.Padding.content,
                 end = Dimensions.Padding.content,
                 top = Dimensions.Padding.content + padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + Dimensions.Component.fabScrollClearance
+                bottom = padding.calculateBottomPadding() + Dimensions.Component.fabStackScrollClearance
             ),
             // Rows of a section sit 2dp apart as one connected block; the summary
             // and headers carry their own spacing.
@@ -259,7 +274,6 @@ fun RecurringTransactionsScreen(
             onSave = { viewModel.save(it); editing = null }
         )
     }
-
 }
 
 @Composable
@@ -323,23 +337,14 @@ private fun RecurringSummaryCard(
                     color = scheme.onSurfaceVariant
                 )
             }
-            Box(
-                modifier = Modifier
-                    .padding(start = Spacing.sm)
-                    .size(Dimensions.Icon.list)
-                    .background(
-                        color = scheme.tertiaryContainer.copy(alpha = Dimensions.Alpha.medium),
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.EventRepeat,
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimensions.Icon.medium),
-                    tint = scheme.onTertiaryContainer
-                )
-            }
+            IconTile(
+                icon = Iconax.RefreshCircle,
+                containerColor = scheme.surfaceContainerHighest,
+                contentColor = scheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = Spacing.sm),
+                size = Dimensions.Icon.list,
+                glyphSize = Dimensions.Icon.inline
+            )
         }
 
         Row(
@@ -353,7 +358,7 @@ private fun RecurringSummaryCard(
                 label = stringResource(R.string.recurring_expense),
                 value = stringResource(R.string.recurring_tile_scheduled, expenseCount),
                 color = scheme.expense,
-                icon = Icons.AutoMirrored.Filled.TrendingDown,
+                icon = Iconax.ExportArrow01,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -362,7 +367,7 @@ private fun RecurringSummaryCard(
                 label = stringResource(R.string.recurring_income),
                 value = stringResource(R.string.recurring_tile_scheduled, incomeCount),
                 color = scheme.income,
-                icon = Icons.AutoMirrored.Filled.TrendingUp,
+                icon = Iconax.ImportArrow01,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -514,7 +519,7 @@ internal fun RecurringItem(
                 ) {
                     SubtitleTag(
                         text = template.frequency.label(),
-                        color = scheme.tertiary
+                        color = scheme.primary
                     )
                     if (categoryName != null) {
                         val categoryColor = CategoryMapping.colorFor(categoryName)
@@ -540,11 +545,16 @@ internal fun RecurringItem(
                 }
             }
 
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
+            // Capped so a long figure shrinks to fit instead of squeezing the name.
+            Column(
+                modifier = Modifier.weight(AMOUNT_COLUMN_WEIGHT, fill = false),
+                horizontalAlignment = Alignment.End
+            ) {
+                AmountText(
                     text = CurrencyFormatter.formatCurrency(template.amount, template.currency),
                     style = PennyWiseText.amountRow,
-                    color = amountColor
+                    color = amountColor,
+                    textAlign = TextAlign.End
                 )
                 Text(
                     text = stringResource(
@@ -565,53 +575,41 @@ internal fun RecurringItem(
                     modifier = Modifier.size(Dimensions.Component.minTouchTarget)
                 ) {
                     Icon(
-                        Icons.Default.MoreVert,
+                        Icons.Rounded.MoreVert,
                         contentDescription = stringResource(R.string.recurring_more_options)
                     )
                 }
-                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                stringResource(
-                                    if (template.isActive) {
-                                        R.string.recurring_pause
-                                    } else {
-                                        R.string.recurring_resume
-                                    }
-                                )
-                            )
-                        },
+                PennyWiseDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    AccountMenuItem(
+                        text = stringResource(
+                            if (template.isActive) {
+                                R.string.recurring_pause
+                            } else {
+                                R.string.recurring_resume
+                            }
+                        ),
+                        icon = if (template.isActive) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         onClick = {
                             showMenu = false
                             onToggleActive(!template.isActive)
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.recurring_edit)) },
+                    AccountMenuItem(
+                        text = stringResource(R.string.recurring_edit),
+                        icon = Iconax.Edit2,
                         onClick = {
                             showMenu = false
                             onEdit()
                         }
                     )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                stringResource(R.string.recurring_delete),
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        },
+                    AccountMenuItem(
+                        text = stringResource(R.string.recurring_delete),
+                        icon = Iconax.Trash,
                         onClick = {
                             showMenu = false
                             showDeleteConfirm = true
-                        }
+                        },
+                        destructive = true
                     )
                 }
             }
@@ -619,30 +617,15 @@ internal fun RecurringItem(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(stringResource(R.string.recurring_delete_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.recurring_delete_message,
-                        displayName
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete() }) {
-                    Text(
-                        stringResource(R.string.recurring_delete),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text(stringResource(R.string.recurring_cancel))
-                }
-            }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.recurring_delete_title),
+            message = stringResource(R.string.recurring_delete_message, displayName),
+            confirmLabel = stringResource(R.string.recurring_delete),
+            onConfirm = { showDeleteConfirm = false; onDelete() },
+            dismissLabel = stringResource(R.string.recurring_cancel),
+            onDismiss = { showDeleteConfirm = false },
+            icon = Iconax.Trash,
+            destructive = true
         )
     }
 }
@@ -683,12 +666,9 @@ internal fun RecurringEditorDialog(
     val hasDayField = state.frequency != RecurringFrequency.DAILY
     val frequencyPosition = if (hasDayField) ListItemPosition.Middle else ListItemPosition.Bottom
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The fields are tonal (surfaceContainerLow), so the sheet sits one step
-        // lighter to let them read as raised fields.
-        containerColor = glassSheetContainerColor()
     ) {
         Column(
             modifier = Modifier
@@ -782,7 +762,9 @@ internal fun RecurringEditorDialog(
                     )
                     ExposedDropdownMenu(
                         expanded = categoryExpanded,
-                        onDismissRequest = { categoryExpanded = false }
+                        onDismissRequest = { categoryExpanded = false },
+                        shape = MaterialTheme.shapes.large,
+                        containerColor = MenuDefaults.containerColor
                     ) {
                         CategoryMenuItems(
                             categories = categories,
@@ -811,7 +793,9 @@ internal fun RecurringEditorDialog(
                     )
                     ExposedDropdownMenu(
                         expanded = freqExpanded,
-                        onDismissRequest = { freqExpanded = false }
+                        onDismissRequest = { freqExpanded = false },
+                        shape = MaterialTheme.shapes.large,
+                        containerColor = MenuDefaults.containerColor
                     ) {
                         RecurringFrequency.entries.forEach { freq ->
                             DropdownMenuItem(
@@ -856,7 +840,9 @@ internal fun RecurringEditorDialog(
                             )
                             ExposedDropdownMenu(
                                 expanded = dowExpanded,
-                                onDismissRequest = { dowExpanded = false }
+                                onDismissRequest = { dowExpanded = false },
+                                shape = MaterialTheme.shapes.large,
+                                containerColor = MenuDefaults.containerColor
                             ) {
                                 dayOfWeekNames.forEachIndexed { index, name ->
                                     DropdownMenuItem(
@@ -928,3 +914,6 @@ internal fun RecurringEditorDialog(
         }
     }
 }
+
+/** A row's amount column may take at most this share against the name column's 1. */
+private const val AMOUNT_COLUMN_WEIGHT = 0.6f

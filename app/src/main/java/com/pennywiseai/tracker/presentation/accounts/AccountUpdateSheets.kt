@@ -4,27 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -36,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,8 +39,12 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.NumberPad
 import com.pennywiseai.tracker.ui.components.NumberPadInputState
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.evaluateNumberExpression
 import com.pennywiseai.tracker.ui.components.formatNumberPadResult
+import com.pennywiseai.tracker.ui.icons.iconax.ArrowLeft02
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -75,11 +73,9 @@ internal fun UpdateBalanceDialog(
     }
     val result = evaluateNumberExpression(inputState.expression)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The amount summary is tonal, so the sheet sits one step lighter.
-        containerColor = glassSheetContainerColor(),
         modifier = Modifier.testTag("account_update_balance_sheet"),
     ) {
         Column(
@@ -170,10 +166,9 @@ internal fun UpdateCreditCardDialog(
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = glassSheetContainerColor(),
         modifier = Modifier.testTag("account_update_credit_sheet"),
     ) {
         Column(
@@ -201,14 +196,9 @@ internal fun UpdateCreditCardDialog(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LinearProgressIndicator(
-                progress = { step / CREDIT_UPDATE_STEPS.toFloat() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(Dimensions.Component.progressBarHeight)
-                    .clip(CircleShape),
+            BudgetProgressTrack(
+                progress = step / CREDIT_UPDATE_STEPS.toFloat(),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
 
             val isOutstandingStep = step == 1
@@ -317,7 +307,7 @@ private fun AccountUpdateSheetHeader(
         if (onBack != null) {
             AccountSheetIconButton(
                 onClick = onBack,
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                icon = Iconax.ArrowLeft02,
                 contentDescription = stringResource(R.string.account_update_back),
             )
         }
@@ -340,7 +330,7 @@ private fun AccountUpdateSheetHeader(
         }
         AccountSheetIconButton(
             onClick = onDismiss,
-            icon = Icons.Default.Close,
+            icon = Icons.Rounded.Close,
             contentDescription = stringResource(R.string.account_update_cancel),
         )
     }

@@ -1,30 +1,11 @@
 package com.pennywiseai.tracker.presentation.groups
 
-import androidx.compose.foundation.layout.Row
-import com.pennywiseai.tracker.ui.theme.PennyWiseText
-import com.pennywiseai.tracker.presentation.loans.accentColor
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import com.pennywiseai.tracker.data.repository.GroupTotals
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
-import com.pennywiseai.tracker.ui.theme.investment
-import com.pennywiseai.tracker.ui.theme.income
-import com.pennywiseai.tracker.ui.theme.spending
-import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.utils.Money
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.ButtonDefaults
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,25 +19,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -69,24 +45,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.repository.GroupTotals
+import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleSearchField
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.presentation.transactions.ExportTransactionsDialog
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -135,41 +131,31 @@ fun TransactionGroupDetailScreen(
                         Box(modifier = Modifier.padding(end = Dimensions.Padding.content)) {
                             PeopleTonalActionButton(
                                 onClick = { showMenu = true },
-                                icon = Icons.Default.MoreVert,
+                                icon = Icons.Rounded.MoreVert,
                                 contentDescription = stringResource(R.string.group_detail_more),
                                 endPadding = Dimensions.Padding.none
                             )
-                            DropdownMenu(
+                            PennyWiseDropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false }
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.group_detail_edit)) },
-                                    onClick = { showMenu = false; viewModel.showEditDialog() },
-                                    leadingIcon = { Icon(Icons.Default.Edit, null) }
+                                AccountMenuItem(
+                                    text = stringResource(R.string.group_detail_edit),
+                                    icon = Iconax.Edit2,
+                                    onClick = { showMenu = false; viewModel.showEditDialog() }
                                 )
                                 if (uiState.linkedTransactions.isNotEmpty()) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.group_detail_export_csv)) },
-                                        onClick = { showMenu = false; showExportDialog = true },
-                                        leadingIcon = { Icon(Icons.Default.FileDownload, null) }
+                                    AccountMenuItem(
+                                        text = stringResource(R.string.group_detail_export_csv),
+                                        icon = Iconax.ExportArrow01,
+                                        onClick = { showMenu = false; showExportDialog = true }
                                     )
                                 }
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            stringResource(R.string.group_delete),
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
+                                AccountMenuItem(
+                                    text = stringResource(R.string.group_delete),
+                                    icon = Iconax.Trash,
                                     onClick = { showMenu = false; viewModel.showDeleteDialog() },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Delete,
-                                            null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    }
+                                    destructive = true
                                 )
                             }
                         }
@@ -318,7 +304,7 @@ fun TransactionGroupDetailScreen(
                     ) {
                         IconButton(onClick = { viewModel.removeTransaction(txn.id) }) {
                             Icon(
-                                Icons.Default.RemoveCircleOutline,
+                                Icons.Rounded.RemoveCircleOutline,
                                 contentDescription = stringResource(R.string.group_detail_remove_from_group),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(Dimensions.Icon.inline)
@@ -329,7 +315,7 @@ fun TransactionGroupDetailScreen(
             } else {
                 item(key = "empty") {
                     PennyWiseEmptyState(
-                        icon = Icons.Default.AddCircleOutline,
+                        icon = Icons.Rounded.AddCircleOutline,
                         headline = stringResource(R.string.group_detail_empty_title),
                         description = stringResource(R.string.group_detail_empty_hint)
                     )
@@ -371,20 +357,15 @@ fun TransactionGroupDetailScreen(
 
     // Delete dialog
     if (uiState.showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { viewModel.hideDeleteDialog() },
-            title = { Text(stringResource(R.string.group_detail_delete_title)) },
-            text = { Text(stringResource(R.string.group_detail_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.deleteGroup() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.group_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.hideDeleteDialog() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.group_cancel))
-                }
-            }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.group_detail_delete_title),
+            message = stringResource(R.string.group_detail_delete_message),
+            confirmLabel = stringResource(R.string.group_delete),
+            onConfirm = { viewModel.deleteGroup() },
+            dismissLabel = stringResource(R.string.group_cancel),
+            onDismiss = { viewModel.hideDeleteDialog() },
+            icon = Iconax.Trash,
+            destructive = true
         )
     }
 }
@@ -405,13 +386,9 @@ private fun AddTransactionToGroupSheet(
 ) {
     val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The rows are tonal (surfaceContainerLow), so the sheet sits one step
-        // lighter to let them read as raised.
-        containerColor = glassSheetContainerColor(),
-        dragHandle = { BottomSheetDefaults.DragHandle() }
     ) {
         Column(
             modifier = Modifier
@@ -468,7 +445,7 @@ private fun AddTransactionToGroupSheet(
                             showYear = false
                         ) {
                             Icon(
-                                Icons.Default.AddCircleOutline,
+                                Icons.Rounded.AddCircleOutline,
                                 contentDescription = stringResource(R.string.group_detail_picker_add),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(Dimensions.Icon.inline)
