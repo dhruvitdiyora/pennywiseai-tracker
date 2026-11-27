@@ -122,6 +122,7 @@ import com.pennywiseai.tracker.ui.theme.purple_dark
 import com.pennywiseai.tracker.ui.theme.purple_light
 import com.pennywiseai.tracker.ui.theme.red_dark
 import com.pennywiseai.tracker.ui.theme.red_light
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
 import com.pennywiseai.tracker.ui.theme.yellow_dark
@@ -1044,10 +1045,14 @@ internal fun AiChatSettingsItem(
                         Icon(
                             Icons.Rounded.CheckCircle,
                             contentDescription = stringResource(R.string.settings_ai_downloaded),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.success,
                             modifier = Modifier.size(Dimensions.Icon.medium)
                         )
-                        TextButton(onClick = onDelete, shapes = ButtonDefaults.shapes()) {
+                        TextButton(
+                            onClick = onDelete,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            shapes = ButtonDefaults.shapes()
+                        ) {
                             Text(stringResource(R.string.settings_ai_delete))
                         }
                     }

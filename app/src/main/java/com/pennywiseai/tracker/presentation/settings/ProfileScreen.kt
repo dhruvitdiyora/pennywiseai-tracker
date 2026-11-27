@@ -48,6 +48,7 @@ import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.ui.components.ColorPickerContent
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
@@ -253,17 +254,16 @@ private fun ProfileRow(
 ) {
     val isBuiltIn = profile.id == ProfileEntity.PERSONAL_ID ||
         profile.id == ProfileEntity.BUSINESS_ID
-    val fallback = MaterialTheme.colorScheme.primary
     GlassGroupedRow(
         position = position,
         onClick = onClick,
         minHeight = Dimensions.Component.listItemMinHeightTwoLine,
     ) {
-        Surface(
-            modifier = Modifier.size(Dimensions.Icon.avatar),
-            shape = CircleShape,
-            color = parseProfileColor(profile.colorHex, fallback),
-        ) {}
+        IdentityAvatar(
+            name = profile.name,
+            size = Dimensions.Icon.avatar,
+            colorHex = profile.colorHex,
+        )
         RowLabels(
             title = profile.name,
             subtitle = stringResource(
