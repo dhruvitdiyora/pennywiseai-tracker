@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -80,11 +79,11 @@ import com.pennywiseai.tracker.ui.animations.staggerDelayMs
 import com.pennywiseai.tracker.ui.components.*
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
@@ -248,8 +247,6 @@ fun SubscriptionsScreen(
     }
 
     // Scroll behaviors for collapsible TopAppBar
-    val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
-    val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
     val fabVisible by rememberFabStackVisible(lazyListState)
@@ -325,25 +322,13 @@ fun SubscriptionsScreen(
         }
     }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
+    PennyWiseScaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehaviorSmall,
-                scrollBehaviorLarge = scrollBehaviorLarge,
-                title = stringResource(R.string.subscriptions_title),
-                hasBackButton = true,
-                navigationContent = {
-                    TonalNavigationButton(
-                        onClick = onNavigateBack,
-                        contentDescription = stringResource(R.string.subscriptions_back)
-                    )
-                },
-                hazeState = hazeState
-            )
-        },
+        title = stringResource(R.string.subscriptions_title),
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.subscriptions_back),
+        hazeState = hazeState,
         floatingActionButton = {
             // A square "+" like Cashiro's, in the same container tone as the
             // other primary actions; hidden while scrolling forward so it never

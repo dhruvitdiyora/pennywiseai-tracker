@@ -38,11 +38,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -55,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -71,11 +68,10 @@ import com.pennywiseai.tracker.domain.goals.monthlyDisplay
 import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.GoalRing
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -139,44 +135,30 @@ fun GoalDetailScreen(
     val progress = detail?.progress
     fun open(m: MoneySheetMode) { viewModel.resetSheet(); mode = m }
 
-    val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
-    val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
+    PennyWiseScaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehaviorSmall,
-                scrollBehaviorLarge = scrollBehaviorLarge,
-                title = progress?.goal?.name.orEmpty(),
-                hasBackButton = true,
-                navigationContent = {
-                    TonalNavigationButton(
-                        onClick = onNavigateBack,
-                        contentDescription = stringResource(R.string.goal_back),
-                    )
-                },
-                actionContent = {
-                    if (progress != null) {
-                        PeopleTonalActionButton(
-                            onClick = { onShare(progress.goal.id) },
-                            icon = Iconax.Share,
-                            contentDescription = stringResource(R.string.goal_share),
-                        )
-                        GoalOverflowMenu(
-                            progress = progress,
-                            onEdit = { onEdit(progress.goal.id) },
-                            onRepeat = { viewModel.repeatForNextYear(onCreated = onOpenGoal) },
-                            onArchive = { viewModel.setArchived(progress.status != GoalStatus.ARCHIVED) },
-                            onDelete = { showDelete = true },
-                        )
-                    }
-                },
-                hazeState = hazeState,
-            )
+        title = progress?.goal?.name.orEmpty(),
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.goal_back),
+        actions = {
+            if (progress != null) {
+                PeopleTonalActionButton(
+                    onClick = { onShare(progress.goal.id) },
+                    icon = Iconax.Share,
+                    contentDescription = stringResource(R.string.goal_share),
+                )
+                GoalOverflowMenu(
+                    progress = progress,
+                    onEdit = { onEdit(progress.goal.id) },
+                    onRepeat = { viewModel.repeatForNextYear(onCreated = onOpenGoal) },
+                    onArchive = { viewModel.setArchived(progress.status != GoalStatus.ARCHIVED) },
+                    onDelete = { showDelete = true },
+                )
+            }
         },
+        hazeState = hazeState,
     ) { padding ->
         if (detail == null || progress == null) {
             Box(
@@ -186,7 +168,7 @@ fun GoalDetailScreen(
                     .padding(padding),
                 contentAlignment = Alignment.Center,
             ) { LoadingIndicator() }
-            return@Scaffold
+            return@PennyWiseScaffold
         }
         GoalDetailContent(
             detail = detail,
