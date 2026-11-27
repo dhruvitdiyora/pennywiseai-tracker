@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -34,8 +34,8 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.GroupSummary
 import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
-import com.pennywiseai.tracker.presentation.people.PersonAvatar
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
@@ -105,7 +105,7 @@ fun TransactionGroupsScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    LoadingIndicator()
                 }
             }
 
@@ -226,12 +226,7 @@ private fun GroupRow(
         minHeight = Dimensions.Component.listItemMinHeightTwoLine,
         horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
     ) {
-        PersonAvatar(
-            initials = summary.group.name.take(1).uppercase().ifEmpty { "?" },
-            color = scheme.primary,
-            size = Dimensions.Icon.avatarLarge,
-            tinted = true
-        )
+        IdentityAvatar(name = summary.group.name.ifBlank { "?" }, size = Dimensions.Icon.avatarLarge)
 
         Column(
             modifier = Modifier.weight(1f),

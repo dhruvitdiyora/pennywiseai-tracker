@@ -42,14 +42,15 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.presentation.accounts.glassRowColor
-import com.pennywiseai.tracker.presentation.people.PersonAvatar
 import com.pennywiseai.tracker.presentation.people.PersonHeaderAvatarSize
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
@@ -172,22 +173,13 @@ internal fun GroupSummaryCard(
                     )
                 }
             }
-            Box(
-                modifier = Modifier
-                    .size(Dimensions.Icon.list)
-                    .background(
-                        color = scheme.tertiaryContainer.copy(alpha = Dimensions.Alpha.medium),
-                        shape = CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Iconax.Folder2,
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimensions.Icon.medium),
-                    tint = scheme.onTertiaryContainer,
-                )
-            }
+            IconTile(
+                icon = Iconax.Folder2,
+                containerColor = scheme.surfaceContainerHighest,
+                contentColor = scheme.onSurfaceVariant,
+                size = Dimensions.Icon.list,
+                glyphSize = Dimensions.Icon.inline,
+            )
         }
 
         if (stats.isNotEmpty()) {
@@ -415,13 +407,7 @@ internal fun GroupEditorSheet(
             )
 
             // Live preview: the avatar updates with the name.
-            PersonAvatar(
-                initials = name.trim().take(1).uppercase().ifEmpty { "?" },
-                color = scheme.primary,
-                size = PersonHeaderAvatarSize,
-                textStyle = MaterialTheme.typography.headlineMedium,
-                tinted = true,
-            )
+            IdentityAvatar(name = name.ifBlank { "?" }, size = PersonHeaderAvatarSize)
 
             // Name and note read as one connected block of fields.
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
