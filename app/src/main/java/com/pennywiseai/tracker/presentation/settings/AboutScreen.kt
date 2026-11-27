@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import androidx.compose.ui.graphics.Color
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -18,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -43,10 +45,10 @@ import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -166,16 +168,80 @@ internal fun AboutScreenContent(
             }
         }
 
+        var showFluentLicence by remember { mutableStateOf(false) }
         SettingsSection(title = stringResource(R.string.about_credits_section)) {
             GlassCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
-                Text(
-                    text = stringResource(R.string.about_credits_banner),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    listOf(
+                        R.string.about_credits_cashiro,
+                        R.string.about_credits_fluent_emoji,
+                        R.string.about_credits_iconsax,
+                        R.string.about_credits_banner,
+                    ).forEach { credit ->
+                        Text(
+                            text = stringResource(credit),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            GroupedList {
+                SettingsIconRow(
+                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    iconContainerColor = orange_light,
+                    iconContentColor = orange_dark,
+                    title = stringResource(R.string.about_credits_fluent_licence),
+                    subtitle = stringResource(R.string.about_credits_fluent_licence_subtitle),
+                    trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    position = ListItemPosition.Single,
+                    onClick = { showFluentLicence = true },
                 )
             }
         }
+        if (showFluentLicence) {
+            LicenceTextDialog(
+                title = stringResource(R.string.about_credits_fluent_licence),
+                assetPath = FLUENT_EMOJI_LICENCE_ASSET,
+                onDismiss = { showFluentLicence = false },
+            )
+        }
     }
+}
+
+/** The Fluent Emoji MIT licence shipped with the category icons. */
+private const val FLUENT_EMOJI_LICENCE_ASSET = "licenses/fluent-emoji-MIT.txt"
+
+/** A bundled licence file, read from assets, in the house glass dialog. */
+@Composable
+private fun LicenceTextDialog(
+    title: String,
+    assetPath: String,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val text = remember(assetPath) {
+        runCatching { context.assets.open(assetPath).bufferedReader().use { it.readText() } }.getOrDefault("")
+    }
+    AlertDialog(
+        modifier = Modifier.glassDialog(),
+        containerColor = Color.Transparent,
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.about_credits_licence_done))
+            }
+        },
+    )
 }
 
 @Composable

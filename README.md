@@ -404,6 +404,12 @@ This project follows the [all-contributors](https://github.com/all-contributors/
 
 [![Star History Chart](https://star-history.dera.page/svg?repos=sarim2000/pennywiseai-tracker&type=Date)](https://star-history.dera.page/#sarim2000/pennywiseai-tracker&type=date)
 
+## Credits
+
+- **[Cashiro](https://github.com/ritesh-kanwar/Cashiro)** (AGPL-3.0): the ported interface design, the default Home banner image, and the selection and WebP conversion of the category illustrations.
+- **[Fluent Emoji](https://github.com/microsoft/fluentui-emoji)** © Microsoft Corporation, MIT License: the illustrated category icons (`app/src/main/res/drawable-nodpi/cat_*.webp`). Licence text: [`app/src/main/assets/licenses/fluent-emoji-MIT.txt`](app/src/main/assets/licenses/fluent-emoji-MIT.txt).
+- **[Iconsax](https://iconsax.io)**: the line icons in `ui/icons/iconax` (some path data via [iconsax-react](https://github.com/rendinjast/iconsax-react), MIT).
+
 ## License
 
 GNU Affero General Public License v3.0 - see [LICENSE](LICENSE)

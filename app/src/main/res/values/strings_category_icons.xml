@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Category icon picker -->
+    <string name="category_icons_label">Icon</string>
+    <string name="category_icons_auto">Automatic</string>
+    <string name="category_icons_auto_hint">Picked from the name</string>
+    <string name="category_icons_choose">Choose an icon</string>
+    <string name="category_icons_emoji">Use an emoji instead</string>
+    <string name="category_icons_search">Search icons</string>
+    <string name="category_icons_search_clear">Clear search</string>
+    <string name="category_icons_empty">No icon matches “%1$s”</string>
+    <string name="category_icons_selected">Selected</string>
+    <string name="category_icons_reset">Use automatic icon</string>
+    <string name="category_icons_section_food">Food and drink</string>
+    <string name="category_icons_section_groceries">Groceries</string>
+    <string name="category_icons_section_home">Home, places and events</string>
+    <string name="category_icons_section_travel">Travel and transport</string>
+    <string name="category_icons_section_money">Money</string>
+    <string name="category_icons_section_shopping">Shopping</string>
+    <string name="category_icons_section_tech">Tech and tools</string>
+    <string name="category_icons_section_health">Health and sport</string>
+    <string name="category_icons_section_people">People and pets</string>
+    <string name="category_icons_section_other">Everything else</string>
+
+    <!-- About → Credits -->
+    <string name="about_credits_fluent_emoji">Category icons: Fluent Emoji © Microsoft Corporation, MIT License. The selection and WebP conversion come from the Cashiro project.</string>
+    <string name="about_credits_cashiro">Interface design ported from Cashiro (github.com/ritesh-kanwar/Cashiro), AGPL-3.0.</string>
+    <string name="about_credits_iconsax">Line icons: Iconsax (iconsax.io), free for personal and commercial use; some paths via iconsax-react (MIT).</string>
+    <string name="about_credits_fluent_licence">Fluent Emoji licence</string>
+    <string name="about_credits_fluent_licence_subtitle">Read the MIT License text</string>
+    <string name="about_credits_licence_done">Close</string>
+</resources>

@@ -1,10 +1,11 @@
-import org.junit.Test
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.pennywiseai.tracker.ui.icons.CategoryIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.IconProvider
 import com.pennywiseai.tracker.ui.icons.IconResource
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class CategoryMappingTest {
 
@@ -23,7 +24,6 @@ class CategoryMappingTest {
         assertEquals("Food & Dining", getCategory("GHL*JHAROKA BY INDUS BANGKOK  11 TH"))
         assertEquals("Food & Dining", getCategory("GHLJHAROKA BY INDUS BANGKOK  11 TH"))
         assertEquals("Food & Dining", getCategory("Ksher  *AKARASKYROOFTOBangkok TH"))
-
 
         assertEquals("Groceries", getCategory("7-11"))
 
@@ -55,7 +55,6 @@ class CategoryMappingTest {
         assertEquals("Travel", getCategory("WWW.MAGNOLIASSERVICEDRBANGKOK TH"))
         assertEquals("Travel", getCategory("FOUR POINTS BY SHERATOBANGKOK 11 TH"))
 
-
         assertEquals("Healthcare", getCategory("Life Pharm"))
         assertEquals("Healthcare", getCategory("Bumrungrad"))
         assertEquals("Healthcare", getCategory("Medex"))
@@ -85,96 +84,90 @@ class CategoryMappingTest {
     // IconProvider.getTransactionIcon
     // ---------------------------------------------------------------------------
 
+    private fun illustrated(result: IconResource): IconResource.DrawableResource {
+        val drawable = result as? IconResource.DrawableResource
+            ?: throw AssertionError("Expected an illustrated DrawableResource but got $result")
+        assertTrue(!drawable.isBrand, "Expected a category illustration, got a brand logo")
+        return drawable
+    }
+
     @Test
     fun testGetTransactionIcon_noCategory_derivesFromMerchant() {
         // null category → derive from merchant name (Food & Dining)
-        val result = IconProvider.getTransactionIcon("Piri Piri Flaming Grill", null)
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val foodInfo = CategoryMapping.categories["Food & Dining"]!!
-        assertEquals(foodInfo.icon, iconResult.icon)
-        assertEquals(foodInfo.color, iconResult.tint)
+        val icon = illustrated(IconProvider.getTransactionIcon("Piri Piri Flaming Grill", null))
+        assertEquals(CategoryMapping.iconResFor("Food & Dining"), icon.resId)
+        assertEquals(CategoryMapping.categories["Food & Dining"]!!.color, icon.categoryTint)
     }
 
     @Test
     fun testGetTransactionIcon_withCategory_usesGivenCategory() {
         // "7-11" derives as "Groceries", but override forces "Transportation"
-        val result = IconProvider.getTransactionIcon("7-11", "Transportation")
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val transportInfo = CategoryMapping.categories["Transportation"]!!
-        assertEquals(transportInfo.icon, iconResult.icon)
-        assertEquals(transportInfo.color, iconResult.tint)
+        val icon = illustrated(IconProvider.getTransactionIcon("7-11", "Transportation"))
+        assertEquals(CategoryMapping.iconResFor("Transportation"), icon.resId)
+        assertEquals(CategoryMapping.categories["Transportation"]!!.color, icon.categoryTint)
     }
 
     @Test
     fun testGetTransactionIcon_emptyCategory_fallsBackToDerived() {
-        // Empty string → derive from merchant name
-        val result = IconProvider.getTransactionIcon("Piri Piri Flaming Grill", "")
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val foodInfo = CategoryMapping.categories["Food & Dining"]!!
-        assertEquals(foodInfo.icon, iconResult.icon)
+        val icon = illustrated(IconProvider.getTransactionIcon("Piri Piri Flaming Grill", ""))
+        assertEquals(CategoryMapping.iconResFor("Food & Dining"), icon.resId)
     }
 
     @Test
     fun testGetTransactionIcon_uncategorized_fallsBackToDerived() {
-        // "Uncategorized" → derive from merchant name
-        val result = IconProvider.getTransactionIcon("Piri Piri Flaming Grill", "Uncategorized")
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val foodInfo = CategoryMapping.categories["Food & Dining"]!!
-        assertEquals(foodInfo.icon, iconResult.icon)
+        val icon = illustrated(IconProvider.getTransactionIcon("Piri Piri Flaming Grill", "Uncategorized"))
+        assertEquals(CategoryMapping.iconResFor("Food & Dining"), icon.resId)
     }
 
     @Test
     fun testGetTransactionIcon_brandIconTakesPriority() {
-        // "Starbucks" has a brand drawable → returns DrawableResource even with override
+        // "Starbucks" has a brand drawable → returns the brand logo even with override
         val result = IconProvider.getTransactionIcon("Starbucks", "Transportation")
-        assertTrue(result is IconResource.DrawableResource, "Expected DrawableResource for a known brand")
+        assertTrue(result is IconResource.DrawableResource && result.isBrand, "Expected a brand logo")
     }
 
     @Test
-    fun testGetTransactionIcon_nonExistentCategory_fallsBackToOthers() {
-        // Non-existent category name → fallback to "Others"
-        val result = IconProvider.getTransactionIcon("7-11", "NonExistentCategory")
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val othersInfo = CategoryMapping.categories["Others"]!!
-        assertEquals(othersInfo.icon, iconResult.icon)
-        assertEquals(othersInfo.color, iconResult.tint)
+    fun testGetTransactionIcon_unknownCategory_usesItsNameNeverTheShapesGlyph() {
+        // An unknown name gets an illustration from its own words, else a neutral one.
+        val icon = illustrated(IconProvider.getTransactionIcon("7-11", "Kirana Store"))
+        assertEquals(CategoryIcons.all["groceries_basket"], icon.resId)
+        val neutral = illustrated(IconProvider.getTransactionIcon("7-11", "Zzqx"))
+        assertTrue(CategoryIcons.neutralKeys.any { CategoryIcons.all[it] == neutral.resId })
     }
 
     @Test
     fun testGetTransactionIcon_overrideToOthers_usesOthers() {
-        val result = IconProvider.getTransactionIcon("Piri Piri Flaming Grill", "Others")
-        val iconResult: IconResource.VectorIcon = result as? IconResource.VectorIcon
-            ?: throw AssertionError("Expected VectorIcon but got $result")
-        val othersInfo = CategoryMapping.categories["Others"]!!
-        assertEquals(othersInfo.icon, iconResult.icon)
-        assertEquals(othersInfo.color, iconResult.tint)
+        val icon = illustrated(IconProvider.getTransactionIcon("Piri Piri Flaming Grill", "Others"))
+        assertEquals(CategoryIcons.all["stationary_card_file_box"], icon.resId)
+        assertEquals(CategoryMapping.categories["Others"]!!.color, icon.categoryTint)
     }
 
-    // #760: a user category with an emoji renders that emoji; without one it
-    // keeps the default vector icon but in the user's color.
+    // #760: a user category with an emoji renders that emoji; an emoji an
+    // illustration draws renders the illustration; without one the category
+    // gets an illustration from its name, in the user's color.
     @Test
     fun testGetTransactionIcon_userEmojiCategory() {
         try {
-            CategoryMapping.userStyles["Pets"] = CategoryMapping.UserStyle("#E53935", "\uD83D\uDC36")
+            CategoryMapping.userStyles["Pets"] = CategoryMapping.UserStyle("#E53935", "\uD83E\uDD84") // unicorn: no illustration
             CategoryMapping.userStyles["Plants"] = CategoryMapping.UserStyle("#43A047", null)
+            CategoryMapping.userStyles["Food Out"] = CategoryMapping.UserStyle("#E53935", "\uD83C\uDF55") // pizza
 
             val emoji = IconProvider.getTransactionIcon("Unknown Shop", "Pets")
             assertTrue(emoji is IconResource.Emoji, "Expected Emoji but got $emoji")
-            assertEquals("\uD83D\uDC36", (emoji as IconResource.Emoji).emoji)
+            assertEquals("\uD83E\uDD84", (emoji as IconResource.Emoji).emoji)
 
             // An explicit emoji category outranks a recognised brand logo.
             val branded = IconProvider.getTransactionIcon("Starbucks", "Pets")
             assertTrue(branded is IconResource.Emoji, "Expected Emoji over brand logo but got $branded")
             assertTrue(IconProvider.getTransactionIcon("Starbucks", null) is IconResource.DrawableResource)
 
-            val vector = IconProvider.getTransactionIcon("Unknown Shop", "Plants") as IconResource.VectorIcon
-            assertEquals(CategoryMapping.categories["Others"]!!.icon, vector.icon)
-            assertEquals(CategoryMapping.colorFor("Plants", "#43A047"), vector.tint)
+            // A picked illustration also outranks the brand logo.
+            val pizza = illustrated(IconProvider.getTransactionIcon("Starbucks", "Food Out"))
+            assertEquals(CategoryIcons.all["food_pizza"], pizza.resId)
+
+            val plants = illustrated(IconProvider.getTransactionIcon("Unknown Shop", "Plants"))
+            assertEquals(CategoryIcons.all["flower_and_tree_potted_plant"], plants.resId)
+            assertEquals(CategoryMapping.colorFor("Plants", "#43A047"), plants.categoryTint)
         } finally {
             CategoryMapping.userStyles.clear()
         }
@@ -217,7 +210,6 @@ class CategoryMappingTest {
         assertEquals(com.pennywiseai.tracker.R.string.category_tax, CategoryMapping.labelRes("Tax", rows)) // no row, still auto-assigned
         assertEquals(null, CategoryMapping.labelRes("Pets", rows))
     }
-
 }
 
 // Helper function to test categorization

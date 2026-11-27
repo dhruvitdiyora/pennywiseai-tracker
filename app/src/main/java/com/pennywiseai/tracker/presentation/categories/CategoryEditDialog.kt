@@ -1,11 +1,8 @@
 package com.pennywiseai.tracker.presentation.categories
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -18,16 +15,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
-import androidx.compose.ui.window.Dialog
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.builtinKey
+import com.pennywiseai.tracker.ui.components.CategoryAvatar
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ColorSwatchRow
-import com.pennywiseai.tracker.ui.components.EmojiGlyph
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.icons.CategoryIcons
+import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -54,8 +52,15 @@ fun CategoryEditDialog(
     // A category with children can't itself become a child.
     val hasChildren = category != null && parentOptions.any { it.parentId == category.id }
     var nameError by remember { mutableStateOf(false) }
-    var selectedColor by remember { mutableStateOf(category?.color ?: "#4CAF50") }
+    // A new category starts on its own automatic hue (not the old #4CAF50 for
+    // everyone), following the name until the user picks a swatch.
+    var colorPicked by remember { mutableStateOf(category != null) }
+    var selectedColor by remember { mutableStateOf(category?.color ?: CategoryMapping.defaultColorHexFor(initialName)) }
+    // The `icon` column: an emoji typed by the user (#760), or the emoji of a
+    // picked illustrated icon, which renders as that illustration.
     var emoji by remember { mutableStateOf(category?.icon ?: "") }
+    val pickedKey = CategoryIcons.keyOf(emoji)
+    var showIconPicker by remember { mutableStateOf(false) }
 
     // Cashiro's category editor is a bottom sheet; same fields and behaviour.
     PennyWiseBottomSheet(
@@ -88,6 +93,7 @@ fun CategoryEditDialog(
                     onValueChange = {
                         name = it
                         nameError = it.isBlank()
+                        if (!colorPicked) selectedColor = CategoryMapping.defaultColorHexFor(it)
                     },
                     label = { Text(stringResource(R.string.category_edit_name_label), fontWeight = FontWeight.SemiBold) },
                     isError = nameError,
@@ -179,9 +185,69 @@ fun CategoryEditDialog(
                     }
                 }
 
-                // Icon: one emoji from the keyboard's own picker (#760). Empty = default icon.
+                // Icon: an illustrated icon from the picker, automatic from the name
+                // when none is picked; an emoji from the keyboard stays an option (#760).
+                val previewCategory = CategoryEntity(
+                    id = category?.id ?: 0,
+                    name = name.ifBlank { initialName },
+                    color = selectedColor,
+                    icon = emoji.ifBlank { null },
+                    isSystem = category?.isSystem ?: false,
+                    systemName = category?.systemName,
+                )
+                GlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable { showIconPicker = true },
+                    shape = MaterialTheme.shapes.large,
+                    tint = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentPadding = Spacing.md
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        CategoryAvatar(category = previewCategory, size = Dimensions.Icon.avatarLarge)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.category_icons_label),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = when {
+                                    pickedKey != null -> iconLabel(pickedKey)
+                                    emoji.isNotBlank() -> emoji
+                                    else -> stringResource(R.string.category_icons_auto_hint)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.category_icons_choose),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                if (showIconPicker) {
+                    CategoryIconPickerSheet(
+                        selectedKey = pickedKey,
+                        autoKey = CategoryIcons.autoKeyFor(previewCategory.name, previewCategory.builtinKey),
+                        color = categoryColor(previewCategory.name, selectedColor),
+                        onPick = { key ->
+                            emoji = key?.let(CategoryIcons::storedValueOf).orEmpty()
+                            showIconPicker = false
+                        },
+                        onDismiss = { showIconPicker = false }
+                    )
+                }
+
                 TextField(
-                    value = emoji,
+                    // A picked illustration is shown above, not as text here.
+                    value = if (pickedKey != null) "" else emoji,
                     onValueChange = { emoji = lastEmoji(it) ?: emoji },
                     label = { Text(stringResource(R.string.category_edit_icon_label), fontWeight = FontWeight.SemiBold) },
                     placeholder = { Text(stringResource(R.string.category_edit_icon_placeholder)) },
@@ -214,7 +280,7 @@ fun CategoryEditDialog(
                     )
                     Spacer(modifier = Modifier.height(Spacing.sm))
 
-                    ColorSwatchRow(selected = selectedColor, onSelect = { selectedColor = it })
+                    ColorSwatchRow(selected = selectedColor, onSelect = { selectedColor = it; colorPicked = true })
                 }
 
                 // Preview
@@ -233,18 +299,8 @@ fun CategoryEditDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
-                        // Show selected color (+ emoji if set)
-                        Box(
-                            modifier = Modifier
-                                .size(Dimensions.Icon.medium)
-                                .clip(CircleShape)
-                                .background(
-                                    try { Color(android.graphics.Color.parseColor(selectedColor)) } catch (e: Exception) { MaterialTheme.colorScheme.primary }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (emoji.isNotEmpty()) EmojiGlyph(emoji, Dimensions.Icon.small)
-                        }
+                        // The avatar the list will show.
+                        CategoryAvatar(category = previewCategory, size = Dimensions.Icon.list)
                         Text(
                             text = name.ifBlank { stringResource(R.string.category_edit_name_label) },
                             style = MaterialTheme.typography.bodyLarge

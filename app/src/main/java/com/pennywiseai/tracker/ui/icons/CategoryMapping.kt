@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.ui.icons
 
 import android.content.Context
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
@@ -41,11 +42,13 @@ import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.SportsMartialArts
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import com.pennywiseai.shared.data.bootstrap.DefaultCategoryData
 import com.pennywiseai.shared.domain.mapping.SharedCategoryMapping
 import com.pennywiseai.tracker.R
@@ -65,7 +68,10 @@ object CategoryMapping {
         val fallbackIcon: ImageVector = Icons.Default.Category
     )
 
-    /** What the user set on a CategoryEntity: its color and optional emoji (#760). */
+    /**
+     * What the user set on a CategoryEntity: its color and its `icon` value in
+     * [emoji]: an emoji (#760), possibly one an illustration draws ([CategoryIcons.keyOf]).
+     */
     data class UserStyle(
         val colorHex: String,
         val emoji: String?,
@@ -118,25 +124,85 @@ object CategoryMapping {
     fun labelRes(name: String, categories: List<CategoryEntity>): Int? =
         labelRes(name, categories.firstOrNull { it.name == name }?.let { it.builtinKey == it.name })
 
-    fun emojiFor(name: String): String? = userStyles[name]?.emoji?.takeIf { it.isNotBlank() }
+    /** The user's emoji for [name] when no illustration draws it (those render as the image). */
+    fun emojiFor(name: String): String? = CategoryIcons.emojiOf(userStyles[name]?.emoji)
+
+    /** The illustrated icon the user picked for [name], or null when none was picked. */
+    fun pickedIconKeyFor(name: String): String? = CategoryIcons.keyOf(userStyles[name]?.emoji)
+
+    /**
+     * The illustrated icon to draw for [name]: the user's pick, else the
+     * built-in's, else one suggested by the name's words, else a neutral one.
+     * Never null: every category has an illustration (an emoji, when set, is
+     * drawn instead by the callers that check [emojiFor] first).
+     */
+    fun iconKeyFor(name: String): String =
+        pickedIconKeyFor(name) ?: CategoryIcons.autoKeyFor(name, userStyles[name]?.builtinKey)
+
+    /** [iconKeyFor] as a drawable. */
+    @DrawableRes
+    fun iconResFor(name: String): Int = CategoryIcons.resourceOf(iconKeyFor(name))
+        ?: CategoryIcons.all.getValue(CategoryIcons.neutralKeys.first())
 
     /**
      * Resolves the display color for a category. Prefers the user's assigned color
-     * ([overrideHex], e.g. "#4CAF50" from CategoryEntity), then the built-in palette,
-     * then gray — so user-created categories no longer render gray in Analytics (#586).
+     * ([overrideHex], from CategoryEntity), then the built-in palette, then an
+     * automatic hue from [CategoryPalette], so user-created categories never
+     * render gray in Analytics (#586), and imported ones that all carry the old
+     * editor default #4CAF50 (or no colour) still get distinct colours.
+     *
+     * [dark] picks the dark-theme tone of an automatic hue; composables should
+     * use [categoryColor], which reads it from the theme.
      */
-    fun colorFor(name: String, overrideHex: String? = null): Color {
+    fun colorFor(name: String, overrideHex: String? = null, dark: Boolean = false): Color {
         // A built-in still on its seeded colour is not a user choice: it takes the
         // palette, so the seeded black "Transportation" doesn't vanish on dark cards.
-        val builtinKey = userStyles[name]?.builtinKey ?: name
+        val style = userStyles[name]
+        val builtinKey = style?.builtinKey ?: name
         val isSeed = overrideHex != null && overrideHex.equals(seedColors[builtinKey], ignoreCase = true)
-        if (!overrideHex.isNullOrBlank() && !isSeed) {
-            runCatching { Color(android.graphics.Color.parseColor(overrideHex)) }
-                .getOrNull()?.let { return it }
+        if (!isSeed && !CategoryPalette.isUnchosen(overrideHex)) {
+            CategoryPalette.parseHex(overrideHex!!)?.let { return it }
         }
-        val userColor = userStyles[name]?.colorHex?.let { hex -> runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrNull() }
-        if (userColor != null && userStyles[name]?.customColor == true) return userColor
-        return categories[name]?.color ?: userColor ?: Color.Gray
+        if (style != null && style.customColor && !CategoryPalette.isUnchosen(style.colorHex)) {
+            CategoryPalette.parseHex(style.colorHex)?.let { return it }
+        }
+        categories[name]?.color?.let { return it }
+        return CategoryPalette.hues[autoHueIndex(name)].forTheme(dark)
+    }
+
+    /**
+     * The automatic hue for [name]. Among the user's categories still on no
+     * colour or the old default, hues are handed out so that siblings differ
+     * ([CategoryPalette.assign]); a name outside that set uses its own hash.
+     */
+    private fun autoHueIndex(name: String): Int {
+        val auto = userStyles.entries
+            .filter { (_, s) -> !s.isBuiltin && s.builtinKey == null && CategoryPalette.isUnchosen(s.colorHex) }
+            .mapTo(HashSet()) { it.key }
+        val cached = autoHues
+        val hues = if (cached != null && cached.first == auto) {
+            cached.second
+        } else {
+            CategoryPalette.assign(auto).also { autoHues = auto to it }
+        }
+        return hues[name] ?: CategoryPalette.hueIndex(name)
+    }
+
+    @Volatile
+    private var autoHues: Pair<Set<String>, Map<String, Int>>? = null
+
+    /**
+     * The colour a new category named [name] starts with in the editor (and
+     * the AI tool), instead of #4CAF50: its own hue, or the next one no other
+     * category already uses.
+     */
+    fun defaultColorHexFor(name: String): String {
+        val taken = userStyles.values.mapTo(HashSet()) { it.colorHex.trim().uppercase() }
+        val hues = CategoryPalette.hues
+        val start = CategoryPalette.hueIndex(name)
+        val free = hues.indices.map { (start + it) % hues.size }
+            .firstOrNull { CategoryPalette.toHex(hues[it].light) !in taken }
+        return CategoryPalette.toHex(hues[free ?: start].light)
     }
 
     private val seedColors: Map<String, String> by lazy {
@@ -186,7 +252,8 @@ object CategoryMapping {
         "Bills & Utilities" to CategoryInfo(
             label = R.string.category_bills_utilities,
             icon = Icons.Default.Receipt,
-            color = Color(0xFF4CAF50),
+            // Not the seeded green it shared with Salary and Income.
+            color = Color(0xFF1565C0),
             fallbackIcon = Icons.Default.Payment
         ),
         "Entertainment" to CategoryInfo(
@@ -270,7 +337,8 @@ object CategoryMapping {
         "Income" to CategoryInfo(
             label = R.string.category_income,
             icon = Icons.Default.AddCircle,
-            color = Color(0xFF4CAF50),
+            // Teal, so it doesn't share Salary's green.
+            color = Color(0xFF00695C),
             fallbackIcon = Icons.AutoMirrored.Filled.TrendingUp
         ),
         "Travel" to CategoryInfo(
@@ -301,6 +369,11 @@ object CategoryMapping {
 fun categoryLabel(name: String): String =
     CategoryMapping.labelRes(name)?.let { stringResource(it) } ?: name
 
+/** [CategoryMapping.colorFor] in the current theme's tone. */
+@Composable
+fun categoryColor(name: String, overrideHex: String? = null): Color =
+    CategoryMapping.colorFor(name, overrideHex, dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+
 /**
  * Icon provider with fallback mechanism
  */
@@ -319,14 +392,15 @@ object IconProvider {
 
         val category = CategoryMapping.getCategory(merchantName)
         CategoryMapping.emojiFor(category)?.let { return IconResource.Emoji(it, CategoryMapping.colorFor(category)) }
-        val categoryInfo = CategoryMapping.categories[category]
-            ?: CategoryMapping.categories["Others"]!!
-
-        return IconResource.VectorIcon(
-            icon = categoryInfo.icon,
-            tint = categoryInfo.color
-        )
+        return illustrated(category)
     }
+
+    /** [category]'s illustrated icon, carrying the colour of its tile. */
+    private fun illustrated(category: String): IconResource.DrawableResource =
+        IconResource.DrawableResource(
+            resId = CategoryMapping.iconResFor(category),
+            categoryTint = CategoryMapping.colorFor(category)
+        )
 
     /**
      * Get category info including icon and color
@@ -345,31 +419,25 @@ object IconProvider {
      * 4. If still not found, use default icon
      */
     fun getTransactionIcon(merchantName: String, category: String?): IconResource {
-        // A user's explicit category emoji outranks the auto-detected brand logo (#760).
+        // A user's explicit category emoji or picked icon outranks the
+        // auto-detected brand logo (#760).
         if (category.isValidCategoryOverride()) {
             CategoryMapping.emojiFor(category!!)?.let {
                 return IconResource.Emoji(it, CategoryMapping.colorFor(category))
             }
+            if (CategoryMapping.pickedIconKeyFor(category) != null) return illustrated(category)
         }
         BrandIcons.getIconResource(merchantName)?.let { iconRes ->
             return IconResource.DrawableResource(iconRes)
         }
 
         val effectiveCategory = if (category.isValidCategoryOverride()) category!!
-            else CategoryMapping.getCategory(merchantName)
+        else CategoryMapping.getCategory(merchantName)
 
         CategoryMapping.emojiFor(effectiveCategory)?.let {
             return IconResource.Emoji(it, CategoryMapping.colorFor(effectiveCategory))
         }
-        val categoryInfo = CategoryMapping.categories[effectiveCategory]
-            ?: CategoryMapping.categories["Others"]!!
-
-        return IconResource.VectorIcon(
-            icon = categoryInfo.icon,
-            // A user category keeps its own color; unknown names fall back to Others'.
-            tint = if (effectiveCategory in CategoryMapping.userStyles) CategoryMapping.colorFor(effectiveCategory)
-                else categoryInfo.color
-        )
+        return illustrated(effectiveCategory)
     }
 }
 
@@ -377,7 +445,14 @@ object IconProvider {
  * Sealed class for different icon types
  */
 sealed class IconResource {
-    data class DrawableResource(val resId: Int) : IconResource()
+    /**
+     * A drawable: a brand logo when [categoryTint] is null, else a category's
+     * illustrated icon ([CategoryIcons]) drawn on a soft tile of [categoryTint].
+     * `BrandIcon` renders both.
+     */
+    data class DrawableResource(val resId: Int, val categoryTint: Color? = null) : IconResource() {
+        val isBrand: Boolean get() = categoryTint == null
+    }
     data class VectorIcon(val icon: ImageVector, val tint: Color) : IconResource()
     /** A user-picked emoji for a custom category (#760); [tint] is the category color. */
     data class Emoji(val emoji: String, val tint: Color) : IconResource()
