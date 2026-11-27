@@ -22,4 +22,11 @@
     <string name="category_icons_section_people">People and pets</string>
     <string name="category_icons_section_other">Everything else</string>
 
+    <!-- About → Credits -->
+    <string name="about_credits_fluent_emoji">Category icons: Fluent Emoji © Microsoft Corporation, MIT License. The selection and WebP conversion come from the Cashiro project.</string>
+    <string name="about_credits_cashiro">Interface design ported from Cashiro (github.com/ritesh-kanwar/Cashiro), AGPL-3.0.</string>
+    <string name="about_credits_iconsax">Line icons: Iconsax (iconsax.io), free for personal and commercial use; some paths via iconsax-react (MIT).</string>
+    <string name="about_credits_fluent_licence">Fluent Emoji licence</string>
+    <string name="about_credits_fluent_licence_subtitle">Read the MIT License text</string>
+    <string name="about_credits_licence_done">Close</string>
 </resources>
