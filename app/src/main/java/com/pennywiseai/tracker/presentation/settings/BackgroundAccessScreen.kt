@@ -13,15 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.PriorityHigh
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +38,8 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
@@ -52,11 +50,8 @@ import com.pennywiseai.tracker.utils.startFirstAvailable
 fun BackgroundAccessScreen(onNavigateBack: () -> Unit) {
     PennyWiseScaffold(
         title = stringResource(R.string.background_access_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back))
-            }
-        }
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.settings_back)
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -200,9 +195,9 @@ internal fun ChecklistRow(step: ChecklistStep, position: ListItemPosition) {
         ) {
             IconTile(
                 icon = when {
-                    step.done -> Icons.Default.Check
-                    step.optional -> Icons.Default.MoreHoriz
-                    else -> Icons.Default.PriorityHigh
+                    step.done -> Icons.Rounded.Check
+                    step.optional -> Icons.Rounded.MoreHoriz
+                    else -> Iconax.Danger
                 },
                 containerColor = statusColor.copy(alpha = 0.15f),
                 contentColor = statusColor,

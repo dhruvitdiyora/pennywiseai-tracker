@@ -18,12 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -103,11 +99,8 @@ fun MascotPlaygroundScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.mascot_playground_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.mascot_playground_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.mascot_playground_back),
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             // The stage stays put while the grid scrolls, so a pick shows at once.

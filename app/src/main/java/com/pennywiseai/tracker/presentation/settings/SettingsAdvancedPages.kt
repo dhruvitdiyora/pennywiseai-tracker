@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +30,10 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.grey_dark
@@ -68,7 +72,7 @@ internal fun AiPage(
     }
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.AutoAwesome,
+            icon = Iconax.Magicpen,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.ai_access_settings_title),
@@ -90,7 +94,7 @@ internal fun DeveloperPage(
 
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.CloudUpload,
+            icon = Iconax.Sync,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_webhooks_title),
@@ -99,7 +103,7 @@ internal fun DeveloperPage(
             position = ListItemPosition.Top
         )
         SettingsSwitchRow(
-            icon = Icons.Default.Code,
+            icon = Iconax.CodeCircle,
             iconBgColor = grey_light,
             iconTint = grey_dark,
             title = stringResource(R.string.settings_developer_mode_title),
@@ -110,7 +114,7 @@ internal fun DeveloperPage(
         )
         if (isDeveloperModeEnabled) {
             SettingsNavItem(
-                icon = Icons.Default.EmojiEmotions,
+                icon = Icons.Rounded.EmojiEmotions,
                 iconBgColor = indigo_light,
                 iconTint = indigo_dark,
                 title = stringResource(R.string.mascot_playground_title),

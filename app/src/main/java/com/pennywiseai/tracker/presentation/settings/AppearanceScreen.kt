@@ -1,18 +1,7 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Palette
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ColorScheme
-import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.alpha
-import com.pennywiseai.tracker.ui.theme.pennyWiseColorScheme
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +16,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,23 +26,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BlurOn
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -79,7 +76,9 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.getCoverGradientColors
 import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
-import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.icons.iconax.ColorSwatch
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.theme.Dawn_Foam
 import com.pennywiseai.tracker.ui.theme.Dawn_Foam_secondary
 import com.pennywiseai.tracker.ui.theme.Dawn_Foam_tertiary
@@ -116,6 +115,7 @@ import com.pennywiseai.tracker.ui.theme.Dawn_Surface_tertiary
 import com.pennywiseai.tracker.ui.theme.Dawn_Text
 import com.pennywiseai.tracker.ui.theme.Dawn_Text_secondary
 import com.pennywiseai.tracker.ui.theme.Dawn_Text_tertiary
+import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.RosePine_Foam
 import com.pennywiseai.tracker.ui.theme.RosePine_Foam_secondary
 import com.pennywiseai.tracker.ui.theme.RosePine_Foam_tertiary
@@ -154,6 +154,7 @@ import com.pennywiseai.tracker.ui.theme.RosePine_Text_secondary
 import com.pennywiseai.tracker.ui.theme.RosePine_Text_tertiary
 import com.pennywiseai.tracker.ui.theme.SNProFontFamily
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.pennyWiseColorScheme
 import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 
 /**
@@ -249,7 +250,7 @@ fun AppearanceScreen(
                             onCheckedChange = { themeViewModel.updateAmoledMode(it) },
                             leadingIcon = {
                                 IconTile(
-                                    icon = Icons.Default.DarkMode,
+                                    icon = Icons.Rounded.DarkMode,
                                     containerColor = if (themeUiState.isAmoledMode) {
                                         MaterialTheme.colorScheme.primaryContainer
                                     } else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -270,7 +271,7 @@ fun AppearanceScreen(
                             onCheckedChange = { themeViewModel.updateBlurEffects(it) },
                             leadingIcon = {
                                 IconTile(
-                                    icon = Icons.Default.BlurOn,
+                                    icon = Icons.Rounded.BlurOn,
                                     containerColor = if (themeUiState.blurEffectsEnabled) {
                                         MaterialTheme.colorScheme.primaryContainer
                                     } else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -290,7 +291,7 @@ fun AppearanceScreen(
                         onCheckedChange = { themeViewModel.updateRedSpending(it) },
                         leadingIcon = {
                             IconTile(
-                                icon = Icons.Default.Palette,
+                                icon = Iconax.ColorSwatch,
                                 containerColor = if (themeUiState.redSpending) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -499,9 +500,9 @@ internal fun ThemeModeSelector(
         )
 
         val options = listOf(
-            ModeOption(stringResource(R.string.appearance_mode_system), Icons.Default.AutoAwesome, null),
-            ModeOption(stringResource(R.string.appearance_mode_light), Icons.Default.LightMode, false),
-            ModeOption(stringResource(R.string.appearance_mode_dark), Icons.Default.DarkMode, true)
+            ModeOption(stringResource(R.string.appearance_mode_system), Iconax.Magicpen, null),
+            ModeOption(stringResource(R.string.appearance_mode_light), Icons.Rounded.LightMode, false),
+            ModeOption(stringResource(R.string.appearance_mode_dark), Icons.Rounded.DarkMode, true)
         )
 
         options.forEachIndexed { index, option ->
@@ -786,7 +787,7 @@ private fun CoverStyleSelector(
                 }
                 if (isSelected) {
                     Icon(
-                        Icons.Default.Check,
+                        Icons.Rounded.Check,
                         contentDescription = stringResource(R.string.appearance_cover_selected),
                         tint = Color.White,
                         modifier = Modifier.size(Dimensions.Icon.medium)
@@ -1077,7 +1078,7 @@ private fun ThemePreviewCard(
                 Box(modifier = Modifier.weight(0.3f), contentAlignment = Alignment.CenterEnd) {
                     if (selected) {
                         Icon(
-                            imageVector = Icons.Default.CheckCircle,
+                            imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
                             tint = colors.primary
                         )

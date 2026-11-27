@@ -18,27 +18,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddToDrive
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.AddToDrive
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -51,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -68,19 +56,27 @@ import com.pennywiseai.tracker.backup.cloud.CloudProviderType
 import com.pennywiseai.tracker.backup.cloud.CloudRetention
 import com.pennywiseai.tracker.backup.cloud.RemoteSnapshot
 import com.pennywiseai.tracker.data.backup.ImportStrategy
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.GroupedList
-import com.pennywiseai.tracker.ui.components.cards.IconTile
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
 import com.pennywiseai.tracker.presentation.settings.SettingsIconRow
 import com.pennywiseai.tracker.presentation.settings.SettingsNavItem
 import com.pennywiseai.tracker.presentation.settings.SettingsSection
 import com.pennywiseai.tracker.presentation.settings.SettingsSubScreen
 import com.pennywiseai.tracker.presentation.settings.SettingsSwitchRow
-import com.pennywiseai.tracker.presentation.settings.glassDialog
-import com.pennywiseai.tracker.presentation.settings.glassSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
+import com.pennywiseai.tracker.ui.icons.iconax.History
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.amber_dark
@@ -158,7 +154,7 @@ fun CloudBackupScreen(
                 if (state.driveAvailable) {
                     val driveConnected = config.provider == CloudProviderType.GOOGLE_DRIVE
                     SettingsNavItem(
-                        icon = Icons.Default.AddToDrive,
+                        icon = Icons.Rounded.AddToDrive,
                         iconBgColor = green_light,
                         iconTint = green_dark,
                         title = stringResource(R.string.cloud_backup_drive_title),
@@ -181,7 +177,7 @@ fun CloudBackupScreen(
                 }
                 val webDavConnected = config.provider == CloudProviderType.WEBDAV
                 SettingsNavItem(
-                    icon = Icons.Default.Dns,
+                    icon = Icons.Rounded.Dns,
                     iconBgColor = blue_light,
                     iconTint = blue_dark,
                     title = stringResource(R.string.cloud_backup_webdav_title),
@@ -205,7 +201,7 @@ fun CloudBackupScreen(
         SettingsSection(title = stringResource(R.string.cloud_backup_encryption_section)) {
             GroupedList {
                 SettingsNavItem(
-                    icon = Icons.Default.Key,
+                    icon = Icons.Rounded.Key,
                     iconBgColor = purple_light,
                     iconTint = purple_dark,
                     title = stringResource(R.string.cloud_backup_passphrase_title),
@@ -216,7 +212,7 @@ fun CloudBackupScreen(
                     position = ListItemPosition.Top,
                 )
                 SettingsIconRow(
-                    icon = Icons.Default.Warning,
+                    icon = Iconax.Danger,
                     iconContainerColor = amber_light,
                     iconContentColor = amber_dark,
                     title = stringResource(R.string.cloud_backup_passphrase_warning_title),
@@ -231,7 +227,7 @@ fun CloudBackupScreen(
         SettingsSection(title = stringResource(R.string.cloud_backup_backup_section)) {
             GroupedList {
                 SettingsNavItem(
-                    icon = Icons.Default.Backup,
+                    icon = Iconax.DriverRefresh,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.cloud_backup_now_title),
@@ -240,7 +236,7 @@ fun CloudBackupScreen(
                     position = ListItemPosition.Top,
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.CloudSync,
+                    icon = Iconax.Sync,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.cloud_backup_auto_title),
@@ -251,7 +247,7 @@ fun CloudBackupScreen(
                 )
                 if (config.autoBackupEnabled) {
                     SettingsNavItem(
-                        icon = Icons.Default.Schedule,
+                        icon = Iconax.Clock,
                         iconBgColor = indigo_light,
                         iconTint = indigo_dark,
                         title = stringResource(R.string.cloud_backup_frequency_title),
@@ -261,7 +257,7 @@ fun CloudBackupScreen(
                     )
                 }
                 SettingsNavItem(
-                    icon = Icons.Default.Inventory2,
+                    icon = Icons.Rounded.Inventory2,
                     iconBgColor = cyan_light,
                     iconTint = cyan_dark,
                     title = stringResource(R.string.cloud_backup_keep_title),
@@ -271,7 +267,7 @@ fun CloudBackupScreen(
                     position = ListItemPosition.Middle,
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.Receipt,
+                    icon = Iconax.Receipt1,
                     iconBgColor = purple_light,
                     iconTint = purple_dark,
                     title = stringResource(R.string.cloud_backup_receipts_title),
@@ -286,7 +282,7 @@ fun CloudBackupScreen(
         SettingsSection(title = stringResource(R.string.cloud_backup_restore_section)) {
             GroupedList {
                 SettingsNavItem(
-                    icon = Icons.Default.Restore,
+                    icon = Iconax.ImportArrow01,
                     iconBgColor = red_light,
                     iconTint = red_dark,
                     title = stringResource(R.string.cloud_backup_restore_title),
@@ -415,7 +411,7 @@ fun CloudBackupScreen(
             body = stringResource(R.string.cloud_backup_replace_confirm_body, formatInstant(snapshot.createdAt)),
             confirm = stringResource(R.string.cloud_backup_replace_confirm_action),
             destructive = true,
-            icon = { Icon(Icons.Default.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Iconax.Trash, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
             onConfirm = {
                 confirmReplace = null
                 viewModel.restore(snapshot, ImportStrategy.REPLACE_ALL)
@@ -450,9 +446,7 @@ fun CloudBackupScreen(
     }
 
     state.message?.let { message ->
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = viewModel::dismissMessage,
             title = { Text(stringResource(R.string.cloud_backup_result_title)) },
             text = { Text(messageText(message)) },
@@ -514,7 +508,7 @@ private fun BusyBanner(busy: CloudBusy) {
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -583,9 +577,7 @@ private fun WebDavDialog(onDismiss: () -> Unit, onConnect: (String, String, Stri
     var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val urlLooksSecure = url.trim().startsWith("https://", ignoreCase = true) && url.trim().length > "https://".length
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cloud_backup_webdav_dialog_title)) },
         text = {
@@ -649,11 +641,9 @@ private fun PassphraseDialog(
     val min = CloudBackupCrypto.MIN_PASSPHRASE_LENGTH
     val tooShort = first.isNotEmpty() && first.length < min
     val mismatch = second.isNotEmpty() && first != second
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.Key, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.Key, contentDescription = null) },
         title = { Text(stringResource(R.string.cloud_backup_passphrase_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -719,11 +709,9 @@ private fun PassphraseDialog(
 @Composable
 private fun PassphrasePromptDialog(wrongAttempt: Boolean, onDismiss: () -> Unit, onSubmit: (CharArray) -> Unit) {
     var value by remember { mutableStateOf("") }
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.Key, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.Key, contentDescription = null) },
         title = { Text(stringResource(R.string.cloud_backup_passphrase_prompt_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -763,11 +751,9 @@ private fun RestoreChoiceDialog(
     onReplace: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.History, contentDescription = null) },
+        icon = { Icon(Iconax.History, contentDescription = null) },
         title = { Text(stringResource(R.string.cloud_backup_restore_choice_title, formatInstant(snapshot.createdAt))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -821,10 +807,8 @@ private fun SnapshotSheet(
     onDelete: (RemoteSnapshot) -> Unit,
 ) {
     val context = LocalContext.current
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.glassSheet(),
-        containerColor = Color.Transparent,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
@@ -853,7 +837,7 @@ private fun SnapshotSheet(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                         ) {
                             IconTile(
-                                icon = Icons.Default.Restore,
+                                icon = Iconax.ImportArrow01,
                                 containerColor = teal_light,
                                 contentColor = teal_dark,
                             )
@@ -869,7 +853,7 @@ private fun SnapshotSheet(
                             }
                             IconButton(onClick = { onDelete(snapshot) }, enabled = !busy) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    Iconax.Trash,
                                     contentDescription = stringResource(R.string.cloud_backup_snapshot_delete),
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -892,9 +876,7 @@ private fun <T> ChoiceDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -930,9 +912,7 @@ private fun ConfirmDialog(
     destructive: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
 ) {
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         icon = icon,
         title = { Text(title) },

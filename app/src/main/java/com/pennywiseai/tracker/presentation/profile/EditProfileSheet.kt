@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.profile
 
-import com.pennywiseai.tracker.presentation.settings.glassSheet
-import com.pennywiseai.tracker.presentation.settings.glassPanel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,14 +31,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,8 +73,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.CoverStyle
+import com.pennywiseai.tracker.presentation.settings.glassPanel
 import com.pennywiseai.tracker.ui.components.AvatarHelper
 import com.pennywiseai.tracker.ui.components.ColorPickerContent
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.getCoverGradientColors
 import com.pennywiseai.tracker.ui.components.parseProfileColor
 import com.pennywiseai.tracker.ui.icons.iconax.Camera
@@ -87,8 +86,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.GalleryExport
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import java.util.Locale
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 private val BannerPreviewHeight = 168.dp
 private val AvatarPreviewSize = 88.dp
@@ -122,14 +121,12 @@ fun EditProfileSheet(
     ) { uri -> if (uri != null) viewModel.onBannerPicked(uri) }
     val imageOnly = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = {
             viewModel.discard()
             onDismiss()
         },
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         if (!state.isLoaded) {
             Box(
@@ -138,7 +135,7 @@ fun EditProfileSheet(
                     .height(BannerPreviewHeight)
                     .navigationBarsPadding(),
                 contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
+            ) { LoadingIndicator() }
         } else {
             EditProfileSheetContent(
                 state = state,
@@ -301,7 +298,7 @@ internal fun EditProfileSheetContent(
                     .fillMaxWidth()
                     .height(SaveButtonHeight),
             ) {
-                Icon(Icons.Default.Check, contentDescription = null)
+                Icon(Icons.Rounded.Check, contentDescription = null)
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
                     text = stringResource(R.string.profile_save),

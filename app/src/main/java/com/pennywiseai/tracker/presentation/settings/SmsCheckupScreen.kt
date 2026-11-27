@@ -14,16 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PriorityHigh
-import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +48,10 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
@@ -96,11 +94,8 @@ fun SmsCheckupScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.sms_checkup_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back))
-            }
-        }
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.settings_back)
     ) { innerPadding ->
         val scan = state ?: return@PennyWiseScaffold
         val smsOk = smsAccess.granted && canReceiveSms
@@ -203,10 +198,10 @@ private fun LastScanCard(
     val record = scan.record
     val ended = record?.finishedAt?.let { relativeTime(it, now) }.orEmpty()
     val (icon, color) = when {
-        scan.status == LastScanStatus.SUCCEEDED -> Icons.Default.Check to MaterialTheme.colorScheme.success
-        scan.status == LastScanStatus.RUNNING -> Icons.Default.Sync to MaterialTheme.colorScheme.primary
-        scan.status.needsAttention -> Icons.Default.PriorityHigh to MaterialTheme.colorScheme.warning
-        else -> Icons.Default.Sync to MaterialTheme.colorScheme.onSurfaceVariant
+        scan.status == LastScanStatus.SUCCEEDED -> Icons.Rounded.Check to MaterialTheme.colorScheme.success
+        scan.status == LastScanStatus.RUNNING -> Iconax.Sync to MaterialTheme.colorScheme.primary
+        scan.status.needsAttention -> Iconax.Danger to MaterialTheme.colorScheme.warning
+        else -> Iconax.Sync to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val title = when (scan.status) {
         LastScanStatus.NEVER -> stringResource(R.string.sms_checkup_scan_never)
@@ -340,7 +335,7 @@ private fun NotImportedCard(notImported: NotImported, onReview: () -> Unit) {
         when (notImported) {
             is NotImported.Waiting -> {
                 StatusHeader(
-                    Icons.Default.Sms,
+                    Iconax.Messages,
                     MaterialTheme.colorScheme.warning,
                     pluralStringResource(R.plurals.sms_checkup_not_imported_title, notImported.count, notImported.count)
                 )
@@ -355,7 +350,7 @@ private fun NotImportedCard(notImported: NotImported, onReview: () -> Unit) {
             }
             NotImported.NoneWaiting -> {
                 StatusHeader(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     MaterialTheme.colorScheme.success,
                     stringResource(R.string.sms_checkup_not_imported_none)
                 )
@@ -366,7 +361,7 @@ private fun NotImportedCard(notImported: NotImported, onReview: () -> Unit) {
                 )
             }
             NotImported.AllRead -> StatusHeader(
-                Icons.Default.Check,
+                Icons.Rounded.Check,
                 MaterialTheme.colorScheme.success,
                 stringResource(R.string.sms_checkup_not_imported_none)
             )

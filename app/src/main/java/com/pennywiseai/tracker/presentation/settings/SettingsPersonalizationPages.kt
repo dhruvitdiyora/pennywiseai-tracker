@@ -8,8 +8,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,6 +21,14 @@ import com.pennywiseai.tracker.core.NumberFormatStyle
 import com.pennywiseai.tracker.data.manager.ConscienceText
 import com.pennywiseai.tracker.data.preferences.DAILY_SUMMARY_DEFAULT
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.Setting2
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.green_dark
 import com.pennywiseai.tracker.ui.theme.green_light
 import com.pennywiseai.tracker.ui.theme.indigo_dark
@@ -45,7 +53,7 @@ internal fun FormatsPage(settingsViewModel: SettingsViewModel = hiltViewModel())
 
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.Language,
+            icon = Icons.Rounded.Language,
             iconBgColor = orange_light,
             iconTint = orange_dark,
             title = stringResource(R.string.settings_language_title),
@@ -67,7 +75,7 @@ internal fun FormatsPage(settingsViewModel: SettingsViewModel = hiltViewModel())
             position = ListItemPosition.Top
         )
         SettingsNavItem(
-            icon = Icons.Default.Numbers,
+            icon = Icons.Rounded.Numbers,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_number_format_title),
@@ -77,7 +85,7 @@ internal fun FormatsPage(settingsViewModel: SettingsViewModel = hiltViewModel())
             trailingText = numberFormatStyleLabel(numberFormatStyle)
         )
         SettingsNavItem(
-            icon = Icons.Default.CalendarMonth,
+            icon = Iconax.Calendar,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_date_format_title),
@@ -111,7 +119,6 @@ internal fun FormatsPage(settingsViewModel: SettingsViewModel = hiltViewModel())
         )
     }
 }
-
 
 // ── Notifications ──
 
@@ -170,7 +177,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
 
     SettingsGroup {
         SettingsSwitchRow(
-            icon = Icons.Default.Schedule,
+            icon = Iconax.Clock,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_daily_summary_title),
@@ -186,7 +193,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
             position = ListItemPosition.Top
         )
         SettingsSwitchRow(
-            icon = Icons.Default.Insights,
+            icon = Iconax.StatusUp,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_weekly_summary_title),
@@ -202,7 +209,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
             position = ListItemPosition.Middle
         )
         SettingsSwitchRow(
-            icon = Icons.Default.Notifications,
+            icon = Iconax.NotificationBing,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_budget_alerts_title),
@@ -219,7 +226,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
         )
         if (conscienceAvailable) {
             SettingsSwitchRow(
-                icon = Icons.Default.Psychology,
+                icon = Iconax.Magicpen,
                 iconBgColor = pink_light,
                 iconTint = pink_dark,
                 title = stringResource(R.string.conscience_title),
@@ -236,7 +243,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
             )
         }
         SettingsNavItem(
-            icon = Icons.Default.Tune,
+            icon = Iconax.Setting2,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_notification_types_title),
@@ -248,7 +255,7 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
                 )
             },
             position = ListItemPosition.Bottom,
-            trailingIcon = Icons.AutoMirrored.Filled.OpenInNew
+            trailingIcon = Iconax.ExportArrow02
         )
     }
 }

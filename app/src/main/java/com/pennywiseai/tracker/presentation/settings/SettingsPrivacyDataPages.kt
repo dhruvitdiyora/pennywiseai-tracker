@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,8 +28,20 @@ import com.pennywiseai.tracker.ui.ShakeToHideViewModel
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.animations.pwCollapse
 import com.pennywiseai.tracker.ui.animations.pwExpand
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Padlock
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.amber_dark
 import com.pennywiseai.tracker.ui.theme.amber_light
@@ -64,7 +76,7 @@ internal fun SecurityPage(
 
     SettingsGroup {
         SettingsSwitchRow(
-            icon = Icons.Default.Lock,
+            icon = Iconax.Padlock,
             iconBgColor = red_light,
             iconTint = red_dark,
             title = stringResource(R.string.settings_app_lock_title),
@@ -81,7 +93,7 @@ internal fun SecurityPage(
         )
         AnimatedVisibility(visible = appLockUiState.isLockEnabled, enter = pwExpand(), exit = pwCollapse()) {
             SettingsNavItem(
-                icon = Icons.Default.Timer,
+                icon = Iconax.Clock,
                 iconBgColor = pink_light,
                 iconTint = pink_dark,
                 title = stringResource(R.string.settings_lock_timeout_title),
@@ -98,7 +110,7 @@ internal fun SecurityPage(
             )
         }
         SettingsSwitchRow(
-            icon = Icons.Default.Vibration,
+            icon = Icons.Rounded.Vibration,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_shake_to_hide_title),
@@ -193,7 +205,7 @@ internal fun DataPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_backup))
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.Upload,
+            icon = Iconax.ExportArrow01,
             iconBgColor = blue_light,
             iconTint = blue_dark,
             title = stringResource(R.string.settings_export_data_title),
@@ -202,7 +214,7 @@ internal fun DataPage(
             position = ListItemPosition.Top
         )
         SettingsSwitchRow(
-            icon = Icons.Default.Receipt,
+            icon = Iconax.Receipt1,
             iconBgColor = blue_light,
             iconTint = blue_dark,
             title = stringResource(R.string.settings_export_include_receipts_title),
@@ -212,7 +224,7 @@ internal fun DataPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.Download,
+            icon = Iconax.ImportArrow01,
             iconBgColor = cyan_light,
             iconTint = cyan_dark,
             title = stringResource(R.string.settings_import_data_title),
@@ -225,7 +237,7 @@ internal fun DataPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_auto_backup))
     SettingsGroup {
         SettingsSwitchRow(
-            icon = Icons.Default.Backup,
+            icon = Iconax.DriverRefresh,
             iconBgColor = purple_light,
             iconTint = purple_dark,
             title = stringResource(R.string.settings_folder_backup_title),
@@ -242,7 +254,7 @@ internal fun DataPage(
         )
         if (scheduledFolderBackupEnabled) {
             SettingsNavItem(
-                icon = Icons.Default.SaveAlt,
+                icon = Iconax.ImportArrow01,
                 iconBgColor = green_light,
                 iconTint = green_dark,
                 title = stringResource(R.string.settings_backup_now_title),
@@ -265,7 +277,7 @@ internal fun DataPage(
                 position = ListItemPosition.Middle
             )
             SettingsSwitchRow(
-                icon = Icons.Default.Receipt,
+                icon = Iconax.Receipt1,
                 iconBgColor = purple_light,
                 iconTint = purple_dark,
                 title = stringResource(R.string.settings_folder_backup_include_receipts_title),
@@ -275,7 +287,7 @@ internal fun DataPage(
                 position = ListItemPosition.Middle
             )
             SettingsNavItem(
-                icon = Icons.Default.FolderOpen,
+                icon = Iconax.Folder2,
                 iconBgColor = amber_light,
                 iconTint = amber_dark,
                 title = stringResource(R.string.settings_change_backup_folder_title),
@@ -289,7 +301,7 @@ internal fun DataPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_import))
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.Description,
+            icon = Iconax.DocumentText2,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_import_statement_title),
@@ -298,7 +310,7 @@ internal fun DataPage(
             position = ListItemPosition.Top
         )
         SettingsNavItem(
-            icon = Icons.Default.Download,
+            icon = Iconax.ImportArrow01,
             iconBgColor = cyan_light,
             iconTint = cyan_dark,
             title = stringResource(R.string.settings_import_csv_title),
@@ -311,7 +323,7 @@ internal fun DataPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_danger))
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.DeleteForever,
+            icon = Iconax.Trash,
             iconBgColor = red_light,
             iconTint = red_dark,
             title = stringResource(R.string.settings_delete_all_title),
@@ -330,13 +342,13 @@ internal fun DataPage(
         val confirmWord = "DELETE"
         val confirmed = confirmationText.trim().equals(confirmWord, ignoreCase = false)
 
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = {
                 if (!isDeletingAllTransactions) settingsViewModel.cancelDeleteAllTransactions()
             },
             icon = {
                 Icon(
-                    Icons.Default.DeleteForever,
+                    Iconax.Trash,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -387,7 +399,7 @@ internal fun DataPage(
     }
 
     deleteAllTransactionsResult?.let { sentences ->
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { settingsViewModel.clearDeleteAllTransactionsResult() },
             title = { Text(stringResource(R.string.settings_delete_all_result_title)) },
             text = { Text(sentences.map { it.asString() }.joinToString(" ")) },
@@ -409,7 +421,7 @@ internal fun DataPage(
                 settingsViewModel.clearImportExportMessage()
             }
 
-            AlertDialog(
+            PennyWiseAlertDialog(
                 onDismissRequest = { settingsViewModel.clearImportExportMessage() },
                 title = { Text(stringResource(R.string.settings_backup_status_title)) },
                 text = { Text(message.asString()) },
@@ -429,7 +441,7 @@ internal fun DataPage(
         )
         val fileName = "PennyWise_Backup_$timestamp.pennywisebackup"
 
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = {
                 showExportOptionsDialog = false
                 settingsViewModel.clearImportExportMessage()
@@ -462,7 +474,7 @@ internal fun DataPage(
                         },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Icon(Icons.Default.SaveAlt, contentDescription = null)
+                        Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_save_backup_to_files))
                     }
@@ -475,7 +487,7 @@ internal fun DataPage(
                         },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null)
+                        Icon(Iconax.Share, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_save_backup_share))
                     }

@@ -5,7 +5,9 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Troubleshoot
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.pluralStringResource
@@ -20,6 +22,10 @@ import com.pennywiseai.tracker.navigation.UnrecognizedSms
 import com.pennywiseai.tracker.presentation.permission.PermissionViewModel
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.theme.indigo_dark
 import com.pennywiseai.tracker.ui.theme.indigo_light
 import com.pennywiseai.tracker.ui.theme.orange_dark
@@ -68,7 +74,7 @@ internal fun TrackingPage(
 
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.Troubleshoot,
+            icon = Icons.Rounded.Troubleshoot,
             iconBgColor = MaterialTheme.colorScheme.primaryContainer,
             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
             title = stringResource(R.string.sms_checkup_title),
@@ -80,7 +86,7 @@ internal fun TrackingPage(
 
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.BatteryChargingFull,
+            icon = Icons.Rounded.BatteryChargingFull,
             iconBgColor = if (backgroundStepsLeft != null) backgroundStepsColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.secondaryContainer,
             iconTint = if (backgroundStepsLeft != null) backgroundStepsColor else MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(R.string.background_access_title),
@@ -96,7 +102,7 @@ internal fun TrackingPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_sms))
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.CalendarMonth,
+            icon = Iconax.Calendar,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_sms_scan_title),
@@ -122,7 +128,7 @@ internal fun TrackingPage(
             }
         )
         SettingsNavItem(
-            icon = Icons.Default.Sms,
+            icon = Iconax.Messages,
             iconBgColor = orange_light,
             iconTint = orange_dark,
             title = stringResource(R.string.settings_unrecognized_sms_title),
@@ -135,7 +141,7 @@ internal fun TrackingPage(
     SectionHeaderV2(title = stringResource(R.string.settings_group_app_notifications))
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.Notifications,
+            icon = Iconax.NotificationBing,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_notification_access_title),
@@ -145,7 +151,7 @@ internal fun TrackingPage(
             trailingText = if (hasNotificationAccess) stringResource(R.string.settings_notification_access_on) else stringResource(R.string.settings_notification_access_off)
         )
         SettingsNavItem(
-            icon = Icons.Default.Apps,
+            icon = Icons.Rounded.Apps,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_tracked_apps_title),
