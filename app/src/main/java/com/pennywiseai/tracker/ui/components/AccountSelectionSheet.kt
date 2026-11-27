@@ -39,6 +39,9 @@ import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 /**
  * Shared account picker for manual transaction, transfer, and subscription
@@ -56,7 +59,17 @@ fun AccountSelectionSheet(
     title: String = stringResource(R.string.account_selection_title)
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val groupedAccounts = remember(accounts) { accounts.groupBy { it.getAccountType() } }
+    // Hidden and archived accounts are not offered; the one already picked stays.
+    val offered = remember(accounts, selectedAccount) {
+        accounts.filter { account ->
+            account.isListed || (
+                selectedAccount != null &&
+                    account.bankName == selectedAccount.bankName &&
+                    account.accountLast4 == selectedAccount.accountLast4
+                )
+        }
+    }
+    val groupedAccounts = remember(offered) { offered.groupBy { it.getAccountType() } }
 
     PennyWiseBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -90,12 +103,12 @@ fun AccountSelectionSheet(
                         onClick = { onAccountSelected(null) }
                     )
                 }
-                if (accounts.isNotEmpty()) {
+                if (offered.isNotEmpty()) {
                     item { Spacer(Modifier.height(Spacing.sm)) }
                 }
             }
 
-            if (accounts.isEmpty()) {
+            if (offered.isEmpty()) {
                 item {
                     Text(
                         text = stringResource(R.string.account_selection_empty),
@@ -247,6 +260,8 @@ private fun AccountType.localizedDisplayName(): String = when (this) {
     AccountType.CREDIT -> stringResource(R.string.account_type_credit)
     AccountType.CASH -> stringResource(R.string.account_type_cash)
     AccountType.LOAN -> stringResource(R.string.account_type_loan)
+    AccountType.INVESTMENT -> stringResource(R.string.account_type_investment)
+    AccountType.PROPERTY -> stringResource(R.string.account_type_property)
 }
 
 private fun AccountType.icon() = when (this) {
@@ -254,4 +269,6 @@ private fun AccountType.icon() = when (this) {
     AccountType.CREDIT -> Icons.Default.CreditCard
     AccountType.SAVINGS, AccountType.CURRENT -> Icons.Default.AccountBalance
     AccountType.LOAN -> Icons.Default.RequestQuote
+    AccountType.INVESTMENT -> Iconax.StatusUp
+    AccountType.PROPERTY -> Iconax.Home
 }

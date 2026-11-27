@@ -13,6 +13,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import com.pennywiseai.tracker.data.database.entity.LoanDirection
+import com.pennywiseai.tracker.data.database.entity.LoanEntity
+import com.pennywiseai.tracker.data.repository.LoanRepository
 
 /** Net worth covers the accounts in scope: not ignored ones, and only the selected profile's. */
 class NetWorthLoaderTest {
@@ -38,7 +41,8 @@ class NetWorthLoaderTest {
         every { ignored.keysFlow } returns flowOf(setOf(IgnoredAccountsStore.keyFor(BANK, "2222")))
         val preferences = mockk<UserPreferencesRepository>()
         every { preferences.selectedProfileId } returns flowOf(profileId)
-        return NetWorthLoader(balances, ignored, preferences)
+        every { preferences.countLentBorrowedInNetWorth } returns flowOf(false)
+        return NetWorthLoader(balances, ignored, preferences, noLoans())
     }
 
     @Test
@@ -69,10 +73,48 @@ class NetWorthLoaderTest {
         every { ignored.keysFlow } returns flowOf(emptySet())
         val preferences = mockk<UserPreferencesRepository>()
         every { preferences.selectedProfileId } returns flowOf(null)
+        every { preferences.countLentBorrowedInNetWorth } returns flowOf(false)
 
-        val totals = NetWorthLoader(balances, ignored, preferences).observe().first().totals
+        val totals = NetWorthLoader(balances, ignored, preferences, noLoans()).observe().first().totals
 
         assertEquals(mapOf("INR" to BigDecimal("1000"), "EUR" to BigDecimal("40")), totals.associate { it.currency to it.net })
+    }
+
+    @Test
+    fun `money lent and borrowed counts only when the setting is on, in its own currency`() = runBlocking {
+        val balances = mockk<AccountBalanceRepository>()
+        every { balances.getAllLatestBalances() } returns flowOf(listOf(account("1111", "1000")))
+        val ignored = mockk<IgnoredAccountsStore>()
+        every { ignored.keysFlow } returns flowOf(emptySet())
+        val loans = mockk<LoanRepository>()
+        every { loans.getActiveLoans() } returns flowOf(
+            listOf(
+                loan(LoanDirection.LENT, "300", "INR"),
+                loan(LoanDirection.BORROWED, "100", "INR"),
+                loan(LoanDirection.LENT, "20", "USD"),
+            )
+        )
+        fun totals(on: Boolean): Map<String, BigDecimal> {
+            val preferences = mockk<UserPreferencesRepository>()
+            every { preferences.selectedProfileId } returns flowOf(null)
+            every { preferences.countLentBorrowedInNetWorth } returns flowOf(on)
+            return runBlocking {
+                NetWorthLoader(balances, ignored, preferences, loans).observe().first().totals.associate { it.currency to it.net }
+            }
+        }
+
+        assertEquals(mapOf("INR" to BigDecimal("1000")), totals(on = false))
+        // ₹1000 + ₹300 lent − ₹100 borrowed; the $20 lent is its own total, never added to rupees.
+        assertEquals(mapOf("INR" to BigDecimal("1200"), "USD" to BigDecimal("20")), totals(on = true))
+    }
+
+    private fun loan(direction: LoanDirection, remaining: String, currency: String) = LoanEntity(
+        personName = "Example person", direction = direction, originalAmount = BigDecimal(remaining),
+        remainingAmount = BigDecimal(remaining), currency = currency,
+    )
+
+    private fun noLoans(): LoanRepository = mockk<LoanRepository>().also {
+        every { it.getActiveLoans() } returns flowOf(emptyList())
     }
 
     private companion object {

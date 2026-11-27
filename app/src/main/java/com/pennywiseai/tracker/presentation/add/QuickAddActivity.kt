@@ -716,7 +716,10 @@ class QuickAddActivity : FragmentActivity() {
             currency: String,
             profileId: Long?
         ): List<AccountBalanceEntity> = accounts
-            .filter { it.accountType == CASH && it.currency == currency && (profileId == null || it.profileId == profileId) }
+            .filter {
+                it.accountType == CASH && it.isListed && it.currency == currency &&
+                    (profileId == null || it.profileId == profileId)
+            }
             .sortedByDescending { it.timestamp }
 
         private fun keyOf(account: AccountBalanceEntity) = "${account.bankName}_${account.accountLast4}"

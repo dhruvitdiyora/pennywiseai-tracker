@@ -140,7 +140,7 @@
     <string name="manage_accounts_section_credit_cards">Credit Cards</string>
     <!-- Bank loan accounts (home/car/personal loan), not the Lent/Borrowed Loans screen -->
     <string name="manage_accounts_section_loan_accounts">Loan Accounts</string>
-    <string name="manage_accounts_hidden_header">Ignored Accounts (%1$d)</string>
+    <string name="manage_accounts_hidden_header">SMS not tracked (%1$d)</string>
     <string name="manage_accounts_reassign_title">Move existing transactions?</string>
     <plurals name="manage_accounts_reassign_message">
         <item quantity="one">%1$d transaction from this account is set to a different profile. Move it to the new profile too?</item>
@@ -148,7 +148,7 @@
     </plurals>
     <string name="manage_accounts_reassign_move">Move</string>
     <string name="manage_accounts_reassign_keep">Keep as is</string>
-    <string name="manage_accounts_hidden_badge">Ignored</string>
+    <string name="manage_accounts_hidden_badge">SMS not tracked</string>
     <string name="manage_accounts_business_badge">Business</string>
     <string name="manage_accounts_outstanding">Outstanding</string>
     <string name="manage_accounts_available">Available</string>
@@ -161,10 +161,10 @@
     <string name="manage_accounts_action_clear">Clear</string>
     <string name="manage_accounts_action_link">Link</string>
     <string name="manage_accounts_menu_history">History</string>
-    <string name="manage_accounts_menu_show">Stop ignoring</string>
-    <string name="manage_accounts_menu_hide">Ignore this account</string>
+    <string name="manage_accounts_menu_show">Track SMS for this account again</string>
+    <string name="manage_accounts_menu_hide">Stop tracking SMS for this account</string>
     <!-- Snackbar after ignoring an account; %1$s = account label -->
-    <string name="manage_accounts_ignored_snackbar">%1$s ignored</string>
+    <string name="manage_accounts_ignored_snackbar">Stopped tracking SMS for %1$s</string>
     <string name="manage_accounts_undo">Undo</string>
     <!-- %1$d = day of month -->
     <string name="manage_accounts_menu_statement_date">Statement date: %1$d</string>

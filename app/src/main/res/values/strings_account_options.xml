@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Net worth: account options and money lent / borrowed -->
+    <string name="net_worth_section_cash_bank">Cash &amp; bank</string>
+    <string name="net_worth_section_investments">Investments</string>
+    <string name="net_worth_section_property">Property</string>
+    <string name="net_worth_not_counted_header">Not counted (%1$d)</string>
+    <string name="net_worth_not_counted_hint">Shown, but left out of net worth</string>
+    <string name="net_worth_count_lent_borrowed">Count money lent and borrowed</string>
+    <string name="net_worth_count_lent_borrowed_hint">Adds what people owe you and takes off what you owe them, in each currency</string>
+    <string name="net_worth_lent">Lent</string>
+    <string name="net_worth_borrowed">Borrowed</string>
+    <string name="net_worth_trend_accounts_only">The trend shows accounts only; money lent and borrowed has no history.</string>
+    <!-- Account options: Manage Accounts -->
+    <string name="account_options_menu_card_bills">Card bills</string>
+    <string name="account_options_menu_annual_fee">Annual fee</string>
+    <string name="account_options_menu_exclude_net_worth">Leave out of net worth</string>
+    <string name="account_options_menu_include_net_worth">Count in net worth</string>
+    <string name="account_options_menu_hide">Hide (keep history)</string>
+    <string name="account_options_menu_archive">Archive</string>
+    <string name="account_options_not_counted_badge">Not counted</string>
+    <string name="account_options_hidden_snackbar">%1$s hidden</string>
+    <string name="account_options_archived_snackbar">%1$s archived</string>
+    <string name="account_options_hidden_header">Hidden accounts (%1$d)</string>
+    <string name="account_options_archived_header">Archived (%1$d)</string>
+    <string name="account_options_group_header">%1$s (%2$d)</string>
+    <string name="account_options_restore">Restore</string>
+    <string name="account_options_section_investments">Investments</string>
+    <string name="account_options_section_property">Property</string>
+
+    <!-- Account options: editor -->
+    <string name="account_options_include_net_worth">Count in net worth</string>
+    <string name="account_options_include_net_worth_hint">Off: still shown, but left out of net worth totals</string>
+    <string name="account_options_group_label">Group</string>
+    <string name="account_options_group_none">No group</string>
+    <string name="account_options_group_sheet_title">Account group</string>
+    <string name="account_options_group_new_label">New group name</string>
+    <string name="account_options_group_create">Create group</string>
+    <string name="account_options_icon_label">Icon</string>
+    <string name="account_options_icon_default">Bank logo</string>
+    <string name="account_options_icon_symbol">Symbol</string>
+    <string name="account_options_icon_sheet_title">Account icon</string>
+    <string name="account_options_note_label">Note</string>
+    <string name="account_options_note_placeholder">Anything to remember about this account</string>
+
+    <!-- Card bills -->
+    <string name="card_bills_title">Card bills</string>
+    <string name="card_bills_open">See all bills</string>
+    <string name="card_bills_current">Current bill</string>
+    <string name="card_bills_unbilled">Unbilled</string>
+    <string name="card_bills_unbilled_since">Spent since %1$s</string>
+    <string name="card_bills_past">Past bills</string>
+    <string name="card_bills_pay">Pay</string>
+    <string name="card_bills_pay_hint">Opens a transfer to this card for you to check and save. Nothing is paid from here.</string>
+    <string name="card_bills_paid_of">Paid %1$s of %2$s</string>
+    <string name="card_bills_paid_left">Paid %1$s · %2$s left</string>
+    <string name="card_bills_paid_in_full">Paid in full</string>
+    <string name="card_bills_nothing_billed">Nothing billed</string>
+    <string name="card_bills_period">%1$s – %2$s</string>
+    <string name="card_bills_estimated">Worked out from your transactions; enter the bill on the card for the exact figure.</string>
+    <string name="card_bills_no_statement_day">No statement day set, so bills follow calendar months.</string>
+    <string name="card_bills_status_closed">Statement closed %1$s</string>
+    <string name="card_bills_status_due">Closed %1$s · due %2$s</string>
+    <string name="card_bills_status_overdue">Closed %1$s · overdue since %2$s</string>
+    <string name="card_bills_status_paid">Closed %1$s · paid</string>
+    <string name="card_bills_empty_title">No card found</string>
+    <string name="card_bills_empty_description">This card may have been removed or renamed.</string>
+
+    <!-- Annual fee waiver -->
+    <string name="annual_fee_title">Annual fee</string>
+    <string name="annual_fee_hint">The fee, and the spend in a card year that waives it.</string>
+    <string name="annual_fee_amount_label">Annual fee</string>
+    <string name="annual_fee_waiver_label">Spend to waive it</string>
+    <string name="annual_fee_waiver_hint">Leave blank if the fee can\'t be waived</string>
+    <string name="annual_fee_card_year_label">Card year starts</string>
+    <string name="annual_fee_not_set">No annual fee set</string>
+    <string name="annual_fee_no_waiver">No waiver</string>
+    <string name="annual_fee_waiver_value">Waived at %1$s a card year</string>
+    <string name="annual_fee_waives">waives %1$s fee</string>
+</resources>

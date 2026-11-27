@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.launch
 
 /** One currency's page: amounts in different currencies never share a figure. */
 data class NetWorthUiState(
@@ -27,18 +29,25 @@ data class NetWorthUiState(
     val total: NetWorthTotal?,
     /** The selected currency's accounts. */
     val accounts: List<AccountBalanceEntity>,
+    /** The selected currency's accounts the user left out of net worth. */
+    val notCounted: List<AccountBalanceEntity> = emptyList(),
+    /** Money lent and borrowed is in [total]. */
+    val countsLentBorrowed: Boolean = false,
 ) {
     val isEmpty: Boolean get() = currencies.isEmpty()
 }
 
 internal fun netWorthUiState(snapshot: NetWorthSnapshot, chosen: String?): NetWorthUiState {
-    val currencies = snapshot.totals.map { it.currency }
+    // A currency held only in accounts left out still gets a page, for its "Not counted" list.
+    val currencies = (snapshot.totals.map { it.currency } + snapshot.notCounted.map { it.currency }).distinct()
     val currency = chosen?.takeIf { it in currencies } ?: currencies.firstOrNull()
     return NetWorthUiState(
         currencies = currencies,
         currency = currency,
         total = snapshot.totals.firstOrNull { it.currency == currency },
         accounts = snapshot.accounts.filter { it.currency == currency },
+        notCounted = snapshot.notCounted.filter { it.currency == currency },
+        countsLentBorrowed = snapshot.countsLentBorrowed,
     )
 }
 
@@ -64,6 +73,7 @@ internal fun netWorthTrendUiState(range: NetWorthRange, series: List<NetWorthSer
 class NetWorthViewModel @Inject constructor(
     loader: NetWorthLoader,
     private val savedStateHandle: SavedStateHandle,
+    private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     /** Null while loading. */
@@ -92,6 +102,11 @@ class NetWorthViewModel @Inject constructor(
 
     fun selectRange(range: NetWorthRange) {
         savedStateHandle[KEY_RANGE] = range.name
+    }
+
+    /** Counts money lent (added) and borrowed (taken off) in net worth, or stops. */
+    fun setCountLentBorrowed(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setCountLentBorrowedInNetWorth(enabled) }
     }
 
     private companion object {

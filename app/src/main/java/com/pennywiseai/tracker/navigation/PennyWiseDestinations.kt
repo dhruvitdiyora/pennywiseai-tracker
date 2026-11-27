@@ -96,6 +96,9 @@ data class AddTransaction(
     val type: String? = null,
     val dateTime: String? = null,
     val unrecognizedSmsId: Long? = null,
+    // A transfer's TO account (Card bills' Pay: the card being paid).
+    val toBankName: String? = null,
+    val toAccountLast4: String? = null,
     // Unique per open, so two Add screens on the stack never share one ViewModel/draft
     // (Navigation 3 keys an entry's ViewModels by its key). Always encoded, so the
     // same value comes back after process death.
@@ -104,6 +107,10 @@ data class AddTransaction(
 
 @Serializable
 data class AccountDetail(val bankName: String, val accountLast4: String) : NavKey
+
+/** A credit card's bills: the current statement, unbilled spend and past statements. */
+@Serializable
+data class CardBills(val bankName: String, val accountLast4: String) : NavKey
 
 @Serializable
 data object UnrecognizedSms : NavKey

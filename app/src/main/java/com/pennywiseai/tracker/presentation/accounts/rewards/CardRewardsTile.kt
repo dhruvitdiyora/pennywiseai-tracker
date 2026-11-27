@@ -186,7 +186,7 @@ internal fun CardRewardsTileSection(
         Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             // Goals kept without a reward program still show their progress.
             rewards?.snapshot?.goals?.let(::headlineGoal)?.let { goal ->
-                RewardsInset { GoalBlock(goal, rewards.currency) }
+                RewardsInset { GoalBlock(goal, rewards.currency, rewards.card.annualFee) }
             }
             TilePill(icon = Iconax.Card, text = stringResource(R.string.card_tile_setup_cta), onClick = onSetUp)
         }
@@ -240,7 +240,7 @@ internal fun CardRewardsTileSection(
         }
         headlineGoal(snapshot.goals)?.let { goal ->
             Spacer(Modifier.size(Spacing.xs))
-            GoalBlock(goal, currency)
+            GoalBlock(goal, currency, rewards.card.annualFee)
         }
     }
 }
@@ -284,7 +284,7 @@ internal fun headlineGoal(goals: List<GoalProgress>): GoalProgress? =
 
 /** Caption-style goal name, "spent / target", a track and the pace still needed. */
 @Composable
-private fun GoalBlock(goal: GoalProgress, currency: String) {
+private fun GoalBlock(goal: GoalProgress, currency: String, annualFee: java.math.BigDecimal? = null) {
     val scheme = MaterialTheme.colorScheme
     val color = if (goal.achieved) scheme.success else scheme.tertiary
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -305,8 +305,11 @@ private fun GoalBlock(goal: GoalProgress, currency: String) {
             )
         }
         BudgetProgressTrack(progress = goal.fraction, color = color)
+        val fee = annualFee?.takeIf { goal.goal.kind == SpendGoalKind.FEE_WAIVER && it.signum() > 0 }
         Text(
-            text = goalNote(goal, currency),
+            text = goalNote(goal, currency) + (
+                fee?.let { " · " + stringResource(R.string.annual_fee_waives, CurrencyFormatter.formatCurrency(it, currency)) } ?: ""
+                ),
             style = MaterialTheme.typography.labelSmall,
             color = if (goal.achieved) scheme.success else scheme.onSurfaceVariant,
             maxLines = 2,

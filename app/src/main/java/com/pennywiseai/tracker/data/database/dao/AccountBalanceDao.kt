@@ -322,7 +322,10 @@ interface AccountBalanceDao {
             statement_day = COALESCE(statement_day, :statementDay),
             card_due_day = COALESCE(card_due_day, :dueDay),
             card_bill_amount = COALESCE(card_bill_amount, CASE WHEN currency = :billCurrency THEN :billAmount END),
-            card_bill_as_of = COALESCE(card_bill_as_of, CASE WHEN currency = :billCurrency THEN :billAsOf END)
+            card_bill_as_of = COALESCE(card_bill_as_of, CASE WHEN currency = :billCurrency THEN :billAsOf END),
+            account_group = COALESCE(account_group, :group),
+            account_icon = COALESCE(account_icon, :icon),
+            account_note = COALESCE(account_note, :note)
         WHERE bank_name = :bankName AND account_last4 = :accountLast4
     """)
     suspend fun fillMissingAccountFields(
@@ -333,7 +336,44 @@ interface AccountBalanceDao {
         billAmount: BigDecimal?,
         billAsOf: LocalDateTime?,
         billCurrency: String,
+        group: String?,
+        icon: String?,
+        note: String?,
     ): Int
+
+    /**
+     * Sets an account's options on every one of its rows (account-level, like the
+     * alias): counted in net worth, hidden from lists, archived. Used after a
+     * force resync rebuilt the rows, to put back what the user had set.
+     */
+    @Query("""
+        UPDATE account_balances
+        SET include_in_net_worth = :includeInNetWorth, is_hidden = :hidden, is_archived = :archived
+        WHERE bank_name = :bankName AND account_last4 = :accountLast4
+    """)
+    suspend fun setAccountFlags(
+        bankName: String,
+        accountLast4: String,
+        includeInNetWorth: Boolean,
+        hidden: Boolean,
+        archived: Boolean,
+    ): Int
+
+    @Query("UPDATE account_balances SET include_in_net_worth = :include WHERE bank_name = :bankName AND account_last4 = :accountLast4")
+    suspend fun setIncludeInNetWorth(bankName: String, accountLast4: String, include: Boolean): Int
+
+    @Query("UPDATE account_balances SET is_hidden = :hidden WHERE bank_name = :bankName AND account_last4 = :accountLast4")
+    suspend fun setAccountHidden(bankName: String, accountLast4: String, hidden: Boolean): Int
+
+    @Query("UPDATE account_balances SET is_archived = :archived WHERE bank_name = :bankName AND account_last4 = :accountLast4")
+    suspend fun setAccountArchived(bankName: String, accountLast4: String, archived: Boolean): Int
+
+    /** The editor's group, icon and note, on every row of the account; null clears each. */
+    @Query("""
+        UPDATE account_balances SET account_group = :group, account_icon = :icon, account_note = :note
+        WHERE bank_name = :bankName AND account_last4 = :accountLast4
+    """)
+    suspend fun setAccountDetails(bankName: String, accountLast4: String, group: String?, icon: String?, note: String?): Int
 
     @Query("UPDATE account_balances SET profile_id = :profileId WHERE bank_name = :bankName AND account_last4 = :accountLast4")
     suspend fun setAccountProfile(bankName: String, accountLast4: String, profileId: Long): Int

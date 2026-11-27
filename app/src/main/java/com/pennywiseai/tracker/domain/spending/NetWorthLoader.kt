@@ -14,27 +14,36 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 import javax.inject.Inject
+import com.pennywiseai.tracker.data.repository.LoanRepository
 
 /** Net worth in the active profile's scope, with the accounts it counts. */
 data class NetWorthSnapshot(
     val accounts: List<AccountBalanceEntity>,
     val totals: List<NetWorthTotal>,
+    /** Accounts the user left out of net worth: listed under "Not counted", in no total. */
+    val notCounted: List<AccountBalanceEntity> = emptyList(),
+    /** Whether money lent and borrowed is in [totals]. */
+    val countsLentBorrowed: Boolean = false,
 )
 
 /**
- * Loads net worth for the active profile, leaving out ignored accounts. Every change to
- * a balance or a transaction rewrites balance rows, so following those keeps it current.
+ * Loads net worth for the active profile, leaving out ignored and archived accounts.
+ * Every change to a balance or a transaction rewrites balance rows, so following those
+ * keeps it current.
  */
 class NetWorthLoader @Inject constructor(
     private val accountBalanceRepository: AccountBalanceRepository,
     private val ignoredAccountsStore: IgnoredAccountsStore,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val loanRepository: LoanRepository,
 ) {
     fun observe(): Flow<NetWorthSnapshot> = combine(
         accountBalanceRepository.getAllLatestBalances(),
         ignoredAccountsStore.keysFlow,
         userPreferencesRepository.selectedProfileId,
-    ) { balances, ignored, profileId ->
+        userPreferencesRepository.countLentBorrowedInNetWorth,
+        loanRepository.getActiveLoans(),
+    ) { balances, ignored, profileId, countLoans, loans ->
         val accounts = balances.filter {
             !IgnoredAccountsStore.isIgnored(ignored, it.bankName, it.accountLast4) &&
                 (profileId == null || it.profileId == profileId)
@@ -44,7 +53,7 @@ class NetWorthLoader @Inject constructor(
             .distinctBy { it.bankName to it.accountLast4 }
             // The currency Manage Accounts shows: an older SMS-tracked account can be stored as INR.
             .map { it.copy(currency = CurrencyFormatter.resolveAccountCurrency(it.sourceType, it.currency, it.bankName)) }
-        NetWorthSnapshot(accounts, NetWorth.totals(accounts))
+        netWorthSnapshot(accounts, if (countLoans) NetWorth.lentBorrowed(loans) else null)
     }
 
     /**
@@ -71,4 +80,21 @@ class NetWorthLoader @Inject constructor(
     private companion object {
         val ALL_TIME_START: LocalDateTime = LocalDateTime.of(1970, 1, 1, 0, 0)
     }
+}
+
+/**
+ * Splits [accounts] (one latest row per account, already profile- and
+ * ignore-filtered) into what net worth counts and what the user left out of it.
+ * Archived accounts are in neither: a closed account isn't part of net worth.
+ * [lentBorrowed] is null when money lent and borrowed isn't counted.
+ */
+internal fun netWorthSnapshot(accounts: List<AccountBalanceEntity>, lentBorrowed: LentBorrowed?): NetWorthSnapshot {
+    val open = accounts.filterNot { it.isArchived }
+    val (counted, notCounted) = open.partition { it.countsInNetWorth }
+    return NetWorthSnapshot(
+        accounts = counted,
+        totals = NetWorth.totals(counted, lentBorrowed ?: LentBorrowed.NONE),
+        notCounted = notCounted,
+        countsLentBorrowed = lentBorrowed != null,
+    )
 }

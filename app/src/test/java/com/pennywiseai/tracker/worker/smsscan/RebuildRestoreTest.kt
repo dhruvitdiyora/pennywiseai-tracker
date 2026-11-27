@@ -38,6 +38,7 @@ class RebuildRestoreTest {
         assertTrue("the scan still fails", thrown is IllegalStateException)
         coVerify { accounts.restoreAccountType(snapshot) }
         coVerify { accounts.keepAccountFields(snapshot) }
+        coVerify { accounts.restoreAccountFlags(snapshot) }
         coVerify { accounts.getAllLatestBalancesOnce() }
     }
 

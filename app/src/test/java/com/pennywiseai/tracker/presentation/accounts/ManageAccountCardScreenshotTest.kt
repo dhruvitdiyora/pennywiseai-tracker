@@ -180,7 +180,7 @@ class ManageAccountCardScreenshotTest {
 
         composeTestRule.onNodeWithText("Primary household account").assertIsDisplayed()
         composeTestRule.onNodeWithText("Business").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Ignored").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("SMS not tracked").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -212,7 +212,7 @@ class ManageAccountCardScreenshotTest {
         )
 
         composeTestRule.onNodeWithContentDescription("More options").performClick()
-        composeTestRule.onNodeWithText("Stop ignoring").performClick()
+        composeTestRule.onNodeWithText("Track SMS for this account again").performClick()
 
         assertEquals(1, visibilityCalls)
     }

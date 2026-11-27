@@ -52,6 +52,10 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
+import androidx.compose.material3.Switch
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 
 /** A balance, outstanding or limit field accepts digits and one decimal point. */
 private val AmountInputPattern = Regex("^\\d*\\.?\\d*$")
@@ -74,6 +78,13 @@ internal fun EditAccountSheet(
     rewardsCardName: String? = null,
     /** Opens the card picker; the row is hidden when null. */
     onPickRewardsCard: (() -> Unit)? = null,
+    /** Groups already in use, for the group picker. */
+    groupNames: List<String> = emptyList(),
+    /**
+     * Receives the account options (net worth, group, icon, note) just before
+     * [onConfirm]; when null the options block is not shown.
+     */
+    onOptionsChange: ((AccountOptionsEdit) -> Unit)? = null,
 ) {
     // Editable for every account, SMS-created ones included (#792).
     var selectedType by remember { mutableStateOf(account.getAccountType()) }
@@ -96,6 +107,12 @@ internal fun EditAccountSheet(
         )
     }
     var showCurrencySheet by remember { mutableStateOf(false) }
+    var includeInNetWorth by remember { mutableStateOf(account.includeInNetWorth) }
+    var groupText by remember { mutableStateOf(account.accountGroup) }
+    var iconValue by remember { mutableStateOf(account.accountIcon) }
+    var noteText by remember { mutableStateOf(account.accountNote.orEmpty()) }
+    var showGroupSheet by remember { mutableStateOf(false) }
+    var showIconSheet by remember { mutableStateOf(false) }
 
     val isValid = bankNameText.isNotBlank() &&
         balanceText.isNotBlank() &&
@@ -165,6 +182,7 @@ internal fun EditAccountSheet(
                     currencyCode = currencyText,
                     accountType = selectedType,
                     creditLimit = if (isCreditForm) limit else null,
+                    icon = iconValue,
                 )
                 Text(
                     text = stringResource(R.string.account_editor_preview_caption),
@@ -288,6 +306,19 @@ internal fun EditAccountSheet(
                 )
             }
 
+            if (onOptionsChange != null) {
+                AccountOptionsFields(
+                    includeInNetWorth = includeInNetWorth,
+                    onIncludeInNetWorthChange = { includeInNetWorth = it },
+                    group = groupText,
+                    onPickGroup = { showGroupSheet = true },
+                    iconLabel = iconLabel(iconValue),
+                    onPickIcon = { showIconSheet = true },
+                    note = noteText,
+                    onNoteChange = { noteText = it.take(MAX_NOTE_LENGTH) },
+                )
+            }
+
             if (selectedType != account.getAccountType()) {
                 Text(
                     text = stringResource(R.string.manage_accounts_type_note),
@@ -343,6 +374,14 @@ internal fun EditAccountSheet(
                         val creditLimit = if (isCreditForm) {
                             creditLimitText.toBigDecimalOrNull()
                         } else null
+                        onOptionsChange?.invoke(
+                            AccountOptionsEdit(
+                                includeInNetWorth = includeInNetWorth,
+                                group = groupText,
+                                icon = iconValue,
+                                note = noteText,
+                            )
+                        )
                         onConfirm(bankNameText, balance, creditLimit, currencyText, selectedType)
                     },
                     enabled = isValid,
@@ -366,6 +405,99 @@ internal fun EditAccountSheet(
             onDismiss = { showCurrencySheet = false },
         )
     }
+    if (showGroupSheet) {
+        AccountGroupSheet(
+            groups = groupNames,
+            selected = groupText,
+            onSelect = { name ->
+                groupText = name
+                showGroupSheet = false
+            },
+            onDismiss = { showGroupSheet = false },
+        )
+    }
+    if (showIconSheet) {
+        AccountIconSheet(
+            bankName = bankNameText,
+            selected = iconValue,
+            onSelect = { value ->
+                iconValue = value
+                showIconSheet = false
+            },
+            onDismiss = { showIconSheet = false },
+        )
+    }
+}
+
+private const val MAX_NOTE_LENGTH = 200
+
+/** The picker row's text for a stored icon: the brand's name, "Symbol", or the bank's logo. */
+@Composable
+private fun iconLabel(icon: String?): String = when (val parsed = AccountIcons.parse(icon)) {
+    is AccountIcon.Brand -> parsed.name
+    is AccountIcon.Glyph -> stringResource(R.string.account_options_icon_symbol)
+    null -> stringResource(R.string.account_options_icon_default)
+}
+
+/**
+ * The editor's account options: count in net worth, group, icon and note, as
+ * one connected block of fields.
+ */
+@Composable
+private fun AccountOptionsFields(
+    includeInNetWorth: Boolean,
+    onIncludeInNetWorthChange: (Boolean) -> Unit,
+    group: String?,
+    onPickGroup: () -> Unit,
+    iconLabel: String,
+    onPickIcon: () -> Unit,
+    note: String,
+    onNoteChange: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+        GroupedRow(
+            position = ListItemPosition.from(0, 4),
+            onClick = { onIncludeInNetWorthChange(!includeInNetWorth) },
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.account_options_include_net_worth),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = stringResource(R.string.account_options_include_net_worth_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = includeInNetWorth, onCheckedChange = onIncludeInNetWorthChange)
+        }
+        AccountPickerField(
+            label = stringResource(R.string.account_options_group_label),
+            value = group?.trim()?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.account_options_group_none),
+            position = ListItemPosition.from(1, 4),
+            leadingIcon = Iconax.Folder2,
+            trailingIcon = Icons.Default.KeyboardArrowDown,
+            onClick = onPickGroup,
+        )
+        AccountPickerField(
+            label = stringResource(R.string.account_options_icon_label),
+            value = iconLabel,
+            position = ListItemPosition.from(2, 4),
+            leadingIcon = Iconax.Gallery,
+            trailingIcon = Icons.Default.KeyboardArrowDown,
+            onClick = onPickIcon,
+        )
+        TonalTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            label = stringResource(R.string.account_options_note_label),
+            placeholder = stringResource(R.string.account_options_note_placeholder),
+            singleLine = false,
+            maxLines = 3,
+            position = ListItemPosition.from(3, 4),
+        )
+    }
 }
 
 /**
@@ -382,6 +514,7 @@ internal fun AccountPreviewCard(
     accountType: AccountType,
     creditLimit: BigDecimal?,
     modifier: Modifier = Modifier,
+    icon: String? = null,
 ) {
     val isCredit = accountType == AccountType.CREDIT
     val isCash = accountType == AccountType.CASH
@@ -423,7 +556,7 @@ internal fun AccountPreviewCard(
         amount = CurrencyFormatter.formatCurrency(balance, currencyCode),
         title = name,
         subtitle = subtitle,
-        avatar = { AccountAvatar(bankName = bankName, isCash = isCash, isLoan = isLoan) },
+        avatar = { AccountAvatar(bankName = bankName, isCash = isCash, isLoan = isLoan, icon = icon) },
         modifier = modifier,
         footer = if (limitToShow != null) limitFooter else null,
     )

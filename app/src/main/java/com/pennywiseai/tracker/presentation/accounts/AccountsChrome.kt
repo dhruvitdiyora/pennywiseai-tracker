@@ -74,9 +74,10 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
  */
 
 /**
- * The avatar of an account: the bank's logo, or a wallet glyph for a manually
- * tracked cash account (which has no bank to show). A loan account whose
- * lender has no logo gets a loan glyph instead of the generic bank fallback.
+ * The avatar of an account: the icon the user chose for it, else the bank's
+ * logo, or a wallet glyph for a manually tracked cash account (which has no
+ * bank to show). A loan account whose lender has no logo gets a loan glyph
+ * instead of the generic bank fallback.
  */
 @Composable
 internal fun AccountAvatar(
@@ -90,6 +91,7 @@ internal fun AccountAvatar(
         isLoan = account.isLoan,
         modifier = modifier,
         size = size,
+        icon = account.accountIcon,
     )
 }
 
@@ -101,7 +103,10 @@ internal fun AccountAvatar(
     modifier: Modifier = Modifier,
     size: Dp = Dimensions.Icon.avatarLarge,
     isLoan: Boolean = false,
+    /** The account's chosen icon ([AccountIcons]); null or unknown falls back. */
+    icon: String? = null,
 ) {
+    if (AccountIconAvatar(icon, modifier, size, bankName.ifBlank { null })) return
     if (isLoan && BrandIcons.getIconResource(bankName) == null) {
         // The same glyph as the Loan type chip, on a tonal circle like cash.
         Box(

@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.model.AccountType
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 /**
  * Formats account type for UI display
@@ -24,6 +27,8 @@ fun AccountType.displayName(): String = stringResource(
         AccountType.CREDIT -> R.string.account_type_credit_card
         AccountType.CASH -> R.string.account_type_cash
         AccountType.LOAN -> R.string.account_type_loan
+        AccountType.INVESTMENT -> R.string.account_type_investment
+        AccountType.PROPERTY -> R.string.account_type_property
     }
 )
 
@@ -34,4 +39,6 @@ val AccountType.icon: ImageVector
         AccountType.CREDIT -> Icons.Default.CreditCard
         AccountType.CASH -> Icons.Default.Money
         AccountType.LOAN -> Icons.Default.RequestQuote
+        AccountType.INVESTMENT -> Iconax.StatusUp
+        AccountType.PROPERTY -> Iconax.Home
     }

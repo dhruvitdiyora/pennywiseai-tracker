@@ -372,7 +372,48 @@ open class AccountBalanceRepository @Inject constructor(
         billAmount = snapshot.cardBillAmount,
         billAsOf = snapshot.cardBillAsOf,
         billCurrency = snapshot.currency,
+        group = snapshot.accountGroup,
+        icon = snapshot.accountIcon,
+        note = snapshot.accountNote,
     )
+
+    /**
+     * Puts [snapshot]'s net worth, hidden and archived flags back on every row of
+     * its account, after a force resync rebuilt them. A no-op for an account with
+     * the defaults (counted, listed), so nothing is written for most accounts.
+     */
+    suspend fun restoreAccountFlags(snapshot: AccountBalanceEntity): Int {
+        if (snapshot.includeInNetWorth && !snapshot.isHidden && !snapshot.isArchived) return 0
+        return accountBalanceDao.setAccountFlags(
+            snapshot.bankName,
+            snapshot.accountLast4,
+            includeInNetWorth = snapshot.includeInNetWorth,
+            hidden = snapshot.isHidden,
+            archived = snapshot.isArchived,
+        )
+    }
+
+    /** Counts the account in net worth, or leaves it out (it stays listed). */
+    suspend fun setIncludeInNetWorth(bankName: String, accountLast4: String, include: Boolean): Int =
+        accountBalanceDao.setIncludeInNetWorth(bankName, accountLast4, include)
+
+    /** Hides the account from lists and pickers, or brings it back; its history stays. */
+    suspend fun setAccountHidden(bankName: String, accountLast4: String, hidden: Boolean): Int =
+        accountBalanceDao.setAccountHidden(bankName, accountLast4, hidden)
+
+    /** Archives a closed account (out of lists, pickers and net worth), or restores it. */
+    suspend fun setAccountArchived(bankName: String, accountLast4: String, archived: Boolean): Int =
+        accountBalanceDao.setAccountArchived(bankName, accountLast4, archived)
+
+    /** Sets the account's group, icon and note; a blank value clears it. */
+    suspend fun setAccountDetails(bankName: String, accountLast4: String, group: String?, icon: String?, note: String?): Int =
+        accountBalanceDao.setAccountDetails(
+            bankName,
+            accountLast4,
+            group = group?.trim()?.takeIf { it.isNotEmpty() },
+            icon = icon?.takeIf { it.isNotBlank() },
+            note = note?.trim()?.takeIf { it.isNotEmpty() },
+        )
 
     /**
      * Sets (or clears, with null) the per-account low-balance alert threshold

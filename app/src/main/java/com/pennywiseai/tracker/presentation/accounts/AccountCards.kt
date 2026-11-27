@@ -77,6 +77,10 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.CardTileRewardsArea
 import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
 import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import java.math.BigDecimal
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.Chart2
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
 
 /**
  * The account identity card shared by bank accounts, credit cards and the live
@@ -255,6 +259,99 @@ private fun BusinessBadge() {
     }
 }
 
+/**
+ * The account options a Manage Accounts card menu offers besides its own
+ * actions: net worth, hide, archive, and for a credit card its bills and annual
+ * fee. Null callbacks leave their entry out.
+ */
+internal class AccountMenuOptions(
+    val onToggleNetWorth: () -> Unit,
+    val onHide: () -> Unit,
+    val onArchive: () -> Unit,
+    val onOpenBills: (() -> Unit)? = null,
+    val onAnnualFee: (() -> Unit)? = null,
+)
+
+/** The [AccountMenuOptions] entries, in the order every account menu shows them. */
+@Composable
+private fun AccountOptionMenuItems(account: AccountBalanceEntity, options: AccountMenuOptions, closeMenu: () -> Unit) {
+    options.onOpenBills?.let { open ->
+        AccountMenuItem(
+            text = stringResource(R.string.account_options_menu_card_bills),
+            icon = Iconax.Receipt1,
+            onClick = {
+                closeMenu()
+                open()
+            },
+        )
+    }
+    options.onAnnualFee?.let { open ->
+        AccountMenuItem(
+            text = stringResource(R.string.account_options_menu_annual_fee),
+            icon = Iconax.MedalStar,
+            onClick = {
+                closeMenu()
+                open()
+            },
+        )
+    }
+    AccountMenuItem(
+        text = stringResource(
+            if (account.includeInNetWorth) R.string.account_options_menu_exclude_net_worth
+            else R.string.account_options_menu_include_net_worth
+        ),
+        icon = Iconax.Chart2,
+        onClick = {
+            closeMenu()
+            options.onToggleNetWorth()
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(R.string.account_options_menu_hide),
+        icon = Iconax.EyeSlash,
+        onClick = {
+            closeMenu()
+            options.onHide()
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(R.string.account_options_menu_archive),
+        icon = Iconax.ArchiveBook,
+        onClick = {
+            closeMenu()
+            options.onArchive()
+        },
+    )
+}
+
+/** The small "Not counted" tag beside the name of an account left out of net worth. */
+@Composable
+private fun NotCountedBadge() {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.extraSmall,
+    ) {
+        Text(
+            text = stringResource(R.string.account_options_not_counted_badge),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
+        )
+    }
+}
+
+/** The account's note under its card's identity strip, one line. */
+@Composable
+private fun AccountNoteLine(note: String) {
+    Text(
+        text = note,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 /** The eye-slash glyph that marks an ignored (hidden) account. */
 @Composable
 private fun IgnoredMarker() {
@@ -282,6 +379,7 @@ internal fun AccountItem(
     onSetAlias: (String?) -> Unit = {},
     onSetLowBalanceThreshold: (BigDecimal?) -> Unit = {},
     modifier: Modifier = Modifier,
+    options: AccountMenuOptions? = null,
 ) {
     val isManualAccount = account.sourceType == "MANUAL"
     var showAliasDialog by remember { mutableStateOf(false) }
@@ -355,6 +453,7 @@ internal fun AccountItem(
                         onToggleVisibility()
                     },
                 )
+                options?.let { AccountOptionMenuItems(account, it, closeMenu) }
                 AccountMenuItem(
                     text = stringResource(
                         if (isBusiness) {
@@ -418,9 +517,11 @@ internal fun AccountItem(
         },
         titleBadges = {
             if (isBusiness) BusinessBadge()
+            if (!account.includeInNetWorth) NotCountedBadge()
             if (isHidden) IgnoredMarker()
         },
         footer = {
+            account.accountNote?.takeIf { it.isNotBlank() }?.let { AccountNoteLine(it) }
             // No SMS for this account ever stated a balance, so the figure is
             // 0 ± its transactions. Point at Update Balance; it goes once set (#982).
             if (isUnanchored && !account.isLiability) {
@@ -588,6 +689,7 @@ internal fun CreditCardItem(
     onPickRewardsCard: () -> Unit = {},
     /** The card's reward figures, or null when it isn't linked to a rewards program. */
     rewards: CardRewards? = null,
+    options: AccountMenuOptions? = null,
 ) {
     var showStatementDayDialog by remember { mutableStateOf(false) }
     val catalogCard = rewards?.catalogCard
@@ -654,6 +756,7 @@ internal fun CreditCardItem(
                         onToggleVisibility()
                     },
                 )
+                options?.let { AccountOptionMenuItems(card, it, closeMenu) }
                 AccountMenuItem(
                     text = stringResource(R.string.card_picker_menu),
                     icon = Iconax.Card,
@@ -686,9 +789,11 @@ internal fun CreditCardItem(
             }
         },
         titleBadges = {
+            if (!card.includeInNetWorth) NotCountedBadge()
             if (isHidden) IgnoredMarker()
         },
         footer = {
+            card.accountNote?.takeIf { it.isNotBlank() }?.let { AccountNoteLine(it) }
             if (creditLimit != null) {
               // How much of the limit is in use, at a glance: a ring beside the figures.
               Row(

@@ -94,7 +94,40 @@ data class AccountBalanceEntity(
     /** When [cardBillAmount] was entered: it belongs to the statement closed by then. */
     @ColumnInfo(name = "card_bill_as_of", defaultValue = "NULL")
     @Contextual
-    val cardBillAsOf: LocalDateTime? = null
+    val cardBillAsOf: LocalDateTime? = null,
+
+    // Account options (Sprouts-style). Account-level like alias: the same on
+    // every row of the account, set through AccountBalanceRepository and carried
+    // onto new rows by [withAccountFieldsOf]. Defaults keep old backups and rows
+    // as they were: counted, listed, not archived, no group, icon or note.
+
+    /** Counted in net worth and its trend. Off: still listed, but under "Not counted". */
+    @ColumnInfo(name = "include_in_net_worth", defaultValue = "1")
+    val includeInNetWorth: Boolean = true,
+
+    /**
+     * Left out of account lists, pickers and the Home carousel; its transactions
+     * stay in history and totals. Not the same as an ignored account
+     * (IgnoredAccountsStore), whose SMS are dropped.
+     */
+    @ColumnInfo(name = "is_hidden", defaultValue = "0")
+    val isHidden: Boolean = false,
+
+    /** A closed account: out of lists, pickers and net worth; its transactions stay. */
+    @ColumnInfo(name = "is_archived", defaultValue = "0")
+    val isArchived: Boolean = false,
+
+    /** User-named group Manage Accounts sections the account under; null = by type. */
+    @ColumnInfo(name = "account_group", defaultValue = "NULL")
+    val accountGroup: String? = null,
+
+    /** "brand:<name>" (a bundled logo) or "glyph:<key>" (an Iconax glyph); null = the bank's own. */
+    @ColumnInfo(name = "account_icon", defaultValue = "NULL")
+    val accountIcon: String? = null,
+
+    /** The user's free-text note, shown on Account Detail. */
+    @ColumnInfo(name = "account_note", defaultValue = "NULL")
+    val accountNote: String? = null
 ) {
     /**
      * Label to show wherever the user picks or reads this account: the user-set
@@ -118,6 +151,14 @@ data class AccountBalanceEntity(
     val isLiability: Boolean
         get() = isCreditCard || isLoan
 
+    /** Shown in account lists, pickers and the Home carousel: neither hidden nor archived. */
+    val isListed: Boolean
+        get() = !isHidden && !isArchived
+
+    /** Counted in net worth: included by the user and not archived (closed). */
+    val countsInNetWorth: Boolean
+        get() = includeInNetWorth && !isArchived
+
     /**
      * This row carrying the account-level fields the user set (statement and due day,
      * card bill) from [from], an earlier row of the same account.
@@ -136,6 +177,12 @@ data class AccountBalanceEntity(
                 cardDueDay = from.cardDueDay,
                 cardBillAmount = from.cardBillAmount.takeIf { sameCurrency },
                 cardBillAsOf = from.cardBillAsOf.takeIf { sameCurrency },
+                includeInNetWorth = from.includeInNetWorth,
+                isHidden = from.isHidden,
+                isArchived = from.isArchived,
+                accountGroup = from.accountGroup,
+                accountIcon = from.accountIcon,
+                accountNote = from.accountNote,
             )
         }
 

@@ -95,7 +95,17 @@ data class CardEntity(
      * used when no catalog card is picked.
      */
     @ColumnInfo(name = "custom_reward_program", defaultValue = "NULL")
-    val customRewardProgram: String? = null
+    val customRewardProgram: String? = null,
+
+    /**
+     * The card's annual fee as the user entered it, in [currency]; null = not
+     * set (the catalog card's fee, if any, is shown instead). The spend that
+     * waives it is the card's FEE_WAIVER spend goal, over the card year that
+     * [anniversaryDate] starts.
+     */
+    @ColumnInfo(name = "annual_fee", defaultValue = "NULL")
+    @Contextual
+    val annualFee: BigDecimal? = null
 )
 
 @Serializable

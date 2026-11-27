@@ -51,6 +51,9 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import java.math.BigDecimal
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +62,8 @@ fun AccountDetailScreen(
     onTransactionClick: (Long) -> Unit,
     viewModel: AccountDetailViewModel = hiltViewModel(),
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
+    /** Opens the card's bills (statement cycles); credit cards only. */
+    onOpenCardBills: ((bankName: String, accountLast4: String) -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -110,6 +115,15 @@ fun AccountDetailScreen(
                         contentDescription = stringResource(R.string.accounts_back),
                     )
                 },
+                actionContent = {
+                    if (isCardAccount && onOpenCardBills != null) {
+                        com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton(
+                            onClick = { onOpenCardBills(uiState.bankName, uiState.accountLast4) },
+                            icon = Iconax.Receipt1,
+                            contentDescription = stringResource(R.string.card_bills_title),
+                        )
+                    }
+                },
                 hazeState = hazeState
             )
         }
@@ -146,15 +160,33 @@ fun AccountDetailScreen(
                     isCardAccount = isCardAccount,
                     isCashAccount = uiState.currentBalance?.accountType
                         .equals(AccountType.CASH.name, ignoreCase = true),
+                    icon = uiState.currentBalance?.accountIcon,
                     modifier = Modifier
                         .padding(horizontal = gutter)
                         .padding(bottom = sectionGap)
                 )
             }
 
+            // The user's own note about the account.
+            uiState.currentBalance?.accountNote?.trim()?.takeIf { it.isNotEmpty() }?.let { note ->
+                item(key = "account_note") {
+                    AccountNoteCard(
+                        note = note,
+                        modifier = Modifier
+                            .padding(horizontal = gutter)
+                            .padding(bottom = sectionGap)
+                    )
+                }
+            }
+
             uiState.cardBill?.let { status ->
                 item(key = "card_bill") {
-                    CardBillCard(status = status, onSave = viewModel::setCardBill, onClear = viewModel::clearCardBill)
+                    CardBillCard(
+                        status = status,
+                        onSave = viewModel::setCardBill,
+                        onClear = viewModel::clearCardBill,
+                        onOpenBills = onOpenCardBills?.let { open -> { open(uiState.bankName, uiState.accountLast4) } },
+                    )
                 }
             }
 
@@ -377,7 +409,9 @@ private fun AccountBalanceCard(
     /** True for a credit card: the only kind of account whose number is shown card-style. */
     isCardAccount: Boolean = false,
     /** True for a cash account, whose placeholder last4 ("CASH") is not a number. */
-    isCashAccount: Boolean = false
+    isCashAccount: Boolean = false,
+    /** The account's chosen icon, if any ([AccountIcons]). */
+    icon: String? = null,
 ) {
     // A limit left over from an account re-typed from credit card to loan is ignored (#792).
     val isCreditCard = creditLimit != null && !isLoan
@@ -536,6 +570,7 @@ private fun AccountBalanceCard(
                             isCash = false,
                             isLoan = isLoan,
                             size = Dimensions.Icon.avatarLarge,
+                            icon = icon,
                         )
                     }
                 }
@@ -560,6 +595,29 @@ private fun DateRangeFilter(
                 selected = selectedRange == range,
                 label = stringResource(range.labelRes),
                 onClick = { onRangeSelected(range) }
+            )
+        }
+    }
+}
+
+/** The account's note, as the user wrote it, under the balance card. */
+@Composable
+private fun AccountNoteCard(note: String, modifier: Modifier = Modifier) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Icon(
+                imageVector = Iconax.DocumentText2,
+                contentDescription = stringResource(R.string.account_options_note_label),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimensions.Icon.inline),
+            )
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
