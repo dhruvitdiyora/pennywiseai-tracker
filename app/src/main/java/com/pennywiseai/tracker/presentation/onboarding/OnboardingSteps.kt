@@ -1,23 +1,5 @@
 package com.pennywiseai.tracker.presentation.onboarding
 
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import com.pennywiseai.tracker.locale.AppLanguage
-import com.pennywiseai.tracker.presentation.settings.findActivity
-import com.pennywiseai.tracker.presentation.settings.glassPanel
-import androidx.compose.ui.graphics.Color
-import com.pennywiseai.tracker.presentation.settings.glassRow
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -39,32 +21,51 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.locale.AppLanguage
+import com.pennywiseai.tracker.presentation.settings.SettingsIconRow
+import com.pennywiseai.tracker.presentation.settings.findActivity
+import com.pennywiseai.tracker.presentation.settings.glassPanel
+import com.pennywiseai.tracker.presentation.settings.glassRow
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.BrandIcons
@@ -73,7 +74,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
-import com.pennywiseai.tracker.presentation.settings.SettingsIconRow
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -179,7 +179,7 @@ private fun <T> OnboardingPicker(
                         onSelect(option)
                     },
                     leadingIcon = if (option == selected) {
-                        { Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+                        { Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                     } else null
                 )
             }
@@ -307,7 +307,7 @@ private fun SetupOverview() {
 internal fun OnboardingPermissionsStep(granted: Boolean) {
     FirstRunColumn {
         FirstRunHero {
-            FirstRunHeroIcon(icon = if (granted) Icons.Default.Check else Iconax.Messages)
+            FirstRunHeroIcon(icon = if (granted) Icons.Rounded.Check else Iconax.Messages)
         }
         Spacer(Modifier.height(Spacing.lg))
         FirstRunHeading(
@@ -325,7 +325,7 @@ internal fun OnboardingPermissionsStep(granted: Boolean) {
             Spacer(Modifier.height(Spacing.md))
             val incomeColor = MaterialTheme.colorScheme.income
             FirstRunBanner(
-                icon = Icons.Default.Check,
+                icon = Icons.Rounded.Check,
                 containerColor = incomeColor.copy(alpha = Dimensions.Alpha.tonalIconContainer),
                 contentColor = incomeColor,
                 message = stringResource(R.string.onboarding_permissions_granted)
@@ -346,7 +346,7 @@ internal fun OnboardingScanStep(uiState: OnBoardingUiState, showNotificationReas
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     strokeWidth = Dimensions.Component.progressRingStroke
                 )
-                uiState.scanCompleted -> FirstRunHeroIcon(icon = Icons.Default.Check)
+                uiState.scanCompleted -> FirstRunHeroIcon(icon = Icons.Rounded.Check)
                 else -> FirstRunHeroIcon(icon = Iconax.Sync)
             }
         }
@@ -463,7 +463,7 @@ internal fun OnboardingAccountStep(uiState: OnBoardingUiState, onSelect: (String
     FirstRunColumn(verticalArrangement = if (empty) Arrangement.Center else Arrangement.Top) {
         FirstRunHero(discColor = MaterialTheme.colorScheme.tertiaryContainer) {
             FirstRunHeroIcon(
-                icon = if (empty) Icons.Default.Check else Iconax.Wallet3,
+                icon = if (empty) Icons.Rounded.Check else Iconax.Wallet3,
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
         }
@@ -558,7 +558,7 @@ private fun AccountOption(
             )
             if (selected) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Icons.Rounded.Check,
                     contentDescription = stringResource(R.string.onboarding_selected),
                     tint = content,
                     modifier = Modifier.size(Dimensions.Icon.inline)

@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.onboarding
 
-import com.pennywiseai.tracker.presentation.settings.glassPanel
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -21,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,16 +43,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.presentation.settings.SettingsIconRow
+import com.pennywiseai.tracker.presentation.settings.glassPanel
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
-import com.pennywiseai.tracker.presentation.settings.SettingsIconRow
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -196,7 +196,7 @@ internal fun FirstRunPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    trailingIcon: ImageVector? = Icons.AutoMirrored.Filled.ArrowForward,
+    trailingIcon: ImageVector? = Icons.AutoMirrored.Rounded.ArrowForward,
 ) {
     Button(
         onClick = { if (!loading) onClick() },

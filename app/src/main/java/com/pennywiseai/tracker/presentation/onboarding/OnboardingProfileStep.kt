@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.onboarding
 
-import com.pennywiseai.tracker.presentation.settings.glassPanel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -24,7 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.presentation.people.contentColorOn
+import com.pennywiseai.tracker.presentation.settings.glassPanel
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.GalleryExport
@@ -198,7 +198,7 @@ internal fun OnboardingProfileStep(uiState: OnBoardingUiState, viewModel: OnBoar
                         ) {
                             if (selected) {
                                 Icon(
-                                    imageVector = Icons.Default.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = stringResource(R.string.onboarding_selected),
                                     tint = contentColorOn(swatch),
                                     modifier = Modifier.size(Dimensions.Icon.medium)

@@ -1,12 +1,7 @@
 package com.pennywiseai.tracker.presentation.onboarding
 
-import android.content.pm.PackageManager
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.core.content.ContextCompat
-import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -38,18 +33,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,8 +56,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.core.content.ContextCompat
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -218,7 +218,7 @@ private class PrimaryActionSpec(
     val onClick: () -> Unit,
     val enabled: Boolean = true,
     val loading: Boolean = false,
-    val icon: ImageVector? = Icons.AutoMirrored.Filled.ArrowForward,
+    val icon: ImageVector? = Icons.AutoMirrored.Rounded.ArrowForward,
 )
 
 @Composable
@@ -272,7 +272,7 @@ private fun primaryActionFor(
         onClick = onNext,
         enabled = uiState.selectedAccountKey != null || uiState.accounts.isEmpty(),
         loading = uiState.isCompleting,
-        icon = Icons.Default.Check
+        icon = Icons.Rounded.Check
     )
 }
 
@@ -347,7 +347,7 @@ private fun OnboardingBackButton(onClick: () -> Unit) {
         )
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = stringResource(R.string.onboarding_back)
         )
     }
