@@ -21,9 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -45,11 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
@@ -156,12 +155,12 @@ internal fun AboutScreenContent(
                     onClick = onOpenSourceCode,
                 )
                 SettingsIconRow(
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    icon = Iconax.DocumentText2,
                     iconContainerColor = purple_light,
                     iconContentColor = purple_dark,
                     title = stringResource(R.string.about_selected_dependencies),
                     subtitle = stringResource(R.string.about_selected_dependencies_subtitle),
-                    trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     position = ListItemPosition.Bottom,
                     onClick = onNavigateToLicenses,
                 )
@@ -189,12 +188,12 @@ internal fun AboutScreenContent(
             Spacer(modifier = Modifier.height(Spacing.sm))
             GroupedList {
                 SettingsIconRow(
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    icon = Iconax.DocumentText2,
                     iconContainerColor = orange_light,
                     iconContentColor = orange_dark,
                     title = stringResource(R.string.about_credits_fluent_licence),
                     subtitle = stringResource(R.string.about_credits_fluent_licence_subtitle),
-                    trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     position = ListItemPosition.Single,
                     onClick = { showFluentLicence = true },
                 )
@@ -224,9 +223,7 @@ private fun LicenceTextDialog(
     val text = remember(assetPath) {
         runCatching { context.assets.open(assetPath).bufferedReader().use { it.readText() } }.getOrDefault("")
     }
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -311,9 +308,7 @@ fun LicensesScreen(
     )
 
     selectedNotice?.let { notice ->
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { selectedNotice = null },
             title = { Text(notice.name) },
             text = {
@@ -364,12 +359,12 @@ internal fun LicensesScreenContent(
         GroupedList {
             notices.forEachIndexed { index, notice ->
                 SettingsIconRow(
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                    icon = Iconax.DocumentText2,
                     iconContainerColor = orange_light,
                     iconContentColor = orange_dark,
                     title = notice.name,
                     subtitle = notice.purpose,
-                    trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    trailingIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     position = ListItemPosition.from(index, notices.size),
                     onClick = { onDependencyClick(notice) },
                 )

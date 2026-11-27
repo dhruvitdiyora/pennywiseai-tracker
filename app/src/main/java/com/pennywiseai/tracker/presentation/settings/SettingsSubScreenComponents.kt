@@ -66,6 +66,7 @@ internal fun SettingsBackButton(
  * @param horizontalPadding screen gutter around [content]. Pass
  * [Spacing.none] when the content manages its own gutter so a horizontally
  * scrolling row can bleed to the screen edge.
+ * @param verticalSpacing gap between the content's children.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +76,7 @@ internal fun SettingsSubScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = Dimensions.Padding.content,
+    verticalSpacing: Dp = Spacing.Layout.sectionGap,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
@@ -114,7 +116,7 @@ internal fun SettingsSubScreen(
                     top = Dimensions.Padding.content,
                     bottom = Spacing.Layout.scrollBottomPadding,
                 ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.sectionGap),
+            verticalArrangement = Arrangement.spacedBy(verticalSpacing),
             content = content,
         )
     }

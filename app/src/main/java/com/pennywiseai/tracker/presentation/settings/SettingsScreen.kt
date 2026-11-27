@@ -1,105 +1,138 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
-import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
-import kotlinx.coroutines.launch
-import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
-import com.pennywiseai.tracker.ui.components.mascot.profile
-import androidx.compose.animation.animateContentSize
-import com.pennywiseai.tracker.navigation.SettingsPage
-import com.pennywiseai.tracker.navigation.SettingsSection as SettingsPageSection
-import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.utils.AppDates
-
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.*
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import coil3.compose.AsyncImage
-import com.pennywiseai.tracker.R
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
+import com.pennywiseai.tracker.core.DateFormatStyle
+import com.pennywiseai.tracker.core.NumberFormatStyle
+import com.pennywiseai.tracker.navigation.SettingsPage
+import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
 import com.pennywiseai.tracker.ui.components.AvatarHelper
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.mascot.profile
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.ColorSwatch
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
+import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.MessageQuestion
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.Padlock
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.Repeat
+import com.pennywiseai.tracker.ui.icons.iconax.Setting2
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.amber_light
 import com.pennywiseai.tracker.ui.theme.amber_dark
-import com.pennywiseai.tracker.ui.theme.orange_light
-import com.pennywiseai.tracker.ui.theme.orange_dark
-import com.pennywiseai.tracker.ui.theme.green_light
-import com.pennywiseai.tracker.ui.theme.green_dark
-import com.pennywiseai.tracker.ui.theme.teal_light
-import com.pennywiseai.tracker.ui.theme.teal_dark
-import com.pennywiseai.tracker.ui.theme.blue_light
+import com.pennywiseai.tracker.ui.theme.amber_light
 import com.pennywiseai.tracker.ui.theme.blue_dark
-import com.pennywiseai.tracker.ui.theme.indigo_light
-import com.pennywiseai.tracker.ui.theme.indigo_dark
-import com.pennywiseai.tracker.ui.theme.red_light
-import com.pennywiseai.tracker.ui.theme.red_dark
-import com.pennywiseai.tracker.ui.theme.pink_light
-import com.pennywiseai.tracker.ui.theme.pink_dark
-import com.pennywiseai.tracker.ui.theme.purple_light
-import com.pennywiseai.tracker.ui.theme.purple_dark
-import com.pennywiseai.tracker.ui.theme.cyan_light
+import com.pennywiseai.tracker.ui.theme.blue_light
 import com.pennywiseai.tracker.ui.theme.cyan_dark
-import com.pennywiseai.tracker.ui.theme.yellow_light
-import com.pennywiseai.tracker.ui.theme.yellow_dark
-import com.pennywiseai.tracker.ui.theme.grey_light
+import com.pennywiseai.tracker.ui.theme.cyan_light
+import com.pennywiseai.tracker.ui.theme.green_dark
+import com.pennywiseai.tracker.ui.theme.green_light
 import com.pennywiseai.tracker.ui.theme.grey_dark
+import com.pennywiseai.tracker.ui.theme.grey_light
+import com.pennywiseai.tracker.ui.theme.indigo_dark
+import com.pennywiseai.tracker.ui.theme.indigo_light
+import com.pennywiseai.tracker.ui.theme.orange_dark
+import com.pennywiseai.tracker.ui.theme.orange_light
+import com.pennywiseai.tracker.ui.theme.pink_dark
+import com.pennywiseai.tracker.ui.theme.pink_light
+import com.pennywiseai.tracker.ui.theme.purple_dark
+import com.pennywiseai.tracker.ui.theme.purple_light
+import com.pennywiseai.tracker.ui.theme.red_dark
+import com.pennywiseai.tracker.ui.theme.red_light
+import com.pennywiseai.tracker.ui.theme.success
+import com.pennywiseai.tracker.ui.theme.teal_dark
+import com.pennywiseai.tracker.ui.theme.teal_light
+import com.pennywiseai.tracker.ui.theme.yellow_dark
+import com.pennywiseai.tracker.ui.theme.yellow_light
+import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
+import com.pennywiseai.tracker.utils.AppDates
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
-import com.pennywiseai.tracker.core.DateFormatStyle
-import com.pennywiseai.tracker.core.NumberFormatStyle
-
+import kotlinx.coroutines.launch
+import com.pennywiseai.tracker.navigation.SettingsSection as SettingsPageSection
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,7 +184,12 @@ fun SettingsScreen(
                 scrollBehaviorLarge = scrollBehaviorLarge,
                 title = stringResource(R.string.settings_title),
                 hasBackButton = true,
-                navigationContent = { SettingsNavigationContent(onNavigateBack) },
+                navigationContent = {
+                    SettingsBackButton(
+                        onClick = onNavigateBack,
+                        contentDescription = stringResource(R.string.settings_back),
+                    )
+                },
                 hazeState = hazeState
             )
         }
@@ -191,7 +229,7 @@ fun SettingsScreen(
             if (isFdroidBuild) {
                 SettingsGroup {
                     SettingsNavItem(
-                        icon = Icons.Default.Favorite,
+                        icon = Icons.Rounded.Favorite,
                         iconBgColor = yellow_light,
                         iconTint = yellow_dark,
                         title = stringResource(R.string.support_title),
@@ -205,7 +243,7 @@ fun SettingsScreen(
             // ── Personalization ──
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.Palette,
+                    icon = Iconax.ColorSwatch,
                     iconBgColor = orange_light,
                     iconTint = orange_dark,
                     title = stringResource(R.string.settings_appearance_title),
@@ -216,7 +254,7 @@ fun SettingsScreen(
                 // In-app picker on every Android version (Cashiro's sheet);
                 // 13+ also lists the same languages in System settings.
                 SettingsNavItem(
-                    icon = Icons.Default.Language,
+                    icon = Icons.Rounded.Language,
                     iconBgColor = blue_light,
                     iconTint = blue_dark,
                     title = stringResource(R.string.settings_language_title),
@@ -225,7 +263,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.AttachMoney,
+                    icon = Iconax.DollarCircle,
                     iconBgColor = cyan_light,
                     iconTint = cyan_dark,
                     title = stringResource(R.string.settings_currency_formats_title),
@@ -234,7 +272,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.People,
+                    icon = Iconax.Profile2User,
                     iconBgColor = purple_light,
                     iconTint = purple_dark,
                     title = stringResource(R.string.profile_settings_title),
@@ -258,7 +296,7 @@ fun SettingsScreen(
             // ── Data, security & advanced ──
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.Backup,
+                    icon = Iconax.DriverRefresh,
                     iconBgColor = blue_light,
                     iconTint = blue_dark,
                     title = stringResource(R.string.settings_backup_import_title),
@@ -267,7 +305,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Lock,
+                    icon = Iconax.Padlock,
                     iconBgColor = red_light,
                     iconTint = red_dark,
                     title = stringResource(R.string.settings_privacy_security_title),
@@ -276,7 +314,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Tune,
+                    icon = Iconax.Setting2,
                     iconBgColor = grey_light,
                     iconTint = grey_dark,
                     title = stringResource(R.string.settings_advanced_title),
@@ -292,7 +330,7 @@ fun SettingsScreen(
             SettingsGroup {
                 fun open(section: SettingsPageSection) = onNavigate(SettingsPage(section))
                 SettingsNavItem(
-                    icon = Icons.Default.Sms,
+                    icon = Iconax.Messages,
                     iconBgColor = orange_light,
                     iconTint = orange_dark,
                     title = stringResource(R.string.settings_tracking_title),
@@ -301,7 +339,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.AccountBalanceWallet,
+                    icon = Iconax.Wallet3,
                     iconBgColor = green_light,
                     iconTint = green_dark,
                     title = stringResource(R.string.settings_planning_title),
@@ -310,7 +348,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Notifications,
+                    icon = Iconax.NotificationBing,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_notifications_section),
@@ -319,7 +357,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.AutoAwesome,
+                    icon = Iconax.Magicpen,
                     iconBgColor = yellow_light,
                     iconTint = yellow_dark,
                     title = stringResource(R.string.settings_ai_section),
@@ -328,7 +366,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Code,
+                    icon = Iconax.CodeCircle,
                     iconBgColor = grey_light,
                     iconTint = grey_dark,
                     title = stringResource(R.string.settings_developer_section),
@@ -341,7 +379,7 @@ fun SettingsScreen(
             // ── Support & Community ──
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.AutoMirrored.Filled.Help,
+                    icon = Iconax.MessageQuestion,
                     iconBgColor = pink_light,
                     iconTint = pink_dark,
                     title = stringResource(R.string.settings_help_faq_title),
@@ -350,7 +388,7 @@ fun SettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsNavItem(
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    icon = Iconax.DocumentText2,
                     iconBgColor = blue_light,
                     iconTint = blue_dark,
                     title = stringResource(R.string.settings_user_guide_title),
@@ -359,10 +397,10 @@ fun SettingsScreen(
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.USER_GUIDE_URL)))
                     },
                     position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew
+                    trailingIcon = Iconax.ExportArrow02
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.BugReport,
+                    icon = Icons.Rounded.BugReport,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.settings_report_issue_title),
@@ -372,10 +410,10 @@ fun SettingsScreen(
                         context.startActivity(intent)
                     },
                     position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew
+                    trailingIcon = Iconax.ExportArrow02
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Info,
+                    icon = Iconax.Information,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.about_title),
@@ -429,7 +467,7 @@ internal fun SettingsManageDataGroup(
 ) {
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.AccountBalance,
+            icon = Icons.Rounded.AccountBalance,
             iconBgColor = pink_light,
             iconTint = pink_dark,
             title = stringResource(R.string.settings_manage_accounts_title),
@@ -438,7 +476,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Top,
         )
         SettingsNavItem(
-            icon = Icons.Default.Category,
+            icon = Iconax.Category2,
             iconBgColor = purple_light,
             iconTint = purple_dark,
             title = stringResource(R.string.settings_categories_title),
@@ -447,7 +485,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Icons.Default.AutoAwesome,
+            icon = Iconax.Magicpen,
             iconBgColor = orange_light,
             iconTint = orange_dark,
             title = stringResource(R.string.settings_smart_rules_title),
@@ -456,7 +494,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Icons.Default.AccountBalanceWallet,
+            icon = Iconax.Wallet3,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_budgets_title),
@@ -465,7 +503,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Icons.Default.SwapHoriz,
+            icon = Iconax.Transfer,
             iconBgColor = amber_light,
             iconTint = amber_dark,
             title = stringResource(R.string.settings_loans_title),
@@ -474,7 +512,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Icons.Default.EventRepeat,
+            icon = Iconax.Repeat,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_recurring_title),
@@ -483,7 +521,7 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Icons.Default.Folder,
+            icon = Iconax.Folder2,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_transaction_groups_title),
@@ -524,7 +562,7 @@ internal fun SettingsBackupSections(
     SettingsSection(title = stringResource(R.string.settings_data_backup_section)) {
         SettingsGroup {
             SettingsNavItem(
-                icon = Icons.Default.Upload,
+                icon = Iconax.ExportArrow01,
                 iconBgColor = blue_light,
                 iconTint = blue_dark,
                 title = stringResource(R.string.settings_export_data_title),
@@ -533,7 +571,7 @@ internal fun SettingsBackupSections(
                 position = ListItemPosition.Top,
             )
             SettingsSwitchRow(
-                icon = Icons.Default.Receipt,
+                icon = Iconax.Receipt1,
                 iconBgColor = blue_light,
                 iconTint = blue_dark,
                 title = stringResource(R.string.settings_export_include_receipts_title),
@@ -543,7 +581,7 @@ internal fun SettingsBackupSections(
                 position = ListItemPosition.Middle,
             )
             SettingsSwitchRow(
-                icon = Icons.Default.Backup,
+                icon = Iconax.DriverRefresh,
                 iconBgColor = purple_light,
                 iconTint = purple_dark,
                 title = stringResource(R.string.settings_folder_backup_title),
@@ -558,7 +596,7 @@ internal fun SettingsBackupSections(
             )
             if (scheduledFolderBackupEnabled) {
                 SettingsNavItem(
-                    icon = Icons.Default.SaveAlt,
+                    icon = Iconax.ImportArrow01,
                     iconBgColor = green_light,
                     iconTint = green_dark,
                     title = stringResource(R.string.settings_backup_now_title),
@@ -572,7 +610,7 @@ internal fun SettingsBackupSections(
                     position = ListItemPosition.Middle,
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.Receipt,
+                    icon = Iconax.Receipt1,
                     iconBgColor = purple_light,
                     iconTint = purple_dark,
                     title = stringResource(R.string.settings_folder_backup_include_receipts_title),
@@ -582,7 +620,7 @@ internal fun SettingsBackupSections(
                     position = ListItemPosition.Middle,
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.FolderOpen,
+                    icon = Iconax.Folder2,
                     iconBgColor = amber_light,
                     iconTint = amber_dark,
                     title = stringResource(R.string.settings_change_backup_folder_title),
@@ -592,7 +630,7 @@ internal fun SettingsBackupSections(
                 )
             }
             SettingsNavItem(
-                icon = Icons.Default.Download,
+                icon = Iconax.ImportArrow01,
                 iconBgColor = cyan_light,
                 iconTint = cyan_dark,
                 title = stringResource(R.string.settings_import_data_title),
@@ -604,7 +642,7 @@ internal fun SettingsBackupSections(
         if (onCloudBackup != null) {
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.CloudUpload,
+                    icon = Iconax.Sync,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.cloud_backup_title),
@@ -622,7 +660,7 @@ internal fun SettingsBackupSections(
     SettingsSection(title = stringResource(R.string.settings_data_imports_section)) {
         SettingsGroup {
             SettingsNavItem(
-                icon = Icons.Default.Download,
+                icon = Iconax.ImportArrow01,
                 iconBgColor = cyan_light,
                 iconTint = cyan_dark,
                 title = stringResource(R.string.settings_import_csv_title),
@@ -631,7 +669,7 @@ internal fun SettingsBackupSections(
                 position = ListItemPosition.Top,
             )
             SettingsNavItem(
-                icon = Icons.Default.Description,
+                icon = Iconax.DocumentText2,
                 iconBgColor = indigo_light,
                 iconTint = indigo_dark,
                 title = stringResource(R.string.settings_import_statement_title),
@@ -640,7 +678,7 @@ internal fun SettingsBackupSections(
                 position = ListItemPosition.Middle,
             )
             SettingsNavItem(
-                icon = Icons.Default.Sms,
+                icon = Iconax.Messages,
                 iconBgColor = orange_light,
                 iconTint = orange_dark,
                 title = stringResource(R.string.settings_unrecognized_sms_title),
@@ -649,7 +687,7 @@ internal fun SettingsBackupSections(
                 position = ListItemPosition.Middle,
             )
             SettingsNavItem(
-                icon = Icons.Default.CalendarMonth,
+                icon = Iconax.Calendar,
                 iconBgColor = teal_light,
                 iconTint = teal_dark,
                 title = stringResource(R.string.settings_sms_scan_title),
@@ -677,7 +715,7 @@ internal fun SettingsBackupSections(
                 },
             )
             SettingsNavItem(
-                icon = Icons.Default.DeleteForever,
+                icon = Iconax.Trash,
                 iconBgColor = red_light,
                 iconTint = red_dark,
                 title = stringResource(R.string.settings_delete_all_title),
@@ -799,7 +837,7 @@ private fun SettingsProfileHeaderCard(
 
             // Chevron
             Icon(
-                Icons.Default.ChevronRight,
+                Icons.Rounded.ChevronRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(Dimensions.Icon.inline)
@@ -825,7 +863,7 @@ internal fun SettingsNavItem(
     onClick: () -> Unit,
     position: ListItemPosition,
     trailingText: String? = null,
-    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight
+    trailingIcon: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight
 ) {
     GlassGroupedRow(position = position, onClick = onClick) {
         IconTile(icon = icon, containerColor = iconBgColor, contentColor = iconTint)
@@ -933,6 +971,7 @@ internal fun SettingsDropdownItem(
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { onExpandedChange(false) },
+                shape = MaterialTheme.shapes.large,
                 content = dropdownContent
             )
         }
@@ -959,7 +998,7 @@ internal fun AiChatSettingsItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconTile(
-                icon = Icons.Default.AutoAwesome,
+                icon = Iconax.Magicpen,
                 containerColor = yellow_light,
                 contentColor = yellow_dark
             )
@@ -978,7 +1017,7 @@ internal fun AiChatSettingsItem(
             when (downloadState) {
                 DownloadState.NOT_DOWNLOADED -> {
                     Button(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
-                        Icon(Icons.Default.Download, contentDescription = null)
+                        Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_ai_download))
                     }
@@ -993,7 +1032,7 @@ internal fun AiChatSettingsItem(
                 }
                 DownloadState.PAUSED -> {
                     Button(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
-                        Icon(Icons.Default.Download, contentDescription = null)
+                        Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_ai_retry))
                     }
@@ -1004,12 +1043,16 @@ internal fun AiChatSettingsItem(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Default.CheckCircle,
+                            Icons.Rounded.CheckCircle,
                             contentDescription = stringResource(R.string.settings_ai_downloaded),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.success,
                             modifier = Modifier.size(Dimensions.Icon.medium)
                         )
-                        TextButton(onClick = onDelete, shapes = ButtonDefaults.shapes()) {
+                        TextButton(
+                            onClick = onDelete,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            shapes = ButtonDefaults.shapes()
+                        ) {
                             Text(stringResource(R.string.settings_ai_delete))
                         }
                     }
@@ -1022,14 +1065,14 @@ internal fun AiChatSettingsItem(
                         ),
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
+                        Icon(Icons.Rounded.Refresh, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_ai_retry))
                     }
                 }
                 DownloadState.ERROR_INSUFFICIENT_SPACE -> {
                     Icon(
-                        Icons.Default.Error,
+                        Iconax.Danger,
                         contentDescription = stringResource(R.string.settings_ai_error),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(Dimensions.Icon.medium)
@@ -1065,7 +1108,7 @@ internal fun AiChatSettingsItem(
                     ),
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Icon(Icons.Default.Cancel, contentDescription = null)
+                    Icon(Iconax.CloseCircle, contentDescription = null)
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.settings_ai_cancel_download))
                 }
@@ -1076,40 +1119,10 @@ internal fun AiChatSettingsItem(
         if (downloadState == DownloadState.NOT_DOWNLOADED ||
             downloadState == DownloadState.ERROR_INSUFFICIENT_SPACE
         ) {
-            HorizontalDivider()
             Text(
                 text = stringResource(R.string.settings_ai_info),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsNavigationContent(onNavigateBack: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .animateContentSize()
-            .padding(start = Spacing.md)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onNavigateBack,
-            ),
-    ) {
-        IconButton(
-            onClick = onNavigateBack,
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onBackground
-            ),
-            shapes = IconButtonDefaults.shapes()
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.settings_back),
-                modifier = Modifier.size(Dimensions.Icon.inline)
             )
         }
     }
@@ -1181,8 +1194,11 @@ internal fun formatSmsScanCustomDateShort(dateMillis: Long): String {
 
 // ── Upstream page frame and choice sheet (used by its explained settings pages) ──
 
-/** The frame shared by the hub and its pages; [intro] says what a page is for. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The frame shared by the hub and its pages; [intro] says what a page is for.
+ * It is [SettingsSubScreen] (large title that collapses, tonal back button,
+ * content under the blurred bar) with the pages' tighter group spacing.
+ */
 @Composable
 internal fun SettingsPageScaffold(
     title: String,
@@ -1191,54 +1207,32 @@ internal fun SettingsPageScaffold(
     intro: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val hazeState = remember { HazeState() }
-
-    PennyWiseScaffold(
+    SettingsSubScreen(
+        title = title,
+        backContentDescription = stringResource(R.string.settings_back),
+        onNavigateBack = onNavigateBack,
         modifier = modifier,
-        containerColor = Color.Transparent,
-        customTopBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehavior,
-                scrollBehaviorLarge = scrollBehavior,
-                title = title,
-                hasBackButton = true,
-                navigationContent = { SettingsNavigationContent(onNavigateBack) },
-                hazeState = hazeState
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(hazeState)
-                .background(MaterialTheme.colorScheme.background)
-                .overScrollVertical()
-                .verticalScroll(rememberScrollState())
-                .padding(paddingValues)
-                .padding(Dimensions.Padding.content),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-        ) {
-            if (intro != null) {
-                Row(
-                    modifier = Modifier.padding(bottom = Spacing.xs),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    Icon(
-                        Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(Dimensions.Icon.inline)
-                    )
-                    Text(
-                        text = intro,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+        verticalSpacing = Spacing.sm,
+    ) {
+        if (intro != null) {
+            Row(
+                modifier = Modifier.padding(bottom = Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                Icon(
+                    Iconax.Information,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(Dimensions.Icon.inline)
+                )
+                Text(
+                    text = intro,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            content()
         }
+        content()
     }
 }
 
@@ -1268,56 +1262,57 @@ internal fun SettingsChoiceSheet(
         initialFirstVisibleItemIndex = (choices.indexOfFirst { it.selected } - 2).coerceAtLeast(0)
     )
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
-            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimensions.Padding.content)
+                .padding(top = Spacing.xs, bottom = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
             if (body != null) {
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         }
-        Spacer(modifier = Modifier.height(Spacing.sm))
         LazyColumn(
             state = listState,
             modifier = Modifier
+                .fillMaxWidth()
                 .selectableGroup()
                 .navigationBarsPadding(),
-            contentPadding = PaddingValues(bottom = Spacing.md)
+            contentPadding = PaddingValues(
+                start = Dimensions.Padding.content,
+                end = Dimensions.Padding.content,
+                bottom = Spacing.lg
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
         ) {
-            items(choices) { choice ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = choice.selected,
-                            role = Role.RadioButton,
-                            onClick = {
-                                choice.onSelect()
-                                scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
-                            }
-                        )
-                        .defaultMinSize(minHeight = Dimensions.Component.minTouchTarget)
-                        .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(selected = choice.selected, onClick = null)
-                    Column {
-                        Text(choice.label, style = MaterialTheme.typography.bodyLarge)
-                        if (choice.description != null) {
-                            Text(
-                                text = choice.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+            itemsIndexed(choices) { index, choice ->
+                GlassGroupedRow(
+                    position = ListItemPosition.from(index, choices.size),
+                    onClick = {
+                        choice.onSelect()
+                        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+                    },
+                    modifier = Modifier.semantics {
+                        role = Role.RadioButton
+                        selected = choice.selected
                     }
+                ) {
+                    RowLabels(title = choice.label, subtitle = choice.description)
+                    RadioButton(selected = choice.selected, onClick = null)
                 }
             }
         }

@@ -1,20 +1,6 @@
 package com.pennywiseai.tracker.presentation.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,18 +12,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,22 +38,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.ui.components.ColorPickerContent
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 
 @Composable
 fun ProfileScreen(
@@ -196,7 +199,7 @@ internal fun ProfileScreenContent(
                             color = MaterialTheme.colorScheme.primary,
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Person,
+                                imageVector = Iconax.User,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.padding(Spacing.smd),
@@ -223,10 +226,8 @@ internal fun ProfileScreenContent(
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)) {
                     SectionHeaderV2(title = stringResource(R.string.profile_your_profiles), topSpacing = Spacing.none)
                     if (profiles.isEmpty()) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .size(Dimensions.Component.progressIndicatorSize),
+                        LoadingIndicator(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     } else {
                         GroupedList {
@@ -253,17 +254,16 @@ private fun ProfileRow(
 ) {
     val isBuiltIn = profile.id == ProfileEntity.PERSONAL_ID ||
         profile.id == ProfileEntity.BUSINESS_ID
-    val fallback = MaterialTheme.colorScheme.primary
     GlassGroupedRow(
         position = position,
         onClick = onClick,
         minHeight = Dimensions.Component.listItemMinHeightTwoLine,
     ) {
-        Surface(
-            modifier = Modifier.size(Dimensions.Icon.avatar),
-            shape = CircleShape,
-            color = parseProfileColor(profile.colorHex, fallback),
-        ) {}
+        IdentityAvatar(
+            name = profile.name,
+            size = Dimensions.Icon.avatar,
+            colorHex = profile.colorHex,
+        )
         RowLabels(
             title = profile.name,
             subtitle = stringResource(
@@ -271,7 +271,7 @@ private fun ProfileRow(
             ),
         )
         Icon(
-            imageVector = Icons.Default.ChevronRight,
+            imageVector = Icons.Rounded.ChevronRight,
             contentDescription = stringResource(R.string.profile_edit_named, profile.name),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Dimensions.Icon.inline),
@@ -291,9 +291,7 @@ internal fun ProfileEditorDialog(
     var color by remember(profile) { mutableStateOf(profile?.colorHex ?: "#5E35B1") }
     var showColorPicker by remember(profile) { mutableStateOf(false) }
 
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = Color.Transparent,
+    PennyWiseAlertDialog(
         onDismissRequest = { if (!state.isSaving) onDismiss() },
         title = {
             Text(
@@ -373,9 +371,7 @@ internal fun ProfileEditorDialog(
     )
 
     if (showColorPicker) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showColorPicker = false },
             title = { Text(stringResource(R.string.profile_choose_color)) },
             text = {

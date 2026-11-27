@@ -4,7 +4,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.CurrencyExchange
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -29,8 +32,23 @@ import com.pennywiseai.tracker.navigation.TransactionGroups
 import com.pennywiseai.tracker.presentation.split.UpiIdDialog
 import com.pennywiseai.tracker.ui.animations.pwCollapse
 import com.pennywiseai.tracker.ui.animations.pwExpand
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.AddSubscription
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
+import com.pennywiseai.tracker.ui.icons.iconax.Repeat
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.amber_dark
 import com.pennywiseai.tracker.ui.theme.amber_light
 import com.pennywiseai.tracker.ui.theme.blue_dark
@@ -78,7 +96,7 @@ internal fun AccountsPage(
 
     SettingsGroup {
         SettingsNavItem(
-            icon = Icons.Default.AccountBalance,
+            icon = Icons.Rounded.AccountBalance,
             iconBgColor = red_light,
             iconTint = red_dark,
             title = stringResource(R.string.settings_manage_accounts_title),
@@ -87,7 +105,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Top
         )
         SettingsNavItem(
-            icon = Icons.Default.Category,
+            icon = Iconax.Category2,
             iconBgColor = purple_light,
             iconTint = purple_dark,
             title = stringResource(R.string.settings_categories_title),
@@ -96,7 +114,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.AutoAwesome,
+            icon = Iconax.Magicpen,
             iconBgColor = orange_light,
             iconTint = orange_dark,
             title = stringResource(R.string.settings_smart_rules_title),
@@ -105,7 +123,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.Lightbulb,
+            icon = Iconax.LampCharge,
             iconBgColor = orange_light,
             iconTint = orange_dark,
             title = stringResource(LearnedCategoriesR.string.learned_categories_title),
@@ -114,7 +132,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Middle
         )
         SettingsSwitchRow(
-            icon = Icons.Default.CreditCard,
+            icon = Iconax.Card,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_card_spend_as_expense_title),
@@ -124,7 +142,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Middle
         )
         SettingsSwitchRow(
-            icon = Icons.Default.LocalAtm,
+            icon = Iconax.WalletMoney,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_atm_cash_to_wallet_title),
@@ -138,7 +156,7 @@ internal fun AccountsPage(
     SectionHeaderV2(title = stringResource(R.string.settings_contacts_section))
     SettingsGroup {
         SettingsSwitchRow(
-            icon = Icons.Default.Contacts,
+            icon = Iconax.Profile2User,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_contacts_vpa_title),
@@ -163,7 +181,7 @@ internal fun AccountsPage(
             position = ListItemPosition.Top
         )
         SettingsNavItem(
-            icon = Icons.Default.QrCode2,
+            icon = Icons.Rounded.QrCode2,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_upi_title),
@@ -205,7 +223,7 @@ internal fun PlanningPage(
         // The start day changes how Home / Analytics bucket transactions too, so
         // the row and every choice say exactly which dates that means.
         SettingsNavItem(
-            icon = Icons.Default.DateRange,
+            icon = Iconax.Calendar,
             iconBgColor = teal_light,
             iconTint = teal_dark,
             title = stringResource(R.string.settings_budget_cycle_title),
@@ -219,7 +237,7 @@ internal fun PlanningPage(
             }
         )
         SettingsNavItem(
-            icon = Icons.Default.AccountBalanceWallet,
+            icon = Iconax.Wallet3,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_budgets_title),
@@ -228,7 +246,7 @@ internal fun PlanningPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.Subscriptions,
+            icon = Iconax.AddSubscription,
             iconBgColor = pink_light,
             iconTint = pink_dark,
             title = stringResource(R.string.subscriptions_title),
@@ -237,7 +255,7 @@ internal fun PlanningPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.EventRepeat,
+            icon = Iconax.Repeat,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_recurring_title),
@@ -246,7 +264,7 @@ internal fun PlanningPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.SwapHoriz,
+            icon = Iconax.Transfer,
             iconBgColor = amber_light,
             iconTint = amber_dark,
             title = stringResource(R.string.settings_loans_title),
@@ -255,7 +273,7 @@ internal fun PlanningPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
-            icon = Icons.Default.Folder,
+            icon = Iconax.Folder2,
             iconBgColor = MaterialTheme.colorScheme.secondaryContainer,
             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(R.string.settings_transaction_groups_title),
@@ -323,7 +341,7 @@ internal fun CurrencyPage(
         // Main account → sets the default currency (unless explicitly chosen below).
         if (accounts.isNotEmpty()) {
             SettingsNavItem(
-                icon = Icons.Default.AccountBalanceWallet,
+                icon = Iconax.Wallet3,
                 iconBgColor = purple_light,
                 iconTint = purple_dark,
                 title = stringResource(R.string.settings_main_account_title),
@@ -335,7 +353,7 @@ internal fun CurrencyPage(
             )
         }
         SettingsNavItem(
-            icon = Icons.Default.Flag,
+            icon = Icons.Rounded.Flag,
             iconBgColor = indigo_light,
             iconTint = indigo_dark,
             title = stringResource(R.string.settings_default_currency_title),
@@ -345,7 +363,7 @@ internal fun CurrencyPage(
             trailingText = currencyLabel(baseCurrency)
         )
         SettingsSwitchRow(
-            icon = Icons.Default.CurrencyExchange,
+            icon = Icons.Rounded.CurrencyExchange,
             iconBgColor = green_light,
             iconTint = green_dark,
             title = stringResource(R.string.settings_unified_currency_title),
@@ -356,7 +374,7 @@ internal fun CurrencyPage(
         )
         AnimatedVisibility(visible = unifiedCurrencyMode, enter = pwExpand(), exit = pwCollapse()) {
             SettingsNavItem(
-                icon = Icons.Default.AttachMoney,
+                icon = Iconax.DollarCircle,
                 iconBgColor = teal_light,
                 iconTint = teal_dark,
                 title = stringResource(R.string.settings_display_currency_title),
@@ -367,7 +385,7 @@ internal fun CurrencyPage(
             )
         }
         SettingsNavItem(
-            icon = Icons.Default.SwapHoriz,
+            icon = Iconax.Transfer,
             iconBgColor = blue_light,
             iconTint = blue_dark,
             title = stringResource(R.string.settings_exchange_rates_title),
@@ -423,7 +441,7 @@ internal fun CurrencyPage(
     budgetConversionPrompt?.let { prompt ->
         // Isolated: a Latin "1 INR = 84 JOD" reads in order inside Arabic text.
         val rate = "⁦1 ${prompt.from} = ${prompt.rate.round(java.math.MathContext(4)).toPlainString()} ${prompt.to}⁩"
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { settingsViewModel.resolveBudgetConversion(convert = false) },
             title = { Text(stringResource(R.string.settings_budget_convert_title)) },
             text = { Text(stringResource(R.string.settings_budget_convert_message, prompt.from, prompt.to, rate)) },
@@ -440,9 +458,3 @@ internal fun CurrencyPage(
         )
     }
 }
-
-/**
- * English ordinal suffix for the budget cycle start day — "1st", "2nd", "3rd",
- * "4th"… "11th", "12th", "13th" follow the standard rule that the last two
- * digits decide the suffix (the 11/12/13 teens are always "th").
- */

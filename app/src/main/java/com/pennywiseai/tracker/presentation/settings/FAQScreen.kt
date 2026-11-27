@@ -12,13 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Message
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +34,10 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Ghost
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -72,7 +72,7 @@ fun FAQScreen(
         listOf(
             FAQCategory(
                 title = R.string.faq_transaction_types_section,
-                icon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                icon = { Icon(Iconax.Transfer, contentDescription = null) },
                 items = listOf(
                     FAQItem(
                         question = R.string.faq_wallet_credit_question,
@@ -90,7 +90,7 @@ fun FAQScreen(
             ),
             FAQCategory(
                 title = R.string.faq_sms_parsing_section,
-                icon = { Icon(Icons.AutoMirrored.Filled.Message, contentDescription = null) },
+                icon = { Icon(Iconax.Messages, contentDescription = null) },
                 items = listOf(
                     FAQItem(
                         question = R.string.faq_sms_not_detected_question,
@@ -108,7 +108,7 @@ fun FAQScreen(
             ),
             FAQCategory(
                 title = R.string.faq_privacy_section,
-                icon = { Icon(Icons.Default.Security, contentDescription = null) },
+                icon = { Icon(Iconax.SecuritySafe, contentDescription = null) },
                 items = listOf(
                     FAQItem(
                         question = R.string.faq_data_secure_question,
@@ -126,7 +126,7 @@ fun FAQScreen(
             ),
             FAQCategory(
                 title = R.string.faq_ai_section,
-                icon = { Icon(Icons.Default.Psychology, contentDescription = null) },
+                icon = { Icon(Iconax.Magicpen, contentDescription = null) },
                 items = listOf(
                     FAQItem(
                         question = R.string.faq_ai_download_question,
@@ -140,7 +140,7 @@ fun FAQScreen(
             ),
             FAQCategory(
                 title = R.string.faq_accounts_section,
-                icon = { Icon(Icons.Default.AccountBalance, contentDescription = null) },
+                icon = { Icon(Icons.Rounded.AccountBalance, contentDescription = null) },
                 items = listOf(
                     FAQItem(
                         question = R.string.faq_manual_accounts_question,
@@ -245,7 +245,7 @@ private fun FaqRow(
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(
                         if (expanded) R.string.faq_collapse else R.string.faq_expand
                     ),

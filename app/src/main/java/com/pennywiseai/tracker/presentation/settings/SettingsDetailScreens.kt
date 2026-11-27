@@ -1,60 +1,80 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Vibration
-import com.pennywiseai.tracker.core.DateFormatStyle
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CurrencyExchange
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Numbers
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.*
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.pennywiseai.tracker.R
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.ui.UiText
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.green_light
-import com.pennywiseai.tracker.ui.theme.green_dark
-import com.pennywiseai.tracker.ui.theme.teal_light
-import com.pennywiseai.tracker.ui.theme.teal_dark
-import com.pennywiseai.tracker.ui.theme.blue_light
-import com.pennywiseai.tracker.ui.theme.blue_dark
-import com.pennywiseai.tracker.ui.theme.indigo_light
-import com.pennywiseai.tracker.ui.theme.indigo_dark
-import com.pennywiseai.tracker.ui.theme.red_light
-import com.pennywiseai.tracker.ui.theme.red_dark
-import com.pennywiseai.tracker.ui.theme.pink_light
-import com.pennywiseai.tracker.ui.theme.pink_dark
-import com.pennywiseai.tracker.ui.theme.purple_light
-import com.pennywiseai.tracker.ui.theme.purple_dark
-import com.pennywiseai.tracker.ui.theme.grey_light
-import com.pennywiseai.tracker.ui.theme.grey_dark
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.core.DateFormatStyle
 import com.pennywiseai.tracker.core.NumberFormatStyle
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
+import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.Padlock
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
+import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
+import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.blue_dark
+import com.pennywiseai.tracker.ui.theme.blue_light
+import com.pennywiseai.tracker.ui.theme.green_dark
+import com.pennywiseai.tracker.ui.theme.green_light
+import com.pennywiseai.tracker.ui.theme.grey_dark
+import com.pennywiseai.tracker.ui.theme.grey_light
+import com.pennywiseai.tracker.ui.theme.indigo_dark
+import com.pennywiseai.tracker.ui.theme.indigo_light
+import com.pennywiseai.tracker.ui.theme.pink_dark
+import com.pennywiseai.tracker.ui.theme.pink_light
+import com.pennywiseai.tracker.ui.theme.purple_dark
+import com.pennywiseai.tracker.ui.theme.purple_light
+import com.pennywiseai.tracker.ui.theme.red_dark
+import com.pennywiseai.tracker.ui.theme.red_light
+import com.pennywiseai.tracker.ui.theme.teal_dark
+import com.pennywiseai.tracker.ui.theme.teal_light
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-
 
 /*
  * Settings sub-screens split out of the Settings root so the root reads as a
@@ -93,7 +113,7 @@ fun CurrencyFormatsSettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_currency_section)) {
             SettingsGroup {
                 SettingsSwitchRow(
-                    icon = Icons.Default.CurrencyExchange,
+                    icon = Icons.Rounded.CurrencyExchange,
                     iconBgColor = green_light,
                     iconTint = green_dark,
                     title = stringResource(R.string.settings_unified_currency_title),
@@ -104,7 +124,7 @@ fun CurrencyFormatsSettingsScreen(
                 )
                 AnimatedVisibility(visible = unifiedCurrencyMode) {
                     SettingsNavItem(
-                        icon = Icons.Default.AttachMoney,
+                        icon = Iconax.DollarCircle,
                         iconBgColor = teal_light,
                         iconTint = teal_dark,
                         title = stringResource(R.string.settings_display_currency_title),
@@ -115,7 +135,7 @@ fun CurrencyFormatsSettingsScreen(
                     )
                 }
                 SettingsNavItem(
-                    icon = Icons.Default.SwapHoriz,
+                    icon = Iconax.Transfer,
                     iconBgColor = blue_light,
                     iconTint = blue_dark,
                     title = stringResource(R.string.settings_exchange_rates_title),
@@ -124,7 +144,7 @@ fun CurrencyFormatsSettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.CreditCard,
+                    icon = Iconax.Card,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_card_spend_as_expense_title),
@@ -134,7 +154,7 @@ fun CurrencyFormatsSettingsScreen(
                     position = ListItemPosition.Middle
                 )
                 SettingsDropdownItem(
-                    icon = Icons.Default.Flag,
+                    icon = Icons.Rounded.Flag,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_default_currency_title),
@@ -157,7 +177,7 @@ fun CurrencyFormatsSettingsScreen(
                             leadingIcon = if (currency == baseCurrency) {
                                 {
                                     Icon(
-                                        Icons.Default.Check,
+                                        Icons.Rounded.Check,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary
                                     )
@@ -173,7 +193,7 @@ fun CurrencyFormatsSettingsScreen(
                         "${it.bankName}_${it.accountLast4}" == mainAccountKey
                     }
                     SettingsDropdownItem(
-                        icon = Icons.Default.AccountBalanceWallet,
+                        icon = Iconax.Wallet3,
                         iconBgColor = purple_light,
                         iconTint = purple_dark,
                         title = stringResource(R.string.settings_main_account_title),
@@ -200,7 +220,7 @@ fun CurrencyFormatsSettingsScreen(
                                 leadingIcon = if (key == mainAccountKey) {
                                     {
                                         Icon(
-                                            Icons.Default.Check,
+                                            Icons.Rounded.Check,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -212,7 +232,7 @@ fun CurrencyFormatsSettingsScreen(
                 }
 
                 SettingsNavItem(
-                    icon = Icons.Default.Numbers,
+                    icon = Icons.Rounded.Numbers,
                     iconBgColor = green_light,
                     iconTint = green_dark,
                     title = stringResource(R.string.settings_number_format_title),
@@ -222,7 +242,7 @@ fun CurrencyFormatsSettingsScreen(
                     trailingText = numberFormatStyleLabel(numberFormatStyle)
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.CalendarMonth,
+                    icon = Iconax.Calendar,
                     iconBgColor = green_light,
                     iconTint = green_dark,
                     title = stringResource(R.string.settings_date_format_title),
@@ -239,7 +259,7 @@ fun CurrencyFormatsSettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_budget_section)) {
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.DateRange,
+                    icon = Iconax.Calendar,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.settings_budget_cycle_title),
@@ -254,9 +274,7 @@ fun CurrencyFormatsSettingsScreen(
 
     // Display Currency Dialog
     if (showDisplayCurrencyDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showDisplayCurrencyDialog = false },
             title = { Text(stringResource(R.string.settings_display_currency_title)) },
             text = {
@@ -305,9 +323,7 @@ fun CurrencyFormatsSettingsScreen(
     }
 
     if (showDateFormatDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showDateFormatDialog = false },
             title = { Text(stringResource(R.string.settings_date_format_title)) },
             text = {
@@ -351,9 +367,7 @@ fun CurrencyFormatsSettingsScreen(
 
     // Number Format Dialog
     if (showNumberFormatDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showNumberFormatDialog = false },
             title = { Text(stringResource(R.string.settings_number_format_title)) },
             text = {
@@ -405,9 +419,7 @@ fun CurrencyFormatsSettingsScreen(
 
     // Budget Cycle Start Day Dialog
     if (showBudgetCycleDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showBudgetCycleDialog = false },
             title = { Text(stringResource(R.string.settings_budget_cycle_title)) },
             text = {
@@ -491,7 +503,7 @@ fun PrivacySecuritySettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_security_section)) {
             SettingsGroup {
                 SettingsSwitchRow(
-                    icon = Icons.Default.Vibration,
+                    icon = Icons.Rounded.Vibration,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.settings_shake_to_hide_title),
@@ -501,7 +513,7 @@ fun PrivacySecuritySettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.Lock,
+                    icon = Iconax.Padlock,
                     iconBgColor = red_light,
                     iconTint = red_dark,
                     title = stringResource(R.string.settings_app_lock_title),
@@ -517,7 +529,7 @@ fun PrivacySecuritySettingsScreen(
                 )
                 AnimatedVisibility(visible = appLockUiState.isLockEnabled) {
                     SettingsNavItem(
-                        icon = Icons.Default.Timer,
+                        icon = Iconax.Clock,
                         iconBgColor = pink_light,
                         iconTint = pink_dark,
                         title = stringResource(R.string.settings_lock_timeout_title),
@@ -539,7 +551,7 @@ fun PrivacySecuritySettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_contacts_section)) {
             SettingsGroup {
                 SettingsSwitchRow(
-                    icon = Icons.Default.Contacts,
+                    icon = Iconax.Profile2User,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.settings_contacts_vpa_title),
@@ -564,7 +576,7 @@ fun PrivacySecuritySettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.QrCode2,
+                    icon = Icons.Rounded.QrCode2,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.settings_upi_title),
@@ -579,7 +591,7 @@ fun PrivacySecuritySettingsScreen(
         SettingsSection(title = stringResource(R.string.data_privacy_title)) {
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.PrivacyTip,
+                    icon = Iconax.SecuritySafe,
                     iconBgColor = purple_light,
                     iconTint = purple_dark,
                     title = stringResource(R.string.data_privacy_title),
@@ -609,9 +621,7 @@ fun PrivacySecuritySettingsScreen(
 
     // Lock Timeout Dialog
     if (showTimeoutDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showTimeoutDialog = false },
             title = { Text(stringResource(R.string.settings_lock_timeout_title)) },
             text = {
@@ -771,9 +781,7 @@ fun BackupImportSettingsScreen(
 
     // SMS Scan Period Dialog
     if (showSmsScanDialog) {
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { showSmsScanDialog = false },
             title = { Text(stringResource(R.string.settings_sms_scan_title)) },
             text = {
@@ -925,15 +933,13 @@ fun BackupImportSettingsScreen(
         val confirmWord = "DELETE"
         val confirmed = confirmationText.trim().equals(confirmWord, ignoreCase = false)
 
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = {
                 if (!isDeletingAllTransactions) settingsViewModel.cancelDeleteAllTransactions()
             },
             icon = {
                 Icon(
-                    Icons.Default.DeleteForever,
+                    Iconax.Trash,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -949,7 +955,9 @@ fun BackupImportSettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    OutlinedTextField(
+                    TextField(
+                        shape = MaterialTheme.shapes.large,
+                        colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                         value = confirmationText,
                         onValueChange = { confirmationText = it },
                         singleLine = true,
@@ -982,9 +990,7 @@ fun BackupImportSettingsScreen(
     }
 
     deleteAllTransactionsResult?.let { sentences ->
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = { settingsViewModel.clearDeleteAllTransactionsResult() },
             title = { Text(stringResource(R.string.settings_delete_all_result_title)) },
             text = { Text(sentences.map { it.asString() }.joinToString(" ")) },
@@ -1006,9 +1012,7 @@ fun BackupImportSettingsScreen(
                 settingsViewModel.clearImportExportMessage()
             }
 
-            AlertDialog(
-                modifier = Modifier.glassDialog(),
-                containerColor = Color.Transparent,
+            PennyWiseAlertDialog(
                 onDismissRequest = { settingsViewModel.clearImportExportMessage() },
                 title = { Text(stringResource(R.string.settings_backup_status_title)) },
                 text = { Text(message.asString()) },
@@ -1028,9 +1032,7 @@ fun BackupImportSettingsScreen(
         )
         val fileName = "PennyWise_Backup_$timestamp.pennywisebackup"
 
-        AlertDialog(
-            modifier = Modifier.glassDialog(),
-            containerColor = Color.Transparent,
+        PennyWiseAlertDialog(
             onDismissRequest = {
                 showExportOptionsDialog = false
                 settingsViewModel.clearImportExportMessage()
@@ -1052,7 +1054,7 @@ fun BackupImportSettingsScreen(
                             settingsViewModel.clearImportExportMessage()
                         }
                     ) {
-                        Icon(Icons.Default.SaveAlt, contentDescription = null)
+                        Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_save_backup_to_files))
                     }
@@ -1064,7 +1066,7 @@ fun BackupImportSettingsScreen(
                             settingsViewModel.clearImportExportMessage()
                         }
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null)
+                        Icon(Iconax.Share, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_save_backup_share))
                     }
@@ -1082,7 +1084,6 @@ fun BackupImportSettingsScreen(
             }
         )
     }
-
 }
 
 @Composable
@@ -1130,7 +1131,7 @@ fun AdvancedSettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_notifications_section)) {
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.Notifications,
+                    icon = Iconax.NotificationBing,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_notification_access_title),
@@ -1143,12 +1144,12 @@ fun AdvancedSettingsScreen(
                     trailingText = if (hasNotificationAccess) stringResource(R.string.settings_notification_access_on) else stringResource(R.string.settings_notification_access_off)
                 )
                 SettingsNavItem(
-                    icon = Icons.Default.Apps,
+                    icon = Icons.Rounded.Apps,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_tracked_apps_title),
                     subtitle = if (trackedApps.isEmpty()) stringResource(R.string.settings_tracked_apps_subtitle_none)
-                        else pluralStringResource(R.plurals.settings_tracked_apps_subtitle_count, trackedApps.size, trackedApps.size),
+                    else pluralStringResource(R.plurals.settings_tracked_apps_subtitle_count, trackedApps.size, trackedApps.size),
                     onClick = { showTrackedAppsDialog = true },
                     position = ListItemPosition.Middle
                 )
@@ -1163,7 +1164,7 @@ fun AdvancedSettingsScreen(
                     )
                 }
                 SettingsSwitchRow(
-                    icon = Icons.Default.Schedule,
+                    icon = Iconax.Clock,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.settings_daily_summary_title),
@@ -1201,7 +1202,7 @@ fun AdvancedSettingsScreen(
             }
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.AutoAwesome,
+                    icon = Iconax.Magicpen,
                     iconBgColor = indigo_light,
                     iconTint = indigo_dark,
                     title = stringResource(R.string.ai_access_settings_title),
@@ -1215,7 +1216,7 @@ fun AdvancedSettingsScreen(
         SettingsSection(title = stringResource(R.string.settings_developer_section)) {
             SettingsGroup {
                 SettingsNavItem(
-                    icon = Icons.Default.CloudUpload,
+                    icon = Iconax.Sync,
                     iconBgColor = teal_light,
                     iconTint = teal_dark,
                     title = stringResource(R.string.webhooks_title),
@@ -1224,7 +1225,7 @@ fun AdvancedSettingsScreen(
                     position = ListItemPosition.Top
                 )
                 SettingsSwitchRow(
-                    icon = Icons.Default.Code,
+                    icon = Iconax.CodeCircle,
                     iconBgColor = grey_light,
                     iconTint = grey_dark,
                     title = stringResource(R.string.settings_developer_mode_title),
@@ -1236,5 +1237,4 @@ fun AdvancedSettingsScreen(
             }
         }
     }
-
 }

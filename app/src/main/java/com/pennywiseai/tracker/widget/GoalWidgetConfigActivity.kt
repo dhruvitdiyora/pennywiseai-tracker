@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,7 +99,7 @@ class GoalWidgetConfigActivity : FragmentActivity() {
                     title = stringResource(R.string.widget_goal_config_title),
                     navigationIcon = {
                         IconButton(onClick = ::finish) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.widget_goal_config_close))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.widget_goal_config_close))
                         }
                     },
                 ) { padding ->
