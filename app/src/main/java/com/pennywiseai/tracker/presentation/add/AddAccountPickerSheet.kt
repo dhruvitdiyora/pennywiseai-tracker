@@ -168,7 +168,7 @@ private fun ManualEntryCard(selected: Boolean, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.extraLarge
     // Selected fill is primaryContainer, so text must use its on-role.
     val titleColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-    val supportingColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val supportingColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()

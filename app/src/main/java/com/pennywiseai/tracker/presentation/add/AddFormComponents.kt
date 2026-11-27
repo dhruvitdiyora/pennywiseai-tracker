@@ -237,10 +237,11 @@ internal fun AddChoiceChip(
             null
         },
         shape = CircleShape,
+        // The house chip's selected roles (pennyWiseChipColors), on Cashiro's translucent pill.
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
             // Cashiro: a translucent tonal pill, so the page shows through.
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = CHOICE_CHIP_ALPHA),
             labelColor = MaterialTheme.colorScheme.onSurface
@@ -505,7 +506,7 @@ internal fun AddTimeCard(
                 )
                 TimeDigits(
                     text = String.format(Locale.getDefault(), "%02d", minute),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -545,9 +546,9 @@ private fun TimeDigits(
  * Tappable account card used by the single-account picker, both legs of a
  * TRANSFER and the subscription's funding account. Shows the selected account
  * (alias when set, else bank name, with a ••last4 subtitle) or [placeholder],
- * with a clear button when an account is set. The alias line matches the
- * account sheet so the account doesn't change name the moment the sheet
- * closes (#637).
+ * with a clear button when an account is set and [onClear] is given. The alias
+ * line matches the account sheet so the account doesn't change name the moment
+ * the sheet closes (#637).
  */
 @Composable
 internal fun AddAccountSelectorCard(
@@ -555,7 +556,7 @@ internal fun AddAccountSelectorCard(
     placeholder: String,
     shape: Shape,
     onClick: () -> Unit,
-    onClear: () -> Unit,
+    onClear: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -602,7 +603,7 @@ internal fun AddAccountSelectorCard(
                     )
                 }
             }
-            if (account != null) {
+            if (account != null && onClear != null) {
                 IconButton(
                     onClick = onClear,
                     modifier = Modifier.size(Dimensions.Component.minTouchTarget)
