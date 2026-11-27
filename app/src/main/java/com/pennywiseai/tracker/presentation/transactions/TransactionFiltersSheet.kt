@@ -645,7 +645,9 @@ private fun CategoryTile(
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (marked) FontWeight.Bold else FontWeight.Normal,
             color = if (marked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            // Two lines for a name of several words (one cut "All categories" to
+            // a few letters); a single long word keeps one line rather than split.
+            maxLines = if (' ' in name.trim()) 2 else 1,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
