@@ -25,23 +25,51 @@ class KeepAccountFieldsTest {
 
     @Test
     fun `a merge keeps the source's bill on the target`() = runTest {
-        coEvery { dao.fillMissingAccountFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+        coEvery { dao.fillMissingAccountFields(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 1
 
         repository.keepAccountFields(source, "Other Bank", "1111")
 
         coVerify {
-            dao.fillMissingAccountFields("Other Bank", "1111", 12, 2, BigDecimal("650.25"), source.cardBillAsOf, "INR")
+            dao.fillMissingAccountFields("Other Bank", "1111", 12, 2, BigDecimal("650.25"), source.cardBillAsOf, "INR", null, null, null)
         }
     }
 
     @Test
     fun `the bill goes only where its currency is the row's`() = runTest {
-        coEvery { dao.fillMissingAccountFields(any(), any(), any(), any(), any(), any(), any()) } returns 1
+        coEvery { dao.fillMissingAccountFields(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 1
 
         repository.keepAccountFields(source.copy(currency = "USD"), "Other Bank", "1111")
 
         coVerify {
-            dao.fillMissingAccountFields("Other Bank", "1111", 12, 2, BigDecimal("650.25"), source.cardBillAsOf, "USD")
+            dao.fillMissingAccountFields("Other Bank", "1111", 12, 2, BigDecimal("650.25"), source.cardBillAsOf, "USD", null, null, null)
         }
+    }
+
+    @Test
+    fun `a rebuild puts the account options back on its rows`() = runTest {
+        coEvery { dao.fillMissingAccountFields(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns 1
+        coEvery { dao.setAccountFlags(any(), any(), any(), any(), any()) } returns 1
+        val withOptions = source.copy(
+            includeInNetWorth = false, isArchived = true,
+            accountGroup = "Investments", accountIcon = "glyph:chart", accountNote = "Synthetic note",
+        )
+
+        repository.keepAccountFields(withOptions)
+        repository.restoreAccountFlags(withOptions)
+
+        coVerify {
+            dao.fillMissingAccountFields(
+                "Test Bank", "0000", 12, 2, BigDecimal("650.25"), source.cardBillAsOf, "INR",
+                "Investments", "glyph:chart", "Synthetic note",
+            )
+        }
+        coVerify { dao.setAccountFlags("Test Bank", "0000", includeInNetWorth = false, hidden = false, archived = true) }
+    }
+
+    @Test
+    fun `an account with default options writes no flags`() = runTest {
+        repository.restoreAccountFlags(source)
+
+        coVerify(exactly = 0) { dao.setAccountFlags(any(), any(), any(), any(), any()) }
     }
 }

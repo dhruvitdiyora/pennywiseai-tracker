@@ -176,6 +176,51 @@ class PennyWiseDatabaseMigrationTest {
         }
     }
 
+    /**
+     * 72→73 adds the account options and a card's annual fee. Existing accounts
+     * keep today's behaviour (counted, listed, not archived), and the step runs
+     * twice without a duplicate column.
+     */
+    @Test
+    fun forkAccountOptions72To73_addsColumnsWithDefaultsOnceAndKeepsRows() = runBlocking {
+        db.execSQL(
+            "CREATE TABLE `account_balances` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL, " +
+                "`account_last4` TEXT NOT NULL, `balance` TEXT NOT NULL, `timestamp` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE TABLE `cards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_last4` TEXT NOT NULL)")
+        db.execSQL(
+            "INSERT INTO `account_balances` (`bank_name`, `account_last4`, `balance`, `timestamp`) " +
+                "VALUES ('Example Bank', '0000', '2500.00', '2026-01-02T10:15:30')",
+        )
+        db.execSQL("INSERT INTO `cards` (`card_last4`) VALUES ('0000')")
+
+        PennyWiseMigrations.MIGRATION_72_73.migrate(db)
+        PennyWiseMigrations.MIGRATION_72_73.migrate(db)
+
+        val accountColumns = listOf("include_in_net_worth", "is_hidden", "is_archived", "account_group", "account_icon", "account_note")
+        val names = columnNames("account_balances")
+        for (column in accountColumns) assertEquals(column, 1, names.count { it == column })
+        assertEquals(1, columnNames("cards").count { it == "annual_fee" })
+        db.prepare(
+            "SELECT `include_in_net_worth`, `is_hidden`, `is_archived`, `account_group` IS NULL, " +
+                "`account_icon` IS NULL, `account_note` IS NULL, `balance` FROM `account_balances`",
+        ).use { stmt ->
+            assertTrue(stmt.step())
+            assertEquals(1L, stmt.getLong(0))
+            assertEquals(0L, stmt.getLong(1))
+            assertEquals(0L, stmt.getLong(2))
+            assertEquals(1L, stmt.getLong(3))
+            assertEquals(1L, stmt.getLong(4))
+            assertEquals(1L, stmt.getLong(5))
+            assertEquals("2500.00", stmt.getText(6))
+        }
+        db.prepare("SELECT `annual_fee` IS NULL FROM `cards`").use { stmt ->
+            assertTrue(stmt.step())
+            assertEquals(1L, stmt.getLong(0))
+        }
+    }
+
     private fun columnNames(table: String): List<String> =
         db.prepare("PRAGMA table_info(`$table`)").use { stmt ->
             val nameIndex = stmt.getColumnNames().indexOf("name")

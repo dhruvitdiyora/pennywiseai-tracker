@@ -264,7 +264,9 @@ class BackupExporter @Inject constructor(
                 transactions = finalTransactions,
                 categories = categories,
                 cards = cards,
-                accountBalances = accountBalances,
+                // An account's note is the user's free text: FULL only, like other notes.
+                accountBalances = if (privacy == ExportPrivacy.FULL) accountBalances
+                    else accountBalances.map { it.copy(accountNote = null) },
                 subscriptions = subscriptions,
                 merchantMappings = merchantMappings,
                 merchantAliases = exportedMerchantAliases,

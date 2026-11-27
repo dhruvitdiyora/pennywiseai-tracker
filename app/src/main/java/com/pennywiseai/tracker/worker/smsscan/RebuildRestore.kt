@@ -51,6 +51,8 @@ private suspend fun restoreAccounts(
     for (row in typedBeforeRebuild) repair { accounts.restoreAccountType(row) }
     // Likewise the statement and due day and card bill the user set.
     for (row in latestBeforeRebuild) repair { accounts.keepAccountFields(row) }
+    // And the account options: counted in net worth, hidden, archived.
+    for (row in latestBeforeRebuild) repair { accounts.restoreAccountFlags(row) }
     // A rebuild drops ATM transfers into Cash wallets (#1062) and may not route
     // them again (setting since turned off), so re-derive every Cash wallet.
     if (rebuilt) {

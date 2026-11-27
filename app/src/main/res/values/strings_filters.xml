@@ -24,4 +24,6 @@
     <string name="account_type_credit_card">Credit Card</string>
     <string name="account_type_cash">Cash</string>
     <string name="account_type_loan">Loan</string>
+    <string name="account_type_investment">Investment</string>
+    <string name="account_type_property">Property</string>
 </resources>

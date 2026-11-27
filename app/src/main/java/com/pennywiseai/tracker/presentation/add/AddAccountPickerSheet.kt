@@ -53,6 +53,8 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.data.database.entity.formatBalance
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 /**
  * Cashiro-style account picker for the Add screens (single account, both legs
@@ -74,7 +76,17 @@ internal fun AddAccountPickerSheet(
     onDismissRequest: () -> Unit,
     title: String = stringResource(R.string.account_selection_title),
 ) {
-    val groupedAccounts = remember(accounts) { accounts.groupBy { it.getAccountType() } }
+    // Hidden and archived accounts are not offered; the one already picked stays.
+    val offered = remember(accounts, selectedAccount) {
+        accounts.filter { account ->
+            account.isListed || (
+                selectedAccount != null &&
+                    account.bankName == selectedAccount.bankName &&
+                    account.accountLast4 == selectedAccount.accountLast4
+                )
+        }
+    }
+    val groupedAccounts = remember(offered) { offered.groupBy { it.getAccountType() } }
 
     TxnGlassSheet(onDismissRequest = onDismissRequest) {
         LazyColumn(
@@ -108,7 +120,7 @@ internal fun AddAccountPickerSheet(
                 }
             }
 
-            if (accounts.isEmpty()) {
+            if (offered.isEmpty()) {
                 item {
                     Text(
                         text = stringResource(R.string.account_selection_empty),
@@ -325,6 +337,8 @@ private fun AccountType.localizedName(): String = when (this) {
     AccountType.CREDIT -> stringResource(R.string.account_type_credit)
     AccountType.CASH -> stringResource(R.string.account_type_cash)
     AccountType.LOAN -> stringResource(R.string.account_type_loan)
+    AccountType.INVESTMENT -> stringResource(R.string.account_type_investment)
+    AccountType.PROPERTY -> stringResource(R.string.account_type_property)
 }
 
 private fun AccountType.glyph(): ImageVector = when (this) {
@@ -332,4 +346,6 @@ private fun AccountType.glyph(): ImageVector = when (this) {
     AccountType.CREDIT -> Iconax.CardIconax
     AccountType.SAVINGS, AccountType.CURRENT -> Iconax.Wallet3
     AccountType.LOAN -> Iconax.WalletMinus
+    AccountType.INVESTMENT -> Iconax.StatusUp
+    AccountType.PROPERTY -> Iconax.Home
 }

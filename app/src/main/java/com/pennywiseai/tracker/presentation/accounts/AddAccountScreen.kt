@@ -69,6 +69,8 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -348,4 +350,6 @@ private fun AccountType.glyph(): ImageVector = when (this) {
     AccountType.CREDIT -> Iconax.Card
     AccountType.CASH -> Iconax.Wallet3
     AccountType.LOAN -> Iconax.WalletMinus
+    AccountType.INVESTMENT -> Iconax.StatusUp
+    AccountType.PROPERTY -> Iconax.Home
 }

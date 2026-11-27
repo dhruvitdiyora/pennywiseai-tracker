@@ -86,12 +86,16 @@ If the AVD is missing: `sdkmanager "system-images;android-26;google_apis;arm64-v
 ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.pennywiseai.tracker.data.database.FullUpgradeTest
 ```
 
-## Fork: one version above upstream
+## Fork: versions above upstream
 
-This fork keeps a single schema version above upstream's (today upstream is
-71, the fork is 72). New fork tables and columns are added to the one
-`MIGRATION_71_72` step as another `fork…()` helper instead of a new version,
-for as long as no real install has taken that version. Rules:
+This fork's schema sits above upstream's (today upstream is 71). The fork's
+first step, `MIGRATION_71_72`, holds every fork table and column up to the
+squash; a real install has taken 72, so that step is **frozen**. The next fork
+schema (account options and a card's annual fee) is its own step,
+`MIGRATION_72_73` (`forkAccountOptions()`), and 73 is the fork's current
+version. New fork tables and columns are added to the newest fork step as
+another `fork…()` helper instead of a new version, for as long as no real
+install has taken that version. Rules:
 
 - Every statement in the step is idempotent: `CREATE … IF NOT EXISTS` and
   `ADD COLUMN` behind `hasColumn`. A device that already has part of the fork
@@ -100,8 +104,10 @@ for as long as no real install has taken that version. Rules:
   adding a new one.
 - Test installs that already hold the fork version must be reinstalled after
   the step changes (Room checks the identity hash).
-- At an upstream merge that brings upstream past 71, renumber the fork step to
-  upstream + 1 and keep it last in `ALL_MIGRATIONS`.
+- At an upstream merge that brings upstream past 71, renumber the fork steps to
+  sit on top of upstream (upstream + 1, + 2, …) and keep them last in
+  `ALL_MIGRATIONS`; an install already on a fork version still needs a path
+  from that version, so keep each guarded step runnable on its own.
 - Once a real install (one we can't wipe) has taken a fork version, that
   version is frozen: later fork schema needs its own guarded step.
 

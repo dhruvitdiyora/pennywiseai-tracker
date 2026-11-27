@@ -653,10 +653,11 @@ object PennyWiseMigrations {
     /**
      * This fork's whole schema on top of upstream, in one step: 71 is upstream's
      * latest, 72 is the fork. Every part is idempotent (IF NOT EXISTS, guarded
-     * ADD COLUMN), so it is safe on a database that already has some of it, and
-     * new fork tables/columns are added here rather than as a new version while
-     * no real install has 72. At an upstream merge this step is renumbered to sit
-     * on top of upstream's latest version. See docs/database-migrations.md.
+     * ADD COLUMN), so it is safe on a database that already has some of it. A
+     * real install has taken 72, so it is frozen: later fork schema goes in its
+     * own step ([MIGRATION_72_73]). At an upstream merge the fork steps are
+     * renumbered to sit on top of upstream's latest version. See
+     * docs/database-migrations.md.
      */
     val MIGRATION_71_72 = object : Migration(71, 72) {
         override suspend fun migrate(db: SQLiteConnection) {
@@ -808,6 +809,39 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Fork, second step: a real install already holds the fork's 72, so this is
+     * its own version (docs/database-migrations.md, "Fork"). Sprouts-style account
+     * options on every balance row (counted in net worth, hidden, archived, group,
+     * icon, note) and a credit card's annual fee. Plain ADD COLUMN with constant
+     * defaults, each behind `hasColumn`, so it runs on SQLite 3.18 and twice.
+     * Existing accounts keep today's behaviour: counted, listed, not archived.
+     */
+    val MIGRATION_72_73 = object : Migration(72, 73) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            forkAccountOptions(db)
+        }
+    }
+
+    internal suspend fun forkAccountOptions(db: SQLiteConnection) {
+        val accountColumns = listOf(
+            "include_in_net_worth" to "INTEGER NOT NULL DEFAULT 1",
+            "is_hidden" to "INTEGER NOT NULL DEFAULT 0",
+            "is_archived" to "INTEGER NOT NULL DEFAULT 0",
+            "account_group" to "TEXT DEFAULT NULL",
+            "account_icon" to "TEXT DEFAULT NULL",
+            "account_note" to "TEXT DEFAULT NULL",
+        )
+        for ((column, definition) in accountColumns) {
+            if (!db.hasColumn("account_balances", column)) {
+                db.execSQL("ALTER TABLE `account_balances` ADD COLUMN `$column` $definition")
+            }
+        }
+        if (!db.hasColumn("cards", "annual_fee")) {
+            db.execSQL("ALTER TABLE `cards` ADD COLUMN `annual_fee` TEXT DEFAULT NULL")
+        }
+    }
+
+    /**
      * Single source of truth for the migration list. Both the Hilt-built
      * database (DatabaseModule.providePennyWiseDatabase) and the
      * BroadcastReceiver fallback path (PennyWiseDatabase.getInstance) reference this
@@ -847,6 +881,7 @@ object PennyWiseMigrations {
         MIGRATION_69_70,
         MIGRATION_70_71,
         MIGRATION_71_72,
+        MIGRATION_72_73,
     )
 }
 

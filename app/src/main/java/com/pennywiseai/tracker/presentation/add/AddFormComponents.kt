@@ -62,6 +62,8 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
 import java.util.Locale
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 /*
  * Shared building blocks for the Add Transaction / Add Subscription screens.
@@ -640,6 +642,8 @@ private fun AccountLeadingIcon(account: AccountBalanceEntity?) {
             AccountType.CASH -> Iconax.WalletMoney
             AccountType.CREDIT -> Iconax.CardIconax
             AccountType.LOAN -> Iconax.WalletMinus
+            AccountType.INVESTMENT -> Iconax.StatusUp
+            AccountType.PROPERTY -> Iconax.Home
             AccountType.SAVINGS, AccountType.CURRENT, null -> Iconax.Wallet3
         },
         contentDescription = null,

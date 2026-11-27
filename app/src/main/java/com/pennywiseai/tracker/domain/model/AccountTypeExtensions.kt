@@ -1,14 +1,25 @@
 package com.pennywiseai.tracker.domain.model
 
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import kotlinx.serialization.Serializable
 
+/**
+ * An account's type. Stored by [name] in `account_balances.account_type` (a
+ * string column, so an older app reads a newer type as SAVINGS) and in backups;
+ * never rename or remove a constant.
+ */
+@Serializable
 enum class AccountType {
     SAVINGS,
     CURRENT,
     CREDIT,
     CASH,
     /** Bank loan account (#792): the balance is the amount still owed, like a credit card. */
-    LOAN
+    LOAN,
+    /** Mutual funds, stocks, PF, crypto: an asset, counted in net worth like a bank account. */
+    INVESTMENT,
+    /** A house, land or another thing owned: an asset, not a liability. */
+    PROPERTY,
 }
 
 /**
@@ -25,6 +36,8 @@ fun String?.toAccountType(): AccountType = when (this?.uppercase()) {
     "CREDIT" -> AccountType.CREDIT
     "CASH" -> AccountType.CASH
     "LOAN" -> AccountType.LOAN
+    "INVESTMENT" -> AccountType.INVESTMENT
+    "PROPERTY" -> AccountType.PROPERTY
     else -> AccountType.SAVINGS  // Default fallback
 }
 

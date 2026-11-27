@@ -312,7 +312,8 @@ class TransactionDetailViewModel @Inject constructor(
             balances
                 .filter { balance ->
                     val key = "${balance.bankName}_${balance.accountLast4}"
-                    !hiddenAccounts.contains(key)
+                    // Not ignored, and not hidden or archived by the user.
+                    !hiddenAccounts.contains(key) && balance.isListed
                 }
                 .map { balance ->
                     AccountInfo(
