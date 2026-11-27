@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpSize
@@ -53,17 +56,23 @@ fun PennyWiseRangeSlider(
     val colors = pennyWiseSliderColors()
     val startInteraction = remember { MutableInteractionSource() }
     val endInteraction = remember { MutableInteractionSource() }
+    val state = remember(valueRange, steps) {
+        RangeSliderState(value.start, value.endInclusive, steps, valueRange)
+    }
+    // The caller owns the value: follow it (typed min / max fields move the thumbs).
+    SideEffect {
+        state.startValue = value.start
+        state.endValue = value.endInclusive
+    }
     RangeSlider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
-        startInteractionSource = startInteraction,
-        endInteractionSource = endInteraction,
+        startThumbInteractionSource = startInteraction,
+        endThumbInteractionSource = endInteraction,
         startThumb = {
             SliderDefaults.Thumb(
                 interactionSource = startInteraction,
@@ -80,9 +89,9 @@ fun PennyWiseRangeSlider(
                 thumbSize = ThumbSize,
             )
         },
-        track = { state ->
+        track = { rangeState ->
             SliderDefaults.Track(
-                rangeSliderState = state,
+                rangeSliderState = rangeState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimensions.Component.sliderTrackHeight),
@@ -109,13 +118,15 @@ fun PennyWiseSlider(
 ) {
     val colors = pennyWiseSliderColors()
     val interaction = remember { MutableInteractionSource() }
+    val state = remember(valueRange, steps) {
+        SliderState(value, steps, valueRange)
+    }
+    SideEffect { state.value = value }
     Slider(
-        value = value,
+        state = state,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
-        valueRange = valueRange,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interaction,
@@ -127,9 +138,9 @@ fun PennyWiseSlider(
                 thumbSize = ThumbSize,
             )
         },
-        track = { state ->
+        track = { sliderState ->
             SliderDefaults.Track(
-                sliderState = state,
+                sliderState = sliderState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimensions.Component.sliderTrackHeight),
