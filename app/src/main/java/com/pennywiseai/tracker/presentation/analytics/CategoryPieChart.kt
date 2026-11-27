@@ -195,7 +195,7 @@ private fun PieLegendItem(
             // row (not just its inset content) takes the tap and the ripple.
             .clickable(onClick = onClick)
             .background(
-                if (isSelected) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh
                 else Color.Transparent
             )
             .padding(Spacing.xs),

@@ -6,6 +6,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -45,11 +47,14 @@ import com.pennywiseai.tracker.presentation.common.filterIcon
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.presentation.common.shortLabel
 import com.pennywiseai.tracker.ui.components.*
+import com.pennywiseai.tracker.ui.components.CATEGORY_ILLUSTRATION_FRACTION
+import com.pennywiseai.tracker.ui.components.CategoryTile
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -202,13 +207,22 @@ fun AnalyticsScreen(
             )
         },
         floatingActionButton = {
-            AnalyticsOptionsFab(
-                onSearch = {
-                    onNavigateToTransactions(TransactionsDrillDown())
-                },
-                onAskAi = onNavigateToChat,
-                modifier = Modifier.padding(bottom = Dimensions.Component.bottomBarHeight),
-            )
+            // Tucks away while scrolling forward, so it never rests on the trend
+            // chart's latest point or a row's figure; back on scroll up and at the ends.
+            val showFab by rememberFabStackVisible(listState)
+            AnimatedVisibility(
+                visible = showFab,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                AnalyticsOptionsFab(
+                    onSearch = {
+                        onNavigateToTransactions(TransactionsDrillDown())
+                    },
+                    onAskAi = onNavigateToChat,
+                    modifier = Modifier.padding(bottom = Dimensions.Component.bottomBarHeight),
+                )
+            }
         }
     ) { paddingValues ->
         val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -1056,17 +1070,11 @@ private fun CategoryListItem(
 
     ListItemCardV2(
         leadingContent = {
-            Box(
-                modifier = Modifier
-                    .size(Dimensions.Icon.avatar)
-                    .clip(CircleShape)
-                    .background(CategoryMapping.colorFor(category.name).copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
+            // The shared category tile, at the merchant rows' size.
+            CategoryTile(color = CategoryMapping.colorFor(category.name), size = Dimensions.Icon.avatarLarge) {
                 CategoryIcon(
                     category = category.name,
-                    size = Dimensions.Icon.medium,
-                    tint = CategoryMapping.colorFor(category.name)
+                    size = Dimensions.Icon.avatarLarge * CATEGORY_ILLUSTRATION_FRACTION
                 )
             }
         },

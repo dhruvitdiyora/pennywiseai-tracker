@@ -17,6 +17,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.ExpandableList
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.isDark
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import ir.ehsannarmani.compose_charts.PieChart
 import ir.ehsannarmani.compose_charts.models.LabelHelperProperties
@@ -38,13 +39,14 @@ fun TagPieChart(
     // Slices are data: every sweep, colour and select pop runs on effects specs,
     // so an arc never bounces past its share.
     val motion = MaterialTheme.motionScheme
-    val pieData = remember(tags) {
+    val dark = MaterialTheme.colorScheme.isDark
+    val pieData = remember(tags, dark) {
         tags.sortedByDescending { it.amount }.map { tag ->
             Pie(
                 label = tag.name,
                 data = tag.amount.toDouble(),
-                color = tagColor(tag.name),
-                selectedColor = tagColor(tag.name).copy(alpha = 0.8f),
+                color = tagColor(tag.name, dark),
+                selectedColor = tagColor(tag.name, dark).copy(alpha = 0.8f),
                 selected = false,
                 scaleAnimEnterSpec = motion.fastEffectsSpec(),
                 colorAnimEnterSpec = motion.fastEffectsSpec(),
@@ -152,7 +154,7 @@ private fun TagLegendItem(
             // row (not just its inset content) takes the tap and the ripple.
             .clickable(onClick = onClick)
             .background(
-                if (isSelected) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh
                 else androidx.compose.ui.graphics.Color.Transparent
             )
             .padding(Spacing.xs),

@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
@@ -70,18 +69,19 @@ import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.heatLevelColor
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.bestInk
-import com.pennywiseai.tracker.ui.theme.isDark
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -116,11 +116,8 @@ fun SpendingCalendarScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.calendar_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.calendar_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.calendar_back),
         actions = {
             if (state?.isThisMonth == false) {
                 // Words rather than an icon: a calendar glyph alone doesn't say where it goes.
@@ -187,30 +184,6 @@ private fun CalendarContent(
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        item(key = "month") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onMonth(-1) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                        contentDescription = stringResource(R.string.calendar_previous_month),
-                    )
-                }
-                Text(
-                    text = monthLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { heading() },
-                )
-                IconButton(onClick = { onMonth(1) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = stringResource(R.string.calendar_next_month),
-                    )
-                }
-            }
-        }
         if (state.currencies.size > 1 && state.currency != null) {
             item(key = "currencies") {
                 ConnectedChoiceRow(
@@ -223,8 +196,37 @@ private fun CalendarContent(
                 )
             }
         }
-        item(key = "grid") { MonthGrid(state, onDay) }
-        item(key = "legend") { Legend() }
+        // The month switcher, grid and key are one block, as Cashiro's heatmap card.
+        item(key = "grid") {
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { onMonth(-1) }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                                contentDescription = stringResource(R.string.calendar_previous_month),
+                            )
+                        }
+                        Text(
+                            text = monthLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { heading() },
+                        )
+                        IconButton(onClick = { onMonth(1) }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = stringResource(R.string.calendar_next_month),
+                            )
+                        }
+                    }
+                    MonthGrid(state, onDay)
+                    Legend()
+                }
+            }
+        }
         if (state.days.isEmpty()) {
             item(key = "empty") {
                 PennyWiseEmptyState(
@@ -344,18 +346,7 @@ private val TODAY_RING_INSET = Dimensions.Component.dividerThicknessEmphasis + S
 /** A day's shade for a [level] of spend; the legend draws its scale from this too. */
 @Composable
 @ReadOnlyComposable
-private fun dayFill(level: Int): Color {
-    val colors = MaterialTheme.colorScheme
-    if (level == 0) return colors.surfaceContainerLow
-    // A faint tint of primary all but vanishes on a dark page, so dark starts the scale
-    // stronger; light keeps its even quarters. Both end at full primary.
-    val first = if (colors.isDark) DARK_FIRST_SHADE else 1f / SpendingCalendar.LEVELS
-    val alpha = first + (1f - first) * (level - 1) / (SpendingCalendar.LEVELS - 1)
-    return colors.primary.copy(alpha = alpha)
-}
-
-/** The lightest shade's opacity in a dark theme, enough to tell from an empty day. */
-private const val DARK_FIRST_SHADE = 0.4f
+private fun dayFill(level: Int): Color = heatLevelColor(level, SpendingCalendar.LEVELS)
 
 /** What a screen reader says for a day: the date, what was spent, how many payments are due. */
 @Composable

@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -67,11 +65,12 @@ import com.pennywiseai.tracker.domain.review.ReviewKind
 import com.pennywiseai.tracker.domain.review.ReviewRange
 import com.pennywiseai.tracker.domain.review.latestReviewOffset
 import com.pennywiseai.tracker.domain.review.percentChange
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.PeriodSwitcher
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.comparisonTarget
 import com.pennywiseai.tracker.ui.components.periodLabel
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -130,11 +129,8 @@ fun PeriodReviewScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.review_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.review_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.review_back),
         actions = {
             // A report is for a month or a year; a week has the share card.
             if (loaded != null && loaded.currencies.isNotEmpty() && loaded.range.kind != ReviewKind.WEEK) {
@@ -269,7 +265,7 @@ private fun CurrencyReviewCard(
     range: ReviewRange,
     onOpenCategory: (String) -> Unit,
 ) {
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.review_spent),
             style = MaterialTheme.typography.labelLarge,
@@ -343,7 +339,7 @@ private fun Figure(label: String, value: String, modifier: Modifier = Modifier) 
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(text = value, style = PennyWiseText.amountRow, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        AmountText(text = value, style = PennyWiseText.amountRow, modifier = Modifier.fillMaxWidth())
     }
 }
 

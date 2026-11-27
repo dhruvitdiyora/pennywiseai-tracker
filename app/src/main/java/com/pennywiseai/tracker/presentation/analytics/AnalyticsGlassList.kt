@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.analytics
 
-import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,15 +22,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.credit
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.ui.theme.spending
 
 /**
  * Cashiro's grouped glass list for the Analytics breakdowns (merchants,
@@ -147,14 +148,16 @@ internal fun AnalyticsGlassRow(
 
 /**
  * The amount colour for the analytics type filter, matching the transaction
- * list: spending reads in the expense colour, income in the income colour.
+ * list: spending reads in the spending colour (red unless the user turned that
+ * off), card spends in credit, income in the income colour.
  * Mixed or neutral views (all, transfers) stay on `onSurface`.
  */
 @Composable
 internal fun analyticsAmountColor(filter: TransactionTypeFilter): Color {
     val scheme = MaterialTheme.colorScheme
     return when (filter) {
-        TransactionTypeFilter.EXPENSE, TransactionTypeFilter.CREDIT, TransactionTypeFilter.SPENDING -> scheme.expense
+        TransactionTypeFilter.EXPENSE, TransactionTypeFilter.SPENDING -> scheme.spending
+        TransactionTypeFilter.CREDIT -> scheme.credit
         TransactionTypeFilter.INCOME -> scheme.income
         TransactionTypeFilter.INVESTMENT -> scheme.investment
         TransactionTypeFilter.ALL, TransactionTypeFilter.TRANSFER -> scheme.onSurface
