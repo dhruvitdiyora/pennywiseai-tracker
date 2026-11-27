@@ -22,7 +22,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -30,7 +29,8 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,7 +77,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /** The ring behind the welcome hero, drawn at twice the quiet watermark strength. */
@@ -169,7 +169,8 @@ private fun <T> OnboardingPicker(
         )
         ExposedDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            shape = MaterialTheme.shapes.large
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -323,11 +324,11 @@ internal fun OnboardingPermissionsStep(granted: Boolean) {
         )
         if (granted) {
             Spacer(Modifier.height(Spacing.md))
-            val incomeColor = MaterialTheme.colorScheme.income
+            val successColor = MaterialTheme.colorScheme.success
             FirstRunBanner(
                 icon = Icons.Rounded.Check,
-                containerColor = incomeColor.copy(alpha = Dimensions.Alpha.tonalIconContainer),
-                contentColor = incomeColor,
+                containerColor = successColor.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                contentColor = successColor,
                 message = stringResource(R.string.onboarding_permissions_granted)
             )
         }
@@ -341,10 +342,9 @@ internal fun OnboardingScanStep(uiState: OnBoardingUiState, showNotificationReas
     FirstRunColumn(verticalArrangement = Arrangement.Center) {
         FirstRunHero {
             when {
-                uiState.isScanning -> CircularProgressIndicator(
+                uiState.isScanning -> LoadingIndicator(
                     modifier = Modifier.size(FirstRunHeroGlyphSize),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    strokeWidth = Dimensions.Component.progressRingStroke
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 uiState.scanCompleted -> FirstRunHeroIcon(icon = Icons.Rounded.Check)
                 else -> FirstRunHeroIcon(icon = Iconax.Sync)
@@ -403,15 +403,12 @@ internal fun OnboardingBackgroundAccessStep(checklist: @Composable () -> Unit) {
 /** Live scan numbers: a progress bar with processed / found / remaining lines. */
 @Composable
 private fun ScanProgressCard(uiState: OnBoardingUiState) {
-    val barModifier = Modifier
-        .fillMaxWidth()
-        .height(Dimensions.Component.progressBarHeight)
-        .clip(CircleShape)
+    val barModifier = Modifier.fillMaxWidth()
     GlassCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             if (uiState.scanTotal > 0) {
                 val progress = (uiState.scanProcessed.toFloat() / uiState.scanTotal).coerceIn(0f, 1f)
-                LinearProgressIndicator(progress = { progress }, modifier = barModifier)
+                LinearWavyProgressIndicator(progress = { progress }, modifier = barModifier)
                 Text(
                     text = pluralStringResource(
                         R.plurals.onboarding_scan_processed,
@@ -444,7 +441,7 @@ private fun ScanProgressCard(uiState: OnBoardingUiState) {
                     )
                 }
             } else {
-                LinearProgressIndicator(modifier = barModifier)
+                LinearWavyProgressIndicator(modifier = barModifier)
                 Text(
                     text = stringResource(R.string.onboarding_scan_preparing),
                     style = MaterialTheme.typography.bodyMedium,
