@@ -286,6 +286,7 @@ private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> U
         RowLabels(
             title = stringResource(R.string.net_worth_count_lent_borrowed),
             subtitle = stringResource(R.string.net_worth_count_lent_borrowed_hint),
+            titleMaxLines = 2,
             subtitleMaxLines = 3,
         )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
