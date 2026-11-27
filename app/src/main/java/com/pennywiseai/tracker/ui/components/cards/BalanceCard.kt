@@ -81,10 +81,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.LongArrow
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.income_dark
-import com.pennywiseai.tracker.ui.theme.income_light
-import com.pennywiseai.tracker.ui.theme.expense_dark
-import com.pennywiseai.tracker.ui.theme.expense_light
+import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.components.AnimatedCurrencyText
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
@@ -523,11 +520,7 @@ private fun NetWorthChangeRow(
                 Icon(
                     imageVector = if (isUp) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
                     contentDescription = null,
-                    tint = if (isUp) {
-                        if (isDark) income_dark else income_light
-                    } else {
-                        if (isDark) expense_dark else expense_light
-                    },
+                    tint = if (isUp) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense,
                     modifier = Modifier.size(Dimensions.Icon.inline)
                 )
                 Text(
@@ -611,9 +604,9 @@ private fun SpendingSection(
     val changeColor = if (monthlyChangePercent == 0) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else if (isMoreSpending) {
-        if (isDark) expense_dark else expense_light
+        MaterialTheme.colorScheme.expense
     } else {
-        if (isDark) income_dark else income_light
+        MaterialTheme.colorScheme.income
     }
     val changeText = monthlyChangePercent?.let { percent ->
         when {
@@ -622,7 +615,8 @@ private fun SpendingSection(
             else -> stringResource(R.string.balance_card_change_less_same_point, kotlin.math.abs(percent))
         }
     }
-    val expenseColor = if (isDark) expense_dark else expense_light
+    // The spending line and its legend dot are a chart series: always the expense hue.
+    val expenseColor = MaterialTheme.colorScheme.expense
 
     Text(
         text = stringResource(R.string.balance_card_spent_this_month),
@@ -719,8 +713,9 @@ private fun SpendingSection(
         horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        val incomeColor = if (isDark) income_dark else income_light
-        val netColor = if (currentMonthTotal >= BigDecimal.ZERO) incomeColor else expenseColor
+        val incomeColor = MaterialTheme.colorScheme.income
+        // A negative month is a problem, so it stays red even with "Red for spending" off.
+        val netColor = if (currentMonthTotal >= BigDecimal.ZERO) incomeColor else MaterialTheme.colorScheme.expense
 
         SummaryItem(
             label = stringResource(R.string.home_breakdown_income),
@@ -730,13 +725,13 @@ private fun SpendingSection(
         SummaryItem(
             label = stringResource(R.string.home_breakdown_expenses),
             value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
-            accentColor = expenseColor
+            accentColor = MaterialTheme.colorScheme.spending
         )
         if (currentMonthLent > BigDecimal.ZERO) {
             SummaryItem(
                 label = stringResource(R.string.loans_direction_lent),
                 value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthLent, currency),
-                accentColor = MaterialTheme.colorScheme.tertiary
+                accentColor = MaterialTheme.colorScheme.loan
             )
         }
         SummaryItem(
@@ -766,12 +761,8 @@ private fun AccountsSection(
 
     accountBalances.forEach { account ->
         AccountRow(
-            label = if (account.accountLast4 == AccountBalanceEntity.WALLET_ACCOUNT_MARKER) {
-                // Mobile-money wallets have no account number — show just the service name.
-                account.bankName
-            } else {
-                "${account.bankName} •• ${account.accountLast4}"
-            },
+            // Alias, else "Bank ••1234"; wallets and placeholder codes show just the name.
+            label = account.shownName,
             // The account's own (pre-converted) currency, so an unconvertible
             // balance shows honestly as "$400" rather than "MZN400".
             value = if (isBalanceHidden) MASK else account.formatBalance(),
@@ -824,7 +815,7 @@ private fun AccountsSection(
         Spacer(modifier = Modifier.height(Spacing.sm))
         creditCards.forEach { card ->
             AccountRow(
-                label = "${card.bankName} •• ${card.accountLast4}",
+                label = card.shownName,
                 // Outstanding (what's owed), in the card's own currency (#684).
                 value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(card.balance, card.currency),
                 onClick = { onAccountClick(card.bankName, card.accountLast4) }
@@ -845,7 +836,7 @@ private fun AccountsSection(
         Spacer(modifier = Modifier.height(Spacing.sm))
         loanAccounts.forEach { loan ->
             AccountRow(
-                label = "${loan.bankName} •• ${loan.accountLast4}",
+                label = loan.shownName,
                 value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(loan.balance, loan.currency),
                 onClick = { onAccountClick(loan.bankName, loan.accountLast4) }
             )

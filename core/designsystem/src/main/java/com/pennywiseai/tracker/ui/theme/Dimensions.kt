@@ -227,6 +227,14 @@ object Dimensions {
          */
         val progressBarHeight = 8.dp
 
+        /** Track of the app's slider (PennyWiseSlider / PennyWiseRangeSlider): thin, like a meter. */
+        val sliderTrackHeight = 6.dp
+        /** The slider's handle: Material 3 Expressive's upright bar. */
+        val sliderThumbWidth = 4.dp
+        val sliderThumbHeight = 28.dp
+        /** Gap between the handle and the track on either side of it. */
+        val sliderThumbGap = 4.dp
+
         /** The "today" tick on a budget meter: stands a little proud of the track so it reads over the fill. */
         val paceTickHeight = 14.dp
         val paceTickWidth = 2.dp
@@ -296,6 +304,15 @@ object Dimensions {
          * that also have a bottom nav bar.
          */
         val fabScrollClearance = 112.dp
+
+        /**
+         * Bottom content padding a Scaffold list needs so its last row (and its
+         * trailing amount) scrolls fully clear of a two-button FAB stack in the
+         * Scaffold's FAB slot: the slot's 16dp inset, a small FAB (40dp), the
+         * 8dp gap, a standard FAB (56dp) and 16dp of air. Add [bottomBarHeight]
+         * when the nav bar is overlaid too.
+         */
+        val fabStackScrollClearance = 136.dp
     }
 
     // ── Glass ─────────────────────────────────────────────────────────────

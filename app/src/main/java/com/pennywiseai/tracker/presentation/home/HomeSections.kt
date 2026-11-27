@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Sync
@@ -33,6 +32,8 @@ import com.pennywiseai.tracker.data.repository.GoalProgress
 import com.pennywiseai.tracker.data.repository.GroupSummary
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.cards.AccountCarousel
 import com.pennywiseai.tracker.ui.components.cards.BudgetCarousel
@@ -43,6 +44,8 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.frostedBlur
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
@@ -645,51 +648,20 @@ internal fun HomeUnsortedCard(
     onSort: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PennyWiseCardV2(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = Spacing.none,
+    NoticeCard(
+        icon = Iconax.Category2,
+        title = pluralStringResource(R.plurals.home_unsorted_title, count, count),
+        body = pluralStringResource(R.plurals.home_unsorted_body, count),
+        tone = NoticeTone.Neutral,
+        actionLabel = when {
+            count > UNSORTED_WALK_SIZE -> stringResource(R.string.home_unsorted_action_batch, UNSORTED_WALK_SIZE)
+            count > 1 -> stringResource(R.string.notif_daily_action_sort_all)
+            else -> stringResource(R.string.notif_daily_action_sort)
+        },
+        onAction = onSort,
         onClick = onSort,
-    ) {
-        Row(
-            modifier = Modifier.padding(start = Spacing.md, top = Spacing.md, end = Spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Category,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimensions.Icon.medium),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                Text(
-                    text = pluralStringResource(R.plurals.home_unsorted_title, count, count),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = pluralStringResource(R.plurals.home_unsorted_body, count),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(end = Spacing.xs),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TextButton(onClick = onSort, shapes = ButtonDefaults.shapes()) {
-                Text(
-                    when {
-                        count > UNSORTED_WALK_SIZE -> stringResource(R.string.home_unsorted_action_batch, UNSORTED_WALK_SIZE)
-                        count > 1 -> stringResource(R.string.notif_daily_action_sort_all)
-                        else -> stringResource(R.string.notif_daily_action_sort)
-                    }
-                )
-            }
-        }
-    }
+        modifier = modifier,
+    )
 }
 
 /**

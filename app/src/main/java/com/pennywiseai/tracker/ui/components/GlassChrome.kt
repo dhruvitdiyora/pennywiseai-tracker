@@ -56,12 +56,39 @@ import androidx.compose.ui.window.DialogProperties
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import kotlinx.coroutines.launch
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.pennywiseai.tracker.ui.theme.Spacing
 
 /*
  * Shared glass chrome — the Cashiro look for modal surfaces and small controls.
  * Matches Cashiro's modal surfaces: solid theme-role containers (a modal lives in
  * its own window, so Haze can't blur the page behind it), no rim, no sheen.
  */
+
+/**
+ * The one look every modal shares: sheets, dialogs and the legacy `glassDialog()`
+ * all read their container from here, so a dialog opened over a sheet (or after
+ * one) is the same material. Grouped rows inside (`surfaceContainerLow`) stand
+ * out from it as cards do on the page.
+ */
+object PennyWiseModalDefaults {
+    /** Container of every sheet and dialog: Cashiro's solid `surface`. */
+    val containerColor: Color
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.surface
+
+    /** Content colour on [containerColor]. */
+    val contentColor: Color
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.onSurface
+
+    /** Dialog corners. Sheets keep Material's expanded sheet shape. */
+    val dialogShape: Shape
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.shapes.extraLarge
+}
 
 /**
  * The app's bottom sheet: a [ModalBottomSheet] with a solid [tint] container
@@ -82,15 +109,15 @@ fun PennyWiseBottomSheet(
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetGesturesEnabled: Boolean = true,
     shape: Shape = BottomSheetDefaults.ExpandedShape,
-    tint: Color = MaterialTheme.colorScheme.surface,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    tint: Color = PennyWiseModalDefaults.containerColor,
+    contentColor: Color = PennyWiseModalDefaults.contentColor,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     showDragHandle: Boolean = true,
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-        ModalBottomSheet(
+    ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
@@ -160,10 +187,12 @@ private fun GlassSheetHandle(
 }
 
 /**
- * The app's alert dialog: Material's [AlertDialog] with Cashiro's container
- * (`surfaceContainerLow`, `shapes.large`; no rim, no sheen). Same slots as [AlertDialog]. For Cashiro's split
- * Cancel/Confirm buttons, put a [ConnectedButtonPair] in [confirmButton] and
- * leave [dismissButton] null.
+ * The app's alert dialog — the one standard for every confirm, delete or small
+ * form dialog. Material's [AlertDialog] on the shared modal container
+ * ([PennyWiseModalDefaults], the same material as [PennyWiseBottomSheet]; no rim,
+ * no sheen). Same slots as [AlertDialog]. For Cashiro's split Cancel/Confirm
+ * footer, put a [ConnectedButtonPair] in [confirmButton] and leave
+ * [dismissButton] null — or use [PennyWiseConfirmDialog], which does that for you.
  *
  * Like sheets, dialogs get their own window, so they are solid rather than
  * blurred.
@@ -177,8 +206,8 @@ fun PennyWiseAlertDialog(
     icon: (@Composable () -> Unit)? = null,
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.large,
-    tint: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape: Shape = PennyWiseModalDefaults.dialogShape,
+    tint: Color = PennyWiseModalDefaults.containerColor,
     properties: DialogProperties = DialogProperties(),
 ) {
     AlertDialog(
@@ -191,6 +220,72 @@ fun PennyWiseAlertDialog(
         text = text,
         shape = shape,
         containerColor = tint,
+        iconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        tonalElevation = Dimensions.Elevation.none,
+        properties = properties,
+    )
+}
+
+/**
+ * The standard confirm dialog: title, optional message (or [content]) and Cashiro's
+ * split [ConnectedButtonPair] footer. Pass [destructive] for delete / remove / reset,
+ * which turns the confirm half `errorContainer`. The icon is decorative
+ * (`onSurfaceVariant`); pass an Iconax glyph.
+ *
+ * ```
+ * PennyWiseConfirmDialog(
+ *     title = stringResource(R.string.delete_title),
+ *     message = stringResource(R.string.delete_body),
+ *     confirmLabel = stringResource(R.string.delete),
+ *     onConfirm = onDelete,
+ *     dismissLabel = stringResource(R.string.cancel),
+ *     onDismiss = { show = false },
+ *     destructive = true,
+ * )
+ * ```
+ */
+@Composable
+fun PennyWiseConfirmDialog(
+    title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    dismissLabel: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String? = null,
+    icon: ImageVector? = null,
+    destructive: Boolean = false,
+    confirmEnabled: Boolean = true,
+    properties: DialogProperties = DialogProperties(),
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    PennyWiseAlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        icon = icon?.let { glyph -> { Icon(glyph, contentDescription = null) } },
+        title = { Text(title) },
+        text = if (message != null || content != null) {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
+                    message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    content?.invoke(this)
+                }
+            }
+        } else {
+            null
+        },
+        confirmButton = {
+            ConnectedButtonPair(
+                dismissLabel = dismissLabel,
+                onDismiss = onDismiss,
+                confirmLabel = confirmLabel,
+                onConfirm = onConfirm,
+                destructive = destructive,
+                confirmEnabled = confirmEnabled,
+            )
+        },
         properties = properties,
     )
 }
@@ -198,8 +293,8 @@ fun PennyWiseAlertDialog(
 /**
  * Cashiro's dialog footer: two full-width buttons joined in the middle — pill
  * outer corners, near-square inner corners, a hairline gap. The dismiss half
- * is a quiet glass tint; the confirm half is `primary`, or `errorContainer`
- * when [destructive].
+ * is a quiet neutral tone that stands off the modal container; the confirm half
+ * is `primary`, or `errorContainer` when [destructive].
  */
 @Composable
 fun ConnectedButtonPair(
@@ -223,9 +318,8 @@ fun ConnectedButtonPair(
                 topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner
             ),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(
-                    alpha = Dimensions.Glass.fillAlphaControl
-                ),
+                // Solid, so it reads on the `surface` modal container in every theme.
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier.weight(1f),

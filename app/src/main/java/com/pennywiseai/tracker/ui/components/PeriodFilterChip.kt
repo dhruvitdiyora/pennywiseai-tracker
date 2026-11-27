@@ -10,8 +10,8 @@ import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * A single choice in a horizontally scrolling period row ("This Month",
- * "Last 7 Days"...). The selected chip is filled with `primaryContainer`; the
- * others are small glass pills (stock Material 3 chip, as in Cashiro) so the row
+ * "Last 7 Days"...). The selected chip is the app's one selected-chip fill
+ * ([pennyWiseChipColors]); the others are small glass pills (stock Material 3 chip, as in Cashiro) so the row
  * reads as one set with a single clear selection, and still separates from a
  * cover/banner behind it.
  */
@@ -33,10 +33,10 @@ fun PeriodFilterChip(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        shape = MaterialTheme.shapes.medium,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shapes = FilterChipDefaults.shapes(
+            shape = MaterialTheme.shapes.medium,
+            selectedShape = MaterialTheme.shapes.medium,
         ),
+        colors = pennyWiseChipColors(),
     )
 }

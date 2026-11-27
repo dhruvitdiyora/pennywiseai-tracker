@@ -19,19 +19,27 @@ val md_theme_light_error = Color(0xFFBA1A1A)
 val md_theme_light_onError = Color(0xFFFFFFFF)
 val md_theme_light_errorContainer = Color(0xFFFFDAD6)
 val md_theme_light_onErrorContainer = Color(0xFF410002)
-val md_theme_light_outline = Color(0xFF79747E)
-val md_theme_light_background = Color(0xFFFFFFFF)  // Pure white background
+val md_theme_light_outline = Color(0xFF757780)
+val md_theme_light_background = Color(0xFFE2E2E9)  // Cashiro's neutral page (= surfaceContainerHighest)
 val md_theme_light_onBackground = Color(0xFF1C1B1F)
-val md_theme_light_surface = Color(0xFFFAFAFA)  // Very light gray for cards
+val md_theme_light_surface = Color(0xFFF9F9FF)  // Sheets and bars
 val md_theme_light_onSurface = Color(0xFF1C1B1F)
-val md_theme_light_surfaceVariant = Color(0xFFF5F5F5)  // Light gray for secondary cards
-val md_theme_light_onSurfaceVariant = Color(0xFF49454F)
-val md_theme_light_inverseSurface = Color(0xFF313033)
+val md_theme_light_surfaceVariant = Color(0xFFE1E2EC)
+val md_theme_light_onSurfaceVariant = Color(0xFF45464F)
+val md_theme_light_inverseSurface = Color(0xFF2F3036)
 val md_theme_light_inverseOnSurface = Color(0xFFF4EFF4)
 val md_theme_light_inversePrimary = Color(0xFF90CAF9)  // Light blue
 val md_theme_light_surfaceTint = Color(0xFF1565C0)  // Updated primary blue
-val md_theme_light_outlineVariant = Color(0xFFCAC4D0)
+val md_theme_light_outlineVariant = Color(0xFFC5C6D0)
 val md_theme_light_scrim = Color(0xFF000000)
+// Cashiro's neutral surface ramp (light runs Lowest → Highest, lightest → darkest).
+val md_theme_light_surfaceContainerLowest = Color(0xFFFFFFFF)
+val md_theme_light_surfaceContainerLow = Color(0xFFF9F9FF)
+val md_theme_light_surfaceContainer = Color(0xFFF3F3FA)
+val md_theme_light_surfaceContainerHigh = Color(0xFFE8E7EE)
+val md_theme_light_surfaceContainerHighest = Color(0xFFE2E2E9)
+val md_theme_light_surfaceBright = Color(0xFFF9F9FF)
+val md_theme_light_surfaceDim = Color(0xFFD9D9E0)
 
 // Dark Theme Colors - Blue Owl Theme
 val md_theme_dark_primary = Color(0xFF90CAF9)  // Light blue for dark mode
@@ -50,54 +58,68 @@ val md_theme_dark_error = Color(0xFFFFB4AB)
 val md_theme_dark_onError = Color(0xFF690005)
 val md_theme_dark_errorContainer = Color(0xFF93000A)
 val md_theme_dark_onErrorContainer = Color(0xFFFFDAD6)
-val md_theme_dark_outline = Color(0xFF938F99)
-val md_theme_dark_background = Color(0xFF000000)  // AMOLED black background
+val md_theme_dark_outline = Color(0xFF8F9099)
+val md_theme_dark_background = Color(0xFF111318)  // Near-black page; AMOLED mode swaps in true black
 val md_theme_dark_onBackground = Color(0xFFE6E1E5)
-val md_theme_dark_surface = Color(0xFF1E1E1E)  // Card surface
+val md_theme_dark_surface = Color(0xFF111318)  // Sheets and bars, on the page tone
 val md_theme_dark_onSurface = Color(0xFFE6E1E5)
-val md_theme_dark_surfaceVariant = Color(0xFF252525)  // Secondary card surface
-val md_theme_dark_onSurfaceVariant = Color(0xFFCAC4D0)
-val md_theme_dark_inverseSurface = Color(0xFFE6E1E5)
+val md_theme_dark_surfaceVariant = Color(0xFF33353A)
+val md_theme_dark_onSurfaceVariant = Color(0xFFC5C6D0)
+val md_theme_dark_inverseSurface = Color(0xFFE2E2E9)
 val md_theme_dark_inverseOnSurface = Color(0xFF313033)
 val md_theme_dark_inversePrimary = Color(0xFF1565C0)  // Medium blue
 val md_theme_dark_surfaceTint = Color(0xFF90CAF9)  // Light blue
-val md_theme_dark_outlineVariant = Color(0xFF49454F)
+val md_theme_dark_outlineVariant = Color(0xFF44464F)
 val md_theme_dark_scrim = Color(0xFF000000)
+// Cashiro's neutral dark ramp: cards (Low) 1E1F25 on a 111318 page.
+val md_theme_dark_surfaceContainerLowest = Color(0xFF0C0E13)
+val md_theme_dark_surfaceContainerLow = Color(0xFF1E1F25)
+val md_theme_dark_surfaceContainer = Color(0xFF1E1F25)
+val md_theme_dark_surfaceContainerHigh = Color(0xFF282A2F)
+val md_theme_dark_surfaceContainerHighest = Color(0xFF33353A)
+val md_theme_dark_surfaceBright = Color(0xFF37393E)
+val md_theme_dark_surfaceDim = Color(0xFF111318)
 
-// Semantic colours (status + transaction kinds). Bases are tuned to clear 4.6:1 on the
-// default and Rosé Pine surfaces; ColorScheme.income & co. (Theme.kt) nudge them further
-// toward black/white on palettes that need it. Use those getters, never these constants,
-// except where no ColorScheme exists (Glance widgets).
-val success_light = Color(0xFF286F2C)
-val success_dark = Color(0xFF81C784)
-val warning_light = Color(0xFFAD3B00)
-val warning_dark = Color(0xFFFFB74D)
+// Semantic colours (status + transaction kinds). Bases clear 4.5:1 untouched on the
+// default, Cashiro-like and dynamic surfaces (cards and pages, light and dark), one hue
+// family each: green income, red expense, violet transfer, grey neutral, amber warning,
+// orange credit, blue loan, teal investment. ColorScheme.income & co. (Theme.kt) nudge
+// them toward black/white only on mid-tone palettes that need it. Use those getters —
+// these constants are internal to the theme module; Glance widgets read
+// WidgetSemanticColors.
+internal val success_light = Color(0xFF286F2C)
+internal val success_dark = Color(0xFF81C784)
+internal val warning_light = Color(0xFF8A4E00)
+internal val warning_dark = Color(0xFFFFB547)
 
-val income_light = Color(0xFF006E61)
-val income_dark = Color(0xFF80CBC4)
-val expense_light = Color(0xFFBB2525)
-val expense_dark = Color(0xFFF1A19E)
-val credit_light = Color(0xFFA14600)
-val credit_dark = Color(0xFFFFD54F)
-val transfer_light = Color(0xFF303F9F)
-val transfer_dark = Color(0xFFABB4DF)
-val investment_light = Color(0xFF37474F)
-val investment_dark = Color(0xFFA9B8C0)
+internal val income_light = Color(0xFF1B6E2A)
+internal val income_dark = Color(0xFF81C784)
+internal val expense_light = Color(0xFFB42318)
+internal val expense_dark = Color(0xFFFF8A80)
+internal val credit_light = Color(0xFFA3410A)
+internal val credit_dark = Color(0xFFFF9E64)
+internal val transfer_light = Color(0xFF5B45B0)
+internal val transfer_dark = Color(0xFFB7A6F5)
+/** Self-transfers and excluded rows: money that moved but isn't income or spending. */
+internal val neutral_light = Color(0xFF5F6368)
+internal val neutral_dark = Color(0xFFB0B3BA)
+internal val investment_light = Color(0xFF00695C)
+internal val investment_dark = Color(0xFF5CC5BA)
 
-// Loan Colors (Amber / Warm)
-val loan_light = Color(0xFF935000)
-val loan_dark = Color(0xFFFFCA28)
-val loan_container_light = Color(0xFFFFF8E1) // Amber 50
-val loan_container_dark = Color(0xFF3E2723)  // Brown 900
+// Loans (lent / borrowed, bank loans): Cashiro's blue family.
+internal val loan_light = Color(0xFF2F55A4)
+internal val loan_dark = Color(0xFF8FB0FF)
 
-// Category Colors (matching the owl theme)
-val category_food = Color(0xFFFF7043)  // Coral
-val category_transport = Color(0xFF5C6BC0)  // Indigo
-val category_shopping = Color(0xFFAB47BC)  // Purple
-val category_bills = Color(0xFF42A5F5)  // Light Blue
-val category_entertainment = Color(0xFFEC407A)  // Pink
-val category_health = Color(0xFF26A69A)  // Teal
-val category_other = Color(0xFF78909C)  // Blue Grey
+/**
+ * Day/night pairs for surfaces with no [androidx.compose.material3.ColorScheme] (Glance
+ * widgets). Same bases as the in-app getters, without the per-palette nudge.
+ */
+object WidgetSemanticColors {
+    val incomeDay: Color get() = income_light
+    val incomeNight: Color get() = income_dark
+    val expenseDay: Color get() = expense_light
+    val expenseNight: Color get() = expense_dark
+}
 
 // Budget Progress Colors
 // Green: under 50% spent (safe)
@@ -111,18 +133,6 @@ val budget_warning_dark = Color(0xFFFFCA28)   // Light amber - readable on dark
 // Red: over 80% spent (danger)
 val budget_danger_light = Color(0xFFC62828)   // Red 800 - good contrast on white
 val budget_danger_dark = Color(0xFFE57373)    // Red 300 - readable on dark
-
-// Budget Card Colors (for different budget cards)
-val budget_card_colors = listOf(
-    Color(0xFF1565C0),  // Blue (default)
-    Color(0xFF2E7D32),  // Green
-    Color(0xFFF57C00),  // Orange
-    Color(0xFF7B1FA2),  // Purple
-    Color(0xFFD32F2F),  // Red
-    Color(0xFF00838F),  // Cyan
-    Color(0xFFC2185B),  // Pink
-    Color(0xFF455A64)   // Blue Grey
-)
 
 // Rose Pine Dawn (Light) - accent palettes
 val Dawn_Rose = Color(0xFFD7827E)
@@ -222,29 +232,31 @@ val RosePine_Overlay = Color(0xFF524F67)
 val RosePine_Overlay_secondary = Color(0xFF6E6A86)
 val RosePine_Overlay_tertiary = Color(0xFF403D52)
 
-// Settings Icon Background Colors
-val amber_light = Color(0xFFFFF8E1)
-val amber_dark = Color(0xFFFF8F00)
-val orange_light = Color(0xFFFFF3E0)
-val orange_dark = Color(0xFFE65100)
-val green_light = Color(0xFFE8F5E9)
-val green_dark = Color(0xFF2E7D32)
-val teal_light = Color(0xFFE0F2F1)
+// Settings icon tiles: Cashiro's tonal pairs (`*_light` tile, `*_dark` glyph). Each glyph
+// reads at 4.5:1+ on its tile in light theme; in dark theme IconTile washes the glyph
+// colour into the card and lifts the glyph, which keeps 4:1+ there too.
+val amber_light = Color(0xFFFFE0A3)
+val amber_dark = Color(0xFF8A5300)
+val orange_light = Color(0xFFFFDBC3)
+val orange_dark = Color(0xFFA3410A)
+val green_light = Color(0xFFBBEFBA)
+val green_dark = Color(0xFF1B6E2A)
+val teal_light = Color(0xFFB2EBE2)
 val teal_dark = Color(0xFF00695C)
-val blue_light = Color(0xFFE3F2FD)
-val blue_dark = Color(0xFF1565C0)
-val indigo_light = Color(0xFFE8EAF6)
-val indigo_dark = Color(0xFF283593)
-val red_light = Color(0xFFFFEBEE)
-val red_dark = Color(0xFFC62828)
-val pink_light = Color(0xFFFCE4EC)
-val pink_dark = Color(0xFFAD1457)
-val purple_light = Color(0xFFF3E5F5)
-val purple_dark = Color(0xFF6A1B9A)
-val cyan_light = Color(0xFFE0F7FA)
-val cyan_dark = Color(0xFF00838F)
-val yellow_light = Color(0xFFFFF8E1)
-val yellow_dark = Color(0xFFF57F17)
+val blue_light = Color(0xFFCEE3FE)
+val blue_dark = Color(0xFF1A56B8)
+val indigo_light = Color(0xFFDDE1FF)
+val indigo_dark = Color(0xFF3442A8)
+val red_light = Color(0xFFFFDAD6)
+val red_dark = Color(0xFFB42318)
+val pink_light = Color(0xFFFFD9E6)
+val pink_dark = Color(0xFFA8174F)
+val purple_light = Color(0xFFF3D9FF)
+val purple_dark = Color(0xFF7B2FA0)
+val cyan_light = Color(0xFFBEE7FD)
+val cyan_dark = Color(0xFF00658A)
+val yellow_light = Color(0xFFFBDE79)
+val yellow_dark = Color(0xFF6B5000)
 /** Body text on a [yellow_light] surface — readable in both themes since the surface never darkens. */
 val yellow_on_light = Color(0xFF3A2B00)
 /** Tonal card in dark theme: a deep gold surface so it sits with the other cards. */
@@ -253,8 +265,8 @@ val yellow_surface_dark = Color(0xFF2E2614)
 val yellow_on_dark = Color(0xFFFFE6A8)
 /** Accent (icon, action) on [yellow_surface_dark]. */
 val yellow_accent_dark = Color(0xFFFFC24A)
-val grey_light = Color(0xFFECEFF1)
-val grey_dark = Color(0xFF546E7A)
+val grey_light = Color(0xFFE1E1E1)
+val grey_dark = Color(0xFF4F5559)
 
 // AMOLED Dark Mode Colors
 val amoled_background = Color(0xFF000000)

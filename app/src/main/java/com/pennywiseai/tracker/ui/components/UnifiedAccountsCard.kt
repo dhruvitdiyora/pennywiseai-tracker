@@ -242,9 +242,10 @@ private fun CompactAccountItem(
                 overflow = TextOverflow.Ellipsis
             )
             // Mobile-money wallets have no account number — show just the service name.
-            if (accountLast4 != AccountBalanceEntity.WALLET_ACCOUNT_MARKER) {
+            // Wallets and imported placeholder codes ("S025") have no digits to show.
+            maskedAccountDigits(accountLast4)?.let { digits ->
                 Text(
-                    text = "••$accountLast4",
+                    text = digits,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

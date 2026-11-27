@@ -24,12 +24,7 @@ fun ExpressiveFilterChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: SelectableChipColors = FilterChipDefaults.filterChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        selectedTrailingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
-    ),
+    colors: SelectableChipColors = pennyWiseChipColors(),
     // Cashiro uses the stock Material 3 chip (default outline when unselected).
     border: BorderStroke? = FilterChipDefaults.filterChipBorder(enabled = enabled, selected = selected)
 ) {
