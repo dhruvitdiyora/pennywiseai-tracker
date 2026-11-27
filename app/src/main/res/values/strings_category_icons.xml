@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Category icon picker -->
+    <string name="category_icons_label">Icon</string>
+    <string name="category_icons_auto">Automatic</string>
+    <string name="category_icons_auto_hint">Picked from the name</string>
+    <string name="category_icons_choose">Choose an icon</string>
+    <string name="category_icons_emoji">Use an emoji instead</string>
+    <string name="category_icons_search">Search icons</string>
+    <string name="category_icons_search_clear">Clear search</string>
+    <string name="category_icons_empty">No icon matches “%1$s”</string>
+    <string name="category_icons_selected">Selected</string>
+    <string name="category_icons_reset">Use automatic icon</string>
+    <string name="category_icons_section_food">Food and drink</string>
+    <string name="category_icons_section_groceries">Groceries</string>
+    <string name="category_icons_section_home">Home, places and events</string>
+    <string name="category_icons_section_travel">Travel and transport</string>
+    <string name="category_icons_section_money">Money</string>
+    <string name="category_icons_section_shopping">Shopping</string>
+    <string name="category_icons_section_tech">Tech and tools</string>
+    <string name="category_icons_section_health">Health and sport</string>
+    <string name="category_icons_section_people">People and pets</string>
+    <string name="category_icons_section_other">Everything else</string>
+
+</resources>
