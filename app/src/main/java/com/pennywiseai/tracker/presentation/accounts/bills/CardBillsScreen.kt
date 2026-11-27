@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,21 +32,27 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.spending.CardStatement
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SHORT_DATE
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -143,8 +148,21 @@ fun CardBillsScreen(
             }
 
             item(key = "unbilled") {
-                GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.md)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.md),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                    ) {
+                        IconTile(
+                            icon = Iconax.Card,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = Dimensions.Icon.list,
+                            glyphSize = Dimensions.Icon.inline,
+                        )
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                             Text(
                                 text = stringResource(R.string.card_bills_unbilled),
@@ -206,10 +224,11 @@ private fun CurrentBillCard(
                 style = PennyWiseText.overline,
                 color = scheme.onSurfaceVariant,
             )
-            Text(
+            AmountText(
                 text = CurrencyFormatter.formatCurrency(bill.remaining, bill.currency),
-                style = PennyWiseText.amountHeadline,
+                style = PennyWiseText.heroAmount,
                 color = if (overdue) scheme.error else scheme.onSurface,
+                modifier = Modifier.fillMaxWidth(),
             )
             Text(
                 text = statusLine(bill, today),
@@ -217,11 +236,14 @@ private fun CurrentBillCard(
                 color = if (overdue) scheme.error else scheme.onSurfaceVariant,
             )
             if (bill.amount.signum() > 0) {
-                LinearProgressIndicator(
-                    progress = { paidShare(bill) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Spacing.sm),
+                BudgetProgressTrack(
+                    progress = paidShare(bill),
+                    color = when {
+                        bill.isPaid -> scheme.success
+                        overdue -> scheme.error
+                        else -> scheme.primary
+                    },
+                    modifier = Modifier.padding(top = Spacing.sm),
                 )
                 Text(
                     text = stringResource(
@@ -264,7 +286,23 @@ private fun CurrentBillCard(
 @Composable
 private fun PastBillRow(bill: CardStatement, today: LocalDate, position: ListItemPosition) {
     val scheme = MaterialTheme.colorScheme
+    val overdue = bill.isOverdue(today)
     GroupedRow(position = position) {
+        IconTile(
+            icon = if (overdue) Iconax.Danger else Iconax.Receipt1,
+            containerColor = when {
+                overdue -> scheme.errorContainer
+                bill.isPaid -> scheme.success.copy(alpha = Dimensions.Alpha.tonalIconContainer)
+                else -> scheme.surfaceContainerHighest
+            },
+            contentColor = when {
+                overdue -> scheme.error
+                bill.isPaid -> scheme.success
+                else -> scheme.onSurfaceVariant
+            },
+            size = Dimensions.Icon.list,
+            glyphSize = Dimensions.Icon.inline,
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
             Text(
                 text = stringResource(
@@ -288,7 +326,9 @@ private fun PastBillRow(bill: CardStatement, today: LocalDate, position: ListIte
                     )
                 },
                 style = PennyWiseText.rowSubtitle,
-                color = if (bill.isOverdue(today)) scheme.error else scheme.onSurfaceVariant,
+                color = if (overdue) scheme.error else scheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(

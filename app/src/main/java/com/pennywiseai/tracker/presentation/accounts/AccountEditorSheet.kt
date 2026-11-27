@@ -1,9 +1,7 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import com.pennywiseai.tracker.domain.model.AccountType
-import com.pennywiseai.tracker.ui.components.displayName
-import com.pennywiseai.tracker.presentation.analytics.icon
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,13 +14,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -32,30 +34,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
+import com.pennywiseai.tracker.presentation.analytics.icon
 import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
 import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Padlock
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import androidx.compose.material3.Switch
-import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.ui.icons.iconax.Folder2
-import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 
 /** A balance, outstanding or limit field accepts digits and one decimal point. */
 private val AmountInputPattern = Regex("^\\d*\\.?\\d*$")
@@ -129,12 +133,9 @@ internal fun EditAccountSheet(
     // Plus the account type row (#792).
     val fieldCount = if (isCreditForm) 6 else 5
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The fields are tonal (surfaceContainerLow), so the sheet sits one step
-        // lighter to let them read as raised fields.
-        containerColor = glassSheetContainerColor(),
     ) {
         Column(
             modifier = Modifier
@@ -203,7 +204,9 @@ internal fun EditAccountSheet(
                 // Account Number (Read-only)
                 AccountPickerField(
                     label = stringResource(R.string.manage_accounts_account_number_label),
-                    value = AccountBalanceEntity.accountLabel("", account.accountLast4).trim(),
+                    // The stored code as it is: real digits masked, a placeholder or name shown plain.
+                    value = maskedAccountDigits(account.accountLast4)
+                        ?: account.accountLast4.takeUnless { it == AccountBalanceEntity.WALLET_ACCOUNT_MARKER }.orEmpty(),
                     position = ListItemPosition.from(1, fieldCount),
                     leadingIcon = Iconax.Padlock,
                     leadingIconDescription = stringResource(R.string.manage_accounts_read_only),
@@ -214,7 +217,7 @@ internal fun EditAccountSheet(
                     label = stringResource(R.string.add_account_currency_label),
                     value = currencyDisplay(currencyText),
                     position = ListItemPosition.from(2, fieldCount),
-                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = { showCurrencySheet = true },
                 )
 
@@ -225,17 +228,22 @@ internal fun EditAccountSheet(
                         label = stringResource(R.string.add_account_type_label),
                         value = selectedType.displayName(),
                         position = ListItemPosition.from(3, fieldCount),
-                        trailingIcon = Icons.Default.KeyboardArrowDown,
+                        trailingIcon = Icons.Rounded.KeyboardArrowDown,
                         onClick = { showTypeMenu = true },
                     )
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = showTypeMenu,
                         onDismissRequest = { showTypeMenu = false },
                     ) {
-                        AccountType.entries.forEach { type ->
-                            DropdownMenuItem(
+                        val types = AccountType.entries
+                        types.forEachIndexed { index, type ->
+                            SelectableDropdownMenuItem(
+                                selected = type == selectedType,
                                 text = { Text(type.displayName()) },
                                 leadingIcon = { Icon(type.icon, contentDescription = null) },
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
+                                shapes = MenuDefaults.itemShape(index, types.size),
+                                colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
                                 onClick = {
                                     selectedType = type
                                     showTypeMenu = false
@@ -301,7 +309,7 @@ internal fun EditAccountSheet(
                     label = stringResource(R.string.card_picker_field_label),
                     value = rewardsCardName ?: stringResource(R.string.card_picker_field_none),
                     leadingIcon = Iconax.Card,
-                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = onPickRewardsCard,
                 )
             }
@@ -477,7 +485,7 @@ private fun AccountOptionsFields(
             value = group?.trim()?.takeIf { it.isNotEmpty() } ?: stringResource(R.string.account_options_group_none),
             position = ListItemPosition.from(1, 4),
             leadingIcon = Iconax.Folder2,
-            trailingIcon = Icons.Default.KeyboardArrowDown,
+            trailingIcon = Icons.Rounded.KeyboardArrowDown,
             onClick = onPickGroup,
         )
         AccountPickerField(
@@ -485,7 +493,7 @@ private fun AccountOptionsFields(
             value = iconLabel,
             position = ListItemPosition.from(2, 4),
             leadingIcon = Iconax.Gallery,
-            trailingIcon = Icons.Default.KeyboardArrowDown,
+            trailingIcon = Icons.Rounded.KeyboardArrowDown,
             onClick = onPickIcon,
         )
         TonalTextField(
@@ -523,7 +531,7 @@ internal fun AccountPreviewCard(
     val subtitle = when {
         isCash -> stringResource(R.string.account_type_cash)
         accountLast4.isBlank() -> null
-        else -> stringResource(R.string.manage_accounts_masked_number, accountLast4)
+        else -> maskedAccountDigits(accountLast4)
     }
     val limitToShow = creditLimit?.takeIf { isCredit && it > BigDecimal.ZERO }
     val limitFooter: @Composable ColumnScope.() -> Unit = {

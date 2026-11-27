@@ -1,22 +1,9 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import com.pennywiseai.tracker.domain.model.AccountType
-import androidx.compose.material3.ButtonDefaults
-
-import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarResult
-
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,30 +12,41 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.*
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,62 +54,60 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
+import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
+import com.pennywiseai.tracker.data.repository.CardRewards
+import com.pennywiseai.tracker.data.repository.CardRewardsRepository
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
+import com.pennywiseai.tracker.presentation.accounts.rewards.AnnualFeeDialogHost
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
+import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
+import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.glassFill
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
+import com.pennywiseai.tracker.ui.icons.iconax.Chart2
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.HierarchySquare3
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import com.pennywiseai.tracker.data.repository.CardRewards
-import com.pennywiseai.tracker.data.repository.CardRewardsRepository
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
-import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
-import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
-import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotShape
-import com.pennywiseai.tracker.ui.theme.*
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import androidx.compose.runtime.saveable.rememberSaveable
-import com.pennywiseai.tracker.ui.components.cards.GroupedList
-import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
-import com.pennywiseai.tracker.ui.icons.iconax.Folder2
-import com.pennywiseai.tracker.presentation.accounts.rewards.AnnualFeeDialogHost
-import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -367,9 +363,8 @@ fun ManageAccountsScreen(
                     item(key = "success") {
                         AccountMessageBanner(
                             text = message.asString(),
-                            icon = Icons.Default.CheckCircle,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            icon = Icons.Rounded.CheckCircle,
+                            tone = NoticeTone.Info,
                             modifier = Modifier.padding(bottom = Spacing.md)
                         )
                     }
@@ -394,37 +389,35 @@ fun ManageAccountsScreen(
                     item(key = "error") {
                         AccountMessageBanner(
                             text = message.asString(),
-                            icon = Icons.Default.Error,
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            icon = Iconax.Danger,
+                            tone = NoticeTone.Error,
                             modifier = Modifier.padding(bottom = Spacing.md)
                         )
                     }
                 }
 
                 item(key = "net_worth") {
-                    ListItemCardV2(
-                        title = stringResource(R.string.net_worth_title),
-                        subtitle = stringResource(R.string.net_worth_summary_hint),
-                        amount = "",
-                        leadingContent = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ShowChart,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        trailingContent = {
-                            Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        onClick = onNavigateToNetWorth
-                    )
+                    GroupedRow(
+                        position = ListItemPosition.Single,
+                        onClick = onNavigateToNetWorth,
+                    ) {
+                        IconTile(
+                            icon = Iconax.Chart2,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        RowLabels(
+                            title = stringResource(R.string.net_worth_title),
+                            subtitle = stringResource(R.string.net_worth_summary_hint),
+                        )
+                        Icon(
+                            Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(Dimensions.Icon.inline),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-
 
                 // The first section needs no extra gap above its header.
                 var sectionsShown = 0
@@ -908,25 +901,13 @@ fun ManageAccountsScreen(
     // Offer to move existing transactions that carry an explicit, mismatched
     // profile after the account's profile changes (#420).
     pendingProfileReassign?.let { pending ->
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissPendingProfileReassign() },
-            shape = MaterialTheme.shapes.extraLarge,
-            title = { Text(stringResource(R.string.manage_accounts_reassign_title)) },
-            text = {
-                Text(
-                    pluralStringResource(R.plurals.manage_accounts_reassign_message, pending.transactionCount, pending.transactionCount)
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { viewModel.applyPendingProfileReassign() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.manage_accounts_reassign_move))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissPendingProfileReassign() }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.manage_accounts_reassign_keep))
-                }
-            }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.manage_accounts_reassign_title),
+            message = pluralStringResource(R.plurals.manage_accounts_reassign_message, pending.transactionCount, pending.transactionCount),
+            confirmLabel = stringResource(R.string.manage_accounts_reassign_move),
+            onConfirm = { viewModel.applyPendingProfileReassign() },
+            dismissLabel = stringResource(R.string.manage_accounts_reassign_keep),
+            onDismiss = { viewModel.dismissPendingProfileReassign() },
         )
     }
 }
@@ -1056,32 +1037,15 @@ private fun Modifier.openDetailOnClick(onClick: (() -> Unit)?): Modifier =
 internal fun AccountMessageBanner(
     text: String,
     icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color,
+    tone: NoticeTone,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = glassFill(containerColor, blurLive = false, solidFillAlpha = GLASS_TINTED_ALPHA),
-    ) {
-        Row(
-            modifier = Modifier.padding(Dimensions.Padding.card),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = contentColor,
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor,
-            )
-        }
-    }
+    NoticeCard(
+        icon = icon,
+        title = text,
+        tone = tone,
+        modifier = modifier,
+    )
 }
 
 /** A collapsible block's header row: an icon, its title (with a count) and a chevron. */
@@ -1124,7 +1088,7 @@ private fun CollapsibleAccountsToggle(
                 )
             }
             Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = stringResource(
                     if (expanded) R.string.accounts_collapse else R.string.accounts_expand
                 ),

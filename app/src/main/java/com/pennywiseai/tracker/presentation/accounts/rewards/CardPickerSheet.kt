@@ -25,10 +25,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -39,7 +38,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -53,36 +51,38 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.ui.components.cards.GroupedList
-import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.ui.components.cards.IconTile
-import com.pennywiseai.tracker.ui.components.cards.RowLabels
-import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
-import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
-import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.domain.rewards.CapUnit
 import com.pennywiseai.tracker.domain.rewards.CatalogCard
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
 import com.pennywiseai.tracker.presentation.accounts.AccountChoiceRow
 import com.pennywiseai.tracker.presentation.accounts.AccountPickerField
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -122,10 +122,9 @@ internal fun CardPickerSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var stage by remember { mutableStateOf<PickerStage>(PickerStage.Browse) }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = glassSheetContainerColor(),
     ) {
         AnimatedContent(
             targetState = stage,
@@ -235,12 +234,12 @@ private fun BrowseStage(
                     onValueChange = { query = it },
                     label = stringResource(R.string.card_picker_search),
                     placeholder = stringResource(R.string.card_picker_search_hint),
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = { Icon(Iconax.Search, contentDescription = null) },
                     trailingIcon = if (query.isNotEmpty()) {
                         {
                             IconButton(onClick = { query = "" }) {
                                 Icon(
-                                    Icons.Default.Close,
+                                    Icons.Rounded.Close,
                                     contentDescription = stringResource(R.string.card_setup_anniversary_clear),
                                 )
                             }
@@ -351,7 +350,7 @@ private fun BrowseStage(
                         color = supportingColor,
                     )
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = supportingColor)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = supportingColor)
             }
         }
         if (onStopTracking != null) {
@@ -372,18 +371,12 @@ private fun BrowseStage(
 
 @Composable
 private fun PickerChip(selected: Boolean, label: String, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label, maxLines = 1) },
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = scheme.surfaceContainerLow,
-            selectedContainerColor = scheme.secondaryContainer,
-            selectedLabelColor = scheme.onSecondaryContainer,
-        ),
-        // The tonal fill is the container; no outline.
-        border = null,
+        shapes = FilterChipDefaults.shapes(),
+        colors = pennyWiseChipColors(),
     )
 }
 
@@ -424,7 +417,7 @@ private fun CatalogCardRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = supportingColor)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = supportingColor)
     }
 }
 
@@ -471,7 +464,7 @@ private fun CatalogSetupStage(
         GroupedList {
             card.reward.tiers.forEachIndexed { index, tier ->
                 GroupedRow(position = ListItemPosition.from(index, card.reward.tiers.size), containerColor = rowColor) {
-                    IconTile(icon = Iconax.StatusUp, containerColor = scheme.success.copy(alpha = 0.14f), contentColor = scheme.success)
+                    IconTile(icon = Iconax.StatusUp, containerColor = scheme.success.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = scheme.success)
                     RowLabels(title = tier.label.ifBlank { tier.id }, subtitle = card.tierCapLine(tier.capBuckets))
                 }
             }
@@ -482,7 +475,7 @@ private fun CatalogSetupStage(
             GroupedList {
                 card.spendGoals.forEachIndexed { index, goal ->
                     GroupedRow(position = ListItemPosition.from(index, card.spendGoals.size), containerColor = rowColor) {
-                        IconTile(icon = Iconax.MedalStar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                        IconTile(icon = Iconax.MedalStar, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                         RowLabels(
                             title = when (goal.kind) {
                                 SpendGoalKind.FEE_WAIVER -> stringResource(R.string.card_tile_fee_waiver)
@@ -502,13 +495,13 @@ private fun CatalogSetupStage(
         var pickAnniversary by remember { mutableStateOf(false) }
         GroupedList {
             GroupedRow(position = ListItemPosition.Single, onClick = { pickAnniversary = true }, containerColor = rowColor) {
-                IconTile(icon = Iconax.Calendar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                IconTile(icon = Iconax.Calendar, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                 RowLabels(
                     title = stringResource(R.string.card_setup_anniversary_label),
                     subtitle = anniversary?.let { shortDate(it) }
                         ?: stringResource(R.string.card_setup_anniversary_none),
                 )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = scheme.onSurfaceVariant)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = scheme.onSurfaceVariant)
             }
         }
         Text(
@@ -706,7 +699,7 @@ internal fun AnniversaryField(
             label = stringResource(R.string.card_setup_anniversary_label),
             value = date?.let { shortDate(it) } ?: stringResource(R.string.card_setup_anniversary_none),
             leadingIcon = Iconax.CalendarEdit,
-            trailingIcon = Icons.Default.KeyboardArrowDown,
+            trailingIcon = Icons.Rounded.KeyboardArrowDown,
             onClick = { showPicker = true },
         )
         Text(

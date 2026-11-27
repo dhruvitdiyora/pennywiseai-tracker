@@ -22,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,8 +53,8 @@ import com.pennywiseai.tracker.domain.rewards.RewardSnapshot
 import com.pennywiseai.tracker.domain.rewards.RewardUnit
 import com.pennywiseai.tracker.domain.rewards.TxnReward
 import com.pennywiseai.tracker.presentation.accounts.glassRowColor
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
@@ -69,11 +68,12 @@ import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.Setting2
-import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
@@ -219,7 +219,7 @@ private fun SetUpPrompt(rewards: CardRewards?, onOpenSettings: () -> Unit, modif
                 verticalArrangement = Arrangement.spacedBy(Spacing.smd),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    IconTile(icon = Iconax.Card, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    IconTile(icon = Iconax.Card, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                         Text(
                             text = stringResource(R.string.card_rewards_setup_title),
@@ -254,7 +254,7 @@ private fun SettingsPill(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.divider),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.xs + Spacing.xxs),
@@ -329,10 +329,11 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
                         } else {
                             rewardTextWithValue(snapshot.earnedInCycle, snapshot.unit, snapshot.unitValue, currency)
                         },
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                        style = PennyWiseText.amountHeadline,
+                        fontWeight = FontWeight.Bold,
                         color = scheme.onSurface,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
                     )
                 }
                 if (bucket != null && bucket.limit.signum() > 0) {
@@ -421,7 +422,7 @@ private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, posit
     val window = state.window
     GroupedColumn(position = position, containerColor = glassRowColor()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            IconTile(icon = Iconax.Graph, containerColor = color.copy(alpha = 0.14f), contentColor = color)
+            IconTile(icon = Iconax.Graph, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
             RowLabels(
                 title = state.bucket.label ?: stringResource(R.string.card_setup_custom_cap_name),
                 subtitle = if (window != null) {
@@ -455,10 +456,10 @@ private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, posit
 @Composable
 internal fun GoalRow(goal: GoalProgress, currency: String, position: ListItemPosition) {
     val scheme = MaterialTheme.colorScheme
-    val color = if (goal.achieved) scheme.success else scheme.tertiary
+    val color = if (goal.achieved) scheme.success else scheme.primary
     GroupedColumn(position = position, containerColor = glassRowColor()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            IconTile(icon = Iconax.MedalStar, containerColor = color.copy(alpha = 0.14f), contentColor = color)
+            IconTile(icon = Iconax.MedalStar, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
             RowLabels(
                 title = goalName(goal),
                 subtitle = goalNote(goal, currency),
@@ -509,7 +510,7 @@ private fun SpendRewardRow(
     }
     val (badge, badgeColor) = when (reward.confidence) {
         RewardConfidence.LEARNED -> stringResource(R.string.reward_chip_learned) to scheme.success
-        RewardConfidence.LIKELY -> stringResource(R.string.reward_chip_likely) to scheme.tertiary
+        RewardConfidence.LIKELY -> stringResource(R.string.reward_chip_likely) to scheme.primary
         RewardConfidence.NEEDS_INPUT -> stringResource(R.string.reward_chip_needs_input) to scheme.warning
         else -> null to scheme.onSurfaceVariant
     }
@@ -623,7 +624,7 @@ private fun QuestionAnswers(reward: TxnReward, onAnswer: (RewardAnswer) -> Unit,
 
 @Composable
 private fun RewardChip(text: String, color: Color) {
-    Surface(shape = CircleShape, color = color.copy(alpha = 0.12f)) {
+    Surface(shape = CircleShape, color = color.copy(alpha = Dimensions.Alpha.ghost)) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
@@ -648,10 +649,9 @@ private fun RewardAnswerSheet(
     onDismiss: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = glassSheetContainerColor(),
     ) {
         Column(
             modifier = Modifier

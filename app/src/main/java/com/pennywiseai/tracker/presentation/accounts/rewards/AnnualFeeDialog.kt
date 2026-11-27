@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -115,7 +115,7 @@ internal fun AnnualFeeDialog(
                     value = start?.let { shortDate(it) } ?: stringResource(R.string.card_setup_anniversary_none),
                     position = ListItemPosition.Bottom,
                     leadingIcon = Iconax.Calendar,
-                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = { pickingStart = true },
                 )
                 if (waiverSpend != null && start == null) {

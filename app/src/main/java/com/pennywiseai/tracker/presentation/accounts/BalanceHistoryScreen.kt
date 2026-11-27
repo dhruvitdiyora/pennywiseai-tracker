@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import androidx.compose.material3.ButtonDefaults
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,12 +20,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -37,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,27 +57,30 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
-import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Copy
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -266,29 +264,18 @@ fun BalanceHistoryScreen(
 
     // Delete confirmation dialog
     showDeleteConfirmation?.let { balanceId ->
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = null },
-            shape = MaterialTheme.shapes.extraLarge,
-            iconContentColor = MaterialTheme.colorScheme.error,
-            icon = { Icon(Iconax.Danger, contentDescription = null) },
-            title = { Text(stringResource(R.string.balance_history_delete_title)) },
-            text = { Text(stringResource(R.string.balance_history_delete_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteBalance(balanceId)
-                        showDeleteConfirmation = null
-                    },
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.accounts_action_delete), color = MaterialTheme.colorScheme.error)
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.balance_history_delete_title),
+            message = stringResource(R.string.balance_history_delete_message),
+            icon = Iconax.Trash,
+            confirmLabel = stringResource(R.string.accounts_action_delete),
+            onConfirm = {
+                viewModel.deleteBalance(balanceId)
+                showDeleteConfirmation = null
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = null }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.accounts_action_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.accounts_action_cancel),
+            onDismiss = { showDeleteConfirmation = null },
+            destructive = true,
         )
     }
 }
@@ -476,7 +463,7 @@ private fun BalanceHistoryItem(
                         enabled = editingValue.toBigDecimalOrNull() != null,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.accounts_action_save))
                     }
@@ -484,7 +471,7 @@ private fun BalanceHistoryItem(
                         onClick = onCancelEdit,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                        Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.accounts_action_cancel))
                     }
@@ -576,7 +563,7 @@ private fun BalanceHistoryItem(
                                     }
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.ContentCopy,
+                                        imageVector = Iconax.Copy,
                                         contentDescription = stringResource(R.string.balance_history_copy_sms),
                                         modifier = Modifier.size(Dimensions.Icon.small),
                                         tint = scheme.onSurfaceVariant
@@ -585,7 +572,7 @@ private fun BalanceHistoryItem(
                             }
 
                             Icon(
-                                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                 contentDescription = if (isExpanded) stringResource(R.string.balance_history_collapse_sms) else stringResource(R.string.balance_history_expand_sms),
                                 modifier = Modifier.size(Dimensions.Icon.medium),
                                 tint = scheme.onSurfaceVariant

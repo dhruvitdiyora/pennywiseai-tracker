@@ -9,16 +9,9 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 /*
  * Glass helpers for the Manage / Accounts / Categories / Rules / Chat area.
  * Thin adapters over the shared Cashiro-matching glass recipe
- * (ui/components/cards/GlassCard.kt) for surfaces that are not a GlassCard —
- * chiefly Material's ModalBottomSheet, whose container colour is set through a
- * parameter rather than a modifier chain we own.
+ * (ui/components/cards/GlassCard.kt) for surfaces that are not a GlassCard.
+ * Sheets use the shared `PennyWiseBottomSheet`.
  */
-
-/** Container colour for a bottom sheet: Cashiro's solid `surface` role. */
-@Composable
-internal fun glassSheetContainerColor(
-    tint: Color = MaterialTheme.colorScheme.surface,
-): Color = tint
 
 /**
  * Glass for a shared `GroupedRow` / `GroupedColumn` (whose surface this area

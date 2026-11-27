@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import com.pennywiseai.tracker.ui.components.displayName
-import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,10 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -34,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,35 +37,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.presentation.people.TonalTextField
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.icons.iconax.Card
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.Information
-import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
-import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardPickerSheet
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsChoice
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import com.pennywiseai.tracker.presentation.accounts.rewards.issuerDisplayName
+import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.NoticeTone
+import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.icons.iconax.Balance
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
-import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -137,17 +133,15 @@ fun AddAccountScreen(
             AccountMessageBanner(
                 text = stringResource(R.string.add_account_intro),
                 icon = Iconax.Information,
-                containerColor = scheme.primaryContainer,
-                contentColor = scheme.onPrimaryContainer,
+                tone = NoticeTone.Neutral,
             )
 
             // Error Message
             formState.errorMessage?.let { error ->
                 AccountMessageBanner(
                     text = error.asString(),
-                    icon = Icons.Default.Error,
-                    containerColor = scheme.errorContainer,
-                    contentColor = scheme.onErrorContainer,
+                    icon = Iconax.Danger,
+                    tone = NoticeTone.Error,
                 )
             }
 
@@ -169,7 +163,7 @@ fun AddAccountScreen(
                             label = { Text(type.displayName()) },
                             leadingIcon = {
                                 Icon(
-                                    imageVector = type.glyph(),
+                                    imageVector = type.icon,
                                     contentDescription = null,
                                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                                 )
@@ -238,7 +232,7 @@ fun AddAccountScreen(
                     label = stringResource(R.string.add_account_currency_label),
                     value = currencyDisplay(formState.currency),
                     position = ListItemPosition.from(2, fieldCount),
-                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = { showCurrencySheet = true },
                 )
 
@@ -283,7 +277,7 @@ fun AddAccountScreen(
                         null -> stringResource(R.string.card_picker_field_none)
                     },
                     leadingIcon = Iconax.Card,
-                    trailingIcon = Icons.Default.KeyboardArrowDown,
+                    trailingIcon = Icons.Rounded.KeyboardArrowDown,
                     onClick = {
                         rewardsViewModel.loadCatalog()
                         showCardPicker = true
@@ -307,7 +301,7 @@ fun AddAccountScreen(
                     .fillMaxWidth()
                     .heightIn(min = Dimensions.Component.fab)
             ) {
-                Icon(Icons.Default.Done, contentDescription = null)
+                Icon(Icons.Rounded.Check, contentDescription = null)
                 Spacer(Modifier.width(Spacing.sm))
                 Text(stringResource(R.string.accounts_action_save), style = MaterialTheme.typography.titleMedium)
             }
@@ -342,14 +336,4 @@ fun AddAccountScreen(
             onDismiss = { showCurrencySheet = false },
         )
     }
-}
-
-/** The glyph on an account-type chip. */
-private fun AccountType.glyph(): ImageVector = when (this) {
-    AccountType.SAVINGS, AccountType.CURRENT -> Icons.Default.AccountBalance
-    AccountType.CREDIT -> Iconax.Card
-    AccountType.CASH -> Iconax.Wallet3
-    AccountType.LOAN -> Iconax.WalletMinus
-    AccountType.INVESTMENT -> Iconax.StatusUp
-    AccountType.PROPERTY -> Iconax.Home
 }

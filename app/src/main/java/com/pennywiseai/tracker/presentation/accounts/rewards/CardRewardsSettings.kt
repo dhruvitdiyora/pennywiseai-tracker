@@ -12,12 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -30,42 +33,41 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.Color
+import com.pennywiseai.tracker.data.database.entity.CardSpendGoalEntity
+import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
+import com.pennywiseai.tracker.data.repository.CardRewards
+import com.pennywiseai.tracker.data.repository.CardRewardsRepository
+import com.pennywiseai.tracker.domain.rewards.FeeWaiverGoals
+import com.pennywiseai.tracker.domain.rewards.RewardChannel
+import com.pennywiseai.tracker.domain.rewards.RewardPeriod
+import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
+import com.pennywiseai.tracker.presentation.accounts.StatementDayPickerDialog
+import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.ui.icons.iconax.Card
-import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
-import com.pennywiseai.tracker.data.database.entity.CardSpendGoalEntity
-import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
-import com.pennywiseai.tracker.data.repository.CardRewards
-import com.pennywiseai.tracker.data.repository.CardRewardsRepository
-import com.pennywiseai.tracker.domain.rewards.RewardChannel
-import com.pennywiseai.tracker.domain.rewards.RewardPeriod
-import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
-import com.pennywiseai.tracker.presentation.accounts.StatementDayPickerDialog
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
-import com.pennywiseai.tracker.presentation.people.TonalTextField
-import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
+import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import com.pennywiseai.tracker.domain.rewards.FeeWaiverGoals
 
 /*
  * Everything a user can change about a card's rewards after picking it: the
@@ -151,10 +153,9 @@ private fun CardRewardsSettingsSheet(
     var confirmStop by remember { mutableStateOf(false) }
     var editingFee by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = glassSheetContainerColor(),
     ) {
         Column(
             modifier = Modifier
@@ -186,7 +187,7 @@ private fun CardRewardsSettingsSheet(
             // Card.
             GroupedList {
                 GroupedRow(position = ListItemPosition.Single, onClick = onChangeCard, containerColor = rowColor) {
-                    IconTile(icon = Iconax.Card, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    IconTile(icon = Iconax.Card, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     RowLabels(
                         title = when {
                             rewards.catalogCard != null -> rewards.catalogCard.name
@@ -213,7 +214,7 @@ private fun CardRewardsSettingsSheet(
                 hint = stringResource(R.string.card_settings_statement_hint),
             ) {
                 GroupedRow(position = ListItemPosition.Top, onClick = { showStatementDay = true }, containerColor = rowColor) {
-                    IconTile(icon = Iconax.CalendarEdit, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    IconTile(icon = Iconax.CalendarEdit, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     RowLabels(
                         title = stringResource(R.string.card_settings_statement_label),
                         subtitle = rewards.statementDay?.let { stringResource(R.string.card_settings_statement_value, it) }
@@ -224,7 +225,7 @@ private fun CardRewardsSettingsSheet(
                 val needsAnniversary = rewards.card.anniversaryDate == null &&
                     rewards.snapshot.goals.any { it.needsAnniversary }
                 GroupedRow(position = ListItemPosition.Bottom, onClick = { showAnniversary = true }, containerColor = rowColor) {
-                    IconTile(icon = Iconax.Calendar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                    IconTile(icon = Iconax.Calendar, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     RowLabels(
                         title = stringResource(R.string.card_setup_anniversary_label),
                         subtitle = rewards.card.anniversaryDate?.let { shortDate(it) }
@@ -271,7 +272,7 @@ private fun CardRewardsSettingsSheet(
             SheetSection(stringResource(R.string.annual_fee_title), hint = stringResource(R.string.annual_fee_hint)) {
                 val waiver = FeeWaiverGoals.find(rewards.goals)
                 GroupedRow(position = ListItemPosition.Single, onClick = { editingFee = true }, containerColor = rowColor) {
-                    IconTile(icon = Iconax.MedalStar, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    IconTile(icon = Iconax.MedalStar, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     RowLabels(
                         title = rewards.card.annualFee?.let { CurrencyFormatter.formatCurrency(it, currency) }
                             ?: stringResource(R.string.annual_fee_not_set),
@@ -295,7 +296,7 @@ private fun CardRewardsSettingsSheet(
                         onClick = { editingGoal = GoalEdit(goal) },
                         containerColor = rowColor,
                     ) {
-                        IconTile(icon = Iconax.MedalStar, containerColor = scheme.tertiary.copy(alpha = 0.14f), contentColor = scheme.tertiary)
+                        IconTile(icon = Iconax.MedalStar, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                         RowLabels(
                             title = goalDisplayName(goal),
                             subtitle = CurrencyFormatter.formatCurrency(goal.target, goal.currency) + " " +
@@ -310,7 +311,7 @@ private fun CardRewardsSettingsSheet(
                     onClick = { editingGoal = GoalEdit(null) },
                     containerColor = rowColor,
                 ) {
-                    IconTile(icon = Icons.Rounded.Add, containerColor = scheme.primary.copy(alpha = 0.14f), contentColor = scheme.primary)
+                    IconTile(icon = Icons.Rounded.Add, containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurfaceVariant)
                     RowLabels(title = stringResource(R.string.card_settings_add_goal))
                 }
             }
@@ -392,20 +393,18 @@ private fun CardRewardsSettingsSheet(
     }
 
     if (confirmStop) {
-        AlertDialog(
-            onDismissRequest = { confirmStop = false },
-            title = { Text(stringResource(R.string.card_settings_stop_confirm_title)) },
-            text = { Text(stringResource(R.string.card_settings_stop_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.stopTracking(bankName, accountLast4)
-                    confirmStop = false
-                    onDismiss()
-                }) { Text(stringResource(R.string.card_settings_stop_confirm_action), color = scheme.error) }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.card_settings_stop_confirm_title),
+            message = stringResource(R.string.card_settings_stop_confirm_body),
+            confirmLabel = stringResource(R.string.card_settings_stop_confirm_action),
+            onConfirm = {
+                viewModel.stopTracking(bankName, accountLast4)
+                confirmStop = false
+                onDismiss()
             },
-            dismissButton = {
-                TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.accounts_action_cancel)) }
-            },
+            dismissLabel = stringResource(R.string.accounts_action_cancel),
+            onDismiss = { confirmStop = false },
+            destructive = true,
         )
     }
 }
@@ -455,70 +454,70 @@ private fun GoalEditorDialog(
     // A catalog goal's own period stays offered even when it isn't one of the usual five.
     val periods = (GOAL_PERIODS + listOfNotNull(goal?.periodOrDefault())).distinct()
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(if (goal == null) R.string.goal_editor_add_title else R.string.goal_editor_edit_title))
+    PennyWiseConfirmDialog(
+        title = stringResource(if (goal == null) R.string.goal_editor_add_title else R.string.goal_editor_edit_title),
+        confirmLabel = stringResource(R.string.goal_editor_save),
+        onConfirm = {
+            triedSave = true
+            parsed?.let { onSave(it, period, name) }
         },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).imePadding(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.smd),
-            ) {
-                if (fromCatalog) {
-                    Text(
-                        text = goalDisplayName(goal!!),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Hint(stringResource(R.string.goal_editor_catalog_note))
-                } else {
-                    TonalTextField(
-                        value = name,
-                        onValueChange = { name = it.take(60) },
-                        label = stringResource(R.string.goal_editor_name_label),
-                        placeholder = stringResource(R.string.goal_editor_name_hint),
-                    )
-                }
-                TonalTextField(
-                    value = amount,
-                    onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(15) },
-                    label = stringResource(R.string.goal_editor_target_label) + " ($currency)",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = triedSave && parsed == null,
-                    supportingText = if (triedSave && parsed == null) stringResource(R.string.goal_editor_target_error)
-                    else parsed?.let { CurrencyFormatter.formatCurrency(it, currency) },
-                )
+        dismissLabel = stringResource(R.string.accounts_action_cancel),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).imePadding(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.smd),
+        ) {
+            if (fromCatalog) {
                 Text(
-                    text = stringResource(R.string.goal_editor_period_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = goalDisplayName(goal!!),
+                    style = MaterialTheme.typography.titleSmall,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    periods.forEach { option ->
-                        FilterChip(
-                            selected = period == option,
-                            onClick = { period = option },
-                            label = { Text(goalPeriodLabel(option)) },
-                        )
-                    }
-                }
-                if (onDelete != null) {
-                    TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.goal_editor_delete), color = MaterialTheme.colorScheme.error)
-                    }
+                Hint(stringResource(R.string.goal_editor_catalog_note))
+            } else {
+                TonalTextField(
+                    value = name,
+                    onValueChange = { name = it.take(60) },
+                    label = stringResource(R.string.goal_editor_name_label),
+                    placeholder = stringResource(R.string.goal_editor_name_hint),
+                )
+            }
+            TonalTextField(
+                value = amount,
+                onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(15) },
+                label = stringResource(R.string.goal_editor_target_label) + " ($currency)",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                isError = triedSave && parsed == null,
+                supportingText = if (triedSave && parsed == null) stringResource(R.string.goal_editor_target_error)
+                else parsed?.let { CurrencyFormatter.formatCurrency(it, currency) },
+            )
+            Text(
+                text = stringResource(R.string.goal_editor_period_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                periods.forEach { option ->
+                    FilterChip(
+                        selected = period == option,
+                        onClick = { period = option },
+                        label = { Text(goalPeriodLabel(option)) },
+                        shapes = FilterChipDefaults.shapes(),
+                        colors = pennyWiseChipColors(),
+                    )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                triedSave = true
-                parsed?.let { onSave(it, period, name) }
-            }) { Text(stringResource(R.string.goal_editor_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.accounts_action_cancel)) }
-        },
-    )
+            if (onDelete != null) {
+                TextButton(
+                    onClick = onDelete,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(stringResource(R.string.goal_editor_delete))
+                }
+            }
+        }
+    }
 }
 
 @Composable
