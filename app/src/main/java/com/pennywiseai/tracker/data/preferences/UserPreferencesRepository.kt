@@ -98,6 +98,7 @@ open class UserPreferencesRepository internal constructor(
         val HAS_SKIPPED_SMS_PERMISSION = booleanPreferencesKey("has_skipped_sms_permission")
         val DEVELOPER_MODE_ENABLED = booleanPreferencesKey("developer_mode_enabled")
         val COUNT_CREDIT_AS_EXPENSE = booleanPreferencesKey("count_credit_as_expense")
+        val COUNT_LENT_BORROWED_IN_NET_WORTH = booleanPreferencesKey("count_lent_borrowed_in_net_worth")
         val ATM_CASH_TO_WALLET = booleanPreferencesKey("atm_cash_to_wallet")
         val DAILY_SUMMARY_ENABLED = booleanPreferencesKey("daily_summary_enabled")
         val BACKGROUND_OEM_STEP_CONFIRMED_ON = stringPreferencesKey("background_oem_step_confirmed_on")
@@ -265,7 +266,7 @@ open class UserPreferencesRepository internal constructor(
             K.WEEKLY_SUMMARY_ENABLED, K.CONSCIENCE_ENABLED, K.SMS_SCAN_ALL_TIME, K.SMS_SCAN_USE_CUSTOM_DATE,
             K.UNIFIED_CURRENCY_MODE, K.BALANCE_HIDDEN, K.SHAKE_TO_HIDE_AMOUNTS, K.BLUR_EFFECTS_ENABLED, K.RED_SPENDING,
             K.BASE_CURRENCY_USER_SET, K.USE_CONTACTS_FOR_VPA, K.EXPORT_INCLUDE_RECEIPTS,
-            K.FOLDER_BACKUP_INCLUDE_RECEIPTS, K.SHOW_HOME_BANNER
+            K.FOLDER_BACKUP_INCLUDE_RECEIPTS, K.SHOW_HOME_BANNER, K.COUNT_LENT_BORROWED_IN_NET_WORTH
         )
         val INTS = listOf(K.SMS_SCAN_MONTHS, K.BUDGET_CYCLE_START_DAY, K.PROFILE_BACKGROUND_COLOR)
         val LONGS = listOf(K.SMS_SCAN_CUSTOM_DATE, K.SELECTED_PROFILE_ID)
@@ -527,6 +528,20 @@ open class UserPreferencesRepository internal constructor(
     suspend fun setAtmCashToWallet(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.ATM_CASH_TO_WALLET] = enabled
+        }
+    }
+
+    /**
+     * When true, net worth adds what people owe the user (money lent) and takes
+     * off what the user owes them (money borrowed), each in its own currency.
+     * Default off: net worth is accounts only.
+     */
+    val countLentBorrowedInNetWorth: Flow<Boolean> = dataStore.data
+        .map { preferences -> preferences[PreferencesKeys.COUNT_LENT_BORROWED_IN_NET_WORTH] ?: false }
+
+    suspend fun setCountLentBorrowedInNetWorth(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.COUNT_LENT_BORROWED_IN_NET_WORTH] = enabled
         }
     }
 

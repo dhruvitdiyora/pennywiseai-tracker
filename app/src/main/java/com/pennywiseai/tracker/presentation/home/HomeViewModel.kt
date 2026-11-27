@@ -94,6 +94,8 @@ import com.pennywiseai.tracker.domain.usecase.NetWorth
 import com.pennywiseai.tracker.domain.usecase.NetWorthCalculator
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import com.pennywiseai.tracker.domain.spending.LentBorrowed
+import com.pennywiseai.tracker.domain.spending.NetWorth as NetWorthSpending
 
 /**
  * Accounts that make up Home's spendable "bank" total: not credit cards or loan
@@ -145,6 +147,9 @@ class HomeViewModel @Inject constructor(
     private val convert: ConvertAmount = { amount, from, to ->
         currencyConversionService.convertAmountOrNull(amount, from, to)
     }
+
+    /** Money lent and borrowed, when the user counts it in net worth; else none. Before init{}, which reads it. */
+    private val netWorthLentBorrowed = MutableStateFlow(LentBorrowed.NONE)
     private val sharedPrefs = context.getSharedPreferences("account_prefs", Context.MODE_PRIVATE)
     // Unset until the base currency loads, so the trend never renders in a
     // guessed currency first.
@@ -431,6 +436,18 @@ class HomeViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(countCreditCardAsExpense = on)
             }
         }
+        // Money lent and borrowed in net worth (opt-in): recompute when it changes.
+        viewModelScope.launch {
+            combine(userPreferencesRepository.countLentBorrowedInNetWorth, loanRepository.getActiveLoans()) { on, loans ->
+                if (on) NetWorthSpending.lentBorrowed(loans) else LentBorrowed.NONE
+            }
+                .distinctUntilChanged()
+                .collect { lentBorrowed ->
+                    val changed = netWorthLentBorrowed.value != lentBorrowed
+                    netWorthLentBorrowed.value = lentBorrowed
+                    if (changed) refreshAccountBalances()
+                }
+        }
         // Load base currency FIRST so selectedCurrency is set before data loads
         viewModelScope.launch {
             val base = userPreferencesRepository.baseCurrency.first()
@@ -556,12 +573,29 @@ class HomeViewModel @Inject constructor(
         )
     }
 
+    /**
+     * The accounts Home lists: the selected profile's, not ignored, and not hidden
+     * or archived by the user (their transactions still count everywhere).
+     */
     private fun filterVisibleBalances(
         allBalances: List<AccountBalanceEntity>,
         hiddenAccounts: Set<String>
     ): List<AccountBalanceEntity> {
         return filterAccountsByProfile(allBalances, hiddenAccounts, _uiState.value.selectedProfileId)
+            .filter { it.isListed }
     }
+
+    /**
+     * The accounts Home's net worth counts: the selected profile's, not ignored,
+     * included in net worth and not archived. A hidden account still counts, as
+     * on the Net worth screen.
+     */
+    private fun netWorthBalances(
+        allBalances: List<AccountBalanceEntity>,
+        hiddenAccounts: Set<String>
+    ): List<AccountBalanceEntity> =
+        filterAccountsByProfile(allBalances, hiddenAccounts, _uiState.value.selectedProfileId)
+            .filter { it.countsInNetWorth }
 
     private fun loadUnifiedModePreferences() {
         viewModelScope.launch {
@@ -679,7 +713,7 @@ class HomeViewModel @Inject constructor(
                 // Conversion failures are non-blocking — convertAmount returns the
                 // original amount as fallback, so no account is silently dropped.
 
-                val netWorth = computeNetWorth(balances, selectedCurrency, isUnified)
+                val netWorth = computeNetWorth(netWorthBalances(allBalances, hiddenAccounts), selectedCurrency, isUnified)
 
                 _uiState.value = _uiState.value.copy(
                     accountBalances = regularAccounts,  // Pre-converted in unified mode
@@ -1232,7 +1266,7 @@ class HomeViewModel @Inject constructor(
             val totalAvailableCredit = totals.availableCredit
             val hasApproximateBalance = totals.hasOtherCurrencies
 
-            val netWorth = computeNetWorth(visibleBalances, selectedCurrency, isUnified)
+            val netWorth = computeNetWorth(netWorthBalances(allBalances, hiddenAccounts), selectedCurrency, isUnified)
 
             _uiState.value = _uiState.value.copy(
                 accountBalances = regularAccounts,
@@ -1418,7 +1452,7 @@ class HomeViewModel @Inject constructor(
             val totalAvailableCreditInSelectedCurrency = totals.availableCredit
             val hasApproximateBalance = totals.hasOtherCurrencies
 
-            val netWorth = computeNetWorth(balances, selectedCurrency, isUnified)
+            val netWorth = computeNetWorth(netWorthBalances(allBalances, hiddenAccounts), selectedCurrency, isUnified)
 
             _uiState.value = _uiState.value.copy(
                 accountBalances = regularAccounts,
@@ -1825,6 +1859,7 @@ class HomeViewModel @Inject constructor(
         selectedCurrency = selectedCurrency,
         unifiedMode = isUnified,
         convert = { amount, from, to -> currencyConversionService.convertAmountOrNull(amount, from, to) },
+        lentBorrowed = netWorthLentBorrowed.value,
     )
 
     private suspend fun convertAccountEntities(

@@ -5,6 +5,7 @@ import com.pennywiseai.tracker.utils.Money
 import com.pennywiseai.tracker.utils.sumByCurrency
 import java.math.BigDecimal
 import java.math.RoundingMode
+import com.pennywiseai.tracker.domain.spending.LentBorrowed
 
 /**
  * Net worth for one currency: what the visible accounts hold minus what the
@@ -63,9 +64,13 @@ object NetWorthCalculator {
         selectedCurrency: String,
         unifiedMode: Boolean,
         convert: suspend (amount: BigDecimal, fromCurrency: String, toCurrency: String) -> BigDecimal?,
+        /** Money lent (an asset) and borrowed (a liability), when the user counts them. */
+        lentBorrowed: LentBorrowed = LentBorrowed.NONE,
     ): NetWorth {
         val target = selectedCurrency.uppercase()
-        val (assetsByCurrency, liabilitiesByCurrency) = byCurrency(latestBalances)
+        val (accountAssets, accountLiabilities) = byCurrency(latestBalances)
+        val assetsByCurrency = withAmounts(accountAssets, lentBorrowed.lent)
+        val liabilitiesByCurrency = withAmounts(accountLiabilities, lentBorrowed.borrowed)
         val currencies = assetsByCurrency.keys + liabilitiesByCurrency.keys
 
         var assets = BigDecimal.ZERO
@@ -106,6 +111,17 @@ object NetWorthCalculator {
             hasAccounts = hasAccounts,
             isApproximate = approximate,
         )
+    }
+
+    /** [base] with each of [extra]'s amounts added to its own currency only. */
+    private fun withAmounts(base: Map<String, Money>, extra: Map<String, BigDecimal>): Map<String, Money> {
+        if (extra.isEmpty()) return base
+        val merged = base.toMutableMap()
+        for ((code, amount) in extra) {
+            val currency = code.uppercase()
+            merged[currency] = (merged[currency] ?: Money(BigDecimal.ZERO, currency)) + Money(amount, currency)
+        }
+        return merged
     }
 
     /**

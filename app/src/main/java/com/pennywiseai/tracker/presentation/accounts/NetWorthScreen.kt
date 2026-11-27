@@ -57,6 +57,15 @@ import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import com.pennywiseai.tracker.domain.model.AccountType
+import com.pennywiseai.tracker.domain.model.getAccountType
 
 /**
  * What you own minus what you owe, one currency at a time: credit cards and loan
@@ -98,6 +107,7 @@ fun NetWorthScreen(
                     onSelectCurrency = viewModel::selectCurrency,
                     onSelectRange = viewModel::selectRange,
                     onAccountClick = onAccountClick,
+                    onCountLentBorrowed = viewModel::setCountLentBorrowed,
                 )
             }
         }
@@ -111,14 +121,13 @@ private fun NetWorthContent(
     onSelectCurrency: (String) -> Unit,
     onSelectRange: (NetWorthRange) -> Unit,
     onAccountClick: (String, String) -> Unit,
+    onCountLentBorrowed: (Boolean) -> Unit,
 ) {
-    val sections = listOf(
-        NetWorthGroup.ASSETS to R.string.net_worth_assets,
-        NetWorthGroup.CARDS to R.string.manage_accounts_section_credit_cards,
-        NetWorthGroup.LOANS to R.string.manage_accounts_section_loan_accounts,
-    ).mapNotNull { (group, title) ->
-        state.accounts.filter { it.netWorthGroup == group }.takeIf { it.isNotEmpty() }?.let { group to (title to it) }
+    // Assets split by what they are; cards and loans are what's owed.
+    val sections = NetWorthSection.entries.mapNotNull { section ->
+        state.accounts.filter { it.netWorthSection == section }.takeIf { it.isNotEmpty() }?.let { section to it }
     }
+    var showNotCounted by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = PaddingValues(
@@ -145,12 +154,11 @@ private fun NetWorthContent(
         }
         // Waits for the trend of the currency the page shows, so it never flashes another's.
         trend?.takeIf { it.currency == state.currency && it.currency != null }?.let { loaded ->
-            item(key = "trend") { TrendCard(loaded, onSelectRange) }
+            item(key = "trend") { TrendCard(loaded, onSelectRange, accountsOnly = state.countsLentBorrowed) }
         }
-        sections.forEach { (group, section) ->
-            val (title, accounts) = section
-            item(key = "header_${group.name}") {
-                SectionHeaderV2(title = stringResource(title), modifier = Modifier.animateItem())
+        sections.forEach { (section, accounts) ->
+            item(key = "header_${section.name}") {
+                SectionHeaderV2(title = stringResource(section.titleRes), modifier = Modifier.animateItem())
             }
             items(accounts, key = { "account_${it.bankName}_${it.accountLast4}" }) { account ->
                 AccountLine(
@@ -159,6 +167,101 @@ private fun NetWorthContent(
                     modifier = Modifier.animateItem(),
                 )
             }
+        }
+        // Accounts the user left out: still shown, in no figure above.
+        if (state.notCounted.isNotEmpty()) {
+            item(key = "not_counted_header") {
+                NotCountedHeader(
+                    count = state.notCounted.size,
+                    expanded = showNotCounted,
+                    onClick = { showNotCounted = !showNotCounted },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+            if (showNotCounted) {
+                items(state.notCounted, key = { "not_counted_${it.bankName}_${it.accountLast4}" }) { account ->
+                    AccountLine(
+                        account,
+                        onClick = { onAccountClick(account.bankName, account.accountLast4) },
+                        modifier = Modifier.animateItem(),
+                        counted = false,
+                    )
+                }
+            }
+        }
+        item(key = "lent_borrowed") {
+            LentBorrowedToggle(checked = state.countsLentBorrowed, onCheckedChange = onCountLentBorrowed)
+        }
+    }
+}
+
+/** Where an account sits on this page: assets by kind, then what's owed. */
+private enum class NetWorthSection(val titleRes: Int) {
+    CASH_BANK(R.string.net_worth_section_cash_bank),
+    INVESTMENTS(R.string.net_worth_section_investments),
+    PROPERTY(R.string.net_worth_section_property),
+    CARDS(R.string.manage_accounts_section_credit_cards),
+    LOANS(R.string.manage_accounts_section_loan_accounts),
+}
+
+private val AccountBalanceEntity.netWorthSection: NetWorthSection
+    get() = when (netWorthGroup) {
+        NetWorthGroup.CARDS -> NetWorthSection.CARDS
+        NetWorthGroup.LOANS -> NetWorthSection.LOANS
+        NetWorthGroup.ASSETS -> when (getAccountType()) {
+            AccountType.INVESTMENT -> NetWorthSection.INVESTMENTS
+            AccountType.PROPERTY -> NetWorthSection.PROPERTY
+            else -> NetWorthSection.CASH_BANK
+        }
+    }
+
+/** The "Not counted (n)" row that shows or hides the accounts left out of net worth. */
+@Composable
+private fun NotCountedHeader(count: Int, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    PennyWiseCardV2(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.net_worth_not_counted_header, count),
+                    style = PennyWiseText.rowTitle,
+                )
+                Text(
+                    text = stringResource(R.string.net_worth_not_counted_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = stringResource(if (expanded) R.string.accounts_collapse else R.string.accounts_expand),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The page's one setting: count money lent and borrowed (Loans) in net worth. */
+@Composable
+private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    PennyWiseCardV2(modifier = Modifier.fillMaxWidth(), onClick = { onCheckedChange(!checked) }) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.net_worth_count_lent_borrowed), style = PennyWiseText.rowTitle)
+                Text(
+                    text = stringResource(R.string.net_worth_count_lent_borrowed_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
         }
     }
 }
@@ -201,13 +304,19 @@ private fun SummaryCard(total: NetWorthTotal) {
             if (total.loans.signum() != 0) {
                 Figure(stringResource(R.string.net_worth_loans), CurrencyFormatter.formatCurrency(total.loans.negate(), currency))
             }
+            if (total.receivables.signum() != 0) {
+                Figure(stringResource(R.string.net_worth_lent), CurrencyFormatter.formatCurrency(total.receivables, currency))
+            }
+            if (total.payables.signum() != 0) {
+                Figure(stringResource(R.string.net_worth_borrowed), CurrencyFormatter.formatCurrency(total.payables.negate(), currency))
+            }
         }
     }
 }
 
 /** Net worth over the chosen range, and how much it moved. */
 @Composable
-private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange) -> Unit) {
+private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange) -> Unit, accountsOnly: Boolean = false) {
     val currency = trend.currency ?: return
     PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -269,6 +378,15 @@ private fun TrendCard(trend: NetWorthTrendUiState, onSelectRange: (NetWorthRange
             balanceHistory = trend.points.map { BalancePoint(it.date.atStartOfDay(), it.net, currency) },
             seriesLabel = stringResource(R.string.net_worth_title),
         )
+        if (accountsOnly) {
+            // Loans to people have no history to plot: the trend is the accounts'.
+            Text(
+                text = stringResource(R.string.net_worth_trend_accounts_only),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.sm),
+            )
+        }
     }
 }
 
@@ -281,8 +399,14 @@ private val NetWorthRange.labelRes: Int
 
 /** An account and what it adds to net worth, or takes off it. */
 @Composable
-private fun AccountLine(account: AccountBalanceEntity, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val signed = if (account.isLiability) account.balance.negate() else account.balance
+private fun AccountLine(
+    account: AccountBalanceEntity,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** False for an account left out of net worth: its figure is shown muted, unsigned. */
+    counted: Boolean = true,
+) {
+    val signed = if (account.isLiability && counted) account.balance.negate() else account.balance
     PennyWiseCardV2(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -300,6 +424,7 @@ private fun AccountLine(account: AccountBalanceEntity, onClick: () -> Unit, modi
             Text(
                 text = CurrencyFormatter.formatCurrency(signed, account.currency),
                 style = PennyWiseText.amountRow,
+                color = if (counted) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }
