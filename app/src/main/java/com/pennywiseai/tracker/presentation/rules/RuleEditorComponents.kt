@@ -32,6 +32,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -117,9 +118,8 @@ internal fun RuleChip(
     onClick: () -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    onCard: Boolean = true,
+    @Suppress("UNUSED_PARAMETER") onCard: Boolean = true,
 ) {
-    val scheme = MaterialTheme.colorScheme
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -136,14 +136,8 @@ internal fun RuleChip(
         } else {
             null
         },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = scheme.primaryContainer,
-            selectedLabelColor = scheme.onPrimaryContainer,
-            selectedLeadingIconColor = scheme.onPrimaryContainer,
-            containerColor = if (onCard) scheme.surface else scheme.surfaceContainerLow,
-            labelColor = scheme.onSurface,
-        ),
-        border = null,
+        colors = pennyWiseChipColors(),
+        shapes = FilterChipDefaults.shapes(),
     )
 }
 

@@ -21,9 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -66,6 +64,9 @@ import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.presentation.settings.SettingsSection
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
@@ -75,7 +76,6 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Copy
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -87,6 +87,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -164,10 +165,9 @@ fun RulesScreen(
                             contentDescription = stringResource(R.string.rules_more_options),
                             endPadding = Dimensions.Padding.none,
                         )
-                        DropdownMenu(
+                        PennyWiseDropdownMenu(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
-                            shape = MaterialTheme.shapes.large,
                         ) {
                             AccountMenuItem(
                                 text = stringResource(R.string.rules_menu_export),
@@ -309,9 +309,8 @@ fun RulesScreen(
     }
 
     sharingMessage?.let { message ->
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { viewModel.clearSharingMessage() },
-            shape = MaterialTheme.shapes.extraLarge,
             icon = { Icon(Iconax.Information, contentDescription = null) },
             title = { Text(stringResource(R.string.rules_title)) },
             text = { Text(message.map { it.asString() }.joinToString(" ")) },
@@ -324,27 +323,18 @@ fun RulesScreen(
     }
 
     if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            icon = { Icon(Iconax.RefreshArrow01, contentDescription = null) },
-            title = { Text(stringResource(R.string.rules_reset_title)) },
-            text = { Text(stringResource(R.string.rules_reset_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.resetToDefaults()
-                        showResetDialog = false
-                    }
-                ) {
-                    Text(stringResource(R.string.rules_reset))
-                }
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.rules_reset_title),
+            message = stringResource(R.string.rules_reset_body),
+            confirmLabel = stringResource(R.string.rules_reset),
+            onConfirm = {
+                viewModel.resetToDefaults()
+                showResetDialog = false
             },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(stringResource(R.string.rules_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.rules_cancel),
+            onDismiss = { showResetDialog = false },
+            icon = Iconax.RefreshArrow01,
+            destructive = true
         )
     }
 
@@ -533,7 +523,7 @@ private fun RuleRow(
             if (rule.priority != 100) {
                 SubtitleTag(
                     text = stringResource(R.string.rules_priority_badge, rule.priority),
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -549,10 +539,9 @@ private fun RuleRow(
                     )
                 }
 
-                DropdownMenu(
+                PennyWiseDropdownMenu(
                     expanded = showActionsMenu,
-                    onDismissRequest = { showActionsMenu = false },
-                    shape = MaterialTheme.shapes.large
+                    onDismissRequest = { showActionsMenu = false }
                 ) {
                     // Edit rule
                     AccountMenuItem(
@@ -588,7 +577,7 @@ private fun RuleRow(
                     if (!rule.isSystemTemplate) {
                         AccountMenuItem(
                             text = stringResource(R.string.rules_delete_title),
-                            icon = Iconax.Bag,
+                            icon = Iconax.Trash,
                             destructive = true,
                             onClick = {
                                 showActionsMenu = false
@@ -607,37 +596,18 @@ private fun RuleRow(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            icon = {
-                Icon(
-                    Iconax.Bag,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.rules_delete_title),
+            message = stringResource(R.string.rules_delete_body, rule.displayName()),
+            confirmLabel = stringResource(R.string.rules_delete),
+            onConfirm = {
+                onDelete()
+                showDeleteDialog = false
             },
-            title = { Text(stringResource(R.string.rules_delete_title)) },
-            text = { Text(stringResource(R.string.rules_delete_body, rule.displayName())) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDelete()
-                        showDeleteDialog = false
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.rules_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.rules_cancel))
-                }
-            }
+            dismissLabel = stringResource(R.string.rules_cancel),
+            onDismiss = { showDeleteDialog = false },
+            icon = Iconax.Trash,
+            destructive = true
         )
     }
 }
@@ -662,13 +632,12 @@ private fun BatchApplyDialog(
         else -> stringResource(R.string.rules_batch_title)
     }
 
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = {
             if (progress == null && !isLoading) {
                 onDismiss()
             }
         },
-        shape = MaterialTheme.shapes.extraLarge,
         icon = { Icon(Iconax.History, contentDescription = null) },
         title = { Text(text = title) },
         text = {

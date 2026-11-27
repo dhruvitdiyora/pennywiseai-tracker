@@ -20,6 +20,7 @@ import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.domain.model.rule.*
 import com.pennywiseai.tracker.presentation.add.AddSaveBar
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
@@ -27,7 +28,6 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -35,6 +35,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
@@ -528,23 +529,18 @@ fun CreateRuleScreen(
 
     // Confirm before BLOCK discards the other (possibly filled-in) actions.
     if (pendingBlockAction != null) {
-        AlertDialog(
-            onDismissRequest = { pendingBlockAction = null },
-            shape = MaterialTheme.shapes.extraLarge,
-            icon = { Icon(Iconax.Danger, contentDescription = null) },
-            title = { Text(stringResource(R.string.rules_block_confirm_title)) },
-            text = {
-                Text(stringResource(R.string.rules_block_confirm_body))
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.rules_block_confirm_title),
+            message = stringResource(R.string.rules_block_confirm_body),
+            confirmLabel = stringResource(R.string.rules_block_confirm_action),
+            onConfirm = {
+                actions = listOf(pendingBlockAction!!)
+                pendingBlockAction = null
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    actions = listOf(pendingBlockAction!!)
-                    pendingBlockAction = null
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.rules_block_confirm_action)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingBlockAction = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.rules_cancel)) }
-            }
+            dismissLabel = stringResource(R.string.rules_cancel),
+            onDismiss = { pendingBlockAction = null },
+            icon = Iconax.Danger,
+            destructive = true
         )
     }
 }
@@ -560,7 +556,7 @@ private fun RuleRemoveButton(
         modifier = Modifier.size(Dimensions.Component.minTouchTarget)
     ) {
         Icon(
-            imageVector = Iconax.Bag,
+            imageVector = Iconax.Trash,
             contentDescription = contentDescription,
             modifier = Modifier.size(Dimensions.Icon.inline),
             tint = MaterialTheme.colorScheme.error
@@ -597,19 +593,19 @@ private fun RulePreviewCard(
     val scheme = MaterialTheme.colorScheme
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
-        tint = scheme.secondaryContainer
+        tint = scheme.surfaceContainerHigh
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
                 text = stringResource(R.string.rules_preview_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = scheme.onSecondaryContainer
+                color = scheme.onSurface
             )
             Text(
                 text = ruleSummarySentence(conditions, actions),
                 style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSecondaryContainer
+                color = scheme.onSurfaceVariant
             )
         }
     }
