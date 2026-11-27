@@ -60,6 +60,7 @@ import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
 import com.pennywiseai.tracker.ui.animations.rememberEntranceDone
 import com.pennywiseai.tracker.ui.animations.staggerDelayMs
+import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
@@ -72,6 +73,7 @@ import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.DirectInbox
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -361,12 +363,13 @@ private fun ShowReportedChip(
         } else {
             null
         },
+        // The house chip's selected roles (pennyWiseChipColors) on a surface pill.
         colors = FilterChipDefaults.filterChipColors(
             containerColor = scheme.surface,
             labelColor = scheme.onSurface,
-            selectedContainerColor = scheme.primary,
-            selectedLabelColor = scheme.onPrimary,
-            selectedLeadingIconColor = scheme.onPrimary
+            selectedContainerColor = scheme.secondaryContainer,
+            selectedLabelColor = scheme.onSecondaryContainer,
+            selectedLeadingIconColor = scheme.onSecondaryContainer
         ),
         border = null
     )
@@ -420,19 +423,25 @@ private fun UnrecognizedSmsItem(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconTile(
-                    icon = Iconax.MessageQuestion,
-                    containerColor = scheme.secondaryContainer,
-                    contentColor = scheme.onSecondaryContainer,
-                    size = Dimensions.Icon.list,
-                    glyphSize = Dimensions.Icon.inline
-                )
+                // The bank's logo when the sender is a known bank, a neutral tile otherwise.
+                val knownBank = remember(displayName) { BrandIcons.getIconResource(displayName) != null }
+                if (knownBank) {
+                    BrandIcon(merchantName = displayName, size = Dimensions.Icon.list)
+                } else {
+                    IconTile(
+                        icon = Iconax.MessageQuestion,
+                        containerColor = scheme.surfaceContainerHighest,
+                        contentColor = scheme.onSurfaceVariant,
+                        size = Dimensions.Icon.list,
+                        glyphSize = Dimensions.Icon.inline
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = displayName,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = scheme.primary,
+                        color = scheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +19,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.*
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.TextField
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +37,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.parser.core.ParsedTransaction
@@ -43,14 +46,15 @@ import com.pennywiseai.tracker.data.statement.StatementBalanceCheck
 import com.pennywiseai.tracker.data.statement.StatementColumnMapping
 import com.pennywiseai.tracker.data.statement.StatementTableParser
 import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -62,6 +66,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -309,9 +315,10 @@ private fun IdleContent(onSelectPdf: () -> Unit, onSelectSpreadsheet: () -> Unit
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingContent() {
-    PennyWiseCardV2(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         contentPadding = Spacing.lg
@@ -321,10 +328,7 @@ private fun LoadingContent() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimensions.Icon.avatarLarge),
-                strokeWidth = Dimensions.Component.progressRingStroke
-            )
+            LoadingIndicator()
 
             Text(
                 text = stringResource(R.string.import_statement_loading_title),
@@ -376,7 +380,7 @@ private fun MappingContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.import_statement_header_row, mapping.headerRow + 1),
@@ -463,7 +467,7 @@ private fun MappingContent(
             onMappingChange(mapping.copy(accountBankName = it?.first, accountLast4 = it?.second))
         }
 
-        PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.import_statement_sample_title),
                 style = MaterialTheme.typography.titleSmall
@@ -689,7 +693,7 @@ private fun PreviewContent(
 
 @Composable
 private fun CountTile(value: Int, label: String, highlight: Boolean, modifier: Modifier = Modifier) {
-    PennyWiseCardV2(modifier = modifier) {
+    GlassCard(modifier = modifier) {
         Text(
             text = "$value",
             style = PennyWiseText.amountLarge,
@@ -724,10 +728,10 @@ private fun TransactionLine(txn: ParsedTransaction, modifier: Modifier = Modifie
             )
         }
         Spacer(Modifier.width(Spacing.sm))
-        Text(
-            text = (if (income) "+" else "−") + CurrencyFormatter.formatCurrency(txn.amount, txn.currency),
+        AmountText(
+            text = CurrencyFormatter.signed(if (income) "+" else "-", CurrencyFormatter.formatCurrency(txn.amount, txn.currency)),
             style = PennyWiseText.amountRow,
-            color = if (income) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.onSurface
+            color = if (income) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
         )
     }
 }
@@ -747,12 +751,21 @@ private fun SuccessContent(
 ) {
     Spacer(modifier = Modifier.height(Spacing.lg))
 
-    Icon(
-        imageVector = Icons.Rounded.CheckCircle,
-        contentDescription = null,
-        modifier = Modifier.size(64.dp),
-        tint = MaterialTheme.colorScheme.primary
-    )
+    // The empty state's cookie badge, washed in success: the import went through.
+    Box(
+        modifier = Modifier
+            .size(Dimensions.Icon.emptyStateContainer)
+            .clip(MaterialShapes.Cookie9Sided.toShape())
+            .background(MaterialTheme.colorScheme.success.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.CheckCircle,
+            contentDescription = null,
+            modifier = Modifier.size(Dimensions.Icon.emptyStateGlyph),
+            tint = MaterialTheme.colorScheme.success
+        )
+    }
 
     Spacer(modifier = Modifier.height(Spacing.md))
 
@@ -869,7 +882,7 @@ private fun SuccessContent(
 @Composable
 private fun BalanceCheckCard(check: StatementBalanceCheck, applied: Boolean, onApply: () -> Unit) {
     fun money(amount: java.math.BigDecimal) = CurrencyFormatter.formatCurrency(amount, check.currency)
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.import_statement_balance_title),
             style = MaterialTheme.typography.titleMedium
@@ -888,7 +901,7 @@ private fun BalanceCheckCard(check: StatementBalanceCheck, applied: Boolean, onA
         check.difference?.let { diff ->
             ResultRow(
                 label = stringResource(R.string.import_statement_balance_difference),
-                value = (if (diff.signum() > 0) "+" else if (diff.signum() < 0) "−" else "") + money(diff.abs()),
+                value = CurrencyFormatter.signed(if (diff.signum() > 0) "+" else if (diff.signum() < 0) "-" else "", money(diff.abs())),
                 isHighlighted = diff.signum() != 0
             )
         }
