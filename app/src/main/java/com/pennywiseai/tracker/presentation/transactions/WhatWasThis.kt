@@ -9,19 +9,15 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Handshake
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +32,11 @@ import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.presentation.split.canSplit
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Split
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -74,7 +75,7 @@ internal fun WhatWasThisRow(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Icon(
-                Icons.AutoMirrored.Filled.HelpOutline,
+                Icons.AutoMirrored.Rounded.HelpOutline,
                 contentDescription = null,
                 modifier = Modifier.size(Dimensions.Icon.medium),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -92,7 +93,7 @@ internal fun WhatWasThisRow(onClick: () -> Unit) {
                 )
             }
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -107,7 +108,7 @@ internal fun WhatWasThisSheet(
     onDismiss: () -> Unit,
     onPick: (WhatWasThis) -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = Spacing.md)) {
             Text(
                 stringResource(R.string.what_was_this_title),
@@ -129,9 +130,9 @@ internal fun WhatWasThisSheet(
 }
 
 private fun WhatWasThis.labels(): Triple<ImageVector, Int, Int> = when (this) {
-    WhatWasThis.LOAN -> Triple(Icons.Default.Handshake, R.string.what_was_this_loan, R.string.what_was_this_loan_hint)
-    WhatWasThis.SPLIT -> Triple(Icons.AutoMirrored.Filled.CallSplit, R.string.what_was_this_split, R.string.what_was_this_split_hint)
-    WhatWasThis.SAVING -> Triple(Icons.AutoMirrored.Filled.ShowChart, R.string.what_was_this_saving, R.string.what_was_this_saving_hint)
-    WhatWasThis.REFUND -> Triple(Icons.AutoMirrored.Filled.Undo, R.string.what_was_this_refund, R.string.what_was_this_refund_hint)
-    WhatWasThis.OWN_TRANSFER -> Triple(Icons.Default.SwapHoriz, R.string.what_was_this_transfer, R.string.what_was_this_transfer_hint)
+    WhatWasThis.LOAN -> Triple(Icons.Rounded.Handshake, R.string.what_was_this_loan, R.string.what_was_this_loan_hint)
+    WhatWasThis.SPLIT -> Triple(Iconax.Split, R.string.what_was_this_split, R.string.what_was_this_split_hint)
+    WhatWasThis.SAVING -> Triple(Iconax.Graph, R.string.what_was_this_saving, R.string.what_was_this_saving_hint)
+    WhatWasThis.REFUND -> Triple(Icons.AutoMirrored.Rounded.Undo, R.string.what_was_this_refund, R.string.what_was_this_refund_hint)
+    WhatWasThis.OWN_TRANSFER -> Triple(Iconax.Transfer, R.string.what_was_this_transfer, R.string.what_was_this_transfer_hint)
 }

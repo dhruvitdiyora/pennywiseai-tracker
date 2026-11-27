@@ -1,48 +1,47 @@
 package com.pennywiseai.tracker.presentation.add
 
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Percent
-import androidx.compose.foundation.shape.CircleShape
-import com.pennywiseai.tracker.utils.CurrencyFormatter
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.KeyboardType
-
-import com.pennywiseai.tracker.ui.components.forPicker
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Percent
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.presentation.subscriptions.CustomBillingCycleEditor
 import com.pennywiseai.tracker.presentation.subscriptions.subscriptionBillingCycleLabel
+import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.forPicker
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Status
 import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.icons.iconax.VideoTime
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -201,7 +200,7 @@ fun SubscriptionTabContent(
                         onValueChange = viewModel::updateSubscriptionTotalPayments,
                         label = { Text(stringResource(R.string.add_sub_ends_after), fontWeight = FontWeight.SemiBold) },
                         supportingText = { Text(stringResource(R.string.add_sub_ends_after_hint)) },
-                        leadingIcon = { Icon(Icons.Default.Flag, contentDescription = null) },
+                        leadingIcon = { Icon(Iconax.Status, contentDescription = null) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier
@@ -220,7 +219,7 @@ fun SubscriptionTabContent(
                             supportingText = if (uiState.paymentsMadeError) {
                                 { Text(stringResource(R.string.add_sub_already_paid_error)) }
                             } else null,
-                            leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             modifier = Modifier
@@ -234,7 +233,7 @@ fun SubscriptionTabContent(
                             value = uiState.loanPrincipal,
                             onValueChange = viewModel::updateSubscriptionLoanPrincipal,
                             label = { Text(stringResource(R.string.add_sub_loan_amount), fontWeight = FontWeight.SemiBold) },
-                            leadingIcon = { Icon(Icons.Default.AccountBalance, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Wallet3, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier
@@ -256,7 +255,7 @@ fun SubscriptionTabContent(
                                     )
                                 )
                             },
-                            leadingIcon = { Icon(Icons.Default.Percent, contentDescription = null) },
+                            leadingIcon = { Icon(Icons.Rounded.Percent, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier
@@ -509,7 +508,7 @@ private fun EmiSuggestionChip(label: String, onClick: () -> Unit) {
         modifier = Modifier.addGlassField(CircleShape),
         leadingIcon = {
             Icon(
-                Icons.Default.Calculate,
+                Icons.Rounded.Calculate,
                 contentDescription = null,
                 modifier = Modifier.size(AssistChipDefaults.IconSize)
             )

@@ -1,25 +1,5 @@
 package com.pennywiseai.tracker.presentation.chat
 
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.style.TextDirection
-import com.pennywiseai.tracker.data.model.ReplyLink
-import com.pennywiseai.tracker.ui.animations.rememberAnimationsEnabled
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotMood
-import com.pennywiseai.tracker.ui.components.mascot.REACTION_HOLD_MS
-import com.pennywiseai.tracker.ui.theme.warning
-import com.pennywiseai.tracker.ui.voice.VoiceLanguageChip
-import com.pennywiseai.tracker.ui.voice.VoiceMicButton
-import com.pennywiseai.tracker.ui.voice.VoiceStatusBar
-import com.pennywiseai.tracker.ui.voice.rememberVoiceInput
-import kotlinx.coroutines.delay
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -49,15 +29,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -74,43 +50,65 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ChatMessage
+import com.pennywiseai.tracker.data.model.ReplyLink
 import com.pennywiseai.tracker.data.repository.ModelState
+import com.pennywiseai.tracker.ui.animations.rememberAnimationsEnabled
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotMood
+import com.pennywiseai.tracker.ui.components.mascot.REACTION_HOLD_MS
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.ui.voice.VoiceLanguageChip
+import com.pennywiseai.tracker.ui.voice.VoiceMicButton
+import com.pennywiseai.tracker.ui.voice.VoiceStatusBar
+import com.pennywiseai.tracker.ui.voice.rememberVoiceInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 
 /**
  * The AI chat screen, restyled after Cashiro's: a large collapsing title, a tonal
@@ -344,7 +342,7 @@ fun ChatScreen(
                                         )
                                         OutlinedButton(onClick = { viewModel.cancelDownload() }) {
                                             Icon(
-                                                Icons.Default.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(Dimensions.Icon.small)
                                             )
@@ -354,7 +352,7 @@ fun ChatScreen(
                                     } else {
                                         Button(onClick = { viewModel.startModelDownload() }) {
                                             Icon(
-                                                Icons.Default.Download,
+                                                Iconax.DirectboxReceive,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(Dimensions.Icon.small)
                                             )
@@ -474,7 +472,7 @@ fun ChatScreen(
                                         modifier = Modifier.padding(start = Spacing.sm)
                                     ) {
                                         Icon(
-                                            Icons.Default.Download,
+                                            Iconax.DirectboxReceive,
                                             contentDescription = null,
                                             modifier = Modifier.size(Dimensions.Icon.small)
                                         )
@@ -675,7 +673,7 @@ fun ChatScreen(
                                         )
                                         IconButton(onClick = { viewModel.clearError() }) {
                                             Icon(
-                                                Icons.Default.Close,
+                                                Icons.Rounded.Close,
                                                 contentDescription = stringResource(R.string.chat_dismiss),
                                                 tint = MaterialTheme.colorScheme.onErrorContainer
                                             )
@@ -804,20 +802,17 @@ private fun ChatMessageList(
 }
 
 /**
- * Cashiro's top-bar action: a tonal "…" disc whose menu is a rounded, blurred
- * sheet. Holds the single "Clear chat" action; clearing still goes through the
+ * Cashiro's top-bar action: a tonal "…" disc opening the house menu. Holds the single "Clear chat" action; clearing still goes through the
  * confirmation dialog.
  */
 @Composable
 private fun ChatOverflowMenu(
-    hazeState: HazeState,
+    @Suppress("UNUSED_PARAMETER") hazeState: HazeState,
     blurEffects: Boolean,
     onClearClick: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val buttonColor = MaterialTheme.colorScheme.surfaceContainer
-    val menuColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val menuShape = RoundedCornerShape(Spacing.lg)
 
     Box {
         IconButton(
@@ -829,21 +824,14 @@ private fun ChatOverflowMenu(
             ),
         ) {
             Icon(
-                imageVector = Icons.Default.MoreHoriz,
+                imageVector = Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(R.string.chat_more_options),
                 modifier = Modifier.size(Dimensions.Icon.inline),
             )
         }
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .clip(menuShape)
-                .then(
-                    if (blurEffects) Modifier.frostedBlur(hazeState, tint = menuColor.copy(alpha = 0.5f), blurRadius = 36.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded) else Modifier
-                ),
-            containerColor = menuColor.copy(alpha = if (blurEffects) 0.7f else 1f),
-            shape = menuShape,
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.chat_clear_action)) },
@@ -852,7 +840,7 @@ private fun ChatOverflowMenu(
                     onClearClick()
                 },
                 leadingIcon = {
-                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Icon(Iconax.Trash, contentDescription = null)
                 },
             )
         }

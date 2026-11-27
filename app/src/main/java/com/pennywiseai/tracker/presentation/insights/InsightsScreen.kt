@@ -20,13 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -75,6 +72,9 @@ import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -110,7 +110,7 @@ fun InsightsScreen(
         title = stringResource(R.string.insights_title),
         navigationIcon = {
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.insights_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.insights_back))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -124,7 +124,7 @@ fun InsightsScreen(
             when {
                 loaded == null -> LoadingIndicator(Modifier.align(Alignment.Center))
                 loaded.isEmpty -> PennyWiseEmptyState(
-                    icon = Icons.Default.Insights,
+                    icon = Iconax.StatusUp,
                     headline = stringResource(
                         if (loaded.hasHistory) R.string.insights_quiet_headline else R.string.insights_empty_headline
                     ),
@@ -427,9 +427,9 @@ internal fun severityLabel(severity: InsightSeverity): String = stringResource(
 
 @Composable
 internal fun severityStyle(severity: InsightSeverity): Pair<ImageVector, Color> = when (severity) {
-    InsightSeverity.ALERT -> Icons.Default.ErrorOutline to MaterialTheme.colorScheme.error
-    InsightSeverity.WARNING -> Icons.Default.WarningAmber to MaterialTheme.colorScheme.warning
-    InsightSeverity.GOOD -> Icons.Default.CheckCircle to MaterialTheme.colorScheme.success
+    InsightSeverity.ALERT -> Iconax.Danger to MaterialTheme.colorScheme.error
+    InsightSeverity.WARNING -> Iconax.Danger to MaterialTheme.colorScheme.warning
+    InsightSeverity.GOOD -> Icons.Rounded.CheckCircle to MaterialTheme.colorScheme.success
 }
 
 /**
@@ -480,7 +480,7 @@ internal fun InsightCard(
                 }
             }
             Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dimensions.Icon.inline),

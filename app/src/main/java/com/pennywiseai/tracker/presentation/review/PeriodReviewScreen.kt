@@ -23,9 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -77,6 +75,9 @@ import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.comparisonTarget
 import com.pennywiseai.tracker.ui.components.periodLabel
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -131,7 +132,7 @@ fun PeriodReviewScreen(
         title = stringResource(R.string.review_title),
         navigationIcon = {
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.review_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.review_back))
             }
         },
         actions = {
@@ -152,7 +153,7 @@ fun PeriodReviewScreen(
                         enabled = !exportingPdf,
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(Icons.Outlined.PictureAsPdf, contentDescription = label)
+                        Icon(Iconax.DocumentText2, contentDescription = label)
                     }
                 }
             }
@@ -164,7 +165,7 @@ fun PeriodReviewScreen(
                         onClick = { onShare(selection.kind, selection.offset, selection.today) },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = label)
+                        Icon(Iconax.Share, contentDescription = label)
                     }
                 }
             }

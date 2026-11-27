@@ -1,35 +1,34 @@
 package com.pennywiseai.tracker.presentation.statement
 
-import com.pennywiseai.tracker.utils.AppDates
-
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.toShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,31 +37,34 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.parser.core.TransactionType
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.statement.StatementBalanceCheck
 import com.pennywiseai.tracker.data.statement.StatementColumnMapping
 import com.pennywiseai.tracker.data.statement.StatementTableParser
+import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
+import com.pennywiseai.tracker.presentation.settings.glassDialog
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.success
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.format.DateTimeFormatter
-import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
-import com.pennywiseai.tracker.ui.icons.iconax.Danger
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
-import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
-import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
-import com.pennywiseai.tracker.presentation.settings.glassDialog
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.vector.ImageVector
 
 private val ROW_DATE: DateTimeFormatter get() = AppDates.dateFormatter()
 
@@ -289,7 +291,7 @@ private fun IdleContent(onSelectPdf: () -> Unit, onSelectSpreadsheet: () -> Unit
         // Excel / CSV with column mapping, preview and a balance check (#13).
         StatementActionButton(
             text = stringResource(R.string.import_statement_select_spreadsheet),
-            icon = Icons.Default.TableChart,
+            icon = Iconax.DocumentText2,
             onClick = onSelectSpreadsheet,
             tonal = true
         )
@@ -379,14 +381,14 @@ private fun MappingContent(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { onHeaderRow(mapping.headerRow - 1) }, enabled = mapping.headerRow > 0, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.import_statement_header_row_up))
+                    Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.import_statement_header_row_up))
                 }
                 IconButton(
                     onClick = { onHeaderRow(mapping.headerRow + 1) },
                     enabled = mapping.headerRow < state.rows.lastIndex,
                     shapes = IconButtonDefaults.shapes()
                 ) {
-                    Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.import_statement_header_row_down))
+                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.import_statement_header_row_down))
                 }
             }
             Spacer(Modifier.height(Spacing.sm))
@@ -743,7 +745,7 @@ private fun SuccessContent(
     Spacer(modifier = Modifier.height(Spacing.lg))
 
     Icon(
-        imageVector = Icons.Default.CheckCircle,
+        imageVector = Icons.Rounded.CheckCircle,
         contentDescription = null,
         modifier = Modifier.size(64.dp),
         tint = MaterialTheme.colorScheme.primary
@@ -841,7 +843,7 @@ private fun SuccessContent(
         shape = RoundedCornerShape(Dimensions.CornerRadius.large)
     ) {
         Icon(
-            imageVector = Icons.Default.Add,
+            imageVector = Icons.Rounded.Add,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.medium)
         )

@@ -1,22 +1,12 @@
 package com.pennywiseai.tracker.presentation.home
 
-import android.content.Intent
-import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.DragIndicator
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -24,10 +14,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -36,221 +24,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.data.preferences.HomeSectionLayout
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.theme.*
-
-/**
- * The "More options" sheet behind Home's avatar / menu button. Every row
- * closes the sheet, then runs its action.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun HomeMenuSheet(
-    sheetState: SheetState,
-    onDismiss: () -> Unit,
-    onOpenInsights: () -> Unit,
-    onOpenReview: () -> Unit,
-    onOpenShareCard: () -> Unit,
-    onOpenAchievements: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onEditHome: () -> Unit,
-    onReadMessagesAgain: () -> Unit
-) {
-    // The screen's context, read outside the sheet's own window.
-    val context = LocalContext.current
-    ModalBottomSheet(
-        onDismissRequest = { onDismiss() },
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
-        ) {
-            // Title
-            Text(
-                text = stringResource(R.string.home_menu_title),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(bottom = Spacing.sm)
-                    .fillMaxWidth()
-            )
-
-            // Insights (Top) — what needs attention this cycle.
-            MenuListItem(
-                headline = stringResource(R.string.insights_title),
-                icon = { Icon(Icons.Default.Insights, contentDescription = null) },
-                position = ListItemPosition.Top,
-                onClick = {
-                    onDismiss()
-                    onOpenInsights()
-                }
-            )
-
-            // Reviews (Middle) — week, cycle and year, whatever the Home banner is offering.
-            MenuListItem(
-                headline = stringResource(R.string.review_title),
-                icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onOpenReview()
-                }
-            )
-
-            // Achievements (Middle) — beside the share card, which they feed.
-            MenuListItem(
-                headline = stringResource(R.string.achievements_title),
-                icon = { Icon(Icons.Default.EmojiEvents, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onOpenAchievements()
-                }
-            )
-
-            // Share card (Middle) — the growth loop lives here rather than buried
-            // in the Subscriptions screen, where nobody would find it.
-            MenuListItem(
-                headline = stringResource(R.string.home_menu_share_card),
-                icon = { Icon(Icons.Default.Share, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onOpenShareCard()
-                }
-            )
-
-            // Settings (Middle)
-            MenuListItem(
-                headline = stringResource(R.string.home_menu_settings),
-                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onOpenSettings()
-                }
-            )
-
-            // Edit home screen (Middle) — reorder / hide Home sections (#770)
-            MenuListItem(
-                headline = stringResource(R.string.home_menu_edit_home),
-                icon = { Icon(Icons.Default.Tune, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onEditHome()
-                }
-            )
-
-            // Read messages again (Middle) — the full resync otherwise
-            // hides behind a long-press on Sync.
-            MenuListItem(
-                headline = stringResource(R.string.home_resync_title),
-                icon = { Icon(Icons.Default.Sync, contentDescription = null) },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    onReadMessagesAgain()
-                }
-            )
-
-            // Join Discord (Middle)
-            MenuListItem(
-                headline = stringResource(R.string.home_menu_discord),
-                icon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_discord),
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimensions.Icon.medium)
-                    )
-                },
-                position = ListItemPosition.Middle,
-                onClick = {
-                    onDismiss()
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL))
-                    context.startActivity(intent)
-                }
-            )
-
-            // Rate on Play Store (Bottom)
-            MenuListItem(
-                headline = stringResource(R.string.home_menu_rate),
-                icon = { Icon(Icons.Default.Star, contentDescription = null) },
-                position = ListItemPosition.Bottom,
-                onClick = {
-                    onDismiss()
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
-                        context.startActivity(intent)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
-                        context.startActivity(intent)
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(Spacing.sm))
-
-            // Version footer
-            val versionName = remember {
-                try {
-                    context.packageManager.getPackageInfo(context.packageName, 0).versionName
-                } catch (_: Exception) {
-                    null
-                }
-            }
-            versionName?.let {
-                Text(
-                    text = stringResource(R.string.home_version, it),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-/**
- * A row in the "More options" bottom sheet. Uses the shared grouped-list
- * primitives so it matches the rows in Settings exactly — this sheet is the
- * shortcut *into* Settings, so the two looking different was jarring.
- */
-@Composable
-private fun MenuListItem(
-    headline: String,
-    icon: @Composable () -> Unit,
-    position: ListItemPosition,
-    onClick: () -> Unit,
-) {
-    GroupedRow(
-        position = position,
-        onClick = onClick,
-        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
-    ) {
-        CompositionLocalProvider(
-            LocalContentColor provides MaterialTheme.colorScheme.secondary
-        ) { icon() }
-        Text(
-            text = headline,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
 
 /**
  * Edit home screen: reorder and hide Home sections (#770). Rows reorder by dragging
@@ -282,11 +62,9 @@ internal fun EditHomeSectionsSheet(
     val haptics = LocalHapticFeedback.current
     val liftedShape = ListItemPosition.Single.toShape()
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = { onDismiss() },
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = MaterialTheme.colorScheme.surface,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     ) {
         Column(
             modifier = Modifier
@@ -334,7 +112,7 @@ internal fun EditHomeSectionsSheet(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Icon(
-                            Icons.Default.DragIndicator,
+                            Icons.Rounded.DragIndicator,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier

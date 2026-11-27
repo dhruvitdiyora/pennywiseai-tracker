@@ -1,41 +1,17 @@
 package com.pennywiseai.tracker.presentation.home
 
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Lightbulb
-import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
-import com.pennywiseai.tracker.domain.review.ReviewKind
-import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
-import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
-import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
-import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
-import com.pennywiseai.tracker.ui.components.SmsAccessCard
-import com.pennywiseai.tracker.ui.components.TrackingProblemCard
-import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
-import com.pennywiseai.tracker.ui.components.rememberSmsAccess
-import com.pennywiseai.tracker.ui.components.aliasesByKey
-import com.pennywiseai.tracker.ui.components.IdentityAvatar
-import com.pennywiseai.tracker.utils.TrackingProblem
-import com.pennywiseai.tracker.utils.canReceiveSms
-import com.pennywiseai.tracker.utils.trackingProblem
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.rotate
-import com.pennywiseai.tracker.utils.AppDates
-
-import androidx.annotation.StringRes
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.pennywiseai.tracker.data.preferences.HomeSection
+import android.content.Intent
+import android.net.Uri
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
-import androidx.work.WorkInfo
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -44,109 +20,126 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
-import com.pennywiseai.tracker.ui.components.legibleOn
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import kotlinx.coroutines.delay
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.pennywiseai.tracker.ui.components.LocalNavDock
-import com.pennywiseai.tracker.ui.components.PaydaySuggestionCard
-import com.pennywiseai.tracker.ui.components.RecurringSuggestionsCard
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.work.WorkInfo
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
-import com.pennywiseai.tracker.ui.components.cards.HomeGroupCard
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
-import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.components.cards.AccountCarousel
-import com.pennywiseai.tracker.ui.components.cards.BudgetCarousel
-import com.pennywiseai.tracker.ui.components.cards.CashFlowCard
-import com.pennywiseai.tracker.ui.components.cards.cashFlowHasChannels
-import com.pennywiseai.tracker.ui.components.cards.GroupCard
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GroupedList
-import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.ui.components.cards.TransactionItem
-import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
-import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
-import com.pennywiseai.tracker.ui.components.spotlightTarget
 import com.pennywiseai.tracker.data.preferences.CoverStyle
+import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
+import com.pennywiseai.tracker.domain.review.ReviewKind
+import com.pennywiseai.tracker.presentation.people.initialsOf
+import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
+import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
+import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
+import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CoverGradientBanner
 import com.pennywiseai.tracker.ui.components.HomeBannerImage
 import com.pennywiseai.tracker.ui.components.HomeTopBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
+import com.pennywiseai.tracker.ui.components.LocalNavDock
+import com.pennywiseai.tracker.ui.components.PaydaySuggestionCard
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
+import com.pennywiseai.tracker.ui.components.RecurringSuggestionsCard
+import com.pennywiseai.tracker.ui.components.SmsAccessCard
 import com.pennywiseai.tracker.ui.components.SubscriptionIconsStack
+import com.pennywiseai.tracker.ui.components.TrackingProblemCard
+import com.pennywiseai.tracker.ui.components.aliasesByKey
+import com.pennywiseai.tracker.ui.components.cards.AccountCarousel
+import com.pennywiseai.tracker.ui.components.cards.BudgetCarousel
+import com.pennywiseai.tracker.ui.components.cards.CashFlowCard
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.GroupCard
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.HomeGroupCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.cards.TransactionItem
+import com.pennywiseai.tracker.ui.components.cards.cashFlowHasChannels
+import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.components.rememberSmsAccess
+import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
+import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.components.spotlightTarget
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Filter
+import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Setting2
+import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.TrackingProblem
+import com.pennywiseai.tracker.utils.canReceiveSms
+import com.pennywiseai.tracker.utils.trackingProblem
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -313,19 +306,19 @@ fun HomeScreen(
 
         activity?.let {
             val componentActivity = it as ComponentActivity
-            
+
             // Check for app updates
             viewModel.checkForAppUpdate(
                 activity = componentActivity,
                 snackbarHostState = snackbarHostState,
                 scope = scope
             )
-            
+
             // Check for in-app review eligibility
             viewModel.checkForInAppReview(componentActivity)
         }
     }
-    
+
     // A new day moves the forecast and Safe to spend on, even with no data change.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         viewModel.refreshDate()
@@ -339,13 +332,13 @@ fun HomeScreen(
         viewModel.refreshHiddenAccounts()
         onDispose { }
     }
-    
+
     // Handle delete undo snackbar
     LaunchedEffect(deletedTransaction) {
         deletedTransaction?.let { transaction ->
             // Clear the state immediately to prevent re-triggering
             viewModel.clearDeletedTransaction()
-            
+
             scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = deletedMessage,
@@ -359,14 +352,14 @@ fun HomeScreen(
             }
         }
     }
-    
+
     // Clear snackbar when navigating away
     DisposableEffect(Unit) {
         onDispose {
             snackbarHostState.currentSnackbarData?.dismiss()
         }
     }
-    
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
@@ -412,7 +405,7 @@ fun HomeScreen(
                         modifier = Modifier.padding(end = Spacing.smd)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.MoreHoriz,
+                            imageVector = Icons.Rounded.MoreHoriz,
                             contentDescription = stringResource(R.string.home_more_options),
                             tint = MaterialTheme.colorScheme.inverseSurface,
                             modifier = Modifier.size(Dimensions.Icon.medium)
@@ -437,364 +430,413 @@ fun HomeScreen(
             )
         }
     ) { paddingValues ->
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // Banner at y=0 — paints behind the transparent TopAppBar.
-        // Toggle on: the user's photo, else the bundled default banner (as in
-        // Cashiro). Toggle off: the chosen cover style.
-        if (uiState.showHomeBanner) {
-            HomeBannerImage(
-                imageUri = uiState.homeBannerUri,
-                hazeStateBanner = hazeStateBanner,
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
-        } else if (coverStyle != CoverStyle.NONE) {
-            CoverGradientBanner(
-                coverStyle = coverStyle,
-                hazeStateBanner = hazeStateBanner,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-            )
-        }
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            // Banner at y=0 — paints behind the transparent TopAppBar.
+            // Toggle on: the user's photo, else the bundled default banner (as in
+            // Cashiro). Toggle off: the chosen cover style.
+            if (uiState.showHomeBanner) {
+                HomeBannerImage(
+                    imageUri = uiState.homeBannerUri,
+                    hazeStateBanner = hazeStateBanner,
+                    modifier = Modifier.align(Alignment.TopCenter)
+                )
+            } else if (coverStyle != CoverStyle.NONE) {
+                CoverGradientBanner(
+                    coverStyle = coverStyle,
+                    hazeStateBanner = hazeStateBanner,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                )
+            }
 
-        // LazyColumn scrolls over the banner
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(hazeState)
-                .overScrollVertical(),
-            flingBehavior = rememberOverscrollFlingBehavior { lazyListState },
-            contentPadding = PaddingValues(
-                top = Dimensions.Padding.content + paddingValues.calculateTopPadding(),
-                // Lets the last card scroll fully clear of the floating Add + Sync
-                // stack (which sits above the nav bar), so nothing has to rest
-                // underneath the FABs.
-                bottom = HomeFabStackClearance
-            ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            // 1. Balance Card (0ms delay)
-            item {
-                val visible = remember { mutableStateOf(hasAnimated) }
-                LaunchedEffect(Unit) {
-                    if (!visible.value) { delay(0); visible.value = true }
+            // LazyColumn scrolls over the banner
+            LazyColumn(
+                state = lazyListState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeSource(hazeState)
+                    .overScrollVertical(),
+                flingBehavior = rememberOverscrollFlingBehavior { lazyListState },
+                contentPadding = PaddingValues(
+                    top = Dimensions.Padding.content + paddingValues.calculateTopPadding(),
+                    // Lets the last card scroll fully clear of the floating Add + Sync
+                    // stack (which sits above the nav bar), so nothing has to rest
+                    // underneath the FABs.
+                    bottom = HomeFabStackClearance
+                ),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                // 1. Balance Card (0ms delay)
+                item {
+                    val visible = remember { mutableStateOf(hasAnimated) }
+                    LaunchedEffect(Unit) {
+                        if (!visible.value) { delay(0); visible.value = true }
+                    }
+                    AnimatedVisibility(
+                        visible = visible.value,
+                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                            initialOffsetY = { slideOffsetPx },
+                            animationSpec = motion.defaultSpatialSpec()
+                        )
+                    ) {
+                        if (!uiState.isBalanceReady) {
+                            BalanceCardSkeleton(
+                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                            )
+                        } else {
+                            com.pennywiseai.tracker.ui.components.cards.BalanceCard(
+                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                blurEffects = blurEffects,
+                                hazeState = hazeStateBanner,
+                                userName = uiState.userName,
+                                netWorth = uiState.netWorth,
+                                netWorthAssets = uiState.netWorthAssets,
+                                hasNetWorth = uiState.hasNetWorth,
+                                isNetWorthApproximate = uiState.isNetWorthApproximate,
+                                netWorthChangePercent = uiState.netWorthChangePercent,
+                                currentYearTotal = uiState.currentYearTotal,
+                                monthlyChange = uiState.monthlyChange,
+                                monthlyChangePercent = uiState.monthlyChangePercent,
+                                currency = uiState.selectedCurrency,
+                                currentMonthIncome = uiState.currentMonthIncome,
+                                currentMonthExpenses = uiState.currentMonthExpenses,
+                                currentMonthLent = uiState.currentMonthLent,
+                                currentMonthTotal = uiState.currentMonthTotal,
+                                balanceHistory = uiState.balanceHistory,
+                                balanceHistoryEndDate = uiState.balanceHistoryEndDate,
+                                isBalanceHistoryApproximate = uiState.isBalanceHistoryApproximate,
+                                spendingHistory = uiState.spendingHistory,
+                                lastMonthSpendingHistory = uiState.lastMonthSpendingHistory,
+                                lastMonthSpending = uiState.lastMonthExpenses,
+                                availableCurrencies = uiState.availableCurrencies,
+                                isUnifiedMode = uiState.isUnifiedMode,
+                                isBalanceHidden = uiState.isBalanceHidden,
+                                onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
+                                onCurrencyClick = { showCurrencySheet = true },
+                                onShowBreakdown = { viewModel.showBreakdownDialog() },
+                                accountBalances = uiState.accountBalances,
+                                creditCards = uiState.creditCards,
+                                loanAccounts = uiState.loanAccounts,
+                                totalAvailableCredit = uiState.totalAvailableCredit,
+                                forecast = uiState.spendForecast,
+                                onAccountClick = onAccountClick,
+                                onOpenNetWorth = { onNavigateToNetWorth(uiState.selectedCurrency) }
+                            )
+                        }
+                    }
                 }
-                AnimatedVisibility(
-                    visible = visible.value,
-                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                        initialOffsetY = { slideOffsetPx },
-                        animationSpec = motion.defaultSpatialSpec()
-                    )
-                ) {
-                    if (!uiState.isBalanceReady) {
-                        BalanceCardSkeleton(
+
+                // Without SMS access nothing gets tracked: ask right under the balance card,
+                // above the fold, not at the bottom of the list behind the nav bar.
+                if (!smsAccess.granted && !uiState.isLoading && uiState.recentItems.isEmpty()) {
+                    item(key = "sms_access") {
+                        SmsAccessCard(
+                            access = smsAccess,
+                            onRequest = { viewModel.scanSmsMessages() },
                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
                         )
-                    } else {
-                        com.pennywiseai.tracker.ui.components.cards.BalanceCard(
+                    }
+                } else if (trackingIssue != null && !uiState.isLoading) {
+                    // Tracking was set up but something now blocks it (#1052).
+                    item(key = "tracking_problem") {
+                        TrackingProblemCard(
+                            problem = trackingIssue,
+                            onFix = {
+                                if (trackingIssue == TrackingProblem.SMS_ACCESS) {
+                                    smsAccess.request()
+                                } else {
+                                    onNavigateToBackgroundAccess()
+                                }
+                            },
+                            onCheckup = onNavigateToSmsCheckup,
+                            onDismiss = { viewModel.snoozeTrackingCard() },
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                        )
+                    }
+                }
+
+                // 1.2. One prompt at a time: the finished period's review, else the one-time
+                // payday suggestion, else untracked recurring bills.
+                val payday = paydaySuggestion
+                val recurring = recurringSuggestions
+                val prompt = reviewPrompt
+                if (prompt != null) {
+                    item {
+                        ReviewPromptBanner(
+                            prompt = prompt,
+                            onOpen = {
+                                viewModel.markReviewPromptHandled()
+                                onNavigateToReview(prompt.kind)
+                            },
+                            onDismiss = { viewModel.markReviewPromptHandled() },
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        )
+                    }
+                } else if (payday != null) {
+                    item {
+                        PaydaySuggestionCard(
+                            day = payday,
+                            onAccept = { viewModel.acceptPaydaySuggestion(payday) },
+                            onDismiss = { viewModel.dismissPaydaySuggestion() },
                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                             blurEffects = blurEffects,
                             hazeState = hazeStateBanner,
-                            userName = uiState.userName,
-                            netWorth = uiState.netWorth,
-                            netWorthAssets = uiState.netWorthAssets,
-                            hasNetWorth = uiState.hasNetWorth,
-                            isNetWorthApproximate = uiState.isNetWorthApproximate,
-                            netWorthChangePercent = uiState.netWorthChangePercent,
-                            currentYearTotal = uiState.currentYearTotal,
-                            monthlyChange = uiState.monthlyChange,
-                            monthlyChangePercent = uiState.monthlyChangePercent,
-                            currency = uiState.selectedCurrency,
-                            currentMonthIncome = uiState.currentMonthIncome,
-                            currentMonthExpenses = uiState.currentMonthExpenses,
-                            currentMonthLent = uiState.currentMonthLent,
-                            currentMonthTotal = uiState.currentMonthTotal,
-                            balanceHistory = uiState.balanceHistory,
-                            balanceHistoryEndDate = uiState.balanceHistoryEndDate,
-                            isBalanceHistoryApproximate = uiState.isBalanceHistoryApproximate,
-                            spendingHistory = uiState.spendingHistory,
-                            lastMonthSpendingHistory = uiState.lastMonthSpendingHistory,
-                            lastMonthSpending = uiState.lastMonthExpenses,
-                            availableCurrencies = uiState.availableCurrencies,
-                            isUnifiedMode = uiState.isUnifiedMode,
-                            isBalanceHidden = uiState.isBalanceHidden,
-                            onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                            onCurrencyClick = { showCurrencySheet = true },
-                            onShowBreakdown = { viewModel.showBreakdownDialog() },
-                            accountBalances = uiState.accountBalances,
-                            creditCards = uiState.creditCards,
-                            loanAccounts = uiState.loanAccounts,
-                            totalAvailableCredit = uiState.totalAvailableCredit,
-                            forecast = uiState.spendForecast,
-                            onAccountClick = onAccountClick,
-                            onOpenNetWorth = { onNavigateToNetWorth(uiState.selectedCurrency) }
+                        )
+                    }
+                } else if (recurring != null) {
+                    item {
+                        RecurringSuggestionsCard(
+                            merchantNames = recurring.map { it.merchantName },
+                            onReview = onNavigateToSubscriptions,
+                            onDismiss = { viewModel.dismissRecurringSuggestions(recurring) },
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                            blurEffects = blurEffects,
+                            hazeState = hazeStateBanner,
                         )
                     }
                 }
-            }
 
-            // Without SMS access nothing gets tracked: ask right under the balance card,
-            // above the fold, not at the bottom of the list behind the nav bar.
-            if (!smsAccess.granted && !uiState.isLoading && uiState.recentItems.isEmpty()) {
-                item(key = "sms_access") {
-                    SmsAccessCard(
-                        access = smsAccess,
-                        onRequest = { viewModel.scanSmsMessages() },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                    )
+                // 1.5. Cash-flow card (25ms delay) — absent on dormant months. Skipped
+                // as an item (not just drawn empty) so it leaves no list gap behind.
+                // When card spend counts as expense (#705) it's already in "Spent this
+                // month", so it's left out of this "outside cash flow" card.
+                val cashFlowCreditCard = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
+                if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item {
+                    val visible = remember { mutableStateOf(hasAnimated) }
+                    LaunchedEffect(Unit) {
+                        if (!hasAnimated) { delay(25); visible.value = true }
+                    }
+                    AnimatedVisibility(
+                        visible = visible.value,
+                        enter = fadeIn(tween(300)) + slideInVertically(
+                            initialOffsetY = { slideOffsetPx },
+                            animationSpec = tween(300)
+                        )
+                    ) {
+                        CashFlowCard(
+                            currency = uiState.selectedCurrency,
+                            creditCardSpend = cashFlowCreditCard,
+                            investments = uiState.currentMonthInvestment,
+                            transfers = uiState.currentMonthTransfer,
+                            isBalanceHidden = uiState.isBalanceHidden,
+                            onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                            blurEffects = blurEffects,
+                            hazeState = hazeStateBanner
+                        )
+                    }
                 }
-            } else if (trackingIssue != null && !uiState.isLoading) {
-                // Tracking was set up but something now blocks it (#1052).
-                item(key = "tracking_problem") {
-                    TrackingProblemCard(
-                        problem = trackingIssue,
-                        onFix = {
-                            if (trackingIssue == TrackingProblem.SMS_ACCESS) {
-                                smsAccess.request()
-                            } else {
-                                onNavigateToBackgroundAccess()
-                            }
-                        },
-                        onCheckup = onNavigateToSmsCheckup,
-                        onDismiss = { viewModel.snoozeTrackingCard() },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                    )
-                }
-            }
 
-            // 1.2. One prompt at a time: the finished period's review, else the one-time
-            // payday suggestion, else untracked recurring bills.
-            val payday = paydaySuggestion
-            val recurring = recurringSuggestions
-            val prompt = reviewPrompt
-            if (prompt != null) {
-                item {
-                    ReviewPromptBanner(
-                        prompt = prompt,
-                        onOpen = {
-                            viewModel.markReviewPromptHandled()
-                            onNavigateToReview(prompt.kind)
-                        },
-                        onDismiss = { viewModel.markReviewPromptHandled() },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    )
-                }
-            } else if (payday != null) {
-                item {
-                    PaydaySuggestionCard(
-                        day = payday,
-                        onAccept = { viewModel.acceptPaydaySuggestion(payday) },
-                        onDismiss = { viewModel.dismissPaydaySuggestion() },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                        blurEffects = blurEffects,
-                        hazeState = hazeStateBanner,
-                    )
-                }
-            } else if (recurring != null) {
-                item {
-                    RecurringSuggestionsCard(
-                        merchantNames = recurring.map { it.merchantName },
-                        onReview = onNavigateToSubscriptions,
-                        onDismiss = { viewModel.dismissRecurringSuggestions(recurring) },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                        blurEffects = blurEffects,
-                        hazeState = hazeStateBanner,
-                    )
-                }
-            }
-
-            // 1.5. Cash-flow card (25ms delay) — absent on dormant months. Skipped
-            // as an item (not just drawn empty) so it leaves no list gap behind.
-            // When card spend counts as expense (#705) it's already in "Spent this
-            // month", so it's left out of this "outside cash flow" card.
-            val cashFlowCreditCard = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
-            if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item {
-                val visible = remember { mutableStateOf(hasAnimated) }
-                LaunchedEffect(Unit) {
-                    if (!hasAnimated) { delay(25); visible.value = true }
-                }
-                AnimatedVisibility(
-                    visible = visible.value,
-                    enter = fadeIn(tween(300)) + slideInVertically(
-                        initialOffsetY = { slideOffsetPx },
-                        animationSpec = tween(300)
-                    )
-                ) {
-                    CashFlowCard(
-                        currency = uiState.selectedCurrency,
-                        creditCardSpend = cashFlowCreditCard,
-                        investments = uiState.currentMonthInvestment,
-                        transfers = uiState.currentMonthTransfer,
-                        isBalanceHidden = uiState.isBalanceHidden,
-                        onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                        blurEffects = blurEffects,
-                        hazeState = hazeStateBanner
-                    )
-                }
-            }
-
-            // 2–6. User-orderable sections (#770). Hidden ones are absent from the
-            // list entirely; the entrance stagger follows the *displayed* position so
-            // it survives reordering. Each branch keeps its own data guard.
-            val visibleSections = homeSectionLayout.filter { it.second }.map { it.first }
-            for ((index, section) in visibleSections.withIndex()) {
-                val delayMs = 50L * (index + 1)
-                when (section) {
-                    HomeSection.SAFE_TO_SPEND -> {
-                        // Only once there's a spendable account with a balance.
-                        safeToSpend?.let { state ->
-                            item(key = section.name) {
-                                val visible = remember { mutableStateOf(hasAnimated) }
-                                LaunchedEffect(Unit) {
-                                    if (!visible.value) { delay(delayMs); visible.value = true }
-                                }
-                                AnimatedVisibility(
-                                    visible = visible.value,
-                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                        initialOffsetY = { slideOffsetPx },
-                                        animationSpec = motion.defaultSpatialSpec()
-                                    )
-                                ) {
-                                    SafeToSpendCard(
-                                        state = state,
-                                        isBalanceHidden = uiState.isBalanceHidden,
-                                        onReveal = { viewModel.toggleBalanceVisibility() },
-                                        onOpenBreakdown = { showSafeToSpendSheet = true },
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                                        blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner
-                                    )
+                // 2–6. User-orderable sections (#770). Hidden ones are absent from the
+                // list entirely; the entrance stagger follows the *displayed* position so
+                // it survives reordering. Each branch keeps its own data guard.
+                val visibleSections = homeSectionLayout.filter { it.second }.map { it.first }
+                for ((index, section) in visibleSections.withIndex()) {
+                    val delayMs = 50L * (index + 1)
+                    when (section) {
+                        HomeSection.SAFE_TO_SPEND -> {
+                            // Only once there's a spendable account with a balance.
+                            safeToSpend?.let { state ->
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        SafeToSpendCard(
+                                            state = state,
+                                            isBalanceHidden = uiState.isBalanceHidden,
+                                            onReveal = { viewModel.toggleBalanceVisibility() },
+                                            onOpenBreakdown = { showSafeToSpendSheet = true },
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-                    HomeSection.BUDGETS -> {
-                        // 2. Budget Carousel
-                        uiState.budgetSummary?.let { summary ->
-                            item(key = section.name) {
-                                val visible = remember { mutableStateOf(hasAnimated) }
-                                LaunchedEffect(Unit) {
-                                    if (!visible.value) { delay(delayMs); visible.value = true }
-                                }
-                                AnimatedVisibility(
-                                    visible = visible.value,
-                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                        initialOffsetY = { slideOffsetPx },
-                                        animationSpec = motion.defaultSpatialSpec()
-                                    )
-                                ) {
-                                    // Header-less, as in Cashiro: the carousel's cards name
-                                    // their budgets and open the Budgets screen on tap.
-                                    BudgetCarousel(
-                                        summary = summary,
-                                        onClick = onNavigateToBudgets,
-                                        onCreateBudget = onNavigateToBudgets,
-                                        blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner
-                                    )
+                        HomeSection.BUDGETS -> {
+                            // 2. Budget Carousel
+                            uiState.budgetSummary?.let { summary ->
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        // Header-less, as in Cashiro: the carousel's cards name
+                                        // their budgets and open the Budgets screen on tap.
+                                        BudgetCarousel(
+                                            summary = summary,
+                                            onClick = onNavigateToBudgets,
+                                            onCreateBudget = onNavigateToBudgets,
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-                    HomeSection.UNSORTED -> {
-                        // This cycle's rows still in Others (#1049), walked in the recap's picker.
-                        if (unsorted.isNotEmpty()) {
-                            item(key = section.name) {
-                                StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
-                                    HomeUnsortedCard(
-                                        count = unsorted.size,
-                                        onSort = {
-                                            context.startActivity(
-                                                QuickCategoryPickerActivity.walk(context, unsorted.take(UNSORTED_WALK_SIZE), fromHome = true)
+                        HomeSection.UNSORTED -> {
+                            // This cycle's rows still in Others (#1049), walked in the recap's picker.
+                            if (unsorted.isNotEmpty()) {
+                                item(key = section.name) {
+                                    StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
+                                        HomeUnsortedCard(
+                                            count = unsorted.size,
+                                            onSort = {
+                                                context.startActivity(
+                                                    QuickCategoryPickerActivity.walk(context, unsorted.take(UNSORTED_WALK_SIZE), fromHome = true)
+                                                )
+                                            },
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.INSIGHTS -> {
+                            // What needs attention this cycle; absent until there's something to say.
+                            if (topInsights.isNotEmpty()) {
+                                item(key = section.name) {
+                                    StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
+                                        HomeInsightsSection(
+                                            insights = topInsights,
+                                            homeCurrency = uiState.selectedCurrency,
+                                            onNavigateToInsights = onNavigateToInsights
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.GOALS -> {
+                            // 2.25. Goals (#914) — only when there's a non-archived goal.
+                            if (goals.isNotEmpty()) {
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        // Cashiro glass, header-less like Subscriptions and
+                                        // Lent / Borrowed below Recent.
+                                        com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
+                                            goals = goals,
+                                            onOpenGoal = onGoalClick,
+                                            onViewAll = onNavigateToBudgets,
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner,
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.LOANS -> {
+                            // 2.5. Loans Summary — only when active loans exist
+                            uiState.loanSummary?.let { summary ->
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        // Cashiro's Lent / Borrowed card: header-less, the whole card
+                                        // opens Loans.
+                                        LendBorrowCard(
+                                            summary = summary,
+                                            currency = uiState.selectedCurrency,
+                                            onClick = onNavigateToLoans,
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner,
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.GROUPS -> {
+                            // 2.5. Groups section (#664) — a horizontal rail of the user's
+                            // transaction groups, absent entirely when none exist so Home
+                            // stays uncluttered for everyone else. Discovery was the ask:
+                            // groups only surfaced via Settings or a group card that happened
+                            // to have recent activity.
+                            if (groupSummaries.isNotEmpty()) {
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)
+                                        ) {
+                                            SectionHeaderV2(
+                                                title = stringResource(R.string.home_section_groups),
+                                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                                action = {
+                                                    TextButton(onClick = onNavigateToTransactionGroups, shapes = ButtonDefaults.shapes()) {
+                                                        Text(stringResource(R.string.home_view_all))
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(Dimensions.Icon.small)
+                                                        )
+                                                    }
+                                                }
                                             )
-                                        },
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                    )
+                                            LazyRow(
+                                                contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
+                                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                                            ) {
+                                                items(groupSummaries, key = { it.group.id }) { summary ->
+                                                    HomeGroupCard(
+                                                        summary = summary,
+                                                        onClick = { onGroupClick(summary.group.id) }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
-                    }
-                    HomeSection.INSIGHTS -> {
-                        // What needs attention this cycle; absent until there's something to say.
-                        if (topInsights.isNotEmpty()) {
-                            item(key = section.name) {
-                                StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
-                                    HomeInsightsSection(
-                                        insights = topInsights,
-                                        homeCurrency = uiState.selectedCurrency,
-                                        onNavigateToInsights = onNavigateToInsights
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    HomeSection.GOALS -> {
-                        // 2.25. Goals (#914) — only when there's a non-archived goal.
-                        if (goals.isNotEmpty()) {
-                            item(key = section.name) {
-                                val visible = remember { mutableStateOf(hasAnimated) }
-                                LaunchedEffect(Unit) {
-                                    if (!visible.value) { delay(delayMs); visible.value = true }
-                                }
-                                AnimatedVisibility(
-                                    visible = visible.value,
-                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                        initialOffsetY = { slideOffsetPx },
-                                        animationSpec = motion.defaultSpatialSpec()
-                                    )
-                                ) {
-                                    // Cashiro glass, header-less like Subscriptions and
-                                    // Lent / Borrowed below Recent.
-                                    com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
-                                        goals = goals,
-                                        onOpenGoal = onGoalClick,
-                                        onViewAll = onNavigateToBudgets,
-                                        blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner,
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    HomeSection.LOANS -> {
-                        // 2.5. Loans Summary — only when active loans exist
-                        uiState.loanSummary?.let { summary ->
-                            item(key = section.name) {
-                                val visible = remember { mutableStateOf(hasAnimated) }
-                                LaunchedEffect(Unit) {
-                                    if (!visible.value) { delay(delayMs); visible.value = true }
-                                }
-                                AnimatedVisibility(
-                                    visible = visible.value,
-                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                        initialOffsetY = { slideOffsetPx },
-                                        animationSpec = motion.defaultSpatialSpec()
-                                    )
-                                ) {
-                                    // Cashiro's Lent / Borrowed card: header-less, the whole card
-                                    // opens Loans.
-                                    LendBorrowCard(
-                                        summary = summary,
-                                        currency = uiState.selectedCurrency,
-                                        onClick = onNavigateToLoans,
-                                        blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner,
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    HomeSection.GROUPS -> {
-                        // 2.5. Groups section (#664) — a horizontal rail of the user's
-                        // transaction groups, absent entirely when none exist so Home
-                        // stays uncluttered for everyone else. Discovery was the ask:
-                        // groups only surfaced via Settings or a group card that happened
-                        // to have recent activity.
-                        if (groupSummaries.isNotEmpty()) {
+                        HomeSection.RECENT_TRANSACTIONS -> {
+                            // 3. Recent Transactions — Cashiro's block: the "Recent" header
+                            // sits flush on a short grouped list, with a small "View All"
+                            // pill beneath it, all in one item so no list gap splits them.
                             item(key = section.name) {
                                 val visible = remember { mutableStateOf(hasAnimated) }
                                 LaunchedEffect(Unit) {
@@ -808,30 +850,74 @@ fun HomeScreen(
                                     )
                                 ) {
                                     Column(
-                                        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                        horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        SectionHeaderV2(
-                                            title = stringResource(R.string.home_section_groups),
-                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                                            action = {
-                                                TextButton(onClick = onNavigateToTransactionGroups, shapes = ButtonDefaults.shapes()) {
-                                                    Text(stringResource(R.string.home_view_all))
-                                                    Icon(
-                                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(Dimensions.Icon.small)
-                                                    )
+                                        RecentSectionHeader(onSearchClick = onNavigateToTransactionsWithSearch)
+                                        when {
+                                            uiState.isLoading -> Column(
+                                                verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
+                                            ) {
+                                                repeat(HOME_RECENT_SKELETON_ROWS) {
+                                                    TransactionItemSkeleton()
                                                 }
                                             }
-                                        )
-                                        LazyRow(
-                                            contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
-                                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                                        ) {
-                                            items(groupSummaries, key = { it.group.id }) { summary ->
-                                                HomeGroupCard(
-                                                    summary = summary,
-                                                    onClick = { onGroupClick(summary.group.id) }
+                                            uiState.recentItems.isEmpty() -> PennyWiseEmptyState(
+                                                icon = Iconax.Sync,
+                                                headline = stringResource(R.string.home_empty_headline),
+                                                description = stringResource(R.string.home_empty_description),
+                                                actionLabel = stringResource(R.string.home_empty_action),
+                                                onAction = { viewModel.scanSmsMessages() },
+                                                ghostContent = {
+                                                    Column(
+                                                        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
+                                                    ) {
+                                                        repeat(HOME_RECENT_SKELETON_ROWS) {
+                                                            TransactionItemSkeleton()
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                            else -> {
+                                                val profileAccountKeys = remember(uiState.accountBalances) {
+                                                    buildProfileAccountKeys(uiState.accountBalances)
+                                                }
+                                                val accountAliases = remember(uiState.accountBalances, uiState.creditCards, uiState.loanAccounts) {
+                                                    (uiState.accountBalances + uiState.creditCards + uiState.loanAccounts).aliasesByKey()
+                                                }
+                                                Column(
+                                                    verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
+                                                ) {
+                                                    val items = uiState.recentItems
+                                                    items.forEachIndexed { index, item ->
+                                                        val position = ListItemPosition.from(index, items.size)
+                                                        when (item) {
+                                                            is HomeRecentItem.SingleTransaction -> TransactionItem(
+                                                                transaction = item.transaction,
+                                                                convertedAmount = item.convertedAmount,
+                                                                displayCurrency = if (uiState.isUnifiedMode) uiState.selectedCurrency else null,
+                                                                showTypeLabel = false,
+                                                                listItemPosition = position,
+                                                                dense = true,
+                                                                profileAccountKeys = profileAccountKeys,
+                                                                accountAliases = accountAliases,
+                                                                onClick = { onTransactionClick(item.transaction.id) }
+                                                            )
+                                                            is HomeRecentItem.GroupItem -> GroupCard(
+                                                                group = item.group,
+                                                                transactions = item.transactions,
+                                                                convertedAmounts = item.convertedAmounts,
+                                                                displayCurrency = if (uiState.isUnifiedMode) uiState.selectedCurrency else null,
+                                                                listItemPosition = position,
+                                                                dense = true,
+                                                                onClick = { onGroupClick(item.group.id) }
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                ViewAllPill(
+                                                    onClick = onNavigateToTransactions,
+                                                    blurEffects = blurEffects
                                                 )
                                             }
                                         }
@@ -839,102 +925,79 @@ fun HomeScreen(
                                 }
                             }
                         }
-                    }
-                    HomeSection.RECENT_TRANSACTIONS -> {
-                        // 3. Recent Transactions — Cashiro's block: the "Recent" header
-                        // sits flush on a short grouped list, with a small "View All"
-                        // pill beneath it, all in one item so no list gap splits them.
-                        item(key = section.name) {
-                            val visible = remember { mutableStateOf(hasAnimated) }
-                            LaunchedEffect(Unit) {
-                                if (!visible.value) { delay(delayMs); visible.value = true }
-                            }
-                            AnimatedVisibility(
-                                visible = visible.value,
-                                enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                    initialOffsetY = { slideOffsetPx },
-                                    animationSpec = motion.defaultSpatialSpec()
-                                )
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    RecentSectionHeader(onSearchClick = onNavigateToTransactionsWithSearch)
-                                    when {
-                                        uiState.isLoading -> Column(
-                                            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
-                                        ) {
-                                            repeat(HOME_RECENT_SKELETON_ROWS) {
-                                                TransactionItemSkeleton()
-                                            }
-                                        }
-                                        uiState.recentItems.isEmpty() -> PennyWiseEmptyState(
-                                            icon = Icons.Default.Sync,
-                                            headline = stringResource(R.string.home_empty_headline),
-                                            description = stringResource(R.string.home_empty_description),
-                                            actionLabel = stringResource(R.string.home_empty_action),
-                                            onAction = { viewModel.scanSmsMessages() },
-                                            ghostContent = {
-                                                Column(
-                                                    verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
-                                                ) {
-                                                    repeat(HOME_RECENT_SKELETON_ROWS) {
-                                                        TransactionItemSkeleton()
-                                                    }
-                                                }
-                                            }
+                        HomeSection.ACCOUNTS -> {
+                            // 4. Account Carousel
+                            if (uiState.creditCards.isNotEmpty() || uiState.accountBalances.isNotEmpty()) {
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
                                         )
-                                        else -> {
-                                            val profileAccountKeys = remember(uiState.accountBalances) {
-                                                buildProfileAccountKeys(uiState.accountBalances)
-                                            }
-                                            val accountAliases = remember(uiState.accountBalances, uiState.creditCards, uiState.loanAccounts) {
-                                                (uiState.accountBalances + uiState.creditCards + uiState.loanAccounts).aliasesByKey()
-                                            }
-                                            Column(
-                                                verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
-                                            ) {
-                                                val items = uiState.recentItems
-                                                items.forEachIndexed { index, item ->
-                                                    val position = ListItemPosition.from(index, items.size)
-                                                    when (item) {
-                                                        is HomeRecentItem.SingleTransaction -> TransactionItem(
-                                                            transaction = item.transaction,
-                                                            convertedAmount = item.convertedAmount,
-                                                            displayCurrency = if (uiState.isUnifiedMode) uiState.selectedCurrency else null,
-                                                            showTypeLabel = false,
-                                                            listItemPosition = position,
-                                                            dense = true,
-                                                            profileAccountKeys = profileAccountKeys,
-                                                            accountAliases = accountAliases,
-                                                            onClick = { onTransactionClick(item.transaction.id) }
-                                                        )
-                                                        is HomeRecentItem.GroupItem -> GroupCard(
-                                                            group = item.group,
-                                                            transactions = item.transactions,
-                                                            convertedAmounts = item.convertedAmounts,
-                                                            displayCurrency = if (uiState.isUnifiedMode) uiState.selectedCurrency else null,
-                                                            listItemPosition = position,
-                                                            dense = true,
-                                                            onClick = { onGroupClick(item.group.id) }
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            ViewAllPill(
-                                                onClick = onNavigateToTransactions,
-                                                blurEffects = blurEffects
+                                    ) {
+                                        // No section header: like Cashiro, the account card sits
+                                        // straight under the summary — its logo, "BANK ••1234" and
+                                        // "View details" pill already say what it is. The old
+                                        // "Manage" link moved to the More-options sheet.
+                                        AccountCarousel(
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                            bankAccounts = uiState.accountBalances,
+                                            creditCards = uiState.creditCards,
+                                            onAccountClick = onAccountClick,
+                                            isUnifiedMode = uiState.isUnifiedMode,
+                                            selectedCurrency = uiState.selectedCurrency,
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner,
+                                            isAmountHidden = uiState.isBalanceHidden,
+                                            onToggleAmountsHidden = { viewModel.toggleBalanceVisibility() }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.SUBSCRIPTIONS -> {
+                            // 5. Upcoming Subscriptions Alert
+                            if (uiState.upcomingSubscriptions.isNotEmpty()) {
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        // Header-less, as in Cashiro: the card states its own count
+                                        // and total, and tapping anywhere on it opens Subscriptions.
+                                        Box(modifier = Modifier.padding(horizontal = Dimensions.Padding.content)) {
+                                            UpcomingSubscriptionsCard(
+                                                subscriptions = uiState.upcomingSubscriptions,
+                                                nextDue = uiState.nextDueSubscription,
+                                                totalAmount = uiState.upcomingSubscriptionsTotal,
+                                                totalByCurrency = uiState.upcomingSubscriptionsByCurrency,
+                                                isUnified = uiState.isUnifiedMode,
+                                                currency = uiState.selectedCurrency,
+                                                onClick = onNavigateToSubscriptions,
+                                                blurEffects = blurEffects,
+                                                hazeState = hazeStateBanner
                                             )
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    HomeSection.ACCOUNTS -> {
-                        // 4. Account Carousel
-                        if (uiState.creditCards.isNotEmpty() || uiState.accountBalances.isNotEmpty()) {
+                        HomeSection.MONEY_IN_MOTION -> {
+                            // Credit / invested / transferred: money outside net cash flow.
+                            // Reference detail, so a late, hideable section rather than a fixed
+                            // card above the decision cards. Hides itself on dormant months.
                             item(key = section.name) {
                                 val visible = remember { mutableStateOf(hasAnimated) }
                                 LaunchedEffect(Unit) {
@@ -947,321 +1010,246 @@ fun HomeScreen(
                                         animationSpec = motion.defaultSpatialSpec()
                                     )
                                 ) {
-                                    // No section header: like Cashiro, the account card sits
-                                    // straight under the summary — its logo, "BANK ••1234" and
-                                    // "View details" pill already say what it is. The old
-                                    // "Manage" link moved to the More-options sheet.
-                                    AccountCarousel(
+                                    CashFlowCard(
+                                        currency = uiState.selectedCurrency,
+                                        // When card spend counts as expense (#705) it's already in
+                                        // "Spent this month", so drop it from this "outside cash flow"
+                                        // card (a zero channel is filtered out) to avoid double-showing.
+                                        creditCardSpend = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard,
+                                        investments = uiState.currentMonthInvestment,
+                                        transfers = uiState.currentMonthTransfer,
+                                        isBalanceHidden = uiState.isBalanceHidden,
+                                        onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                    )
+                                }
+                            }
+                        }
+                        HomeSection.ACTIVITY -> {
+                            // 6. Heatmap Widget
+                            item(key = section.name) {
+                                val visible = remember { mutableStateOf(hasAnimated) }
+                                LaunchedEffect(Unit) {
+                                    if (!visible.value) { delay(delayMs); visible.value = true }
+                                }
+                                AnimatedVisibility(
+                                    visible = visible.value,
+                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                        initialOffsetY = { slideOffsetPx },
+                                        animationSpec = motion.defaultSpatialSpec()
+                                    )
+                                ) {
+                                    // Header-less, as in Cashiro: the month labels say what it is.
+                                    com.pennywiseai.tracker.ui.components.cards.HeatmapWidget(
+                                        transactionHeatmap = uiState.transactionHeatmap,
                                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                                        bankAccounts = uiState.accountBalances,
-                                        creditCards = uiState.creditCards,
-                                        onAccountClick = onAccountClick,
-                                        isUnifiedMode = uiState.isUnifiedMode,
-                                        selectedCurrency = uiState.selectedCurrency,
                                         blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner,
-                                        isAmountHidden = uiState.isBalanceHidden,
-                                        onToggleAmountsHidden = { viewModel.toggleBalanceVisibility() }
+                                        hazeState = hazeStateBanner
                                     )
                                 }
-                            }
-                        }
-                    }
-                    HomeSection.SUBSCRIPTIONS -> {
-                        // 5. Upcoming Subscriptions Alert
-                        if (uiState.upcomingSubscriptions.isNotEmpty()) {
-                            item(key = section.name) {
-                                val visible = remember { mutableStateOf(hasAnimated) }
-                                LaunchedEffect(Unit) {
-                                    if (!visible.value) { delay(delayMs); visible.value = true }
-                                }
-                                AnimatedVisibility(
-                                    visible = visible.value,
-                                    enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                        initialOffsetY = { slideOffsetPx },
-                                        animationSpec = motion.defaultSpatialSpec()
-                                    )
-                                ) {
-                                    // Header-less, as in Cashiro: the card states its own count
-                                    // and total, and tapping anywhere on it opens Subscriptions.
-                                    Box(modifier = Modifier.padding(horizontal = Dimensions.Padding.content)) {
-                                        UpcomingSubscriptionsCard(
-                                            subscriptions = uiState.upcomingSubscriptions,
-                                            nextDue = uiState.nextDueSubscription,
-                                            totalAmount = uiState.upcomingSubscriptionsTotal,
-                                            totalByCurrency = uiState.upcomingSubscriptionsByCurrency,
-                                            isUnified = uiState.isUnifiedMode,
-                                            currency = uiState.selectedCurrency,
-                                            onClick = onNavigateToSubscriptions,
-                                            blurEffects = blurEffects,
-                                            hazeState = hazeStateBanner
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    HomeSection.MONEY_IN_MOTION -> {
-                        // Credit / invested / transferred: money outside net cash flow.
-                        // Reference detail, so a late, hideable section rather than a fixed
-                        // card above the decision cards. Hides itself on dormant months.
-                    item(key = section.name) {
-                        val visible = remember { mutableStateOf(hasAnimated) }
-                        LaunchedEffect(Unit) {
-                            if (!visible.value) { delay(delayMs); visible.value = true }
-                        }
-                        AnimatedVisibility(
-                            visible = visible.value,
-                            enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                initialOffsetY = { slideOffsetPx },
-                                animationSpec = motion.defaultSpatialSpec()
-                            )
-                        ) {
-                            CashFlowCard(
-                                currency = uiState.selectedCurrency,
-                                // When card spend counts as expense (#705) it's already in
-                                // "Spent this month", so drop it from this "outside cash flow"
-                                // card (a zero channel is filtered out) to avoid double-showing.
-                                creditCardSpend = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard,
-                                investments = uiState.currentMonthInvestment,
-                                transfers = uiState.currentMonthTransfer,
-                                isBalanceHidden = uiState.isBalanceHidden,
-                                onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                            )
-                        }
-                    }
-                    }
-                    HomeSection.ACTIVITY -> {
-                        // 6. Heatmap Widget
-                        item(key = section.name) {
-                            val visible = remember { mutableStateOf(hasAnimated) }
-                            LaunchedEffect(Unit) {
-                                if (!visible.value) { delay(delayMs); visible.value = true }
-                            }
-                            AnimatedVisibility(
-                                visible = visible.value,
-                                enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
-                                    initialOffsetY = { slideOffsetPx },
-                                    animationSpec = motion.defaultSpatialSpec()
-                                )
-                            ) {
-                                // Header-less, as in Cashiro: the month labels say what it is.
-                                com.pennywiseai.tracker.ui.components.cards.HeatmapWidget(
-                                    transactionHeatmap = uiState.transactionHeatmap,
-                                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                                    blurEffects = blurEffects,
-                                    hazeState = hazeStateBanner
-                                )
                             }
                         }
                     }
                 }
             }
-        }
-        
 
-        val scanTransition = rememberInfiniteTransition(label = "scan")
-        val continuousRotation by scanTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "scan_rotation"
-        )
-        val scanRotation = if (uiState.isScanning) continuousRotation else 0f
-
-        // FABs - Direct access (no speed dial). A small Sync FAB stacked above
-        // the large primary Add FAB. The whole stack tucks away while scrolling
-        // down, so neither button rests on a card's trailing figure, and returns
-        // on scroll up, at the top, or at the end, where the list's bottom
-        // padding (HomeFabStackClearance) already clears it.
-        val showFabStack by rememberFabStackVisible(lazyListState)
-        AnimatedVisibility(
-            visible = showFabStack,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(
-                    end = Dimensions.Padding.content,
-                    bottom = Dimensions.Component.fabBottomInset
+            val scanTransition = rememberInfiniteTransition(label = "scan")
+            val continuousRotation by scanTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1000, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
                 ),
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut()
-        ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(HomeFabStackGap),
-            horizontalAlignment = Alignment.End
-        ) {
-            // Sync FAB (top, small). Single tap: incremental scan, long press:
-            // full resync.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                label = "scan_rotation"
+            )
+            val scanRotation = if (uiState.isScanning) continuousRotation else 0f
+
+            // FABs - Direct access (no speed dial). A small Sync FAB stacked above
+            // the large primary Add FAB. The whole stack tucks away while scrolling
+            // down, so neither button rests on a card's trailing figure, and returns
+            // on scroll up, at the top, or at the end, where the list's bottom
+            // padding (HomeFabStackClearance) already clears it.
+            val showFabStack by rememberFabStackVisible(lazyListState)
+            AnimatedVisibility(
+                visible = showFabStack,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = Dimensions.Padding.content,
+                        bottom = Dimensions.Component.fabBottomInset
+                    ),
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut()
             ) {
-                // Hint for long-press functionality - only show for new users (no transactions yet)
-                if (uiState.recentItems.isEmpty() && !uiState.isLoading) {
-                    Text(
-                        text = stringResource(R.string.home_fab_sync_hint),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Surface(
-                    modifier = Modifier
-                        // The spotlight tutorial points at the scan action, so it
-                        // follows the Sync FAB to its new position.
-                        .spotlightTarget(onFabPositioned)
-                        .size(Dimensions.Component.iconButton)
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onTap = { viewModel.scanSmsMessages() },
-                                onLongPress = {
-                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                    showFullResyncDialog = true
-                                }
-                            )
-                        },
-                    shape = FloatingActionButtonDefaults.shape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shadowElevation = Dimensions.Elevation.fab,
-                    tonalElevation = Dimensions.Elevation.fab,
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(HomeFabStackGap),
+                    horizontalAlignment = Alignment.End
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Sync,
-                            contentDescription = stringResource(R.string.home_fab_sync),
+                    // Sync FAB (top, small). Single tap: incremental scan, long press:
+                    // full resync.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        // Hint for long-press functionality - only show for new users (no transactions yet)
+                        if (uiState.recentItems.isEmpty() && !uiState.isLoading) {
+                            Text(
+                                text = stringResource(R.string.home_fab_sync_hint),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Surface(
                             modifier = Modifier
-                                .size(Dimensions.Icon.inline)
-                                .then(if (uiState.isScanning) Modifier.rotate(scanRotation) else Modifier),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                // The spotlight tutorial points at the scan action, so it
+                                // follows the Sync FAB to its new position.
+                                .spotlightTarget(onFabPositioned)
+                                .size(Dimensions.Component.iconButton)
+                                .pointerInput(Unit) {
+                                    detectTapGestures(
+                                        onTap = { viewModel.scanSmsMessages() },
+                                        onLongPress = {
+                                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                            showFullResyncDialog = true
+                                        }
+                                    )
+                                },
+                            shape = FloatingActionButtonDefaults.shape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shadowElevation = Dimensions.Elevation.fab,
+                            tonalElevation = Dimensions.Elevation.fab,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Iconax.Sync,
+                                    contentDescription = stringResource(R.string.home_fab_sync),
+                                    modifier = Modifier
+                                        .size(Dimensions.Icon.inline)
+                                        .then(if (uiState.isScanning) Modifier.rotate(scanRotation) else Modifier),
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+
+                    // Add FAB (bottom, large, primary)
+                    FloatingActionButton(
+                        onClick = onNavigateToAddScreen,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = stringResource(R.string.home_fab_add)
                         )
                     }
                 }
             }
 
-            // Add FAB (bottom, large, primary)
-            FloatingActionButton(
-                onClick = onNavigateToAddScreen,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.home_fab_add)
+            // Full Resync Confirmation Dialog
+            if (showFullResyncDialog) {
+                PennyWiseAlertDialog(
+                    onDismissRequest = { showFullResyncDialog = false },
+                    icon = { Icon(imageVector = Iconax.Sync, contentDescription = null) },
+                    title = {
+                        Text(stringResource(R.string.home_resync_title))
+                    },
+                    text = {
+                        // Two ways to re-read: the gentle one first, since a full rebuild
+                        // resets edits to SMS transactions.
+                        GroupedList {
+                            ResyncOption(
+                                title = stringResource(R.string.home_resync_scan_again),
+                                description = stringResource(R.string.home_resync_scan_again_desc),
+                                position = ListItemPosition.Top,
+                                onClick = {
+                                    showFullResyncDialog = false
+                                    viewModel.scanSmsMessages(rescanAll = true)
+                                }
+                            )
+                            ResyncOption(
+                                title = stringResource(R.string.home_resync_rebuild),
+                                description = stringResource(R.string.home_resync_rebuild_desc),
+                                position = ListItemPosition.Bottom,
+                                onClick = {
+                                    showFullResyncDialog = false
+                                    viewModel.scanSmsMessages(forceResync = true)
+                                }
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = { showFullResyncDialog = false },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(stringResource(R.string.home_cancel))
+                        }
+                    }
+                )
+            }
+
+            // SMS Parsing Progress Dialog
+            SmsParsingProgressDialog(
+                isVisible = uiState.isScanning,
+                workInfo = smsScanWorkInfo,
+                onDismiss = { viewModel.cancelSmsScan() },
+                onCancel = { viewModel.cancelSmsScan() }
+            )
+
+            // Breakdown Dialog
+            if (uiState.showBreakdownDialog) {
+                BreakdownDialog(
+                    currentMonthIncome = uiState.currentMonthIncome,
+                    currentMonthExpenses = uiState.currentMonthExpenses,
+                    currentMonthTotal = uiState.currentMonthTotal,
+                    lastMonthIncome = uiState.lastMonthIncome,
+                    lastMonthExpenses = uiState.lastMonthExpenses,
+                    lastMonthTotal = uiState.lastMonthTotal,
+                    currency = uiState.selectedCurrency,
+                    onDismiss = { viewModel.hideBreakdownDialog() }
                 )
             }
         }
-        }
 
-        // Full Resync Confirmation Dialog
-        if (showFullResyncDialog) {
-            AlertDialog(
-                onDismissRequest = { showFullResyncDialog = false },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Sync,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                title = {
-                    Text(stringResource(R.string.home_resync_title))
-                },
-                text = {
-                    // Two ways to re-read: the gentle one first, since a full rebuild
-                    // resets edits to SMS transactions.
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        ResyncOption(
-                            title = stringResource(R.string.home_resync_scan_again),
-                            description = stringResource(R.string.home_resync_scan_again_desc),
-                            onClick = {
-                                showFullResyncDialog = false
-                                viewModel.scanSmsMessages(rescanAll = true)
-                            }
-                        )
-                        ResyncOption(
-                            title = stringResource(R.string.home_resync_rebuild),
-                            description = stringResource(R.string.home_resync_rebuild_desc),
-                            onClick = {
-                                showFullResyncDialog = false
-                                viewModel.scanSmsMessages(forceResync = true)
-                            }
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = { showFullResyncDialog = false },
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Text(stringResource(R.string.home_cancel))
-                    }
-                }
-            )
-        }
-
-        // SMS Parsing Progress Dialog
-        SmsParsingProgressDialog(
-            isVisible = uiState.isScanning,
-            workInfo = smsScanWorkInfo,
-            onDismiss = { viewModel.cancelSmsScan() },
-            onCancel = { viewModel.cancelSmsScan() }
-        )
-        
-        // Breakdown Dialog
-        if (uiState.showBreakdownDialog) {
-            BreakdownDialog(
-                currentMonthIncome = uiState.currentMonthIncome,
-                currentMonthExpenses = uiState.currentMonthExpenses,
-                currentMonthTotal = uiState.currentMonthTotal,
-                lastMonthIncome = uiState.lastMonthIncome,
-                lastMonthExpenses = uiState.lastMonthExpenses,
-                lastMonthTotal = uiState.lastMonthTotal,
-                currency = uiState.selectedCurrency,
-                onDismiss = { viewModel.hideBreakdownDialog() }
-            )
-        }
-    }
-
-    // "More options": Cashiro's bottom sheet of rounded rows.
-    if (showMenuSheet) {
-        val versionName = remember {
-            try {
-                context.packageManager.getPackageInfo(context.packageName, 0).versionName
-            } catch (_: Exception) {
-                null
-            }
-        }
-        HomeOptionsMenu(
-            blurEffects = blurEffects,
-            versionName = versionName,
-            showBannerImage = uiState.showHomeBanner,
-            onShowBannerImageChange = viewModel::setShowHomeBanner,
-            onDismiss = { showMenuSheet = false },
-            onInsights = { showMenuSheet = false; onNavigateToInsights() },
-            onReview = { showMenuSheet = false; onNavigateToReview(ReviewKind.MONTH) },
-            onAchievements = { showMenuSheet = false; onNavigateToAchievements() },
-            onShareCard = { showMenuSheet = false; onNavigateToShareStudio() },
-            onSettings = { showMenuSheet = false; onNavigateToSettings() },
-            onManageAccounts = { showMenuSheet = false; onNavigateToManageAccounts() },
-            onEditHome = { showMenuSheet = false; showEditWidgetsSheet = true },
-            onReadMessagesAgain = { showMenuSheet = false; showFullResyncDialog = true },
-            onDiscord = {
-                showMenuSheet = false
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL)))
-            },
-            onRate = {
-                showMenuSheet = false
+        // "More options": Cashiro's bottom sheet of rounded rows.
+        if (showMenuSheet) {
+            val versionName = remember {
                 try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")))
+                    context.packageManager.getPackageInfo(context.packageName, 0).versionName
+                } catch (_: Exception) {
+                    null
                 }
-            },
-        )
-    }
+            }
+            HomeOptionsMenu(
+                blurEffects = blurEffects,
+                versionName = versionName,
+                showBannerImage = uiState.showHomeBanner,
+                onShowBannerImageChange = viewModel::setShowHomeBanner,
+                onDismiss = { showMenuSheet = false },
+                onInsights = { showMenuSheet = false; onNavigateToInsights() },
+                onReview = { showMenuSheet = false; onNavigateToReview(ReviewKind.MONTH) },
+                onAchievements = { showMenuSheet = false; onNavigateToAchievements() },
+                onShareCard = { showMenuSheet = false; onNavigateToShareStudio() },
+                onSettings = { showMenuSheet = false; onNavigateToSettings() },
+                onManageAccounts = { showMenuSheet = false; onNavigateToManageAccounts() },
+                onEditHome = { showMenuSheet = false; showEditWidgetsSheet = true },
+                onReadMessagesAgain = { showMenuSheet = false; showFullResyncDialog = true },
+                onDiscord = {
+                    showMenuSheet = false
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL)))
+                },
+                onRate = {
+                    showMenuSheet = false
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")))
+                    }
+                },
+            )
+        }
     }
 
     if (showCurrencySheet) {
@@ -1298,7 +1286,6 @@ fun HomeScreen(
             onSetSectionVisible = viewModel::setHomeSectionVisible
         )
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1318,30 +1305,19 @@ private fun BreakdownDialog(
     val currentPeriod = stringResource(R.string.home_breakdown_period, monthName(now.month), now.dayOfMonth)
     val lastMonth = now.minusMonths(1)
     val lastPeriod = stringResource(R.string.home_breakdown_period, monthName(lastMonth.month), now.dayOfMonth)
-    
-    Dialog(onDismissRequest = onDismiss) {
-        PennyWiseCardV2(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.md),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            contentPadding = Dimensions.Padding.dialog
-        ) {
+
+    PennyWiseAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.home_breakdown_title)) },
+        text = {
             // Period blocks are the unit of meaning here, so the gap *between*
-            // blocks (lg) is larger than the gap between a block's own rows
-            // (sm). The previous uniform 16dp made the period label float
-            // equidistant from both periods' figures.
+            // blocks (lg) is larger than the gap between a block's own rows.
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
-                Text(
-                    text = stringResource(R.string.home_breakdown_title),
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
                 BreakdownPeriod(
                     period = currentPeriod,
                     income = currentMonthIncome,
@@ -1349,7 +1325,6 @@ private fun BreakdownDialog(
                     net = currentMonthTotal,
                     currency = currency
                 )
-
                 BreakdownPeriod(
                     period = lastPeriod,
                     income = lastMonthIncome,
@@ -1357,32 +1332,19 @@ private fun BreakdownDialog(
                     net = lastMonthTotal,
                     currency = currency
                 )
-
-                PennyWiseCardV2(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = Spacing.smd
-                ) {
-                    Text(
-                        text = stringResource(R.string.home_breakdown_formula),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.home_close))
-                }
+                Text(
+                    text = stringResource(R.string.home_breakdown_formula),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.home_close))
             }
         }
-    }
+    )
 }
 
 /** One period's income / expenses / net block inside [BreakdownDialog]. */
@@ -1398,18 +1360,36 @@ private fun BreakdownPeriod(
         Text(
             text = period,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.onSurface
         )
-        BreakdownRow(label = stringResource(R.string.home_breakdown_income), amount = income, isIncome = true, currency = currency)
-        BreakdownRow(label = stringResource(R.string.home_breakdown_expenses), amount = expenses, isIncome = false, currency = currency)
-        HorizontalDivider()
-        BreakdownRow(
-            label = stringResource(R.string.home_breakdown_net_worth),
-            amount = net,
-            isIncome = net >= BigDecimal.ZERO,
-            isBold = true,
-            currency = currency
-        )
+        GroupedList {
+            BreakdownRow(
+                label = stringResource(R.string.home_breakdown_income),
+                amount = income,
+                sign = "+",
+                color = MaterialTheme.colorScheme.income,
+                position = ListItemPosition.Top,
+                currency = currency
+            )
+            BreakdownRow(
+                label = stringResource(R.string.home_breakdown_expenses),
+                amount = expenses,
+                sign = "-",
+                color = MaterialTheme.colorScheme.spending,
+                position = ListItemPosition.Middle,
+                currency = currency
+            )
+            BreakdownRow(
+                label = stringResource(R.string.home_breakdown_net_worth),
+                amount = net,
+                sign = if (net >= BigDecimal.ZERO) "+" else "-",
+                // A negative net is a problem, so it is red whatever "Red for spending" says.
+                color = if (net >= BigDecimal.ZERO) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense,
+                position = ListItemPosition.Bottom,
+                isBold = true,
+                currency = currency
+            )
+        }
     }
 }
 
@@ -1417,25 +1397,26 @@ private fun BreakdownPeriod(
 private fun BreakdownRow(
     label: String,
     amount: BigDecimal,
-    isIncome: Boolean,
-    isBold: Boolean = false,
-    currency: String
+    sign: String,
+    color: Color,
+    position: ListItemPosition,
+    currency: String,
+    isBold: Boolean = false
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
+    GroupedRow(position = position, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal
+            fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+            modifier = Modifier.weight(1f)
         )
-        Text(
-            text = CurrencyFormatter.signed(if (isIncome) "+" else "-", CurrencyFormatter.formatCurrency(amount.abs(), currency)),
-            style = if (isBold) PennyWiseText.amountRow else PennyWiseText.amountRow.copy(
-                fontWeight = FontWeight.Normal
-            ),
-            color = if (isIncome) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
+        AmountText(
+            text = CurrencyFormatter.signed(sign, CurrencyFormatter.formatCurrency(amount.abs(), currency)),
+            style = PennyWiseText.amountRow,
+            fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+            color = color,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -1539,7 +1520,7 @@ private fun UpcomingSubscriptionsCard(
                         text = stringResource(R.string.home_subscriptions_next_due, nextDue.merchantName, due),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (days < 0) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = Dimensions.Alpha.subtitle),
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1558,7 +1539,7 @@ private fun UpcomingSubscriptionsCard(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = Iconax.Calendar,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Dimensions.Icon.medium)
@@ -1605,7 +1586,7 @@ internal fun LendBorrowCard(
                 people = summary.lentPeople,
                 currency = currency,
                 color = MaterialTheme.colorScheme.primary,
-                icon = Icons.Default.ArrowUpward,
+                icon = Icons.Rounded.ArrowUpward,
                 modifier = Modifier.weight(1f),
             )
             LendBorrowTile(
@@ -1614,7 +1595,7 @@ internal fun LendBorrowCard(
                 people = summary.borrowedPeople,
                 currency = currency,
                 color = MaterialTheme.colorScheme.secondary,
-                icon = Icons.Default.ArrowDownward,
+                icon = Icons.Rounded.ArrowDownward,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -1677,15 +1658,12 @@ private fun LendBorrowTile(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
+            AmountText(
                 text = CurrencyFormatter.formatCurrency(amount, currency),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = LEND_BORROW_AMOUNT_SIZE
-                ),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = LEND_BORROW_AMOUNT_SIZE),
+                fontWeight = FontWeight.ExtraBold,
                 color = accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                modifier = Modifier.fillMaxWidth()
             )
             LoanPeopleStack(
                 people = people,
@@ -1915,7 +1893,7 @@ private fun HomeOptionsMenu(
                 .padding(horizontal = Dimensions.Padding.content)
                 .padding(bottom = Spacing.md)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
         ) {
             Text(
                 text = stringResource(R.string.home_menu_title),
@@ -1926,50 +1904,49 @@ private fun HomeOptionsMenu(
                     .fillMaxWidth()
                     .padding(vertical = Spacing.md),
             )
-            val shapes = MaterialTheme.shapes
-            HomeMenuItem(stringResource(R.string.insights_title), onInsights, shape = shapes.large.top()) {
-                Icon(Icons.Default.Lightbulb, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.insights_title), onInsights, position = ListItemPosition.Top) {
+                Icon(Iconax.LampCharge, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.review_title), onReview, shape = shapes.small) {
-                Icon(Icons.Default.CalendarMonth, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.review_title), onReview, position = ListItemPosition.Middle) {
+                Icon(Iconax.Calendar, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.achievements_title), onAchievements, shape = shapes.small) {
-                Icon(Icons.Default.EmojiEvents, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.achievements_title), onAchievements, position = ListItemPosition.Middle) {
+                Icon(Iconax.MedalStar, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.home_menu_share_card), onShareCard, shape = shapes.small) {
-                Icon(Icons.Default.Share, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.home_menu_share_card), onShareCard, position = ListItemPosition.Middle) {
+                Icon(Iconax.Share, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.home_menu_settings), onSettings, shape = shapes.small) {
-                Icon(Icons.Default.Settings, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.home_menu_settings), onSettings, position = ListItemPosition.Middle) {
+                Icon(Iconax.Setting2, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.settings_manage_accounts_title), onManageAccounts, shape = shapes.small) {
-                Icon(Icons.Default.AccountBalance, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.settings_manage_accounts_title), onManageAccounts, position = ListItemPosition.Middle) {
+                Icon(Iconax.Wallet3, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, shape = shapes.small) {
-                Icon(Icons.Default.Tune, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, position = ListItemPosition.Middle) {
+                Icon(Iconax.Filter, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, shape = shapes.small) {
-                Icon(Icons.Default.Sync, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
+                Icon(Iconax.Sync, contentDescription = null)
             }
-            HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, shape = shapes.small) {
+            HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, position = ListItemPosition.Middle) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_discord),
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.medium)
                 )
             }
-            HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, shape = shapes.small) {
-                Icon(Icons.Default.Star, contentDescription = null)
+            HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
+                Icon(Icons.Rounded.Star, contentDescription = null)
             }
             HomeMenuItem(
                 label = stringResource(R.string.home_menu_show_banner),
                 onClick = { onShowBannerImageChange(!showBannerImage) },
-                shape = shapes.large.bottom(),
+                position = ListItemPosition.Bottom,
                 trailing = {
                     Switch(checked = showBannerImage, onCheckedChange = null)
                 },
             ) {
-                Icon(Icons.Default.Image, contentDescription = null)
+                Icon(Iconax.Gallery, contentDescription = null)
             }
             versionName?.let {
                 Text(
@@ -1985,12 +1962,6 @@ private fun HomeOptionsMenu(
         }
     }
 }
-
-private fun androidx.compose.foundation.shape.CornerBasedShape.top() =
-    copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp))
-
-private fun androidx.compose.foundation.shape.CornerBasedShape.bottom() =
-    copy(topStart = CornerSize(4.dp), topEnd = CornerSize(4.dp))
 
 /**
  * Cashiro's currency picker: a bottom sheet listing each currency the user
@@ -2052,21 +2023,11 @@ private fun HomeCurrencySheet(
 private fun HomeMenuItem(
     label: String,
     onClick: () -> Unit,
-    shape: androidx.compose.ui.graphics.Shape,
+    position: ListItemPosition,
     trailing: (@Composable () -> Unit)? = null,
     icon: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick, role = Role.Button)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
+    GroupedRow(position = position, onClick = onClick) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { icon() }
         Text(
             text = label,
@@ -2080,26 +2041,10 @@ private fun HomeMenuItem(
 
 /** One choice in the "Read messages again" dialog: a tappable title + what it does. */
 @Composable
-private fun ResyncOption(title: String, description: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        // The dialog itself is surfaceContainerHigh, so a step up keeps each
-        // option reading as a tappable card.
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(Spacing.md),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+private fun ResyncOption(title: String, description: String, position: ListItemPosition, onClick: () -> Unit) {
+    // The dialog is `surface`; grouped rows sit a step up, as cards do on a page.
+    GroupedRow(position = position, onClick = onClick) {
+        RowLabels(title = title, subtitle = description)
     }
 }
 

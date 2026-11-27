@@ -1,8 +1,5 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import com.pennywiseai.tracker.ui.components.AmountText
-import com.pennywiseai.tracker.ui.components.SettledCheck
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,11 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,17 +51,24 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.DashedLine
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
+import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.icons.IconProvider
 import com.pennywiseai.tracker.ui.icons.IconResource
 import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
@@ -79,8 +78,8 @@ import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
 import com.pennywiseai.tracker.ui.theme.transfer
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.data.database.entity.formatAmount
 import java.math.BigDecimal
 
 /*
@@ -106,11 +105,11 @@ internal fun txnDetailTypeColor(type: TransactionType): Color {
 
 /** The glyph that names a transaction type beside its label. */
 internal fun txnDetailTypeIcon(type: TransactionType): ImageVector = when (type) {
-    TransactionType.INCOME -> Icons.AutoMirrored.Filled.TrendingUp
-    TransactionType.EXPENSE -> Icons.AutoMirrored.Filled.TrendingDown
+    TransactionType.INCOME -> Iconax.ImportArrow01
+    TransactionType.EXPENSE -> Iconax.ExportArrow01
     TransactionType.CREDIT -> Iconax.Card
-    TransactionType.TRANSFER -> Icons.Default.SwapHoriz
-    TransactionType.INVESTMENT -> Icons.AutoMirrored.Filled.ShowChart
+    TransactionType.TRANSFER -> Iconax.Transfer
+    TransactionType.INVESTMENT -> Iconax.Graph
 }
 
 /** The sign shown before the amount. Credit, transfer and investment stay unsigned. */

@@ -1,12 +1,5 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
-import com.pennywiseai.tracker.ui.components.forPicker
-import androidx.compose.material.icons.filled.Tag
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.utils.AppDates
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,10 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -33,19 +25,20 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -63,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -77,10 +69,11 @@ import com.pennywiseai.tracker.presentation.add.AddTimeCard
 import com.pennywiseai.tracker.presentation.add.AmountCalculatorSheet
 import com.pennywiseai.tracker.presentation.add.ReceiptPickerSection
 import com.pennywiseai.tracker.presentation.categories.CategoryEditDialog
-import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryChip
+import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.ui.components.PreferenceSwitch
+import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.SplitEditor
 import com.pennywiseai.tracker.ui.components.SplitItem
 import com.pennywiseai.tracker.ui.components.TagInputField
@@ -88,13 +81,19 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.forPicker
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Split
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.Locale
@@ -227,7 +226,7 @@ internal fun TxnDetailEditForm(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.CallSplit,
+                    imageVector = Iconax.Split,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small)
                 )
@@ -651,7 +650,7 @@ private fun TxnEditMerchantFields(
             placeholder = { Text(stringResource(R.string.txn_detail_field_alias_placeholder)) },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Default.Badge,
+                    imageVector = Icons.Rounded.Badge,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.medium)
                 )
@@ -690,7 +689,7 @@ private fun TxnEditMerchantFields(
             },
             leadingIcon = {
                 Icon(
-                    imageVector = Icons.Default.Tag,
+                    imageVector = Iconax.Tag,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.medium)
                 )
@@ -975,7 +974,7 @@ private fun TxnEditAccountField(
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Clear,
+                                imageVector = Icons.Rounded.Clear,
                                 contentDescription = stringResource(R.string.txn_detail_clear),
                                 modifier = Modifier.size(Dimensions.Icon.medium)
                             )

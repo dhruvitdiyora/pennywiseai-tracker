@@ -1,20 +1,19 @@
 package com.pennywiseai.tracker.presentation.add
 
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
-import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
-
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
 import com.pennywiseai.tracker.ui.components.NumberPad
 import com.pennywiseai.tracker.ui.components.NumberPadInputState
 import com.pennywiseai.tracker.ui.components.containsNumberPadOperation
@@ -108,7 +107,7 @@ internal fun AmountCalculatorSheet(
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.add_close_calculator)
                     )
                 }

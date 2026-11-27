@@ -2,27 +2,22 @@ package com.pennywiseai.tracker.ui.components.cards
 
 import android.content.res.Resources
 import android.text.format.DateFormat
-import androidx.compose.ui.platform.LocalContext
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,8 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -61,13 +57,17 @@ import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.IconProvider
 import com.pennywiseai.tracker.ui.icons.IconResource
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.spending
@@ -394,9 +394,9 @@ fun TransactionItem(
                 ) {
                     Icon(
                         imageVector = if (isSelected) {
-                            Icons.Filled.CheckCircle
+                            Icons.Rounded.CheckCircle
                         } else {
-                            Icons.Outlined.RadioButtonUnchecked
+                            Icons.Rounded.RadioButtonUnchecked
                         },
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.medium),
@@ -561,11 +561,11 @@ private fun CategoryAvatar(
 
 /** The glyph shown beside a row's amount, by transaction type. */
 private fun transactionTypeIcon(type: TransactionType): ImageVector = when (type) {
-    TransactionType.INCOME -> Icons.AutoMirrored.Filled.TrendingUp
-    TransactionType.EXPENSE -> Icons.AutoMirrored.Filled.TrendingDown
+    TransactionType.INCOME -> Iconax.ImportArrow01
+    TransactionType.EXPENSE -> Iconax.ExportArrow01
     TransactionType.CREDIT -> Iconax.Card
-    TransactionType.TRANSFER -> Icons.Filled.SwapHoriz
-    TransactionType.INVESTMENT -> Icons.AutoMirrored.Filled.ShowChart
+    TransactionType.TRANSFER -> Iconax.Transfer
+    TransactionType.INVESTMENT -> Iconax.Graph
 }
 
 /**

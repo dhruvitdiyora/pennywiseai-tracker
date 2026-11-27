@@ -12,12 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.Spacing
 
 /**
- * A composable that displays a category with a colored dot indicator.
- * Used in dropdowns, transaction lists, and anywhere categories are displayed.
+ * A category's icon and name in one line: its illustrated icon (or the user's
+ * emoji) followed by the name. Used in dropdowns, pickers and detail rows.
  */
 @Composable
 fun CategoryChip(
@@ -30,20 +31,9 @@ fun CategoryChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        // Emoji if the user picked one (#760), else the colored dot
-        val emoji = category.icon?.takeIf { it.isNotBlank() }
-        if (emoji != null) {
-            Box(modifier = Modifier.padding(end = if (showText) Spacing.xs else 0.dp)) {
-                EmojiGlyph(emoji, 16.dp)
-            }
-        } else {
-            CategoryDot(
-                color = category.color,
-                modifier = Modifier.padding(end = if (showText) Spacing.xs else 0.dp)
-            )
+        Box(modifier = Modifier.padding(end = if (showText) Spacing.xs else Spacing.none)) {
+            CategoryGlyph(category = category, size = Dimensions.Icon.inline, tint = Color.Unspecified)
         }
-
-        // Category name
         if (showText) {
             Text(
                 text = categoryLabel(category.name),
@@ -76,12 +66,13 @@ fun CategoryDot(
 }
 
 /**
- * Overload for displaying category by name and color without entity.
+ * [CategoryChip] by name when no entity is at hand: the category's icon
+ * (picked from the name) and its label. [categoryColor] is kept for callers.
  */
 @Composable
 fun CategoryChip(
     categoryName: String,
-    categoryColor: String,
+    @Suppress("UNUSED_PARAMETER") categoryColor: String,
     modifier: Modifier = Modifier,
     showText: Boolean = true
 ) {
@@ -90,13 +81,11 @@ fun CategoryChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        // Colored dot indicator
-        CategoryDot(
-            color = categoryColor,
-            modifier = Modifier.padding(end = if (showText) Spacing.xs else 0.dp)
+        CategoryIcon(
+            category = categoryName,
+            size = Dimensions.Icon.inline,
+            modifier = Modifier.padding(end = if (showText) Spacing.xs else Spacing.none)
         )
-
-        // Category name
         if (showText) {
             Text(
                 text = categoryLabel(categoryName),

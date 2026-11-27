@@ -1,17 +1,8 @@
 package com.pennywiseai.tracker.presentation.unrecognized
 
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import com.pennywiseai.tracker.ui.icons.iconax.Search
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.ui.platform.LocalContext
-import com.pennywiseai.tracker.data.notification.BankNotificationConfig
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,8 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.MarkEmailRead
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +29,8 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -62,14 +55,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
-import com.pennywiseai.tracker.navigation.AddTransaction
-import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.parser.core.TransactionType
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
+import com.pennywiseai.tracker.data.notification.BankNotificationConfig
 import com.pennywiseai.tracker.domain.model.draft
+import com.pennywiseai.tracker.navigation.AddTransaction
 import com.pennywiseai.tracker.navigation.toRoute
+import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
 import com.pennywiseai.tracker.ui.animations.rememberEntranceDone
 import com.pennywiseai.tracker.ui.animations.staggerDelayMs
@@ -77,18 +71,24 @@ import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
+import com.pennywiseai.tracker.ui.icons.iconax.DirectInbox
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.MessageQuestion
+import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Send
-import com.pennywiseai.tracker.presentation.rules.UtilityHeroCard
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.format.DateTimeFormatter
@@ -252,7 +252,7 @@ fun UnrecognizedSmsScreen(
                 // Empty State
                 item {
                     PennyWiseEmptyState(
-                        icon = Icons.Outlined.MarkEmailRead,
+                        icon = Iconax.DirectInbox,
                         headline = stringResource(R.string.unrecognized_empty_title),
                         description = stringResource(R.string.unrecognized_empty_body),
                         mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bubble, interactive = true) }
@@ -386,7 +386,7 @@ private fun ShowReportedChip(
         leadingIcon = if (selected) {
             {
                 Icon(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small)
                 )
@@ -558,7 +558,7 @@ private fun UnrecognizedSmsItem(
 
                 FilledTonalButton(onClick = onTeach, shapes = ButtonDefaults.shapes()) {
                     Icon(
-                        Icons.Default.School,
+                        Iconax.Magicpen,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.small)
                     )

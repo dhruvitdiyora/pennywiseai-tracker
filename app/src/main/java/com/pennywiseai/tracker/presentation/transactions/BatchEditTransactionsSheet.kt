@@ -16,13 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -60,9 +53,16 @@ import com.pennywiseai.tracker.domain.usecase.BatchEditTransactionsUseCase
 import com.pennywiseai.tracker.domain.usecase.FieldEdit
 import com.pennywiseai.tracker.domain.usecase.TagEdit
 import com.pennywiseai.tracker.domain.usecase.TagEditMode
-import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import java.time.Instant
@@ -140,7 +140,7 @@ internal fun BatchEditTransactionsSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Default.Edit,
+                            Iconax.Edit2,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -167,7 +167,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_category),
-                    icon = Icons.Outlined.Category,
+                    icon = Iconax.Category2,
                     checked = categoryOn,
                     onCheckedChange = {
                         categoryOn = it
@@ -183,7 +183,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_date),
-                    icon = Icons.Outlined.CalendarMonth,
+                    icon = Iconax.Calendar,
                     checked = dateOn,
                     onCheckedChange = {
                         dateOn = it
@@ -200,7 +200,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_time),
-                    icon = Icons.Outlined.AccessTime,
+                    icon = Iconax.Clock,
                     checked = timeOn,
                     onCheckedChange = {
                         timeOn = it
@@ -217,7 +217,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_note),
-                    icon = Icons.AutoMirrored.Outlined.Notes,
+                    icon = Iconax.DocumentText2,
                     checked = noteOn,
                     onCheckedChange = { noteOn = it },
                 ) {
@@ -254,7 +254,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_tags),
-                    icon = Icons.AutoMirrored.Outlined.Label,
+                    icon = Iconax.Tag,
                     checked = tagsOn,
                     onCheckedChange = { tagsOn = it },
                 ) {

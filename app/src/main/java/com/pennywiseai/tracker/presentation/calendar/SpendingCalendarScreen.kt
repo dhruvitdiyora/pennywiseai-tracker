@@ -22,10 +22,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,7 +32,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -69,6 +67,7 @@ import com.pennywiseai.tracker.domain.spending.BillSource
 import com.pennywiseai.tracker.domain.spending.CalendarDay
 import com.pennywiseai.tracker.domain.spending.SpendingCalendar
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
@@ -76,6 +75,8 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -117,7 +118,7 @@ fun SpendingCalendarScreen(
         title = stringResource(R.string.calendar_title),
         navigationIcon = {
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.calendar_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.calendar_back))
             }
         },
         actions = {
@@ -190,7 +191,7 @@ private fun CalendarContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onMonth(-1) }, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                         contentDescription = stringResource(R.string.calendar_previous_month),
                     )
                 }
@@ -204,7 +205,7 @@ private fun CalendarContent(
                 )
                 IconButton(onClick = { onMonth(1) }, shapes = IconButtonDefaults.shapes()) {
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = stringResource(R.string.calendar_next_month),
                     )
                 }
@@ -227,7 +228,7 @@ private fun CalendarContent(
         if (state.days.isEmpty()) {
             item(key = "empty") {
                 PennyWiseEmptyState(
-                    icon = Icons.Default.CalendarMonth,
+                    icon = Iconax.Calendar,
                     headline = stringResource(R.string.calendar_empty_headline, monthLabel),
                     description = stringResource(R.string.calendar_empty_body),
                 )
@@ -430,7 +431,7 @@ private fun DaySheet(
     onOpenTransactions: (String) -> Unit,
     onOpenBill: (BillSource) -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         // Scrolls, so a day with many payments, or large text, never pushes rows off the screen.
         Column(
             modifier = Modifier
@@ -471,7 +472,7 @@ private fun DaySheet(
                                 style = PennyWiseText.amountRow,
                                 color = MaterialTheme.colorScheme.spending,
                             )
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+                            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
                         }
                     }
                 }
@@ -508,7 +509,7 @@ private fun DueRow(bill: Bill, position: ListItemPosition, isOverdue: Boolean, o
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (source != null) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
         }
     }
 }

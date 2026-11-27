@@ -1,10 +1,5 @@
 package com.pennywiseai.tracker.presentation.home
 
-import com.pennywiseai.tracker.ui.components.profileFilterIcon
-import com.pennywiseai.tracker.ui.components.ProfileFilterDropdown
-import com.pennywiseai.tracker.ui.components.AvatarHelper
-import com.pennywiseai.tracker.presentation.people.initials
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,9 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,8 +43,15 @@ import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.presentation.people.initials
+import com.pennywiseai.tracker.ui.components.AvatarHelper
+import com.pennywiseai.tracker.ui.components.ProfileFilterDropdown
+import com.pennywiseai.tracker.ui.components.profileFilterIcon
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Microphone2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -178,7 +179,7 @@ fun GreetingCard(
                 shapes = IconButtonDefaults.shapes()
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = Icons.Rounded.Add,
                     contentDescription = stringResource(R.string.home_fab_add),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -192,7 +193,7 @@ fun GreetingCard(
                 shapes = IconButtonDefaults.shapes()
             ) {
                 Icon(
-                    imageVector = Icons.Default.Mic,
+                    imageVector = Iconax.Microphone2,
                     contentDescription = stringResource(R.string.quick_add_voice_title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -205,7 +206,7 @@ fun GreetingCard(
             modifier = Modifier.size(Dimensions.Component.minTouchTarget)
         ) {
             Icon(
-                imageVector = Icons.Default.MoreHoriz,
+                imageVector = Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(R.string.greeting_more_options),
                 tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(GREETING_ACTION_ICON_SIZE)

@@ -15,9 +15,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -35,7 +33,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -65,11 +62,15 @@ import com.pennywiseai.tracker.data.model.ReviewRow
 import com.pennywiseai.tracker.data.model.TransactionDraft
 import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.forPicker
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -194,7 +195,7 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
                 )
                 row.check?.let { check ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = fg)
+                        Icon(Iconax.Danger, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = fg)
                         Text(
                             text = stringResource(
                                 when (check) {
@@ -212,7 +213,7 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
             }
         }
         IconButton(onClick = onEdit, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.chat_action_edit_row, draft.merchant), tint = fg)
+            Icon(Iconax.Edit2, contentDescription = stringResource(R.string.chat_action_edit_row, draft.merchant), tint = fg)
         }
     }
 }
@@ -238,7 +239,7 @@ private fun ReviewRowEditSheet(
     val noAccount = stringResource(R.string.chat_account_none)
     val parsed = ChatMessageFacts.parseAmount(amount)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -278,7 +279,7 @@ private fun ReviewRowEditSheet(
                                 onClick = { currency = code; showCurrencies = false },
                                 shapes = MenuDefaults.itemShape(index, codes.size),
                                 colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) }
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
                             )
                         }
                     }

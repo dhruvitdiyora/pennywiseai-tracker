@@ -3,8 +3,7 @@ package com.pennywiseai.tracker.presentation.transactions
 import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +24,12 @@ import com.pennywiseai.tracker.data.export.ExportResult
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
@@ -72,10 +77,10 @@ fun ExportTransactionsDialog(
             ) {
                 // Icon
                 val icon = when (exportState) {
-                    is ExportState.Ready -> Icons.Default.FileDownload
-                    is ExportState.Exporting -> Icons.Default.HourglassTop
-                    is ExportState.Success -> Icons.Default.CheckCircle
-                    is ExportState.Error -> Icons.Default.Error
+                    is ExportState.Ready -> Iconax.ExportArrow02
+                    is ExportState.Exporting -> Iconax.Clock
+                    is ExportState.Success -> Icons.Rounded.CheckCircle
+                    is ExportState.Error -> Iconax.Danger
                 }
 
                 Icon(
@@ -165,7 +170,6 @@ fun ExportTransactionsDialog(
                                 }
                             }
                         }
-
                     }
 
                     is ExportState.Exporting -> {
@@ -209,7 +213,7 @@ fun ExportTransactionsDialog(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
+                                        imageVector = Iconax.DocumentText2,
                                         contentDescription = null,
                                         modifier = Modifier.size(Dimensions.Icon.small),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -327,7 +331,7 @@ fun ExportTransactionsDialog(
                                 shapes = ButtonDefaults.shapes()
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Share,
+                                    imageVector = Iconax.Share,
                                     contentDescription = null,
                                     modifier = Modifier.size(Dimensions.Icon.small)
                                 )

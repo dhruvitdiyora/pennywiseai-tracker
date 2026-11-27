@@ -19,13 +19,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -36,7 +35,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -83,6 +81,8 @@ import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.security.BiometricAuthManager
@@ -250,7 +250,7 @@ class QuickAddActivity : FragmentActivity() {
         var listening by rememberSaveable { mutableStateOf(voiceMode) }
         // Only read as the sheet first fills; its own saveable fields carry it from there.
         var heard by remember { mutableStateOf<VoiceEntry?>(null) }
-        ModalBottomSheet(
+        PennyWiseBottomSheet(
             onDismissRequest = { finish() },
             sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
         ) {
@@ -450,7 +450,7 @@ class QuickAddActivity : FragmentActivity() {
                         label = { Text(d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) },
                         trailingIcon = {
                             Icon(
-                                Icons.Default.Close,
+                                Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.quick_add_date_today),
                                 modifier = Modifier.size(InputChipDefaults.IconSize)
                             )
@@ -478,7 +478,7 @@ class QuickAddActivity : FragmentActivity() {
                         },
                         shapes = IconButtonDefaults.shapes()
                     ) {
-                        Icon(Icons.Default.Calculate, contentDescription = stringResource(R.string.calculator_open))
+                        Icon(Icons.Rounded.Calculate, contentDescription = stringResource(R.string.calculator_open))
                     }
                 },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus)
@@ -546,9 +546,9 @@ class QuickAddActivity : FragmentActivity() {
             AssistChip(
                 onClick = { open = true },
                 label = { Text(stringResource(R.string.quick_add_from, selected.displayLabel)) },
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) }
+                trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) }
             )
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            PennyWiseDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 accounts.forEach { a ->
                     DropdownMenuItem(
                         text = { Text(a.displayLabel) },

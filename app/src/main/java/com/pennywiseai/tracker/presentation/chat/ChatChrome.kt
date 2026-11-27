@@ -19,12 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -33,6 +29,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,8 +42,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -58,13 +53,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.glassFill
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
+import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Send
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.TokenUtils
@@ -118,31 +117,31 @@ fun ChatComposer(
             },
         ),
         trailingIcon = {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            leadingAction?.invoke()
-            FilledIconButton(
-                onClick = onSend,
-                enabled = canSend,
-                modifier = Modifier
-                    .size(Dimensions.Component.minTouchTarget)
-                    .padding(Spacing.xs),
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimensions.Icon.inline),
-                        strokeWidth = Spacing.xxs,
-                    )
-                } else {
-                    Icon(
-                        imageVector = Iconax.Send,
-                        contentDescription = stringResource(R.string.chat_send),
-                        modifier = Modifier
-                            .size(Dimensions.Icon.inline)
-                            .graphicsLayer { scaleX = if (flipSend) -1f else 1f },
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                leadingAction?.invoke()
+                FilledIconButton(
+                    onClick = onSend,
+                    enabled = canSend,
+                    modifier = Modifier
+                        .size(Dimensions.Component.minTouchTarget)
+                        .padding(Spacing.xs),
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(Dimensions.Icon.inline),
+                            strokeWidth = Spacing.xxs,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Iconax.Send,
+                            contentDescription = stringResource(R.string.chat_send),
+                            modifier = Modifier
+                                .size(Dimensions.Icon.inline)
+                                .graphicsLayer { scaleX = if (flipSend) -1f else 1f },
+                        )
+                    }
                 }
             }
-          }
         },
         colors = TextFieldDefaults.colors(
             focusedContainerColor = containerColor,
@@ -165,7 +164,7 @@ fun ChatClearConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+        icon = { Icon(Iconax.Trash, contentDescription = null) },
         title = { Text(stringResource(R.string.chat_clear_confirmation_title)) },
         text = { Text(stringResource(R.string.chat_clear_confirmation_message)) },
         confirmButton = {
@@ -210,8 +209,8 @@ fun TokenLimitWarning(
     }
 
     val icon = when {
-        usagePercent >= 95 -> Icons.Default.Error
-        else -> Icons.Default.Warning
+        usagePercent >= 95 -> Iconax.Danger
+        else -> Iconax.Danger
     }
 
     val message = when {
@@ -298,7 +297,7 @@ fun DeveloperInfoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    Icons.Default.Code,
+                    Iconax.CodeCircle,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -321,7 +320,7 @@ fun DeveloperInfoCard(
                     color = usageColor
                 )
                 Icon(
-                    if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(if (isExpanded) R.string.chat_collapse else R.string.chat_expand),
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant

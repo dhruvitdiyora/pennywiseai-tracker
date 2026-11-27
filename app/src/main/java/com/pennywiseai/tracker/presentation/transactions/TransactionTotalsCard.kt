@@ -1,33 +1,35 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import com.pennywiseai.tracker.R
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.SettingsEthernet
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.icons.iconax.Balance
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -109,20 +111,20 @@ fun TransactionTotalsCard(
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val tiles = buildList {
-                    add(TotalTileData(Icons.AutoMirrored.Filled.TrendingUp, stringResource(R.string.txn_totals_income),
+                    add(TotalTileData(Iconax.ImportArrow01, stringResource(R.string.txn_totals_income),
                         CurrencyFormatter.formatCurrency(income, currency), MaterialTheme.colorScheme.income, incomeAlpha, isEstimated))
-                    add(TotalTileData(Icons.AutoMirrored.Filled.TrendingDown, stringResource(R.string.txn_totals_expenses),
+                    add(TotalTileData(Iconax.ExportArrow01, stringResource(R.string.txn_totals_expenses),
                         CurrencyFormatter.formatCurrency(expenses, currency), MaterialTheme.colorScheme.spending, expenseAlpha, isEstimated))
                     if (extra != null) {
                         val (extraIcon, extraLabel, extraColor) = when (extra.kind) {
-                            ExtraTotalKind.CREDIT -> Triple(Icons.Filled.CreditCard, stringResource(R.string.txn_totals_credit), MaterialTheme.colorScheme.credit)
-                            ExtraTotalKind.TRANSFER -> Triple(Icons.Filled.SwapHoriz, stringResource(R.string.txn_totals_transfer), MaterialTheme.colorScheme.transfer)
-                            ExtraTotalKind.INVESTMENT -> Triple(Icons.AutoMirrored.Filled.ShowChart, stringResource(R.string.txn_totals_invest), MaterialTheme.colorScheme.investment)
+                            ExtraTotalKind.CREDIT -> Triple(Iconax.Card, stringResource(R.string.txn_totals_credit), MaterialTheme.colorScheme.credit)
+                            ExtraTotalKind.TRANSFER -> Triple(Iconax.Transfer, stringResource(R.string.txn_totals_transfer), MaterialTheme.colorScheme.transfer)
+                            ExtraTotalKind.INVESTMENT -> Triple(Iconax.Graph, stringResource(R.string.txn_totals_invest), MaterialTheme.colorScheme.investment)
                         }
                         add(TotalTileData(extraIcon, extraLabel, CurrencyFormatter.formatCurrency(extra.amount, currency), extraColor, expenseAlpha, isEstimated))
                     }
                     val netPrefix = if (netBalance > BigDecimal.ZERO) "+" else ""
-                    add(TotalTileData(Icons.Filled.SettingsEthernet, stringResource(R.string.txn_totals_net),
+                    add(TotalTileData(Iconax.Balance, stringResource(R.string.txn_totals_net),
                         CurrencyFormatter.signed(netPrefix, CurrencyFormatter.formatCurrency(netBalance, currency)), netColor, netAlpha, isEstimated))
                 }
                 // Four tiles in one row squeezed the amounts; two rows of two keep
@@ -250,7 +252,7 @@ private fun CurrencyPickerPill(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Icon(
-                    imageVector = Icons.Default.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(R.string.txn_totals_select_currency),
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -258,10 +260,9 @@ private fun CurrencyPickerPill(
             }
         }
 
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = MaterialTheme.shapes.large
+            onDismissRequest = { expanded = false }
         ) {
             availableCurrencies.forEachIndexed { index, currency ->
                 SelectableDropdownMenuItem(
@@ -275,7 +276,7 @@ private fun CurrencyPickerPill(
                     colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
                     selectedLeadingIcon = {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = Icons.Rounded.Check,
                             contentDescription = null
                         )
                     }

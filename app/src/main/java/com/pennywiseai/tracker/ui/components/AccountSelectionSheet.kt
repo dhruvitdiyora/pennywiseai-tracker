@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import com.pennywiseai.tracker.domain.model.AccountType
-import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,11 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Money
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -28,20 +22,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Home
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
-import com.pennywiseai.tracker.ui.icons.iconax.Home
 
 /**
  * Shared account picker for manual transaction, transfer, and subscription
@@ -98,7 +98,7 @@ fun AccountSelectionSheet(
                     AccountSelectionRow(
                         title = stringResource(R.string.account_selection_manual),
                         subtitle = stringResource(R.string.account_selection_manual_description),
-                        icon = Icons.Default.Block,
+                        icon = Iconax.CloseCircle,
                         isSelected = selectedAccount == null,
                         onClick = { onAccountSelected(null) }
                     )
@@ -222,7 +222,7 @@ private fun AccountSelectionRow(
             trailingContent = if (isSelected) {
                 {
                     Icon(
-                        Icons.Default.Check,
+                        Icons.Rounded.Check,
                         contentDescription = stringResource(R.string.account_selection_selected),
                         tint = primaryContentColor
                     )
@@ -265,10 +265,10 @@ private fun AccountType.localizedDisplayName(): String = when (this) {
 }
 
 private fun AccountType.icon() = when (this) {
-    AccountType.CASH -> Icons.Default.Money
-    AccountType.CREDIT -> Icons.Default.CreditCard
-    AccountType.SAVINGS, AccountType.CURRENT -> Icons.Default.AccountBalance
-    AccountType.LOAN -> Icons.Default.RequestQuote
+    AccountType.CASH -> Iconax.DollarCircle
+    AccountType.CREDIT -> Iconax.Card
+    AccountType.SAVINGS, AccountType.CURRENT -> Iconax.Wallet3
+    AccountType.LOAN -> Iconax.Receipt1
     AccountType.INVESTMENT -> Iconax.StatusUp
     AccountType.PROPERTY -> Iconax.Home
 }

@@ -19,8 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.PeriodFilterChip
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
+import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
@@ -153,7 +153,7 @@ private fun AnalyticsMoreFiltersRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Icon(
-            imageVector = Icons.Default.FilterList,
+            imageVector = Iconax.Filter,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.inline),
             tint = if (active) {
@@ -177,7 +177,7 @@ private fun AnalyticsMoreFiltersRow(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Default.ExpandMore,
+            imageVector = Icons.Rounded.ExpandMore,
             contentDescription = stringResource(
                 if (expanded) R.string.filter_row_collapse else R.string.filter_row_expand
             ),

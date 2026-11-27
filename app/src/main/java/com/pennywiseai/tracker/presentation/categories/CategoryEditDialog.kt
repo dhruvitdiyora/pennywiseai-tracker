@@ -5,8 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +26,8 @@ import com.pennywiseai.tracker.ui.icons.CategoryIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -255,7 +256,7 @@ fun CategoryEditDialog(
                     trailingIcon = if (emoji.isNotEmpty()) {
                         {
                             IconButton(onClick = { emoji = "" }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.category_edit_clear_icon))
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.category_edit_clear_icon))
                             }
                         }
                     } else null,
@@ -348,7 +349,7 @@ fun CategoryEditDialog(
                         shapes = ButtonDefaults.shapes()
                     ) {
                         Icon(
-                            Icons.Default.Delete,
+                            Iconax.Trash,
                             contentDescription = null,
                             modifier = Modifier.size(Dimensions.Icon.small)
                         )

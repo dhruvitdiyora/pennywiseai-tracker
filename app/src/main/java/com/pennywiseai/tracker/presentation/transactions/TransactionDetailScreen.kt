@@ -1,23 +1,50 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import androidx.compose.material3.ButtonDefaults
-import com.pennywiseai.tracker.utils.AppDates
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,54 +70,20 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.domain.loan.LoanOverflow
+import com.pennywiseai.tracker.presentation.add.AddSaveBar
 import com.pennywiseai.tracker.presentation.goals.AddToGoalSheet
 import com.pennywiseai.tracker.presentation.goals.TowardGoalsSection
 import com.pennywiseai.tracker.presentation.goals.TransactionGoalsViewModel
+import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.presentation.split.SplitBillSheet
 import com.pennywiseai.tracker.presentation.split.SplitBillViewModel
 import com.pennywiseai.tracker.presentation.split.SplitSection
 import com.pennywiseai.tracker.presentation.split.canSplit
-
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
-import com.pennywiseai.tracker.presentation.add.AddSaveBar
-import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.SETTLED_HOLD_MILLIS
 import com.pennywiseai.tracker.ui.components.SplitItem
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -99,16 +92,19 @@ import com.pennywiseai.tracker.ui.icons.iconax.Copy
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Split
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
-import com.pennywiseai.tracker.ui.components.SETTLED_HOLD_MILLIS
-import com.pennywiseai.tracker.utils.CurrencyFormatter
-import kotlinx.coroutines.delay
 
 internal fun buildReceiptShareIntent(receiptUri: Uri, subject: String): Intent =
     Intent(Intent.ACTION_SEND).apply {
@@ -277,7 +273,7 @@ fun TransactionDetailScreen(
                         TonalNavigationButton(
                             onClick = { viewModel.cancelEdit() },
                             contentDescription = stringResource(R.string.txn_detail_action_cancel),
-                            icon = Icons.Default.Close
+                            icon = Icons.Rounded.Close
                         )
                     } else {
                         TonalNavigationButton(
@@ -420,7 +416,7 @@ fun TransactionDetailScreen(
             onDismissRequest = { viewModel.hideDeleteDialog() },
             shape = MaterialTheme.shapes.extraLarge,
             iconContentColor = MaterialTheme.colorScheme.error,
-            icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+            icon = { Icon(Iconax.Trash, contentDescription = null) },
             title = { Text(stringResource(R.string.txn_detail_delete_title)) },
             text = {
                 Text(stringResource(R.string.txn_detail_delete_message))
@@ -542,7 +538,7 @@ fun TransactionDetailScreen(
         AlertDialog(
             onDismissRequest = { showUnmarkLoanConfirm = false },
             shape = MaterialTheme.shapes.extraLarge,
-            icon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+            icon = { Icon(Iconax.Transfer, contentDescription = null) },
             title = { Text(stringResource(R.string.txn_detail_unmark_loan_title)) },
             text = {
                 Text(
@@ -612,7 +608,7 @@ fun TransactionDetailScreen(
                     ),
                     shapes = IconButtonDefaults.shapes()
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.txn_detail_close))
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.txn_detail_close))
                 }
             }
         }
@@ -634,13 +630,12 @@ private fun TransactionOverflowMenu(
     Box {
         PeopleTonalActionButton(
             onClick = { expanded = true },
-            icon = Icons.Default.MoreVert,
+            icon = Icons.Rounded.MoreVert,
             contentDescription = stringResource(R.string.txn_detail_more_actions)
         )
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = MaterialTheme.shapes.large
+            onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.txn_detail_menu_add_to_group)) },
@@ -652,7 +647,7 @@ private fun TransactionOverflowMenu(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.goal_add_to_goal)) },
-                leadingIcon = { Icon(Icons.Outlined.Savings, contentDescription = null) },
+                leadingIcon = { Icon(Iconax.WalletMoney, contentDescription = null) },
                 onClick = {
                     expanded = false
                     onAddToGoal()
@@ -661,7 +656,7 @@ private fun TransactionOverflowMenu(
             if (splitLabel != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(splitLabel)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null) },
+                    leadingIcon = { Icon(Iconax.Split, contentDescription = null) },
                     onClick = {
                         expanded = false
                         onSplit()
@@ -678,7 +673,7 @@ private fun TransactionOverflowMenu(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.txn_detail_menu_report_issue)) },
-                leadingIcon = { Icon(Icons.Default.BugReport, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
                 onClick = {
                     expanded = false
                     onReportIssue()
@@ -694,7 +689,7 @@ private fun TransactionOverflowMenu(
                 },
                 leadingIcon = {
                     Icon(
-                        Icons.Default.Delete,
+                        Iconax.Trash,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error
                     )

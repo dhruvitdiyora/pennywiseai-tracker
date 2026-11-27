@@ -18,8 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -74,6 +73,8 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.periodLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AmountPrivacy
@@ -111,7 +112,7 @@ fun ShareStudioScreen(
         title = stringResource(R.string.share_studio_title),
         navigationIcon = {
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.share_studio_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.share_studio_back))
             }
         },
         bottomBar = {
@@ -147,7 +148,7 @@ fun ShareStudioScreen(
                         .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.smd),
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(Icons.Default.Share, contentDescription = null)
+                    Icon(Iconax.Share, contentDescription = null)
                     Text(stringResource(R.string.share_studio_share), modifier = Modifier.padding(start = Spacing.sm))
                 }
             }

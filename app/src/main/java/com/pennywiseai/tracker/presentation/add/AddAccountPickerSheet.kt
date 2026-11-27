@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.add
 
-import com.pennywiseai.tracker.domain.model.AccountType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.formatBalance
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
 import com.pennywiseai.tracker.presentation.transactions.bankBrandColor
@@ -44,17 +44,17 @@ import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.icons.BrandIcons
-import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
+import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.data.database.entity.formatBalance
-import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
-import com.pennywiseai.tracker.ui.icons.iconax.Home
+import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
 
 /**
  * Cashiro-style account picker for the Add screens (single account, both legs
@@ -187,7 +187,7 @@ private fun ManualEntryCard(selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
     ) {
-        TypeGlyph(icon = Icons.Default.Block)
+        TypeGlyph(icon = Iconax.CloseCircle)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.account_selection_manual),
@@ -304,7 +304,7 @@ private fun SelectedBadge(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Default.Check,
+            imageVector = Icons.Rounded.Check,
             contentDescription = stringResource(R.string.account_selection_selected),
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier

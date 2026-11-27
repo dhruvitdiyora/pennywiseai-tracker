@@ -3,8 +3,7 @@ package com.pennywiseai.tracker.ui.components
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -17,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.nameForBuiltin
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -56,7 +57,7 @@ fun CategoryMenuItems(
     if (onAddCategory != null) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.txn_detail_add_category)) },
-            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.medium)) },
+            leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.medium)) },
             onClick = onAddCategory,
             contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
         )
@@ -82,6 +83,6 @@ fun SelectedCategoryIcon(category: CategoryEntity?) {
     if (category != null) {
         CategoryChip(category = category, showText = false, modifier = Modifier.padding(start = Spacing.smd))
     } else {
-        Icon(Icons.Default.Category, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.medium))
+        Icon(Iconax.Category2, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.medium))
     }
 }

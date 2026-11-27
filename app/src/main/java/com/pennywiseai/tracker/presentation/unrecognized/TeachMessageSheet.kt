@@ -19,11 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -33,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -68,6 +65,10 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.notification.BankNotificationConfig
 import com.pennywiseai.tracker.data.repository.SmsInboxReader
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -108,7 +109,7 @@ fun TeachMessageSheet(
     onSave: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
@@ -364,9 +365,9 @@ private fun CurrencyButton(code: String?, onSelect: (String) -> Unit) {
     Box {
         TextButton(onClick = { expanded = true }, shapes = ButtonDefaults.shapes()) {
             Text(code ?: stringResource(R.string.teach_currency))
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        PennyWiseDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             CurrencyFormatter.getSupportedCurrencies().forEach { currency ->
                 DropdownMenuItem(
                     text = { Text("${CurrencyFormatter.getCurrencySymbol(currency)} $currency") },
@@ -410,7 +411,7 @@ fun InboxPickerSheet(
     onPick: (SmsInboxReader.Message) -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -486,7 +487,7 @@ fun TaughtTemplatesSheet(
     onDelete: (MessageTemplate) -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -523,7 +524,7 @@ fun TaughtTemplatesSheet(
                                 )
                             }
                             IconButton(onClick = { onDelete(template) }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.teach_delete_template))
+                                Icon(Iconax.Trash, contentDescription = stringResource(R.string.teach_delete_template))
                             }
                         }
                     }

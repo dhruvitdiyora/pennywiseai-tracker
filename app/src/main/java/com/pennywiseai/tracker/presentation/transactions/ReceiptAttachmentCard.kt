@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +22,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import android.net.Uri
-import com.pennywiseai.tracker.presentation.common.ReceiptPreview
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.presentation.common.ReceiptPreview
 import com.pennywiseai.tracker.ui.components.DashedLine
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
@@ -54,7 +54,7 @@ internal fun ReceiptAttachmentCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Icon(
-                    Icons.Default.Receipt,
+                    Iconax.Receipt1,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.medium),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -74,7 +74,7 @@ internal fun ReceiptAttachmentCard(
                 }
                 IconButton(onClick = onShare) {
                     Icon(
-                        Icons.Default.Share,
+                        Iconax.Share,
                         contentDescription = stringResource(R.string.share_receipt),
                     )
                 }

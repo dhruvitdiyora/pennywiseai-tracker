@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -19,10 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -32,11 +32,27 @@ import java.math.RoundingMode
 
 /** The keys exposed by [NumberPad]. Kept token-based so callers cannot inject arbitrary text. */
 enum class NumberPadKey(val token: String) {
-    CLEAR("AC"), LEFT_PAREN("("), RIGHT_PAREN(")"), MODULO("%"), DIVIDE("÷"),
-    SEVEN("7"), EIGHT("8"), NINE("9"), MULTIPLY("×"),
-    FOUR("4"), FIVE("5"), SIX("6"), SUBTRACT("−"),
-    ONE("1"), TWO("2"), THREE("3"), ADD("+"),
-    ZERO("0"), DECIMAL("."), BACKSPACE(""), EQUALS("=")
+    CLEAR("AC"),
+    LEFT_PAREN("("),
+    RIGHT_PAREN(")"),
+    MODULO("%"),
+    DIVIDE("÷"),
+    SEVEN("7"),
+    EIGHT("8"),
+    NINE("9"),
+    MULTIPLY("×"),
+    FOUR("4"),
+    FIVE("5"),
+    SIX("6"),
+    SUBTRACT("−"),
+    ONE("1"),
+    TWO("2"),
+    THREE("3"),
+    ADD("+"),
+    ZERO("0"),
+    DECIMAL("."),
+    BACKSPACE(""),
+    EQUALS("=")
 }
 
 /** Input state is deliberately independent from Compose, making replacement behavior testable. */
@@ -213,7 +229,7 @@ private fun NumberPadButton(
             modifier = buttonModifier,
             shape = CircleShape,
             contentPadding = ButtonDefaults.ContentPadding
-        ) { Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null) }
+        ) { Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = null) }
         else -> OutlinedButton(
             onClick = onClick,
             modifier = buttonModifier,

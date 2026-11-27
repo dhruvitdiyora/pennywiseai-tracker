@@ -25,10 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -75,8 +71,11 @@ import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotMood
 import com.pennywiseai.tracker.ui.components.mascot.typingGaze
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Copy
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -269,8 +268,8 @@ private fun ChatLinkChip(link: ReplyLink, onClick: () -> Unit) {
         leadingIcon = {
             Icon(
                 when (link) {
-                    is ChatLink -> Icons.AutoMirrored.Filled.ReceiptLong
-                    is PlanLink -> if (link.plan == PlanLink.Plan.BUDGETS) Icons.Default.Savings else Icons.Default.Event
+                    is ChatLink -> Iconax.Receipt1
+                    is PlanLink -> if (link.plan == PlanLink.Plan.BUDGETS) Iconax.WalletMoney else Iconax.Calendar
                 },
                 contentDescription = null,
                 modifier = Modifier.size(AssistChipDefaults.IconSize)
