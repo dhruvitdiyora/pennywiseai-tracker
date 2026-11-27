@@ -8,19 +8,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -43,6 +37,8 @@ import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.achievementDescription
 import com.pennywiseai.tracker.ui.components.achievementName
 import com.pennywiseai.tracker.ui.components.badgeArt
+import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -74,11 +70,8 @@ fun AchievementsScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.achievements_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.achievements_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.achievements_back),
         bottomBar = {
             if (earned.isNotEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
@@ -143,7 +136,7 @@ fun AchievementsScreen(
 @Composable
 private fun Summary(all: List<Achievement>) {
     val earned = all.count { it.earned }
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = Dimensions.Padding.none) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -164,8 +157,9 @@ private fun Summary(all: List<Achievement>) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            LinearProgressIndicator(
-                progress = { if (all.isEmpty()) 0f else earned.toFloat() / all.size },
+            BudgetProgressTrack(
+                progress = if (all.isEmpty()) 0f else earned.toFloat() / all.size,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -212,15 +206,10 @@ private fun AchievementRow(a: Achievement, position: ListItemPosition, onShare: 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    LinearProgressIndicator(
-                        progress = { a.fractionToNext },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(Spacing.xs)
-                            .clip(CircleShape),
+                    BudgetProgressTrack(
+                        progress = a.fractionToNext,
                         color = badgeArt(a.id).hue,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        drawStopIndicator = {},
+                        modifier = Modifier.weight(1f),
                     )
                     Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
