@@ -111,7 +111,10 @@ the real target still reaches 48dp.
 
 Also here: `progressBarHeight` (8dp — one height for budget, loan and download
 tracks), `legendDot` (10dp), `calendarDot` (6dp), `fab` (56dp), `fabBottomInset`,
-`fabScrollClearance`, `hairline` (0.5dp), `dividerThickness`.
+`fabScrollClearance`, `fabStackScrollClearance` (136dp — list bottom padding under a
+two-button FAB stack), `hairline` (0.5dp), `dividerThickness`, and the slider
+metrics `sliderTrackHeight` / `sliderThumbWidth` / `sliderThumbHeight` /
+`sliderThumbGap` (read by `PennyWiseSlider`).
 
 The Floating nav style is a pill of icon-only tabs (`floatingNavHeight` 64dp,
 `floatingNavBottomGap` 12dp above the system bar) with a sliding selected
@@ -355,10 +358,39 @@ width-capped so centred text doesn't wrap into an awkward shape.
 ### `PennyWiseScaffold` / `CustomTitleTopAppBar`
 
 All screens use `PennyWiseScaffold` for consistent system-bar and app-bar
-handling — no raw `Scaffold`. Pass `title` for its plain top bar, or a
-`CustomTitleTopAppBar` through `customTopBar` for the collapsing one. The
-scaffold also takes `snackbarHost`; tab screens under the overlaid nav bar pad
-it by `Dimensions.Component.bottomBarHeight`.
+handling — no raw `Scaffold`. **With a `title` its default bar is the large,
+collapsing `CustomTitleTopAppBar`** (the scaffold wires the scroll behaviours,
+the nested scroll and the frosted blur itself), with Cashiro's tonal back
+button:
+
+```kotlin
+PennyWiseScaffold(
+    title = stringResource(R.string.insights_title),
+    onNavigateBack = onNavigateBack,
+    backContentDescription = stringResource(R.string.insights_back),
+    actions = { /* icon buttons; laid out in a row */ },
+) { padding -> /* scrolling content, padded by `padding` */ }
+```
+
+- `onNavigateBack` + `backContentDescription` draw `TonalNavigationButton`
+  (Iconax back arrow on a `surfaceContainer` disc). A legacy
+  `navigationIcon = { IconButton(…) }` still works and sits on the same disc;
+  move call sites to `onNavigateBack` when touched.
+- `largeTitle = false` opts out to the single-row Material bar (dense tools,
+  full-screen editors). `customTopBar` still replaces the bar (`{}` for none).
+- `hazeState`: pass the screen's own when it already marks a `hazeSource`;
+  otherwise the scaffold marks its content slot.
+- `subtitle` passes through to the large bar (see below).
+
+The scaffold also takes `snackbarHost`; tab screens under the overlaid nav bar
+pad it by `Dimensions.Component.bottomBarHeight`.
+
+**FAB stacks never cover a row.** A screen with floating FABs over a list pads
+the list's end by the whole stack (`Dimensions.Component.fabStackScrollClearance`
+for Export/Sync + Add; Home derives `HomeFabStackClearance` from the same
+tokens) and hides the **whole** stack while scrolling forward with
+`rememberFabStackVisible(listState)` — back on scroll up, at the top and at the
+end. Never hide one button of a stack and leave the other over the content.
 
 - `CustomTitleTopAppBar`'s expanded bar is the M3 Expressive
   `LargeFlexibleTopAppBar`; the collapsed bar is a centred single-row bar.
@@ -371,6 +403,80 @@ it by `Dimensions.Component.bottomBarHeight`.
   period, because its period chip hides when the list scrolls. It shows in
   both bar states and makes the expanded bar one step taller. Don't repeat the
   title or invent data for it; leave it `null` when there's nothing to add.
+
+### `AmountText` — one-line money
+
+Every prominent amount (account carousel balance, detail hero, card totals) is
+`AmountText(text, style, …)`: one line, never wraps or ellipsises, tabular
+figures, and steps its size down (to 40% of the style, never under 8sp) until
+the whole figure fits. Give it a bounded width (`fillMaxWidth()` or
+`weight(1f)`). The text is the already-formatted, currency-tagged string from
+`CurrencyFormatter`. `FittedAmountText` in `presentation/accounts` predates it
+and is the same idea; fold it in when that area is next touched.
+
+### Modals — `PennyWiseBottomSheet`, `PennyWiseAlertDialog`, `PennyWiseConfirmDialog`
+
+Every sheet and dialog is the same material, from `PennyWiseModalDefaults`:
+solid `surface` container, `onSurface` content, no rim or sheen (a modal has its
+own window, so Haze can't blur behind it). Grouped rows inside use
+`surfaceContainerLow`, as cards do on a page.
+
+- **Sheets:** `PennyWiseBottomSheet` is the one sheet. `TxnGlassSheet` is now a
+  thin wrapper over it (expanded, content above the navigation bar).
+- **Dialogs:** `PennyWiseAlertDialog` (Material slots, `shapes.extraLarge`).
+  For the common confirm / delete case use `PennyWiseConfirmDialog(title,
+  confirmLabel, onConfirm, dismissLabel, onDismiss, message = …, destructive =
+  true)`, which puts Cashiro's split `ConnectedButtonPair` in the footer —
+  dismiss half solid `surfaceContainerHighest`, confirm half `primary`, or
+  `errorContainer` when `destructive`. The legacy `Modifier.glassDialog()` now
+  paints the same container; don't use it in new code.
+
+### `IdentityAvatar` — a name's initials on its own colour
+
+People, groups, merchants and subscriptions without a logo get
+`IdentityAvatar(name, size = …, colorHex = userPicked, shape = …)`: initials
+(`identityInitials`) on a stable colour from the identity palette
+(`identityColor(name, dark)`, 14 hues, at least 3:1 against the page and the
+card surfaces in both themes), ink from `bestInk()`. Default shape is
+`MaterialShapes.Cookie9Sided`; stacked rings (Home's people, the subscription
+stack) pass `CircleShape`. A user-picked colour wins; the legacy default
+`#4CAF50` counts as unpicked.
+
+### `NoticeCard` — alerts and suggestions
+
+Home's SMS access, tracking problem, payday, recurring bills, unsorted rows and
+the period review banner are one component: `NoticeCard(icon, title, body =
+…, tone = NoticeTone.Info | Warning | Error | Neutral, actionLabel, onAction,
+secondaryActionLabel, onSecondaryAction, onDismiss, dismissContentDescription)`.
+A `surfaceContainerLow` glass card, a 40dp `IconTile` lead tinted by the tone
+(the only coloured part), title + body in `onSurface` / `onSurfaceVariant`, text
+actions at the end, a rounded close. Use an Iconax glyph. Don't build a new
+coloured banner.
+
+### Menus and chips — `PennyWiseDropdownMenu`, `pennyWiseChipColors`
+
+- `PennyWiseDropdownMenu` is `DropdownMenu` with the app's `shapes.large`
+  corners on the default menu container — every menu matches.
+- **One selected-chip colour**: `pennyWiseChipColors()` — `secondaryContainer` /
+  `onSecondaryContainer` when selected. `ExpressiveFilterChip`, `PeriodFilterChip`
+  and the Filters sheet's chips use it; pass it to any other `FilterChip`.
+- **Date chips** on transaction rows are neutral (`onSurfaceVariant`), not tinted
+  by the transaction type.
+
+### Sliders — `PennyWiseSlider` / `PennyWiseRangeSlider`
+
+Same contract as Material's `Slider` / `RangeSlider`, with the app's look: a
+thin 6dp track (`primary` filled, `secondaryContainer` rest, no stop dots) and
+the Expressive upright 4×28dp handle with a gap. Use them for every slider
+(Filters' amount range uses the range one).
+
+### Account names — `AccountLabels.kt`
+
+Show an account by `account.shownName` (alias, else bank + `maskedAccountDigits`).
+`maskedAccountDigits(last4)` gives "••1234" only when the code ends in digits —
+wallets and named accounts (cash, letter codes) show no "••XXXX". Transfer
+titles use `transferLegName(bank, number, aliases)`; screens provide aliases
+with `LocalAccountAliases` or pass `accountAliases` to `TransactionItem`.
 
 ### Choices and progress (Material 3 Expressive)
 
@@ -481,8 +587,8 @@ it by `Dimensions.Component.bottomBarHeight`.
   resting corners, plus the native press/focus morph to `shapes.large`.
   Static rows stay plain surfaces.
 - **Chips** use the `shapes =` overload (`FilterChipDefaults.shapes()`), which
-  morphs on press and selection. Pass `colors` explicitly; the overload
-  otherwise defaults to tonal colours.
+  morphs on press and selection. Pass `colors = pennyWiseChipColors()`; the
+  overload otherwise defaults to tonal colours.
 - **Single-choice menus** use `SelectableDropdownMenuItem` with
   `MenuDefaults.itemShape(index, count)`, a check in `selectedLeadingIcon`
   and `MenuDefaults.selectableItemColors(containerColor = Color.Transparent)`.
@@ -508,11 +614,34 @@ Material You dynamic colour on Android 12+, a branded Rose Pine palette
 true black. Always use semantic roles — never hard-code a colour.
 
 Custom `ColorScheme` extensions in `theme/Theme.kt`: `success`, `warning`,
-`income`, `expense`, `credit`, `transfer`, `investment`, `loan`. Each picks its
-light/dark base, then `readableOn()` nudges it toward black/white (in Oklab, so
-a red stays a red) just far enough to reach 4.5:1 on that scheme's surfaces.
-Always use these getters, never a `*_dark` / `*_light` constant (the only
-exception is Glance widgets, which have no `ColorScheme`). When something else
+`income`, `expense`, `credit`, `transfer`, `investment`, `loan`, `neutral`, plus
+`spending` (expense red, or `onSurface` with "Red for spending" off). Each picks
+its light/dark base, then `readableOn()` nudges it toward black/white (in Oklab,
+so a red stays a red) just far enough to reach 4.5:1 on that scheme's surfaces.
+Always use these getters. The `*_dark` / `*_light` bases are `internal` to the
+theme module, so app code can't reach them; Glance widgets (no `ColorScheme`)
+read `WidgetSemanticColors`.
+
+| Role | Light base | Dark base | Meaning |
+|---|---|---|---|
+| `income` | `#1B6E2A` | `#81C784` | Money in, with "+" |
+| `expense` | `#B42318` | `#FF8A80` | Spending (via `spending`), problems |
+| `transfer` | `#5B45B0` | `#B7A6F5` | Between own accounts |
+| `neutral` | `#5F6368` | `#B0B3BA` | No direction (adjustments, unknown) |
+| `warning` | `#8A4E00` | `#FFB547` | Getting close, degraded |
+| `credit` | `#A3410A` | `#FF9E64` | Card debt / utilisation |
+| `loan` | `#2F55A4` | `#8FB0FF` | Lent / borrowed |
+| `investment` | `#00695C` | `#5CC5BA` | Holdings |
+
+**Identity palette** (`theme/IdentityColors.kt`): 14 light/dark hues for things
+that need *a* colour but have no meaning — people, groups, merchants without a
+logo. `identityColor(key, dark)` is stable per name (case and spacing
+insensitive); `IdentityAvatar` is the usual way in. `IdentityColorsTest` keeps
+every hue at least 3:1 on the page and card surfaces.
+
+**Settings icon tiles** use the paired light/dark tile colours in `Color.kt`
+(pastel tile + deep glyph in light, deep wash + light glyph in dark); every pair
+clears 3:1 for the glyph in both themes. When something else
 must change with the theme, check `isAppInDarkTheme()`, not
 `isSystemInDarkTheme()`: Appearance can force Light or Dark regardless of the system.
 
@@ -544,6 +673,11 @@ because the same role also renders small labels.
 
 ### Surfaces
 
+- The fallback (non-dynamic) schemes define the **whole** `surfaceContainer*`
+  ramp plus `surfaceBright` / `surfaceDim` — light `#FFFFFF` to `#E2E2E9`
+  (background `#E2E2E9`, surface `#F9F9FF`), dark `#0C0E13` to `#33353A`
+  (background and surface `#111318`). Dark is never pure black unless the user
+  picks AMOLED.
 - **Light ramps** run Lowest (lightest) → Highest (darkest); dark ramps run the
   other way. Equal adjacent tones are fine; a reversed ramp isn't.
 - **AMOLED** is dark-only. `withAmoledSurfaces()` makes background/Lowest true
