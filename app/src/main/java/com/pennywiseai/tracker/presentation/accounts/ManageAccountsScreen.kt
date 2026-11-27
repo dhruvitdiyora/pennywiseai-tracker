@@ -397,9 +397,12 @@ fun ManageAccountsScreen(
                 }
 
                 item(key = "net_worth") {
+                    // Its own bottom gap, like the cards below, so the first
+                    // section header sits closer to its cards than to this row.
                     GroupedRow(
                         position = ListItemPosition.Single,
                         onClick = onNavigateToNetWorth,
+                        modifier = Modifier.padding(bottom = Spacing.md),
                     ) {
                         IconTile(
                             icon = Iconax.Chart2,
