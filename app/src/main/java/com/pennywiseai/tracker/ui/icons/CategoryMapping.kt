@@ -432,7 +432,7 @@ object IconProvider {
         }
 
         val effectiveCategory = if (category.isValidCategoryOverride()) category!!
-            else CategoryMapping.getCategory(merchantName)
+        else CategoryMapping.getCategory(merchantName)
 
         CategoryMapping.emojiFor(effectiveCategory)?.let {
             return IconResource.Emoji(it, CategoryMapping.colorFor(effectiveCategory))
