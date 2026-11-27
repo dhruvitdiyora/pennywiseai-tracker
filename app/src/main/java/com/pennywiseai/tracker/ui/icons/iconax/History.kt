@@ -15,8 +15,8 @@ val Iconax.History: ImageVector
         }
         _History = ImageVector.Builder(
             name = "History",
-            defaultWidth = 192.dp,
-            defaultHeight = 192.dp,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
             viewportWidth = 192f,
             viewportHeight = 192f
         ).apply {

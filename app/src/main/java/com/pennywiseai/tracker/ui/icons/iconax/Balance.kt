@@ -15,8 +15,8 @@ val Iconax.Balance: ImageVector
         }
         _Balance = ImageVector.Builder(
             name = "Balance",
-            defaultWidth = 192.dp,
-            defaultHeight = 192.dp,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
             viewportWidth = 192f,
             viewportHeight = 192f
         ).apply {
