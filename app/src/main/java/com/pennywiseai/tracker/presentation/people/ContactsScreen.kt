@@ -16,11 +16,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,11 +46,10 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.repository.PersonWithSummary
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.ui.components.parseProfileColor
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -173,7 +171,7 @@ internal fun ContactsScreenContent(
                         .background(MaterialTheme.colorScheme.background)
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { LoadingIndicator() }
             }
 
             state.people.isEmpty() && state.query.isBlank() -> {
@@ -246,17 +244,14 @@ internal fun ContactsScreenContent(
     }
 }
 
-/** How strongly the decorative initials show through a contact tile. */
-private const val TILE_WASH_ALPHA = 0.12f
-
 /** How many currency balances a tile spells out before summarising the rest. */
 private const val TILE_MAX_BALANCES = 2
 
 /**
- * One contact as a tile in the contact's own colour: the initials as a large
- * watermark, the name and relationship at the bottom, and the open balance as
- * pills (one per currency, never added together) that stay legible on any
- * colour. The pencil edits the contact; the rest of the tile opens it.
+ * One contact as a glass tile: their identity avatar (the colour they picked,
+ * else their name's own hue), the name and relationship at the bottom, and the
+ * open balance as pills (one per currency, never added together). The pencil
+ * edits the contact; the rest of the tile opens it.
  */
 @Composable
 private fun PersonCard(
@@ -265,19 +260,7 @@ private fun PersonCard(
     onEdit: () -> Unit,
 ) {
     val person = row.person
-    val color = parseProfileColor(person.color, MaterialTheme.colorScheme.primary)
-    // Dark glass like the rest of the app: the contact's colour is a faint wash
-    // over the glass fill and the accent of the initials, never an opaque fill.
-    val scheme = MaterialTheme.colorScheme
-    val onColor = scheme.onSurface
-    val wash = color.copy(alpha = TILE_WASH_ALPHA)
-    val initialsColor = remember(color, scheme.surfaceContainerLow, onColor) {
-        color.legibleOn(
-            background = wash.compositeOver(scheme.surfaceContainerLow),
-            towards = onColor,
-            minContrast = 3f,
-        )
-    }
+    val onColor = MaterialTheme.colorScheme.onSurface
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -287,22 +270,19 @@ private fun PersonCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(wash)
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine * TILE_HEIGHT_MULTIPLIER)
                 .padding(Dimensions.Padding.cardCompact),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = person.initials(),
+                IdentityAvatar(
+                    name = person.name,
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(top = Spacing.sm),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = initialsColor,
-                    maxLines = 1,
+                    size = Dimensions.Icon.avatarLarge,
+                    colorHex = person.color,
                 )
                 IconButton(
                     onClick = onEdit,

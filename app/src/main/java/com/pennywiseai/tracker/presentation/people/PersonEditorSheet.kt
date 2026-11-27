@@ -44,10 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.ui.components.ColorPickerContent
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.icons.iconax.ColorSwatch
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -127,12 +129,7 @@ fun PersonEditorSheet(
             }
 
             // Live preview: the avatar updates with the name and the chosen colour.
-            PersonAvatar(
-                initials = initialsOf(name),
-                color = chosenColor,
-                size = Dimensions.Icon.extraLarge,
-                textStyle = MaterialTheme.typography.headlineMedium,
-            )
+            IdentityAvatar(name = name, size = Dimensions.Icon.extraLarge, colorHex = color)
 
             // Name, phone and notes read as one connected block of fields.
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
@@ -188,13 +185,8 @@ fun PersonEditorSheet(
                             },
                             enabled = !state.isSaving,
                             label = { Text(option) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = scheme.surfaceContainerLow,
-                                selectedContainerColor = scheme.tertiaryContainer,
-                                selectedLabelColor = scheme.onTertiaryContainer,
-                            ),
-                            // The tonal fill is the container; no outline.
-                            border = null,
+                            colors = pennyWiseChipColors(),
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }
