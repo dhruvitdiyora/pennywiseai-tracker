@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -29,10 +31,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.CategoryIcons
+import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.theme.Dimensions
 
 // Shared by the Categories screen and the quick category picker, which the
 // SMS receiver also opens, so these live in ui rather than in the feature.
@@ -47,57 +49,102 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 internal class CategoryTint(val container: Color, val glyph: Color)
 
 @Composable
-internal fun rememberLegibleCategoryTint(category: CategoryEntity): CategoryTint {
-    val scheme = MaterialTheme.colorScheme
-    val card = scheme.surfaceContainerLow
-    val onSurface = scheme.onSurface
-    val raw = CategoryMapping.colorFor(category.name, category.color).withVisibleChroma()
-    return remember(raw, card, onSurface) {
-        val legible = raw.legibleOn(card, towards = onSurface)
+internal fun rememberLegibleCategoryTint(category: CategoryEntity): CategoryTint =
+    rememberLegibleCategoryTint(categoryColor(category.name, category.color))
+
+/** [rememberLegibleCategoryTint] for a colour already resolved, e.g. an `IconResource` tint. */
+@Composable
+internal fun rememberLegibleCategoryTint(
+    color: Color,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+): CategoryTint {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val raw = color.withVisibleChroma()
+    return remember(raw, background, onSurface) {
+        val legible = raw.legibleOn(background, towards = onSurface)
         val container = legible.copy(alpha = TINTED_CONTAINER_ALPHA)
         CategoryTint(
             container = container,
-            glyph = legible.legibleOn(container.compositeOver(card), towards = onSurface),
+            glyph = legible.legibleOn(container.compositeOver(background), towards = onSurface),
         )
     }
 }
 
-/** The category's glyph in a rounded square of its own colour, as in Cashiro. */
+/** Share of a category tile the illustration (or emoji) fills. */
+internal const val CATEGORY_ILLUSTRATION_FRACTION = 0.62f
+
+/**
+ * The one category tile every fallback avatar uses (Categories, pickers,
+ * transaction rows through [BrandIcon]): a circle washed with the category's
+ * own colour, in both themes — never a solid fill with a white glyph.
+ * [content] receives the glyph colour, for the rare vector glyph; illustrated
+ * icons and emoji ignore it.
+ */
+@Composable
+internal fun CategoryTile(
+    color: Color,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    content: @Composable (glyph: Color) -> Unit,
+) {
+    val tint = rememberLegibleCategoryTint(color, background)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(tint.container),
+        contentAlignment = Alignment.Center
+    ) {
+        content(tint.glyph)
+    }
+}
+
+/** The category's illustrated icon (or emoji) on its [CategoryTile]. */
 @Composable
 internal fun CategoryAvatar(
     category: CategoryEntity,
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val tint = rememberLegibleCategoryTint(category)
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(MaterialTheme.shapes.large)
-            .background(tint.container),
-        contentAlignment = Alignment.Center
-    ) {
-        CategoryGlyph(category = category, size = Dimensions.Icon.medium, tint = tint.glyph)
+    CategoryTile(color = categoryColor(category.name, category.color), size = size, modifier = modifier) { glyph ->
+        CategoryGlyph(category = category, size = size * CATEGORY_ILLUSTRATION_FRACTION, tint = glyph)
     }
 }
 
 /**
- * The user's emoji (#760) when one is set, else the category's built-in icon
- * in its own colour. Emoji can't be tinted, so the surrounding container
- * carries the colour.
+ * The user's emoji (#760) when one is set, else the category's illustrated
+ * icon: the one the user picked, the built-in's, or one chosen from the name
+ * ([CategoryIcons.keyFor]). [tint] is unused by both and kept for callers.
  */
 @Composable
 internal fun CategoryGlyph(
     category: CategoryEntity,
     size: Dp,
-    tint: Color,
+    @Suppress("UNUSED_PARAMETER") tint: Color,
 ) {
-    val emoji = category.icon?.takeIf { it.isNotBlank() }
+    val emoji = CategoryIcons.emojiOf(category.icon)
     if (emoji != null) {
         EmojiGlyph(emoji = emoji, box = size)
     } else {
-        CategoryIcon(category = category.name, size = size, tint = tint)
+        IllustratedIcon(key = CategoryIcons.keyFor(category), size = size)
     }
+}
+
+/** One illustrated icon by key; decorative (the category name sits beside it). */
+@Composable
+fun IllustratedIcon(
+    key: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+) {
+    val res = CategoryIcons.resourceOf(key) ?: CategoryIcons.all.getValue(CategoryIcons.neutralKeys.first())
+    Image(
+        painter = painterResource(res),
+        contentDescription = contentDescription,
+        modifier = modifier.size(size),
+    )
 }
 
 /**
