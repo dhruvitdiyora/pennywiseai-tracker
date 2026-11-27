@@ -1,13 +1,19 @@
 package com.pennywiseai.tracker.ui.components
 
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
@@ -30,7 +36,7 @@ fun LoanOverflowDialog(
     onDismiss: () -> Unit
 ) {
     val extraText = CurrencyFormatter.formatCurrency(extra, currency)
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.loan_overflow_title, extraText)) },
         text = {
@@ -38,27 +44,42 @@ fun LoanOverflowDialog(
                 stringResource(
                     if (youPaid) R.string.loan_overflow_message_paid else R.string.loan_overflow_message_received,
                     personName,
-                    extraText
-                )
+                    extraText,
+                ),
             )
         },
+        // Two long, equal-weight answers: stacked full width so neither label wraps
+        // mid-phrase beside the other. Counting it as your own is the default (#831).
         confirmButton = {
-            TextButton(onClick = onFlipDebt, shapes = ButtonDefaults.shapes()) {
-                Text(
-                    if (youPaid) {
-                        stringResource(R.string.loan_overflow_they_owe, personName)
-                    } else {
-                        stringResource(R.string.loan_overflow_i_owe, personName)
-                    }
-                )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                Button(
+                    onClick = onCountAsOwn,
+                    modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(
+                        stringResource(if (youPaid) R.string.loan_overflow_own_spend else R.string.loan_overflow_own_income),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = onFlipDebt,
+                    modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(
+                        if (youPaid) {
+                            stringResource(R.string.loan_overflow_they_owe, personName)
+                        } else {
+                            stringResource(R.string.loan_overflow_i_owe, personName)
+                        },
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onCountAsOwn, shapes = ButtonDefaults.shapes()) {
-                Text(
-                    stringResource(if (youPaid) R.string.loan_overflow_own_spend else R.string.loan_overflow_own_income)
-                )
-            }
-        }
     )
 }

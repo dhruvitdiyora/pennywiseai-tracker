@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.loans
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,6 +50,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseSegmentedSwitcher
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
@@ -97,6 +103,7 @@ fun LoansScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(lazyListState)
     val openAddEntry = { viewModel.showAddEntrySheet(true) }
 
     var expandedPeople by remember { mutableStateOf(setOf<String>()) }
@@ -132,7 +139,12 @@ fun LoansScreen(
             )
         },
         floatingActionButton = {
-            if (!uiState.isLoading && !isEmpty) {
+            // Hidden while scrolling forward so it never rests on a row's amount.
+            AnimatedVisibility(
+                visible = !uiState.isLoading && !isEmpty && fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 PeopleExtendedFab(
                     label = stringResource(R.string.lend_borrow_add),
                     onClick = openAddEntry,
@@ -150,7 +162,7 @@ fun LoansScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    LoadingIndicator()
                 }
             }
 
@@ -193,7 +205,7 @@ fun LoansScreen(
                         start = Dimensions.Padding.content,
                         end = Dimensions.Padding.content,
                         top = Dimensions.Padding.content + paddingValues.calculateTopPadding(),
-                        bottom = paddingValues.calculateBottomPadding() + Dimensions.Component.fabScrollClearance,
+                        bottom = paddingValues.calculateBottomPadding() + Dimensions.Component.fabStackScrollClearance,
                     ),
                     // Person rows sit 2dp apart as one connected list (Cashiro's grouped
                     // geometry); the summary, switcher and search carry their own gap.
@@ -301,18 +313,12 @@ private fun loanFaces(
     contacts: Map<Long, LoanContactStyle>,
     owedToYou: Boolean,
 ): List<LoanAvatarFace> {
-    val accent = if (owedToYou) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.secondary
-    }
     return people
         .filter { person -> person.net.values.any { it.isOwedToYou == owedToYou } }
         .map { person ->
             LoanAvatarFace(
                 name = person.name,
                 contact = person.personId?.let { contacts[it] },
-                accent = accent,
             )
         }
 }

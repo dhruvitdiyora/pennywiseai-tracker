@@ -15,14 +15,15 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +51,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseSegmentedSwitcher
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -331,18 +334,21 @@ private fun LoanAmountInput(
                 border = null,
                 modifier = Modifier.semantics { contentDescription = "$currencyLabel, $currency" },
             )
-            DropdownMenu(
+            PennyWiseDropdownMenu(
                 expanded = currencyMenuExpanded,
                 onDismissRequest = { currencyMenuExpanded = false },
-                shape = MaterialTheme.shapes.large,
             ) {
-                currencies.forEach { code ->
-                    DropdownMenuItem(
+                currencies.forEachIndexed { index, code ->
+                    SelectableDropdownMenuItem(
+                        selected = code == currency,
                         text = { Text("${CurrencyFormatter.getCurrencySymbol(code)} $code") },
                         onClick = {
                             onCurrencyChange(code)
                             currencyMenuExpanded = false
                         },
+                        selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
+                        shapes = MenuDefaults.itemShape(index, currencies.size),
+                        colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
                     )
                 }
             }

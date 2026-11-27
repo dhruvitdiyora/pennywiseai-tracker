@@ -64,7 +64,6 @@ internal fun SettleUpSheet(
             LoanPersonAvatar(
                 name = person.name,
                 contact = contact,
-                accent = person.accentColor(),
                 size = Dimensions.Icon.avatarLarge,
             )
             LoanSheetTitle(title = stringResource(R.string.loans_settle_up_title, person.name))
