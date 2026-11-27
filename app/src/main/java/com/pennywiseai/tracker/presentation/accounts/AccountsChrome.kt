@@ -275,7 +275,8 @@ internal fun AccountPickerField(
                     text = label,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = scheme.primary,
+                    // The unfocused label colour of the text fields it stands beside.
+                    color = scheme.onSurfaceVariant,
                 )
                 Text(
                     text = value,

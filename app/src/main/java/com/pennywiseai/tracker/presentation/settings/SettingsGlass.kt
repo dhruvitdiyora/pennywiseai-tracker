@@ -187,7 +187,7 @@ internal fun GlassPreferenceSwitch(
                     LocalContentColor provides MaterialTheme.colorScheme.secondary
                 ) { leadingIcon() }
             }
-            RowLabels(title = title, subtitle = subtitle.ifBlank { null })
+            RowLabels(title = title, subtitle = subtitle.ifBlank { null }, titleMaxLines = 2, subtitleMaxLines = 3)
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,

@@ -143,9 +143,6 @@ internal enum class SubscriptionDueStatusKind {
 /** Fill alpha for a swipeable glass row, so the swipe colour behind can't tint through. */
 private const val SWIPE_ROW_FILL_ALPHA = 1f
 
-/** A row's amount column may take at most this share against the content column's 1. */
-private const val AMOUNT_COLUMN_WEIGHT = 0.6f
-
 internal data class SubscriptionDueStatus(
     val kind: SubscriptionDueStatusKind,
     val date: LocalDate? = null,
@@ -1189,7 +1186,7 @@ internal fun SwipeableSubscriptionItem(
                         // Capped below the content column, so a long figure shrinks
                         // to fit instead of squeezing the name and pills.
                         Column(
-                            modifier = Modifier.weight(AMOUNT_COLUMN_WEIGHT, fill = false),
+                            modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
                             horizontalAlignment = Alignment.End
                         ) {
                             if (convertedAmount != null && displayCurrency != null) {

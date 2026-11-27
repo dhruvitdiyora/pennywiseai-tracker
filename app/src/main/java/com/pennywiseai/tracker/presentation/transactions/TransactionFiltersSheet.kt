@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -171,6 +174,11 @@ internal fun TransactionFiltersSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    // Android 8 and older focus a new window's first focusable, here
+                    // the amount slider's thumb, which scrolled the sheet open past
+                    // its Period header. Only a tap (Enter) focuses something.
+                    .focusProperties { onEnter = { if (requestedFocusDirection != FocusDirection.Enter) cancelFocusChange() } }
+                    .focusGroup()
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -637,7 +645,9 @@ private fun CategoryTile(
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (marked) FontWeight.Bold else FontWeight.Normal,
             color = if (marked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            // Two lines for a name of several words (one cut "All categories" to
+            // a few letters); a single long word keeps one line rather than split.
+            maxLines = if (' ' in name.trim()) 2 else 1,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),

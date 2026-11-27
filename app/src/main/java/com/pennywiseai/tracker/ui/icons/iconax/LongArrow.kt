@@ -15,8 +15,8 @@ val Iconax.LongArrow: ImageVector
         }
         _LongArrow = ImageVector.Builder(
             name = "LongArrow",
-            defaultWidth = 192.dp,
-            defaultHeight = 192.dp,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
             viewportWidth = 192f,
             viewportHeight = 192f
         ).apply {
