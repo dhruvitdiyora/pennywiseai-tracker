@@ -23,9 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -45,10 +42,9 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleSearchField
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.PennyWiseSegmentedSwitcher
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -97,8 +93,6 @@ fun LoansScreen(
     viewModel: LoansViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
-    val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
@@ -113,31 +107,19 @@ fun LoansScreen(
 
     val isEmpty = uiState.activeLoans.isEmpty() && uiState.settledLoans.isEmpty()
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
+    PennyWiseScaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehaviorSmall,
-                scrollBehaviorLarge = scrollBehaviorLarge,
-                title = stringResource(R.string.loans_title),
-                hasBackButton = true,
-                navigationContent = {
-                    TonalNavigationButton(
-                        onClick = onNavigateBack,
-                        contentDescription = stringResource(R.string.accounts_back)
-                    )
-                },
-                actionContent = {
-                    PeopleTonalActionButton(
-                        onClick = onNavigateToContacts,
-                        icon = Iconax.Profile2User,
-                        contentDescription = stringResource(R.string.people_open_contacts),
-                    )
-                },
-                hazeState = hazeState
+        title = stringResource(R.string.loans_title),
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.accounts_back),
+        actions = {
+            PeopleTonalActionButton(
+                onClick = onNavigateToContacts,
+                icon = Iconax.Profile2User,
+                contentDescription = stringResource(R.string.people_open_contacts),
             )
         },
+        hazeState = hazeState,
         floatingActionButton = {
             // Hidden while scrolling forward so it never rests on a row's amount.
             AnimatedVisibility(

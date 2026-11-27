@@ -25,12 +25,10 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -41,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,12 +59,11 @@ import com.pennywiseai.tracker.presentation.people.LiftedHeaderAvatarSize
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.ui.components.AmountText
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.SubtitleTag
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.IconTile
@@ -102,8 +98,6 @@ fun LoanDetailScreen(
     viewModel: LoanDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
-    val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
     // The record-payment button carries its label only while the list is at the top.
@@ -124,36 +118,24 @@ fun LoanDetailScreen(
 
     val loan = uiState.loan
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
+    PennyWiseScaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehaviorSmall,
-                scrollBehaviorLarge = scrollBehaviorLarge,
-                title = loan?.personName ?: stringResource(R.string.loan_detail_title_fallback),
-                hasBackButton = true,
-                navigationContent = {
-                    TonalNavigationButton(
-                        onClick = onNavigateBack,
-                        contentDescription = stringResource(R.string.accounts_back)
-                    )
-                },
-                actionContent = {
-                    if (loan != null) {
-                        LoanOverflowMenu(
-                            loan = loan,
-                            onSetExpectedReturn = { viewModel.showEditAmountDialog() },
-                            onSettle = { viewModel.showSettleDialog() },
-                            onReopen = { viewModel.reopenLoan() },
-                            onDelete = { viewModel.showDeleteDialog() },
-                        )
-                    }
-                },
-                hazeState = hazeState
-            )
+        title = loan?.personName ?: stringResource(R.string.loan_detail_title_fallback),
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.accounts_back),
+        actions = {
+            if (loan != null) {
+                LoanOverflowMenu(
+                    loan = loan,
+                    onSetExpectedReturn = { viewModel.showEditAmountDialog() },
+                    onSettle = { viewModel.showSettleDialog() },
+                    onReopen = { viewModel.reopenLoan() },
+                    onDelete = { viewModel.showDeleteDialog() },
+                )
+            }
         },
+        hazeState = hazeState,
         floatingActionButton = {
             if (loan?.status == LoanStatus.ACTIVE) {
                 PeopleExtendedFab(
@@ -174,7 +156,7 @@ fun LoanDetailScreen(
             ) {
                 LoadingIndicator()
             }
-            return@Scaffold
+            return@PennyWiseScaffold
         }
 
         LazyColumn(
