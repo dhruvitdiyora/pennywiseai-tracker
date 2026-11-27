@@ -13,30 +13,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -45,8 +36,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -58,15 +47,22 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.glassFill
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
+import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Send
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.TokenUtils
 
 /**
@@ -118,31 +114,31 @@ fun ChatComposer(
             },
         ),
         trailingIcon = {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            leadingAction?.invoke()
-            FilledIconButton(
-                onClick = onSend,
-                enabled = canSend,
-                modifier = Modifier
-                    .size(Dimensions.Component.minTouchTarget)
-                    .padding(Spacing.xs),
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimensions.Icon.inline),
-                        strokeWidth = Spacing.xxs,
-                    )
-                } else {
-                    Icon(
-                        imageVector = Iconax.Send,
-                        contentDescription = stringResource(R.string.chat_send),
-                        modifier = Modifier
-                            .size(Dimensions.Icon.inline)
-                            .graphicsLayer { scaleX = if (flipSend) -1f else 1f },
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                leadingAction?.invoke()
+                FilledIconButton(
+                    onClick = onSend,
+                    enabled = canSend,
+                    modifier = Modifier
+                        .size(Dimensions.Component.minTouchTarget)
+                        .padding(Spacing.xs),
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(Dimensions.Icon.inline),
+                            strokeWidth = Spacing.xxs,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Iconax.Send,
+                            contentDescription = stringResource(R.string.chat_send),
+                            modifier = Modifier
+                                .size(Dimensions.Icon.inline)
+                                .graphicsLayer { scaleX = if (flipSend) -1f else 1f },
+                        )
+                    }
                 }
             }
-          }
         },
         colors = TextFieldDefaults.colors(
             focusedContainerColor = containerColor,
@@ -163,26 +159,15 @@ fun ChatClearConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
-        title = { Text(stringResource(R.string.chat_clear_confirmation_title)) },
-        text = { Text(stringResource(R.string.chat_clear_confirmation_message)) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            ) {
-                Text(stringResource(R.string.chat_clear_action))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.chat_cancel))
-            }
-        },
+    PennyWiseConfirmDialog(
+        title = stringResource(R.string.chat_clear_confirmation_title),
+        message = stringResource(R.string.chat_clear_confirmation_message),
+        icon = Iconax.Trash,
+        confirmLabel = stringResource(R.string.chat_clear_action),
+        onConfirm = onConfirm,
+        dismissLabel = stringResource(R.string.chat_cancel),
+        onDismiss = onDismiss,
+        destructive = true,
     )
 }
 
@@ -197,21 +182,11 @@ fun TokenLimitWarning(
     onClearChat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = when {
-        usagePercent >= 95 -> MaterialTheme.colorScheme.errorContainer
-        usagePercent >= 90 -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.secondaryContainer
-    }
-
-    val contentColor = when {
-        usagePercent >= 95 -> MaterialTheme.colorScheme.onErrorContainer
-        usagePercent >= 90 -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onSecondaryContainer
-    }
-
-    val icon = when {
-        usagePercent >= 95 -> Icons.Default.Error
-        else -> Icons.Default.Warning
+    // The house notice: error when it's about to run out, warning from 90%, neutral below.
+    val tone = when {
+        usagePercent >= 95 -> NoticeTone.Error
+        usagePercent >= 90 -> NoticeTone.Warning
+        else -> NoticeTone.Neutral
     }
 
     val message = when {
@@ -220,47 +195,14 @@ fun TokenLimitWarning(
         else -> stringResource(R.string.chat_memory_usage, usagePercent)
     }
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = glassFill(backgroundColor, blurLive = false),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(Dimensions.Icon.medium)
-                )
-                Spacer(modifier = Modifier.width(Spacing.sm))
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor
-                )
-            }
-            if (usagePercent >= 90) {
-                TextButton(
-                    onClick = onClearChat,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = contentColor
-                    )
-                ) {
-                    Text(stringResource(R.string.chat_clear), fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
+    NoticeCard(
+        icon = Iconax.Danger,
+        title = message,
+        tone = tone,
+        actionLabel = if (usagePercent >= 90) stringResource(R.string.chat_clear) else null,
+        onAction = if (usagePercent >= 90) onClearChat else null,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 /**
@@ -278,7 +220,7 @@ fun DeveloperInfoCard(
     }
     val usageColor = when (usageHint) {
         "critical" -> MaterialTheme.colorScheme.error
-        "warning" -> MaterialTheme.colorScheme.tertiary
+        "warning" -> MaterialTheme.colorScheme.warning
         else -> MaterialTheme.colorScheme.primary
     }
 
@@ -298,7 +240,7 @@ fun DeveloperInfoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    Icons.Default.Code,
+                    Iconax.CodeCircle,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -321,7 +263,7 @@ fun DeveloperInfoCard(
                     color = usageColor
                 )
                 Icon(
-                    if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(if (isExpanded) R.string.chat_collapse else R.string.chat_expand),
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -371,7 +313,7 @@ fun DeveloperInfoCard(
                         .height(Spacing.xs)
                         .clip(CircleShape),
                     color = usageColor,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     drawStopIndicator = {}
                 )
 

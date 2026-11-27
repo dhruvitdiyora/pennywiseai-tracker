@@ -6,17 +6,14 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +24,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.Column
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
-import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.icons.iconax.Copy
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.yellow_dark
-import com.pennywiseai.tracker.ui.theme.yellow_light
+import com.pennywiseai.tracker.ui.theme.warning
 
 /**
  * The "Support development" tip-jar dialog. Shared so both the Settings entry
@@ -52,7 +47,7 @@ fun SupportDevelopmentDialog(onDismiss: () -> Unit) {
 
     PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.Favorite, contentDescription = null, tint = yellow_dark) },
+        icon = { Icon(Icons.Rounded.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.warning) },
         title = { Text(stringResource(R.string.support_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -78,7 +73,7 @@ fun SupportDevelopmentDialog(onDismiss: () -> Unit) {
                         Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
                     }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
-                            Icons.Default.ContentCopy,
+                            Iconax.Copy,
                             contentDescription = stringResource(R.string.support_copy_upi_id)
                         )
                     }
@@ -111,38 +106,14 @@ fun SupportNudgeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PennyWiseCardV2(
+    // The house notice card: glass, one tinted tile, neutral text, in both themes.
+    NoticeCard(
+        icon = Icons.Rounded.Favorite,
+        title = stringResource(R.string.support_nudge_body),
+        tone = NoticeTone.Info,
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = yellow_light),
         modifier = modifier.fillMaxWidth(),
-        contentPadding = Spacing.md,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-        ) {
-            Icon(
-                Icons.Default.Favorite,
-                contentDescription = null,
-                tint = yellow_dark,
-                modifier = Modifier.size(Dimensions.Icon.small)
-            )
-            Text(
-                text = stringResource(R.string.support_nudge_body),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = yellow_dark,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = yellow_dark,
-                modifier = Modifier.size(Dimensions.Icon.small)
-            )
-        }
-    }
+    )
 }
 
 /**

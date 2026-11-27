@@ -1,32 +1,33 @@
 package com.pennywiseai.tracker.ui.components
 
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
-import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 
 data class SplitItem(
     val id: Long = 0,
@@ -128,7 +129,7 @@ fun SplitEditor(
                 enabled = availableCategories.size > splits.size,
                 shapes = ButtonDefaults.shapes()
             ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                 Spacer(modifier = Modifier.width(Spacing.xs))
                 Text(stringResource(R.string.split_editor_add))
             }
@@ -147,14 +148,14 @@ fun SplitEditor(
                 ) {
                     if (isBalanced) {
                         Icon(
-                            Icons.Default.Check,
+                            Icons.Rounded.Check,
                             contentDescription = stringResource(R.string.split_editor_balanced),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(Dimensions.Icon.medium)
                         )
                     } else {
                         Icon(
-                            Icons.Default.Warning,
+                            Iconax.Danger,
                             contentDescription = stringResource(R.string.split_editor_not_balanced),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(Dimensions.Icon.medium)
@@ -313,7 +314,7 @@ private fun SplitRow(
                 shapes = IconButtonDefaults.shapes()
             ) {
                 Icon(
-                    Icons.Default.Close,
+                    Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.split_editor_remove),
                     tint = if (canRemove) {
                         MaterialTheme.colorScheme.error

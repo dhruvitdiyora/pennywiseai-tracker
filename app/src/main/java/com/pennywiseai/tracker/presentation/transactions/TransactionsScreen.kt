@@ -1,95 +1,106 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
+import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material3.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
-import android.view.HapticFeedbackConstants
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import kotlinx.coroutines.launch
-import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
-import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.*
-import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import androidx.compose.foundation.shape.CircleShape
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
+import com.pennywiseai.tracker.ui.icons.iconax.Filter
+import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.*
-import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.DateRangeUtils
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -113,7 +124,7 @@ fun TransactionsScreen(
     // New parameters for budget navigation
     initialStartDateEpochDay: Long? = null,
     initialEndDateEpochDay: Long? = null,
-    initialCategories: String? = null,  // Comma-separated category names
+    initialCategories: String? = null, // Comma-separated category names
     initialTransactionType: String? = null,
     viewModel: TransactionsViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {},
@@ -191,9 +202,9 @@ fun TransactionsScreen(
 
     val primaryVisibleCurrency = availableCurrencies.firstOrNull() ?: selectedCurrency
     val hasCurrencyFilter = !isUnifiedMode &&
-            availableCurrencies.size > 1 &&
-            !selectedCurrency.equals(primaryVisibleCurrency, ignoreCase = true)
-    
+        availableCurrencies.size > 1 &&
+        !selectedCurrency.equals(primaryVisibleCurrency, ignoreCase = true)
+
     // Check if any filter is active (for showing "Clear all" button)
     val hasAnyActiveFilter = searchQuery.isNotEmpty() ||
         selectedPeriod != TimePeriod.THIS_MONTH ||
@@ -243,7 +254,7 @@ fun TransactionsScreen(
     val collapseTransactionHeader by remember(collapseThresholdPx) {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 ||
-                    listState.firstVisibleItemScrollOffset > collapseThresholdPx
+                listState.firstVisibleItemScrollOffset > collapseThresholdPx
         }
     }
 
@@ -305,7 +316,7 @@ fun TransactionsScreen(
             )
         }
     }
-    
+
     // Handle delete undo snackbar
     val deletedMessage = stringResource(R.string.txn_list_deleted)
     val undoLabel = stringResource(R.string.txn_list_undo)
@@ -313,7 +324,7 @@ fun TransactionsScreen(
         deletedTransaction?.let { transaction ->
             // Clear the state immediately to prevent re-triggering
             viewModel.clearDeletedTransaction()
-            
+
             scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = deletedMessage,
@@ -327,7 +338,7 @@ fun TransactionsScreen(
             }
         }
     }
-    
+
     // Focus search field if requested
     LaunchedEffect(focusSearch) {
         if (focusSearch) {
@@ -335,7 +346,7 @@ fun TransactionsScreen(
             keyboardController?.show()
         }
     }
-    
+
     // Clear snackbar when navigating away
     DisposableEffect(Unit) {
         onDispose {
@@ -363,7 +374,7 @@ fun TransactionsScreen(
     if (navDock != null) {
         DockNavAction(
             NavDockAction(
-                icon = Icons.Default.Add,
+                icon = Icons.Rounded.Add,
                 contentDescription = stringResource(R.string.txn_list_add_transaction),
                 onClick = onAddTransactionClick
             )
@@ -413,7 +424,7 @@ fun TransactionsScreen(
                                 ),
                             ) {
                                 Icon(
-                                    Icons.Default.SelectAll,
+                                    Icons.Rounded.SelectAll,
                                     contentDescription = stringResource(R.string.txn_list_select_all),
                                     modifier = Modifier.size(Dimensions.Icon.inline)
                                 )
@@ -426,7 +437,7 @@ fun TransactionsScreen(
                                 ),
                             ) {
                                 Icon(
-                                    Icons.Default.Delete,
+                                    Iconax.Trash,
                                     contentDescription = stringResource(R.string.txn_list_delete_selected),
                                     modifier = Modifier.size(Dimensions.Icon.inline)
                                 )
@@ -451,7 +462,7 @@ fun TransactionsScreen(
                         if (navDock != null && uiState.transactions.isNotEmpty()) {
                             IconButton(onClick = { showExportDialog = true }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(
-                                    imageVector = Icons.Default.FileDownload,
+                                    imageVector = Iconax.ExportArrow02,
                                     contentDescription = stringResource(R.string.txn_list_export_csv)
                                 )
                             }
@@ -471,7 +482,7 @@ fun TransactionsScreen(
                         onClick = { editMenuOpen = true },
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        icon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                        icon = { Icon(Iconax.Edit2, contentDescription = null) },
                         text = {
                             Text(
                                 text = stringResource(R.string.txn_list_edit_selected, selectedIds.size),
@@ -479,76 +490,77 @@ fun TransactionsScreen(
                             )
                         },
                     )
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = editMenuOpen,
                         onDismissRequest = { editMenuOpen = false },
                     ) {
                         // Multi-field batch edit: category, date, time, note, tags.
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.batch_edit_menu)) },
-                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
                             onClick = { editMenuOpen = false; showBatchEditSheet = true },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.txn_list_change_category)) },
-                            leadingIcon = { Icon(Icons.Default.Category, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Category2, contentDescription = null) },
                             onClick = { editMenuOpen = false; showBulkCategorySheet = true },
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.txn_list_add_to_group)) },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Folder2, contentDescription = null) },
                             onClick = { editMenuOpen = false; showBulkGroupSheet = true },
                         )
                         // Link exactly two selected rows as a transfer (#614).
                         if (selectedIds.size == 2) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.txn_list_mark_as_transfer)) },
-                                leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                                leadingIcon = { Icon(Iconax.Transfer, contentDescription = null) },
                                 onClick = { editMenuOpen = false; viewModel.bulkMarkAsTransfer() },
                             )
                         }
                     }
                 }
             } else
-            AnimatedVisibility(
-                visible = showFabStack,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
-            ) {
-            Column(
-                modifier = Modifier.padding(bottom = bottomBarClearance),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                // Export FAB (only show if transactions exist): a small tonal
-                // button stacked above the primary add action.
-                if (uiState.transactions.isNotEmpty()) {
-                    SmallFloatingActionButton(
-                        onClick = { showExportDialog = true },
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                AnimatedVisibility(
+                    visible = showFabStack,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(bottom = bottomBarClearance),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.FileDownload,
-                            contentDescription = stringResource(R.string.txn_list_export_csv),
-                            modifier = Modifier.size(Dimensions.Icon.medium)
-                        )
+                        // Export FAB (only show if transactions exist): a small tonal
+                        // button stacked above the primary add action.
+                        if (uiState.transactions.isNotEmpty()) {
+                            SmallFloatingActionButton(
+                                onClick = { showExportDialog = true },
+                                // A secondary action: neutral, so the primary Add stays the one accent.
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ) {
+                                Icon(
+                                    imageVector = Iconax.ExportArrow02,
+                                    contentDescription = stringResource(R.string.txn_list_export_csv),
+                                    modifier = Modifier.size(Dimensions.Icon.medium)
+                                )
+                            }
+                        }
+
+                        // Add Transaction FAB
+                        FloatingActionButton(
+                            onClick = onAddTransactionClick,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = stringResource(R.string.txn_list_add_transaction)
+                            )
+                        }
                     }
                 }
-
-                // Add Transaction FAB
-                FloatingActionButton(
-                    onClick = onAddTransactionClick,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.txn_list_add_transaction)
-                    )
-                }
-            }
-            }
         }
     ) { paddingValues ->
         Column(
@@ -557,253 +569,244 @@ fun TransactionsScreen(
                 .hazeSource(hazeState)
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-        UnifiedTransactionFilterHeader(
-            searchQuery = searchQuery,
-            selectedPeriod = selectedPeriod,
-            customDateRangeSelected = customDateRange != null,
-            customRangeLabel = customRangeLabel,
-            budgetCycleStartDay = budgetCycleStartDay,
-            // The period has its own inline chips, so "More Filters" counts
-            // everything else the unified sheet can narrow by.
-            moreFilterCount = committedFilterDraft.activeFilterCount -
-                if (periodFilterActive) 1 else 0,
-            hasAnyActiveFilter = hasAnyActiveFilter,
-            showSortMenu = showSortMenu,
-            collapsed = collapseTransactionHeader,
-            sortOption = sortOption,
-            onSearchQueryChange = viewModel::updateSearchQuery,
-            onSortClick = { showSortMenu = true },
-            onSortDismiss = { showSortMenu = false },
-            onSortSelected = { option ->
-                viewModel.setSortOption(option)
-                showSortMenu = false
-            },
-            onPeriodSelected = { period ->
-                if (period == TimePeriod.CUSTOM) {
-                    // Keep the current period until the user confirms dates.
-                    showCustomRangePicker = true
-                } else {
-                    viewModel.selectPeriod(period)
-                    // Drop a leftover custom range so it no longer counts as an
-                    // active filter once a preset period is chosen again.
-                    if (customDateRange != null) viewModel.clearCustomDateRange()
-                }
-            },
-            onFiltersClick = { showFiltersSheet = true },
-            onResetFilters = viewModel::resetFilters,
-            focusRequester = searchFocusRequester,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = Spacing.sm)
-        )
-        
-        // Transaction List
-        when {
-            uiState.isLoading -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = Dimensions.Padding.content,
-                        end = Dimensions.Padding.content,
-                        top = Spacing.md,
-                        bottom = paddingValues.calculateBottomPadding() + bottomBarClearance
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-                ) {
-                    item {
-                        TransactionTotalsCard(
-                            income = filteredTotals.income,
-                            expenses = filteredTotals.expenses,
-                            netBalance = filteredTotals.netBalance,
-                            currency = selectedCurrency,
-                            availableCurrencies = availableCurrencies,
-                            onCurrencySelected = { viewModel.selectCurrency(it) },
-                            isUnifiedMode = isUnifiedMode,
-                            isLoading = true,
-                            modifier = Modifier.padding(bottom = Spacing.sm)
-                        )
+            UnifiedTransactionFilterHeader(
+                searchQuery = searchQuery,
+                selectedPeriod = selectedPeriod,
+                customDateRangeSelected = customDateRange != null,
+                customRangeLabel = customRangeLabel,
+                budgetCycleStartDay = budgetCycleStartDay,
+                // The period has its own inline chips, so "More Filters" counts
+                // everything else the unified sheet can narrow by.
+                moreFilterCount = committedFilterDraft.activeFilterCount -
+                    if (periodFilterActive) 1 else 0,
+                hasAnyActiveFilter = hasAnyActiveFilter,
+                showSortMenu = showSortMenu,
+                collapsed = collapseTransactionHeader,
+                sortOption = sortOption,
+                onSearchQueryChange = viewModel::updateSearchQuery,
+                onSortClick = { showSortMenu = true },
+                onSortDismiss = { showSortMenu = false },
+                onSortSelected = { option ->
+                    viewModel.setSortOption(option)
+                    showSortMenu = false
+                },
+                onPeriodSelected = { period ->
+                    if (period == TimePeriod.CUSTOM) {
+                        // Keep the current period until the user confirms dates.
+                        showCustomRangePicker = true
+                    } else {
+                        viewModel.selectPeriod(period)
+                        // Drop a leftover custom range so it no longer counts as an
+                        // active filter once a preset period is chosen again.
+                        if (customDateRange != null) viewModel.clearCustomDateRange()
                     }
-                    items(8) {
-                        TransactionItemSkeleton()
-                    }
-                }
-            }
-            uiState.transactions.isEmpty() -> {
-                EmptyTransactionsState(
-                    searchQuery = searchQuery,
-                    selectedPeriod = selectedPeriod,
-                    onAddClick = onAddTransactionClick
-                )
-            }
-            else -> {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().overScrollVertical(),
-                    contentPadding = PaddingValues(
-                        start = Dimensions.Padding.content,
-                        end = Dimensions.Padding.content,
-                        top = Spacing.md,
-                        bottom = paddingValues.calculateBottomPadding() + bottomBarClearance +
-                            fabStackClearance
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
-                    flingBehavior = rememberOverscrollFlingBehavior { listState }
-                ) {
-                    stickyHeader {
-                        Surface(
-                            // Match the Scaffold's `background` so AMOLED-style
-                            // themes (true-black bg + tinted surface) don't paint
-                            // a visible slab behind the sticky totals card.
-                            color = MaterialTheme.colorScheme.background,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            // In selection mode the sticky card shows the totals of
-                            // just the selected rows (#634); otherwise the filtered-list
-                            // totals. The fourth tile is picked by [extraTotalFor].
-                            val cardTotals = if (selectionMode) selectionTotals else filteredTotals
+                },
+                onFiltersClick = { showFiltersSheet = true },
+                onResetFilters = viewModel::resetFilters,
+                focusRequester = searchFocusRequester,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.sm)
+            )
+
+            // Transaction List
+            when {
+                uiState.isLoading -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = Dimensions.Padding.content,
+                            end = Dimensions.Padding.content,
+                            top = Spacing.md,
+                            bottom = paddingValues.calculateBottomPadding() + bottomBarClearance
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        item {
                             TransactionTotalsCard(
-                                income = cardTotals.income,
-                                expenses = cardTotals.expenses,
-                                netBalance = cardTotals.netBalance,
-                                extra = extraTotalFor(cardTotals, transactionTypeFilter, selectionMode),
-                                title = if (selectionMode) {
-                                    stringResource(R.string.txn_list_selected_count, selectedIds.size)
-                                } else {
-                                    null
-                                },
+                                income = filteredTotals.income,
+                                expenses = filteredTotals.expenses,
+                                netBalance = filteredTotals.netBalance,
                                 currency = selectedCurrency,
                                 availableCurrencies = availableCurrencies,
                                 onCurrencySelected = { viewModel.selectCurrency(it) },
                                 isUnifiedMode = isUnifiedMode,
-                                isLoading = uiState.isLoading,
+                                isLoading = true,
                                 modifier = Modifier.padding(bottom = Spacing.sm)
                             )
                         }
-                    }
-
-                    // Show info banner when viewing budget transactions
-                    if (categoriesFromBudget) {
-                        item {
-                            Surface(
-                                color = Color.Transparent,
-                                shape = MaterialTheme.shapes.large,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = Spacing.sm)
-                                    .txnGlass(
-                                        MaterialTheme.shapes.large,
-                                        tint = MaterialTheme.colorScheme.secondaryContainer,
-                                    )
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(Spacing.sm),
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Info,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(Dimensions.Icon.small),
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.txn_list_budget_split_notice),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                                    )
-                                }
-                            }
+                        items(TRANSACTIONS_SKELETON_ROWS) { row ->
+                            TransactionItemSkeleton(
+                                position = ListItemPosition.from(row, TRANSACTIONS_SKELETON_ROWS)
+                            )
                         }
                     }
-
-                    // Iterate through date groups in order
-                    listOf(
-                        DateGroup.TODAY,
-                        DateGroup.YESTERDAY,
-                        DateGroup.THIS_WEEK,
-                        DateGroup.EARLIER
-                    ).forEach { dateGroup ->
-                        uiState.groupedTransactions[dateGroup]?.let { transactions ->
-                            // Date group header
-                            val headerContent: @Composable LazyItemScope.(Int) -> Unit = { _ ->
-                                TransactionDateHeader(title = stringResource(dateGroup.labelRes))
+                }
+                uiState.transactions.isEmpty() -> {
+                    EmptyTransactionsState(
+                        searchQuery = searchQuery,
+                        selectedPeriod = selectedPeriod,
+                        onAddClick = onAddTransactionClick
+                    )
+                }
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().overScrollVertical(),
+                        contentPadding = PaddingValues(
+                            start = Dimensions.Padding.content,
+                            end = Dimensions.Padding.content,
+                            top = Spacing.md,
+                            bottom = paddingValues.calculateBottomPadding() + bottomBarClearance +
+                                fabStackClearance
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+                        flingBehavior = rememberOverscrollFlingBehavior { listState }
+                    ) {
+                        stickyHeader {
+                            Surface(
+                                // Match the Scaffold's `background` so AMOLED-style
+                                // themes (true-black bg + tinted surface) don't paint
+                                // a visible slab behind the sticky totals card.
+                                color = MaterialTheme.colorScheme.background,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                // In selection mode the sticky card shows the totals of
+                                // just the selected rows (#634); otherwise the filtered-list
+                                // totals. The fourth tile is picked by [extraTotalFor].
+                                val cardTotals = if (selectionMode) selectionTotals else filteredTotals
+                                TransactionTotalsCard(
+                                    income = cardTotals.income,
+                                    expenses = cardTotals.expenses,
+                                    netBalance = cardTotals.netBalance,
+                                    extra = extraTotalFor(cardTotals, transactionTypeFilter, selectionMode),
+                                    title = if (selectionMode) {
+                                        stringResource(R.string.txn_list_selected_count, selectedIds.size)
+                                    } else {
+                                        null
+                                    },
+                                    currency = selectedCurrency,
+                                    availableCurrencies = availableCurrencies,
+                                    onCurrencySelected = { viewModel.selectCurrency(it) },
+                                    isUnifiedMode = isUnifiedMode,
+                                    isLoading = uiState.isLoading,
+                                    modifier = Modifier.padding(bottom = Spacing.sm)
+                                )
                             }
-                            stickyHeader(content = headerContent)
-                            
-                            // Transactions in this group
-                            itemsIndexed(
-                                items = transactions,
-                                key = { _, transaction -> transaction.id }
-                            ) { index, transaction ->
-                                val isSelected = transaction.id in selectedIds
-                                // Selected highlight via the Card's container colour — the prior
-                                // Modifier.background on a wrapping Box was painted *under* the
-                                // Card and was completely covered by the Card's own surface, so
-                                // selection had no visible effect.
-                                // Cashiro's selected row: a neutral raised-grey fill (never a
-                                // tonal primary, which can sink the light row text).
-                                val rowContainerColor = if (isSelected)
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
-                                else null
+                        }
 
-                                // Long-press now lives on TransactionItem's own
-                                // gesture surface (Material combinedClickable),
-                                // which cooperates with the parent SwipeToDismissBox
-                                // — fixes bulk-edit not firing in nested gesture
-                                // contexts.
-                                val longPressToggle = {
-                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                    viewModel.toggleSelection(transaction.id)
+                        // Show info banner when viewing budget transactions
+                        if (categoriesFromBudget) {
+                            item {
+                                NoticeCard(
+                                    icon = Iconax.Information,
+                                    title = stringResource(R.string.txn_list_budget_split_notice),
+                                    tone = NoticeTone.Neutral,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = Spacing.sm)
+                                )
+                            }
+                        }
+
+                        // Iterate through date groups in order
+                        listOf(
+                            DateGroup.TODAY,
+                            DateGroup.YESTERDAY,
+                            DateGroup.THIS_WEEK,
+                            DateGroup.EARLIER
+                        ).forEach { dateGroup ->
+                            uiState.groupedTransactions[dateGroup]?.let { transactions ->
+                                // Date group header
+                                val headerContent: @Composable LazyItemScope.(Int) -> Unit = { _ ->
+                                    TransactionDateHeader(title = stringResource(dateGroup.labelRes))
                                 }
-                                if (selectionMode) {
-                                    com.pennywiseai.tracker.ui.components.cards.TransactionItem(
-                                        transaction = transaction,
-                                        listItemPosition = ListItemPosition.from(index, transactions.size),
-                                        convertedAmount = convertedAmounts[transaction.id],
-                                        displayCurrency = if (isUnifiedMode) selectedCurrency else null,
-                                        profileAccountKeys = profileAccountKeys,
-                                        accountAliases = accountAliases,
-                                        onClick = { viewModel.toggleSelection(transaction.id) },
-                                        onLongClick = longPressToggle,
-                                        containerColor = rowContainerColor,
-                                        isSelectionMode = true,
-                                        isSelected = isSelected
-                                    )
-                                } else {
-                                    Column {
-                                        SwipeToEditCategory(
+                                stickyHeader(content = headerContent)
+
+                                // Transactions in this group
+                                itemsIndexed(
+                                    items = transactions,
+                                    key = { _, transaction -> transaction.id }
+                                ) { index, transaction ->
+                                    val isSelected = transaction.id in selectedIds
+                                    // Selected highlight via the Card's container colour — the prior
+                                    // Modifier.background on a wrapping Box was painted *under* the
+                                    // Card and was completely covered by the Card's own surface, so
+                                    // selection had no visible effect.
+                                    // Cashiro's selected row: a neutral raised-grey fill (never a
+                                    // tonal primary, which can sink the light row text).
+                                    val rowContainerColor = if (isSelected)
+                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                    else null
+
+                                    // Long-press now lives on TransactionItem's own
+                                    // gesture surface (Material combinedClickable),
+                                    // which cooperates with the parent SwipeToDismissBox
+                                    // — fixes bulk-edit not firing in nested gesture
+                                    // contexts.
+                                    val longPressToggle = {
+                                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                        viewModel.toggleSelection(transaction.id)
+                                    }
+                                    if (selectionMode) {
+                                        com.pennywiseai.tracker.ui.components.cards.TransactionItem(
                                             transaction = transaction,
-                                            onRequestEdit = { pendingCategoryEditId = it.id }
-                                        ) {
-                                            com.pennywiseai.tracker.ui.components.cards.TransactionItem(
+                                            listItemPosition = ListItemPosition.from(index, transactions.size),
+                                            convertedAmount = convertedAmounts[transaction.id],
+                                            displayCurrency = if (isUnifiedMode) selectedCurrency else null,
+                                            profileAccountKeys = profileAccountKeys,
+                                            accountAliases = accountAliases,
+                                            onClick = { viewModel.toggleSelection(transaction.id) },
+                                            onLongClick = longPressToggle,
+                                            containerColor = rowContainerColor,
+                                            isSelectionMode = true,
+                                            isSelected = isSelected
+                                        )
+                                    } else {
+                                        Column {
+                                            SwipeToEditCategory(
                                                 transaction = transaction,
-                                                listItemPosition = ListItemPosition.from(index, transactions.size),
-                                                convertedAmount = convertedAmounts[transaction.id],
-                                                displayCurrency = if (isUnifiedMode) selectedCurrency else null,
-                                                profileAccountKeys = profileAccountKeys,
-                                                accountAliases = accountAliases,
-                                                onClick = { onTransactionClick(transaction.id) },
-                                                onLongClick = longPressToggle
-                                            )
-                                        }
-                                        // Self-transfer suggestion (#385): show the affordance on
-                                        // the EXPENSE row only so each pair surfaces once.
-                                        val partnerId = transferPartnerOf[transaction.id]
-                                        if (partnerId != null &&
-                                            transaction.transactionType == TransactionType.EXPENSE
-                                        ) {
-                                            AssistChip(
-                                                onClick = { viewModel.markPairAsTransfer(transaction.id, partnerId) },
-                                                label = { Text(stringResource(R.string.txn_list_mark_as_transfer)) },
-                                                leadingIcon = {
-                                                    Icon(
-                                                        imageVector = Icons.Default.SwapHoriz,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(Dimensions.Icon.small)
-                                                    )
-                                                },
-                                                modifier = Modifier.padding(start = Spacing.sm, top = Spacing.xs)
-                                            )
+                                                onRequestEdit = { pendingCategoryEditId = it.id },
+                                                position = ListItemPosition.from(index, transactions.size)
+                                            ) {
+                                                com.pennywiseai.tracker.ui.components.cards.TransactionItem(
+                                                    transaction = transaction,
+                                                    listItemPosition = ListItemPosition.from(index, transactions.size),
+                                                    convertedAmount = convertedAmounts[transaction.id],
+                                                    displayCurrency = if (isUnifiedMode) selectedCurrency else null,
+                                                    profileAccountKeys = profileAccountKeys,
+                                                    accountAliases = accountAliases,
+                                                    onClick = { onTransactionClick(transaction.id) },
+                                                    onLongClick = longPressToggle
+                                                )
+                                            }
+                                            // Self-transfer suggestion (#385): show the affordance on
+                                            // the EXPENSE row only so each pair surfaces once.
+                                            val partnerId = transferPartnerOf[transaction.id]
+                                            if (partnerId != null &&
+                                                transaction.transactionType == TransactionType.EXPENSE
+                                            ) {
+                                                AssistChip(
+                                                    onClick = { viewModel.markPairAsTransfer(transaction.id, partnerId) },
+                                                    // A tonal pill under the glass row, not an outlined chip.
+                                                    colors = AssistChipDefaults.assistChipColors(
+                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        labelColor = MaterialTheme.colorScheme.onSurface,
+                                                        leadingIconContentColor = MaterialTheme.colorScheme.primary,
+                                                    ),
+                                                    border = null,
+                                                    shape = MaterialTheme.shapes.large,
+                                                    label = { Text(stringResource(R.string.txn_list_mark_as_transfer)) },
+                                                    leadingIcon = {
+                                                        Icon(
+                                                            imageVector = Iconax.Transfer,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(Dimensions.Icon.small)
+                                                        )
+                                                    },
+                                                    modifier = Modifier.padding(start = Spacing.sm, top = Spacing.xs)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -813,9 +816,8 @@ fun TransactionsScreen(
                 }
             }
         }
-        }
     }
-    
+
     // Export Dialog
     if (showExportDialog) {
         ExportTransactionsDialog(
@@ -1001,30 +1003,24 @@ private fun BulkGroupPickerSheet(
             if (groups.isNotEmpty()) {
                 // Cap the list height and let it scroll so a long group list
                 // doesn't push "Create new group" off the bottom of the sheet.
-                Column(
+                GroupedList(
                     modifier = Modifier
-                        .heightIn(max = 280.dp)
+                        .heightIn(max = BulkGroupListMaxHeight)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    groups.forEach { group ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onGroupSelected(group) }
-                                .padding(vertical = Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                    groups.forEachIndexed { index, group ->
+                        GroupedRow(
+                            position = ListItemPosition.from(index, groups.size),
+                            onClick = { onGroupSelected(group) }
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.FolderOpen,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(Dimensions.Icon.medium)
+                            IconTile(
+                                icon = Iconax.Folder2,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                size = Dimensions.Icon.list,
+                                glyphSize = Dimensions.Icon.inline
                             )
-                            Text(
-                                text = group.name,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            RowLabels(title = group.name)
                         }
                     }
                 }
@@ -1056,7 +1052,7 @@ private fun BulkGroupPickerSheet(
                             enabled = newGroupName.isNotBlank(),
                             shapes = IconButtonDefaults.shapes()
                         ) {
-                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.txn_list_group_create))
+                            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.txn_list_group_create))
                         }
                     }
                 )
@@ -1067,7 +1063,7 @@ private fun BulkGroupPickerSheet(
                     shapes = ButtonDefaults.shapes()
                 ) {
                     Icon(
-                        Icons.Default.Add,
+                        Icons.Rounded.Add,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.small)
                     )
@@ -1084,6 +1080,7 @@ private fun BulkGroupPickerSheet(
 private fun SwipeToEditCategory(
     transaction: TransactionEntity,
     onRequestEdit: (TransactionEntity) -> Unit,
+    position: ListItemPosition = ListItemPosition.Single,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
@@ -1112,7 +1109,7 @@ private fun SwipeToEditCategory(
             val color by animateColorAsState(
                 when (dismissState.targetValue) {
                     SwipeToDismissBoxValue.EndToStart ->
-                        MaterialTheme.colorScheme.secondaryContainer
+                        MaterialTheme.colorScheme.primaryContainer
                     else -> Color.Transparent
                 },
                 label = "swipe_edit_background"
@@ -1120,6 +1117,8 @@ private fun SwipeToEditCategory(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    // The row's own corners, so no square edge shows while swiping.
+                    .clip(position.toShape())
                     .background(color)
                     .padding(horizontal = Dimensions.Padding.content),
                 contentAlignment = Alignment.CenterEnd
@@ -1128,14 +1127,14 @@ private fun SwipeToEditCategory(
                 // translucent, so a resting hint would ghost through it.
                 if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Default.Category,
+                        imageVector = Iconax.Category2,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
                         text = stringResource(R.string.txn_list_change_category),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -1241,10 +1240,9 @@ private fun UnifiedTransactionFilterHeader(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = showSortMenu,
                         onDismissRequest = onSortDismiss,
-                        shape = MaterialTheme.shapes.large,
                     ) {
                         SortOption.entries.forEach { option ->
                             DropdownMenuItem(
@@ -1263,7 +1261,7 @@ private fun UnifiedTransactionFilterHeader(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.Sort,
+                                        imageVector = Iconax.Filter,
                                         contentDescription = null,
                                         modifier = Modifier.size(Dimensions.Icon.small),
                                     )
@@ -1279,7 +1277,7 @@ private fun UnifiedTransactionFilterHeader(
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Default.Close,
+                                        imageVector = Icons.Rounded.Close,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -1367,7 +1365,7 @@ private fun TransactionMoreFiltersRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Icon(
-            imageVector = Icons.Default.FilterList,
+            imageVector = Iconax.Filter,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.inline),
             tint = if (active) {
@@ -1391,7 +1389,7 @@ private fun TransactionMoreFiltersRow(
             modifier = Modifier.weight(1f),
         )
         Icon(
-            imageVector = Icons.Default.ExpandMore,
+            imageVector = Icons.Rounded.ExpandMore,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.medium),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1472,7 +1470,6 @@ private fun TransactionSearchBar(
     }
 }
 
-
 @Composable
 private fun EmptyTransactionsState(
     searchQuery: String,
@@ -1499,7 +1496,7 @@ private fun EmptyTransactionsState(
         contentAlignment = Alignment.Center
     ) {
         PennyWiseEmptyState(
-            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+            icon = Iconax.Receipt1,
             headline = headline,
             description = description,
             actionLabel = actionLabel,
@@ -1507,3 +1504,9 @@ private fun EmptyTransactionsState(
         )
     }
 }
+
+/** Most of the bulk "Add to group" list shown before it scrolls, so Create stays in view. */
+private val BulkGroupListMaxHeight = Dimensions.Component.listItemMinHeight * 4
+
+/** Placeholder rows while the list loads, about a screenful. */
+private const val TRANSACTIONS_SKELETON_ROWS = 8

@@ -15,9 +15,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -35,7 +33,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -65,13 +62,18 @@ import com.pennywiseai.tracker.data.model.ReviewRow
 import com.pennywiseai.tracker.data.model.TransactionDraft
 import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.forPicker
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.Instant
 import java.time.LocalDate
@@ -96,10 +98,11 @@ internal fun AddReviewCard(
 ) {
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     val selected = rows.count { it.selected }
-    val fg = MaterialTheme.colorScheme.onTertiaryContainer
+    val fg = MaterialTheme.colorScheme.onSurface
+    // A neutral card: tertiary's hue changes per palette and isn't the chat's accent.
     PennyWiseCardV2(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             val only = rows.singleOrNull()?.draft
@@ -160,7 +163,7 @@ internal fun AddReviewCard(
 @Composable
 private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit, onEdit: () -> Unit) {
     val draft = row.draft
-    val fg = MaterialTheme.colorScheme.onTertiaryContainer
+    val fg = MaterialTheme.colorScheme.onSurface
     val amount = CurrencyFormatter.formatCurrency(draft.amount, draft.currency)
     Row(verticalAlignment = Alignment.CenterVertically) {
         // The whole row is the checkbox, so a screen reader says what ticking it means.
@@ -176,7 +179,11 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
                 onCheckedChange = null,
                 enabled = enabled,
                 modifier = Modifier.padding(horizontal = Spacing.smd),
-                colors = CheckboxDefaults.colors(checkedColor = fg, uncheckedColor = fg, checkmarkColor = MaterialTheme.colorScheme.tertiaryContainer)
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(text = "$amount · ${draft.merchant}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg)
@@ -194,7 +201,7 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
                 )
                 row.check?.let { check ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = fg)
+                        Icon(Iconax.Danger, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = MaterialTheme.colorScheme.warning)
                         Text(
                             text = stringResource(
                                 when (check) {
@@ -212,7 +219,7 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
             }
         }
         IconButton(onClick = onEdit, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
-            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.chat_action_edit_row, draft.merchant), tint = fg)
+            Icon(Iconax.Edit2, contentDescription = stringResource(R.string.chat_action_edit_row, draft.merchant), tint = fg)
         }
     }
 }
@@ -238,7 +245,7 @@ private fun ReviewRowEditSheet(
     val noAccount = stringResource(R.string.chat_account_none)
     val parsed = ChatMessageFacts.parseAmount(amount)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    PennyWiseBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -278,7 +285,7 @@ private fun ReviewRowEditSheet(
                                 onClick = { currency = code; showCurrencies = false },
                                 shapes = MenuDefaults.itemShape(index, codes.size),
                                 colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) }
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
                             )
                         }
                     }

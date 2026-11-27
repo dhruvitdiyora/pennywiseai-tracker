@@ -1,38 +1,35 @@
 package com.pennywiseai.tracker.presentation.analytics
 
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.pennywiseai.tracker.utils.AppDates
-
-import androidx.compose.ui.res.pluralStringResource
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.domain.spending.SpendForecast
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.AnimatedCurrencyText
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.domain.spending.SpendForecast
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 import java.util.Locale
 
 /** How strongly the top category's colour washes its chip. */
@@ -94,7 +91,7 @@ fun AnalyticsSummaryCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xxs))
                     // Settles on a period change, and shrinks to fit rather than
                     // clipping: a clipped total reads as a smaller, wrong figure.
                     val totalStyle = PennyWiseText.amountHeadline
@@ -114,7 +111,7 @@ fun AnalyticsSummaryCard(
                     modifier = Modifier
                         .padding(start = Spacing.sm)
                         .background(
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = MaterialTheme.shapes.medium
                         )
                         .padding(horizontal = Spacing.smd, vertical = Spacing.sm),
@@ -125,13 +122,13 @@ fun AnalyticsSummaryCard(
                         imageVector = Iconax.Receipt1,
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.medium),
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = pluralStringResource(R.plurals.analytics_summary_txns, transactionCount, transactionCount),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1
                     )
                 }
@@ -159,7 +156,7 @@ fun AnalyticsSummaryCard(
                         letterSpacing = 1.sp
                     )
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
+                        AmountText(
                             text = if (transactionCount > 0) {
                                 CurrencyFormatter.formatCurrency(averageAmount, currency)
                             } else {
@@ -168,8 +165,6 @@ fun AnalyticsSummaryCard(
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         Text(

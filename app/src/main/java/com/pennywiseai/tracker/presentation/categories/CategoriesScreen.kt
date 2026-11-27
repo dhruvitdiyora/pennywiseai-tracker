@@ -1,13 +1,5 @@
 package com.pennywiseai.tracker.presentation.categories
 
-import com.pennywiseai.tracker.ui.components.rememberLegibleCategoryTint
-import com.pennywiseai.tracker.ui.components.CategorySearchField
-import com.pennywiseai.tracker.ui.components.CategoryGlyph
-import com.pennywiseai.tracker.ui.components.CategoryAvatar
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,52 +9,48 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.*
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.draw.alpha
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.repository.CategoryDeletionImpact
-import com.pennywiseai.tracker.ui.components.CategoryIcon
+import com.pennywiseai.tracker.ui.components.CategoryAvatar
+import com.pennywiseai.tracker.ui.components.CategoryGlyph
+import com.pennywiseai.tracker.ui.components.CategorySearchField
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.EmojiGlyph
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
-import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.ui.components.withVisibleChroma
-import com.pennywiseai.tracker.ui.icons.CategoryMapping
-import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.components.rememberLegibleCategoryTint
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
@@ -140,7 +128,7 @@ fun CategoriesScreen(
                 icon = {
                     // While the label is showing it already names the action.
                     Icon(
-                        Icons.Default.Add,
+                        Icons.Rounded.Add,
                         contentDescription = if (fabExpanded) null else stringResource(R.string.categories_add)
                     )
                 },
@@ -178,7 +166,7 @@ fun CategoriesScreen(
             if (searchQuery.isNotBlank() && filteredCategories.isEmpty()) {
                 item {
                     PennyWiseEmptyState(
-                        icon = Icons.Default.Search,
+                        icon = Iconax.Search,
                         headline = stringResource(R.string.category_search_no_results_title),
                         description = stringResource(R.string.category_search_no_results_description),
                     )
@@ -290,11 +278,9 @@ internal fun CategoryDeletionDialog(
     onDeleteUnused: () -> Unit,
     onChooseReplacement: () -> Unit,
 ) {
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
-        iconContentColor = MaterialTheme.colorScheme.error,
-        icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+        icon = { Icon(Iconax.Trash, contentDescription = null) },
         title = {
             Text(stringResource(R.string.category_delete_title, category.name))
         },
@@ -329,38 +315,22 @@ internal fun CategoryDeletionDialog(
             }
         },
         confirmButton = {
-            when {
-                isLoading || impact == null -> Unit
-                impact.hasReferences -> TextButton(
-                    enabled = !isApplying,
-                    onClick = onChooseReplacement,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                ) {
-                    Text(stringResource(R.string.category_delete_choose_replacement))
+            if (isLoading || impact == null) {
+                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.category_delete_cancel))
                 }
-
-                else -> TextButton(
-                    enabled = !isApplying,
-                    onClick = onDeleteUnused,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
+            } else {
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.category_delete_cancel),
+                    onDismiss = onDismiss,
+                    confirmLabel = stringResource(
+                        if (impact.hasReferences) R.string.category_delete_choose_replacement else R.string.category_delete_confirm
                     ),
-                ) {
-                    Text(stringResource(R.string.category_delete_confirm))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                enabled = !isApplying,
-                onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-            ) {
-                Text(stringResource(R.string.category_delete_cancel))
+                    onConfirm = if (impact.hasReferences) onChooseReplacement else onDeleteUnused,
+                    // Choosing a replacement is the next step, not the delete itself.
+                    destructive = !impact.hasReferences,
+                    confirmEnabled = !isApplying
+                )
             }
         },
     )
@@ -491,7 +461,7 @@ private fun SwipeableCategoryItem(
                 ) {
                     if (dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
                         Icon(
-                            imageVector = Icons.Default.Delete,
+                            imageVector = Iconax.Trash,
                             contentDescription = stringResource(R.string.categories_action_delete),
                             tint = MaterialTheme.colorScheme.onError
                         )
@@ -661,10 +631,9 @@ private fun SubCategoryChip(
                 )
             }
         }
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            shape = MaterialTheme.shapes.large
+            onDismissRequest = { menuOpen = false }
         ) {
             if (onEdit != null) {
                 DropdownMenuItem(

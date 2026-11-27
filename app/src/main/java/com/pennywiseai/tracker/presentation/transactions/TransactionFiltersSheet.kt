@@ -1,9 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
-import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,30 +24,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.presentation.common.AccountOption
 import com.pennywiseai.tracker.presentation.common.AmountRangeError
@@ -76,10 +68,18 @@ import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomDateRangePickerDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.profileIcon
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -196,7 +196,7 @@ internal fun TransactionFiltersSheet(
                                     }
                                 },
                                 icon = if (period == TimePeriod.CUSTOM) {
-                                    { Icon(Icons.Default.CalendarMonth, contentDescription = null) }
+                                    { Icon(Iconax.Calendar, contentDescription = null) }
                                 } else null,
                             )
                         }
@@ -248,7 +248,7 @@ internal fun TransactionFiltersSheet(
                                 },
                                 trailingIcon = {
                                     Icon(
-                                        Icons.Default.Close,
+                                        Icons.Rounded.Close,
                                         contentDescription = stringResource(
                                             R.string.transactions_filters_clear_budget_categories
                                         ),
@@ -277,7 +277,7 @@ internal fun TransactionFiltersSheet(
                                 },
                             ) {
                                 Icon(
-                                    Icons.Default.Category,
+                                    Iconax.Category2,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(Dimensions.Icon.large),
@@ -410,7 +410,7 @@ internal fun TransactionFiltersSheet(
                                 selected = draft.profileId == null,
                                 onClick = { draft = draft.copy(profileId = null) },
                                 icon = {
-                                    Icon(Icons.Outlined.AccountBalance, contentDescription = null)
+                                    Icon(Iconax.Wallet3, contentDescription = null)
                                 },
                             )
                         }
@@ -436,7 +436,7 @@ internal fun TransactionFiltersSheet(
                                     label = stringResource(R.string.transactions_filters_all_tags),
                                     selected = draft.tag == null,
                                     onClick = { draft = draft.copy(tag = null) },
-                                    icon = { Icon(Icons.Default.Sell, contentDescription = null) },
+                                    icon = { Icon(Iconax.Tag, contentDescription = null) },
                                 )
                             }
                             items(availableTags, key = { it }) { tag ->
@@ -444,7 +444,7 @@ internal fun TransactionFiltersSheet(
                                     label = tag,
                                     selected = draft.tag == tag,
                                     onClick = { draft = draft.copy(tag = tag) },
-                                    icon = { Icon(Icons.Default.Sell, contentDescription = null) },
+                                    icon = { Icon(Iconax.Tag, contentDescription = null) },
                                 )
                             }
                         }
@@ -494,7 +494,7 @@ internal fun TransactionFiltersSheet(
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Icon(
-                        Icons.Default.Refresh,
+                        Iconax.RefreshArrow01,
                         contentDescription = stringResource(R.string.transactions_filter_reset),
                     )
                 }
@@ -563,7 +563,7 @@ private fun ChoiceChip(
         leadingIcon = if (selected) {
             {
                 Icon(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small),
                 )
@@ -654,7 +654,7 @@ private fun CheckBadge(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Default.Check,
+            imageVector = Icons.Rounded.Check,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
@@ -831,7 +831,7 @@ private fun AccountFilterCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Outlined.AccountBalanceWallet,
+                        Iconax.Wallet3,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

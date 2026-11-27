@@ -1,9 +1,6 @@
 package com.pennywiseai.tracker.ui.components.cards
 
-import dev.chrisbanes.haze.HazeState
 import androidx.annotation.StringRes
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,14 +22,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.credit
 import com.pennywiseai.tracker.ui.theme.investment
 import com.pennywiseai.tracker.ui.theme.transfer
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import dev.chrisbanes.haze.HazeState
 import java.math.BigDecimal
+
+/** Whether [CashFlowCard] has anything to show (it draws nothing otherwise). */
+fun cashFlowHasChannels(
+    creditCardSpend: BigDecimal,
+    investments: BigDecimal,
+    transfers: BigDecimal,
+): Boolean = listOf(creditCardSpend, investments, transfers).any { it.signum() != 0 }
 
 /**
  * Home-screen "Money in motion" card (#384).
@@ -49,13 +57,6 @@ import java.math.BigDecimal
  * every channel is zero the card renders nothing so the feed stays quiet on
  * dormant months.
  */
-/** Whether [CashFlowCard] has anything to show (it draws nothing otherwise). */
-fun cashFlowHasChannels(
-    creditCardSpend: BigDecimal,
-    investments: BigDecimal,
-    transfers: BigDecimal,
-): Boolean = listOf(creditCardSpend, investments, transfers).any { it.signum() != 0 }
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CashFlowCard(
@@ -159,7 +160,7 @@ private fun ChannelChip(
             Text(
                 // Mirror BalanceCard's masking so the eye toggle works the
                 // same way across the whole home feed.
-                text = if (isHidden) "••••" else CurrencyFormatter.formatCurrency(amount.abs(), currency),
+                text = if (isHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(amount.abs(), currency),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,

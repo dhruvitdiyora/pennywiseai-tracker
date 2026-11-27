@@ -1,62 +1,59 @@
 package com.pennywiseai.tracker.ui.components.cards
 
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import com.pennywiseai.tracker.ui.theme.expense
-import com.pennywiseai.tracker.ui.theme.income
-import com.pennywiseai.tracker.ui.theme.loan
-import com.pennywiseai.tracker.ui.theme.money
-import com.pennywiseai.tracker.ui.theme.spending
-import dev.chrisbanes.haze.HazeState
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.isSystemInDarkTheme
-import com.pennywiseai.tracker.utils.AppDates
-
-import androidx.compose.ui.res.pluralStringResource
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.ArrowDropUp
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,58 +61,57 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import android.view.HapticFeedbackConstants
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.formatBalance
+import com.pennywiseai.tracker.domain.spending.SpendForecast
+import com.pennywiseai.tracker.ui.components.AnimatedCurrencyText
+import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.shownName
+import com.pennywiseai.tracker.ui.icons.iconax.Eye
+import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.LongArrow
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.components.shownName
-import com.pennywiseai.tracker.ui.components.AnimatedCurrencyText
-import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
+import com.pennywiseai.tracker.ui.theme.loan
+import com.pennywiseai.tracker.ui.theme.money
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.data.database.entity.formatBalance
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.VerticalDivider
-import androidx.compose.ui.text.style.TextAlign
-import com.pennywiseai.tracker.domain.spending.SpendForecast
 import com.pennywiseai.tracker.utils.sumByCurrency
+import dev.chrisbanes.haze.HazeState
 import java.math.BigDecimal
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.ArrowDropUp
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.math.MathContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -436,7 +432,7 @@ fun BalanceCard(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(Dimensions.Icon.small)
@@ -525,7 +521,7 @@ private fun NetWorthChangeRow(
                 )
                 Text(
                     text = if (isBalanceHidden) {
-                        "••••"
+                        AmountPrivacy.MASK
                     } else {
                         stringResource(
                             R.string.net_worth_change_this_month,
@@ -565,8 +561,8 @@ private fun TrioItem(label: String, value: String, modifier: Modifier = Modifier
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = TRIO_LABEL_SIZE),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
@@ -610,7 +606,7 @@ private fun SpendingSection(
     }
     val changeText = monthlyChangePercent?.let { percent ->
         when {
-            isBalanceHidden -> "••••"
+            isBalanceHidden -> AmountPrivacy.MASK
             isMoreSpending -> stringResource(R.string.balance_card_change_more_same_point, kotlin.math.abs(percent))
             else -> stringResource(R.string.balance_card_change_less_same_point, kotlin.math.abs(percent))
         }
@@ -621,7 +617,7 @@ private fun SpendingSection(
     Text(
         text = stringResource(R.string.balance_card_spent_this_month),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Medium
     )
     Spacer(modifier = Modifier.height(Spacing.xs))
@@ -634,10 +630,10 @@ private fun SpendingSection(
     Text(
         text = stringResource(
             R.string.balance_card_last_month_amount,
-            if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(lastMonthSpending, currency)
+            if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(lastMonthSpending, currency)
         ),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(Spacing.xs))
     if (changeText != null) {
@@ -681,7 +677,7 @@ private fun SpendingSection(
                 Text(
                     text = stringResource(R.string.balance_card_this_month),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.width(Spacing.md))
                 Box(
@@ -697,7 +693,7 @@ private fun SpendingSection(
                 Text(
                     text = stringResource(R.string.balance_card_last_month),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -719,24 +715,24 @@ private fun SpendingSection(
 
         SummaryItem(
             label = stringResource(R.string.home_breakdown_income),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthIncome, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthIncome, currency),
             accentColor = incomeColor
         )
         SummaryItem(
             label = stringResource(R.string.home_breakdown_expenses),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
             accentColor = MaterialTheme.colorScheme.spending
         )
         if (currentMonthLent > BigDecimal.ZERO) {
             SummaryItem(
                 label = stringResource(R.string.loans_direction_lent),
-                value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthLent, currency),
+                value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthLent, currency),
                 accentColor = MaterialTheme.colorScheme.loan
             )
         }
         SummaryItem(
             label = stringResource(R.string.home_summary_saved),
-            value = if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(currentMonthTotal, currency),
+            value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthTotal, currency),
             accentColor = netColor
         )
     }
@@ -754,7 +750,7 @@ private fun AccountsSection(
     Text(
         text = stringResource(R.string.balance_card_accounts),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Medium
     )
     Spacer(modifier = Modifier.height(Spacing.sm))
@@ -809,7 +805,7 @@ private fun AccountsSection(
         Text(
             text = stringResource(R.string.balance_card_credit_cards),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
@@ -830,7 +826,7 @@ private fun AccountsSection(
         Text(
             text = stringResource(R.string.manage_accounts_section_loan_accounts),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(Spacing.sm))
@@ -900,7 +896,7 @@ private fun NetWorthTrendChart(
     val low = values.minOrNull()
     fun money(value: BigDecimal?): String = when {
         value == null -> ""
-        isBalanceHidden -> "••••"
+        isBalanceHidden -> AmountPrivacy.MASK
         else -> CurrencyFormatter.formatCurrency(value, currency)
     }
     val highDescription = stringResource(R.string.net_worth_trend_high, money(high))
@@ -927,8 +923,8 @@ private fun NetWorthTrendChart(
                 if (isApproximate) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ) {
                         Text(
                             text = stringResource(R.string.balance_trend_approximate),
@@ -1056,7 +1052,7 @@ private fun NetWorthTrendChart(
                 text = pluralStringResource(R.plurals.net_worth_trend_last_days, days, days),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1105,7 +1101,7 @@ private fun BalanceVisibilityToggle(
         modifier = Modifier.size(Dimensions.Component.iconButton - Spacing.sm)
     ) {
         Icon(
-            imageVector = if (isBalanceHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+            imageVector = if (isBalanceHidden) Iconax.EyeSlash else Iconax.Eye,
             contentDescription = if (isBalanceHidden) stringResource(R.string.balance_show) else stringResource(R.string.balance_hide),
             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = SUBTITLE_ALPHA),
             modifier = Modifier.size(Dimensions.Icon.small)
@@ -1127,7 +1123,7 @@ private fun SpendingMetaRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            imageVector = if (isIncrease) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+            imageVector = if (isIncrease) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
             contentDescription = null,
             tint = changeColor,
             modifier = Modifier.size(Dimensions.Icon.inline)
@@ -1207,7 +1203,7 @@ private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
         Text(
             text = stringResource(
                 R.string.forecast_on_track,
-                if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(forecast.projected, forecast.currency),
+                if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(forecast.projected, forecast.currency),
                 forecast.periodEnd.format(SHORT_DATE)
             ),
             style = MaterialTheme.typography.bodySmall,
@@ -1221,7 +1217,7 @@ private fun ForecastRow(forecast: SpendForecast, isBalanceHidden: Boolean) {
                 Text(
                     text = stringResource(
                         R.string.forecast_over_usual,
-                        if (isBalanceHidden) "••••" else CurrencyFormatter.formatCurrency(over, forecast.currency)
+                        if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(over, forecast.currency)
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
@@ -1250,11 +1246,9 @@ private fun CurrencyChip(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(Dimensions.CornerRadius.medium),
-        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.8f),
-        border = BorderStroke(
-            Dimensions.Component.hairline,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-        )
+        // A glass control, like the dismiss half of ConnectedButtonPair: no accent fill.
+        color = MaterialTheme.colorScheme.surface.copy(alpha = Dimensions.Glass.fillAlphaControl),
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
             modifier = Modifier.padding(
@@ -1271,7 +1265,7 @@ private fun CurrencyChip(
                 color = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
+                imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.balance_card_change_currency),
                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.size(Dimensions.Icon.small)
@@ -1313,7 +1307,7 @@ private fun SummaryItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -1353,5 +1347,4 @@ private const val SUBTITLE_ALPHA = 0.55f
 /** Line height Cashiro gives the expanded amount so it sits level with the name. */
 private val HEADLINE_AMOUNT_LINE_HEIGHT = 24.sp
 
-private val TRIO_LABEL_SIZE = 10.sp
 private val TRIO_DIVIDER_HEIGHT = 30.dp

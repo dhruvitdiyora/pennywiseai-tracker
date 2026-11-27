@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,31 +15,27 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,8 +78,15 @@ import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Shop
 import com.pennywiseai.tracker.ui.security.BiometricAuthManager
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -250,7 +252,7 @@ class QuickAddActivity : FragmentActivity() {
         var listening by rememberSaveable { mutableStateOf(voiceMode) }
         // Only read as the sheet first fills; its own saveable fields carry it from there.
         var heard by remember { mutableStateOf<VoiceEntry?>(null) }
-        ModalBottomSheet(
+        PennyWiseBottomSheet(
             onDismissRequest = { finish() },
             sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
         ) {
@@ -394,6 +396,7 @@ class QuickAddActivity : FragmentActivity() {
         }
         val type = if (income) TransactionType.INCOME else TransactionType.EXPENSE
         var showCalculator by rememberSaveable { mutableStateOf(false) }
+        var showAccountPicker by rememberSaveable { mutableStateOf(false) }
         val amount = amountText.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
         val focus = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
@@ -442,47 +445,97 @@ class QuickAddActivity : FragmentActivity() {
                     label = { stringResource(if (it) R.string.quick_add_received else R.string.quick_add_spent) }
                 )
                 day?.let { d ->
-                    InputChip(
-                        selected = false,
-                        shapes = InputChipDefaults.shapes(),
-                        colors = InputChipDefaults.inputChipColors(),
+                    // The Add screen's glass pill; tapping it goes back to today.
+                    AssistChip(
                         onClick = { day = null },
                         label = { Text(d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) },
+                        modifier = Modifier.addGlassField(CircleShape),
+                        leadingIcon = {
+                            Icon(
+                                Iconax.Calendar,
+                                contentDescription = null,
+                                modifier = Modifier.size(AssistChipDefaults.IconSize)
+                            )
+                        },
                         trailingIcon = {
                             Icon(
-                                Icons.Default.Close,
+                                Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.quick_add_date_today),
-                                modifier = Modifier.size(InputChipDefaults.IconSize)
+                                modifier = Modifier.size(AssistChipDefaults.IconSize)
                             )
-                        }
+                        },
+                        shape = CircleShape,
+                        colors = addChipColors(),
+                        border = null
                     )
                 }
             }
             // Only with a choice to make; one account or none needs no line.
             if (account != null && cashAccounts.size > 1) {
-                AccountPicker(account, cashAccounts) { accountKey = keyOf(it) }
+                AddAccountSelectorCard(
+                    account = account,
+                    placeholder = account.displayLabel,
+                    shape = MaterialTheme.shapes.large,
+                    onClick = { showAccountPicker = true },
+                    // The spend comes out of a cash account: there's no "none" to clear to.
+                    onClear = null
+                )
             }
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { typed -> normalizeAmount(typed, decimalComma)?.let { amountText = it } },
-                prefix = { Text(CurrencyFormatter.getCurrencySymbol(currency) + " ") },
-                textStyle = MaterialTheme.typography.headlineSmall.money(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            // The sheet has its own keypad; the keyboard would cover it.
-                            focusManager.clearFocus()
-                            showCalculator = true
-                        },
-                        shapes = IconButtonDefaults.shapes()
-                    ) {
-                        Icon(Icons.Default.Calculate, contentDescription = stringResource(R.string.calculator_open))
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().focusRequester(focus)
-            )
+            if (showAccountPicker) {
+                AddAccountPickerSheet(
+                    accounts = cashAccounts,
+                    selectedAccount = account,
+                    allowManualEntry = false,
+                    onAccountSelected = { picked ->
+                        picked?.let { accountKey = keyOf(it) }
+                        showAccountPicker = false
+                    },
+                    onDismissRequest = { showAccountPicker = false }
+                )
+            }
+            val amountShape = ListItemPosition.Top.toShape()
+            val whereShape = ListItemPosition.Bottom.toShape()
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+                TextField(
+                    value = amountText,
+                    onValueChange = { typed -> normalizeAmount(typed, decimalComma)?.let { amountText = it } },
+                    prefix = { Text(CurrencyFormatter.getCurrencySymbol(currency) + " ") },
+                    textStyle = MaterialTheme.typography.headlineSmall.money(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                // The sheet has its own keypad; the keyboard would cover it.
+                                focusManager.clearFocus()
+                                showCalculator = true
+                            },
+                            shapes = IconButtonDefaults.shapes()
+                        ) {
+                            Icon(Icons.Rounded.Calculate, contentDescription = stringResource(R.string.calculator_open))
+                        }
+                    },
+                    shape = amountShape,
+                    colors = addGlassFieldColors(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .addGlassField(amountShape)
+                        .focusRequester(focus)
+                )
+                TextField(
+                    value = where,
+                    onValueChange = { where = it },
+                    placeholder = { Text(stringResource(R.string.quick_add_where_hint)) },
+                    leadingIcon = { Icon(Iconax.Shop, contentDescription = null) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                    shape = whereShape,
+                    colors = addGlassFieldColors(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .addGlassField(whereShape)
+                )
+            }
             if (showCalculator) {
                 AmountCalculatorSheet(
                     initialAmount = amountText,
@@ -494,14 +547,6 @@ class QuickAddActivity : FragmentActivity() {
                     onDismiss = { showCalculator = false }
                 )
             }
-            OutlinedTextField(
-                value = where,
-                onValueChange = { where = it },
-                placeholder = { Text(stringResource(R.string.quick_add_where_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth()
-            )
             // One scrolling row, most-used first: the usual pick is in view and
             // Save stays above the keyboard.
             Row(
@@ -512,7 +557,7 @@ class QuickAddActivity : FragmentActivity() {
                     FilterChip(
                         selected = category == c.name,
                         shapes = FilterChipDefaults.shapes(),
-                        colors = FilterChipDefaults.filterChipColors(),
+                        colors = pennyWiseChipColors(),
                         onClick = {
                             category = c.name
                             // Typing is done once the category is picked; on a short phone the keyboard hides Save.
@@ -530,34 +575,6 @@ class QuickAddActivity : FragmentActivity() {
                 shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(R.string.add_save))
-            }
-        }
-    }
-
-    /** "From: Wallet ▾" — the account the spend comes out of, changed from a short menu. */
-    @Composable
-    private fun AccountPicker(
-        selected: AccountBalanceEntity,
-        accounts: List<AccountBalanceEntity>,
-        onPick: (AccountBalanceEntity) -> Unit
-    ) {
-        var open by remember { mutableStateOf(false) }
-        Box {
-            AssistChip(
-                onClick = { open = true },
-                label = { Text(stringResource(R.string.quick_add_from, selected.displayLabel)) },
-                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) }
-            )
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                accounts.forEach { a ->
-                    DropdownMenuItem(
-                        text = { Text(a.displayLabel) },
-                        onClick = {
-                            onPick(a)
-                            open = false
-                        }
-                    )
-                }
             }
         }
     }

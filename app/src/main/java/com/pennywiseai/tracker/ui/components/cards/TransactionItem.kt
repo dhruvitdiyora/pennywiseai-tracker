@@ -1,28 +1,21 @@
 package com.pennywiseai.tracker.ui.components.cards
 
 import android.content.res.Resources
-import android.text.format.DateFormat
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,14 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
@@ -50,8 +42,8 @@ import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
+import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
-import com.pennywiseai.tracker.ui.components.EmojiGlyph
 import com.pennywiseai.tracker.ui.components.LocalAccountAliases
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
@@ -59,25 +51,24 @@ import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.transferLegName
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
-import com.pennywiseai.tracker.ui.icons.IconProvider
-import com.pennywiseai.tracker.ui.icons.IconResource
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.spending
-import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.MerchantDisplayName
 import java.math.BigDecimal
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * A transaction row: a 48dp leading avatar, the merchant, a line of tinted
@@ -394,9 +385,9 @@ fun TransactionItem(
                 ) {
                     Icon(
                         imageVector = if (isSelected) {
-                            Icons.Filled.CheckCircle
+                            Icons.Rounded.CheckCircle
                         } else {
-                            Icons.Outlined.RadioButtonUnchecked
+                            Icons.Rounded.RadioButtonUnchecked
                         },
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.medium),
@@ -419,40 +410,16 @@ fun TransactionItem(
                     Modifier
                 }
                 val avatarSize = if (dense) Dimensions.Icon.list else Dimensions.Icon.avatarLarge
-                // IconProvider decides logo vs category icon vs the user's emoji.
-                // A real brand logo keeps BrandIcon's brand-coloured tile; every
-                // other merchant gets its category colour at low alpha instead of
-                // a neutral placeholder.
-                when (val icon = IconProvider.getTransactionIcon(transaction.merchantName, transaction.category)) {
-                    is IconResource.DrawableResource -> BrandIcon(
-                        merchantName = transaction.merchantName,
-                        modifier = iconModifier,
-                        size = avatarSize,
-                        showBackground = true,
-                        category = transaction.category
-                    )
-                    is IconResource.VectorIcon -> CategoryAvatar(
-                        tint = icon.tint,
-                        rowBackground = rowBackground,
-                        size = avatarSize,
-                        modifier = iconModifier,
-                    ) { legibleTint ->
-                        Icon(
-                            imageVector = icon.icon,
-                            contentDescription = transaction.merchantName,
-                            tint = legibleTint,
-                            modifier = Modifier.size(avatarSize * CATEGORY_GLYPH_FRACTION),
-                        )
-                    }
-                    is IconResource.Emoji -> CategoryAvatar(
-                        tint = icon.tint,
-                        rowBackground = rowBackground,
-                        size = avatarSize,
-                        modifier = iconModifier,
-                    ) { _ ->
-                        EmojiGlyph(icon.emoji, avatarSize * CATEGORY_GLYPH_FRACTION)
-                    }
-                }
+                // BrandIcon decides logo vs category icon vs the user's emoji: a real
+                // brand logo on its brand-coloured cookie, every other merchant on the
+                // shared category tile, the same avatar the rest of the app draws.
+                BrandIcon(
+                    merchantName = transaction.merchantName,
+                    modifier = iconModifier,
+                    size = avatarSize,
+                    showBackground = true,
+                    category = transaction.category
+                )
             }
         },
         trailingContent = {
@@ -473,28 +440,24 @@ fun TransactionItem(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
                     ) {
-                        Text(
+                        AmountText(
                             text = CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)),
                             style = PennyWiseText.amountRow,
                             color = amountColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            minFontSize = PennyWiseText.amountSmall.fontSize
                         )
-                        Text(
+                        AmountText(
                             text = "($nativeAmount)",
                             style = PennyWiseText.amountSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 } else {
-                    Text(
+                    AmountText(
                         text = CurrencyFormatter.signed(amountPrefix, formattedAmount),
                         style = PennyWiseText.amountRow,
                         color = amountColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        minFontSize = PennyWiseText.amountSmall.fontSize
                     )
                 }
             }
@@ -528,44 +491,13 @@ private fun RecurringGlyph(tint: Color) {
 /** WCAG AA for small text: chip labels are labelSmall. */
 private const val CHIP_TEXT_MIN_CONTRAST = 4.5f
 
-/** The category glyph fills this share of the avatar circle (24dp in 48dp). */
-private const val CATEGORY_GLYPH_FRACTION = 0.5f
-
-/**
- * Leading circle for a merchant with no brand logo: the category colour at low
- * alpha, with the category glyph drawn in that colour ([content] receives it,
- * already nudged to stay legible on [rowBackground]).
- */
-@Composable
-private fun CategoryAvatar(
-    tint: Color,
-    rowBackground: Color,
-    size: Dp,
-    modifier: Modifier = Modifier,
-    content: @Composable (glyphColor: Color) -> Unit,
-) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val glyphColor = remember(tint, rowBackground, onSurface) {
-        tint.legibleOn(rowBackground, towards = onSurface)
-    }
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(tint.copy(alpha = TINTED_CONTAINER_ALPHA)),
-        contentAlignment = Alignment.Center,
-    ) {
-        content(glyphColor)
-    }
-}
-
 /** The glyph shown beside a row's amount, by transaction type. */
 private fun transactionTypeIcon(type: TransactionType): ImageVector = when (type) {
-    TransactionType.INCOME -> Icons.AutoMirrored.Filled.TrendingUp
-    TransactionType.EXPENSE -> Icons.AutoMirrored.Filled.TrendingDown
+    TransactionType.INCOME -> Iconax.ImportArrow01
+    TransactionType.EXPENSE -> Iconax.ExportArrow01
     TransactionType.CREDIT -> Iconax.Card
-    TransactionType.TRANSFER -> Icons.Filled.SwapHoriz
-    TransactionType.INVESTMENT -> Icons.AutoMirrored.Filled.ShowChart
+    TransactionType.TRANSFER -> Iconax.Transfer
+    TransactionType.INVESTMENT -> Iconax.Graph
 }
 
 /**

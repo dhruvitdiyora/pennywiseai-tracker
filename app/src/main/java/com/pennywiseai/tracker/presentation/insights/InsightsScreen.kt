@@ -20,18 +20,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -51,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -73,8 +68,12 @@ import com.pennywiseai.tracker.domain.review.isCalendarMonth
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -108,11 +107,8 @@ fun InsightsScreen(
 
     PennyWiseScaffold(
         title = stringResource(R.string.insights_title),
-        navigationIcon = {
-            IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.insights_back))
-            }
-        },
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.insights_back),
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val loaded = state
@@ -124,7 +120,7 @@ fun InsightsScreen(
             when {
                 loaded == null -> LoadingIndicator(Modifier.align(Alignment.Center))
                 loaded.isEmpty -> PennyWiseEmptyState(
-                    icon = Icons.Default.Insights,
+                    icon = Iconax.StatusUp,
                     headline = stringResource(
                         if (loaded.hasHistory) R.string.insights_quiet_headline else R.string.insights_empty_headline
                     ),
@@ -287,7 +283,7 @@ private fun InsightsContent(
 private fun PeriodSummaryCard(state: InsightsUiState) {
     val currency = state.currency ?: return
     val review = state.review
-    PennyWiseCardV2(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = "${stringResource(R.string.insights_this_cycle)} · ${periodLabel(state.range)}",
             style = MaterialTheme.typography.labelLarge,
@@ -407,6 +403,9 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
     }
 }
 
+/** Wash of the severity colour behind its icon on an insight card. */
+private const val SEVERITY_TILE_ALPHA = 0.16f
+
 @Composable
 private fun SeverityHeader(severity: InsightSeverity) {
     val (icon, color) = severityStyle(severity)
@@ -427,9 +426,9 @@ internal fun severityLabel(severity: InsightSeverity): String = stringResource(
 
 @Composable
 internal fun severityStyle(severity: InsightSeverity): Pair<ImageVector, Color> = when (severity) {
-    InsightSeverity.ALERT -> Icons.Default.ErrorOutline to MaterialTheme.colorScheme.error
-    InsightSeverity.WARNING -> Icons.Default.WarningAmber to MaterialTheme.colorScheme.warning
-    InsightSeverity.GOOD -> Icons.Default.CheckCircle to MaterialTheme.colorScheme.success
+    InsightSeverity.ALERT -> Iconax.Danger to MaterialTheme.colorScheme.error
+    InsightSeverity.WARNING -> Iconax.Danger to MaterialTheme.colorScheme.warning
+    InsightSeverity.GOOD -> Icons.Rounded.CheckCircle to MaterialTheme.colorScheme.success
 }
 
 /**
@@ -453,17 +452,22 @@ internal fun InsightCard(
     // A dismissed card is muted and says so, so it can't pass for an active one.
     val color = if (dismissed) MaterialTheme.colorScheme.onSurfaceVariant else severityColor
     val stateLabel = stringResource(if (expanded) R.string.insights_collapse else R.string.insights_expand)
-    PennyWiseCardV2(
+    GlassCard(
         modifier = modifier.fillMaxWidth().semantics { stateDescription = stateLabel },
+        shape = MaterialTheme.shapes.large,
         onClick = onToggle,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.smd)) {
             // Read first, so TalkBack moving card by card hears how much each one matters.
-            Icon(
-                icon,
+            // The tile is the only coloured part: the severity's own tone.
+            IconTile(
+                icon = icon,
+                containerColor = color.copy(alpha = SEVERITY_TILE_ALPHA)
+                    .compositeOver(MaterialTheme.colorScheme.surfaceContainerLow),
+                contentColor = color,
+                size = Dimensions.Icon.list,
+                glyphSize = Dimensions.Icon.inline,
                 contentDescription = severityLabel(insight.severity),
-                tint = color,
-                modifier = Modifier.size(Dimensions.Icon.medium),
             )
             Column(Modifier.weight(1f)) {
                 Text(
@@ -480,7 +484,7 @@ internal fun InsightCard(
                 }
             }
             Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Dimensions.Icon.inline),

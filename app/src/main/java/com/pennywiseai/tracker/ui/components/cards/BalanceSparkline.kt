@@ -16,8 +16,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import java.math.BigDecimal
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import java.math.BigDecimal
 
 @Composable
 fun BalanceSparkline(
@@ -27,7 +28,7 @@ fun BalanceSparkline(
     currency: String,
     isBalanceHidden: Boolean = false,
     comparisonData: List<BigDecimal>? = null,
-    comparisonLineColor: Color = Color.Gray
+    comparisonLineColor: Color = MaterialTheme.colorScheme.outlineVariant
 ) {
     if (data.size < 2) return
 
@@ -42,8 +43,8 @@ fun BalanceSparkline(
     val labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
     val labelStyle = PennyWiseText.chartLabel.copy(color = labelColor)
 
-    val startLabel = if (isBalanceHidden) "••••" else formatCompactBalance(data.first(), currency)
-    val endLabel = if (isBalanceHidden) "••••" else formatCompactBalance(data.last(), currency)
+    val startLabel = if (isBalanceHidden) AmountPrivacy.MASK else formatCompactBalance(data.first(), currency)
+    val endLabel = if (isBalanceHidden) AmountPrivacy.MASK else formatCompactBalance(data.last(), currency)
 
     val startResult = textMeasurer.measure(startLabel, labelStyle)
     val endResult = textMeasurer.measure(endLabel, labelStyle)

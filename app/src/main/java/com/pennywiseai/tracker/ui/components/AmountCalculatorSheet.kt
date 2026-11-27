@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -91,7 +90,7 @@ fun AmountCalculatorSheet(
         if (!full) expression += key
     }
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     ) {
@@ -215,7 +214,7 @@ private fun Keypad(
                 colors = digitColors(),
                 modifier = Modifier.weight(1f).heightIn(min = Dimensions.Component.minTouchTarget)
             ) {
-                Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = backspace)
+                Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = backspace)
             }
             Key("=", Modifier.weight(1f), operator = true, primary = true, description = equals, onClick = onEquals)
         }

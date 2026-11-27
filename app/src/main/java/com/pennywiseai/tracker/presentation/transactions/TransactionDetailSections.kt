@@ -1,30 +1,5 @@
 package com.pennywiseai.tracker.presentation.transactions
 
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.domain.loan.LoanMath
-import com.pennywiseai.tracker.ui.theme.loan
-import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
-import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
-import com.pennywiseai.tracker.ui.components.CategoryMenuItems
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import com.pennywiseai.tracker.ui.theme.income
-import com.pennywiseai.tracker.ui.theme.spending
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -43,36 +18,48 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Sell
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -82,15 +69,23 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.database.entity.formatAmount
+import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
+import com.pennywiseai.tracker.domain.loan.LoanMath
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryIcon
+import com.pennywiseai.tracker.ui.components.CategoryMenuItems
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PreferenceSwitch
+import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.SplitItem
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
@@ -101,36 +96,39 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.Shop
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.loan
+import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.ui.theme.warning
-import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
-import androidx.compose.ui.graphics.Color
-import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.data.database.entity.formatAmount
 import java.time.format.FormatStyle
 
 /*
@@ -334,7 +332,7 @@ internal fun TxnDetailReadOnlyBody(
                 .heightIn(min = Dimensions.Component.minTouchTarget)
         ) {
             Icon(
-                imageVector = Icons.Default.Share,
+                imageVector = Iconax.Share,
                 contentDescription = null,
                 modifier = Modifier.size(Dimensions.Icon.small)
             )
@@ -511,7 +509,7 @@ private fun TxnDetailReceiptRows(
                 if (isBusiness) R.string.txn_detail_business else R.string.txn_detail_personal
             ),
             leading = {
-                TxnReceiptChipIcon(if (isBusiness) Icons.Default.Business else Icons.Default.Person)
+                TxnReceiptChipIcon(if (isBusiness) Iconax.Shop else Iconax.User)
             }
         )
     }
@@ -551,9 +549,9 @@ private fun TxnDetailReceiptRows(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             TxnReceiptSectionLabel(
-                icon = Icons.Default.Sell,
+                icon = Iconax.Tag,
                 text = pluralStringResource(R.plurals.txn_detail_label_tags, tags.size),
-                color = scheme.secondary
+                color = scheme.onSurfaceVariant
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -577,7 +575,7 @@ private fun TxnDetailReceiptRows(
             TxnReceiptSectionLabel(
                 icon = Iconax.DocumentText2,
                 text = stringResource(R.string.txn_detail_label_description),
-                color = scheme.tertiary
+                color = scheme.onSurfaceVariant
             )
             TxnReceiptTextBox(text = description, monospace = false)
         }
@@ -654,7 +652,7 @@ private fun TxnReceiptSmsSection(smsBody: String) {
                 )
             }
             Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
+                imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = stringResource(
                     if (expanded) R.string.txn_detail_sms_hide else R.string.txn_detail_sms_show
                 ),
@@ -744,7 +742,7 @@ private fun TxnDetailLoanRow(
         val loanColor = scheme.loan
         GroupedRow(position = position, onClick = { onOpen(loan.id) }) {
             IconTile(
-                icon = Icons.Default.SwapHoriz,
+                icon = Iconax.Transfer,
                 containerColor = loanColor.copy(alpha = Dimensions.Alpha.tonalIconContainer),
                 contentColor = loanColor,
                 size = Dimensions.Icon.list,
@@ -770,7 +768,7 @@ private fun TxnDetailLoanRow(
             // too if no other transactions are linked.
             IconButton(onClick = onUnmark) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = Icons.Rounded.Close,
                     contentDescription = stringResource(R.string.txn_detail_unmark_loan),
                     modifier = Modifier.size(Dimensions.Icon.inline),
                     tint = scheme.onSurfaceVariant
@@ -779,13 +777,13 @@ private fun TxnDetailLoanRow(
         }
     } else {
         GroupedRow(position = position, onClick = onMark) {
-            TxnDetailIcon(Icons.Default.SwapHoriz)
+            TxnDetailIcon(Iconax.Transfer)
             RowLabels(
                 title = stringResource(R.string.txn_detail_mark_as_loan),
                 subtitle = stringResource(R.string.txn_detail_ui_loan_mark_hint)
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(Dimensions.Icon.medium),
                 tint = scheme.onSurfaceVariant
@@ -879,7 +877,7 @@ private fun BalanceAdjustmentSheet(
     var expanded by remember { mutableStateOf(false) }
     val amountColor = if (isIncome) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.spending
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     ) {
@@ -1010,7 +1008,7 @@ internal fun TxnDetailSmsSection(smsBody: String, modifier: Modifier = Modifier)
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = null,
                     modifier = Modifier
                         .size(Dimensions.Icon.medium)

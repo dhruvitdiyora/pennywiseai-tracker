@@ -1,71 +1,67 @@
 package com.pennywiseai.tracker.presentation.add
 
-import com.pennywiseai.tracker.ui.UiText
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.SwapHoriz
 import android.content.ActivityNotFoundException
 import android.widget.Toast
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.ui.unit.dp
-import com.pennywiseai.tracker.data.receipt.ReceiptManager
-import com.pennywiseai.tracker.presentation.accounts.icon
-import com.pennywiseai.tracker.presentation.common.ReceiptPreview
-import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.ui.theme.money
-import androidx.compose.material.icons.filled.Tag
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.presentation.transactions.transactionTypeLabel
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.receipt.ReceiptManager
+import com.pennywiseai.tracker.presentation.accounts.icon
+import com.pennywiseai.tracker.presentation.common.ReceiptPreview
+import com.pennywiseai.tracker.presentation.transactions.transactionTypeLabel
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
 import com.pennywiseai.tracker.ui.components.CategoryIcon
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Camera
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Shop
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import java.util.Locale
+import com.pennywiseai.tracker.ui.theme.money
+import com.pennywiseai.tracker.utils.AppDates
 
 /** Which account picker the shared account sheet is currently assigning to. */
 private enum class AccountPickerTarget { FROM, TO }
@@ -262,7 +258,7 @@ fun TransactionTabContent(
                         .fillMaxWidth()
                         .addGlassField(bottomShape),
                     shape = bottomShape,
-                    leadingIcon = { Icon(Icons.Default.Tag, contentDescription = null) },
+                    leadingIcon = { Icon(Iconax.Tag, contentDescription = null) },
                     colors = addGlassFieldColors()
                 )
                 uiState.merchantError?.takeIf { !isTransfer }?.let { error ->
@@ -439,23 +435,20 @@ fun TransactionTabContent(
             initialMinute = uiState.date.minute
         )
 
-        AlertDialog(
+        PennyWiseAlertDialog(
             onDismissRequest = { showTimePicker = false },
             title = { Text(stringResource(R.string.add_select_time)) },
             text = { TimePicker(state = timePickerState) },
             confirmButton = {
-                TextButton(
-                    onClick = {
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.add_cancel),
+                    onDismiss = { showTimePicker = false },
+                    confirmLabel = stringResource(R.string.add_ok),
+                    onConfirm = {
                         viewModel.updateTransactionTime(timePickerState.hour, timePickerState.minute)
                         showTimePicker = false
-                    },
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.add_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) {
-                    Text(stringResource(R.string.add_cancel))
-                }
+                    }
+                )
             }
         )
     }
@@ -673,7 +666,7 @@ fun ReceiptPickerSection(
                     shapes = IconButtonDefaults.shapes()
                 ) {
                     Icon(
-                        Icons.Default.Close,
+                        Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.add_receipt_remove),
                         modifier = Modifier.size(Dimensions.Icon.inline),
                         tint = MaterialTheme.colorScheme.onErrorContainer
@@ -688,14 +681,14 @@ fun ReceiptPickerSection(
                     modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Icon(Iconax.Transfer, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.add_receipt_replace))
                 }
-                DropdownMenu(expanded = showReplaceMenu, onDismissRequest = { showReplaceMenu = false }) {
+                PennyWiseDropdownMenu(expanded = showReplaceMenu, onDismissRequest = { showReplaceMenu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_receipt_gallery)) },
-                        leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
+                        leadingIcon = { Icon(Iconax.Gallery, contentDescription = null) },
                         onClick = {
                             showReplaceMenu = false
                             pickPhoto()
@@ -703,7 +696,7 @@ fun ReceiptPickerSection(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_receipt_camera)) },
-                        leadingIcon = { Icon(Icons.Default.CameraAlt, contentDescription = null) },
+                        leadingIcon = { Icon(Iconax.Camera, contentDescription = null) },
                         onClick = {
                             showReplaceMenu = false
                             takePhoto()
@@ -711,7 +704,7 @@ fun ReceiptPickerSection(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_receipt_pdf)) },
-                        leadingIcon = { Icon(Icons.Default.PictureAsPdf, contentDescription = null) },
+                        leadingIcon = { Icon(Iconax.DocumentText2, contentDescription = null) },
                         onClick = {
                             showReplaceMenu = false
                             pickPdf()
@@ -733,7 +726,7 @@ fun ReceiptPickerSection(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Icon(Iconax.Gallery, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.add_receipt_gallery))
                 }
@@ -746,7 +739,7 @@ fun ReceiptPickerSection(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Icon(Iconax.Camera, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.add_receipt_camera))
                 }
@@ -756,7 +749,7 @@ fun ReceiptPickerSection(
                 modifier = Modifier.fillMaxWidth(),
                 shapes = ButtonDefaults.shapes()
             ) {
-                Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                Icon(Iconax.DocumentText2, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                 Spacer(modifier = Modifier.width(Spacing.xs))
                 Text(stringResource(R.string.add_receipt_pdf))
             }

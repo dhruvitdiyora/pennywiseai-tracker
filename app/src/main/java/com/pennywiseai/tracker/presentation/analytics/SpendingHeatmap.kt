@@ -1,7 +1,6 @@
 package com.pennywiseai.tracker.presentation.analytics
 
-import java.time.format.TextStyle
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -17,11 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.components.BalancePoint
 import com.pennywiseai.tracker.ui.components.buildHeatmapMonthLabels
+import com.pennywiseai.tracker.ui.components.heatLevelColor
+import com.pennywiseai.tracker.ui.components.heatLevelFor
 import java.time.DayOfWeek
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 
 @Composable
@@ -123,16 +125,9 @@ fun SpendingHeatmap(
                                     val amount = groupedData[date] ?: 0.0
                                     val intensity = if (maxAmount > 0) (amount / maxAmount).toFloat().coerceIn(0f, 1f) else 0f
 
-                                    val primary = MaterialTheme.colorScheme.primary
-                                    val emptyColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                                    val color = when {
-                                        date > endDate -> emptyColor
-                                        amount == 0.0 -> emptyColor
-                                        intensity < 0.25f -> primary.copy(alpha = 0.25f)
-                                        intensity < 0.5f -> primary.copy(alpha = 0.5f)
-                                        intensity < 0.75f -> primary.copy(alpha = 0.75f)
-                                        else -> primary
-                                    }
+                                    val color = heatLevelColor(
+                                        if (date > endDate || amount == 0.0) 0 else heatLevelFor(intensity)
+                                    )
 
                                     Box(
                                         modifier = Modifier

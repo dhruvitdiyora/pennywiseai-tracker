@@ -2,13 +2,6 @@ package com.pennywiseai.tracker.ui.components.cards
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -18,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -29,12 +23,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -56,6 +52,10 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +77,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.bestInk
 import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import java.math.BigDecimal
@@ -481,36 +482,23 @@ fun BudgetCard(
 }
 
 /**
- * Small pill that names the budget's cadence at a glance: Weekly / Monthly /
- * One-time. Colour-coded so a user can spot which type of budget they're
- * looking at without reading the subtitle.
+ * Small pill that names the budget's cadence: Weekly / Monthly / One-time.
+ * Neutral: the word carries the type, and secondary/tertiary aren't statuses.
  */
 @Composable
 fun CadencePill(periodType: BudgetPeriodType) {
-    val (label, bg, fg) = when (periodType) {
-        BudgetPeriodType.WEEKLY -> Triple(
-            stringResource(R.string.budget_cadence_weekly),
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
-        )
-        BudgetPeriodType.MONTHLY -> Triple(
-            stringResource(R.string.budget_cadence_monthly),
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        BudgetPeriodType.CUSTOM -> Triple(
-            stringResource(R.string.budget_cadence_one_time),
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer
-        )
+    val label = when (periodType) {
+        BudgetPeriodType.WEEKLY -> stringResource(R.string.budget_cadence_weekly)
+        BudgetPeriodType.MONTHLY -> stringResource(R.string.budget_cadence_monthly)
+        BudgetPeriodType.CUSTOM -> stringResource(R.string.budget_cadence_one_time)
     }
     Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,
-        color = fg,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .background(color = bg, shape = RoundedCornerShape(50))
-            .padding(horizontal = Spacing.sm, vertical = 2.dp)
+            .background(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape)
+            .padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
     )
 }
 

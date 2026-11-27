@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.navigation
 
-import com.pennywiseai.tracker.presentation.analytics.AnalyticsScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
@@ -47,34 +46,35 @@ import com.pennywiseai.tracker.data.preferences.NavBarStyle
 import com.pennywiseai.tracker.presentation.accounts.AddAccountScreen
 import com.pennywiseai.tracker.presentation.accounts.ManageAccountsScreen
 import com.pennywiseai.tracker.presentation.accounts.ManageAccountsViewModel
+import com.pennywiseai.tracker.presentation.analytics.AnalyticsScreen
 import com.pennywiseai.tracker.presentation.chat.ChatTabViewModel
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.home.HomeScreen
+import com.pennywiseai.tracker.presentation.settings.AboutScreen
+import com.pennywiseai.tracker.presentation.settings.AdvancedSettingsScreen
 import com.pennywiseai.tracker.presentation.settings.AppearanceScreen
+import com.pennywiseai.tracker.presentation.settings.BackupImportSettingsScreen
+import com.pennywiseai.tracker.presentation.settings.CurrencyFormatsSettingsScreen
+import com.pennywiseai.tracker.presentation.settings.DataPrivacyScreen
 import com.pennywiseai.tracker.presentation.settings.FAQScreen
+import com.pennywiseai.tracker.presentation.settings.LicensesScreen
 import com.pennywiseai.tracker.presentation.settings.MascotPlaygroundScreen
+import com.pennywiseai.tracker.presentation.settings.PrivacySecuritySettingsScreen
+import com.pennywiseai.tracker.presentation.settings.ProfileScreen
 import com.pennywiseai.tracker.presentation.settings.SettingsScreen
 import com.pennywiseai.tracker.presentation.settings.SettingsSectionScreen
 import com.pennywiseai.tracker.presentation.statement.ImportStatementScreen
 import com.pennywiseai.tracker.presentation.statement.ImportStatementViewModel
 import com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen
 import com.pennywiseai.tracker.presentation.transactions.TransactionsScreen
-import com.pennywiseai.tracker.ui.components.SpotlightTutorial
-import com.pennywiseai.tracker.ui.components.WhatsNewDialog
-import com.pennywiseai.tracker.presentation.settings.AboutScreen
-import com.pennywiseai.tracker.presentation.settings.AdvancedSettingsScreen
-import com.pennywiseai.tracker.presentation.settings.BackupImportSettingsScreen
-import com.pennywiseai.tracker.presentation.settings.CurrencyFormatsSettingsScreen
-import com.pennywiseai.tracker.presentation.settings.DataPrivacyScreen
-import com.pennywiseai.tracker.presentation.settings.LicensesScreen
-import com.pennywiseai.tracker.presentation.settings.PrivacySecuritySettingsScreen
-import com.pennywiseai.tracker.presentation.settings.ProfileScreen
 import com.pennywiseai.tracker.ui.animations.pwPop
 import com.pennywiseai.tracker.ui.animations.pwPredictivePop
 import com.pennywiseai.tracker.ui.animations.pwPush
 import com.pennywiseai.tracker.ui.components.LocalHideNavBar
 import com.pennywiseai.tracker.ui.components.LocalNavDock
 import com.pennywiseai.tracker.ui.components.NavDockState
+import com.pennywiseai.tracker.ui.components.SpotlightTutorial
+import com.pennywiseai.tracker.ui.components.WhatsNewDialog
 import com.pennywiseai.tracker.ui.components.mascot.rememberChatTabReaction
 import com.pennywiseai.tracker.ui.viewmodel.MainViewModel
 import com.pennywiseai.tracker.ui.viewmodel.SpotlightViewModel
@@ -475,36 +475,76 @@ fun MainScreen(
         }
 
         entry<Settings> { key ->
-                SettingsScreen(
-                    themeViewModel = themeViewModel,
-                    onNavigateBack = { backFrom(tab, key) },
-                    onNavigateToCategories = { open(tab, Categories) },
-                    onNavigateToManageAccounts = { open(tab, ManageAccounts) },
-                    onNavigateToFaq = { open(tab, Faq) },
-                    onNavigateToRules = { openRoot(Rules) },
-                    onNavigateToBudgets = { openRoot(BudgetGroups()) },
-                    onNavigateToLoans = { openRoot(Loans) },
-                    onNavigateToRecurring = { openRoot(RecurringTransactions) },
-                    onNavigateToAppearance = { open(tab, Appearance) },
-                    onNavigateToProfiles = { open(tab, com.pennywiseai.tracker.navigation.SettingsProfiles) },
-                    onNavigateToPersonalDashboard = { openRoot(com.pennywiseai.tracker.navigation.PersonalDashboard) },
-                    onNavigateToCurrencyFormats = { open(tab, com.pennywiseai.tracker.navigation.SettingsCurrencyFormats) },
-                    onNavigateToBackupImport = { open(tab, com.pennywiseai.tracker.navigation.SettingsBackupImport) },
-                    onNavigateToPrivacySecurity = { open(tab, com.pennywiseai.tracker.navigation.SettingsPrivacySecurity) },
-                    onNavigateToAdvanced = { open(tab, com.pennywiseai.tracker.navigation.SettingsAdvanced) },
-                    onNavigateToAbout = { open(tab, com.pennywiseai.tracker.navigation.SettingsAbout) },
-                    onNavigateToTransactionGroups = { openRoot(TransactionGroups) },
-                    onNavigate = { openFromSettings(tab, it) }
-                )
+            SettingsScreen(
+                themeViewModel = themeViewModel,
+                onNavigateBack = { backFrom(tab, key) },
+                onNavigateToCategories = { open(tab, Categories) },
+                onNavigateToManageAccounts = { open(tab, ManageAccounts) },
+                onNavigateToFaq = { open(tab, Faq) },
+                onNavigateToRules = { openRoot(Rules) },
+                onNavigateToBudgets = { openRoot(BudgetGroups()) },
+                onNavigateToLoans = { openRoot(Loans) },
+                onNavigateToRecurring = { openRoot(RecurringTransactions) },
+                onNavigateToAppearance = { open(tab, Appearance) },
+                onNavigateToProfiles = { open(tab, com.pennywiseai.tracker.navigation.SettingsProfiles) },
+                onNavigateToPersonalDashboard = { openRoot(com.pennywiseai.tracker.navigation.PersonalDashboard) },
+                onNavigateToCurrencyFormats = { open(tab, com.pennywiseai.tracker.navigation.SettingsCurrencyFormats) },
+                onNavigateToBackupImport = { open(tab, com.pennywiseai.tracker.navigation.SettingsBackupImport) },
+                onNavigateToPrivacySecurity = { open(tab, com.pennywiseai.tracker.navigation.SettingsPrivacySecurity) },
+                onNavigateToAdvanced = { open(tab, com.pennywiseai.tracker.navigation.SettingsAdvanced) },
+                onNavigateToAbout = { open(tab, com.pennywiseai.tracker.navigation.SettingsAbout) },
+                onNavigateToTransactionGroups = { openRoot(TransactionGroups) },
+                onNavigate = { openFromSettings(tab, it) }
+            )
         }
 
         // Upstream's explained settings pages, still reached by deep links (Chat → AI).
+        // Sections the fork has its own screen for land there, so both entry points
+        // show the same page; the rest keep upstream's section screen.
         entry<SettingsPage> { key ->
-            SettingsSectionScreen(
-                section = key.section,
-                onNavigateBack = { backFrom(tab, key) },
-                onNavigate = { openFromSettings(tab, it) }
-            )
+            when (key.section) {
+                SettingsSection.DATA -> BackupImportSettingsScreen(
+                    onNavigateBack = { backFrom(tab, key) },
+                    onNavigateToImportStatement = { open(tab, ImportStatement) },
+                    onNavigateToUnrecognizedSms = { open(tab, UnrecognizedSms) },
+                    onNavigateToCloudBackup = { openRoot(com.pennywiseai.tracker.navigation.CloudBackup) },
+                )
+
+                SettingsSection.SECURITY -> PrivacySecuritySettingsScreen(
+                    onNavigateBack = { backFrom(tab, key) },
+                    onNavigateToDataPrivacy = { open(tab, com.pennywiseai.tracker.navigation.SettingsDataPrivacy) },
+                )
+
+                SettingsSection.CURRENCY, SettingsSection.FORMATS -> CurrencyFormatsSettingsScreen(
+                    onNavigateBack = { backFrom(tab, key) },
+                    onNavigateToExchangeRates = { openRoot(ExchangeRates) },
+                )
+
+                SettingsSection.ACCOUNTS -> {
+                    val viewModel: ManageAccountsViewModel = hiltViewModel()
+                    ManageAccountsScreen(
+                        viewModel = viewModel,
+                        onNavigateBack = { backFrom(tab, key) },
+                        onNavigateToAddAccount = { open(tab, AddAccount) },
+                        onNavigateToBalanceHistory = { bankName, accountLast4 ->
+                            open(tab, BalanceHistory(bankName, accountLast4))
+                        },
+                        onNavigateToAccountDetail = { bankName, accountLast4 ->
+                            openRoot(AccountDetail(bankName, accountLast4))
+                        },
+                        onNavigateToNetWorth = { openRoot(NetWorth()) },
+                        onNavigateToCardBills = { bankName, accountLast4 ->
+                            openRoot(CardBills(bankName, accountLast4))
+                        },
+                    )
+                }
+
+                else -> SettingsSectionScreen(
+                    section = key.section,
+                    onNavigateBack = { backFrom(tab, key) },
+                    onNavigate = { openFromSettings(tab, it) }
+                )
+            }
         }
 
         entry<MascotPlayground> { key ->
@@ -512,53 +552,53 @@ fun MainScreen(
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsCurrencyFormats> { key ->
-                CurrencyFormatsSettingsScreen(
-                    onNavigateBack = { backFrom(tab, key) },
-                    onNavigateToExchangeRates = { openRoot(ExchangeRates) },
-                )
+            CurrencyFormatsSettingsScreen(
+                onNavigateBack = { backFrom(tab, key) },
+                onNavigateToExchangeRates = { openRoot(ExchangeRates) },
+            )
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsBackupImport> { key ->
-                BackupImportSettingsScreen(
-                    onNavigateBack = { backFrom(tab, key) },
-                    onNavigateToImportStatement = { open(tab, ImportStatement) },
-                    onNavigateToUnrecognizedSms = { open(tab, UnrecognizedSms) },
-                    onNavigateToCloudBackup = { openRoot(com.pennywiseai.tracker.navigation.CloudBackup) },
-                )
+            BackupImportSettingsScreen(
+                onNavigateBack = { backFrom(tab, key) },
+                onNavigateToImportStatement = { open(tab, ImportStatement) },
+                onNavigateToUnrecognizedSms = { open(tab, UnrecognizedSms) },
+                onNavigateToCloudBackup = { openRoot(com.pennywiseai.tracker.navigation.CloudBackup) },
+            )
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsPrivacySecurity> { key ->
-                PrivacySecuritySettingsScreen(
-                    onNavigateBack = { backFrom(tab, key) },
-                    onNavigateToDataPrivacy = { open(tab, com.pennywiseai.tracker.navigation.SettingsDataPrivacy) },
-                )
+            PrivacySecuritySettingsScreen(
+                onNavigateBack = { backFrom(tab, key) },
+                onNavigateToDataPrivacy = { open(tab, com.pennywiseai.tracker.navigation.SettingsDataPrivacy) },
+            )
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsAdvanced> { key ->
-                AdvancedSettingsScreen(
-                    onNavigateToWebhooks = { openRoot(Webhooks) },
-                    onNavigateToAiAccess = { openRoot(AiAccess) },
-                    onNavigateBack = { backFrom(tab, key) },
-                )
+            AdvancedSettingsScreen(
+                onNavigateToWebhooks = { openRoot(Webhooks) },
+                onNavigateToAiAccess = { openRoot(AiAccess) },
+                onNavigateBack = { backFrom(tab, key) },
+            )
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsProfiles> { key ->
-                ProfileScreen(onNavigateBack = { backFrom(tab, key) })
+            ProfileScreen(onNavigateBack = { backFrom(tab, key) })
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsAbout> { key ->
-                AboutScreen(
-                    onNavigateBack = { backFrom(tab, key) },
-                    onNavigateToLicenses = { open(tab, com.pennywiseai.tracker.navigation.SettingsLicenses) },
-                )
+            AboutScreen(
+                onNavigateBack = { backFrom(tab, key) },
+                onNavigateToLicenses = { open(tab, com.pennywiseai.tracker.navigation.SettingsLicenses) },
+            )
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsLicenses> { key ->
-                LicensesScreen(onNavigateBack = { backFrom(tab, key) })
+            LicensesScreen(onNavigateBack = { backFrom(tab, key) })
         }
 
         entry<com.pennywiseai.tracker.navigation.SettingsDataPrivacy> { key ->
-                DataPrivacyScreen(onNavigateBack = { backFrom(tab, key) })
+            DataPrivacyScreen(onNavigateBack = { backFrom(tab, key) })
         }
 
         entry<Appearance> { key ->

@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.add
 
-import com.pennywiseai.tracker.domain.model.AccountType
-import com.pennywiseai.tracker.utils.AppDates
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -12,10 +10,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.*
@@ -45,25 +43,28 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
-import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
+import com.pennywiseai.tracker.ui.icons.iconax.Home
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
 import java.util.Locale
-import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
-import com.pennywiseai.tracker.ui.icons.iconax.Home
+import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
 
 /*
  * Shared building blocks for the Add Transaction / Add Subscription screens.
@@ -227,7 +228,7 @@ internal fun AddChoiceChip(
         leadingIcon = if (selected) {
             {
                 Icon(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.small)
                 )
@@ -236,10 +237,11 @@ internal fun AddChoiceChip(
             null
         },
         shape = CircleShape,
+        // The house chip's selected roles (pennyWiseChipColors), on Cashiro's translucent pill.
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
             // Cashiro: a translucent tonal pill, so the page shows through.
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = CHOICE_CHIP_ALPHA),
             labelColor = MaterialTheme.colorScheme.onSurface
@@ -383,7 +385,7 @@ private fun AddCurrencyChip(
             colors = addChipColors(),
             border = null
         )
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
@@ -411,7 +413,7 @@ private fun AddCalculatorChip(onClick: () -> Unit) {
             .semantics { contentDescription = description },
         leadingIcon = {
             Icon(
-                Icons.Default.Calculate,
+                Icons.Rounded.Calculate,
                 contentDescription = null,
                 modifier = Modifier.size(AssistChipDefaults.IconSize)
             )
@@ -504,7 +506,7 @@ internal fun AddTimeCard(
                 )
                 TimeDigits(
                     text = String.format(Locale.getDefault(), "%02d", minute),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -544,9 +546,9 @@ private fun TimeDigits(
  * Tappable account card used by the single-account picker, both legs of a
  * TRANSFER and the subscription's funding account. Shows the selected account
  * (alias when set, else bank name, with a ••last4 subtitle) or [placeholder],
- * with a clear button when an account is set. The alias line matches the
- * account sheet so the account doesn't change name the moment the sheet
- * closes (#637).
+ * with a clear button when an account is set and [onClear] is given. The alias
+ * line matches the account sheet so the account doesn't change name the moment
+ * the sheet closes (#637).
  */
 @Composable
 internal fun AddAccountSelectorCard(
@@ -554,7 +556,7 @@ internal fun AddAccountSelectorCard(
     placeholder: String,
     shape: Shape,
     onClick: () -> Unit,
-    onClear: () -> Unit,
+    onClear: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -601,13 +603,13 @@ internal fun AddAccountSelectorCard(
                     )
                 }
             }
-            if (account != null) {
+            if (account != null && onClear != null) {
                 IconButton(
                     onClick = onClear,
                     modifier = Modifier.size(Dimensions.Component.minTouchTarget)
                 ) {
                     Icon(
-                        Icons.Default.Clear,
+                        Icons.Rounded.Clear,
                         contentDescription = stringResource(R.string.add_clear_account),
                         modifier = Modifier.size(Dimensions.Icon.inline),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -790,7 +792,7 @@ internal fun BoxScope.AddSaveBar(
                     strokeWidth = Spacing.xxs
                 )
             } else {
-                Icon(Icons.Default.Done, contentDescription = null)
+                Icon(Icons.Rounded.Done, contentDescription = null)
                 Spacer(Modifier.width(Spacing.sm))
                 Text(
                     text = label,

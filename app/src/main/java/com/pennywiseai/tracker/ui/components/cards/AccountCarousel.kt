@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,12 +40,15 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.shownName
+import com.pennywiseai.tracker.ui.effects.frostedBlur
+import com.pennywiseai.tracker.ui.icons.iconax.Eye
+import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.utils.AmountPrivacy
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import dev.chrisbanes.haze.HazeState
 
 @Composable
@@ -247,8 +248,8 @@ private fun AccountCarouselCard(
                         modifier = Modifier.size(Dimensions.Component.minTouchTarget)
                     ) {
                         Icon(
-                            imageVector = if (isAmountHidden) Icons.Default.VisibilityOff
-                            else Icons.Default.Visibility,
+                            imageVector = if (isAmountHidden) Iconax.EyeSlash
+                            else Iconax.Eye,
                             contentDescription = if (isAmountHidden) {
                                 stringResource(R.string.balance_show)
                             } else {
@@ -359,7 +360,7 @@ private fun ViewDetailsPill(
                 maxLines = 1
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 modifier = Modifier.size(Dimensions.Icon.small),
                 tint = contentColor

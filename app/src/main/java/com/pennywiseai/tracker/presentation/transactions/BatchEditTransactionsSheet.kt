@@ -14,16 +14,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -52,7 +43,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.domain.usecase.BatchEditRequest
@@ -60,9 +50,19 @@ import com.pennywiseai.tracker.domain.usecase.BatchEditTransactionsUseCase
 import com.pennywiseai.tracker.domain.usecase.FieldEdit
 import com.pennywiseai.tracker.domain.usecase.TagEdit
 import com.pennywiseai.tracker.domain.usecase.TagEditMode
-import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import java.time.Instant
@@ -130,21 +130,11 @@ internal fun BatchEditTransactionsSheet(
             ) {
                 // Header
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .txnGlass(
-                                shape = RoundedCornerShape(14.dp),
-                                tint = MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Default.Edit,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
+                    IconTile(
+                        icon = Iconax.Edit2,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                     Spacer(Modifier.size(Spacing.md))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -167,7 +157,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_category),
-                    icon = Icons.Outlined.Category,
+                    icon = Iconax.Category2,
                     checked = categoryOn,
                     onCheckedChange = {
                         categoryOn = it
@@ -183,7 +173,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_date),
-                    icon = Icons.Outlined.CalendarMonth,
+                    icon = Iconax.Calendar,
                     checked = dateOn,
                     onCheckedChange = {
                         dateOn = it
@@ -200,7 +190,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_time),
-                    icon = Icons.Outlined.AccessTime,
+                    icon = Iconax.Clock,
                     checked = timeOn,
                     onCheckedChange = {
                         timeOn = it
@@ -217,7 +207,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_note),
-                    icon = Icons.AutoMirrored.Outlined.Notes,
+                    icon = Iconax.DocumentText2,
                     checked = noteOn,
                     onCheckedChange = { noteOn = it },
                 ) {
@@ -254,7 +244,7 @@ internal fun BatchEditTransactionsSheet(
 
                 BatchEditOptionCard(
                     title = stringResource(R.string.batch_edit_tags),
-                    icon = Icons.AutoMirrored.Outlined.Label,
+                    icon = Iconax.Tag,
                     checked = tagsOn,
                     onCheckedChange = { tagsOn = it },
                 ) {
@@ -363,18 +353,19 @@ private fun BatchEditOptionCard(
     onCheckedChange: (Boolean) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = MaterialTheme.shapes.large
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .txnGlass(shape = shape)
-            .border(
-                BorderStroke(
-                    if (checked) 1.5.dp else 1.dp,
-                    if (checked) colors.primary else colors.outlineVariant.copy(alpha = 0.5f),
-                ),
-                shape,
+            // The doc's selection state: a 2dp primary rim on the card that's on, none otherwise.
+            .then(
+                if (checked) {
+                    Modifier.border(BorderStroke(Dimensions.Component.dividerThicknessEmphasis, colors.primary), shape)
+                } else {
+                    Modifier
+                }
             )
             .padding(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -419,8 +410,8 @@ private fun BatchEditValueRow(
         modifier = Modifier
             .fillMaxWidth()
             .txnGlass(
-                shape = RoundedCornerShape(12.dp),
-                tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                shape = MaterialTheme.shapes.medium,
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
             .clickable(onClick = onClick)
             .padding(start = Spacing.md, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
@@ -480,18 +471,17 @@ private fun BatchTimePickerDialog(
     onDismiss: () -> Unit,
 ) {
     val state = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute)
-    AlertDialog(
+    PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(stringResource(R.string.txn_detail_select_time)) },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) {
-                Text(stringResource(R.string.txn_detail_action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.txn_detail_action_cancel)) }
+            ConnectedButtonPair(
+                dismissLabel = stringResource(R.string.txn_detail_action_cancel),
+                onDismiss = onDismiss,
+                confirmLabel = stringResource(R.string.txn_detail_action_ok),
+                onConfirm = { onConfirm(LocalTime.of(state.hour, state.minute)) }
+            )
         },
     )
 }

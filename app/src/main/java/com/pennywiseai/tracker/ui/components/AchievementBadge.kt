@@ -3,10 +3,8 @@ package com.pennywiseai.tracker.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -27,6 +25,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.domain.achievements.AchievementId
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -44,10 +45,10 @@ import kotlin.math.sin
 data class BadgeArt(val icon: ImageVector, val hue: Color)
 
 fun badgeArt(id: AchievementId?): BadgeArt = when (id) {
-    AchievementId.TRACKED -> BadgeArt(Icons.AutoMirrored.Filled.ReceiptLong, Color(0xFF5B9BFF))
-    AchievementId.STREAK -> BadgeArt(Icons.Filled.LocalFireDepartment, Color(0xFFFF7A45))
-    AchievementId.GOALS_REACHED -> BadgeArt(Icons.Filled.EmojiEvents, Color(0xFFF7B731))
-    null -> BadgeArt(Icons.Filled.Star, Color(0xFFF7B731))
+    AchievementId.TRACKED -> BadgeArt(Iconax.Receipt1, Color(0xFF5B9BFF))
+    AchievementId.STREAK -> BadgeArt(Icons.Rounded.LocalFireDepartment, Color(0xFFFF7A45))
+    AchievementId.GOALS_REACHED -> BadgeArt(Iconax.MedalStar, Color(0xFFF7B731))
+    null -> BadgeArt(Icons.Rounded.Star, Color(0xFFF7B731))
 }
 
 /**

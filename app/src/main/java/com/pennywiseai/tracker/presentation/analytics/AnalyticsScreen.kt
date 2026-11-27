@@ -1,18 +1,13 @@
 package com.pennywiseai.tracker.presentation.analytics
 
-import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
-import com.pennywiseai.tracker.presentation.common.accountOptions
-import com.pennywiseai.tracker.domain.spending.defaultTypeFilter
-import androidx.compose.ui.res.pluralStringResource
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -23,48 +18,66 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import com.pennywiseai.tracker.ui.icons.iconax.AiCommentary
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
+import com.pennywiseai.tracker.domain.spending.defaultTypeFilter
 import com.pennywiseai.tracker.presentation.common.TimePeriod
-import com.pennywiseai.tracker.presentation.common.label
-import com.pennywiseai.tracker.ui.components.*
-import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.presentation.common.accountOptions
 import com.pennywiseai.tracker.presentation.common.filterIcon
+import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.presentation.common.shortLabel
+import com.pennywiseai.tracker.ui.components.*
+import com.pennywiseai.tracker.ui.components.CATEGORY_ILLUSTRATION_FRACTION
+import com.pennywiseai.tracker.ui.components.CategoryTile
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.AiCommentary
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Menu
+import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Shop
 import com.pennywiseai.tracker.ui.icons.iconax.Status
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
-import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.DateRangeUtils
-import androidx.compose.ui.graphics.Color
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 
 private enum class CategoryViewType { CHART, LIST }
 
@@ -150,15 +163,15 @@ fun AnalyticsScreen(
     }
     val primaryVisibleCurrency = availableCurrencies.firstOrNull() ?: selectedCurrency
     val hasCurrencyFilter = !isUnifiedMode &&
-            availableCurrencies.size > 1 &&
-            selectedCurrency.isNotBlank() &&
-            !selectedCurrency.equals(primaryVisibleCurrency, ignoreCase = true)
+        availableCurrencies.size > 1 &&
+        selectedCurrency.isNotBlank() &&
+        !selectedCurrency.equals(primaryVisibleCurrency, ignoreCase = true)
     val hasActiveAnalyticsFilter = selectedPeriod != TimePeriod.THIS_MONTH ||
-            customDateRange != null ||
-            transactionTypeFilter != defaultTypeFilter ||
-            categoryFilter != null ||
-            accountFilter != null ||
-            hasCurrencyFilter
+        customDateRange != null ||
+        transactionTypeFilter != defaultTypeFilter ||
+        categoryFilter != null ||
+        accountFilter != null ||
+        hasCurrencyFilter
     // What the "More Filters" row counts: everything except the period, which
     // has its own always-visible chips.
     val moreFilterCount = listOf(
@@ -194,296 +207,313 @@ fun AnalyticsScreen(
             )
         },
         floatingActionButton = {
-            AnalyticsOptionsFab(
-                onSearch = {
-                    onNavigateToTransactions(TransactionsDrillDown())
-                },
-                onAskAi = onNavigateToChat,
-                modifier = Modifier.padding(bottom = Dimensions.Component.bottomBarHeight),
-            )
+            // Tucks away while scrolling forward, so it never rests on the trend
+            // chart's latest point or a row's figure; back on scroll up and at the ends.
+            val showFab by rememberFabStackVisible(listState)
+            AnimatedVisibility(
+                visible = showFab,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                AnalyticsOptionsFab(
+                    onSearch = {
+                        onNavigateToTransactions(TransactionsDrillDown())
+                    },
+                    onAskAi = onNavigateToChat,
+                    modifier = Modifier.padding(bottom = Dimensions.Component.bottomBarHeight),
+                )
+            }
         }
     ) { paddingValues ->
-    val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .overScrollVertical()
-            .hazeSource(hazeState)
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(
-            // No side padding on the list itself: the period chips bleed to the
-            // screen edge, so every other item carries its own gutter.
-            top = paddingValues.calculateTopPadding() + Spacing.md,
-            // The floating nav bar sits above the system navigation bar, so the
-            // last section must clear both, plus a margin, to scroll into view.
-            // Extra room for the Search / Ask AI action so it never covers the last row.
-            bottom = navBarInset + Dimensions.Component.bottomBarHeight + Dimensions.Component.fabScrollClearance
-        ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        flingBehavior = rememberOverscrollFlingBehavior { listState }
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                AnalyticsPeriodChips(
-                    selectedPeriod = selectedPeriod,
-                    customDateRangeSelected = customDateRange != null,
-                    customRangeLabel = customRangeLabel,
-                    budgetCycleStartDay = budgetCycleStartDay,
-                    onPeriodSelected = { period ->
-                        if (period == TimePeriod.CUSTOM) {
-                            // Keep the current period until the user confirms dates.
-                            showDateRangePicker = true
-                        } else {
-                            viewModel.selectPeriod(period)
-                            // Drop a leftover custom range so it no longer counts
-                            // as an active filter once a preset is chosen again.
-                            if (customDateRange != null) viewModel.clearCustomDateRange()
-                        }
-                    }
-                )
-                AnalyticsMoreFilters(
-                    expanded = showMoreFilters,
-                    activeCount = moreFilterCount,
-                    onToggle = { showMoreFilters = !showMoreFilters }
-                ) {
-                    AnalyticsFilterBar(
-                        transactionTypeFilter = transactionTypeFilter,
-                        defaultTypeFilter = defaultTypeFilter,
-                        selectedCurrency = selectedCurrency,
-                        availableCurrencies = availableCurrencies,
-                        isUnifiedMode = isUnifiedMode,
-                        categoryFilter = categoryFilter,
-                        availableCategories = uiState.availableCategories,
-                        profiles = profiles,
-                        selectedProfileId = selectedProfileId,
-                        accountOptions = accountOptions,
-                        accountFilter = accountFilter,
-                        showTypeMenu = showTypeMenu,
-                        showCurrencyMenu = showCurrencyMenu,
-                        showCategoryMenu = showCategoryMenu,
-                        showProfileMenu = showProfileMenu,
-                        showAccountMenu = showAccountMenu,
-                        hasActiveFilter = hasActiveAnalyticsFilter,
-                        onTypeClick = { showTypeMenu = true },
-                        onTypeDismiss = { showTypeMenu = false },
-                        onTypeSelected = { typeFilter ->
-                            viewModel.setTransactionTypeFilter(typeFilter)
-                            showTypeMenu = false
-                        },
-                        onCurrencyClick = { showCurrencyMenu = true },
-                        onCurrencyDismiss = { showCurrencyMenu = false },
-                        onCurrencySelected = { currency ->
-                            viewModel.selectCurrency(currency)
-                            showCurrencyMenu = false
-                        },
-                        onCategoryClick = { showCategoryMenu = true },
-                        onCategoryDismiss = { showCategoryMenu = false },
-                        onCategorySelected = { category ->
-                            if (category == null) {
-                                viewModel.clearCategoryFilter()
+        val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .overScrollVertical()
+                .hazeSource(hazeState)
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(
+                // No side padding on the list itself: the period chips bleed to the
+                // screen edge, so every other item carries its own gutter.
+                top = paddingValues.calculateTopPadding() + Spacing.md,
+                // The floating nav bar sits above the system navigation bar, so the
+                // last section must clear both, plus a margin, to scroll into view.
+                // Extra room for the Search / Ask AI action so it never covers the last row.
+                bottom = navBarInset + Dimensions.Component.bottomBarHeight + Dimensions.Component.fabScrollClearance
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            flingBehavior = rememberOverscrollFlingBehavior { listState }
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    AnalyticsPeriodChips(
+                        selectedPeriod = selectedPeriod,
+                        customDateRangeSelected = customDateRange != null,
+                        customRangeLabel = customRangeLabel,
+                        budgetCycleStartDay = budgetCycleStartDay,
+                        onPeriodSelected = { period ->
+                            if (period == TimePeriod.CUSTOM) {
+                                // Keep the current period until the user confirms dates.
+                                showDateRangePicker = true
                             } else {
-                                viewModel.setCategoryFilter(category)
-                            }
-                            showCategoryMenu = false
-                        },
-                        onProfileClick = { showProfileMenu = true },
-                        onProfileDismiss = { showProfileMenu = false },
-                        onProfileSelected = { profileId ->
-                            viewModel.selectProfile(profileId)
-                            showProfileMenu = false
-                        },
-                        onAccountClick = { showAccountMenu = true },
-                        onAccountDismiss = { showAccountMenu = false },
-                        onAccountSelected = { accountKey ->
-                            viewModel.setAccountFilter(accountKey)
-                            showAccountMenu = false
-                        },
-                        onResetFilters = {
-                            viewModel.selectPeriod(TimePeriod.THIS_MONTH)
-                            if (customDateRange != null) viewModel.clearCustomDateRange()
-                            viewModel.resetTransactionTypeFilter()
-                            viewModel.clearCategoryFilter()
-                            viewModel.setAccountFilter(null)
-                            if (!isUnifiedMode && primaryVisibleCurrency.isNotBlank()) {
-                                viewModel.selectCurrency(primaryVisibleCurrency)
-                            }
-                            showTypeMenu = false
-                            showCurrencyMenu = false
-                            showCategoryMenu = false
-                            showAccountMenu = false
-                        }
-                    )
-                }
-            }
-        }
-
-        // Analytics Summary Card
-        if (uiState.totalSpending > BigDecimal.ZERO || uiState.transactionCount > 0) {
-            item {
-                AnalyticsSummaryCard(
-                    totalAmount = uiState.totalSpending,
-                    transactionCount = uiState.transactionCount,
-                    averageAmount = uiState.averageAmount,
-                    topCategory = uiState.topCategory,
-                    topCategoryPercentage = uiState.topCategoryPercentage,
-                    currency = uiState.currency,
-                    isLoading = uiState.isLoading,
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    forecast = uiState.forecast
-                )
-            }
-        }
-
-        // Chart Section with Type Selector
-        if (uiState.spendingTrend.size >= 2) {
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    AnalyticsSectionHeader(
-                        title = stringResource(R.string.analytics_trends),
-                        action = {
-                            AnalyticsChartTypePill(
-                                chartType = chartType,
-                                onClick = { showChartTypeSelector = !showChartTypeSelector }
-                            )
-                        }
-                    )
-
-                    // Expandable chart type selector card
-                    AnimatedVisibility(visible = showChartTypeSelector) {
-                        GlassCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = Spacing.sm),
-                            shape = MaterialTheme.shapes.large,
-                            contentPadding = Dimensions.Padding.none
-                        ) {
-                            ChartType.entries.forEach { type ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .clickable {
-                                            viewModel.setChartType(type)
-                                            showChartTypeSelector = false
-                                        }
-                                        .padding(horizontal = Spacing.md, vertical = Dimensions.Padding.listRowVertical),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = type.icon(),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(Dimensions.Icon.inline),
-                                            tint = if (chartType == type)
-                                                MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = type.fullLabel(),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (chartType == type)
-                                                MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                    if (chartType == type) {
-                                        Icon(
-                                            Icons.Default.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(Dimensions.Icon.medium)
-                                        )
-                                    }
-                                }
+                                viewModel.selectPeriod(period)
+                                // Drop a leftover custom range so it no longer counts
+                                // as an active filter once a preset is chosen again.
+                                if (customDateRange != null) viewModel.clearCustomDateRange()
                             }
                         }
-                    }
-
-                    AnalyticsChartModeCard(
-                        chartType = chartType,
-                        selectedCurrency = selectedCurrency,
-                        data = uiState.spendingTrend,
                     )
-                }
-            }
-        }
-
-        // Group by (#422): a view choice rather than a filter, so it sits above the
-        // breakdown it switches (not behind More Filters) and Clear leaves it alone.
-        if (uiState.transactionCount > 0) {
-            item(key = "group-by") {
-                AnalyticsGroupByRow(
-                    groupBy = groupBy,
-                    expanded = showGroupByMenu,
-                    onClick = { showGroupByMenu = true },
-                    onDismiss = { showGroupByMenu = false },
-                    onSelected = { option ->
-                        showGroupByMenu = false
-                        viewModel.setGroupBy(option)
-                    },
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                )
-            }
-        }
-
-        // Category Breakdown Section with Pie/List toggle
-        if (groupBy == AnalyticsGroupBy.CATEGORY && uiState.categoryBreakdown.isNotEmpty()) {
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    AnalyticsSectionHeader(
-                        title = stringResource(R.string.analytics_top_categories),
-                        action = {
-                            IconButton(onClick = {
-                                categoryViewType = if (categoryViewType == CategoryViewType.CHART) {
-                                    CategoryViewType.LIST
+                    AnalyticsMoreFilters(
+                        expanded = showMoreFilters,
+                        activeCount = moreFilterCount,
+                        onToggle = { showMoreFilters = !showMoreFilters }
+                    ) {
+                        AnalyticsFilterBar(
+                            transactionTypeFilter = transactionTypeFilter,
+                            defaultTypeFilter = defaultTypeFilter,
+                            selectedCurrency = selectedCurrency,
+                            availableCurrencies = availableCurrencies,
+                            isUnifiedMode = isUnifiedMode,
+                            categoryFilter = categoryFilter,
+                            availableCategories = uiState.availableCategories,
+                            profiles = profiles,
+                            selectedProfileId = selectedProfileId,
+                            accountOptions = accountOptions,
+                            accountFilter = accountFilter,
+                            showTypeMenu = showTypeMenu,
+                            showCurrencyMenu = showCurrencyMenu,
+                            showCategoryMenu = showCategoryMenu,
+                            showProfileMenu = showProfileMenu,
+                            showAccountMenu = showAccountMenu,
+                            hasActiveFilter = hasActiveAnalyticsFilter,
+                            onTypeClick = { showTypeMenu = true },
+                            onTypeDismiss = { showTypeMenu = false },
+                            onTypeSelected = { typeFilter ->
+                                viewModel.setTransactionTypeFilter(typeFilter)
+                                showTypeMenu = false
+                            },
+                            onCurrencyClick = { showCurrencyMenu = true },
+                            onCurrencyDismiss = { showCurrencyMenu = false },
+                            onCurrencySelected = { currency ->
+                                viewModel.selectCurrency(currency)
+                                showCurrencyMenu = false
+                            },
+                            onCategoryClick = { showCategoryMenu = true },
+                            onCategoryDismiss = { showCategoryMenu = false },
+                            onCategorySelected = { category ->
+                                if (category == null) {
+                                    viewModel.clearCategoryFilter()
                                 } else {
-                                    CategoryViewType.CHART
+                                    viewModel.setCategoryFilter(category)
                                 }
-                            }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(
-                                    imageVector = if (categoryViewType == CategoryViewType.CHART)
-                                        Iconax.Menu
-                                    else Iconax.Status,
-                                    contentDescription = stringResource(R.string.analytics_toggle_view),
-                                    modifier = Modifier.size(Dimensions.Icon.medium),
-                                    tint = MaterialTheme.colorScheme.primary
+                                showCategoryMenu = false
+                            },
+                            onProfileClick = { showProfileMenu = true },
+                            onProfileDismiss = { showProfileMenu = false },
+                            onProfileSelected = { profileId ->
+                                viewModel.selectProfile(profileId)
+                                showProfileMenu = false
+                            },
+                            onAccountClick = { showAccountMenu = true },
+                            onAccountDismiss = { showAccountMenu = false },
+                            onAccountSelected = { accountKey ->
+                                viewModel.setAccountFilter(accountKey)
+                                showAccountMenu = false
+                            },
+                            onResetFilters = {
+                                viewModel.selectPeriod(TimePeriod.THIS_MONTH)
+                                if (customDateRange != null) viewModel.clearCustomDateRange()
+                                viewModel.resetTransactionTypeFilter()
+                                viewModel.clearCategoryFilter()
+                                viewModel.setAccountFilter(null)
+                                if (!isUnifiedMode && primaryVisibleCurrency.isNotBlank()) {
+                                    viewModel.selectCurrency(primaryVisibleCurrency)
+                                }
+                                showTypeMenu = false
+                                showCurrencyMenu = false
+                                showCategoryMenu = false
+                                showAccountMenu = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Analytics Summary Card
+            if (uiState.totalSpending > BigDecimal.ZERO || uiState.transactionCount > 0) {
+                item {
+                    AnalyticsSummaryCard(
+                        totalAmount = uiState.totalSpending,
+                        transactionCount = uiState.transactionCount,
+                        averageAmount = uiState.averageAmount,
+                        topCategory = uiState.topCategory,
+                        topCategoryPercentage = uiState.topCategoryPercentage,
+                        currency = uiState.currency,
+                        isLoading = uiState.isLoading,
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        forecast = uiState.forecast
+                    )
+                }
+            }
+
+            // Chart Section with Type Selector
+            if (uiState.spendingTrend.size >= 2) {
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        AnalyticsSectionHeader(
+                            title = stringResource(R.string.analytics_trends),
+                            action = {
+                                AnalyticsChartTypePill(
+                                    chartType = chartType,
+                                    onClick = { showChartTypeSelector = !showChartTypeSelector }
                                 )
                             }
-                        }
-                    )
+                        )
 
-                    // Animated content swap
-                    AnimatedContent(
-                        targetState = categoryViewType,
-                        transitionSpec = {
-                            if (targetState == CategoryViewType.CHART) {
-                                (slideInHorizontally { -it } + fadeIn()) togetherWith
-                                    (slideOutHorizontally { it } + fadeOut()) using
-                                    SizeTransform(clip = false)
-                            } else {
-                                (slideInHorizontally { it } + fadeIn()) togetherWith
-                                    (slideOutHorizontally { -it } + fadeOut()) using
-                                    SizeTransform(clip = false)
+                        // Expandable chart type selector card
+                        AnimatedVisibility(visible = showChartTypeSelector) {
+                            GlassCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = Spacing.sm),
+                                shape = MaterialTheme.shapes.large,
+                                contentPadding = Dimensions.Padding.none
+                            ) {
+                                ChartType.entries.forEach { type ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(MaterialTheme.shapes.medium)
+                                            .clickable {
+                                                viewModel.setChartType(type)
+                                                showChartTypeSelector = false
+                                            }
+                                            .padding(horizontal = Spacing.md, vertical = Dimensions.Padding.listRowVertical),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(
+                                                imageVector = type.icon(),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(Dimensions.Icon.inline),
+                                                tint = if (chartType == type)
+                                                    MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Text(
+                                                text = type.fullLabel(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = if (chartType == type)
+                                                    MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                        if (chartType == type) {
+                                            Icon(
+                                                Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(Dimensions.Icon.medium)
+                                            )
+                                        }
+                                    }
+                                }
                             }
+                        }
+
+                        AnalyticsChartModeCard(
+                            chartType = chartType,
+                            selectedCurrency = selectedCurrency,
+                            data = uiState.spendingTrend,
+                        )
+                    }
+                }
+            }
+
+            // Group by (#422): a view choice rather than a filter, so it sits above the
+            // breakdown it switches (not behind More Filters) and Clear leaves it alone.
+            if (uiState.transactionCount > 0) {
+                item(key = "group-by") {
+                    AnalyticsGroupByRow(
+                        groupBy = groupBy,
+                        expanded = showGroupByMenu,
+                        onClick = { showGroupByMenu = true },
+                        onDismiss = { showGroupByMenu = false },
+                        onSelected = { option ->
+                            showGroupByMenu = false
+                            viewModel.setGroupBy(option)
                         },
-                        label = "category_view_transition"
-                    ) { viewType ->
-                        when (viewType) {
-                            // Carded like the trend chart and Cashiro's donut, so the
-                            // donut no longer floats on the bare background.
-                            CategoryViewType.CHART -> AnalyticsDonutCard {
-                                CategoryPieChart(
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                    )
+                }
+            }
+
+            // Category Breakdown Section with Pie/List toggle
+            if (groupBy == AnalyticsGroupBy.CATEGORY && uiState.categoryBreakdown.isNotEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        AnalyticsSectionHeader(
+                            title = stringResource(R.string.analytics_top_categories),
+                            action = {
+                                IconButton(onClick = {
+                                    categoryViewType = if (categoryViewType == CategoryViewType.CHART) {
+                                        CategoryViewType.LIST
+                                    } else {
+                                        CategoryViewType.CHART
+                                    }
+                                }, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(
+                                        imageVector = if (categoryViewType == CategoryViewType.CHART)
+                                            Iconax.Menu
+                                        else Iconax.Status,
+                                        contentDescription = stringResource(R.string.analytics_toggle_view),
+                                        modifier = Modifier.size(Dimensions.Icon.medium),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        )
+
+                        // Animated content swap
+                        AnimatedContent(
+                            targetState = categoryViewType,
+                            transitionSpec = {
+                                if (targetState == CategoryViewType.CHART) {
+                                    (slideInHorizontally { -it } + fadeIn()) togetherWith
+                                        (slideOutHorizontally { it } + fadeOut()) using
+                                        SizeTransform(clip = false)
+                                } else {
+                                    (slideInHorizontally { it } + fadeIn()) togetherWith
+                                        (slideOutHorizontally { -it } + fadeOut()) using
+                                        SizeTransform(clip = false)
+                                }
+                            },
+                            label = "category_view_transition"
+                        ) { viewType ->
+                            when (viewType) {
+                                // Carded like the trend chart and Cashiro's donut, so the
+                                // donut no longer floats on the bare background.
+                                CategoryViewType.CHART -> AnalyticsDonutCard {
+                                    CategoryPieChart(
+                                        categories = uiState.categoryBreakdown,
+                                        currency = selectedCurrency,
+                                        onCategoryClick = { category ->
+                                            drillDown(TransactionsDrillDown(category = category.name))
+                                        }
+                                    )
+                                }
+                                CategoryViewType.LIST -> CategoryBreakdownCard(
                                     categories = uiState.categoryBreakdown,
                                     currency = selectedCurrency,
                                     onCategoryClick = { category ->
@@ -491,199 +521,190 @@ fun AnalyticsScreen(
                                     }
                                 )
                             }
-                            CategoryViewType.LIST -> CategoryBreakdownCard(
-                                categories = uiState.categoryBreakdown,
-                                currency = selectedCurrency,
-                                onCategoryClick = { category ->
-                                    drillDown(TransactionsDrillDown(category = category.name))
-                                }
+                        }
+
+                        // Explain why the bars can sum above the headline total: refunds are
+                        // netted in full off the total, but a category bar can't go negative (#704).
+                        if (uiState.refundNettedFromTotal > BigDecimal.ZERO) {
+                            Text(
+                                text = stringResource(
+                                    R.string.analytics_refund_note,
+                                    CurrencyFormatter.formatCurrency(uiState.refundNettedFromTotal, selectedCurrency)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.sm)
                             )
                         }
                     }
-
-                    // Explain why the bars can sum above the headline total: refunds are
-                    // netted in full off the total, but a category bar can't go negative (#704).
-                    if (uiState.refundNettedFromTotal > BigDecimal.ZERO) {
-                        Text(
-                            text = stringResource(
-                                R.string.analytics_refund_note,
-                                CurrencyFormatter.formatCurrency(uiState.refundNettedFromTotal, selectedCurrency)
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.sm)
-                        )
-                    }
                 }
             }
-        }
 
-        // Tag Breakdown Section with Pie/List toggle
-        if (groupBy == AnalyticsGroupBy.TAG && uiState.tagBreakdown.isNotEmpty()) {
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    AnalyticsSectionHeader(
-                        title = stringResource(R.string.analytics_top_tags),
-                        action = {
-                            IconButton(onClick = {
-                                tagViewType = if (tagViewType == CategoryViewType.CHART) {
-                                    CategoryViewType.LIST
-                                } else {
-                                    CategoryViewType.CHART
+            // Tag Breakdown Section with Pie/List toggle
+            if (groupBy == AnalyticsGroupBy.TAG && uiState.tagBreakdown.isNotEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        AnalyticsSectionHeader(
+                            title = stringResource(R.string.analytics_top_tags),
+                            action = {
+                                IconButton(onClick = {
+                                    tagViewType = if (tagViewType == CategoryViewType.CHART) {
+                                        CategoryViewType.LIST
+                                    } else {
+                                        CategoryViewType.CHART
+                                    }
+                                }, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(
+                                        imageVector = if (tagViewType == CategoryViewType.CHART)
+                                            Iconax.Menu
+                                        else Iconax.Status,
+                                        contentDescription = stringResource(R.string.analytics_toggle_view),
+                                        modifier = Modifier.size(Dimensions.Icon.medium),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
                                 }
-                            }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(
-                                    imageVector = if (tagViewType == CategoryViewType.CHART)
-                                        Iconax.Menu
-                                    else Iconax.Status,
-                                    contentDescription = stringResource(R.string.analytics_toggle_view),
-                                    modifier = Modifier.size(Dimensions.Icon.medium),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
                             }
-                        }
-                    )
+                        )
 
-                    AnimatedContent(
-                        targetState = tagViewType,
-                        transitionSpec = {
-                            if (targetState == CategoryViewType.CHART) {
-                                (slideInHorizontally { -it } + fadeIn()) togetherWith
-                                    (slideOutHorizontally { it } + fadeOut()) using
-                                    SizeTransform(clip = false)
-                            } else {
-                                (slideInHorizontally { it } + fadeIn()) togetherWith
-                                    (slideOutHorizontally { -it } + fadeOut()) using
-                                    SizeTransform(clip = false)
-                            }
-                        },
-                        label = "tag_view_transition"
-                    ) { viewType ->
-                        when (viewType) {
-                            CategoryViewType.CHART -> AnalyticsDonutCard {
-                                TagPieChart(
+                        AnimatedContent(
+                            targetState = tagViewType,
+                            transitionSpec = {
+                                if (targetState == CategoryViewType.CHART) {
+                                    (slideInHorizontally { -it } + fadeIn()) togetherWith
+                                        (slideOutHorizontally { it } + fadeOut()) using
+                                        SizeTransform(clip = false)
+                                } else {
+                                    (slideInHorizontally { it } + fadeIn()) togetherWith
+                                        (slideOutHorizontally { -it } + fadeOut()) using
+                                        SizeTransform(clip = false)
+                                }
+                            },
+                            label = "tag_view_transition"
+                        ) { viewType ->
+                            when (viewType) {
+                                CategoryViewType.CHART -> AnalyticsDonutCard {
+                                    TagPieChart(
+                                        tags = uiState.tagBreakdown,
+                                        currency = selectedCurrency,
+                                        onTagClick = { tag ->
+                                            if (!tag.isUntagged) drillDown(TransactionsDrillDown(tag = tag.name))
+                                        }
+                                    )
+                                }
+                                CategoryViewType.LIST -> TagBreakdownCard(
                                     tags = uiState.tagBreakdown,
                                     currency = selectedCurrency,
                                     onTagClick = { tag ->
-                                        if (!tag.isUntagged) drillDown(TransactionsDrillDown(tag = tag.name))
+                                        drillDown(TransactionsDrillDown(tag = tag.name))
                                     }
                                 )
                             }
-                            CategoryViewType.LIST -> TagBreakdownCard(
-                                tags = uiState.tagBreakdown,
-                                currency = selectedCurrency,
-                                onTagClick = { tag ->
-                                    drillDown(TransactionsDrillDown(tag = tag.name))
-                                }
+                        }
+
+                        if (uiState.tagsOverlap) {
+                            Text(
+                                text = stringResource(R.string.analytics_tag_overlap_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = Spacing.sm)
                             )
                         }
                     }
+                }
+            }
 
-                    if (uiState.tagsOverlap) {
-                        Text(
-                            text = stringResource(R.string.analytics_tag_overlap_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = Spacing.sm)
+            // Day-of-week breakdown: there's no Transactions filter for a weekday, so rows don't drill in.
+            if (groupBy == AnalyticsGroupBy.DAY_OF_WEEK && uiState.dayOfWeekBreakdown.isNotEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        AnalyticsSectionHeader(title = stringResource(R.string.analytics_by_day_of_week))
+                        val barColor = MaterialTheme.colorScheme.primary
+                        TagBreakdownCard(
+                            tags = uiState.dayOfWeekBreakdown,
+                            currency = selectedCurrency,
+                            title = null,
+                            visibleItemCount = uiState.dayOfWeekBreakdown.size,
+                            barColor = { barColor },
+                            onTagClick = null
                         )
                     }
                 }
             }
-        }
 
-        // Day-of-week breakdown: there's no Transactions filter for a weekday, so rows don't drill in.
-        if (groupBy == AnalyticsGroupBy.DAY_OF_WEEK && uiState.dayOfWeekBreakdown.isNotEmpty()) {
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    AnalyticsSectionHeader(title = stringResource(R.string.analytics_by_day_of_week))
-                    val barColor = MaterialTheme.colorScheme.primary
-                    TagBreakdownCard(
-                        tags = uiState.dayOfWeekBreakdown,
-                        currency = selectedCurrency,
-                        title = null,
-                        visibleItemCount = uiState.dayOfWeekBreakdown.size,
-                        barColor = { barColor },
-                        onTagClick = null
+            // Top Merchants Section
+            if (groupBy == AnalyticsGroupBy.MERCHANT && uiState.topMerchants.isNotEmpty()) {
+                item {
+                    AnalyticsSectionHeader(
+                        title = stringResource(R.string.analytics_top_merchants),
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
                     )
                 }
-            }
-        }
 
-        // Top Merchants Section
-        if (groupBy == AnalyticsGroupBy.MERCHANT && uiState.topMerchants.isNotEmpty()) {
-            item {
-                AnalyticsSectionHeader(
-                    title = stringResource(R.string.analytics_top_merchants),
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                )
+                // All Merchants with expandable list
+                item {
+                    AnalyticsGlassList(
+                        items = uiState.topMerchants,
+                        visibleItemCount = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Dimensions.Padding.content)
+                    ) { merchant, position ->
+                        MerchantListItem(
+                            merchant = merchant,
+                            currency = selectedCurrency,
+                            position = position,
+                            amountColor = analyticsAmountColor(transactionTypeFilter),
+                            onClick = {
+                                drillDown(TransactionsDrillDown(merchant = merchant.name))
+                            }
+                        )
+                    }
+                }
             }
 
-            // All Merchants with expandable list
-            item {
-                AnalyticsGlassList(
-                    items = uiState.topMerchants,
-                    visibleItemCount = 3,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimensions.Padding.content)
-                ) { merchant, position ->
-                    MerchantListItem(
-                        merchant = merchant,
-                        currency = selectedCurrency,
-                        position = position,
-                        amountColor = analyticsAmountColor(transactionTypeFilter),
-                        onClick = {
-                            drillDown(TransactionsDrillDown(merchant = merchant.name))
-                        }
+            // By Account Section
+            if (groupBy == AnalyticsGroupBy.ACCOUNT && uiState.accountBreakdown.isNotEmpty()) {
+                item {
+                    AnalyticsSectionHeader(
+                        title = stringResource(R.string.analytics_by_account),
+                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
                     )
                 }
+
+                item {
+                    AnalyticsGlassList(
+                        items = uiState.accountBreakdown,
+                        visibleItemCount = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Dimensions.Padding.content)
+                    ) { account, position ->
+                        AccountBreakdownListItem(
+                            account = account,
+                            currency = selectedCurrency,
+                            position = position,
+                            amountColor = analyticsAmountColor(transactionTypeFilter),
+                            onClick = { drillDown(TransactionsDrillDown(account = account.key)) },
+                        )
+                    }
+                }
             }
-        }
 
-
-        // By Account Section
-        if (groupBy == AnalyticsGroupBy.ACCOUNT && uiState.accountBreakdown.isNotEmpty()) {
-            item {
-                AnalyticsSectionHeader(
-                    title = stringResource(R.string.analytics_by_account),
-                    modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                )
-            }
-
-            item {
-                AnalyticsGlassList(
-                    items = uiState.accountBreakdown,
-                    visibleItemCount = 3,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimensions.Padding.content)
-                ) { account, position ->
-                    AccountBreakdownListItem(
-                        account = account,
-                        currency = selectedCurrency,
-                        position = position,
-                        amountColor = analyticsAmountColor(transactionTypeFilter),
-                        onClick = { drillDown(TransactionsDrillDown(account = account.key)) },
-                    )
+            // Empty state
+            if (uiState.topMerchants.isEmpty() && uiState.categoryBreakdown.isEmpty() && !uiState.isLoading) {
+                item {
+                    Box(modifier = Modifier.padding(horizontal = Dimensions.Padding.content)) {
+                        EmptyAnalyticsState(onScanSmsClick = onNavigateToHome)
+                    }
                 }
             }
         }
-
-        // Empty state
-        if (uiState.topMerchants.isEmpty() && uiState.categoryBreakdown.isEmpty() && !uiState.isLoading) {
-            item {
-                Box(modifier = Modifier.padding(horizontal = Dimensions.Padding.content)) {
-                    EmptyAnalyticsState(onScanSmsClick = onNavigateToHome)
-                }
-            }
-        }
-    }
     }
 
     if (showDateRangePicker) {
@@ -697,7 +718,6 @@ fun AnalyticsScreen(
             initialEndDate = customDateRange?.second
         )
     }
-
 }
 
 /**
@@ -815,7 +835,7 @@ private fun AnalyticsFilterBar(
                     label = { Text(stringResource(R.string.analytics_filter_clear)) },
                     leadingIcon = {
                         Icon(
-                            Icons.Default.Close,
+                            Icons.Rounded.Close,
                             contentDescription = null,
                             modifier = Modifier.size(Dimensions.Icon.small)
                         )
@@ -865,10 +885,9 @@ private fun AnalyticsFilterBar(
                     onClick = onTypeClick
                 )
 
-                DropdownMenu(
+                PennyWiseDropdownMenu(
                     expanded = showTypeMenu,
-                    onDismissRequest = onTypeDismiss,
-                    shape = MaterialTheme.shapes.large
+                    onDismissRequest = onTypeDismiss
                 ) {
                     TransactionTypeFilter.entries.forEachIndexed { index, typeFilter ->
                         SelectableDropdownMenuItem(
@@ -877,7 +896,7 @@ private fun AnalyticsFilterBar(
                             shapes = MenuDefaults.itemShape(index, TransactionTypeFilter.entries.size),
                             colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
                             leadingIcon = { Icon(typeFilter.filterIcon(), contentDescription = null) },
-                            selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                             onClick = { onTypeSelected(typeFilter) }
                         )
                     }
@@ -895,14 +914,13 @@ private fun AnalyticsFilterBar(
                         ),
                         selected = selectedCurrency != availableCurrencies.firstOrNull(),
                         text = selectedCurrency.ifBlank { stringResource(R.string.analytics_filter_currency) },
-                        icon = Icons.Default.CurrencyExchange,
+                        icon = Iconax.DollarCircle,
                         onClick = onCurrencyClick
                     )
 
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = showCurrencyMenu,
-                        onDismissRequest = onCurrencyDismiss,
-                        shape = MaterialTheme.shapes.large
+                        onDismissRequest = onCurrencyDismiss
                     ) {
                         availableCurrencies.forEachIndexed { index, currency ->
                             SelectableDropdownMenuItem(
@@ -910,7 +928,7 @@ private fun AnalyticsFilterBar(
                                 text = { Text(currency) },
                                 shapes = MenuDefaults.itemShape(index, availableCurrencies.size),
                                 colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                                 onClick = { onCurrencySelected(currency) }
                             )
                         }
@@ -927,22 +945,21 @@ private fun AnalyticsFilterBar(
                         border = analyticsFilterChipBorder(selected = categoryFilter != null),
                         selected = categoryFilter != null,
                         text = categoryFilter?.let { categoryLabel(it) } ?: stringResource(R.string.analytics_filter_category),
-                        icon = Icons.Default.Category,
+                        icon = Iconax.Category2,
                         onClick = onCategoryClick
                     )
 
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = showCategoryMenu,
-                        onDismissRequest = onCategoryDismiss,
-                        shape = MaterialTheme.shapes.large
+                        onDismissRequest = onCategoryDismiss
                     ) {
                         SelectableDropdownMenuItem(
                             selected = categoryFilter == null,
                             text = { Text(stringResource(R.string.analytics_filter_all_categories)) },
                             shapes = MenuDefaults.itemShape(0, availableCategories.size + 1),
                             colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                            leadingIcon = { Icon(Icons.Default.Category, contentDescription = null) },
-                            selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Category2, contentDescription = null) },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                             onClick = { onCategorySelected(null) }
                         )
 
@@ -964,7 +981,7 @@ private fun AnalyticsFilterBar(
                                         size = Dimensions.Icon.small
                                     )
                                 },
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                                 onClick = { onCategorySelected(category) }
                             )
                         }
@@ -983,22 +1000,21 @@ private fun AnalyticsFilterBar(
                         border = analyticsFilterChipBorder(selected = accountFilter != null),
                         selected = accountFilter != null,
                         text = selectedAccountLabel ?: stringResource(R.string.analytics_filter_account),
-                        icon = Icons.Default.AccountBalanceWallet,
+                        icon = Iconax.Wallet3,
                         onClick = onAccountClick
                     )
 
-                    DropdownMenu(
+                    PennyWiseDropdownMenu(
                         expanded = showAccountMenu,
-                        onDismissRequest = onAccountDismiss,
-                        shape = MaterialTheme.shapes.large
+                        onDismissRequest = onAccountDismiss
                     ) {
                         SelectableDropdownMenuItem(
                             selected = accountFilter == null,
                             text = { Text(stringResource(R.string.analytics_filter_all_accounts)) },
                             shapes = MenuDefaults.itemShape(0, accountOptions.size + 1),
                             colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                            leadingIcon = { Icon(Icons.Default.AccountBalanceWallet, contentDescription = null) },
-                            selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                            leadingIcon = { Icon(Iconax.Wallet3, contentDescription = null) },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                             onClick = { onAccountSelected(null) }
                         )
                         accountOptions.forEachIndexed { index, option ->
@@ -1013,8 +1029,8 @@ private fun AnalyticsFilterBar(
                                 },
                                 shapes = MenuDefaults.itemShape(index + 1, accountOptions.size + 1),
                                 colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
-                                leadingIcon = { Icon(Icons.Default.AccountBalanceWallet, contentDescription = null) },
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) },
+                                leadingIcon = { Icon(Iconax.Wallet3, contentDescription = null) },
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                                 onClick = { onAccountSelected(option.key) }
                             )
                         }
@@ -1054,17 +1070,11 @@ private fun CategoryListItem(
 
     ListItemCardV2(
         leadingContent = {
-            Box(
-                modifier = Modifier
-                    .size(Dimensions.Icon.avatar)
-                    .clip(CircleShape)
-                    .background(CategoryMapping.colorFor(category.name).copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
+            // The shared category tile, at the merchant rows' size.
+            CategoryTile(color = CategoryMapping.colorFor(category.name), size = Dimensions.Icon.avatarLarge) {
                 CategoryIcon(
                     category = category.name,
-                    size = Dimensions.Icon.medium,
-                    tint = CategoryMapping.colorFor(category.name)
+                    size = Dimensions.Icon.avatarLarge * CATEGORY_ILLUSTRATION_FRACTION
                 )
             }
         },
@@ -1139,7 +1149,7 @@ private fun AccountBreakdownListItem(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.AccountBalanceWallet,
+                    imageVector = Iconax.Wallet3,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(Dimensions.Icon.medium)
@@ -1170,7 +1180,7 @@ private fun EmptyAnalyticsState(
         contentAlignment = Alignment.Center
     ) {
         PennyWiseEmptyState(
-            icon = Icons.AutoMirrored.Filled.ShowChart,
+            icon = Iconax.Graph,
             headline = stringResource(R.string.analytics_empty_headline),
             description = stringResource(R.string.analytics_empty_description),
             actionLabel = stringResource(R.string.analytics_empty_action),
@@ -1198,19 +1208,17 @@ private fun AnalyticsOptionsFab(
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
             Icon(
-                imageVector = Icons.Default.MoreHoriz,
+                imageVector = Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(R.string.analytics_fab_options),
             )
         }
-        DropdownMenu(
+        PennyWiseDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            shape = MaterialTheme.shapes.extraLarge,
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.analytics_fab_search)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                leadingIcon = { Icon(Iconax.Search, contentDescription = null) },
                 onClick = {
                     expanded = false
                     onSearch()
@@ -1252,17 +1260,16 @@ private fun AnalyticsGroupByRow(
                 icon = groupBy.icon(),
                 onClick = onClick
             )
-            DropdownMenu(
+            PennyWiseDropdownMenu(
                 expanded = expanded,
-                onDismissRequest = onDismiss,
-                shape = MaterialTheme.shapes.large
+                onDismissRequest = onDismiss
             ) {
                 AnalyticsGroupBy.entries.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(option.label()) },
                         leadingIcon = {
                             Icon(
-                                if (groupBy == option) Icons.Default.Check else option.icon(),
+                                if (groupBy == option) Icons.Rounded.Check else option.icon(),
                                 contentDescription = null
                             )
                         },
@@ -1286,9 +1293,9 @@ private fun AnalyticsGroupBy.label(): String = stringResource(
 )
 
 private fun AnalyticsGroupBy.icon() = when (this) {
-    AnalyticsGroupBy.CATEGORY -> Icons.Default.Category
-    AnalyticsGroupBy.MERCHANT -> Icons.Default.Store
-    AnalyticsGroupBy.ACCOUNT -> Icons.Default.AccountBalanceWallet
-    AnalyticsGroupBy.TAG -> Icons.Default.Sell
-    AnalyticsGroupBy.DAY_OF_WEEK -> Icons.Default.DateRange
+    AnalyticsGroupBy.CATEGORY -> Iconax.Category2
+    AnalyticsGroupBy.MERCHANT -> Iconax.Shop
+    AnalyticsGroupBy.ACCOUNT -> Iconax.Wallet3
+    AnalyticsGroupBy.TAG -> Iconax.Tag
+    AnalyticsGroupBy.DAY_OF_WEEK -> Iconax.Calendar
 }

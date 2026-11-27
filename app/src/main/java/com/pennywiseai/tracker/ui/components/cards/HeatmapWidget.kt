@@ -23,9 +23,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.components.buildHeatmapMonthLabels
+import com.pennywiseai.tracker.ui.components.heatLevelColor
+import com.pennywiseai.tracker.ui.effects.frostedBlur
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import dev.chrisbanes.haze.HazeState
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -113,15 +114,15 @@ fun HeatmapWidget(
                                         val epochDay = date.toEpochDay()
                                         val count = transactionHeatmap[epochDay] ?: 0
 
-                                        val primary = MaterialTheme.colorScheme.primary
-                                        val color = when {
-                                            date > today -> MaterialTheme.colorScheme.surfaceContainerHigh
-                                            count == 0 -> MaterialTheme.colorScheme.surfaceContainerHigh
-                                            count == 1 -> primary.copy(alpha = 0.25f)
-                                            count == 2 -> primary.copy(alpha = 0.5f)
-                                            count in 3..4 -> primary.copy(alpha = 0.75f)
-                                            else -> primary
+                                        // 1, 2, 3–4 and 5+ transactions a day.
+                                        val level = when {
+                                            date > today || count == 0 -> 0
+                                            count == 1 -> 1
+                                            count == 2 -> 2
+                                            count in 3..4 -> 3
+                                            else -> 4
                                         }
+                                        val color = heatLevelColor(level)
 
                                         Box(
                                             modifier = Modifier
