@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.people
 
-import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,11 +16,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -50,23 +44,28 @@ import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.presentation.loans.LendBorrowEntrySheet
 import com.pennywiseai.tracker.presentation.loans.LoanListItem
+import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.parseProfileColor
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Call
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -211,7 +210,7 @@ internal fun PersonDetailScreenContent(
                         )
                         PeopleTonalActionButton(
                             onClick = onDeleteOrArchive,
-                            icon = Icons.Default.DeleteOutline,
+                            icon = Iconax.Trash,
                             contentDescription = stringResource(R.string.people_delete_or_archive),
                         )
                     }
@@ -246,7 +245,7 @@ internal fun PersonDetailScreenContent(
                 contentAlignment = Alignment.Center,
             ) {
                 PennyWiseEmptyState(
-                    icon = Icons.Default.History,
+                    icon = Iconax.History,
                     headline = stringResource(R.string.people_not_found),
                     description = stringResource(R.string.people_not_found_description),
                 )
@@ -322,7 +321,7 @@ private fun PersonLedger(
         if (loans.isEmpty()) {
             item(key = "records-empty") {
                 PennyWiseEmptyState(
-                    icon = Icons.Default.SwapHoriz,
+                    icon = Iconax.Transfer,
                     headline = stringResource(R.string.people_no_records),
                     description = stringResource(R.string.people_no_records_description),
                 )
@@ -394,7 +393,7 @@ private fun PersonHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Default.Phone,
+                    imageVector = Iconax.Call,
                     contentDescription = stringResource(R.string.people_phone),
                     modifier = Modifier.size(Dimensions.Icon.small),
                     tint = scheme.onSurfaceVariant,

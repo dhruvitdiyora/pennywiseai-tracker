@@ -1,8 +1,5 @@
 package com.pennywiseai.tracker.presentation.groups
 
-import com.pennywiseai.tracker.utils.AppDates
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
-import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,15 +16,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,19 +41,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.presentation.people.PersonAvatar
 import com.pennywiseai.tracker.presentation.people.PersonHeaderAvatarSize
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Chart2
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
@@ -69,6 +66,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import java.text.NumberFormat
@@ -133,15 +131,15 @@ internal fun GroupSummaryCard(
         }
         if (expenseByCurrency.values.any { it.isPositive }) {
             val value = CurrencyFormatter.formatByCurrency(expenseByCurrency)
-            add(GroupStat(expenseLabel, value, expenseColor, expenseColor, Icons.AutoMirrored.Filled.TrendingDown))
+            add(GroupStat(expenseLabel, value, expenseColor, expenseColor, Iconax.ExportArrow01))
         }
         if (investedByCurrency.values.any { it.isPositive }) {
             val value = CurrencyFormatter.formatByCurrency(investedByCurrency)
-            add(GroupStat(investedLabel, value, investedColor, investedColor, Icons.AutoMirrored.Filled.ShowChart))
+            add(GroupStat(investedLabel, value, investedColor, investedColor, Iconax.Chart2))
         }
         if (incomeByCurrency.values.any { it.isPositive }) {
             val value = CurrencyFormatter.formatByCurrency(incomeByCurrency)
-            add(GroupStat(incomeLabel, value, incomeColor, incomeColor, Icons.AutoMirrored.Filled.TrendingUp))
+            add(GroupStat(incomeLabel, value, incomeColor, incomeColor, Iconax.ImportArrow01))
         }
     }
 
@@ -392,12 +390,9 @@ internal fun GroupEditorSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scheme = MaterialTheme.colorScheme
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The fields are tonal (surfaceContainerLow), so the sheet sits one step
-        // lighter to let them read as raised fields.
-        containerColor = glassSheetContainerColor(),
     ) {
         Column(
             modifier = Modifier

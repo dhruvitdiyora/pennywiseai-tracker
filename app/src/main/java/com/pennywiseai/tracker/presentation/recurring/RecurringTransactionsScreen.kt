@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.recurring
 
-import androidx.compose.material3.ExposedDropdownMenu
-import com.pennywiseai.tracker.presentation.accounts.glassSheetContainerColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,23 +27,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EventRepeat
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -65,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -82,29 +75,31 @@ import com.pennywiseai.tracker.presentation.add.AddChoiceChip
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.CategoryMenuItems
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
+import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.CategoryMenuItems
-import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
-import com.pennywiseai.tracker.ui.components.pickerDefault
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotShape
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -119,7 +114,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
-import com.pennywiseai.tracker.utils.AppDates
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -179,7 +173,7 @@ fun RecurringTransactionsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 PennyWiseEmptyState(
-                    icon = Icons.Default.EventRepeat,
+                    icon = Iconax.RefreshCircle,
                     headline = stringResource(R.string.recurring_empty_title),
                     description = stringResource(R.string.recurring_empty_hint),
                     mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bell, interactive = true) }
@@ -259,7 +253,6 @@ fun RecurringTransactionsScreen(
             onSave = { viewModel.save(it); editing = null }
         )
     }
-
 }
 
 @Composable
@@ -334,7 +327,7 @@ private fun RecurringSummaryCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.EventRepeat,
+                    imageVector = Iconax.RefreshCircle,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.medium),
                     tint = scheme.onTertiaryContainer
@@ -353,7 +346,7 @@ private fun RecurringSummaryCard(
                 label = stringResource(R.string.recurring_expense),
                 value = stringResource(R.string.recurring_tile_scheduled, expenseCount),
                 color = scheme.expense,
-                icon = Icons.AutoMirrored.Filled.TrendingDown,
+                icon = Iconax.ExportArrow01,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -362,7 +355,7 @@ private fun RecurringSummaryCard(
                 label = stringResource(R.string.recurring_income),
                 value = stringResource(R.string.recurring_tile_scheduled, incomeCount),
                 color = scheme.income,
-                icon = Icons.AutoMirrored.Filled.TrendingUp,
+                icon = Iconax.ImportArrow01,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -565,7 +558,7 @@ internal fun RecurringItem(
                     modifier = Modifier.size(Dimensions.Component.minTouchTarget)
                 ) {
                     Icon(
-                        Icons.Default.MoreVert,
+                        Icons.Rounded.MoreVert,
                         contentDescription = stringResource(R.string.recurring_more_options)
                     )
                 }
@@ -603,7 +596,7 @@ internal fun RecurringItem(
                         },
                         leadingIcon = {
                             Icon(
-                                Icons.Default.Delete,
+                                Iconax.Trash,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -683,12 +676,9 @@ internal fun RecurringEditorDialog(
     val hasDayField = state.frequency != RecurringFrequency.DAILY
     val frequencyPosition = if (hasDayField) ListItemPosition.Middle else ListItemPosition.Bottom
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // The fields are tonal (surfaceContainerLow), so the sheet sits one step
-        // lighter to let them read as raised fields.
-        containerColor = glassSheetContainerColor()
     ) {
         Column(
             modifier = Modifier

@@ -1,9 +1,5 @@
 package com.pennywiseai.tracker.presentation.rules
 
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.LoadingIndicator
-import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -23,16 +19,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -62,8 +61,10 @@ import com.pennywiseai.tracker.domain.model.rule.TransactionRule
 import com.pennywiseai.tracker.domain.usecase.BatchApplyResult
 import com.pennywiseai.tracker.domain.usecase.DryRunResult
 import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
+import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import com.pennywiseai.tracker.presentation.settings.SettingsSection
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SubtitleTag
@@ -73,6 +74,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Copy
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -80,27 +82,17 @@ import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.History
-import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
-import com.pennywiseai.tracker.presentation.settings.SettingsSection
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-
-/*
- * Smart Rules, in the Cashiro style: a large collapsing title with tonal back and
- * overflow buttons, a primary hero card, rules grouped by purpose into connected
- * rows (name, description, switch and the per-rule menu), and a tonal extended
- * "create" button. Rule behaviour (toggle, edit, duplicate, apply to past,
- * delete, export/import/reset, the free-tier rule cap) is unchanged.
- */
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -168,7 +160,7 @@ fun RulesScreen(
                     Box(modifier = Modifier.padding(end = Dimensions.Padding.content)) {
                         PeopleTonalActionButton(
                             onClick = { showOverflowMenu = true },
-                            icon = Icons.Default.MoreVert,
+                            icon = Icons.Rounded.MoreVert,
                             contentDescription = stringResource(R.string.rules_more_options),
                             endPadding = Dimensions.Padding.none,
                         )
@@ -380,7 +372,6 @@ fun RulesScreen(
             }
         )
     }
-
 }
 
 /**
@@ -552,7 +543,7 @@ private fun RuleRow(
             Box {
                 IconButton(onClick = { showActionsMenu = true }) {
                     Icon(
-                        Icons.Default.MoreVert,
+                        Icons.Rounded.MoreVert,
                         contentDescription = stringResource(R.string.rules_more_actions),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -844,7 +835,7 @@ private fun BatchApplyDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    if (result.errors.isEmpty()) Icons.Default.CheckCircle else Iconax.Danger,
+                                    if (result.errors.isEmpty()) Icons.Rounded.CheckCircle else Iconax.Danger,
                                     contentDescription = null,
                                     tint = if (result.errors.isEmpty())
                                         MaterialTheme.colorScheme.primary

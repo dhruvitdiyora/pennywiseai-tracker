@@ -1,58 +1,44 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
 import android.animation.ValueAnimator
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalHapticFeedback
-import com.pennywiseai.tracker.ui.components.mascot.Mascot
-import com.pennywiseai.tracker.ui.components.mascot.MascotShape
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import com.pennywiseai.tracker.ui.icons.categoryLabel
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.material3.SwipeToDismissBoxState
-import androidx.compose.material3.SwipeToDismissBoxDefaults
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import com.pennywiseai.tracker.utils.AppDates
-
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import com.pennywiseai.tracker.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -61,14 +47,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.ui.theme.Dimensions
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
-import com.pennywiseai.tracker.data.database.entity.SubscriptionState
+import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.domain.spending.EmiSchedule
@@ -81,20 +68,32 @@ import com.pennywiseai.tracker.ui.animations.rememberEntranceDone
 import com.pennywiseai.tracker.ui.animations.staggerDelayMs
 import com.pennywiseai.tracker.ui.components.*
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.components.cards.SummaryCardV2
+import com.pennywiseai.tracker.ui.components.mascot.Mascot
+import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Balance
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.spending
-import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
-import com.pennywiseai.tracker.data.database.entity.formatAmount
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -327,7 +326,7 @@ fun SubscriptionsScreen(
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = Icons.Rounded.Add,
                     contentDescription = stringResource(R.string.subscriptions_add)
                 )
             }
@@ -480,7 +479,7 @@ fun SubscriptionsScreen(
             ) {
                 item {
                     PennyWiseEmptyState(
-                        icon = Icons.Default.Subscriptions,
+                        icon = Iconax.VideoPlay,
                         headline = stringResource(R.string.subscriptions_empty_headline),
                         description = stringResource(R.string.subscriptions_empty_description),
                         mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bell, interactive = true) }
@@ -578,7 +577,7 @@ private fun EndedSubscriptionsSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = stringResource(if (expanded) R.string.subscriptions_collapse else R.string.subscriptions_expand),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -637,7 +636,7 @@ private fun EndedSubscriptionItem(
             TextButton(onClick = onReactivate, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.subscriptions_reactivate)) }
             IconButton(onClick = { showDeleteConfirm = true }, shapes = IconButtonDefaults.shapes()) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
+                    imageVector = Iconax.Trash,
                     contentDescription = stringResource(R.string.subscriptions_action_delete),
                     tint = MaterialTheme.colorScheme.error
                 )
@@ -966,8 +965,8 @@ internal fun SwipeableSubscriptionItem(
             ) {
                 Icon(
                     imageVector = when (dismissState.targetValue) {
-                        SwipeToDismissBoxValue.StartToEnd -> Icons.Default.Edit
-                        else -> Icons.Default.VisibilityOff
+                        SwipeToDismissBoxValue.StartToEnd -> Iconax.Edit2
+                        else -> Iconax.EyeSlash
                     },
                     contentDescription = stringResource(
                         if (dismissState.targetValue == SwipeToDismissBoxValue.StartToEnd) {
@@ -1015,7 +1014,7 @@ internal fun SwipeableSubscriptionItem(
                                 showBackground = true
                             )
                         }
-                        
+
                         // Content
                         Column(
                             modifier = Modifier
@@ -1030,7 +1029,7 @@ internal fun SwipeableSubscriptionItem(
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-                            
+
                             // Metadata: ONE line of pills, like Cashiro's -
                             // [calendar] date or status, paid state, billing
                             // cycle, category. Overdue reads in the error
@@ -1110,7 +1109,7 @@ internal fun SwipeableSubscriptionItem(
                                         } ?: stringResource(R.string.subscription_paid),
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        icon = Icons.Default.CheckCircle,
+                                        icon = Icons.Rounded.CheckCircle,
                                     )
                                 }
                                 SubscriptionPill(
@@ -1127,7 +1126,7 @@ internal fun SwipeableSubscriptionItem(
                                 }
                                 if (!subscription.smsBody.isNullOrBlank()) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.Chat,
+                                        imageVector = Iconax.Messages,
                                         contentDescription = stringResource(R.string.subscriptions_sms_available),
                                         modifier = Modifier
                                             .padding(vertical = Spacing.xs)
@@ -1180,7 +1179,7 @@ internal fun SwipeableSubscriptionItem(
                                 shapes = IconButtonDefaults.shapes()
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.MoreVert,
+                                    imageVector = Icons.Rounded.MoreVert,
                                     contentDescription = stringResource(R.string.subscriptions_more_options),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1191,7 +1190,7 @@ internal fun SwipeableSubscriptionItem(
                             ) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.subscriptions_menu_mark_paid)) },
-                                    leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+                                    leadingIcon = { Icon(Icons.Rounded.CheckCircle, contentDescription = null) },
                                     onClick = {
                                         showMenu = false
                                         onTap()
@@ -1200,7 +1199,7 @@ internal fun SwipeableSubscriptionItem(
                                 if (emiPlan != null) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.subscriptions_menu_emi_schedule)) },
-                                        leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+                                        leadingIcon = { Icon(Iconax.Calendar, contentDescription = null) },
                                         onClick = {
                                             showMenu = false
                                             showSchedule = true
@@ -1210,7 +1209,7 @@ internal fun SwipeableSubscriptionItem(
                                 if (!subscription.smsBody.isNullOrBlank()) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.subscriptions_menu_view_source)) },
-                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
+                                        leadingIcon = { Icon(Iconax.Messages, contentDescription = null) },
                                         onClick = {
                                             showMenu = false
                                             showSmsBody = !showSmsBody
@@ -1219,7 +1218,7 @@ internal fun SwipeableSubscriptionItem(
                                 }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.subscriptions_menu_edit)) },
-                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                    leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
                                     onClick = {
                                         showMenu = false
                                         requestEdit()
@@ -1227,7 +1226,7 @@ internal fun SwipeableSubscriptionItem(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.subscriptions_menu_end)) },
-                                    leadingIcon = { Icon(Icons.Default.Cancel, contentDescription = null) },
+                                    leadingIcon = { Icon(Iconax.CloseCircle, contentDescription = null) },
                                     onClick = {
                                         showMenu = false
                                         onMarkAsEnded()
@@ -1237,7 +1236,7 @@ internal fun SwipeableSubscriptionItem(
                                     text = { Text(stringResource(R.string.subscriptions_action_delete), color = MaterialTheme.colorScheme.error) },
                                     leadingIcon = {
                                         Icon(
-                                            Icons.Default.Delete,
+                                            Iconax.Trash,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.error
                                         )
@@ -1269,7 +1268,7 @@ internal fun SwipeableSubscriptionItem(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.Chat,
+                                    Iconax.Messages,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(Dimensions.Icon.medium)
@@ -1479,7 +1478,7 @@ private fun EditSubscriptionDialog(
                     enabled = false,
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Default.CalendarToday, contentDescription = stringResource(R.string.subscriptions_edit_pick_date))
+                            Icon(Iconax.Calendar, contentDescription = stringResource(R.string.subscriptions_edit_pick_date))
                         }
                     }
                 )
@@ -1515,21 +1514,21 @@ private fun EditSubscriptionDialog(
                             "Annual" to R.string.subscription_cycle_annual,
                             "Custom" to R.string.subscription_cycle_custom,
                         ).forEach { (cycle, labelResource) ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(labelResource)) },
-                                    onClick = {
-                                        if (cycle == "Custom") {
-                                            billingCycle = SubscriptionBillingCycle.encodeCustom(
-                                                customCycleCount.toLong(),
-                                                customCycleUnit,
-                                            )
-                                        } else {
-                                            billingCycle = cycle
-                                        }
-                                        showBillingCycleMenu = false
-                                    },
-                                )
-                            }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(labelResource)) },
+                                onClick = {
+                                    if (cycle == "Custom") {
+                                        billingCycle = SubscriptionBillingCycle.encodeCustom(
+                                            customCycleCount.toLong(),
+                                            customCycleUnit,
+                                        )
+                                    } else {
+                                        billingCycle = cycle
+                                    }
+                                    showBillingCycleMenu = false
+                                },
+                            )
+                        }
                     }
                 }
                 if (parsedCycle.isCustom) {
@@ -1645,7 +1644,7 @@ private fun EditSubscriptionDialog(
                         enabled = false,
                         trailingIcon = {
                             IconButton(onClick = { showAccountMenu = true }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.subscriptions_edit_pick_account))
+                                Icon(Iconax.Balance, contentDescription = stringResource(R.string.subscriptions_edit_pick_account))
                             }
                         }
                     )
@@ -1663,8 +1662,8 @@ private fun EditSubscriptionDialog(
                                 accountChanged = true
                                 showAccountMenu = false
                             },
-                            leadingIcon = { Icon(Icons.Default.Block, contentDescription = null) },
-                            selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) }
+                            leadingIcon = { Icon(Iconax.CloseCircle, contentDescription = null) },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
                         )
                         HorizontalDivider()
                         accounts.forEachIndexed { index, account ->
@@ -1693,7 +1692,7 @@ private fun EditSubscriptionDialog(
                                         contentDescription = null
                                     )
                                 },
-                                selectedLeadingIcon = { Icon(Icons.Default.Check, contentDescription = null) }
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) }
                             )
                         }
                     }

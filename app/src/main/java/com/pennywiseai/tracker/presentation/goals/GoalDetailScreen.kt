@@ -1,79 +1,54 @@
 package com.pennywiseai.tracker.presentation.goals
 
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.CircularProgressIndicator
-import com.pennywiseai.tracker.presentation.settings.glassDialog
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.pennywiseai.tracker.presentation.add.addFieldColors
-import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
-import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.toShape
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +58,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -95,13 +72,28 @@ import com.pennywiseai.tracker.data.repository.GoalDetail
 import com.pennywiseai.tracker.data.repository.GoalProgress
 import com.pennywiseai.tracker.data.repository.GoalStatus
 import com.pennywiseai.tracker.domain.goals.monthlyDisplay
+import com.pennywiseai.tracker.presentation.add.addFieldColors
+import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import com.pennywiseai.tracker.presentation.settings.glassDialog
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.GoalRing
-import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
+import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Repeat
+import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -109,6 +101,8 @@ import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -169,7 +163,7 @@ fun GoalDetailScreen(
                 actionContent = {
                     if (progress != null) {
                         IconButton(onClick = { onShare(progress.goal.id) }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(Icons.Default.Share, contentDescription = stringResource(R.string.goal_share))
+                            Icon(Iconax.Share, contentDescription = stringResource(R.string.goal_share))
                         }
                         GoalOverflowMenu(
                             progress = progress,
@@ -245,7 +239,6 @@ fun GoalDetailScreen(
             dismissButton = { TextButton(onClick = { showDelete = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.goal_action_cancel)) } },
         )
     }
-
 }
 
 @Composable
@@ -261,35 +254,35 @@ private fun GoalOverflowMenu(
     // Repeat fits a goal that has run its course: Reached, or Missed.
     val canRepeat = progress.status == GoalStatus.REACHED || progress.status == GoalStatus.MISSED
     Box {
-    PeopleTonalActionButton(
-        onClick = { open = true },
-        icon = Icons.Default.MoreVert,
-        contentDescription = stringResource(R.string.goal_more),
-    )
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.large) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.goal_menu_edit)) },
-            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-            onClick = { open = false; onEdit() },
+        PeopleTonalActionButton(
+            onClick = { open = true },
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.goal_more),
         )
-        if (canRepeat) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.large) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.goal_menu_repeat)) },
-                leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null) },
-                onClick = { open = false; onRepeat() },
+                text = { Text(stringResource(R.string.goal_menu_edit)) },
+                leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
+                onClick = { open = false; onEdit() },
+            )
+            if (canRepeat) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.goal_menu_repeat)) },
+                    leadingIcon = { Icon(Iconax.Repeat, contentDescription = null) },
+                    onClick = { open = false; onRepeat() },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(if (archived) R.string.goal_menu_unarchive else R.string.goal_menu_archive)) },
+                leadingIcon = { Icon(if (archived) Iconax.ArchiveBook else Iconax.ArchiveBook, contentDescription = null) },
+                onClick = { open = false; onArchive() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.goal_menu_delete), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Iconax.Trash, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                onClick = { open = false; onDelete() },
             )
         }
-        DropdownMenuItem(
-            text = { Text(stringResource(if (archived) R.string.goal_menu_unarchive else R.string.goal_menu_archive)) },
-            leadingIcon = { Icon(if (archived) Icons.Default.Unarchive else Icons.Default.Archive, contentDescription = null) },
-            onClick = { open = false; onArchive() },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.goal_menu_delete), color = MaterialTheme.colorScheme.error) },
-            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            onClick = { open = false; onDelete() },
-        )
-    }
     }
 }
 
@@ -373,7 +366,7 @@ private fun GoalDetailContent(
         item {
             GroupedList {
                 GroupedRow(position = ListItemPosition.Single) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Iconax.Calendar, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     RowLabels(title = stringResource(R.string.goal_edit_due), subtitle = goal.dueDate.format(goalDateFormat))
                     Text(
                         text = when (progress.status) {
@@ -399,7 +392,7 @@ private fun GoalDetailContent(
                         .weight(1f)
                         .height(Dimensions.Component.listItemMinHeight),
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
                     Text(stringResource(R.string.goal_add_money))
                 }
                 FilledTonalButton(
@@ -409,7 +402,7 @@ private fun GoalDetailContent(
                         .weight(1f)
                         .height(Dimensions.Component.listItemMinHeight),
                 ) {
-                    Icon(Icons.Default.Remove, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Icon(Icons.Rounded.Remove, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
                     Text(stringResource(R.string.goal_take_out))
                 }
             }
@@ -473,7 +466,7 @@ private fun MoneyButtons(canTakeOut: Boolean, onAdd: () -> Unit, onTakeOut: () -
                     interactionSource = interaction,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
                     Text(addLabel, textAlign = TextAlign.Center)
                 }
             },
@@ -491,7 +484,7 @@ private fun MoneyButtons(canTakeOut: Boolean, onAdd: () -> Unit, onTakeOut: () -
                     interactionSource = interaction,
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Icon(Icons.Default.Remove, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
+                    Icon(Icons.Rounded.Remove, contentDescription = null, modifier = Modifier.padding(end = Spacing.xs))
                     Text(takeOutLabel, textAlign = TextAlign.Center)
                 }
             },

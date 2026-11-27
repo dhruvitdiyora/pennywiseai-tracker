@@ -1,8 +1,5 @@
 package com.pennywiseai.tracker.presentation.people
 
-import com.pennywiseai.tracker.presentation.settings.glassPanel
-import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,28 +8,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -44,8 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,15 +70,18 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.repository.PersonLoanSummary
 import com.pennywiseai.tracker.data.repository.PersonWithSummary
+import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
+import com.pennywiseai.tracker.presentation.settings.GlassGroupedRow
+import com.pennywiseai.tracker.presentation.settings.glassPanel
 import com.pennywiseai.tracker.ui.components.AvatarHelper
 import com.pennywiseai.tracker.ui.components.CoverGradientBanner
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.HomeBannerImage
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.legibleOn
@@ -96,7 +93,9 @@ import com.pennywiseai.tracker.ui.icons.iconax.DirectboxSend
 import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
+import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.icons.iconax.UserAdd
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -105,6 +104,7 @@ import com.pennywiseai.tracker.ui.theme.blue_light
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.green_dark
 import com.pennywiseai.tracker.ui.theme.green_light
+import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.orange_dark
 import com.pennywiseai.tracker.ui.theme.orange_light
 import com.pennywiseai.tracker.ui.theme.purple_dark
@@ -113,7 +113,6 @@ import com.pennywiseai.tracker.ui.theme.red_dark
 import com.pennywiseai.tracker.ui.theme.red_light
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
-import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -329,25 +328,25 @@ private fun DashboardBody(
                     SectionHeaderV2(title = stringResource(R.string.personal_dashboard_shortcuts))
                     GroupedList {
                         GlassGroupedRow(position = ListItemPosition.Top, onClick = onNavigateToContacts) {
-                            IconTile(Icons.Default.People, purple_light, purple_dark)
+                            IconTile(Iconax.Profile2User, purple_light, purple_dark)
                             RowLabels(
                                 title = stringResource(R.string.people_contacts_title),
                                 subtitle = pluralStringResource(R.plurals.personal_dashboard_contacts_count, state.people.size, state.people.size),
                             )
                             Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                                 contentDescription = null,
                                 modifier = Modifier.size(Dimensions.Icon.inline),
                             )
                         }
                         GlassGroupedRow(position = ListItemPosition.Bottom, onClick = onNavigateToLoans) {
-                            IconTile(Icons.Default.SwapHoriz, teal_light, teal_dark)
+                            IconTile(Iconax.Transfer, teal_light, teal_dark)
                             RowLabels(
                                 title = stringResource(R.string.lend_borrow_title),
                                 subtitle = pluralStringResource(R.plurals.personal_dashboard_records_count, state.loanSummary.activeLoanCount, state.loanSummary.activeLoanCount),
                             )
                             Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                                 contentDescription = null,
                                 modifier = Modifier.size(Dimensions.Icon.inline),
                             )
@@ -526,7 +525,7 @@ private fun DashboardGlanceCard(
                 GlanceTile(
                     label = stringResource(R.string.profile_page_stat_settled),
                     value = state.settledRecordCount.formatted(),
-                    icon = Icons.Default.CheckCircle,
+                    icon = Icons.Rounded.CheckCircle,
                     containerColor = blue_light,
                     contentColor = blue_dark,
                     modifier = Modifier.weight(1f),
@@ -621,7 +620,7 @@ private fun DashboardBalanceRows(summary: PersonLoanSummary) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconTile(Icons.Default.CheckCircle, green_light, green_dark)
+                IconTile(Icons.Rounded.CheckCircle, green_light, green_dark)
                 Text(
                     text = stringResource(R.string.personal_dashboard_clear),
                     style = MaterialTheme.typography.bodyMedium,
@@ -812,7 +811,7 @@ private fun DashboardPeopleEmpty(onAddPerson: () -> Unit, modifier: Modifier = M
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconTile(Icons.Default.People, purple_light, purple_dark)
+            IconTile(Iconax.Profile2User, purple_light, purple_dark)
             RowLabels(
                 title = stringResource(R.string.people_empty_title),
                 subtitle = stringResource(R.string.people_empty_description),
@@ -825,7 +824,7 @@ private fun DashboardPeopleEmpty(onAddPerson: () -> Unit, modifier: Modifier = M
                 .padding(top = Spacing.md)
                 .height(Dimensions.Component.buttonHeight),
         ) {
-            Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+            Icon(Iconax.UserAdd, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
             Spacer(Modifier.width(Spacing.sm))
             Text(stringResource(R.string.people_add_person))
         }

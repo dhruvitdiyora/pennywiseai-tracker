@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +34,9 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -152,7 +152,7 @@ internal fun LoanSummaryCard(
                     label = stringResource(R.string.loans_owed_to_you),
                     amount = CurrencyFormatter.formatCurrency(totalLent, currency),
                     color = scheme.primary,
-                    icon = Icons.Default.ArrowUpward,
+                    icon = Iconax.ExportArrow01,
                     faces = lentFaces,
                     modifier = Modifier
                         .weight(1f)
@@ -162,7 +162,7 @@ internal fun LoanSummaryCard(
                     label = stringResource(R.string.loans_you_owe),
                     amount = CurrencyFormatter.formatCurrency(totalBorrowed, currency),
                     color = scheme.secondary,
-                    icon = Icons.Default.ArrowDownward,
+                    icon = Iconax.ImportArrow01,
                     faces = borrowedFaces,
                     modifier = Modifier
                         .weight(1f)

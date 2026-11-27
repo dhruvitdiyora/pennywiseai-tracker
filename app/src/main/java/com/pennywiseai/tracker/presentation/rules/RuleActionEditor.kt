@@ -1,19 +1,18 @@
 package com.pennywiseai.tracker.presentation.rules
 
-import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import com.pennywiseai.tracker.presentation.add.AddSectionLabel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.domain.model.rule.*
-import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.presentation.add.AddSectionLabel
+import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Spacing
 
 @StringRes
@@ -95,7 +94,7 @@ internal fun ActionEditor(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Icon(
-                        Icons.Default.Block,
+                        Iconax.CloseCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer
                     )

@@ -25,9 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -62,6 +60,9 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -272,9 +273,9 @@ fun LoanListItem(
                 ) {
                     Icon(
                         imageVector = if (loan.direction == LoanDirection.LENT) {
-                            Icons.Default.ArrowUpward
+                            Iconax.ExportArrow01
                         } else {
-                            Icons.Default.ArrowDownward
+                            Iconax.ImportArrow01
                         },
                         contentDescription = null,
                         modifier = Modifier.size(Dimensions.Icon.inline),
@@ -449,7 +450,7 @@ internal fun LoanPersonBlock(
                     }
                 }
                 Icon(
-                    imageVector = Icons.Default.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     modifier = Modifier
                         .size(Dimensions.Icon.inline)

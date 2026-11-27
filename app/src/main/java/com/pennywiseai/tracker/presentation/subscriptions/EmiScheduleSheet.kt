@@ -1,16 +1,15 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
@@ -19,19 +18,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +53,7 @@ import com.pennywiseai.tracker.domain.spending.AppliedLoanEvent
 import com.pennywiseai.tracker.domain.spending.EmiInstalment
 import com.pennywiseai.tracker.domain.spending.EmiPlan
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
@@ -85,12 +84,11 @@ fun EmiScheduleSheet(
     val currency = plan.currency
     fun money(amount: BigDecimal) = CurrencyFormatter.formatCurrency(amount, currency)
 
-    ModalBottomSheet(
+    PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         // The schedule fills the screen: keep its top clear of the status bar.
         contentWindowInsets = { WindowInsets.systemBars },
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
@@ -415,7 +413,7 @@ private fun InstalmentRow(instalment: EmiInstalment, money: (BigDecimal) -> Stri
             if (instalment.isPaid) {
                 Spacer(Modifier.width(Spacing.xs))
                 Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
+                    imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = stringResource(R.string.emi_sheet_paid),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(Dimensions.Icon.small),

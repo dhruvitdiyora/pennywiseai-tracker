@@ -14,8 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -50,6 +49,8 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.progressLabel
 import com.pennywiseai.tracker.ui.components.tierLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
@@ -75,7 +76,7 @@ fun AchievementsScreen(
         title = stringResource(R.string.achievements_title),
         navigationIcon = {
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.achievements_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.achievements_back))
             }
         },
         bottomBar = {
@@ -89,7 +90,7 @@ fun AchievementsScreen(
                             .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.smd),
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null)
+                        Icon(Iconax.Share, contentDescription = null)
                         Text(stringResource(R.string.achievements_share_all), modifier = Modifier.padding(start = Spacing.sm))
                     }
                 }
@@ -227,7 +228,7 @@ private fun AchievementRow(a: Achievement, position: ListItemPosition, onShare: 
         }
         if (onShare != null) {
             IconButton(onClick = onShare, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Default.Share, contentDescription = stringResource(R.string.achievements_share_one, name))
+                Icon(Iconax.Share, contentDescription = stringResource(R.string.achievements_share_one, name))
             }
         }
     }

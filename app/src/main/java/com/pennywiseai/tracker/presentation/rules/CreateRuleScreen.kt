@@ -1,46 +1,40 @@
 package com.pennywiseai.tracker.presentation.rules
 
-import com.pennywiseai.tracker.R
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.pennywiseai.tracker.ui.effects.overScrollVertical
-import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
-import com.pennywiseai.tracker.data.database.entity.CategoryEntity
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.domain.model.rule.*
 import com.pennywiseai.tracker.presentation.add.AddSaveBar
-import com.pennywiseai.tracker.presentation.add.AddSectionLabel
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.FinancialAccountIdentity
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
-import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
-import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.Search
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
@@ -371,7 +365,7 @@ fun CreateRuleScreen(
                 ) {
                     RuleSectionHeader(
                         title = stringResource(R.string.rules_when),
-                        icon = Icons.Default.FilterList,
+                        icon = Iconax.Filter,
                         addLabel = stringResource(R.string.rules_add_condition),
                         onAdd = {
                             conditions = (conditions + RuleCondition(
@@ -654,16 +648,16 @@ internal fun ruleSummarySentence(
                 condition.field == TransactionField.AMOUNT && condition.operator == ConditionOperator.LESS_THAN -> R.string.rules_preview_op_less_than
                 condition.field == TransactionField.AMOUNT && condition.operator == ConditionOperator.GREATER_THAN -> R.string.rules_preview_op_greater_than
                 else -> when (condition.operator) {
-                ConditionOperator.LESS_THAN -> R.string.rules_preview_op_before
-                ConditionOperator.GREATER_THAN -> R.string.rules_preview_op_after
-                ConditionOperator.LESS_THAN_OR_EQUAL -> R.string.rules_preview_op_at_or_before
-                ConditionOperator.GREATER_THAN_OR_EQUAL -> R.string.rules_preview_op_at_or_after
-                ConditionOperator.EQUALS -> R.string.rules_preview_op_is
-                ConditionOperator.CONTAINS -> R.string.rules_preview_op_contains
-                ConditionOperator.STARTS_WITH -> R.string.rules_preview_op_starts_with
-                ConditionOperator.IN -> R.string.rules_preview_op_is_any_of
-                ConditionOperator.NOT_EQUALS -> R.string.rules_preview_op_is_not
-                else -> R.string.rules_preview_op_matches
+                    ConditionOperator.LESS_THAN -> R.string.rules_preview_op_before
+                    ConditionOperator.GREATER_THAN -> R.string.rules_preview_op_after
+                    ConditionOperator.LESS_THAN_OR_EQUAL -> R.string.rules_preview_op_at_or_before
+                    ConditionOperator.GREATER_THAN_OR_EQUAL -> R.string.rules_preview_op_at_or_after
+                    ConditionOperator.EQUALS -> R.string.rules_preview_op_is
+                    ConditionOperator.CONTAINS -> R.string.rules_preview_op_contains
+                    ConditionOperator.STARTS_WITH -> R.string.rules_preview_op_starts_with
+                    ConditionOperator.IN -> R.string.rules_preview_op_is_any_of
+                    ConditionOperator.NOT_EQUALS -> R.string.rules_preview_op_is_not
+                    else -> R.string.rules_preview_op_matches
                 }
             }
         )
