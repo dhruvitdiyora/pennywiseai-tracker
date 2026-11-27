@@ -551,7 +551,7 @@ private fun TxnDetailReceiptRows(
             TxnReceiptSectionLabel(
                 icon = Iconax.Tag,
                 text = pluralStringResource(R.plurals.txn_detail_label_tags, tags.size),
-                color = scheme.secondary
+                color = scheme.onSurfaceVariant
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -575,7 +575,7 @@ private fun TxnDetailReceiptRows(
             TxnReceiptSectionLabel(
                 icon = Iconax.DocumentText2,
                 text = stringResource(R.string.txn_detail_label_description),
-                color = scheme.tertiary
+                color = scheme.onSurfaceVariant
             )
             TxnReceiptTextBox(text = description, monospace = false)
         }

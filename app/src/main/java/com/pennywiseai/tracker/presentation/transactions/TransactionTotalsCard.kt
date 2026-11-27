@@ -18,8 +18,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
@@ -217,10 +215,10 @@ private fun TotalColumn(
                 softWrap = false,
                 modifier = Modifier
                     .background(
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.16f),
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
                         CircleShape,
                     )
-                    .padding(horizontal = Spacing.xs, vertical = 1.dp),
+                    .padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
             )
         }
     }

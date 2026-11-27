@@ -858,8 +858,11 @@ fun HomeScreen(
                                             uiState.isLoading -> Column(
                                                 verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)
                                             ) {
-                                                repeat(HOME_RECENT_SKELETON_ROWS) {
-                                                    TransactionItemSkeleton()
+                                                repeat(HOME_RECENT_SKELETON_ROWS) { row ->
+                                                    TransactionItemSkeleton(
+                                                        dense = true,
+                                                        position = ListItemPosition.from(row, HOME_RECENT_SKELETON_ROWS)
+                                                    )
                                                 }
                                             }
                                             uiState.recentItems.isEmpty() -> PennyWiseEmptyState(

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.domain.usecase.BatchEditRequest
@@ -56,6 +54,7 @@ import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
@@ -131,21 +130,11 @@ internal fun BatchEditTransactionsSheet(
             ) {
                 // Header
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .txnGlass(
-                                shape = RoundedCornerShape(14.dp),
-                                tint = MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Iconax.Edit2,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
+                    IconTile(
+                        icon = Iconax.Edit2,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                     Spacer(Modifier.size(Spacing.md))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -364,18 +353,19 @@ private fun BatchEditOptionCard(
     onCheckedChange: (Boolean) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = MaterialTheme.shapes.large
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .txnGlass(shape = shape)
-            .border(
-                BorderStroke(
-                    if (checked) 1.5.dp else 1.dp,
-                    if (checked) colors.primary else colors.outlineVariant.copy(alpha = 0.5f),
-                ),
-                shape,
+            // The doc's selection state: a 2dp primary rim on the card that's on, none otherwise.
+            .then(
+                if (checked) {
+                    Modifier.border(BorderStroke(Dimensions.Component.dividerThicknessEmphasis, colors.primary), shape)
+                } else {
+                    Modifier
+                }
             )
             .padding(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -420,8 +410,8 @@ private fun BatchEditValueRow(
         modifier = Modifier
             .fillMaxWidth()
             .txnGlass(
-                shape = RoundedCornerShape(12.dp),
-                tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                shape = MaterialTheme.shapes.medium,
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
             .clickable(onClick = onClick)
             .padding(start = Spacing.md, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),

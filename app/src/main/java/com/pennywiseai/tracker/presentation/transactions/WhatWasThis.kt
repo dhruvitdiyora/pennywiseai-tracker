@@ -15,15 +15,12 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +30,11 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.presentation.split.canSplit
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Split
@@ -109,21 +111,35 @@ internal fun WhatWasThisSheet(
     onPick: (WhatWasThis) -> Unit
 ) {
     PennyWiseBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = Spacing.md)) {
+        Column(
+            Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = Dimensions.Padding.content)
+                .padding(bottom = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
             Text(
                 stringResource(R.string.what_was_this_title),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm)
+                modifier = Modifier.padding(vertical = Spacing.sm)
             )
-            options.forEach { option ->
-                val (icon, title, hint) = option.labels()
-                ListItem(
-                    headlineContent = { Text(stringResource(title)) },
-                    supportingContent = { Text(stringResource(hint)) },
-                    leadingContent = { Icon(icon, contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { onPick(option) }
-                )
+            GroupedList {
+                options.forEachIndexed { index, option ->
+                    val (icon, title, hint) = option.labels()
+                    GroupedRow(
+                        position = ListItemPosition.from(index, options.size),
+                        onClick = { onPick(option) }
+                    ) {
+                        IconTile(
+                            icon = icon,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            size = Dimensions.Icon.list,
+                            glyphSize = Dimensions.Icon.inline
+                        )
+                        RowLabels(title = stringResource(title), subtitle = stringResource(hint))
+                    }
+                }
             }
         }
     }

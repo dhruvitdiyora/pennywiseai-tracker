@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.shimmer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -29,28 +31,47 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 /**
  * Loading placeholder for a [TransactionItem][com.pennywiseai.tracker.ui.components.cards.TransactionItem].
  *
- * Geometry is deliberately derived from the same tokens the real row uses —
- * `Padding.cardCompact`, `Icon.list`, `minTouchTarget` — so rows don't shift
- * position or change height at the moment the data arrives. It previously used
- * `Spacing.md` padding and a 42dp avatar against the row's 40dp, which made the
- * whole list jump by a few dp when loading finished.
+ * Geometry is derived from the same tokens the real row uses, so rows don't
+ * shift, resize or change surface the moment data arrives:
+ * - [dense] matches `TransactionItem(dense = true)` (Home's 40dp avatar and
+ *   16 x 12dp insets); otherwise the full row's 48dp avatar and card padding.
+ * - [position] draws the row's grouped surface (`surfaceContainerLow` on the
+ *   position's corners), as the loaded rows in a grouped list have. Without it
+ *   the placeholder is bare, for callers that supply their own surface.
  */
 @Composable
 fun TransactionItemSkeleton(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dense: Boolean = false,
+    position: ListItemPosition? = null,
 ) {
     val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val avatarSize = if (dense) Dimensions.Icon.list else Dimensions.Icon.avatarLarge
+    val surface = if (position != null) {
+        Modifier
+            .clip(position.toShape())
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    } else {
+        Modifier
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(Dimensions.Padding.cardCompact)
+            .then(surface)
+            .then(
+                if (dense) {
+                    Modifier.padding(horizontal = Spacing.md, vertical = Spacing.smd)
+                } else {
+                    Modifier.padding(Dimensions.Padding.cardCompact)
+                }
+            )
             .defaultMinSize(minHeight = Dimensions.Component.minTouchTarget),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(Dimensions.Icon.list)
+                .size(avatarSize)
                 .clip(CircleShape)
                 .background(placeholderColor)
                 .shimmer()

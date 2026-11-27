@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -62,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
@@ -72,8 +70,15 @@ import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.*
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -92,7 +97,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.*
-import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.DateRangeUtils
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -532,8 +536,9 @@ fun TransactionsScreen(
                         if (uiState.transactions.isNotEmpty()) {
                             SmallFloatingActionButton(
                                 onClick = { showExportDialog = true },
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                                // A secondary action: neutral, so the primary Add stays the one accent.
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
                             ) {
                                 Icon(
                                     imageVector = Iconax.ExportArrow02,
@@ -630,8 +635,10 @@ fun TransactionsScreen(
                                 modifier = Modifier.padding(bottom = Spacing.sm)
                             )
                         }
-                        items(8) {
-                            TransactionItemSkeleton()
+                        items(TRANSACTIONS_SKELETON_ROWS) { row ->
+                            TransactionItemSkeleton(
+                                position = ListItemPosition.from(row, TRANSACTIONS_SKELETON_ROWS)
+                            )
                         }
                     }
                 }
@@ -691,35 +698,14 @@ fun TransactionsScreen(
                         // Show info banner when viewing budget transactions
                         if (categoriesFromBudget) {
                             item {
-                                Surface(
-                                    color = Color.Transparent,
-                                    shape = MaterialTheme.shapes.large,
+                                NoticeCard(
+                                    icon = Iconax.Information,
+                                    title = stringResource(R.string.txn_list_budget_split_notice),
+                                    tone = NoticeTone.Neutral,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(bottom = Spacing.sm)
-                                        .txnGlass(
-                                            MaterialTheme.shapes.large,
-                                            tint = MaterialTheme.colorScheme.secondaryContainer,
-                                        )
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(Spacing.sm),
-                                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            imageVector = Iconax.Information,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(Dimensions.Icon.small),
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.txn_list_budget_split_notice),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    }
-                                }
+                                )
                             }
                         }
 
@@ -780,7 +766,8 @@ fun TransactionsScreen(
                                         Column {
                                             SwipeToEditCategory(
                                                 transaction = transaction,
-                                                onRequestEdit = { pendingCategoryEditId = it.id }
+                                                onRequestEdit = { pendingCategoryEditId = it.id },
+                                                position = ListItemPosition.from(index, transactions.size)
                                             ) {
                                                 com.pennywiseai.tracker.ui.components.cards.TransactionItem(
                                                     transaction = transaction,
@@ -801,6 +788,14 @@ fun TransactionsScreen(
                                             ) {
                                                 AssistChip(
                                                     onClick = { viewModel.markPairAsTransfer(transaction.id, partnerId) },
+                                                    // A tonal pill under the glass row, not an outlined chip.
+                                                    colors = AssistChipDefaults.assistChipColors(
+                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        labelColor = MaterialTheme.colorScheme.onSurface,
+                                                        leadingIconContentColor = MaterialTheme.colorScheme.primary,
+                                                    ),
+                                                    border = null,
+                                                    shape = MaterialTheme.shapes.large,
                                                     label = { Text(stringResource(R.string.txn_list_mark_as_transfer)) },
                                                     leadingIcon = {
                                                         Icon(
@@ -1008,30 +1003,24 @@ private fun BulkGroupPickerSheet(
             if (groups.isNotEmpty()) {
                 // Cap the list height and let it scroll so a long group list
                 // doesn't push "Create new group" off the bottom of the sheet.
-                Column(
+                GroupedList(
                     modifier = Modifier
-                        .heightIn(max = 280.dp)
+                        .heightIn(max = BulkGroupListMaxHeight)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    groups.forEach { group ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onGroupSelected(group) }
-                                .padding(vertical = Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                    groups.forEachIndexed { index, group ->
+                        GroupedRow(
+                            position = ListItemPosition.from(index, groups.size),
+                            onClick = { onGroupSelected(group) }
                         ) {
-                            Icon(
-                                imageVector = Iconax.Folder2,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(Dimensions.Icon.medium)
+                            IconTile(
+                                icon = Iconax.Folder2,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                size = Dimensions.Icon.list,
+                                glyphSize = Dimensions.Icon.inline
                             )
-                            Text(
-                                text = group.name,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            RowLabels(title = group.name)
                         }
                     }
                 }
@@ -1091,6 +1080,7 @@ private fun BulkGroupPickerSheet(
 private fun SwipeToEditCategory(
     transaction: TransactionEntity,
     onRequestEdit: (TransactionEntity) -> Unit,
+    position: ListItemPosition = ListItemPosition.Single,
     content: @Composable () -> Unit
 ) {
     val view = LocalView.current
@@ -1119,7 +1109,7 @@ private fun SwipeToEditCategory(
             val color by animateColorAsState(
                 when (dismissState.targetValue) {
                     SwipeToDismissBoxValue.EndToStart ->
-                        MaterialTheme.colorScheme.secondaryContainer
+                        MaterialTheme.colorScheme.primaryContainer
                     else -> Color.Transparent
                 },
                 label = "swipe_edit_background"
@@ -1127,6 +1117,8 @@ private fun SwipeToEditCategory(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    // The row's own corners, so no square edge shows while swiping.
+                    .clip(position.toShape())
                     .background(color)
                     .padding(horizontal = Dimensions.Padding.content),
                 contentAlignment = Alignment.CenterEnd
@@ -1137,12 +1129,12 @@ private fun SwipeToEditCategory(
                     Icon(
                         imageVector = Iconax.Category2,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(Modifier.width(Spacing.sm))
                     Text(
                         text = stringResource(R.string.txn_list_change_category),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -1512,3 +1504,9 @@ private fun EmptyTransactionsState(
         )
     }
 }
+
+/** Most of the bulk "Add to group" list shown before it scrolls, so Create stays in view. */
+private val BulkGroupListMaxHeight = Dimensions.Component.listItemMinHeight * 4
+
+/** Placeholder rows while the list loads, about a screenful. */
+private const val TRANSACTIONS_SKELETON_ROWS = 8
