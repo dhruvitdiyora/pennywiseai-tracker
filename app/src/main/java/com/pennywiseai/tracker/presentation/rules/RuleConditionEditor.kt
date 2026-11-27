@@ -1,13 +1,8 @@
 package com.pennywiseai.tracker.presentation.rules
 
-import com.pennywiseai.tracker.ui.icons.iconax.Clock
-import com.pennywiseai.tracker.presentation.add.AddSectionLabel
-import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.theme.Dimensions
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,10 +10,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.model.rule.*
+import com.pennywiseai.tracker.presentation.add.AddSectionLabel
 import com.pennywiseai.tracker.ui.components.FinancialAccountIdentity
+import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.SubtitleTag
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Spacing
 
 /** The operator a field should reset to when it becomes the condition's field. */
@@ -250,9 +249,8 @@ internal fun ConditionFieldSelector(
             )
 
             if (showTimePicker) {
-                AlertDialog(
+                PennyWiseAlertDialog(
                     onDismissRequest = { showTimePicker = false },
-                    shape = MaterialTheme.shapes.extraLarge,
                     confirmButton = {
                         TextButton(onClick = {
                             val formatted = String.format("%02d:%02d", timePickerState.hour, timePickerState.minute)
@@ -339,10 +337,9 @@ internal fun ConditionFieldSelector(
                                             accountLast4 = account.accountLast4
                                         )
                                         if (accountTypeLabel.isNotBlank()) {
-                                            AssistChip(
-                                                onClick = {},
-                                                label = { Text(accountTypeLabel, style = MaterialTheme.typography.labelSmall) },
-                                                modifier = Modifier.height(Dimensions.Icon.medium)
+                                            SubtitleTag(
+                                                text = accountTypeLabel,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -451,10 +448,9 @@ internal fun RuleAccountPicker(
                                     accountLast4 = account.accountLast4
                                 )
                                 if (accountTypeLabel.isNotBlank()) {
-                                    AssistChip(
-                                        onClick = {},
-                                        label = { Text(accountTypeLabel, style = MaterialTheme.typography.labelSmall) },
-                                        modifier = Modifier.height(24.dp)
+                                    SubtitleTag(
+                                        text = accountTypeLabel,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
