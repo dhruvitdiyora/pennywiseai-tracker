@@ -26,20 +26,17 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -61,7 +58,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -94,7 +90,6 @@ import com.pennywiseai.tracker.ui.components.mascot.REACTION_HOLD_MS
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
@@ -332,13 +327,9 @@ fun ChatScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     if (isDownloading) {
-                                        LinearProgressIndicator(
+                                        LinearWavyProgressIndicator(
                                             progress = { downloadProgress / 100f },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(Spacing.sm)
-                                                .clip(RoundedCornerShape(Spacing.xs)),
-                                            drawStopIndicator = {}
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                         OutlinedButton(onClick = { viewModel.cancelDownload() }) {
                                             Icon(
@@ -408,7 +399,7 @@ fun ChatScreen(
                         GlassCard(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(0.dp),
-                            tint = MaterialTheme.colorScheme.tertiaryContainer,
+                            tint = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentPadding = Dimensions.Padding.content
                         ) {
                             if (isDownloading) {
@@ -439,13 +430,9 @@ fun ChatScreen(
                                             Text(stringResource(R.string.chat_cancel))
                                         }
                                     }
-                                    LinearProgressIndicator(
+                                    LinearWavyProgressIndicator(
                                         progress = { downloadProgress / 100f },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(Spacing.sm)
-                                            .clip(CircleShape),
-                                        drawStopIndicator = {}
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             } else {

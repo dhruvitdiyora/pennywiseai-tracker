@@ -32,7 +32,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -381,8 +381,8 @@ fun TypingIndicator(
                         )
                     }
                     // Indeterminate: it shows activity without implying a completion percentage.
-                    LinearProgressIndicator(
-                        modifier = Modifier.size(width = Dimensions.Icon.avatarLarge, height = Spacing.xxs),
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.width(Dimensions.Icon.avatarLarge),
                         color = contentColor,
                         trackColor = contentColor.copy(alpha = Dimensions.Alpha.divider)
                     )
@@ -493,9 +493,9 @@ internal fun PendingActionCard(
         modifier = modifier.fillMaxWidth(),
         // Same silhouette as the assistant's bubble: the proposal is part of its reply.
         shape = chatBubbleShape(isUser = false),
-        tint = if (isDelete) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
+        tint = if (isDelete) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
-        val fg = if (isDelete) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
+        val fg = if (isDelete) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(text = title, style = MaterialTheme.typography.labelMedium, color = fg)
             Text(text = headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = fg)

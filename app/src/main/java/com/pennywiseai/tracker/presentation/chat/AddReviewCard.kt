@@ -73,6 +73,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.Instant
 import java.time.LocalDate
@@ -97,10 +98,11 @@ internal fun AddReviewCard(
 ) {
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     val selected = rows.count { it.selected }
-    val fg = MaterialTheme.colorScheme.onTertiaryContainer
+    val fg = MaterialTheme.colorScheme.onSurface
+    // A neutral card: tertiary's hue changes per palette and isn't the chat's accent.
     PennyWiseCardV2(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             val only = rows.singleOrNull()?.draft
@@ -161,7 +163,7 @@ internal fun AddReviewCard(
 @Composable
 private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit, onEdit: () -> Unit) {
     val draft = row.draft
-    val fg = MaterialTheme.colorScheme.onTertiaryContainer
+    val fg = MaterialTheme.colorScheme.onSurface
     val amount = CurrencyFormatter.formatCurrency(draft.amount, draft.currency)
     Row(verticalAlignment = Alignment.CenterVertically) {
         // The whole row is the checkbox, so a screen reader says what ticking it means.
@@ -177,7 +179,11 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
                 onCheckedChange = null,
                 enabled = enabled,
                 modifier = Modifier.padding(horizontal = Spacing.smd),
-                colors = CheckboxDefaults.colors(checkedColor = fg, uncheckedColor = fg, checkmarkColor = MaterialTheme.colorScheme.tertiaryContainer)
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(text = "$amount · ${draft.merchant}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg)
@@ -195,7 +201,7 @@ private fun ReviewRowItem(row: ReviewRow, enabled: Boolean, onToggle: () -> Unit
                 )
                 row.check?.let { check ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Top) {
-                        Icon(Iconax.Danger, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = fg)
+                        Icon(Iconax.Danger, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small), tint = MaterialTheme.colorScheme.warning)
                         Text(
                             text = stringResource(
                                 when (check) {

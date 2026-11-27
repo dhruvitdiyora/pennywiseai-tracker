@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -21,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -29,9 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -54,9 +50,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.glassFill
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
 import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -65,6 +62,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Send
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.TokenUtils
 
 /**
@@ -184,21 +182,11 @@ fun TokenLimitWarning(
     onClearChat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = when {
-        usagePercent >= 95 -> MaterialTheme.colorScheme.errorContainer
-        usagePercent >= 90 -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.secondaryContainer
-    }
-
-    val contentColor = when {
-        usagePercent >= 95 -> MaterialTheme.colorScheme.onErrorContainer
-        usagePercent >= 90 -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onSecondaryContainer
-    }
-
-    val icon = when {
-        usagePercent >= 95 -> Iconax.Danger
-        else -> Iconax.Danger
+    // The house notice: error when it's about to run out, warning from 90%, neutral below.
+    val tone = when {
+        usagePercent >= 95 -> NoticeTone.Error
+        usagePercent >= 90 -> NoticeTone.Warning
+        else -> NoticeTone.Neutral
     }
 
     val message = when {
@@ -207,47 +195,14 @@ fun TokenLimitWarning(
         else -> stringResource(R.string.chat_memory_usage, usagePercent)
     }
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = glassFill(backgroundColor, blurLive = false),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(Dimensions.Icon.medium)
-                )
-                Spacer(modifier = Modifier.width(Spacing.sm))
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor
-                )
-            }
-            if (usagePercent >= 90) {
-                TextButton(
-                    onClick = onClearChat,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = contentColor
-                    )
-                ) {
-                    Text(stringResource(R.string.chat_clear), fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
+    NoticeCard(
+        icon = Iconax.Danger,
+        title = message,
+        tone = tone,
+        actionLabel = if (usagePercent >= 90) stringResource(R.string.chat_clear) else null,
+        onAction = if (usagePercent >= 90) onClearChat else null,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 /**
@@ -265,7 +220,7 @@ fun DeveloperInfoCard(
     }
     val usageColor = when (usageHint) {
         "critical" -> MaterialTheme.colorScheme.error
-        "warning" -> MaterialTheme.colorScheme.tertiary
+        "warning" -> MaterialTheme.colorScheme.warning
         else -> MaterialTheme.colorScheme.primary
     }
 
@@ -358,7 +313,7 @@ fun DeveloperInfoCard(
                         .height(Spacing.xs)
                         .clip(CircleShape),
                     color = usageColor,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     drawStopIndicator = {}
                 )
 
