@@ -102,6 +102,7 @@ class UserPreferencesKeysGoldenTest {
             "conscience_log" to "Set<String>",
             "conscience_retired_lines" to "Set<String>",
             "count_credit_as_expense" to "Boolean",
+            "count_lent_borrowed_in_net_worth" to "Boolean",
             "cover_style" to "String",
             "daily_summary_enabled" to "Boolean",
             "dark_theme_enabled" to "Boolean",
