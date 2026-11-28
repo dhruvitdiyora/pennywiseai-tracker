@@ -114,7 +114,7 @@ internal fun SuggestedSubscriptionItem(
             BrandIcon(merchantName = suggestion.merchantName, category = suggestion.category, size = Dimensions.Icon.list)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = suggestion.merchantName,
+                    text = suggestion.merchantName.withoutLeadingSymbols(),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -213,7 +213,7 @@ internal fun RecurringSuggestionSheet(
                 Spacer(Modifier.width(Spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = suggestion.merchantName,
+                        text = suggestion.merchantName.withoutLeadingSymbols(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
