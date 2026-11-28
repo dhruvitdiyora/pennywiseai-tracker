@@ -49,6 +49,8 @@ import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberLegibleCategoryTint
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -149,8 +151,8 @@ fun CategoriesScreen(
                     },
                     text = { Text(stringResource(R.string.categories_add)) },
                     shape = if (fabExpanded) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = pennyWiseFabContainerColor,
+                    contentColor = pennyWiseFabContentColor
                 )
             }
         }

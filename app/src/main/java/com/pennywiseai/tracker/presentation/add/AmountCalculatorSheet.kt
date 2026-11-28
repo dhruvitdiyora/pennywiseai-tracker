@@ -19,6 +19,7 @@ import com.pennywiseai.tracker.ui.components.NumberPadInputState
 import com.pennywiseai.tracker.ui.components.containsNumberPadOperation
 import com.pennywiseai.tracker.ui.components.evaluateNumberExpression
 import com.pennywiseai.tracker.ui.components.formatNumberPadResult
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import java.math.BigDecimal
@@ -144,6 +145,7 @@ internal fun AmountCalculatorSheet(
                     Text(stringResource(R.string.add_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { applicable?.let { onApply(formatNumberPadResult(it)) } },
                     enabled = applicable != null,
                     shape = CircleShape,

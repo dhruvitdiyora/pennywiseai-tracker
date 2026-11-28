@@ -79,6 +79,7 @@ import com.pennywiseai.tracker.ui.components.ColorPickerContent
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.getCoverGradientColors
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Camera
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -292,6 +293,7 @@ internal fun EditProfileSheetContent(
                 ),
         ) {
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = onSave,
                 enabled = state.canSave,
                 modifier = Modifier

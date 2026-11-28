@@ -82,6 +82,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -569,6 +570,7 @@ class QuickAddActivity : FragmentActivity() {
                 }
             }
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = { save(amount!!, category!!, where, account, currency, type, day) },
                 enabled = amount != null && category != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Component.minTouchTarget),

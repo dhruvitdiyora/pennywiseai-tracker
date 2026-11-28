@@ -78,6 +78,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
@@ -365,6 +366,7 @@ private fun GoalDetailContent(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onAdd,
                     modifier = Modifier
                         .weight(1f)
@@ -439,6 +441,7 @@ private fun MoneyButtons(canTakeOut: Boolean, onAdd: () -> Unit, onTakeOut: () -
             buttonGroupContent = {
                 val interaction = remember { MutableInteractionSource() }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onAdd,
                     modifier = Modifier.weight(1f).animateWidth(interaction).heightIn(min = Dimensions.Component.minTouchTarget),
                     interactionSource = interaction,

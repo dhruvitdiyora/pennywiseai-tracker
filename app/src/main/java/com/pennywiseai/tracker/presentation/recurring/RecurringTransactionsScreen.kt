@@ -102,6 +102,7 @@ import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -900,6 +901,7 @@ internal fun RecurringEditorDialog(
             ) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.recurring_cancel)) }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { onSave(state) },
                     enabled = state.isValid,
                     modifier = Modifier

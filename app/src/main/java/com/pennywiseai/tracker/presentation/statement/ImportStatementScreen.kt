@@ -56,6 +56,7 @@ import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -247,6 +248,7 @@ private fun StatementActionButton(
         ) { content() }
     } else {
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = onClick,
             modifier = modifier
                 .fillMaxWidth()
@@ -490,6 +492,7 @@ private fun MappingContent(
         }
 
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = onConfirm,
             enabled = state.parsedCount > 0,
             modifier = Modifier.fillMaxWidth().height(Dimensions.Component.buttonHeight),
@@ -667,6 +670,7 @@ private fun PreviewContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onConfirm,
                     modifier = Modifier.fillMaxWidth().height(Dimensions.Component.buttonHeight),
                     shape = RoundedCornerShape(Dimensions.CornerRadius.large)
@@ -852,6 +856,7 @@ private fun SuccessContent(
     Spacer(modifier = Modifier.height(Spacing.lg))
 
     Button(
+        colors = pennyWiseWideButtonColors(),
         onClick = onImportAnother,
         modifier = Modifier
             .fillMaxWidth()

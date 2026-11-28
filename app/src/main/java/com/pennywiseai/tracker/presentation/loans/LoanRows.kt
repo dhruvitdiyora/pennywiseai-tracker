@@ -61,6 +61,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
@@ -459,6 +460,7 @@ internal fun LoanPersonBlock(
                     if (person.hasActive) {
                         // Cashiro's Settle up: a filled, softly squared button.
                         Button(
+                            colors = pennyWiseWideButtonColors(),
                             onClick = onSettleUp,
                             modifier = Modifier
                                 .fillMaxWidth()

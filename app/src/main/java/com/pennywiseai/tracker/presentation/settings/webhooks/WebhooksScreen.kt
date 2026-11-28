@@ -40,6 +40,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Clock
@@ -112,6 +113,7 @@ fun WebhooksScreen(onNavigateBack: () -> Unit, viewModel: WebhooksViewModel = hi
                     }
                     item {
                         Button(
+                            colors = pennyWiseWideButtonColors(),
                             onClick = viewModel::save,
                             enabled = !state.busy,
                             modifier = Modifier.fillMaxWidth(),
@@ -180,7 +182,7 @@ fun WebhooksScreen(onNavigateBack: () -> Unit, viewModel: WebhooksViewModel = hi
                         )
                     }
                     item {
-                        Button(onClick = viewModel::newProfile, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                        Button(colors = pennyWiseWideButtonColors(), onClick = viewModel::newProfile, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
                             Spacer(Modifier.width(Spacing.sm))
                             Text(stringResource(R.string.webhooks_add))

@@ -48,6 +48,7 @@ import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -772,6 +773,7 @@ internal fun BoxScope.AddSaveBar(
                 )
         )
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier

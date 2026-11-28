@@ -114,6 +114,8 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.cards.cashFlowHasChannels
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
@@ -1134,7 +1136,7 @@ fun HomeScreen(
                                     )
                                 },
                             shape = FloatingActionButtonDefaults.shape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = pennyWiseFabContainerColor,
                             shadowElevation = Dimensions.Elevation.fab,
                             tonalElevation = Dimensions.Elevation.fab,
                         ) {
@@ -1145,7 +1147,7 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(Dimensions.Icon.inline)
                                         .then(if (uiState.isScanning) Modifier.rotate(scanRotation) else Modifier),
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                    tint = pennyWiseFabContentColor
                                 )
                             }
                         }
@@ -1154,8 +1156,8 @@ fun HomeScreen(
                     // Add FAB (bottom, large, primary)
                     FloatingActionButton(
                         onClick = onNavigateToAddScreen,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = pennyWiseFabContainerColor,
+                        contentColor = pennyWiseFabContentColor
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,

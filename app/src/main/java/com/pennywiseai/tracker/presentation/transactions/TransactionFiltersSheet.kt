@@ -73,6 +73,7 @@ import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomDateRangePickerDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.profileIcon
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -480,6 +481,7 @@ internal fun TransactionFiltersSheet(
                     Text(stringResource(R.string.transactions_filter_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { validation = onApply(draft) },
                     shape = CircleShape,
                     modifier = Modifier

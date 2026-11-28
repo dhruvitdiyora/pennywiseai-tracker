@@ -55,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
@@ -287,6 +288,7 @@ internal fun BatchEditTransactionsSheet(
                     Text(stringResource(R.string.batch_edit_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = {
                         onApply(
                             BatchEditRequest(

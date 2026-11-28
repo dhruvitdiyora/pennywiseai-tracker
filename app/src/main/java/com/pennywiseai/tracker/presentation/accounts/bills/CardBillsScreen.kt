@@ -43,6 +43,7 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SHORT_DATE
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -264,6 +265,7 @@ private fun CurrentBillCard(
             }
             if (onPay != null) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onPay,
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier

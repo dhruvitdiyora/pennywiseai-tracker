@@ -43,6 +43,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.progressLabel
 import com.pennywiseai.tracker.ui.components.tierLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -76,6 +77,7 @@ fun AchievementsScreen(
             if (earned.isNotEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
                     Button(
+                        colors = pennyWiseWideButtonColors(),
                         onClick = { onShare(null) },
                         modifier = Modifier
                             .fillMaxWidth()

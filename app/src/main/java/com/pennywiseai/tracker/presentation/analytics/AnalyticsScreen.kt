@@ -54,6 +54,8 @@ import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -1204,8 +1206,8 @@ private fun AnalyticsOptionsFab(
         FloatingActionButton(
             onClick = { expanded = true },
             shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = pennyWiseFabContainerColor,
+            contentColor = pennyWiseFabContentColor,
         ) {
             Icon(
                 imageVector = Icons.Rounded.MoreHoriz,

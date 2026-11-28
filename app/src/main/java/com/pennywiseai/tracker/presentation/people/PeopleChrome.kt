@@ -35,6 +35,8 @@ import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -173,8 +175,8 @@ internal fun PeopleExtendedFab(
         },
         text = { Text(label) },
         shape = if (expanded) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = pennyWiseFabContainerColor,
+        contentColor = pennyWiseFabContentColor,
     )
 }
 

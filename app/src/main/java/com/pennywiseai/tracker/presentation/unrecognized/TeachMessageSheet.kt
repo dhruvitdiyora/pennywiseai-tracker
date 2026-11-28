@@ -67,6 +67,7 @@ import com.pennywiseai.tracker.data.repository.SmsInboxReader
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -185,6 +186,7 @@ fun TeachMessageSheet(
             }
 
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = onSave,
                 enabled = state.missing == null,
                 shapes = ButtonDefaults.shapes(),

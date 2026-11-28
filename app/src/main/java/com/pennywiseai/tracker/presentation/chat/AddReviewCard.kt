@@ -66,6 +66,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.forPicker
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -139,7 +140,7 @@ internal fun AddReviewCard(
                         ) {
                             Text(stringResource(R.string.chat_cancel))
                         }
-                        Button(onClick = onConfirm, enabled = enabled && selected > 0, modifier = Modifier.weight(1f), shapes = ButtonDefaults.shapes()) {
+                        Button(colors = pennyWiseWideButtonColors(), onClick = onConfirm, enabled = enabled && selected > 0, modifier = Modifier.weight(1f), shapes = ButtonDefaults.shapes()) {
                             Text(
                                 if (rows.size == 1) stringResource(R.string.chat_action_add)
                                 else pluralStringResource(R.plurals.chat_action_add_count, selected, selected)
@@ -334,6 +335,7 @@ private fun ReviewRowEditSheet(
                 }
             }
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = {
                     // A balance moves by the raw amount, so an account only keeps a row in its own currency.
                     val linked = keepAccount && currency == draft.currency

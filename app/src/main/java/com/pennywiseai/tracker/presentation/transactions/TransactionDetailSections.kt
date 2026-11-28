@@ -97,6 +97,7 @@ import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -306,6 +307,7 @@ internal fun TxnDetailReadOnlyBody(
         // Share a plain-text summary: merchant, amount, date and category only —
         // never account numbers or the SMS body.
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = {
                 val text = context.getString(
                     R.string.txn_detail_share_text,

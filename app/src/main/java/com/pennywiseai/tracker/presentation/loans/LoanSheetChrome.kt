@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -124,6 +125,7 @@ internal fun LoanSheetButton(
     isLoading: Boolean = false,
 ) {
     Button(
+        colors = pennyWiseWideButtonColors(),
         onClick = onClick,
         enabled = enabled,
         modifier = modifier

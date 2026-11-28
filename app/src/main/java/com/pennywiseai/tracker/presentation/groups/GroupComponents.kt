@@ -54,6 +54,7 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
@@ -431,6 +432,7 @@ internal fun GroupEditorSheet(
             }
 
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = { onConfirm(name, note.ifBlank { null }) },
                 modifier = Modifier
                     .fillMaxWidth()

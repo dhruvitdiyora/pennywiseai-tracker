@@ -55,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -287,6 +288,7 @@ fun AddAccountScreen(
 
             // Save Button
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = {
                     val choice = rewardsChoice.takeIf { isCredit }
                     viewModel.addAccount { bankName, last4 ->

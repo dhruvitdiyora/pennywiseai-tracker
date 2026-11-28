@@ -76,6 +76,9 @@ import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
 import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -172,8 +175,8 @@ fun BudgetGroupsScreen(
                     icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                     text = { Text(newBudgetLabel) },
                     shape = MaterialTheme.shapes.extraLarge,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = pennyWiseFabContainerColor,
+                    contentColor = pennyWiseFabContentColor
                 )
             }
         }
@@ -326,6 +329,7 @@ private fun EmptyBudgetState(
 
             Button(
                 onClick = onSmartDefaults,
+                colors = pennyWiseWideButtonColors(),
                 modifier = Modifier.defaultMinSize(minHeight = Dimensions.Component.minTouchTarget)
             ) {
                 Icon(
