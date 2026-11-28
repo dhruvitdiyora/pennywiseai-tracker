@@ -193,6 +193,7 @@ fun LoanDetailScreen(
             item(key = "hero") {
                 LoanHeroCard(
                     loan = loan,
+                    personColor = uiState.personColor,
                     onSettle = { viewModel.showSettleDialog() },
                     onReopen = { viewModel.reopenLoan() },
                     modifier = Modifier.padding(bottom = Dimensions.Padding.content),
@@ -329,6 +330,7 @@ private fun LoanOverflowMenu(
 @Composable
 private fun LoanHeroCard(
     loan: LoanEntity,
+    personColor: String?,
     onSettle: () -> Unit,
     onReopen: () -> Unit,
     modifier: Modifier = Modifier,
@@ -347,7 +349,7 @@ private fun LoanHeroCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        IdentityAvatar(name = loan.personName, size = LiftedHeaderAvatarSize)
+        IdentityAvatar(name = loan.personName, size = LiftedHeaderAvatarSize, colorHex = personColor)
         SubtitleTag(
             text = stringResource(
                 if (loan.direction == LoanDirection.LENT) {
