@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -83,6 +84,7 @@ import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -1310,10 +1312,13 @@ private fun UnifiedTransactionFilterHeader(
             exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                val periodRow = rememberLazyListState()
                 LazyRow(
+                    state = periodRow,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = Spacing.sm),
+                        .padding(top = Spacing.sm)
+                        .edgeFades(Spacing.xl, start = periodRow.canScrollBackward, end = periodRow.canScrollForward),
                     // The row bleeds to the screen edge so chips scroll under
                     // the gutter, but the first one lines up with the content.
                     contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),

@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -60,6 +61,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -837,8 +839,12 @@ private fun AnalyticsFilterBar(
     onResetFilters: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val state = rememberLazyListState()
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
+        state = state,
+        modifier = modifier
+            .fillMaxWidth()
+            .edgeFades(Spacing.xl, start = state.canScrollBackward, end = state.canScrollForward),
         // Bleeds to the screen edge like the period chips above it.
         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs)

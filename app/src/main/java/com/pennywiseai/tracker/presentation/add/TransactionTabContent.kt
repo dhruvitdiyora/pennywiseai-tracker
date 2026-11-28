@@ -47,6 +47,7 @@ import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -126,22 +127,10 @@ fun TransactionTabContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 AddSectionLabel(text = stringResource(R.string.add_txn_type_label))
-                // One scrolling line: wrapped, the last two types sat alone on a
-                // second row behind the chips' tall touch targets.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    TransactionType.entries.forEach { type ->
-                        AddChoiceChip(
-                            selected = uiState.transactionType == type,
-                            onClick = { viewModel.updateTransactionType(type) },
-                            label = stringResource(transactionTypeLabel(type))
-                        )
-                    }
-                }
+                AddTransactionTypeRow(
+                    selected = uiState.transactionType,
+                    onSelect = viewModel::updateTransactionType,
+                )
             }
 
             // ── Date + Time row ──
@@ -885,3 +874,33 @@ fun ReceiptManager.PdfProblem.message(): UiText = UiText.Res(
         ReceiptManager.PdfProblem.UNREADABLE -> R.string.add_receipt_pdf_unreadable
     }
 )
+
+/**
+ * The transaction-type chips on one scrolling line: wrapped, the last two types sat
+ * alone on a second row behind the chips' tall touch targets. The clipped edge fades,
+ * so a chip past it (Investment) reads as "scroll for more" (#203).
+ */
+@Composable
+internal fun AddTransactionTypeRow(
+    selected: TransactionType,
+    onSelect: (TransactionType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val typeScroll = rememberScrollState()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            // Wide enough to wash out most of the cut chip, so it reads as "more", not clipped.
+            .edgeFades(Spacing.xl + Spacing.md, start = typeScroll.canScrollBackward, end = typeScroll.canScrollForward)
+            .horizontalScroll(typeScroll),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        TransactionType.entries.forEach { type ->
+            AddChoiceChip(
+                selected = selected == type,
+                onClick = { onSelect(type) },
+                label = stringResource(transactionTypeLabel(type))
+            )
+        }
+    }
+}
