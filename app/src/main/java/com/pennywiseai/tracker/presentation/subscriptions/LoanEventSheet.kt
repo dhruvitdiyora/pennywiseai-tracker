@@ -150,7 +150,8 @@ fun LoanEventSheet(
         ) {
             EyebrowChip(text = eyebrow, isAccent = false)
             Text(
-                text = subscription.merchantName,
+                // Without the emoji prefix, as the Subscriptions row shows it (213).
+                text = subscription.merchantName.withoutLeadingSymbols(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
