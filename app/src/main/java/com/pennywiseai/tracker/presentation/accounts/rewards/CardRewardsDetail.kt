@@ -67,6 +67,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
+import com.pennywiseai.tracker.ui.components.chromaticOr
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -75,6 +76,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Setting2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.credit
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -456,7 +458,8 @@ private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, posit
 @Composable
 internal fun GoalRow(goal: GoalProgress, currency: String, position: ListItemPosition) {
     val scheme = MaterialTheme.colorScheme
-    val color = if (goal.achieved) scheme.success else scheme.primary
+    // In the card's own colour when the theme's primary is grey (a white track).
+    val color = if (goal.achieved) scheme.success else chromaticOr(scheme.primary, scheme.credit)
     GroupedColumn(position = position, containerColor = glassRowColor()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             IconTile(icon = Iconax.MedalStar, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
