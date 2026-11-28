@@ -86,6 +86,7 @@ import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.CurrencyUtils
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -227,6 +228,10 @@ private fun CalendarContent(
                 }
             }
         }
+        // The month in figures, so the page below the grid isn't a blank void.
+        if (state.currency != null && state.days.isNotEmpty()) {
+            item(key = "summary") { MonthSummary(state, state.currency, onDay) }
+        }
         if (state.days.isEmpty()) {
             item(key = "empty") {
                 PennyWiseEmptyState(
@@ -236,6 +241,74 @@ private fun CalendarContent(
                 )
             }
         }
+    }
+}
+
+/**
+ * Spent this month, the days with spending and the biggest day, all in the one
+ * [currency] the grid is shaded by (never added across currencies), plus the
+ * payments due. Tapping the biggest day opens it like the grid does.
+ */
+@Composable
+private fun MonthSummary(state: SpendingCalendarUiState, currency: String, onDay: (LocalDate) -> Unit) {
+    val netByDay = state.days.mapNotNull { (date, day) -> day.spent[currency]?.let { date to it } }
+    // Net, like the days: a refund day lowers the month rather than vanishing.
+    val total = netByDay.fold(BigDecimal.ZERO) { acc, (_, amount) -> acc + amount }
+    val spentDays = netByDay.filter { it.second.signum() > 0 }
+    val biggest = spentDays.maxByOrNull { it.second }
+    val dueCount = state.days.values.sumOf { it.planned.size }
+    val format = { amount: BigDecimal -> CurrencyFormatter.formatCurrency(amount, currency) }
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                SummaryFigure(
+                    label = stringResource(R.string.calendar_summary_spent),
+                    value = format(total),
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryFigure(
+                    label = stringResource(R.string.calendar_summary_days),
+                    value = stringResource(R.string.calendar_summary_days_value, spentDays.size, state.month.lengthOfMonth()),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                SummaryFigure(
+                    label = stringResource(R.string.calendar_summary_biggest),
+                    value = biggest?.let {
+                        stringResource(R.string.calendar_summary_biggest_value, it.first.format(AppDates.dayMonthFormatter()), format(it.second))
+                    } ?: stringResource(R.string.calendar_summary_none),
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(if (biggest != null) Modifier.clickable { onDay(biggest.first) } else Modifier),
+                )
+                SummaryFigure(
+                    label = stringResource(R.string.calendar_summary_due),
+                    value = dueCount.toString(),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryFigure(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

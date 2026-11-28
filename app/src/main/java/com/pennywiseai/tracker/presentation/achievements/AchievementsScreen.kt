@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -39,7 +40,6 @@ import com.pennywiseai.tracker.ui.components.achievementName
 import com.pennywiseai.tracker.ui.components.badgeArt
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
@@ -114,20 +114,16 @@ fun AchievementsScreen(
             item { Summary(list) }
             if (earned.isNotEmpty()) {
                 item { SectionHeaderV2(title = stringResource(R.string.achievements_section_earned)) }
-                item {
-                    GroupedList {
-                        earned.forEachIndexed { i, a ->
-                            AchievementRow(a, ListItemPosition.from(i, earned.size), onShare = { onShare(a.id.key) })
-                        }
-                    }
+                // Badges are tall: each gets its own card with a real gap, not a
+                // grouped list whose seams read as cards touching.
+                items(earned, key = { it.id.key }) { a ->
+                    AchievementRow(a, ListItemPosition.Single, onShare = { onShare(a.id.key) })
                 }
             }
             if (locked.isNotEmpty()) {
                 item { SectionHeaderV2(title = stringResource(R.string.achievements_section_locked)) }
-                item {
-                    GroupedList {
-                        locked.forEachIndexed { i, a -> AchievementRow(a, ListItemPosition.from(i, locked.size), onShare = null) }
-                    }
+                items(locked, key = { it.id.key }) { a ->
+                    AchievementRow(a, ListItemPosition.Single, onShare = null)
                 }
             }
         }
