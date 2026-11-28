@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The collapsed top bar hides what scrolls under it (#101): a section header half
  * under the bar's bottom edge must not read through, and the fade under the bar
- * dissolves the rest. Two header positions: cut by the bar's edge, and fully under it.
+ * dissolves the rest. Three header positions: just below the bar's edge, cut by it, and mostly under it.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -57,7 +57,7 @@ class CompactBarGlassVisualTest {
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Column(verticalArrangement = Arrangement.spacedBy(48.dp)) {
-                        listOf(44.dp, 24.dp).forEach { headerTop ->
+                        listOf(72.dp, 56.dp, 44.dp).forEach { headerTop ->
                             Box(Modifier.fillMaxWidth().height(140.dp)) {
                                 // A section header placed so the bar's lower edge cuts through it.
                                 Row(
@@ -73,7 +73,7 @@ class CompactBarGlassVisualTest {
                                 Text(
                                     "Card content below",
                                     modifier = Modifier
-                                        .padding(top = 76.dp)
+                                        .padding(top = 108.dp)
                                         .padding(horizontal = Dimensions.Padding.content),
                                 )
                                 Box(

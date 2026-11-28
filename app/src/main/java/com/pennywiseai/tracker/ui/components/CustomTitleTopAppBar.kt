@@ -427,9 +427,9 @@ private fun HomeBarTitle(
 }
 
 /**
- * Surface for the collapsed (sticky) top bar: the solid page colour, with a short
- * fade under the bar so a header sliding beneath dissolves instead of showing as
- * ghost text along the edge (#101).
+ * Surface for the collapsed (sticky) top bar: the solid page colour, carried a little
+ * below the bar with a short soft edge, so a header sliding beneath is hidden instead
+ * of showing as ghost text along the edge (#101).
  *
  * It used to be frosted glass (a Haze blur under an 88-97% tint), but at that
  * density the blur added nothing except a legible ghost of whatever passed under
@@ -437,11 +437,14 @@ private fun HomeBarTitle(
  */
 fun Modifier.compactBarGlass(pageBackground: Color): Modifier = this
     .drawBehind {
-        // Below the bar, inside the content: page colour fading to clear.
+        // Below the bar, inside the content: solid page colour first, so a header cut by
+        // the bar's edge doesn't read through as a ghost (#101), then a short soft edge.
         val fade = COMPACT_BAR_FADE.toPx()
         drawRect(
             brush = Brush.verticalGradient(
-                colors = listOf(pageBackground.copy(alpha = COMPACT_BAR_BOTTOM_ALPHA), Color.Transparent),
+                colorStops = COMPACT_BAR_FADE_STOPS
+                    .map { (at, alpha) -> at to pageBackground.copy(alpha = pageBackground.alpha * alpha) }
+                    .toTypedArray(),
                 startY = size.height,
                 endY = size.height + fade,
             ),
@@ -451,8 +454,18 @@ fun Modifier.compactBarGlass(pageBackground: Color): Modifier = this
     }
     .background(pageBackground)
 
-/** Where the fade under the compact bar starts: just short of the solid bar, so the seam doesn't show. */
-private const val COMPACT_BAR_BOTTOM_ALPHA = 0.95f
+/**
+ * The edge under the compact bar, as (position, page-colour alpha): solid for most of
+ * its depth, so a header cut by the bar is hidden rather than left as a faint ghost,
+ * then a short soft edge. A long gradual fade would leave cut text half-dimmed but
+ * still readable, so the soft part is kept short: text below it reads at full contrast.
+ */
+private val COMPACT_BAR_FADE_STOPS = listOf(
+    0f to 1f,
+    0.65f to 1f,
+    0.8f to 0.6f,
+    1f to 0f,
+)
 
-/** How far below the compact bar its fade reaches into the content. */
-private val COMPACT_BAR_FADE = 12.dp
+/** How far below the compact bar its solid edge and soft fade reach into the content. */
+private val COMPACT_BAR_FADE = 18.dp
