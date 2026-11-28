@@ -30,7 +30,6 @@ import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import java.util.Locale
 
 /** How strongly the top category's colour washes its chip. */
 private const val CATEGORY_CHIP_ALPHA = 0.2f
@@ -186,20 +185,6 @@ fun AnalyticsSummaryCard(
                             .weight(1f, fill = false),
                         horizontalAlignment = Alignment.End
                     ) {
-                        Text(
-                            text = stringResource(
-                                R.string.analytics_summary_percent_of_total,
-                                topCategoryPercentage.toInt()
-                            ).uppercase(Locale.getDefault()),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.padding(
-                                end = Spacing.sm,
-                                bottom = Spacing.xs
-                            )
-                        )
                         Row(
                             modifier = Modifier
                                 .background(
@@ -224,6 +209,21 @@ fun AnalyticsSummaryCard(
                                 modifier = Modifier.weight(1f, fill = false)
                             )
                         }
+                        // Under the category, so it reads as that category's share;
+                        // above it, it looked like a heading for the average.
+                        Text(
+                            text = stringResource(
+                                R.string.analytics_summary_percent_of_total,
+                                topCategoryPercentage.toInt()
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.padding(
+                                end = Spacing.sm,
+                                top = Spacing.xs
+                            )
+                        )
                     }
                 }
             }
