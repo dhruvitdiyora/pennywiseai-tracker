@@ -80,6 +80,8 @@
 
     <!-- ══ Merge accounts sheet ══ -->
     <string name="merge_accounts_title">Merge accounts</string>
+    <!-- Top-bar action on Manage Accounts that opens the merge sheet -->
+    <string name="manage_accounts_merge_action">Merge</string>
     <string name="merge_accounts_description">Move all transactions from one account into another. The source account is removed when done.</string>
     <string name="merge_accounts_move_from">Move from</string>
     <string name="merge_accounts_no_targets">No other accounts match this one\'s currency / type.</string>

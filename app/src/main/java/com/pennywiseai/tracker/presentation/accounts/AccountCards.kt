@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.accounts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -121,9 +119,6 @@ internal fun AccountCardShell(
     }
     val onTopColor = if (isAlert) scheme.onErrorContainer else scheme.onSurface
     val labelColor = if (isAlert) scheme.onErrorContainer else scheme.onSurfaceVariant
-    // Strip: solid, like the card fill.
-    val stripColor = (if (isHidden) scheme.surfaceContainerLowest else scheme.surfaceContainerLow)
-        .copy(alpha = Dimensions.Glass.fillAlphaSolid)
     val hasMenu = menu != null
 
     GlassCard(
@@ -174,9 +169,11 @@ internal fun AccountCardShell(
                     menu?.invoke()
                 }
 
+                // A headline, not the screen's one hero number: a list of these cards
+                // in hero type made every card very tall.
                 AmountText(
                     text = amount,
-                    style = PennyWiseText.heroAmount,
+                    style = PennyWiseText.amountHeadline,
                     color = amountColor ?: onTopColor,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -185,15 +182,11 @@ internal fun AccountCardShell(
 
                 Spacer(modifier = Modifier.height(Spacing.sm))
 
-                // Identity strip: fades the watermark out under the text.
+                // Identity strip, on the card's own fill: the watermark fades out by
+                // itself, so a second strip colour only drew a seam across the card.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, stripColor, stripColor)
-                            )
-                        )
                         .padding(Spacing.md),
                 ) {
                     Row(
@@ -228,7 +221,8 @@ internal fun AccountCardShell(
                                     text = subtitle,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = scheme.onSurfaceVariant,
-                                    maxLines = 1,
+                                    // Two lines: a card's number, product and network cut mid-word in one.
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
@@ -242,7 +236,6 @@ internal fun AccountCardShell(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(stripColor)
                             .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md),
                         verticalArrangement = Arrangement.spacedBy(Spacing.smd),
                         content = footer,
