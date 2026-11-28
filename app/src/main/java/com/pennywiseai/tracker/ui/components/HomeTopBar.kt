@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -27,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
+import com.pennywiseai.tracker.ui.effects.frostedBlur
 import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 
@@ -126,7 +126,7 @@ fun HomeTopBar(
             windowInsets = WindowInsets(0.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .compactBarGlass(hazeState, blurEffects, pageBackground)
+                .compactBarGlass(pageBackground)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .alpha(collapsedFraction)
         )

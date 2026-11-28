@@ -6,10 +6,10 @@
     <string name="analytics_chart_line">Line</string>
     <string name="analytics_chart_bar">Bar</string>
     <string name="analytics_chart_heatmap">Heatmap</string>
-    <string name="analytics_chart_line_full">Line Chart</string>
-    <string name="analytics_chart_bar_full">Bar Chart</string>
-    <string name="analytics_top_categories">Top Categories</string>
-    <string name="analytics_toggle_view">Toggle View</string>
+    <string name="analytics_chart_line_full">Line chart</string>
+    <string name="analytics_chart_bar_full">Bar chart</string>
+    <string name="analytics_top_categories">Top categories</string>
+    <string name="analytics_toggle_view">Toggle view</string>
     <!-- Labels on the Top categories view toggle: what tapping it switches to. -->
     <string name="analytics_view_as_list">List</string>
     <string name="analytics_view_as_chart">Chart</string>
@@ -17,9 +17,9 @@
     <string name="analytics_breakdown_by">Breakdown by</string>
     <!-- %1$s = formatted refund amount -->
     <string name="analytics_refund_note">Total is net of %1$s in refunds. Category bars can\'t go below zero, so they may add up to more than the total shown.</string>
-    <string name="analytics_top_tags">Top Tags</string>
-    <string name="analytics_top_merchants">Top Merchants</string>
-    <string name="analytics_by_account">By Account</string>
+    <string name="analytics_top_tags">Top tags</string>
+    <string name="analytics_top_merchants">Top merchants</string>
+    <string name="analytics_by_account">By account</string>
     <string name="analytics_by_day_of_week">By day of week</string>
     <string name="analytics_no_tag">No tag</string>
     <string name="analytics_tag_overlap_note">A transaction with several tags counts under each one, so tag totals can add up to more than the total.</string>
@@ -33,7 +33,7 @@
 
     <!-- Filters -->
     <string name="analytics_filter_clear">Clear</string>
-    <string name="analytics_filter_all_profiles">All Accounts</string>
+    <string name="analytics_filter_all_profiles">All accounts</string>
     <string name="analytics_filter_currency">Currency</string>
     <string name="analytics_filter_category">Category</string>
     <string name="analytics_filter_all_categories">All categories</string>
@@ -461,4 +461,17 @@
     <string name="analytics_forecast_above_usual">About %1$s above your usual</string>
     <string name="analytics_forecast_stay_under">Spend under %1$s a day to stay at %2$s.</string>
 
+    <!-- Breakdown donut -->
+    <string name="analytics_donut_all">All</string>
+    <string name="analytics_donut_other">Other</string>
+    <string name="analytics_donut_view_transactions">View %1$s transactions</string>
+    <string name="analytics_donut_slice_description">%1$s, %2$s, %3$s of total</string>
+    <plurals name="analytics_donut_other_note">
+        <item quantity="one">Includes %1$d smaller row. Switch to List to see it.</item>
+        <item quantity="other">Includes %1$d smaller rows. Switch to List to see them.</item>
+    </plurals>
+    <plurals name="analytics_donut_chart_description">
+        <item quantity="one">Breakdown chart with %1$d slice. Use the legend below to hear each one.</item>
+        <item quantity="other">Breakdown chart with %1$d slices. Use the legend below to hear each one.</item>
+    </plurals>
 </resources>

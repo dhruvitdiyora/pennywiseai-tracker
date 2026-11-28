@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import android.os.Build
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,9 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -285,7 +286,7 @@ private fun RegularTopAppBar(
         }
         val barModifier = modifier
             .fillMaxWidth()
-            .compactBarGlass(hazeState, blurEffects, MaterialTheme.colorScheme.background)
+            .compactBarGlass(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.statusBars)
             .alpha(collapsedFraction)
 
@@ -426,32 +427,45 @@ private fun HomeBarTitle(
 }
 
 /**
- * Frosted-glass surface for the collapsed (sticky) top bar. Cashiro's recipe —
- * a 10dp+ Haze blur of the content beneath, no noise, fading with a vertical
- * progressive gradient — with a page-background tint strong enough that
- * scrolled text never reads through. Blur off gives a near-solid scrim.
+ * Surface for the collapsed (sticky) top bar: the solid page colour, carried a little
+ * below the bar with a short soft edge, so a header sliding beneath is hidden instead
+ * of showing as ghost text along the edge (#101).
+ *
+ * It used to be frosted glass (a Haze blur under an 88-97% tint), but at that
+ * density the blur added nothing except a legible ghost of whatever passed under
+ * the bar, so it is a plain surface whether or not blur is on.
  */
-@Composable
-fun Modifier.compactBarGlass(
-    hazeState: HazeState,
-    blurEffects: Boolean,
-    pageBackground: Color,
-): Modifier = this
-    .then(
-        if (blurEffects) Modifier.frostedBlur(hazeState, tint = pageBackground.copy(alpha = 0.9f), blurRadius = 20.dp, progressive = HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0.6f)) else Modifier
-    )
-    .background(
-        // Without a real blur (turned off, or Android 11 and older where Haze
-        // can't blur) content would show through the fade behind the back
-        // button and title, so the bar is solid there (#958).
-        if (blurEffects && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Brush.verticalGradient(
-                colors = listOf(
-                    pageBackground.copy(alpha = 0.97f),
-                    pageBackground.copy(alpha = 0.88f),
-                )
-            )
-        } else {
-            SolidColor(pageBackground)
-        }
-    )
+fun Modifier.compactBarGlass(pageBackground: Color): Modifier = this
+    .drawBehind {
+        // Below the bar, inside the content: solid page colour first, so a header cut by
+        // the bar's edge doesn't read through as a ghost (#101), then a short soft edge.
+        val fade = COMPACT_BAR_FADE.toPx()
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = COMPACT_BAR_FADE_STOPS
+                    .map { (at, alpha) -> at to pageBackground.copy(alpha = pageBackground.alpha * alpha) }
+                    .toTypedArray(),
+                startY = size.height,
+                endY = size.height + fade,
+            ),
+            topLeft = Offset(0f, size.height),
+            size = Size(size.width, fade),
+        )
+    }
+    .background(pageBackground)
+
+/**
+ * The edge under the compact bar, as (position, page-colour alpha): solid for most of
+ * its depth, so a header cut by the bar is hidden rather than left as a faint ghost,
+ * then a short soft edge. A long gradual fade would leave cut text half-dimmed but
+ * still readable, so the soft part is kept short: text below it reads at full contrast.
+ */
+private val COMPACT_BAR_FADE_STOPS = listOf(
+    0f to 1f,
+    0.65f to 1f,
+    0.8f to 0.6f,
+    1f to 0f,
+)
+
+/** How far below the compact bar its solid edge and soft fade reach into the content. */
+private val COMPACT_BAR_FADE = 18.dp

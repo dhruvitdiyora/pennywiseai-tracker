@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -47,6 +48,7 @@ import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.PeriodFilterChip
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
+import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
@@ -77,8 +79,13 @@ internal fun AnalyticsPeriodChips(
     onPeriodSelected: (TimePeriod) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val state = rememberLazyListState()
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
+        state = state,
+        // A clipped chip at either edge fades, so the row reads as scrollable.
+        modifier = modifier
+            .fillMaxWidth()
+            .edgeFades(Spacing.xl, start = state.canScrollBackward, end = state.canScrollForward),
         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -244,7 +251,7 @@ internal fun AnalyticsSectionHeader(
 
 /**
  * The small pill on the right of the "Trends" heading showing the current
- * chart type ("Line Chart"); tapping it opens the chart-type list.
+ * chart type ("Line chart"); tapping it opens the chart-type list.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -294,7 +301,7 @@ internal fun ChartType.icon(): ImageVector = when (this) {
     ChartType.HEATMAP -> Iconax.Grid2
 }
 
-/** "Line Chart" / "Bar Chart" / "Heatmap". */
+/** "Line chart" / "Bar chart" / "Heatmap". */
 @Composable
 internal fun ChartType.fullLabel(): String = when (this) {
     ChartType.LINE -> stringResource(R.string.analytics_chart_line_full)

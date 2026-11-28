@@ -83,6 +83,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
+import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -549,9 +550,12 @@ class QuickAddActivity : FragmentActivity() {
             }
             // One scrolling row, most-used first: the usual pick is in view and
             // Save stays above the keyboard.
+            val categoryScroll = rememberScrollState()
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                modifier = Modifier.horizontalScroll(rememberScrollState())
+                modifier = Modifier
+                    .edgeFades(Spacing.xl, start = categoryScroll.canScrollBackward, end = categoryScroll.canScrollForward)
+                    .horizontalScroll(categoryScroll)
             ) {
                 categories.forEach { c ->
                     FilterChip(

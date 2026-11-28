@@ -99,8 +99,8 @@
     <string name="nav_chat">Chat</string>
 
     <!-- ══ Shared components ══ -->
-    <string name="expandable_list_view_less">View Less</string>
-    <string name="expandable_list_view_all_more">View All (%1$d more)</string>
+    <string name="expandable_list_view_less">View less</string>
+    <string name="expandable_list_view_all_more">View all (%1$d more)</string>
     <string name="error_state_retry">Retry</string>
     <string name="color_swatch_selected">Selected</string>
     <string name="profile_filter_all_accounts">All Accounts</string>
