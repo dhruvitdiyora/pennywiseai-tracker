@@ -445,13 +445,21 @@ fun SubscriptionsScreen(
                 }
             }
 
-            // Active Subscriptions (staggered 50ms per item, starting at 50ms)
-            if (uiState.activeSubscriptions.isNotEmpty()) {
-                item {
-                    SectionHeaderV2(title = stringResource(R.string.subscriptions_active_section))
+            // Active Subscriptions (staggered 50ms per item, starting at 50ms). Income
+            // plans (an allowance, rent received) get their own section: they are
+            // not part of the cost above, so they shouldn't sit among the costs.
+            val (incomePlans, costPlans) = uiState.activeSubscriptions
+                .partition { it.direction == SubscriptionDirection.INCOME }
+            listOf(
+                costPlans to R.string.subscriptions_active_section,
+                incomePlans to R.string.subscriptions_income_section,
+            ).forEach { (plans, titleRes) ->
+                if (plans.isEmpty()) return@forEach
+                item(key = "section-$titleRes") {
+                    SectionHeaderV2(title = stringResource(titleRes))
                 }
                 itemsIndexed(
-                    items = uiState.activeSubscriptions,
+                    items = plans,
                     key = { _, item -> item.id }
                 ) { index, subscription ->
                     StaggeredEntrance(delayMs = staggerDelayMs(index), skip = hasAnimated, modifier = Modifier.animateItem()) {
@@ -1037,10 +1045,17 @@ internal fun SwipeableSubscriptionItem(
                     onClick = onTap,
                     contentPadding = Dimensions.Padding.none
                 ) {
+                    val progressLine = paymentsProgress(subscription, loanEvents)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(Dimensions.Padding.content),
+                            .padding(
+                                start = Dimensions.Padding.content,
+                                end = Dimensions.Padding.content,
+                                top = Dimensions.Padding.content,
+                                // The progress line below takes the bottom edge.
+                                bottom = if (progressLine != null) Spacing.xs else Dimensions.Padding.content,
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1060,8 +1075,10 @@ internal fun SwipeableSubscriptionItem(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = merchantDisplay(subscription.merchantName)
-                                    ?: subscription.merchantName,
+                                // A leading emoji ("🏠 Home loan") is already the avatar's
+                                // job; in the text it only pushed the name over.
+                                text = (merchantDisplay(subscription.merchantName) ?: subscription.merchantName)
+                                    .withoutLeadingSymbols(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 2,
@@ -1175,58 +1192,6 @@ internal fun SwipeableSubscriptionItem(
                                     )
                                 }
                             }
-                            // Its own line: as a pill it never fit the one-line row
-                            // above, so a plan's progress was always left out.
-                            paymentsProgress(subscription, loanEvents)?.let { progress ->
-                                // One line, shrinking to fit: it carries an amount,
-                                // which is never cut off, and the row stays at most
-                                // name + pills + this line. On an EMI plan the line is
-                                // the visible way into the schedule (the row tap marks
-                                // it paid), so it reads as a link.
-                                val scheduleLabel = stringResource(R.string.subscriptions_menu_emi_schedule)
-                                val lineColor = if (emiPlan != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = Spacing.xxs)
-                                        .then(
-                                            if (emiPlan != null) {
-                                                Modifier
-                                                    .clip(CircleShape)
-                                                    .clickable(onClickLabel = scheduleLabel, role = Role.Button) {
-                                                        showSchedule = true
-                                                    }
-                                            } else {
-                                                Modifier
-                                            }
-                                        ),
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                    // Top: on a wrapped line the icon stays beside the first line.
-                                    verticalAlignment = Alignment.Top,
-                                ) {
-                                    // Every progress line carries the icon, so plan rows match.
-                                    Icon(
-                                        imageVector = Iconax.Calendar,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(Dimensions.Icon.small),
-                                        tint = lineColor,
-                                    )
-                                    // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
-                                    // the figure the line is there to show.
-                                    Text(
-                                        text = progress,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = lineColor,
-                                        maxLines = 2,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            }
                         }
 
                         // Capped below the content column, so a long figure shrinks
@@ -1330,6 +1295,63 @@ internal fun SwipeableSubscriptionItem(
                                     destructive = true
                                 )
                             }
+                        }
+                    }
+                    // Its own line under the whole row, from the name's edge to the
+                    // card's: inside the name column it wrapped and cut its figure
+                    // ("... prin..") beside the amount and menu.
+                    progressLine?.let { progress ->
+                        // One line, shrinking to fit: it carries an amount,
+                        // which is never cut off, and the row stays at most
+                        // name + pills + this line. On an EMI plan the line is
+                        // the visible way into the schedule (the row tap marks
+                        // it paid), so it reads as a link.
+                        val scheduleLabel = stringResource(R.string.subscriptions_menu_emi_schedule)
+                        val lineColor = if (emiPlan != null) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = Dimensions.Padding.content + Dimensions.Icon.avatarLarge + Spacing.md,
+                                    end = Dimensions.Padding.content,
+                                    bottom = Dimensions.Padding.content,
+                                )
+                                .then(
+                                    if (emiPlan != null) {
+                                        Modifier
+                                            .clip(CircleShape)
+                                            .clickable(onClickLabel = scheduleLabel, role = Role.Button) {
+                                                showSchedule = true
+                                            }
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            // Top: on a wrapped line the icon stays beside the first line.
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            // Every progress line carries the icon, so plan rows match.
+                            Icon(
+                                imageVector = Iconax.Calendar,
+                                contentDescription = null,
+                                modifier = Modifier.size(Dimensions.Icon.small),
+                                tint = lineColor,
+                            )
+                            // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
+                            // the figure the line is there to show.
+                            Text(
+                                text = progress,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = lineColor,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -1809,3 +1831,7 @@ private fun SubscriptionItemSkeleton(
 ) {
     TransactionItemSkeleton(modifier = modifier)
 }
+
+/** The name without leading emoji, symbols and spaces; unchanged if nothing else is left. */
+internal fun String.withoutLeadingSymbols(): String =
+    dropWhile { !it.isLetterOrDigit() }.ifBlank { this }

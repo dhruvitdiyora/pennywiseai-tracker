@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -170,6 +169,9 @@ fun EmiScheduleSheet(
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // Centred under the centred headline, not hanging at the left.
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(Spacing.md))
                     GlassCard(
@@ -208,8 +210,9 @@ fun EmiScheduleSheet(
                     }
                     if (onAction != null && !plan.isForeclosed) {
                         Spacer(Modifier.height(Spacing.md))
-                        // The two money moves are real buttons; the rest are lighter
-                        // actions. None of them is a toggle, so no filter chips.
+                        // The two money moves are full buttons, the rest smaller pills, all
+                        // in one tonal style: filled, outlined and tonal side by side read
+                        // as three kinds of action. None is a toggle, so no filter chips.
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -221,7 +224,7 @@ fun EmiScheduleSheet(
                             ) {
                                 Text(stringResource(R.string.emi_action_prepay), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = { onAction(LoanEventAction.FORECLOSE) },
                                 modifier = Modifier.weight(1f),
                                 shapes = ButtonDefaults.shapes(),
@@ -244,7 +247,8 @@ fun EmiScheduleSheet(
                                     label = { Text(stringResource(label)) },
                                     shape = CircleShape,
                                     colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                     ),
                                     border = null,
                                 )
@@ -367,8 +371,8 @@ private fun HistoryRow(
             }
         }
         if (onUndo != null) {
-            // Outlined like the sheet's other actions, not a bare word floating in the row.
-            OutlinedButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
+            // Tonal like the sheet's other actions, not a bare word floating in the row.
+            FilledTonalButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.emi_history_undo))
             }
         }

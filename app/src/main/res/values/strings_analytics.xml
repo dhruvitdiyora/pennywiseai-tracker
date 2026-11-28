@@ -262,6 +262,8 @@
     <string name="subscriptions_snackbar_hidden">%1$s hidden</string>
     <string name="subscriptions_snackbar_ended">%1$s ended</string>
     <string name="subscriptions_active_section">Active Subscriptions</string>
+    <!-- Section for recurring plans that bring money in (kept apart from the costs) -->
+    <string name="subscriptions_income_section">Income plans</string>
     <string name="subscriptions_empty_headline">No subscriptions detected yet</string>
     <string name="subscriptions_empty_description">Sync your SMS to detect subscriptions</string>
     <string name="subscriptions_cancelled_section">Cancelled (%1$d)</string>
