@@ -15,12 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.contentColorFor
-import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -103,7 +103,14 @@ fun GroupedRow(
         Surface(
             modifier = modifier.fillMaxWidth(),
             color = containerColor,
-            contentColor = contentColorFor(containerColor).takeOrElse { MaterialTheme.colorScheme.onSurface },
+            // A see-through container (the glass rows) has no colour of its own, and
+            // contentColorFor would hand back whatever sits above it, which was black
+            // on the dark theme. Such rows draw on a surface, so use onSurface.
+            contentColor = if (containerColor.alpha == 0f) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                contentColorFor(containerColor).takeOrElse { MaterialTheme.colorScheme.onSurface }
+            },
             shape = position.toShape(),
             content = row
         )
