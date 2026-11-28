@@ -1539,7 +1539,9 @@ private fun UpcomingSubscriptionsCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (days < 0) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        // Two lines, so a long merchant name doesn't cut off when
+                        // it's due - the part the line is there to say.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1549,6 +1551,7 @@ private fun UpcomingSubscriptionsCard(
                 SubscriptionIconsStack(
                     subscriptions = subscriptions,
                     iconSize = SUBSCRIPTION_ICON_SIZE,
+                    maxIcons = SUBSCRIPTION_STACK_MAX,
                     modifier = Modifier.padding(start = Spacing.sm, end = Spacing.sm),
                     // Ring each logo in the surface it sits on so the overlap
                     // reads as a cut-out (the card is translucent over a blur,
@@ -1756,6 +1759,9 @@ private fun LoanPeopleStack(
 
 /** Cashiro's subscription-logo size on the Home card. */
 private val SUBSCRIPTION_ICON_SIZE = 38.dp
+
+/** Marks shown before the "+N" bubble: three leaves the next-due line room to read. */
+private const val SUBSCRIPTION_STACK_MAX = 3
 private val LEND_BORROW_CARD_RADIUS = 32.dp
 private val LEND_BORROW_BADGE_RADIUS = 6.dp
 private const val LEND_BORROW_TILE_ALPHA = 0.2f
