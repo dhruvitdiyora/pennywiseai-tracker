@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -290,7 +291,7 @@ private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> U
             title = stringResource(R.string.net_worth_count_lent_borrowed),
             subtitle = stringResource(R.string.net_worth_count_lent_borrowed_hint),
             titleMaxLines = 2,
-            subtitleMaxLines = 3,
+            subtitleMaxLines = 2,
         )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
@@ -395,16 +396,23 @@ private fun TrendCard(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        // On its own row, so a large font never squeezes the title to nothing.
-        ConnectedChoiceRow(
-            options = NetWorthRange.entries,
-            selected = trend.range,
-            onSelect = onSelectRange,
-            label = { stringResource(it.labelRes) },
-            fillMaxWidth = false,
-            textStyle = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(top = Spacing.sm),
-        )
+        // Too little history in a shorter range: try all of it before saying so.
+        LaunchedEffect(trend.range, trend.hasTrend) {
+            if (!trend.hasTrend && trend.range != NetWorthRange.ALL) onSelectRange(NetWorthRange.ALL)
+        }
+        // On its own row, so a large font never squeezes the title to nothing. Hidden
+        // with no trend: a selected "1Y" over "not enough history" read as broken.
+        if (trend.hasTrend) {
+            ConnectedChoiceRow(
+                options = NetWorthRange.entries,
+                selected = trend.range,
+                onSelect = onSelectRange,
+                label = { stringResource(it.labelRes) },
+                fillMaxWidth = false,
+                textStyle = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(top = Spacing.sm),
+            )
+        }
         if (!trend.hasTrend) {
             Text(
                 text = stringResource(R.string.net_worth_trend_empty),
@@ -495,9 +503,8 @@ private fun AccountLine(
             // What's owed reads in its own colour (card, loan, or red for an
             // overdrawn account), not the plain white of what's held.
             color = when {
-                !counted -> MaterialTheme.colorScheme.onSurfaceVariant
-                // Nothing owed is not a liability: a zero card or loan stays plain.
-                signed.signum() == 0 -> MaterialTheme.colorScheme.onSurface
+                // Muted when left out, or at zero: nothing held or owed steps back.
+                !counted || signed.signum() == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
                 account.isCreditCard || account.isLoan -> MaterialTheme.colorScheme.debt
                 signed.signum() < 0 -> MaterialTheme.colorScheme.expense
                 else -> MaterialTheme.colorScheme.onSurface
