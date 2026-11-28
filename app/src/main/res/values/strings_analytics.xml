@@ -80,7 +80,7 @@
     <!-- ══ Budgets screen ══ -->
     <string name="budgets_title">Budgets</string>
     <string name="budgets_back">Back</string>
-    <string name="budgets_add">Add Budget</string>
+    <string name="budgets_add">Add budget</string>
     <string name="budgets_action_cancel">Cancel</string>
     <string name="budgets_action_delete">Delete</string>
     <string name="budgets_action_ok">OK</string>
@@ -137,15 +137,15 @@
     <string name="budgets_amount_of">%1$s of %2$s</string>
     <string name="budgets_tracking_all">Tracking all expenses</string>
     <string name="budgets_chart_actual">Actual</string>
-    <string name="budgets_chart_pace">Budget Pace</string>
+    <string name="budgets_chart_pace">Budget pace</string>
 
     <!-- ══ Budget edit screen ══ -->
     <string name="budget_edit_title_edit">Edit budget</string>
     <string name="budget_edit_title_new">New budget</string>
-    <string name="budget_edit_save">Save Changes</string>
-    <string name="budget_edit_create">Create Budget</string>
+    <string name="budget_edit_save">Save changes</string>
+    <string name="budget_edit_create">Create budget</string>
     <string name="budget_edit_color">Color</string>
-    <string name="budget_edit_period">Budget Period</string>
+    <string name="budget_edit_period">Budget period</string>
     <string name="budget_edit_period_weekly">Weekly (recurring)</string>
     <string name="budget_edit_period_monthly">Monthly (recurring)</string>
     <string name="budget_edit_period_one_time">One-time</string>
@@ -170,11 +170,11 @@
     <string name="budget_history_carried">Carried over: %1$s</string>
     <!-- %1$s = start date, %2$s = end date, %3$s = reset rule (e.g. "Resets every Monday") -->
     <string name="budget_edit_window_caption">%1$s – %2$s · %3$s</string>
-    <string name="budget_edit_category_limits">Category Limits (optional)</string>
+    <string name="budget_edit_category_limits">Category limits (optional)</string>
     <string name="budget_edit_no_categories">No categories added. This budget will track all expenses.</string>
     <string name="budget_edit_unallocated">Unallocated: %1$s</string>
     <string name="budget_edit_over_allocated">Category limits exceed budget by %1$s</string>
-    <string name="budget_edit_add_category">Add Category</string>
+    <string name="budget_edit_add_category">Add category</string>
     <!-- %1$s = transaction-type bucket name -->
     <string name="budget_edit_type_bucket_all">%1$s (all)</string>
     <string name="budget_edit_name_placeholder">Budget name</string>
@@ -207,9 +207,9 @@
     <!-- ══ Categories screen ══ -->
     <string name="categories_title">Categories</string>
     <string name="categories_back">Back</string>
-    <string name="categories_add">Add Category</string>
-    <string name="categories_expense_section">Expense Categories</string>
-    <string name="categories_income_section">Income Categories</string>
+    <string name="categories_add">Add category</string>
+    <string name="categories_expense_section">Expense categories</string>
+    <string name="categories_income_section">Income categories</string>
     <string name="categories_action_delete">Delete</string>
     <string name="categories_action_edit">Edit</string>
     <string name="categories_action_cancel">Cancel</string>
@@ -232,11 +232,11 @@
     <string name="categories_msg_update_error">Error updating category: %1$s</string>
 
     <!-- Category edit dialog -->
-    <string name="category_edit_title_add">Add Category</string>
-    <string name="category_edit_title_edit">Edit Category</string>
+    <string name="category_edit_title_add">Add category</string>
+    <string name="category_edit_title_edit">Edit category</string>
     <string name="category_edit_name_required">Category name is required</string>
-    <string name="category_edit_name_label">Category Name</string>
-    <string name="category_edit_type">Category Type</string>
+    <string name="category_edit_name_label">Category name</string>
+    <string name="category_edit_type">Category type</string>
     <string name="category_edit_type_expense">Expense</string>
     <string name="category_edit_type_income">Income</string>
     <string name="category_edit_parent_label">Parent category (optional)</string>

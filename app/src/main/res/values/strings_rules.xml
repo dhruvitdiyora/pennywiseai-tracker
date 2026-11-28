@@ -4,7 +4,7 @@
     <string name="applock_prompt_title">Unlock PennyWise</string>
     <string name="applock_prompt_subtitle">Authenticate to access your expense data</string>
     <string name="applock_prompt_description">Use your biometric credential or device PIN</string>
-    <string name="applock_icon_cd">App Locked</string>
+    <string name="applock_icon_cd">App locked</string>
     <string name="applock_title">PennyWise is locked</string>
     <string name="applock_subtitle">Authenticate to access your expense data</string>
     <string name="applock_unlock">Unlock</string>
@@ -24,16 +24,16 @@
     <string name="biometric_error_unsupported">Biometric authentication is not supported on this device</string>
     <string name="biometric_error_unknown">Unknown biometric status</string>
     <!-- ══ SMS permission screen ══ -->
-    <string name="permission_title">Enable Automatic Transaction Detection</string>
+    <string name="permission_title">Enable automatic transaction detection</string>
     <string name="permission_description">PennyWise can automatically detect and categorize your bank transactions from SMS messages, saving you time and effort.</string>
-    <string name="permission_privacy_title">Your Privacy Matters</string>
+    <string name="permission_privacy_title">Your privacy matters</string>
     <string name="permission_privacy_points">• Reads only bank SMS. Never sends any.\n• No account. Data stays on your phone.\n• Open source. Turn off anytime in Settings.</string>
-    <string name="permission_notification_title">Enable Bank Notification Access</string>
+    <string name="permission_notification_title">Enable bank notification access</string>
     <string name="permission_notification_description">Allow PennyWise to read transaction notifications from supported banking apps. This helps capture purchases when SMS is delayed or unavailable.</string>
     <string name="permission_notification_enabled">Notification access enabled</string>
-    <string name="permission_notification_open_settings">Open Notification Access Settings</string>
+    <string name="permission_notification_open_settings">Open notification access settings</string>
     <string name="permission_rationale">Without SMS access, you\'ll need to manually add all your transactions. We only read bank transaction messages, not personal conversations.</string>
-    <string name="permission_enable_button">Enable Automatic Detection</string>
+    <string name="permission_enable_button">Enable automatic detection</string>
     <string name="sms_access_card_title">Turn on SMS access</string>
     <string name="sms_access_card_body">PennyWise finds your spending in bank SMS. Without access, bank SMS aren\'t tracked.</string>
     <string name="sms_access_allow">Allow SMS access</string>
@@ -45,7 +45,7 @@
     <string name="unrecognized_back">Back</string>
     <string name="unrecognized_header_title">Unrecognized bank messages</string>
     <string name="unrecognized_header_body">These messages from potential banks couldn\'t be automatically parsed. Help improve PennyWise by reporting them so we can add support for more banks.</string>
-    <string name="unrecognized_show_reported">Show Reported</string>
+    <string name="unrecognized_show_reported">Show reported</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d new</item>
         <item quantity="other">%1$d new</item>
@@ -70,10 +70,10 @@
     <string name="import_statement_title">Import statement</string>
     <string name="import_statement_back">Back</string>
     <string name="import_statement_description">Import a PDF statement from Google Pay, PhonePe, Paytm, slice or ICICI Bank, or any bank\'s Excel (.xlsx) or CSV statement. You\'ll see what\'s new before anything is added.</string>
-    <string name="import_statement_select_pdf">Select PDF Statement</string>
+    <string name="import_statement_select_pdf">Select PDF statement</string>
     <string name="import_statement_loading_title">Importing transactions...</string>
     <string name="import_statement_loading_body">Reading the statement and checking for duplicates</string>
-    <string name="import_statement_complete">Import Complete</string>
+    <string name="import_statement_complete">Import complete</string>
     <string name="import_statement_result_imported">Transactions imported</string>
     <string name="import_statement_result_enriched">Transactions enriched</string>
     <string name="import_statement_result_total_parsed">Rows in the statement</string>
@@ -81,10 +81,10 @@
     <string name="import_statement_result_exact">Exact re-imports</string>
     <string name="import_statement_result_by_reference">By UPI reference</string>
     <string name="import_statement_result_by_amount_date">By amount &amp; date</string>
-    <string name="import_statement_import_another">Import Another</string>
+    <string name="import_statement_import_another">Import another</string>
     <string name="import_statement_done">Done</string>
-    <string name="import_statement_failed">Import Failed</string>
-    <string name="import_statement_try_again">Try Again</string>
+    <string name="import_statement_failed">Import failed</string>
+    <string name="import_statement_try_again">Try again</string>
     <string name="import_statement_error_unsupported">Unsupported statement format. Currently supported: Google Pay, PhonePe, Paytm, slice, ICICI Bank. For any other bank, import its Excel (.xlsx) or CSV statement.</string>
     <string name="import_statement_error_no_transactions">No transactions found in the statement.</string>
     <string name="import_statement_error_failed">Failed to import statement.</string>
@@ -99,7 +99,7 @@
     <string name="import_statement_password_wrong">Wrong password. Try again.</string>
     <string name="import_statement_password_open">Open</string>
     <string name="import_statement_password_cancel">Cancel</string>
-    <string name="import_statement_select_spreadsheet">Select Excel or CSV Statement</string>
+    <string name="import_statement_select_spreadsheet">Select Excel or CSV statement</string>
     <string name="import_statement_xls_hint">Old .xls file? Save it as .xlsx or .csv first.</string>
     <string name="import_statement_map_title">Map columns</string>
     <string name="import_statement_map_body">Tell PennyWise which column is which. It remembers this for the next statement with the same columns.</string>
@@ -171,7 +171,7 @@
     <string name="onboarding_photo_selected_cd">Photo selected</string>
     <string name="onboarding_background_color_title">Pick a background color</string>
     <string name="onboarding_selected_cd">Selected</string>
-    <string name="onboarding_permission_title">Enable Automatic Detection</string>
+    <string name="onboarding_permission_title">Enable automatic detection</string>
     <string name="onboarding_permission_body">PennyWise can automatically detect and categorize your bank transactions from SMS messages.</string>
     <string name="onboarding_permission_granted">SMS access allowed. Tap Continue.</string>
     <string name="onboarding_enable_permissions">Allow SMS access</string>
@@ -197,7 +197,7 @@
     <string name="onboarding_scan_body">We\'ll scan your SMS messages to find bank transactions and set up your accounts automatically.</string>
     <string name="onboarding_all_set">You\'re all set!</string>
     <string name="onboarding_no_accounts">No accounts were detected yet. You can set up your main account later in Settings.</string>
-    <string name="onboarding_main_account_title">Select Your Main Account</string>
+    <string name="onboarding_main_account_title">Select your main account</string>
     <string name="onboarding_main_account_body">Choose the account you use most often. This will be shown on your home screen.</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_get_started">Get started</string>
@@ -211,21 +211,21 @@
     <string name="onboarding_bank_missing_action">Request your bank</string>
     <!-- ══ Chat (PennyWise AI) ══ -->
     <string name="chat_title" translatable="false">PennyWise AI</string>
-    <string name="chat_downloading_model">Downloading Model...</string>
-    <string name="chat_model_required_title">AI Model Required</string>
+    <string name="chat_downloading_model">Downloading model...</string>
+    <string name="chat_model_required_title">AI model required</string>
     <string name="chat_model_required_body">Download the AI model to start chatting</string>
     <string name="chat_download_progress">%1$d MB / %2$d MB</string>
     <string name="chat_download_with_size">Download (%1$d MB)</string>
     <string name="chat_download">Download</string>
     <string name="chat_cancel">Cancel</string>
     <string name="chat_settings">Settings</string>
-    <string name="chat_model_required_short">Model Required</string>
+    <string name="chat_model_required_short">Model required</string>
     <string name="chat_draft_waiting">Kept for when the model is ready: “%1$s”</string>
     <string name="chat_draft_after_screen">Your question will be in Chat when you\'re back on Home.</string>
     <string name="chat_model_size_hint">1.6 GB · use Wi-Fi</string>
-    <string name="chat_initializing_model">Initializing AI Model...</string>
+    <string name="chat_initializing_model">Initializing AI model...</string>
     <string name="chat_initializing_hint">This may take a few seconds</string>
-    <string name="chat_clear_chat">Clear Chat</string>
+    <string name="chat_clear_chat">Clear chat</string>
     <string name="chat_clear">Clear</string>
     <string name="chat_dismiss">Dismiss</string>
     <string name="chat_input_placeholder">Ask, or tell me what you spent…</string>
@@ -236,7 +236,7 @@
     </plurals>
     <string name="chat_stats_tokens">%1$s tokens</string>
     <string name="chat_stats_tokens_of_max">%1$s / %2$s tokens</string>
-    <string name="chat_context_usage">Context Usage</string>
+    <string name="chat_context_usage">Context usage</string>
     <string name="chat_context_percent">%1$d%%</string>
     <string name="chat_collapse">Collapse</string>
     <string name="chat_expand">Expand</string>
@@ -383,7 +383,7 @@
     <string name="chat_error_integrity_failed">Downloaded model failed its integrity check and was removed. Please try downloading again.</string>
     <string name="chat_error_download_failed">Download failed. Please try again.</string>
     <string name="chat_error_download_roaming">Not downloading while roaming. Connect to Wi-Fi or turn off roaming, then try again.</string>
-    <string name="chat_download_notification_title">AI Chat Model</string>
+    <string name="chat_download_notification_title">AI chat model</string>
     <string name="chat_download_notification_description">Downloading AI chat assistant for PennyWise</string>
     <!-- ══ Smart Rules list ══ -->
     <string name="rules_title">Smart rules</string>
@@ -401,10 +401,10 @@
     <string name="rules_reset">Reset</string>
     <string name="rules_auto_categorization_title">Automatic categorization</string>
     <string name="rules_auto_categorization_body">Enable rules to automatically categorize your transactions based on patterns</string>
-    <string name="rules_group_daily">Daily Expenses</string>
-    <string name="rules_group_income">Income &amp; Cashback</string>
-    <string name="rules_group_recurring">Recurring Payments</string>
-    <string name="rules_group_banking">Banking &amp; Investments</string>
+    <string name="rules_group_daily">Daily expenses</string>
+    <string name="rules_group_income">Income &amp; cashback</string>
+    <string name="rules_group_recurring">Recurring payments</string>
+    <string name="rules_group_banking">Banking &amp; investments</string>
     <string name="rules_group_healthcare">Healthcare</string>
     <string name="rules_group_other">Other</string>
     <string name="rules_footer_info">Rules are applied automatically to new transactions. Higher priority rules run first.</string>
@@ -420,9 +420,9 @@
     <string name="rules_summary_transfer">Self transfers, contra</string>
     <string name="rules_priority_badge">Priority: %1$d</string>
     <string name="rules_more_actions">More actions</string>
-    <string name="rules_menu_edit">Edit Rule</string>
-    <string name="rules_menu_duplicate">Duplicate Rule</string>
-    <string name="rules_menu_apply_past">Apply to Past Transactions</string>
+    <string name="rules_menu_edit">Edit rule</string>
+    <string name="rules_menu_duplicate">Duplicate rule</string>
+    <string name="rules_menu_apply_past">Apply to past transactions</string>
     <string name="rules_delete_title">Delete rule</string>
     <string name="rules_delete_body">Delete \"%1$s\"? This action cannot be undone.</string>
     <string name="rules_delete">Delete</string>
@@ -449,10 +449,10 @@
     <string name="rules_import_failed">Import failed.</string>
 
     <!-- Apply rule to past transactions -->
-    <string name="rules_batch_applying">Applying Rule...</string>
+    <string name="rules_batch_applying">Applying rule...</string>
     <string name="rules_batch_previewing">Previewing...</string>
     <string name="rules_batch_preview_title">Preview: %1$s</string>
-    <string name="rules_batch_title">Apply Rule to Past Transactions</string>
+    <string name="rules_batch_title">Apply rule to past transactions</string>
     <string name="rules_batch_scanning">Scanning transactions...</string>
     <string name="rules_batch_no_matches">No transactions match this rule (scanned %1$d).</string>
     <plurals name="rules_batch_scanned">
@@ -482,7 +482,7 @@
     <string name="rules_batch_result_blocked">Transactions blocked: %1$d</string>
     <string name="rules_batch_result_errors">Errors: %1$d</string>
     <string name="rules_batch_apply_uncategorized">Uncategorized</string>
-    <string name="rules_batch_apply_all">Apply All</string>
+    <string name="rules_batch_apply_all">Apply all</string>
     <string name="rules_batch_preview">Preview</string>
     <!-- ══ Create / edit rule ══ -->
     <string name="rules_create_title">Create rule</string>
@@ -490,21 +490,21 @@
     <string name="rules_save">Save</string>
     <string name="rules_quick_templates">Quick templates</string>
     <string name="rules_preset_block_otps">Block OTPs</string>
-    <string name="rules_preset_block_small">Block Small Amounts</string>
-    <string name="rules_preset_small_food">Small amounts → Food</string>
-    <string name="rules_preset_standardize_merchant">Standardize Merchant</string>
-    <string name="rules_preset_mark_income">Mark as Income</string>
-    <string name="rules_preset_daily_investment">Daily Investment</string>
+    <string name="rules_preset_block_small">Block small amounts</string>
+    <string name="rules_preset_small_food">Small amounts → food</string>
+    <string name="rules_preset_standardize_merchant">Standardize merchant</string>
+    <string name="rules_preset_mark_income">Mark as income</string>
+    <string name="rules_preset_daily_investment">Daily investment</string>
     <string name="rules_name_label">Rule name</string>
     <string name="rules_name_placeholder">e.g., Food expenses under 200</string>
     <string name="rules_description_label">Description (optional)</string>
     <string name="rules_description_placeholder">What does this rule do?</string>
     <string name="rules_when">When</string>
     <string name="rules_then">Then</string>
-    <string name="rules_add_condition">Add Condition</string>
+    <string name="rules_add_condition">Add condition</string>
     <string name="rules_condition">Condition</string>
     <string name="rules_remove_condition">Remove condition</string>
-    <string name="rules_add_action">Add Action</string>
+    <string name="rules_add_action">Add action</string>
     <string name="rules_action">Action</string>
     <string name="rules_action_numbered">Action %1$d</string>
     <string name="rules_remove_action">Remove action</string>
@@ -518,16 +518,16 @@
     <!-- Rule fields (pickers) -->
     <string name="rules_field_label">Field</string>
     <string name="rules_field_amount">Amount</string>
-    <string name="rules_field_transaction_type">Transaction Type</string>
+    <string name="rules_field_transaction_type">Transaction type</string>
     <string name="rules_field_category">Category</string>
     <string name="rules_field_merchant">Merchant</string>
     <string name="rules_field_merchant_name">Merchant name</string>
-    <string name="rules_field_sms_text">SMS Text</string>
-    <string name="rules_field_bank_name">Bank Name</string>
-    <string name="rules_field_time_of_day">Time of Day</string>
+    <string name="rules_field_sms_text">SMS text</string>
+    <string name="rules_field_bank_name">Bank name</string>
+    <string name="rules_field_time_of_day">Time of day</string>
     <string name="rules_field_hour">Hour</string>
-    <string name="rules_field_day_of_week">Day of Week</string>
-    <string name="rules_field_day_of_month">Day of Month</string>
+    <string name="rules_field_day_of_week">Day of week</string>
+    <string name="rules_field_day_of_month">Day of month</string>
     <string name="rules_field_date">Date</string>
     <string name="rules_field_account">Account</string>
     <string name="rules_field_description">Description</string>
@@ -594,13 +594,13 @@
 
     <!-- Action editor -->
     <string name="rules_action_type_label">Action type</string>
-    <string name="rules_action_type_block">Block Transaction</string>
-    <string name="rules_action_type_set">Set Field</string>
-    <string name="rules_action_type_append">Append to Field</string>
-    <string name="rules_action_type_prepend">Prepend to Field</string>
-    <string name="rules_action_type_clear">Clear Field</string>
-    <string name="rules_action_type_add_tag">Add Tag</string>
-    <string name="rules_action_type_remove_tag">Remove Tag</string>
+    <string name="rules_action_type_block">Block transaction</string>
+    <string name="rules_action_type_set">Set field</string>
+    <string name="rules_action_type_append">Append to field</string>
+    <string name="rules_action_type_prepend">Prepend to field</string>
+    <string name="rules_action_type_clear">Clear field</string>
+    <string name="rules_action_type_add_tag">Add tag</string>
+    <string name="rules_action_type_remove_tag">Remove tag</string>
     <string name="rules_category_name_label">Category name</string>
     <string name="rules_category_name_placeholder">e.g., Rent</string>
     <string name="rules_merchant_placeholder">e.g., Amazon</string>
@@ -609,7 +609,7 @@
     <string name="rules_tag_name_label">Tag name</string>
 
     <!-- Rule preview sentence: "When <conditions>, <actions>" -->
-    <string name="rules_preview_title">Rule Preview</string>
+    <string name="rules_preview_title">Rule preview</string>
     <string name="rules_preview_sentence">When %1$s, %2$s</string>
     <string name="rules_preview_conditions_and">%1$s AND %2$s</string>
     <string name="rules_preview_conditions_or">%1$s OR %2$s</string>

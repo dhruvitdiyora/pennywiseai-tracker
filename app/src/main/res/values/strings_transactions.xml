@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Export transactions dialog -->
-    <string name="txn_export_title_ready">Export Transactions</string>
+    <string name="txn_export_title_ready">Export transactions</string>
     <string name="txn_export_title_exporting">Exporting...</string>
-    <string name="txn_export_title_success">Export Complete!</string>
-    <string name="txn_export_title_error">Export Failed</string>
+    <string name="txn_export_title_success">Export complete!</string>
+    <string name="txn_export_title_error">Export failed</string>
     <plurals name="txn_export_ready_message">
         <item quantity="one">Export %1$d transaction to CSV format</item>
         <item quantity="other">Export %1$d transactions to CSV format</item>
@@ -213,11 +213,11 @@
     <string name="txn_list_add_to_group">Add to group</string>
     <string name="txn_list_delete_selected">Delete selected</string>
     <string name="txn_list_export_csv">Export to CSV</string>
-    <string name="txn_list_add_transaction">Add Transaction</string>
+    <string name="txn_list_add_transaction">Add transaction</string>
     <string name="txn_list_budget_split_notice">Totals may differ from budget due to split transactions</string>
     <string name="txn_list_group_today">Today</string>
     <string name="txn_list_group_yesterday">Yesterday</string>
-    <string name="txn_list_group_this_week">This Week</string>
+    <string name="txn_list_group_this_week">This week</string>
     <string name="txn_list_group_earlier">Earlier</string>
     <string name="txn_list_sort_newest">Newest First</string>
     <string name="txn_list_sort_oldest">Oldest First</string>
@@ -376,7 +376,7 @@
     <string name="group_detail_delete_title">Delete group</string>
     <string name="group_detail_delete_message">Delete this group? Linked transactions will be ungrouped but not deleted.</string>
     <string name="group_detail_remove_from_group">Remove from group</string>
-    <string name="group_detail_picker_title">Add Transactions</string>
+    <string name="group_detail_picker_title">Add transactions</string>
     <string name="group_detail_picker_search">Search transactions…</string>
     <string name="group_detail_picker_empty">No ungrouped transactions</string>
     <string name="group_detail_picker_no_results">No results</string>

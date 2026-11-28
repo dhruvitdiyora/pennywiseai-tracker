@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,14 +17,14 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
-import java.math.BigDecimal
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -49,7 +49,7 @@ class AccountSelectionSheetVisualTest {
         )
 
         composeTestRule.onNodeWithText("Select account").assertIsDisplayed()
-        composeTestRule.onNodeWithText("No account (Manual Entry)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No account (manual entry)").assertIsDisplayed()
         composeTestRule.onNodeWithText("Daily spending").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Selected").assertExists()
         assertEquals(
@@ -83,7 +83,7 @@ class AccountSelectionSheetVisualTest {
         )
 
         composeTestRule.onNodeWithText("Select to account").assertIsDisplayed()
-        composeTestRule.onNodeWithText("No account (Manual Entry)").assertDoesNotExist()
+        composeTestRule.onNodeWithText("No account (manual entry)").assertDoesNotExist()
         composeTestRule.onNodeWithText("Reserve Bank ••1357").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Selected").assertExists()
         composeTestRule.onRoot().captureRoboImage()
@@ -93,7 +93,7 @@ class AccountSelectionSheetVisualTest {
     fun emptyAccounts_showsEmptyState_andManualOption() {
         setContent(accounts = emptyList(), selectedAccount = null, allowManualEntry = true)
 
-        composeTestRule.onNodeWithText("No account (Manual Entry)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No account (manual entry)").assertIsDisplayed()
         composeTestRule.onNodeWithText("No accounts available").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
@@ -128,7 +128,7 @@ class AccountSelectionSheetVisualTest {
             onAccountSelected = { selected = it },
         )
 
-        composeTestRule.onNodeWithText("No account (Manual Entry)").performClick()
+        composeTestRule.onNodeWithText("No account (manual entry)").performClick()
 
         assertEquals(null, selected)
     }
