@@ -1022,7 +1022,7 @@ internal fun SwipeableSubscriptionItem(
                                     ?: subscription.merchantName,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
 
@@ -1173,10 +1173,14 @@ internal fun SwipeableSubscriptionItem(
                                             tint = lineColor,
                                         )
                                     }
-                                    AmountText(
+                                    // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
+                                    // the figure the line is there to show.
+                                    Text(
                                         text = progress,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = lineColor,
+                                        maxLines = 3,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
