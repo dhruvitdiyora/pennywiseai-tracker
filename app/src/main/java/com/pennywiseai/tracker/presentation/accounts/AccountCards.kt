@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -76,6 +77,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
@@ -124,7 +126,11 @@ internal fun AccountCardShell(
     val hasMenu = menu != null
 
     GlassCard(
-        modifier = modifier.fillMaxWidth(),
+        // An account whose SMS are no longer tracked steps back from the live ones,
+        // as Cashiro dims a disabled row (its menu still works, to track it again).
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (isHidden) Modifier.alpha(Dimensions.Alpha.surface) else Modifier),
         shape = MaterialTheme.shapes.extraLarge,
         tint = topColor,
         solidFillAlpha = if (isAlert) GLASS_TINTED_ALPHA else Dimensions.Glass.fillAlphaSolid,
@@ -215,7 +221,8 @@ internal fun AccountCardShell(
                             // The masked number sits on its own line below the name:
                             // inlining it next to a long bank name squeezed it into a
                             // per-character vertical stack. (#465)
-                            if (!subtitle.isNullOrBlank()) {
+                            // An alias equal to the bank name would repeat the title.
+                            if (!subtitle.isNullOrBlank() && !subtitle.trim().equals(title.trim(), ignoreCase = true)) {
                                 Text(
                                     text = subtitle,
                                     style = MaterialTheme.typography.bodyMedium,
@@ -410,6 +417,8 @@ internal fun AccountItem(
         modifier = modifier,
         isHidden = isHidden,
         isAlert = isLowBalance,
+        // What a loan still owes reads in the loan colour, as on Net worth and Loans.
+        amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.loan else null,
         menu = {
             AccountMoreMenu { closeMenu ->
                 // SMS-tracked accounts reach the edit sheet (name, currency, type)
@@ -703,12 +712,21 @@ internal fun CreditCardItem(
         amount = CurrencyFormatter.formatCurrency(card.balance, card.currency),
         title = card.bankName,
         // Masked card number on its own line below the name (#465), with the
-        // catalog card's name and network once it is picked for rewards.
-        subtitle = listOfNotNull(
-            catalogCard?.name,
-            maskedAccountDigits(card.accountLast4),
-            catalogCard?.networks?.firstOrNull()?.let(::networkDisplayName),
-        ).joinToString(" \u00b7 "),
+        // catalog card's name and network once it is picked for rewards. The
+        // digits lead, so a long product name can't push them off the end, and
+        // the name drops the bank (the title) and a network it already spells out.
+        subtitle = run {
+            val network = catalogCard?.networks?.firstOrNull()?.let(::networkDisplayName)
+            val productName = catalogCard?.name
+                ?.removePrefix(card.bankName)
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+            listOfNotNull(
+                maskedAccountDigits(card.accountLast4),
+                productName,
+                network?.takeUnless { productName?.contains(it, ignoreCase = true) == true },
+            )
+        }.joinToString(" \u00b7 "),
         avatar = { AccountAvatar(account = card) },
         modifier = modifier,
         isHidden = isHidden,
