@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -241,6 +242,9 @@ private fun LicenceTextDialog(
     )
 }
 
+/** An adaptive icon's 108dp canvas over its 72dp visible area. */
+private const val ADAPTIVE_ICON_ZOOM = 1.5f
+
 @Composable
 private fun AboutHeader(versionName: String) {
     Column(
@@ -251,18 +255,23 @@ private fun AboutHeader(versionName: String) {
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         // PennyWise's own launcher mark on a tonal disc. The name below
-        // already labels it, so the image itself is decorative.
+        // already labels it, so the image itself is decorative. The adaptive
+        // foreground keeps its art inside the middle two-thirds of its canvas, so
+        // it is drawn zoomed, as the launcher does, or the owl sat tiny in the disc.
+        // A quiet surface tone: primaryContainer glared on light-container themes.
         Box(
             modifier = Modifier
                 .size(Dimensions.Icon.extraLarge)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             Image(
                 painter = painterResource(R.mipmap.ic_launcher_foreground),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scale(ADAPTIVE_ICON_ZOOM),
                 contentScale = ContentScale.Fit,
             )
         }
