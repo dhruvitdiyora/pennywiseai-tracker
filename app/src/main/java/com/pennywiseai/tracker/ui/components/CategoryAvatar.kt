@@ -24,10 +24,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
@@ -35,6 +32,7 @@ import com.pennywiseai.tracker.ui.icons.CategoryIcons
 import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Search
 
 // Shared by the Categories screen and the quick category picker, which the
 // SMS receiver also opens, so these live in ui rather than in the feature.
@@ -165,14 +163,15 @@ internal fun CategorySearchField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
+        // A plain search field: magnifier, start-aligned upright hint (a centred
+        // italic one read as a caption rather than somewhere to type).
+        leadingIcon = {
+            Icon(imageVector = Iconax.Search, contentDescription = null)
+        },
         placeholder = {
             Text(
                 text = placeholder,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
-                fontStyle = FontStyle.Italic,
-                fontWeight = FontWeight.SemiBold,
             )
         },
         trailingIcon = if (query.isNotEmpty()) {
