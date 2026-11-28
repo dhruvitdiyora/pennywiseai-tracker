@@ -1,48 +1,37 @@
 package com.pennywiseai.tracker.navigation
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.ui.draw.rotate
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import com.pennywiseai.tracker.R
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -51,27 +40,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.graphics.ColorUtils
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.core.graphics.ColorUtils
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.NavBarStyle
 import com.pennywiseai.tracker.ui.animations.rememberAnimationsEnabled
 import com.pennywiseai.tracker.ui.components.DockedActionButton
@@ -82,6 +81,7 @@ import com.pennywiseai.tracker.ui.components.mascot.MascotMood
 import com.pennywiseai.tracker.ui.components.mascot.MascotReaction
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
 import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
+import com.pennywiseai.tracker.ui.effects.frostedBlur
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
@@ -236,13 +236,25 @@ fun PennyWiseBottomNavigation(
                         .navigationBarsPadding()
                         .clip(FloatingToolbarDefaults.ContainerShape)
                         .then(
-                            if (blurEffects) Modifier.frostedBlur(hazeState, blurRadius = 20.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded) else Modifier
+                            // Tinted with the bar's own surface: untinted, the blur of a
+                            // bright avatar scrolling under the bar spread into a coloured
+                            // glow around the tabs (#107).
+                            if (blurEffects) {
+                                Modifier.frostedBlur(
+                                    hazeState,
+                                    tint = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    blurRadius = 20.dp,
+                                    edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                                )
+                            } else {
+                                Modifier
+                            }
                         )
                         .zIndex(1000f)
                         .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
                     colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
                         toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                            alpha = if (blurEffects) 0.7f else 1f
+                            alpha = if (blurEffects) FLOATING_BAR_GLASS_ALPHA else 1f
                         ),
                     ),
                     expanded = true,
@@ -254,7 +266,7 @@ fun PennyWiseBottomNavigation(
                     val scheme = MaterialTheme.colorScheme
                     val checkedFill = if (blurEffects) scheme.tertiaryContainer.copy(0.6f)
                     else scheme.tertiaryContainer
-                    val toolbarFill = scheme.surfaceContainerLow.copy(alpha = if (blurEffects) 0.7f else 1f)
+                    val toolbarFill = scheme.surfaceContainerLow.copy(alpha = if (blurEffects) FLOATING_BAR_GLASS_ALPHA else 1f)
                     val checkedBackdrop = checkedFill
                         .compositeOver(toolbarFill.compositeOver(scheme.background))
                     val checkedContent = listOf(
@@ -365,3 +377,9 @@ private fun navBarExit(): ExitTransition {
 
 /** How long the owl shows as the bar comes back before it turns into a held reaction: past the bar's own entrance. */
 private const val CHAT_TAB_ENTRANCE_MS = 350L
+
+/**
+ * Fill of the floating bar over its blur. Dense enough that a saturated avatar or
+ * logo passing under the bar reads as a faint tint, not a coloured glow (#107).
+ */
+private const val FLOATING_BAR_GLASS_ALPHA = 0.88f
