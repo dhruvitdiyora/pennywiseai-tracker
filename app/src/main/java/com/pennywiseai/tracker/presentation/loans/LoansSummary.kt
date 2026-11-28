@@ -135,7 +135,13 @@ internal fun LoanSummaryCard(
                 LoanStatusPill(text = statusText, color = statusColor)
             }
 
-            NetFigure(amount = net.abs(), currency = currency)
+            // The figure takes the pill's direction colour, so "You owe" isn't
+            // contradicted by a neutral white total.
+            NetFigure(
+                amount = net.abs(),
+                currency = currency,
+                color = if (net.signum() == 0) scheme.onSurface else statusColor,
+            )
 
             Row(
                 modifier = Modifier
@@ -185,7 +191,7 @@ internal fun LoanSummaryCard(
  * decimals a step smaller and faint. Read aloud as one amount.
  */
 @Composable
-private fun NetFigure(amount: BigDecimal, currency: String) {
+private fun NetFigure(amount: BigDecimal, currency: String, color: Color) {
     val scheme = MaterialTheme.colorScheme
     val formatted = CurrencyFormatter.formatCurrency(amount, currency)
     val (whole, decimal) = remember(formatted) { splitDecimalPart(formatted) }
@@ -201,7 +207,7 @@ private fun NetFigure(amount: BigDecimal, currency: String) {
             text = whole,
             style = PennyWiseText.heroAmount,
             fontWeight = FontWeight.Bold,
-            color = if (isZero) scheme.onSurface.copy(alpha = ZERO_ALPHA) else scheme.onSurface,
+            color = if (isZero) scheme.onSurface.copy(alpha = ZERO_ALPHA) else color,
             modifier = Modifier.weight(1f, fill = false),
         )
         if (decimal.isNotEmpty()) {

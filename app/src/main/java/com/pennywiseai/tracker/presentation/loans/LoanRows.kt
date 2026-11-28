@@ -54,7 +54,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
-import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
@@ -413,7 +412,9 @@ internal fun LoanPersonBlock(
                         // One line per currency: balances in different currencies are never added.
                         person.net.values.forEach { money ->
                             val formatted = CurrencyFormatter.formatCurrency(money.amount.abs(), money.currency)
-                            AmountText(
+                            // One size on every row: a long figure wraps after its
+                            // label instead of shrinking below its neighbours'.
+                            Text(
                                 text = stringResource(
                                     if (money.isOwedToYou) R.string.loans_person_owes_you else R.string.loans_person_you_owe,
                                     formatted,
@@ -422,6 +423,7 @@ internal fun LoanPersonBlock(
                                 fontWeight = FontWeight.SemiBold,
                                 color = loanBalanceColor(money),
                                 textAlign = TextAlign.End,
+                                maxLines = 2,
                             )
                         }
                     }
