@@ -94,6 +94,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.glassFill
+import com.pennywiseai.tracker.ui.components.maskedAccountDigits
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -1136,15 +1137,20 @@ private fun RestorableAccountsList(
             ) {
                 AccountAvatar(account = account, size = Dimensions.Icon.avatar)
                 Column(modifier = Modifier.weight(1f)) {
+                    // The digits sit on the second line with the balance, so a long
+                    // name can't cut them off the way "Name ••9…" did.
                     Text(
-                        text = account.displayLabel,
+                        text = account.alias?.takeIf { it.isNotBlank() } ?: account.bankName,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = CurrencyFormatter.formatCurrency(account.balance, currencyCode),
+                        text = listOfNotNull(
+                            maskedAccountDigits(account.accountLast4),
+                            CurrencyFormatter.formatCurrency(account.balance, currencyCode),
+                        ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
