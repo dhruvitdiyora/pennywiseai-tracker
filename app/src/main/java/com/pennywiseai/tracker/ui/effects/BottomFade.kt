@@ -48,3 +48,48 @@ fun Modifier.endFade(width: Dp, enabled: Boolean = true): Modifier = if (!enable
             blendMode = BlendMode.DstIn
         )
     }
+
+/**
+ * Fades the leading and/or trailing [width] of a horizontally scrolling row, so
+ * content running past either edge reads as "more this way" rather than clipped.
+ * Pass the row's `canScrollBackward` / `canScrollForward`. Mirrors in right-to-left layouts.
+ */
+fun Modifier.edgeFades(width: Dp, start: Boolean, end: Boolean): Modifier = if (!start && !end) this else this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        val fade = width.toPx().coerceAtMost(size.width / 2f)
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val fadeLeft = if (rtl) end else start
+        val fadeRight = if (rtl) start else end
+        val left = if (fadeLeft) fade / size.width else 0f
+        val right = if (fadeRight) 1f - fade / size.width else 1f
+        drawRect(
+            brush = Brush.horizontalGradient(
+                0f to (if (fadeLeft) Color.Transparent else Color.Black),
+                left to Color.Black,
+                right to Color.Black,
+                1f to (if (fadeRight) Color.Transparent else Color.Black),
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
+
+/**
+ * Fades the top [height] of scrolling content while [enabled] (it has scrolled), so
+ * a row passing under a fixed header dissolves instead of sitting flush against it.
+ */
+fun Modifier.topFade(height: Dp, enabled: Boolean = true): Modifier = if (!enabled) this else this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        val fade = height.toPx().coerceAtMost(size.height)
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startY = 0f,
+                endY = fade,
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
