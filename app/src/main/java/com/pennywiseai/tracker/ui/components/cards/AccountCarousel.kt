@@ -1,7 +1,6 @@
 package com.pennywiseai.tracker.ui.components.cards
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +35,6 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.formatBalance
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
-import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.shownName
@@ -109,12 +106,8 @@ fun AccountCarousel(
     }
 }
 
-/** Share of the card height the surface fade covers, measured up from the bottom. */
-private const val ACCOUNT_CARD_FADE_FRACTION = 0.6f
-
 /**
- * Cashiro-style account card: bank logo top-left, the faint tilted logo
- * pattern behind, then "BANK ••1234", the balance, the account type and an
+ * Cashiro-style account card: bank logo top-left, then "BANK ••1234", the balance, the account type and an
  * outlined "View details" pill. The balance stays hidden until the eye is
  * tapped (privacy default), and a low-balance / outstanding qualifier rides
  * on the type line so no PennyWise state is lost.
@@ -145,7 +138,6 @@ private fun AccountCarouselCard(
         accountBrandTint(accountBrandName(account.bankName), MaterialTheme.colorScheme.surfaceContainerLow)
     }
     val glassSolidAlpha = if (isLowBalance) Dimensions.Glass.fillAlphaTinted else Dimensions.Glass.fillAlphaSolid
-    val containerColor = glassFill(glassTint, blurEffects && hazeState != null, glassSolidAlpha)
     val primaryContentColor = if (isLowBalance) {
         MaterialTheme.colorScheme.onErrorContainer
     } else {
@@ -201,30 +193,8 @@ private fun AccountCarouselCard(
                 .fillMaxWidth()
                 .fillMaxHeight()
         ) {
-            TiledIconBackground(
-                merchantName = accountBrandName(account.bankName),
-                modifier = Modifier.matchParentSize()
-            )
-            // Fade the pattern out toward the bottom so the balance text sits on
-            // a calm surface. The gradient starts from the container colour at
-            // zero alpha (not Color.Transparent, which would tint the blend
-            // toward black).
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .fillMaxHeight(ACCOUNT_CARD_FADE_FRACTION)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                containerColor.copy(alpha = 0f),
-                                containerColor,
-                                containerColor
-                            )
-                        )
-                    )
-            )
-
+            // No tiled logo backdrop (127, 207): it sat behind the balance, and so
+            // no fade is needed to calm it. The logo in the corner names the bank.
             Column(
                 modifier = Modifier
                     .fillMaxSize()

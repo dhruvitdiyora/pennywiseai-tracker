@@ -42,7 +42,6 @@ import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
 import com.pennywiseai.tracker.presentation.transactions.bankBrandColor
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
-import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Home
@@ -60,8 +59,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
  * Cashiro-style account picker for the Add screens (single account, both legs
  * of a transfer, a subscription's funding account), on glass.
  *
- * Each account is a bank-brand card: logo, faint tiled watermark of the logo,
- * the account's name and type, and its balance (in the account's own currency).
+ * Each account is a bank-brand card: logo, the account's name and type, and its balance (in the account's own currency).
  * Accounts stay grouped by type, and "manual entry" (no account) stays first
  * when the caller allows it. The selected card takes a primary rim and a check
  * badge; others have no border.
@@ -206,7 +204,7 @@ private fun ManualEntryCard(selected: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * One account as a Cashiro bank-brand card: logo, watermark, name, type and
+ * One account as a Cashiro bank-brand card: logo, name, type and
  * ••last4, and the balance in the account's own currency on the right.
  */
 @Composable
@@ -227,7 +225,6 @@ private fun AccountBrandCard(
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
-        TiledIconBackground(merchantName = account.bankName, modifier = Modifier.matchParentSize())
         Row(
             modifier = Modifier
                 .fillMaxWidth()
