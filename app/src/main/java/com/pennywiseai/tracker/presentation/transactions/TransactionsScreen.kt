@@ -722,6 +722,9 @@ fun TransactionsScreen(
                                     TransactionDateHeader(title = stringResource(dateGroup.labelRes))
                                 }
                                 stickyHeader(content = headerContent)
+                                // Under "Today" / "Yesterday" the header already names the
+                                // day, so the row's chip shows the time instead of repeating it.
+                                val showRowDate = dateGroup != DateGroup.TODAY && dateGroup != DateGroup.YESTERDAY
 
                                 // Transactions in this group
                                 itemsIndexed(
@@ -758,6 +761,7 @@ fun TransactionsScreen(
                                             accountAliases = accountAliases,
                                             onClick = { viewModel.toggleSelection(transaction.id) },
                                             onLongClick = longPressToggle,
+                                            showDate = showRowDate,
                                             containerColor = rowContainerColor,
                                             isSelectionMode = true,
                                             isSelected = isSelected
@@ -777,7 +781,8 @@ fun TransactionsScreen(
                                                     profileAccountKeys = profileAccountKeys,
                                                     accountAliases = accountAliases,
                                                     onClick = { onTransactionClick(transaction.id) },
-                                                    onLongClick = longPressToggle
+                                                    onLongClick = longPressToggle,
+                                                    showDate = showRowDate
                                                 )
                                             }
                                             // Self-transfer suggestion (#385): show the affordance on
