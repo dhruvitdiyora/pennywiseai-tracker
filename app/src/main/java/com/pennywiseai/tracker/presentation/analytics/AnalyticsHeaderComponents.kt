@@ -244,7 +244,7 @@ internal fun AnalyticsSectionHeader(
 
 /**
  * The small pill on the right of the "Trends" heading showing the current
- * chart type ("Line Chart"); tapping it opens the chart-type list.
+ * chart type ("Line chart"); tapping it opens the chart-type list.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -294,7 +294,7 @@ internal fun ChartType.icon(): ImageVector = when (this) {
     ChartType.HEATMAP -> Iconax.Grid2
 }
 
-/** "Line Chart" / "Bar Chart" / "Heatmap". */
+/** "Line chart" / "Bar chart" / "Heatmap". */
 @Composable
 internal fun ChartType.fullLabel(): String = when (this) {
     ChartType.LINE -> stringResource(R.string.analytics_chart_line_full)

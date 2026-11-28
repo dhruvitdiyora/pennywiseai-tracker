@@ -478,7 +478,7 @@
     <string name="date_range_title">Select Date Range</string>
     <string name="date_range_ok">OK</string>
     <string name="date_range_cancel">Cancel</string>
-    <string name="filter_row_more">More Filters</string>
+    <string name="filter_row_more">More filters</string>
     <plurals name="filter_row_more_active">
         <item quantity="one">More Filters (%1$d active)</item>
         <item quantity="other">More Filters (%1$d active)</item>
