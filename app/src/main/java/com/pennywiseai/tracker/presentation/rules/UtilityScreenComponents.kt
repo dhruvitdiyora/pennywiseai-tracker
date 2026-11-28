@@ -24,10 +24,11 @@ import com.pennywiseai.tracker.ui.theme.Spacing
  */
 
 /**
- * The extra-large primary-container card that opens a utility screen: a primary
- * icon tile, a title and one explanation, with optional [content] (a filter chip,
- * a count) underneath. It is the same card the profile header and Data & privacy
- * use, so the accent reads the same way across the app.
+ * The card that opens a utility screen: a primary icon tile, a title and one
+ * explanation, with optional [content] (a filter chip, a count) underneath. A
+ * neutral `surfaceContainerLow` card like [NoticeCard][com.pennywiseai.tracker.ui.components.NoticeCard],
+ * with the tile as the only accent: a `primaryContainer` fill glared as a pale slab
+ * on dark themes whose container role is light (monochrome wallpaper palettes).
  */
 @Composable
 internal fun UtilityHeroCard(
@@ -40,7 +41,7 @@ internal fun UtilityHeroCard(
     val scheme = MaterialTheme.colorScheme
     GlassCard(
         modifier = modifier.fillMaxWidth(),
-        tint = scheme.primaryContainer,
+        tint = scheme.surfaceContainerLow,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
             Row(
@@ -60,12 +61,12 @@ internal fun UtilityHeroCard(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = scheme.onPrimaryContainer,
+                        color = scheme.onSurface,
                     )
                     Text(
                         text = body,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onPrimaryContainer,
+                        color = scheme.onSurfaceVariant,
                     )
                 }
             }
