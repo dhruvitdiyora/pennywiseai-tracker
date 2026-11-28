@@ -82,7 +82,15 @@ fun identityFill(name: String, colorHex: String? = null): Color {
 
 /** Up to two initials: first and last word ("Rent Fund" → "RF"), or a single word's first two letters. */
 fun identityInitials(name: String): String {
-    val words = name.trim().split(Regex("\\s+")).filter(String::isNotBlank)
+    // Only letters and digits make initials: an emoji or symbol in a name
+    // ("Gym" plus an emoji, "* Rent") would otherwise become half of the badge.
+    val words = name.trim().split(Regex("\\s+"))
+        .map { word ->
+            buildString {
+                word.codePoints().forEach { if (Character.isLetterOrDigit(it)) appendCodePoint(it) }
+            }
+        }
+        .filter(String::isNotBlank)
     fun firstOf(word: String): String {
         val end = word.offsetByCodePoints(0, 1)
         return word.substring(0, end)

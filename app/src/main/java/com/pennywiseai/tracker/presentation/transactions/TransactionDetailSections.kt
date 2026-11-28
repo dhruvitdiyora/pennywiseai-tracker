@@ -416,14 +416,13 @@ private fun TxnDetailReceiptRows(
         }
     }
 
-    // Bank and account chips take the bank's brand colour (Cashiro), as a
-    // wash with the text nudged until it reads; unknown banks stay neutral.
+    // Bank and account chips take the bank's brand colour (Cashiro) as a wash;
+    // unknown banks stay neutral. The text stays onSurface: a dark brand colour
+    // nudged toward legibility still read dim on its own wash in dark themes.
     val bankColor = remember(bankName) { bankBrandColor(bankName) }
     val bankChipContainer = bankColor?.copy(alpha = Dimensions.Alpha.tonalIconContainer)
         ?: scheme.surfaceContainerHighest
-    val bankChipText = remember(bankColor, chipBackground, onSurface) {
-        bankColor?.legibleOn(background = chipBackground, towards = onSurface) ?: onSurface
-    }
+    val bankChipText = onSurface
 
     // Bank
     if (bankName != null) {

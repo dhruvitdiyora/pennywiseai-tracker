@@ -32,7 +32,8 @@ import com.pennywiseai.tracker.ui.icons.categoryLabel
  * A merchant's avatar. A recognised brand shows its logo on the brand-coloured
  * cookie; anything else shows its category's illustrated icon (or the user's
  * emoji) on the shared [CategoryTile] — the same circle and tonal wash the
- * Categories screen uses, in both themes.
+ * Categories screen uses, in both themes. A merchant that would only get the
+ * catch-all "Others" glyph shows its initials ([IdentityAvatar]) instead.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -72,6 +73,15 @@ fun BrandIcon(
         return
     }
 
+    // No logo and only the catch-all "Others" glyph: every such merchant would
+    // look the same, so show the merchant's initials on its identity colour.
+    if (showBackground && merchantName.isNotBlank() &&
+        IconProvider.isGenericTransactionIcon(merchantName, category)
+    ) {
+        IdentityAvatar(name = merchantName, modifier = modifier, size = size)
+        return
+    }
+
     val tint = when (iconResource) {
         is IconResource.DrawableResource -> iconResource.categoryTint ?: MaterialTheme.colorScheme.primary
         is IconResource.VectorIcon -> iconResource.tint
@@ -99,6 +109,19 @@ fun BrandIcon(
     } else {
         Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) { glyph(tint) }
     }
+}
+
+/**
+ * The name to look an account's logo up by. Accounts are often named without the
+ * word "Bank" ("Shopping Axis"), which the logo keys need ("axis bank"), so such
+ * a name also tries "<name> Bank"; otherwise it is [bankName] unchanged. Only for
+ * accounts: a merchant called "Axis" is not the bank.
+ */
+fun accountBrandName(bankName: String): String {
+    if (bankName.isBlank() || BrandIcons.getIconResource(bankName) != null) return bankName
+    if (bankName.contains("bank", ignoreCase = true)) return bankName
+    val withBank = "$bankName Bank"
+    return if (BrandIcons.getIconResource(withBank) != null) withBank else bankName
 }
 
 /** Inset of a brand logo inside its cookie, as a share of the avatar size (8dp at 40dp). */

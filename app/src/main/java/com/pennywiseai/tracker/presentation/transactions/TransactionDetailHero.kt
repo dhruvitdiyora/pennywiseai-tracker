@@ -342,7 +342,8 @@ private fun TxnReceiptDateTime(transaction: TransactionEntity) {
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Text(
-                text = stringResource(R.string.txn_detail_receipt_date),
+                // Upper case, like every other label on the receipt.
+                text = stringResource(R.string.txn_detail_receipt_date).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = scheme.onSurfaceVariant
             )

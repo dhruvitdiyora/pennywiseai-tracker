@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -288,7 +289,9 @@ private fun PersonCard(
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine * TILE_HEIGHT_MULTIPLIER)
                 .padding(Dimensions.Padding.cardCompact),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            // Avatar and name kept together, centred: spread apart, a tall tile left a
+            // hole between the face and whose face it is.
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterVertically),
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 IdentityAvatar(
@@ -301,7 +304,10 @@ private fun PersonCard(
                 )
                 IconButton(
                     onClick = onEdit,
-                    modifier = Modifier.align(Alignment.TopEnd),
+                    // Out into the tile's corner, clear of the avatar.
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = Spacing.sm, y = -Spacing.sm),
                     colors = IconButtonDefaults.iconButtonColors(contentColor = onColor),
                 ) {
                     Icon(
@@ -326,14 +332,18 @@ private fun PersonCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = person.category ?: stringResource(R.string.people_contact),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = onColor.copy(alpha = Dimensions.Alpha.subtitle),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // The relationship when the user set one; "Contact" under every name on
+                // the Contacts screen said nothing.
+                person.category?.takeIf { it.isNotBlank() }?.let { category ->
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = onColor.copy(alpha = Dimensions.Alpha.subtitle),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Column(
                     modifier = Modifier.padding(top = Spacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -346,8 +356,8 @@ private fun PersonCard(
     }
 }
 
-/** Tile height as a multiple of a two-line row (about the 190dp Cashiro uses). */
-private const val TILE_HEIGHT_MULTIPLIER = 2.5f
+/** Tile height as a multiple of a two-line row: even rows, without Cashiro's 190dp of air. */
+private const val TILE_HEIGHT_MULTIPLIER = 2f
 
 @Composable
 private fun PersonBalancePills(row: PersonWithSummary) {

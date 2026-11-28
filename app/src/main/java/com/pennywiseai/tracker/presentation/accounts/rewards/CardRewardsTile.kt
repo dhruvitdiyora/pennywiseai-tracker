@@ -35,6 +35,7 @@ import com.pennywiseai.tracker.domain.rewards.RewardPeriods
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
+import com.pennywiseai.tracker.ui.components.chromaticOr
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -42,6 +43,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.credit
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -287,7 +289,8 @@ internal fun headlineGoal(goals: List<GoalProgress>): GoalProgress? =
 @Composable
 private fun GoalBlock(goal: GoalProgress, currency: String, annualFee: java.math.BigDecimal? = null) {
     val scheme = MaterialTheme.colorScheme
-    val color = if (goal.achieved) scheme.success else scheme.primary
+    // In the card's own colour when the theme's primary is grey (a white track).
+    val color = if (goal.achieved) scheme.success else chromaticOr(scheme.primary, scheme.credit)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             BudgetCardCaption(goalName(goal), modifier = Modifier.weight(1f))

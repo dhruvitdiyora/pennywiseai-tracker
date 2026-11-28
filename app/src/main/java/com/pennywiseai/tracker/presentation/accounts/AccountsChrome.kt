@@ -57,6 +57,7 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.icons.BrandIcons
@@ -110,7 +111,9 @@ internal fun AccountAvatar(
     icon: String? = null,
 ) {
     if (AccountIconAvatar(icon, modifier, size, bankName.ifBlank { null })) return
-    if (isLoan && BrandIcons.getIconResource(bankName) == null) {
+    // "Shopping Axis" finds the Axis Bank logo, as its sibling "Axis Bank" card does.
+    val logoName = accountBrandName(bankName)
+    if (isLoan && BrandIcons.getIconResource(logoName) == null) {
         // The same glyph as the Loan type chip, on a tonal circle like cash.
         Box(
             modifier = modifier
@@ -141,7 +144,7 @@ internal fun AccountAvatar(
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
-    } else if (bankName.isNotBlank() && BrandIcons.getIconResource(bankName) == null) {
+    } else if (bankName.isNotBlank() && BrandIcons.getIconResource(logoName) == null) {
         // An unknown bank: its own initials, not the generic "Others" glyph.
         IdentityAvatar(
             name = bankName,
@@ -150,7 +153,7 @@ internal fun AccountAvatar(
         )
     } else {
         BrandIcon(
-            merchantName = bankName,
+            merchantName = logoName,
             modifier = modifier,
             size = size,
             showBackground = true,

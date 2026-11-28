@@ -15,6 +15,7 @@ import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.domain.model.seededNameRes
 import com.pennywiseai.tracker.ui.icons.iconax.Briefcase
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 
@@ -41,7 +42,7 @@ fun ProfileFilterDropdown(
             shapes = MenuDefaults.itemShape(0, profiles.size + 1),
             colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
             leadingIcon = {
-                Icon(imageVector = Iconax.Wallet3, contentDescription = null)
+                Icon(imageVector = Iconax.Profile2User, contentDescription = null)
             },
             selectedLeadingIcon = { Icon(imageVector = Icons.Rounded.Check, contentDescription = null) }
         )
@@ -74,8 +75,12 @@ fun profileIcon(profile: ProfileEntity): ImageVector = when (profile.id) {
     else -> Iconax.Wallet3
 }
 
+/**
+ * The profile switcher's glyph: people for "all profiles" (a wallet read as an
+ * accounts button), else the chosen profile's own icon.
+ */
 fun profileFilterIcon(profiles: List<ProfileEntity>, selectedProfileId: Long?): ImageVector {
-    if (selectedProfileId == null) return Iconax.Wallet3
+    if (selectedProfileId == null) return Iconax.Profile2User
     val profile = profiles.find { it.id == selectedProfileId }
     return if (profile != null) profileIcon(profile) else Iconax.Wallet3
 }

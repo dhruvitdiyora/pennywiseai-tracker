@@ -230,13 +230,17 @@ object Dimensions {
          */
         val progressBarHeight = 8.dp
 
-        /** Track of the app's slider (PennyWiseSlider / PennyWiseRangeSlider): thin, like a meter. */
-        val sliderTrackHeight = 6.dp
-        /** The slider's handle: Material 3 Expressive's upright bar. */
+        /**
+         * Track of the app's slider (PennyWiseSlider / PennyWiseRangeSlider): Material 3
+         * Expressive's 16dp track. A thin meter-like track made a full-range slider's
+         * handles read as the track's end caps rather than as something to drag.
+         */
+        val sliderTrackHeight = 16.dp
+        /** The slider's handle: Material 3 Expressive's upright bar, standing proud of the track. */
         val sliderThumbWidth = 4.dp
-        val sliderThumbHeight = 28.dp
+        val sliderThumbHeight = 44.dp
         /** Gap between the handle and the track on either side of it. */
-        val sliderThumbGap = 4.dp
+        val sliderThumbGap = 6.dp
 
         /** The "today" tick on a budget meter: stands a little proud of the track so it reads over the fill. */
         val paceTickHeight = 14.dp

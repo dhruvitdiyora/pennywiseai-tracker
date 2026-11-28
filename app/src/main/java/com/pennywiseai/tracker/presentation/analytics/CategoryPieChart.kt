@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,7 @@ import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import ir.ehsannarmani.compose_charts.PieChart
@@ -116,6 +118,21 @@ fun CategoryPieChart(
             )
 
             val selectedPie = chartData.find { it.selected }
+            // At rest the ring frames the period's total, not an empty hole; a
+            // tapped slice swaps it for that category's icon.
+            BlurredAnimatedVisibility(
+                visible = selectedPie == null,
+                enter = fadeIn(motion.defaultEffectsSpec()),
+                exit = fadeOut(motion.fastEffectsSpec()),
+                modifier = Modifier.align(Alignment.Center)
+            ) {
+                Text(
+                    text = CurrencyFormatter.formatAbbreviated(total, currency),
+                    style = PennyWiseText.amountMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+            }
             BlurredAnimatedVisibility(
                 visible = selectedPie != null,
                 enter = fadeIn(motion.defaultEffectsSpec()),
@@ -206,11 +223,14 @@ private fun PieLegendItem(
         // the colour rather than the glyph, because a custom emoji (#760) can't
         // be tinted and would otherwise leave the row with no slice marker at
         // all. Same treatment as the category list below the chart.
+        // A full-strength ring of the slice colour is the legend's swatch: the
+        // pale wash alone was too faint to match a row to its arc.
         Box(
             modifier = Modifier
                 .size(Dimensions.Icon.medium)
                 .clip(CircleShape)
-                .background(color.copy(alpha = 0.18f)),
+                .background(color.copy(alpha = 0.18f))
+                .border(Dimensions.Component.dividerThicknessEmphasis, color, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             CategoryIcon(

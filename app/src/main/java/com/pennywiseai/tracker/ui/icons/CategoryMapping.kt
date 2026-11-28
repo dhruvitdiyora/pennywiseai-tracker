@@ -439,6 +439,21 @@ object IconProvider {
         }
         return illustrated(effectiveCategory)
     }
+
+    /**
+     * True when [getTransactionIcon] would fall back to the catch-all "Others"
+     * illustration for [merchantName]: no brand logo, no emoji, no picked icon.
+     * Every such merchant would share one generic glyph, so avatars show the
+     * merchant's own initials instead.
+     */
+    fun isGenericTransactionIcon(merchantName: String, category: String?): Boolean {
+        if (BrandIcons.getIconResource(merchantName) != null) return false
+        val effectiveCategory = if (category.isValidCategoryOverride()) category!!
+        else CategoryMapping.getCategory(merchantName)
+        if (CategoryMapping.emojiFor(effectiveCategory) != null) return false
+        if (CategoryMapping.pickedIconKeyFor(effectiveCategory) != null) return false
+        return CategoryMapping.iconKeyFor(effectiveCategory) == CategoryIcons.builtinKeys["Others"]
+    }
 }
 
 /**

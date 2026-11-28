@@ -112,7 +112,9 @@ fun SubscriptionIconsStack(
 @Composable
 private fun SubscriptionMark(merchantName: String, size: Dp) {
     val icon = remember(merchantName) { IconProvider.getTransactionIcon(merchantName, null) }
-    if (icon is IconResource.DrawableResource) {
+    // Only a real logo: a category illustration would make every unbranded
+    // subscription the same mark, so those take the name's initials.
+    if (icon is IconResource.DrawableResource && icon.isBrand) {
         val brandColor = remember(merchantName) {
             BrandIcons.getBrandColor(merchantName)?.let { runCatching { Color(it.toColorInt()) }.getOrNull() }
         }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.pennywiseai.tracker.ui.theme.isDark
+import com.pennywiseai.tracker.ui.theme.warning
 
 /** Steps in the shared heat scale, not counting the empty level 0. */
 const val HEAT_LEVELS = 4
@@ -15,6 +16,10 @@ const val HEAT_LEVELS = 4
  * shades of `primary` up to full strength. A faint tint of primary all but
  * vanishes on a dark page, so dark starts the scale stronger; light keeps even
  * steps. The legends draw from the same function, so the key always matches.
+ *
+ * A grey `primary` (monochrome wallpaper palettes) made every level a grey that
+ * was hard to tell apart from the next and from the empty cells, so then the
+ * scale takes the warm `warning` hue instead: heat, in colour.
  */
 @Composable
 @ReadOnlyComposable
@@ -24,8 +29,21 @@ fun heatLevelColor(level: Int, levels: Int = HEAT_LEVELS): Color {
     val step = level.coerceAtMost(levels)
     val first = if (colors.isDark) DARK_FIRST_SHADE else 1f / levels
     val alpha = if (levels <= 1) 1f else first + (1f - first) * (step - 1) / (levels - 1)
-    return colors.primary.copy(alpha = alpha)
+    return chromaticOr(colors.primary, colors.warning).copy(alpha = alpha)
 }
+
+/**
+ * [primary] unless it is (nearly) grey, then [fallback]. A monochrome theme's primary
+ * is near white in dark: a fill drawn in it reads as an empty, plain-white bar.
+ */
+internal fun chromaticOr(primary: Color, fallback: Color): Color {
+    val max = maxOf(primary.red, primary.green, primary.blue)
+    val min = minOf(primary.red, primary.green, primary.blue)
+    return if (max - min < GREY_CHROMA) fallback else primary
+}
+
+/** Channel spread under which a colour reads as grey. */
+private const val GREY_CHROMA = 0.08f
 
 /** [heatLevelColor]'s level for a share (0..1) of the busiest cell; 0 stays empty. */
 fun heatLevelFor(fraction: Float, levels: Int = HEAT_LEVELS): Int =

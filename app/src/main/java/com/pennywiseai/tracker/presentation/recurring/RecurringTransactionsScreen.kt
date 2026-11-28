@@ -198,7 +198,7 @@ fun RecurringTransactionsScreen(
                     icon = Iconax.RefreshCircle,
                     headline = stringResource(R.string.recurring_empty_title),
                     description = stringResource(R.string.recurring_empty_hint),
-                    mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Bell, interactive = true) }
+                    mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Receipt, interactive = true) }
                 )
             }
             return@Scaffold

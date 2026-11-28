@@ -465,9 +465,10 @@ coloured banner.
 
 ### Sliders — `PennyWiseSlider` / `PennyWiseRangeSlider`
 
-Same contract as Material's `Slider` / `RangeSlider`, with the app's look: a
-thin 6dp track (`primary` filled, `secondaryContainer` rest, no stop dots) and
-the Expressive upright 4×28dp handle with a gap. Use them for every slider
+Same contract as Material's `Slider` / `RangeSlider`, with the app's look: the
+Expressive 16dp track (`primary` filled, `secondaryContainer` rest, no stop dots)
+and the upright 4×44dp handle with a 6dp gap. A thin track made a full-range
+slider's handles read as end caps. Use them for every slider
 (Filters' amount range uses the range one).
 
 ### Account names — `AccountLabels.kt`

@@ -15,6 +15,7 @@ import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.spending.CardBillStatus
 import com.pennywiseai.tracker.domain.spending.CardBills
 import com.pennywiseai.tracker.domain.spending.CardBillsLoader
+import com.pennywiseai.tracker.domain.spending.CardStatementCycles
 import com.pennywiseai.tracker.ui.components.BalancePoint
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +56,37 @@ class AccountDetailViewModel @Inject constructor(
         observeBalanceHistory()
         observeBalanceChartData()
         observeCardBill()
+        observeCardStatement()
+    }
+
+    /**
+     * A card's billed (what's left of the latest statement) and unbilled (spent
+     * since it closed) amounts, from the same [CardStatementCycles] as the Card
+     * bills screen, so the two screens always agree. Only for a card with a
+     * statement day; null otherwise. In the card's own currency.
+     */
+    private fun observeCardStatement() {
+        viewModelScope.launch {
+            combine(accountBalanceRepository.getLatestBalanceFlow(bankName, accountLast4), today, ::Pair)
+                .flatMapLatest { (card, day) ->
+                    if (card?.isCreditCard != true || card.statementDay == null) {
+                        flowOf(null)
+                    } else {
+                        val from = CardStatementCycles.earliestNeeded(card, day, cycles = 1)
+                        transactionRepository.getTransactionsBetweenDates(from, day)
+                            .map { CardStatementCycles.build(card, it, day, cycles = 1) }
+                    }
+                }
+                .collect { statements ->
+                    _uiState.update {
+                        it.copy(
+                            billedOutstanding = statements?.let { s -> s.current?.remaining ?: BigDecimal.ZERO },
+                            unbilledOutstanding = statements?.unbilled,
+                            billedCurrency = statements?.currency,
+                        )
+                    }
+                }
+        }
     }
 
     /** A credit card's bill, as Safe to spend sees it; null for any other account. */
@@ -161,12 +193,6 @@ class AccountDetailViewModel @Inject constructor(
                     }
                 }
 
-                // Compute billed/unbilled outstanding for credit cards with a statement day
-                val statementDay = _uiState.value.currentBalance?.statementDay
-                val billedUnbilled = if (statementDay != null) {
-                    computeBilledUnbilled(allTransactions, statementDay)
-                } else null
-
                 _uiState.update { state ->
                     state.copy(
                         transactions = filteredTransactions,
@@ -175,9 +201,7 @@ class AccountDetailViewModel @Inject constructor(
                         netBalance = totalIncome - totalExpenses,
                         primaryCurrency = targetCurrency,
                         hasMultipleCurrencies = hasMultipleCurrencies,
-                        isLoading = false,
-                        billedOutstanding = billedUnbilled?.first,
-                        unbilledOutstanding = billedUnbilled?.second
+                        isLoading = false
                     )
                 }
             }.collect()
@@ -267,42 +291,6 @@ class AccountDetailViewModel @Inject constructor(
         return startDate to endDate
     }
 
-    /**
-     * Splits CREDIT transactions into billed and unbilled based on [statementDay].
-     * Returns (billed, unbilled) where:
-     *   - billed = CREDIT transactions from the previous statement close to the most recent close
-     *   - unbilled = CREDIT transactions from the most recent close to today
-     */
-    private fun computeBilledUnbilled(
-        allTransactions: List<TransactionEntity>,
-        statementDay: Int
-    ): Pair<BigDecimal, BigDecimal> {
-        val today = LocalDate.now()
-        val day = statementDay.coerceIn(1, 28)
-
-        // Most recent statement close date
-        val lastClose = if (today.dayOfMonth > day) {
-            today.withDayOfMonth(day)
-        } else {
-            today.minusMonths(1).withDayOfMonth(day)
-        }
-        val prevClose = lastClose.minusMonths(1)
-
-        val creditTxs = allTransactions.filter {
-            it.transactionType == com.pennywiseai.tracker.data.database.entity.TransactionType.CREDIT
-        }
-
-        val billed = creditTxs
-            .filter { it.dateTime.toLocalDate().isAfter(prevClose) && !it.dateTime.toLocalDate().isAfter(lastClose) }
-            .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
-
-        val unbilled = creditTxs
-            .filter { it.dateTime.toLocalDate().isAfter(lastClose) }
-            .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
-
-        return billed to unbilled
-    }
-
     // Derives the account's display currency from its latest balance row. Pure function
     // of the flowed balance so the caller stays reactive to currency edits.
     private fun primaryCurrencyForAccount(latestBalance: AccountBalanceEntity?): String {
@@ -329,6 +317,8 @@ data class AccountDetailUiState(
     val isLoading: Boolean = true,
     val billedOutstanding: BigDecimal? = null,
     val unbilledOutstanding: BigDecimal? = null,
+    /** The card's own currency, which [billedOutstanding] and [unbilledOutstanding] are in. */
+    val billedCurrency: String? = null,
     val cardBill: CardBillStatus? = null,
 )
 

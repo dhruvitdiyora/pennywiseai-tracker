@@ -193,8 +193,11 @@ internal fun GroupSummaryCard(
                 verticalArrangement = Arrangement.spacedBy(Spacing.smd),
                 maxItemsInEachRow = 2,
             ) {
+                // One size for every tile: sized per tile, a long Expenses figure
+                // read smaller (less important) than a short Income one beside it.
+                val longFigures = stats.any { it.value.length > LONG_FIGURE_LENGTH }
                 stats.forEach { stat ->
-                    GroupStatTile(stat = stat, modifier = Modifier.weight(1f))
+                    GroupStatTile(stat = stat, longFigures = longFigures, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -204,6 +207,7 @@ internal fun GroupSummaryCard(
 @Composable
 private fun GroupStatTile(
     stat: GroupStat,
+    longFigures: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -246,7 +250,7 @@ private fun GroupStatTile(
                 text = stat.value,
                 // A long figure steps down a size and wraps rather than being cut
                 // off: a truncated amount of money is worse than a smaller one.
-                style = if (stat.value.length > LONG_FIGURE_LENGTH) {
+                style = if (longFigures) {
                     MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                 } else {
                     PennyWiseText.amountMedium

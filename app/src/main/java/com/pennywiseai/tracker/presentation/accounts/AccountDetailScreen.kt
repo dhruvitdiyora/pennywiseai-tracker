@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -159,6 +160,7 @@ fun AccountDetailScreen(
                     primaryCurrency = uiState.primaryCurrency,
                     billedOutstanding = uiState.billedOutstanding,
                     unbilledOutstanding = uiState.unbilledOutstanding,
+                    billedCurrency = uiState.billedCurrency,
                     isCardAccount = isCardAccount,
                     isCashAccount = uiState.currentBalance?.accountType
                         .equals(AccountType.CASH.name, ignoreCase = true),
@@ -320,7 +322,8 @@ private fun ExpandableBalanceChart(
     selectedTimeframe: String,
     modifier: Modifier = Modifier
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
+    // Open by default: the trend is the reason to visit, not a detail to dig for.
+    var isExpanded by rememberSaveable { mutableStateOf(true) }
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
@@ -411,6 +414,7 @@ private fun AccountBalanceCard(
     modifier: Modifier = Modifier,
     billedOutstanding: BigDecimal? = null,
     unbilledOutstanding: BigDecimal? = null,
+    billedCurrency: String? = null,
     /** True for a credit card: the only kind of account whose number is shown card-style. */
     isCardAccount: Boolean = false,
     /** True for a cash account, whose placeholder last4 ("CASH") is not a number. */
@@ -431,7 +435,7 @@ private fun AccountBalanceCard(
         com.pennywiseai.tracker.data.ledger.BalanceCalculator.availableCredit(creditLimit, balance)
     } else balance
 
-    val cardColor = accountBrandTint(bankName, MaterialTheme.colorScheme.surfaceContainer)
+    val cardColor = accountBrandTint(accountBrandName(bankName), MaterialTheme.colorScheme.surfaceContainer)
     // The strip is solid, like the card fill.
     val stripColor = MaterialTheme.colorScheme.surfaceContainerLow
         .copy(alpha = Dimensions.Glass.fillAlphaSolid)
@@ -462,7 +466,7 @@ private fun AccountBalanceCard(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             TiledIconBackground(
-                merchantName = bankName,
+                merchantName = accountBrandName(bankName),
                 modifier = Modifier.matchParentSize()
             )
 
@@ -506,7 +510,7 @@ private fun AccountBalanceCard(
                             ) {
                                 Column {
                                     Text(
-                                        text = CurrencyFormatter.formatCurrency(billedOutstanding, primaryCurrency),
+                                        text = CurrencyFormatter.formatCurrency(billedOutstanding, billedCurrency ?: primaryCurrency),
                                         style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -519,7 +523,7 @@ private fun AccountBalanceCard(
                                 }
                                 Column {
                                     Text(
-                                        text = CurrencyFormatter.formatCurrency(unbilledOutstanding, primaryCurrency),
+                                        text = CurrencyFormatter.formatCurrency(unbilledOutstanding, billedCurrency ?: primaryCurrency),
                                         style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface

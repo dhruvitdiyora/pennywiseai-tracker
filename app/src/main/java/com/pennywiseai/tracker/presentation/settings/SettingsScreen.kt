@@ -84,6 +84,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Information
@@ -660,7 +661,7 @@ internal fun SettingsBackupSections(
     SettingsSection(title = stringResource(R.string.settings_data_imports_section)) {
         SettingsGroup {
             SettingsNavItem(
-                icon = Iconax.ImportArrow01,
+                icon = Iconax.Grid2, // a table, apart from Import Data's arrow
                 iconBgColor = cyan_light,
                 iconTint = cyan_dark,
                 title = stringResource(R.string.settings_import_csv_title),

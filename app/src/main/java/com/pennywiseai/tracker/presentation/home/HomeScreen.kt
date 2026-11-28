@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -434,11 +435,23 @@ fun HomeScreen(
             // Banner at y=0 — paints behind the transparent TopAppBar.
             // Toggle on: the user's photo, else the bundled default banner (as in
             // Cashiro). Toggle off: the chosen cover style.
+            // It scrolls away with the first card instead of staying pinned, so the
+            // scenery never shows through the cards further down the page.
+            val bannerScroll = Modifier.graphicsLayer {
+                if (lazyListState.firstVisibleItemIndex > 0) {
+                    alpha = 0f
+                } else {
+                    val scrolled = lazyListState.firstVisibleItemScrollOffset.toFloat()
+                    translationY = -scrolled
+                    // Gone before the first card has fully left, so it never pops out.
+                    alpha = (1f - scrolled / (size.height * BANNER_FADE_FRACTION)).coerceIn(0f, 1f)
+                }
+            }
             if (uiState.showHomeBanner) {
                 HomeBannerImage(
                     imageUri = uiState.homeBannerUri,
                     hazeStateBanner = hazeStateBanner,
-                    modifier = Modifier.align(Alignment.TopCenter)
+                    modifier = Modifier.align(Alignment.TopCenter).then(bannerScroll)
                 )
             } else if (coverStyle != CoverStyle.NONE) {
                 CoverGradientBanner(
@@ -447,6 +460,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.TopCenter)
+                        .then(bannerScroll)
                 )
             }
 
@@ -1069,11 +1083,12 @@ fun HomeScreen(
             val scanRotation = if (uiState.isScanning) continuousRotation else 0f
 
             // FABs - Direct access (no speed dial). A small Sync FAB stacked above
-            // the large primary Add FAB. The whole stack tucks away while scrolling
-            // down, so neither button rests on a card's trailing figure, and returns
-            // on scroll up, at the top, or at the end, where the list's bottom
-            // padding (HomeFabStackClearance) already clears it.
-            val showFabStack by rememberFabStackVisible(lazyListState)
+            // the large primary Add FAB. Home's Recent rows end in an amount, so the
+            // stack follows the other lists' strict rule: it shows only where nothing
+            // sits under it - at the end, where the list's bottom padding
+            // (HomeFabStackClearance) leaves the band empty, or on a short list -
+            // never resting on a row's trailing figure, not even at the top.
+            val showFabStack by rememberFabStackVisible(lazyListState, overRows = false)
             AnimatedVisibility(
                 visible = showFabStack,
                 modifier = Modifier
@@ -1524,7 +1539,9 @@ private fun UpcomingSubscriptionsCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (days < 0) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        // Two lines, so a long merchant name doesn't cut off when
+                        // it's due - the part the line is there to say.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1534,6 +1551,7 @@ private fun UpcomingSubscriptionsCard(
                 SubscriptionIconsStack(
                     subscriptions = subscriptions,
                     iconSize = SUBSCRIPTION_ICON_SIZE,
+                    maxIcons = SUBSCRIPTION_STACK_MAX,
                     modifier = Modifier.padding(start = Spacing.sm, end = Spacing.sm),
                     // Ring each logo in the surface it sits on so the overlap
                     // reads as a cut-out (the card is translucent over a blur,
@@ -1588,7 +1606,9 @@ internal fun LendBorrowCard(
                 amount = summary.totalLentRemaining,
                 people = summary.lentPeople,
                 currency = currency,
-                color = MaterialTheme.colorScheme.primary,
+                // Semantic, not palette accents: primary/secondary turned the two
+                // tiles white and grey on monochrome themes, as if one were disabled.
+                color = MaterialTheme.colorScheme.income,
                 icon = Icons.Rounded.ArrowUpward,
                 modifier = Modifier.weight(1f),
             )
@@ -1597,7 +1617,7 @@ internal fun LendBorrowCard(
                 amount = summary.totalBorrowedRemaining,
                 people = summary.borrowedPeople,
                 currency = currency,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.loan,
                 icon = Icons.Rounded.ArrowDownward,
                 modifier = Modifier.weight(1f),
             )
@@ -1741,6 +1761,9 @@ private fun LoanPeopleStack(
 
 /** Cashiro's subscription-logo size on the Home card. */
 private val SUBSCRIPTION_ICON_SIZE = 38.dp
+
+/** Marks shown before the "+N" bubble: three leaves the next-due line room to read. */
+private const val SUBSCRIPTION_STACK_MAX = 3
 private val LEND_BORROW_CARD_RADIUS = 32.dp
 private val LEND_BORROW_BADGE_RADIUS = 6.dp
 private const val LEND_BORROW_TILE_ALPHA = 0.2f
@@ -2053,6 +2076,9 @@ private fun ResyncOption(title: String, description: String, position: ListItemP
 
 /** Gap between the Sync and Add FABs in Home's floating stack. */
 private val HomeFabStackGap = Spacing.smd
+
+/** Share of the banner's height the list scrolls through while the banner fades out. */
+private const val BANNER_FADE_FRACTION = 0.5f
 
 /**
  * Bottom content padding for Home's list: the whole floating FAB stack (its

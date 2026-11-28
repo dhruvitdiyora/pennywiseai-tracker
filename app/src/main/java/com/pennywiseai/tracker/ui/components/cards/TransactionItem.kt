@@ -314,10 +314,14 @@ fun TransactionItem(
                             // drops the separator below the contrast floor.
                             color = colors.onSurfaceVariant,
                         )
+                        // A grey category colour ("Others") only dulled the text: such a
+                        // chip takes the date chip's neutral look, which reads clearly.
+                        val neutralCategory = maxOf(categoryColor.red, categoryColor.green, categoryColor.blue) -
+                            minOf(categoryColor.red, categoryColor.green, categoryColor.blue) < GREY_CHROMA
                         SubtitleTag(
                             text = categoryText,
-                            color = categoryColor,
-                            textColor = categoryTextColor,
+                            color = if (neutralCategory) dateChipTint else categoryColor,
+                            textColor = if (neutralCategory) dateChipTextColor else categoryTextColor,
                         )
                     }
                     if (transaction.isRecurring) {
@@ -490,6 +494,9 @@ private fun RecurringGlyph(tint: Color) {
 
 /** WCAG AA for small text: chip labels are labelSmall. */
 private const val CHIP_TEXT_MIN_CONTRAST = 4.5f
+
+/** Channel spread under which a category colour reads as grey. */
+private const val GREY_CHROMA = 0.08f
 
 /** The glyph shown beside a row's amount, by transaction type. */
 private fun transactionTypeIcon(type: TransactionType): ImageVector = when (type) {

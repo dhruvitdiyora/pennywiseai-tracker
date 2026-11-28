@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -429,15 +430,13 @@ private fun LoanHeroCard(
                     )
                 }
             }
+            // A status pill, not a second button: sized to its text, not to the action.
             Surface(
-                modifier = Modifier.weight(1f),
-                shape = actionShape,
+                shape = CircleShape,
                 color = statusColor.copy(alpha = STATUS_CHIP_ALPHA),
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Dimensions.Component.minTouchTarget),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
