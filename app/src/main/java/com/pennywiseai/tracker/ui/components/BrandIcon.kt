@@ -32,7 +32,8 @@ import com.pennywiseai.tracker.ui.icons.categoryLabel
  * A merchant's avatar. A recognised brand shows its logo on the brand-coloured
  * cookie; anything else shows its category's illustrated icon (or the user's
  * emoji) on the shared [CategoryTile] — the same circle and tonal wash the
- * Categories screen uses, in both themes.
+ * Categories screen uses, in both themes. A merchant that would only get the
+ * catch-all "Others" glyph shows its initials ([IdentityAvatar]) instead.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -69,6 +70,15 @@ fun BrandIcon(
                 modifier = Modifier.fillMaxSize()
             )
         }
+        return
+    }
+
+    // No logo and only the catch-all "Others" glyph: every such merchant would
+    // look the same, so show the merchant's initials on its identity colour.
+    if (showBackground && merchantName.isNotBlank() &&
+        IconProvider.isGenericTransactionIcon(merchantName, category)
+    ) {
+        IdentityAvatar(name = merchantName, modifier = modifier, size = size)
         return
     }
 

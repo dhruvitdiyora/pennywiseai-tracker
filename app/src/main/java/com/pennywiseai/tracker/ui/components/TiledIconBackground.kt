@@ -54,12 +54,18 @@ fun TiledIconBackground(
     alpha: Float = TILE_ALPHA,
 ) {
     val icon = remember(merchantName) { IconProvider.getTransactionIcon(merchantName, null) }
-    val painter: Painter? = when (icon) {
-        is IconResource.DrawableResource -> painterResource(id = icon.resId)
-        is IconResource.VectorIcon -> rememberVectorPainter(image = icon.icon)
-        // A custom-category emoji has no vector form to tile; the card simply
-        // goes without the watermark.
-        is IconResource.Emoji -> null
+    // The catch-all "Others" glyph says nothing about this bank or merchant, and
+    // every unknown name would wear the same wallpaper: go without it.
+    val generic = remember(merchantName) { IconProvider.isGenericTransactionIcon(merchantName, null) }
+    val painter: Painter? = when {
+        generic -> null
+        else -> when (icon) {
+            is IconResource.DrawableResource -> painterResource(id = icon.resId)
+            is IconResource.VectorIcon -> rememberVectorPainter(image = icon.icon)
+            // A custom-category emoji has no vector form to tile; the card simply
+            // goes without the watermark.
+            is IconResource.Emoji -> null
+        }
     }
     val colorFilter = (icon as? IconResource.VectorIcon)?.let { ColorFilter.tint(it.tint) }
 
