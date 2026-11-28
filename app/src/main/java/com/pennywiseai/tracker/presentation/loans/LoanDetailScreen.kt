@@ -341,7 +341,7 @@ private fun LoanHeroCard(
     val directionColor = loanDirectionColor(loan.direction)
     val settled = loan.status == LoanStatus.SETTLED
     val progress = loanRepaidFraction(loan)
-    val statusColor = if (settled) scheme.onSurfaceVariant else scheme.income
+    val statusColor = if (settled) scheme.onSurfaceVariant else directionColor
     val actionShape = RoundedCornerShape(Dimensions.CornerRadius.card)
 
     Column(
@@ -385,9 +385,11 @@ private fun LoanHeroCard(
         )
 
         if (!settled) {
+            // Repaid so far, in the loan's own direction colour: a borrowed
+            // loan is a debt, never a green "good" bar.
             BudgetProgressTrack(
                 progress = progress,
-                color = scheme.income,
+                color = directionColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Spacing.xs),

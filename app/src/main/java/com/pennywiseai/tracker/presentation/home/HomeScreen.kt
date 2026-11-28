@@ -69,7 +69,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,6 +134,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.TrackingProblem
@@ -1619,7 +1619,8 @@ internal fun LendBorrowCard(
                 amount = summary.totalBorrowedRemaining,
                 people = summary.borrowedPeople,
                 currency = currency,
-                color = MaterialTheme.colorScheme.loan,
+                // What you owe: the debt colour used on Loans, Contacts and Accounts.
+                color = MaterialTheme.colorScheme.debt,
                 icon = Icons.Rounded.ArrowDownward,
                 modifier = Modifier.weight(1f),
             )

@@ -631,8 +631,13 @@ read `WidgetSemanticColors`.
 | `neutral` | `#5F6368` | `#B0B3BA` | No direction (adjustments, unknown) |
 | `warning` | `#8A4E00` | `#FFB547` | Getting close, degraded |
 | `credit` | `#A3410A` | `#FF9E64` | Card debt / utilisation |
-| `loan` | `#2F55A4` | `#8FB0FF` | Lent / borrowed |
+| `loan` | `#2F55A4` | `#8FB0FF` | Loan identity (icons, tiles) |
+| `debt` | = `credit` | = `credit` | Money you owe anywhere: borrowed, "You owe", card and loan outstanding, payoff progress. Owed to you is `income`; nothing owed stays plain |
 | `investment` | `#00695C` | `#5CC5BA` | Holdings |
+
+**FABs and full-width actions** use `pennyWiseFabContainerColor` /
+`pennyWiseWideButtonColors()` (`secondaryContainer`): a solid `primary` slab is pure
+white in dark and pure black in light under a monochrome palette.
 
 **Identity palette** (`theme/IdentityColors.kt`): 14 light/dark hues for things
 that need *a* colour but have no meaning — people, groups, merchants without a

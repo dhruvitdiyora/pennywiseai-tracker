@@ -99,7 +99,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.UserAdd
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.transfer
@@ -141,7 +141,6 @@ private const val TILE_INITIALS_MIN_CONTRAST = 3f
 private const val TILE_FADE_START = 0.4f
 
 /** Strength of the contact colour wash over the glass tile. */
-private const val TILE_WASH_ALPHA = 0.12f
 
 /** The carousel shows this many contacts; "View all" opens the rest. */
 private const val DASHBOARD_PEOPLE_LIMIT = 10
@@ -510,7 +509,7 @@ private fun DashboardGlanceCard(
                     label = stringResource(R.string.profile_page_stat_borrowed),
                     value = state.borrowedRecordCount.formatted(),
                     icon = Iconax.DirectboxReceive,
-                    color = MaterialTheme.colorScheme.expense,
+                    color = MaterialTheme.colorScheme.debt,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -663,7 +662,7 @@ private fun DashboardBalanceRows(summary: PersonLoanSummary) {
                             label = stringResource(R.string.home_loans_label_you_owe),
                             amount = borrowed,
                             currency = currency,
-                            color = MaterialTheme.colorScheme.expense,
+                            color = MaterialTheme.colorScheme.debt,
                             alignEnd = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -696,13 +695,13 @@ private fun CurrencyBadge(currency: String) {
     }
 }
 
-/** The same-currency net, washed in the income or expense colour. */
+/** The same-currency net, washed in the income or debt colour. */
 @Composable
 private fun NetPill(net: BigDecimal, currency: String) {
     val scheme = MaterialTheme.colorScheme
     val tone = when {
         net.signum() > 0 -> scheme.income
-        net.signum() < 0 -> scheme.expense
+        net.signum() < 0 -> scheme.debt
         else -> scheme.onSurfaceVariant
     }
     val wash = tone.copy(alpha = Dimensions.Alpha.tonalIconContainer)
@@ -839,14 +838,14 @@ private fun DashboardContactTile(
 ) {
     val person = row.person
     val color = parseProfileColor(person.color, MaterialTheme.colorScheme.primary)
-    // A glass tile like its neighbours: the contact's colour is a wash over
-    // surfaceContainerLow, not an opaque fill, so text uses the surface's on-colour.
+    // A plain glass tile like its neighbours. The contact's colour only tints the
+    // initials: a green or red wash over the whole tile read as "owed to you" or
+    // "you owe" whatever the balance pill below said.
     val scheme = MaterialTheme.colorScheme
     val onColor = scheme.onSurface
-    val wash = color.copy(alpha = TILE_WASH_ALPHA)
     val initialsColor = remember(color, scheme.surfaceContainerLow, onColor) {
         color.legibleOn(
-            background = wash.compositeOver(scheme.surfaceContainerLow),
+            background = scheme.surfaceContainerLow,
             towards = onColor,
             minContrast = TILE_INITIALS_MIN_CONTRAST,
         )
@@ -864,7 +863,6 @@ private fun DashboardContactTile(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine * CONTACT_TILE_HEIGHT_MULTIPLIER),
         ) {
-            Box(Modifier.matchParentSize().background(wash))
             if (avatarRes != null) {
                 Image(
                     painter = painterResource(avatarRes),
@@ -949,8 +947,8 @@ private fun ContactTileBalance(row: PersonWithSummary) {
             if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
             CurrencyFormatter.formatCurrency(first.value.abs(), first.key),
         ),
-        // Owed to you is the income colour, what you owe the expense colour.
-        color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense,
+        // Owed to you is the income colour, what you owe the debt colour.
+        color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
     )
     // A second open currency is never silently dropped.
     val hidden = entries.size - 1

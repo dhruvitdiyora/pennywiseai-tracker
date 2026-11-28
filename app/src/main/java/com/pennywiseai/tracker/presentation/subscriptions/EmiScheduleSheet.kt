@@ -64,6 +64,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -155,7 +156,8 @@ fun EmiScheduleSheet(
                     Spacer(Modifier.height(Spacing.md))
                     BudgetProgressTrack(
                         progress = if (plan.totalPayments == 0) 0f else plan.paymentsMade / plan.totalPayments.toFloat(),
-                        color = MaterialTheme.colorScheme.success,
+                        // An EMI is a debt being paid down: the debt colour, not a green bar.
+                        color = MaterialTheme.colorScheme.debt,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(Spacing.xs))

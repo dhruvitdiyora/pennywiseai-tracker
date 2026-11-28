@@ -68,7 +68,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
@@ -79,17 +79,17 @@ import java.time.format.FormatStyle
 
 /**
  * The colour a loan direction reads in everywhere on the lend & borrow
- * screens: money owed to you is the income colour, money you owe the expense
+ * screens: money owed to you is the income colour, money you owe the debt
  * colour (the same pairing Cashiro uses for its person rows).
  */
 @Composable
 internal fun loanDirectionColor(direction: LoanDirection): Color =
-    if (direction == LoanDirection.LENT) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense
+    if (direction == LoanDirection.LENT) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt
 
 /** The colour for a per-currency net balance: positive = they owe you. */
 @Composable
 internal fun loanBalanceColor(money: Money): Color =
-    if (money.isOwedToYou) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense
+    if (money.isOwedToYou) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt
 
 /** How much of [loan] has been paid back, 0..1. */
 internal fun loanRepaidFraction(loan: LoanEntity): Float =
@@ -277,7 +277,7 @@ fun LoanListItem(
                 if (!settled) {
                     BudgetProgressTrack(
                         progress = progress,
-                        color = MaterialTheme.colorScheme.income,
+                        color = directionColor,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -413,19 +413,29 @@ internal fun LoanPersonBlock(
                         // One line per currency: balances in different currencies are never added.
                         person.net.values.forEach { money ->
                             val formatted = CurrencyFormatter.formatCurrency(money.amount.abs(), money.currency)
-                            // One size on every row: a long figure wraps after its
-                            // label instead of shrinking below its neighbours'.
-                            Text(
-                                text = stringResource(
-                                    if (money.isOwedToYou) R.string.loans_person_owes_you else R.string.loans_person_you_owe,
-                                    formatted,
-                                ),
-                                style = PennyWiseText.amountRow,
-                                fontWeight = FontWeight.SemiBold,
-                                color = loanBalanceColor(money),
-                                textAlign = TextAlign.End,
-                                maxLines = 2,
-                            )
+                            // The figure carries the colour; the direction is a quiet
+                            // label under it, not a second coloured figure-sized line.
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                modifier = Modifier.semantics(mergeDescendants = true) {},
+                            ) {
+                                Text(
+                                    text = formatted,
+                                    style = PennyWiseText.amountRow,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = loanBalanceColor(money),
+                                    textAlign = TextAlign.End,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = stringResource(
+                                        if (money.isOwedToYou) R.string.home_loans_label_owed_to_you else R.string.home_loans_label_you_owe,
+                                    ),
+                                    style = PennyWiseText.metadata,
+                                    color = scheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }

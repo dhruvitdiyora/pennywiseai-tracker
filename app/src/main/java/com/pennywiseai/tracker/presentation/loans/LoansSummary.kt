@@ -41,7 +41,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.sumByCurrency
@@ -102,7 +102,7 @@ internal fun LoanSummaryCard(
     val net = totalLent.subtract(totalBorrowed)
     val statusColor = when {
         net.signum() > 0 -> scheme.income
-        net.signum() < 0 -> scheme.expense
+        net.signum() < 0 -> scheme.debt
         else -> scheme.onSurfaceVariant
     }
     val statusText = stringResource(
@@ -188,7 +188,7 @@ internal fun LoanSummaryCard(
 
 /**
  * The headline figure, Cashiro-style: the whole part large and bold, the
- * decimals a step smaller and faint. Read aloud as one amount.
+ * decimals a step smaller in the same colour. Read aloud as one amount.
  */
 @Composable
 private fun NetFigure(amount: BigDecimal, currency: String, color: Color) {
@@ -216,7 +216,8 @@ private fun NetFigure(amount: BigDecimal, currency: String, color: Color) {
                 modifier = Modifier.padding(bottom = Spacing.xs),
                 style = PennyWiseText.amountHeadline,
                 fontWeight = FontWeight.Bold,
-                color = scheme.onSurfaceVariant,
+                // The paise belong to the same figure: one colour, not a grey tail.
+                color = if (isZero) scheme.onSurface.copy(alpha = ZERO_ALPHA) else color,
                 maxLines = 1,
             )
         }
@@ -371,7 +372,7 @@ private fun CurrencyBalanceRow(balance: CurrencyBalance) {
                         CurrencyFormatter.formatCurrency(balance.borrowed, balance.currency),
                     ),
                     style = PennyWiseText.amountSmall,
-                    color = MaterialTheme.colorScheme.expense,
+                    color = MaterialTheme.colorScheme.debt,
                 )
             }
         }

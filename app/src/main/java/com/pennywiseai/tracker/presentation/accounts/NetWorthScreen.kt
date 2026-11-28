@@ -70,6 +70,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.credit
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.loan
@@ -495,8 +496,9 @@ private fun AccountLine(
             // overdrawn account), not the plain white of what's held.
             color = when {
                 !counted -> MaterialTheme.colorScheme.onSurfaceVariant
-                account.isCreditCard -> MaterialTheme.colorScheme.credit
-                account.isLoan -> MaterialTheme.colorScheme.loan
+                // Nothing owed is not a liability: a zero card or loan stays plain.
+                signed.signum() == 0 -> MaterialTheme.colorScheme.onSurface
+                account.isCreditCard || account.isLoan -> MaterialTheme.colorScheme.debt
                 signed.signum() < 0 -> MaterialTheme.colorScheme.expense
                 else -> MaterialTheme.colorScheme.onSurface
             },

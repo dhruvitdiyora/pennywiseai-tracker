@@ -78,7 +78,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.loan
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
@@ -418,8 +418,8 @@ internal fun AccountItem(
         modifier = modifier,
         isHidden = isHidden,
         isAlert = isLowBalance,
-        // What a loan still owes reads in the loan colour, as on Net worth and Loans.
-        amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.loan else null,
+        // What a loan still owes reads in the debt colour, as on Net worth and Loans.
+        amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.debt else null,
         menu = {
             AccountMoreMenu { closeMenu ->
                 // SMS-tracked accounts reach the edit sheet (name, currency, type)
@@ -731,8 +731,13 @@ internal fun CreditCardItem(
         avatar = { AccountAvatar(account = card) },
         modifier = modifier,
         isHidden = isHidden,
-        // An outstanding balance is normal on a card; red only once it is over the limit.
-        amountColor = if (creditLimit != null && card.balance > creditLimit) scheme.error else null,
+        // An outstanding balance reads in the debt colour, like a loan's; red only
+        // once it is over the limit. Nothing owed stays plain.
+        amountColor = when {
+            creditLimit != null && card.balance > creditLimit -> scheme.error
+            card.balance.signum() > 0 -> scheme.debt
+            else -> null
+        },
         menu = {
             AccountMoreMenu { closeMenu ->
                 // SMS-tracked accounts reach the edit sheet (name, currency, type)

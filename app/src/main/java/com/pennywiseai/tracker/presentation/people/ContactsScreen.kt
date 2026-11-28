@@ -66,7 +66,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
@@ -376,8 +376,8 @@ private fun PersonBalancePills(row: PersonWithSummary) {
                 if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
                 CurrencyFormatter.formatCurrency(amount.abs(), currency),
             ),
-            // Owed to you is the income colour, what you owe the expense colour.
-            color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense,
+            // Owed to you is the income colour, what you owe the debt colour.
+            color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
         )
     }
     // A third open currency is never silently dropped.
