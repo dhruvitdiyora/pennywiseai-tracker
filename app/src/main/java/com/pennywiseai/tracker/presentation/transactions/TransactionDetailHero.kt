@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -133,6 +134,9 @@ private const val MERCHANT_PILL_MAX_FRACTION = 0.8f
 
 /** A chip may take at most this share of a leader row, leaving room for label + dots. */
 private const val RECEIPT_CHIP_MAX_FRACTION = 0.62f
+
+/** The date pill's share of the row: room for "Sat, Nov 28, 2026 · 12:40 PM" on one line. */
+private const val RECEIPT_DATE_CHIP_MAX_FRACTION = 0.8f
 
 /** Radius of the half-circle bumps along the top and bottom edges. */
 private val ScallopRadius: Dp = Spacing.xs
@@ -333,11 +337,18 @@ private fun TxnDetailMerchantPill(
  * "DATE ----- Sat, 28 Nov 2026 · 9:32 AM", in the app's one date format.
  */
 @Composable
-private fun TxnReceiptDateTime(transaction: TransactionEntity) {
-    TxnReceiptRow(label = stringResource(R.string.txn_detail_receipt_date)) {
+internal fun TxnReceiptDateTime(transaction: TransactionEntity) {
+    // The date pill may take most of the row (the dots give way) and stays on one
+    // line: wrapped, "PM" sat alone on a second line. At very large font sizes it
+    // shrinks a step rather than wrap or cut the time.
+    TxnReceiptRow(
+        label = stringResource(R.string.txn_detail_receipt_date),
+        chipMaxFraction = RECEIPT_DATE_CHIP_MAX_FRACTION,
+    ) {
         TxnReceiptChip(
             text = transaction.dateTime.format(AppDates.dateTimeFormatter(weekday = true)),
             leading = { TxnReceiptChipIcon(Iconax.Calendar) },
+            singleLine = true,
         )
     }
 }
@@ -350,6 +361,7 @@ private fun TxnReceiptDateTime(transaction: TransactionEntity) {
 internal fun TxnReceiptRow(
     label: String,
     modifier: Modifier = Modifier,
+    chipMaxFraction: Float = RECEIPT_CHIP_MAX_FRACTION,
     chip: @Composable () -> Unit,
 ) {
     BoxWithConstraints(
@@ -357,7 +369,7 @@ internal fun TxnReceiptRow(
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
     ) {
-        val chipMax = maxWidth * RECEIPT_CHIP_MAX_FRACTION
+        val chipMax = maxWidth * chipMaxFraction
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -386,6 +398,7 @@ internal fun TxnReceiptChip(
     container: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     content: Color = MaterialTheme.colorScheme.onSurface,
     leading: (@Composable RowScope.() -> Unit)? = null,
+    singleLine: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -396,13 +409,20 @@ internal fun TxnReceiptChip(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         leading?.invoke(this)
+        val style = MaterialTheme.typography.bodyMedium
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
+            style = style,
             fontWeight = FontWeight.SemiBold,
             color = content,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            maxLines = if (singleLine) 1 else 2,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = !singleLine,
+            autoSize = if (singleLine) {
+                TextAutoSize.StepBased(minFontSize = PennyWiseText.autoSizeFloor, maxFontSize = style.fontSize)
+            } else {
+                null
+            },
         )
     }
 }
