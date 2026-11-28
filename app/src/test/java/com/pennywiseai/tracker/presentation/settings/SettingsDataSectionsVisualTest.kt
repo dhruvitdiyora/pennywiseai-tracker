@@ -44,10 +44,7 @@ class SettingsDataSectionsVisualTest {
                 onNavigateToManageAccounts = { accountsRequested = true },
                 onNavigateToCategories = {},
                 onNavigateToRules = {},
-                onNavigateToBudgets = {},
-                onNavigateToLoans = {},
-                onNavigateToRecurring = {},
-                onNavigateToTransactionGroups = {},
+                onNavigateToPlanning = {},
             )
         }
 

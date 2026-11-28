@@ -88,12 +88,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.icons.iconax.Padlock
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
-import com.pennywiseai.tracker.ui.icons.iconax.Repeat
-import com.pennywiseai.tracker.ui.icons.iconax.Setting2
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
-import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
-import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.amber_dark
@@ -281,14 +277,14 @@ fun SettingsScreen(
 
             // ── Manage data ──
             SettingsSection(title = stringResource(R.string.settings_group_money)) {
+                // Budgets, subscriptions, recurring, loans and groups live on the
+                // Planning page with the budget cycle; listing them here as well
+                // put the same rows on the root twice.
                 SettingsManageDataGroup(
                     onNavigateToManageAccounts = onNavigateToManageAccounts,
                     onNavigateToCategories = onNavigateToCategories,
                     onNavigateToRules = onNavigateToRules,
-                    onNavigateToBudgets = onNavigateToBudgets,
-                    onNavigateToLoans = onNavigateToLoans,
-                    onNavigateToRecurring = onNavigateToRecurring,
-                    onNavigateToTransactionGroups = onNavigateToTransactionGroups,
+                    onNavigateToPlanning = { onNavigate(SettingsPage(SettingsPageSection.PLANNING)) },
                 )
             }
 
@@ -311,15 +307,9 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_privacy_security_title),
                         subtitle = stringResource(R.string.settings_privacy_security_subtitle),
                         onClick = onNavigateToPrivacySecurity,
-                        position = ListItemPosition.Middle
-                    )
-                    SettingsNavItem(
-                        icon = Iconax.Setting2,
-                        iconBgColor = grey_light,
-                        iconTint = grey_dark,
-                        title = stringResource(R.string.settings_advanced_title),
-                        subtitle = stringResource(R.string.settings_advanced_subtitle),
-                        onClick = onNavigateToAdvanced,
+                        // No "Advanced" row after it: everything it held (notification
+                        // access, tracked apps, daily summary, AI, developer mode) has
+                        // its own page below, so it was a second door to the same rows.
                         position = ListItemPosition.Bottom
                     )
                 }
@@ -339,15 +329,6 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_tracking_summary),
                         onClick = { open(SettingsPageSection.TRACKING) },
                         position = ListItemPosition.Top
-                    )
-                    SettingsNavItem(
-                        icon = Iconax.CalendarEdit,
-                        iconBgColor = green_light,
-                        iconTint = green_dark,
-                        title = stringResource(R.string.settings_planning_title),
-                        subtitle = stringResource(R.string.settings_planning_summary),
-                        onClick = { open(SettingsPageSection.PLANNING) },
-                        position = ListItemPosition.Middle
                     )
                     SettingsNavItem(
                         icon = Iconax.NotificationBing,
@@ -466,10 +447,7 @@ internal fun SettingsManageDataGroup(
     onNavigateToManageAccounts: () -> Unit,
     onNavigateToCategories: () -> Unit,
     onNavigateToRules: () -> Unit,
-    onNavigateToBudgets: () -> Unit,
-    onNavigateToLoans: () -> Unit,
-    onNavigateToRecurring: () -> Unit,
-    onNavigateToTransactionGroups: () -> Unit,
+    onNavigateToPlanning: () -> Unit,
 ) {
     SettingsGroup {
         SettingsNavItem(
@@ -500,39 +478,12 @@ internal fun SettingsManageDataGroup(
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(
-            icon = Iconax.Wallet3,
+            icon = Iconax.CalendarEdit,
             iconBgColor = green_light,
             iconTint = green_dark,
-            title = stringResource(R.string.settings_budgets_title),
-            subtitle = stringResource(R.string.settings_budgets_subtitle),
-            onClick = onNavigateToBudgets,
-            position = ListItemPosition.Middle,
-        )
-        SettingsNavItem(
-            icon = Iconax.Transfer,
-            iconBgColor = amber_light,
-            iconTint = amber_dark,
-            title = stringResource(R.string.settings_loans_title),
-            subtitle = stringResource(R.string.settings_loans_subtitle),
-            onClick = onNavigateToLoans,
-            position = ListItemPosition.Middle,
-        )
-        SettingsNavItem(
-            icon = Iconax.Repeat,
-            iconBgColor = teal_light,
-            iconTint = teal_dark,
-            title = stringResource(R.string.settings_recurring_title),
-            subtitle = stringResource(R.string.settings_recurring_subtitle),
-            onClick = onNavigateToRecurring,
-            position = ListItemPosition.Middle,
-        )
-        SettingsNavItem(
-            icon = Iconax.Folder2,
-            iconBgColor = indigo_light,
-            iconTint = indigo_dark,
-            title = stringResource(R.string.settings_transaction_groups_title),
-            subtitle = stringResource(R.string.settings_transaction_groups_subtitle),
-            onClick = onNavigateToTransactionGroups,
+            title = stringResource(R.string.settings_planning_title),
+            subtitle = stringResource(R.string.settings_planning_summary),
+            onClick = onNavigateToPlanning,
             position = ListItemPosition.Bottom,
         )
     }
