@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -22,10 +22,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -40,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -59,7 +59,6 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
-import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.Search
@@ -266,8 +265,8 @@ private const val TILE_MAX_BALANCES = 2
 /**
  * One contact as a glass tile: their identity avatar (the colour they picked,
  * else their name's own hue), the name and relationship at the bottom, and the
- * open balance as pills (one per currency, never added together). The pencil
- * edits the contact; the rest of the tile opens it.
+ * open balance as pills (one per currency, never added together). A tap opens
+ * the contact; a long press edits it (a pencil on every tile was noise).
  */
 @Composable
 private fun PersonCard(
@@ -278,9 +277,18 @@ private fun PersonCard(
     val person = row.person
     val onColor = MaterialTheme.colorScheme.onSurface
 
+    val shape = RoundedCornerShape(Dimensions.Glass.heroRadius)
+    val editLabel = stringResource(R.string.people_edit_named, person.name)
     GlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onEdit,
+                onLongClickLabel = editLabel,
+            ),
+        shape = shape,
         contentPadding = Dimensions.Padding.none,
     ) {
         Column(
@@ -293,30 +301,12 @@ private fun PersonCard(
             // hole between the face and whose face it is.
             verticalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterVertically),
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                IdentityAvatar(
-                    name = person.name,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(top = Spacing.sm),
-                    size = Dimensions.Icon.avatarLarge,
-                    colorHex = person.color,
-                )
-                IconButton(
-                    onClick = onEdit,
-                    // Out into the tile's corner, clear of the avatar.
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = Spacing.sm, y = -Spacing.sm),
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = onColor),
-                ) {
-                    Icon(
-                        imageVector = Iconax.Edit2,
-                        contentDescription = stringResource(R.string.people_edit_named, person.name),
-                        modifier = Modifier.size(Dimensions.Icon.inline),
-                    )
-                }
-            }
+            IdentityAvatar(
+                name = person.name,
+                modifier = Modifier.padding(top = Spacing.sm),
+                size = Dimensions.Icon.avatarLarge,
+                colorHex = person.color,
+            )
 
             Column(
                 modifier = Modifier.fillMaxWidth(),

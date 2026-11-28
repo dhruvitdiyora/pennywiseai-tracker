@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
@@ -250,17 +251,28 @@ private fun DashboardBody(
         // The banner paints behind the transparent top bar, exactly as on Home: a
         // user-chosen image wins over the cover style.
         val bannerUri = state.homeBannerUri
+        // The banner scrolls up and fades with the page: held in place, its colour
+        // showed through behind the stats once they scrolled over it.
+        val bannerScroll = Modifier.graphicsLayer {
+            val scrolled = if (listState.firstVisibleItemIndex > 0) {
+                Float.MAX_VALUE
+            } else {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            }
+            translationY = -scrolled.coerceAtMost(size.height)
+            alpha = (1f - scrolled / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+        }
         if (bannerUri != null) {
             HomeBannerImage(
                 imageUri = bannerUri,
                 hazeStateBanner = hazeStateBanner,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).then(bannerScroll),
             )
         } else if (state.coverStyle != CoverStyle.NONE) {
             CoverGradientBanner(
                 coverStyle = state.coverStyle,
                 hazeStateBanner = hazeStateBanner,
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).then(bannerScroll),
             )
         }
 
@@ -315,8 +327,9 @@ private fun DashboardBody(
                     verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent),
                 ) {
                     SectionHeaderV2(title = stringResource(R.string.personal_dashboard_shortcuts))
-                    GroupedList {
-                        GlassGroupedRow(position = ListItemPosition.Top, onClick = onNavigateToContacts) {
+                    // Two separate cards with a real gap: joined, the rows read as touching.
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        GlassGroupedRow(position = ListItemPosition.Single, onClick = onNavigateToContacts) {
                             IconTile(
                                 icon = Iconax.Profile2User,
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
@@ -332,7 +345,7 @@ private fun DashboardBody(
                                 modifier = Modifier.size(Dimensions.Icon.inline),
                             )
                         }
-                        GlassGroupedRow(position = ListItemPosition.Bottom, onClick = onNavigateToLoans) {
+                        GlassGroupedRow(position = ListItemPosition.Single, onClick = onNavigateToLoans) {
                             IconTile(
                                 icon = Iconax.Transfer,
                                 containerColor = MaterialTheme.colorScheme.transfer.copy(alpha = Dimensions.Alpha.tonalIconContainer),
