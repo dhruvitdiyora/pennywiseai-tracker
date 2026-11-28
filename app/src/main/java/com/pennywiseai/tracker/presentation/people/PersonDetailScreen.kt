@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.people
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +62,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.identityFill
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Call
@@ -184,6 +190,7 @@ internal fun PersonDetailScreenContent(
     val listState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(listState, overRows = false)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -219,7 +226,13 @@ internal fun PersonDetailScreenContent(
             )
         },
         floatingActionButton = {
-            if (state.person?.isArchived == false) {
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = state.person?.isArchived == false && fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 PeopleExtendedFab(
                     label = stringResource(R.string.people_add_record),
                     onClick = onAddEntry,

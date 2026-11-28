@@ -1,23 +1,37 @@
 package com.pennywiseai.tracker.ui.components
 
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 
 /**
- * Whether a floating FAB stack should show over [listState]'s list: hidden while
- * the user scrolls forward (so it never rests on a row's trailing amount), back on
- * any scroll up, at the top, and at the end — where the list's bottom padding
- * (`Dimensions.Component.fabStackScrollClearance`) already lets the last row clear
- * the stack. Hide the whole stack together, never one button of it.
+ * Whether a floating FAB stack should show over [listState]'s list. Hide the
+ * whole stack together, never one button of it.
+ *
+ * With [overRows] (the default, for dashboards whose cards carry no trailing
+ * figure) it hides while the user scrolls forward and comes back on any scroll
+ * up, at the top, and at the end.
+ *
+ * Without it (lists whose rows end in an amount or a control) it shows only
+ * where nothing sits under it: at the end of the list, where the bottom padding
+ * (`Dimensions.Component.fabStackScrollClearance`) leaves the band below the last
+ * row empty, or on a list too short to reach the band. So it never rests on a
+ * row's trailing amount, not even at the top of a long list.
  */
 @Composable
-fun rememberFabStackVisible(listState: LazyListState): State<Boolean> = remember(listState) {
+fun rememberFabStackVisible(
+    listState: ScrollableState,
+    overRows: Boolean = true,
+): State<Boolean> = remember(listState, overRows) {
     derivedStateOf {
-        !listState.canScrollBackward ||
-            !listState.canScrollForward ||
-            !listState.lastScrolledForward
+        if (overRows) {
+            !listState.canScrollBackward ||
+                !listState.canScrollForward ||
+                !listState.lastScrolledForward
+        } else {
+            !listState.canScrollForward
+        }
     }
 }

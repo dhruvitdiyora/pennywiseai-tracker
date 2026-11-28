@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.people
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -136,6 +142,7 @@ internal fun ContactsScreenContent(
     val gridState = rememberLazyGridState()
     // The add button carries its label only while the grid is at the top.
     val fabExpanded by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(gridState, overRows = false)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -156,11 +163,19 @@ internal fun ContactsScreenContent(
             )
         },
         floatingActionButton = {
-            PeopleExtendedFab(
-                label = stringResource(R.string.people_add_person),
-                onClick = onAddPerson,
-                expanded = fabExpanded,
-            )
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                PeopleExtendedFab(
+                    label = stringResource(R.string.people_add_person),
+                    onClick = onAddPerson,
+                    expanded = fabExpanded,
+                )
+            }
         },
     ) { paddingValues ->
         when {

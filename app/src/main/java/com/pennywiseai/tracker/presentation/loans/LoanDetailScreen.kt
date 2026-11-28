@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.loans
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +76,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -102,6 +108,7 @@ fun LoanDetailScreen(
     val lazyListState = rememberLazyListState()
     // The record-payment button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
 
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) onNavigateBack()
@@ -137,7 +144,13 @@ fun LoanDetailScreen(
         },
         hazeState = hazeState,
         floatingActionButton = {
-            if (loan?.status == LoanStatus.ACTIVE) {
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = loan?.status == LoanStatus.ACTIVE && fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 PeopleExtendedFab(
                     label = stringResource(R.string.loan_detail_record_payment),
                     onClick = { viewModel.showRecordPayment() },

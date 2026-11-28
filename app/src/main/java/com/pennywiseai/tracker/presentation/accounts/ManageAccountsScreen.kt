@@ -1,6 +1,11 @@
 package com.pennywiseai.tracker.presentation.accounts
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -89,6 +94,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.glassFill
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
@@ -233,6 +239,7 @@ fun ManageAccountsScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
 
     val openUpdateBalance: (AccountBalanceEntity) -> Unit = { account ->
         selectedAccount = account.bankName to account.accountLast4
@@ -291,7 +298,13 @@ fun ManageAccountsScreen(
             )
         },
         floatingActionButton = {
-            if (uiState.accounts.isNotEmpty()) {
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = uiState.accounts.isNotEmpty() && fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 PeopleExtendedFab(
                     label = stringResource(R.string.add_account_title),
                     onClick = onNavigateToAddAccount,
