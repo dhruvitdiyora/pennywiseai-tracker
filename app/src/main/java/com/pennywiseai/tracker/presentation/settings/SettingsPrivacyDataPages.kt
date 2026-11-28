@@ -38,6 +38,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
+import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Padlock
@@ -312,7 +313,7 @@ internal fun DataPage(
             position = ListItemPosition.Top
         )
         SettingsNavItem(
-            icon = Iconax.ImportArrow01,
+            icon = Iconax.Grid2, // a table, apart from Import Data's arrow
             iconBgColor = cyan_light,
             iconTint = cyan_dark,
             title = stringResource(R.string.settings_import_csv_title),
