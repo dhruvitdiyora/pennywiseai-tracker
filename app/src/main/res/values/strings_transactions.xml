@@ -189,6 +189,8 @@
 
     <!-- Transaction totals card -->
     <string name="txn_totals_income">Income</string>
+    <!-- The money-in tile on a credit card's detail: bill payments and refunds, not income. -->
+    <string name="txn_totals_card_credits">Payments &amp; refunds</string>
     <string name="txn_totals_expense">Expense</string>
     <string name="txn_totals_expenses">Expenses</string>
     <string name="txn_totals_credit">Credit</string>

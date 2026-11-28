@@ -463,7 +463,8 @@ internal fun LoanPersonBlock(
                             loan = loan,
                             onClick = { onOpenLoan(loan.id) },
                             shape = ListItemPosition.from(index, person.loans.size).toShape(),
-                            containerColor = scheme.surfaceContainerHigh,
+                            // Rows of this block, not cards inside it: no fill of their own.
+                            containerColor = Color.Transparent,
                             showPerson = false,
                         )
                     }

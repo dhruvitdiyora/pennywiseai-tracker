@@ -1596,42 +1596,41 @@ internal fun LendBorrowCard(
     blurEffects: Boolean = false,
     hazeState: HazeState? = null
 ) {
-    GlassCard(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onClick,
-        shape = RoundedCornerShape(LEND_BORROW_CARD_RADIUS),
-        blurEffects = blurEffects,
-        hazeState = hazeState,
-        contentPadding = Dimensions.Padding.content
+    // Two tiles side by side on the page, each its own card: a grey card
+    // around two tinted tiles was a card inside a card.
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            LendBorrowTile(
-                label = stringResource(R.string.loans_direction_lent),
-                amount = summary.totalLentRemaining,
-                people = summary.lentPeople,
-                currency = currency,
-                // Semantic, not palette accents: primary/secondary turned the two
-                // tiles white and grey on monochrome themes, as if one were disabled.
-                color = MaterialTheme.colorScheme.income,
-                icon = Icons.Rounded.ArrowUpward,
-                modifier = Modifier.weight(1f),
-            )
-            LendBorrowTile(
-                label = stringResource(R.string.loans_direction_borrowed),
-                amount = summary.totalBorrowedRemaining,
-                people = summary.borrowedPeople,
-                currency = currency,
-                // What you owe: the debt colour used on Loans, Contacts and Accounts.
-                color = MaterialTheme.colorScheme.debt,
-                icon = Icons.Rounded.ArrowDownward,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        LendBorrowTile(
+            label = stringResource(R.string.loans_direction_lent),
+            amount = summary.totalLentRemaining,
+            people = summary.lentPeople,
+            currency = currency,
+            // Semantic, not palette accents: primary/secondary turned the two
+            // tiles white and grey on monochrome themes, as if one were disabled.
+            color = MaterialTheme.colorScheme.income,
+            icon = Icons.Rounded.ArrowUpward,
+            onClick = onClick,
+            blurEffects = blurEffects,
+            hazeState = hazeState,
+            modifier = Modifier.weight(1f),
+        )
+        LendBorrowTile(
+            label = stringResource(R.string.loans_direction_borrowed),
+            amount = summary.totalBorrowedRemaining,
+            people = summary.borrowedPeople,
+            currency = currency,
+            // What you owe: the debt colour used on Loans, Contacts and Accounts.
+            color = MaterialTheme.colorScheme.debt,
+            icon = Icons.Rounded.ArrowDownward,
+            onClick = onClick,
+            blurEffects = blurEffects,
+            hazeState = hazeState,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -1643,6 +1642,9 @@ private fun LendBorrowTile(
     currency: String,
     color: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    blurEffects: Boolean,
+    hazeState: HazeState?,
     modifier: Modifier = Modifier,
 ) {
     val tileColor = color.copy(alpha = LEND_BORROW_TILE_ALPHA)
@@ -1655,13 +1657,17 @@ private fun LendBorrowTile(
             towards = scheme.onSurface,
         )
     }
-    Surface(
+    GlassCard(
         modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(Dimensions.Glass.heroRadius),
-        color = tileColor,
+        onClick = onClick,
+        shape = RoundedCornerShape(LEND_BORROW_CARD_RADIUS),
+        blurEffects = blurEffects,
+        hazeState = hazeState,
+        // The direction wash is the card's own fill, not a tile on a card.
+        tint = tileColor.compositeOver(scheme.surfaceContainerLow),
+        contentPadding = Spacing.md,
     ) {
         Column(
-            modifier = Modifier.padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Row(

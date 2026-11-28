@@ -230,6 +230,7 @@ fun AccountDetailScreen(
                     currency = uiState.primaryCurrency,
                     isEstimated = uiState.hasMultipleCurrencies,
                     isLoading = uiState.isLoading,
+                    incomeLabel = if (isCardAccount) stringResource(R.string.txn_totals_card_credits) else null,
                     modifier = Modifier
                         .padding(horizontal = gutter)
                         .padding(bottom = sectionGap)
