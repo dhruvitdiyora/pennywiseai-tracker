@@ -8,7 +8,7 @@
     <!-- ══ Budget history, Cashiro-style layout ══ -->
 
     <!-- Large screen title: %1$s = budget name. -->
-    <string name="budget_history_title_format">%1$s History</string>
+    <string name="budget_history_title_format">%1$s history</string>
     <!-- Legend beside the spending line chart. -->
     <string name="budget_history_trend_title">Spending trend</string>
     <!-- Second line of a history row: %1$s = the window's budget amount. -->

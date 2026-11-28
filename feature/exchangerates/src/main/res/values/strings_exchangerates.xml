@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exchange_rates_title">Exchange Rates</string>
+    <string name="exchange_rates_title">Exchange rates</string>
     <string name="exchange_rates_refresh">Refresh rates</string>
     <string name="exchange_rates_empty_title">No exchange rates available</string>
     <string name="exchange_rates_empty_description">Rates will appear when you have transactions in multiple currencies</string>

@@ -211,7 +211,7 @@
     <string name="licenses_kotlin_name">Kotlin</string>
     <string name="licenses_kotlin_purpose">Programming language and standard library</string>
 
-    <string name="lend_borrow_title">Lend &amp; Borrow</string>
+    <string name="lend_borrow_title">Loans</string>
     <string name="lend_borrow_empty_title">No lend or borrow entries yet</string>
     <string name="lend_borrow_empty_body">Track money you lend or borrow, even when it was not imported from a bank message.</string>
     <string name="lend_borrow_add">Add entry</string>
@@ -383,9 +383,9 @@
     <string name="manage_accounts_back">Back</string>
     <string name="manage_accounts_merge">Merge accounts</string>
     <string name="manage_accounts_add">Add Account</string>
-    <string name="manage_accounts_bank_section">Bank Accounts</string>
+    <string name="manage_accounts_bank_section">Bank accounts</string>
     <string name="manage_accounts_unlinked_cards_section">Unlinked Cards</string>
-    <string name="manage_accounts_credit_cards_section">Credit Cards</string>
+    <string name="manage_accounts_credit_cards_section">Credit cards</string>
     <string name="manage_accounts_hidden_count">Hidden Accounts (%1$d)</string>
     <string name="manage_accounts_collapse">Collapse</string>
     <string name="manage_accounts_expand">Expand</string>

@@ -94,7 +94,7 @@ class OnBoardingScreenTest {
         setContent()
 
         composeTestRule.onNodeWithText("Welcome to PennyWise").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Get Started").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Get started").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -103,7 +103,7 @@ class OnBoardingScreenTest {
         setContent(fontScale = 1.3f)
 
         composeTestRule.onNodeWithText("Welcome to PennyWise").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Get Started").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Get started").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -138,8 +138,8 @@ class OnBoardingScreenTest {
         viewModel.navigateToStep(OnBoardingStep.SMS_SCAN)
         setContent(darkTheme = true)
 
-        composeTestRule.onNodeWithText("Scan Your Messages").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Start Scanning").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Scan your messages").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start scanning").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -175,7 +175,7 @@ class OnBoardingScreenTest {
         setContent()
 
         composeTestRule.onNodeWithContentDescription("Step 1 of 6").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Get Started").performClick()
+        composeTestRule.onNodeWithText("Get started").performClick()
         composeTestRule.onNodeWithContentDescription("Step 2 of 6").assertIsDisplayed()
         composeTestRule.onNodeWithText("Make PennyWise yours").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Back").assertIsDisplayed().performClick()
@@ -195,7 +195,7 @@ class OnBoardingScreenTest {
             Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
             setContent()
 
-            composeTestRule.onNodeWithText("Get Started").performClick()
+            composeTestRule.onNodeWithText("Get started").performClick()
             composeTestRule.onNodeWithText("Make PennyWise yours").assertIsDisplayed()
             composeTestRule.onNodeWithText("Welcome to PennyWise").assertDoesNotExist()
         } finally {
@@ -212,9 +212,9 @@ class OnBoardingScreenTest {
         viewModel.navigateToStep(OnBoardingStep.PROFILE)
         setContent()
 
-        composeTestRule.onNodeWithText("Save & Continue").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Save & continue").assertIsNotEnabled()
         composeTestRule.onNodeWithText("Your name").performTextInput("A")
-        composeTestRule.onNodeWithText("Save & Continue").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithText("Save & continue").assertIsEnabled().performClick()
         composeTestRule.onNodeWithText("Enable automatic detection").assertIsDisplayed()
     }
 
@@ -224,7 +224,7 @@ class OnBoardingScreenTest {
         setContent()
 
         composeTestRule.onNodeWithText("Skip").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Start Scanning").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start scanning").assertIsDisplayed()
     }
 
     @Test
@@ -236,7 +236,7 @@ class OnBoardingScreenTest {
         composeTestRule.onNodeWithText("Continue").performClick()
         composeTestRule.onNodeWithText(BACKGROUND_CHECKLIST_STUB).assertIsDisplayed()
         composeTestRule.onNodeWithText("Continue").performClick()
-        composeTestRule.onNodeWithText("Scan Your Messages").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Scan your messages").assertIsDisplayed()
     }
 
     @Test

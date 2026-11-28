@@ -84,11 +84,11 @@
     <string name="budgets_action_cancel">Cancel</string>
     <string name="budgets_action_delete">Delete</string>
     <string name="budgets_action_ok">OK</string>
-    <string name="budgets_setup_title">Set Up Your Budget</string>
-    <string name="budgets_setup_body">Organize your spending into budgets to track where your money goes.</string>
-    <string name="budgets_setup_smart_defaults">Use Smart Defaults</string>
-    <string name="budgets_setup_custom">Create Custom Budget</string>
-    <string name="budgets_delete_title">Delete Budget</string>
+    <string name="budgets_setup_title">Set up your first budget</string>
+    <string name="budgets_setup_body">Smart defaults adds three starter budgets (spending, fixed costs and investments) that you can change any time. Or build your own from scratch.</string>
+    <string name="budgets_setup_smart_defaults">Use smart defaults</string>
+    <string name="budgets_setup_custom">Create my own budget</string>
+    <string name="budgets_delete_title">Delete budget</string>
     <!-- %1$s = budget name -->
     <string name="budgets_delete_message">Are you sure you want to delete \"%1$s\"? This cannot be undone.</string>
     <string name="budgets_previous_month">Previous month</string>
@@ -140,8 +140,8 @@
     <string name="budgets_chart_pace">Budget Pace</string>
 
     <!-- ══ Budget edit screen ══ -->
-    <string name="budget_edit_title_edit">Edit Budget</string>
-    <string name="budget_edit_title_new">New Budget</string>
+    <string name="budget_edit_title_edit">Edit budget</string>
+    <string name="budget_edit_title_new">New budget</string>
     <string name="budget_edit_save">Save Changes</string>
     <string name="budget_edit_create">Create Budget</string>
     <string name="budget_edit_color">Color</string>
@@ -187,7 +187,7 @@
     <string name="budget_edit_increase_day">Increase day</string>
 
     <!-- ══ Budget history screen ══ -->
-    <string name="budget_history_title">Budget History</string>
+    <string name="budget_history_title">Budget history</string>
     <string name="budget_history_loading">Loading…</string>
     <string name="budget_history_not_found">Budget not found</string>
     <string name="budget_history_window">Window: %1$s – %2$s</string>
@@ -255,12 +255,12 @@
     <!-- ══ Subscriptions screen ══ -->
     <string name="subscriptions_title">Subscriptions</string>
     <string name="subscriptions_back">Back</string>
-    <string name="subscriptions_add">Add Subscription</string>
+    <string name="subscriptions_add">Add subscription</string>
     <string name="subscriptions_undo">Undo</string>
     <!-- %1$s = merchant name -->
     <string name="subscriptions_snackbar_hidden">%1$s hidden</string>
     <string name="subscriptions_snackbar_ended">%1$s ended</string>
-    <string name="subscriptions_active_section">Active Subscriptions</string>
+    <string name="subscriptions_active_section">Active subscriptions</string>
     <!-- Section for recurring plans that bring money in (kept apart from the costs) -->
     <string name="subscriptions_income_section">Income plans</string>
     <string name="subscriptions_empty_headline">No subscriptions detected yet</string>
@@ -275,7 +275,7 @@
     <string name="subscriptions_delete_title">Delete subscription?</string>
     <string name="subscriptions_delete_permanently_message">Permanently delete \'%1$s\'? This cannot be undone.</string>
     <string name="subscriptions_delete_message">\"%1$s\" will be permanently removed. This cannot be undone.</string>
-    <string name="subscriptions_summary_title">Monthly Subscriptions</string>
+    <string name="subscriptions_summary_title">Monthly subscriptions</string>
     <string name="subscriptions_summary_none_active">No active subscriptions</string>
     <plurals name="subscriptions_summary_active">
         <item quantity="one">%1$d active subscription</item>

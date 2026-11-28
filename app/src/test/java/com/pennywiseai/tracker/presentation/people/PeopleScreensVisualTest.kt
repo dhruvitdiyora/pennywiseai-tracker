@@ -114,8 +114,12 @@ class PeopleScreensVisualTest {
 
         scrollDashboardTo("Contacts")
         composeTestRule.onNodeWithText("Contacts").performClick()
-        composeTestRule.onNodeWithText("Lend & Borrow").performClick()
+        composeTestRule.onNodeWithText("Loans").performClick()
         scrollDashboardTo("Household contact")
+        // The people tiles: neutral initials, and a pill per currency rather than a "Contact" filler line.
+        composeTestRule.onRoot().captureRoboImage(
+            "com.pennywiseai.tracker.presentation.people.PeopleScreensVisualTest.personalDashboard_tiles_dark.png",
+        )
         composeTestRule.onNodeWithText("Household contact").performClick()
         assertTrue(contactsRequested)
         assertTrue(loansRequested)

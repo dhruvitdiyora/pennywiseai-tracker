@@ -18,9 +18,9 @@
     <string name="home_section_goals">Goals</string>
     <string name="home_section_loans">Loans</string>
     <string name="home_section_groups">Groups</string>
-    <string name="home_section_recent_transactions">Recent Transactions</string>
-    <string name="home_section_accounts">Bank Accounts</string>
-    <string name="home_section_subscriptions">Upcoming Subscriptions</string>
+    <string name="home_section_recent_transactions">Recent</string>
+    <string name="home_section_accounts">Accounts</string>
+    <string name="home_section_subscriptions">Subscriptions</string>
     <string name="home_section_money_in_motion">Money in motion</string>
     <string name="home_section_activity">Activity</string>
 
@@ -63,7 +63,7 @@
     <string name="home_breakdown_formula">Formula: Income - Expenses = Net Worth\nGreen (+) = Savings | Red (-) = Overspending</string>
     <string name="home_breakdown_income">Income</string>
     <string name="home_breakdown_expenses">Expenses</string>
-    <string name="home_breakdown_net_worth">Net Worth</string>
+    <string name="home_breakdown_net_worth">Net worth</string>
 
     <!-- Subscriptions + loans summary cards -->
     <plurals name="home_active_subscriptions">
@@ -176,7 +176,7 @@
     <string name="balance_card_this_month">This month</string>
     <string name="balance_card_last_month">Last month</string>
     <string name="balance_card_accounts">Accounts</string>
-    <string name="balance_card_credit_cards">Credit Cards</string>
+    <string name="balance_card_credit_cards">Credit cards</string>
     <string name="balance_card_total">Total</string>
     <string name="balance_card_other_currency_note">* Accounts in other currencies aren\'t included in this total.</string>
     <string name="balance_card_spent_this_month">Spent this month</string>

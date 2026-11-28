@@ -19,7 +19,7 @@
     <string name="budgets_card_actual_target">Actual / target</string>
 
     <!-- ══ Subscriptions header, Cashiro-style layout ══ -->
-    <string name="subscriptions_total_title">Total Subscriptions</string>
+    <string name="subscriptions_total_title">Total subscriptions</string>
     <!-- Tile labels above the monthly and yearly cost (shown in upper case). -->
     <string name="subscriptions_monthly_label">Monthly</string>
     <string name="subscriptions_yearly_label">Yearly</string>

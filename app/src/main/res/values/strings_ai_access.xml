@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AI access: connecting Claude, ChatGPT and the dashboard to on-phone data (ADR 0002). -->
 <resources>
-    <string name="ai_access_settings_title">Connect Claude / ChatGPT</string>
-    <string name="ai_access_settings_subtitle">Let AI apps read your data while you allow it</string>
+    <string name="ai_access_settings_title">AI access</string>
+    <string name="ai_access_settings_subtitle">Let Claude, ChatGPT and other AI apps read your data while you allow it</string>
 
     <string name="ai_access_title">AI access</string>
     <string name="ai_access_back">Back</string>

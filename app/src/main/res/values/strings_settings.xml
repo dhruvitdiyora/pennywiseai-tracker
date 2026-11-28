@@ -85,8 +85,8 @@
 
     <!-- Data Management -->
     <string name="settings_data_section">Data Management</string>
-    <string name="settings_manage_accounts_title">Manage accounts</string>
-    <string name="settings_manage_accounts_subtitle">View and manage your bank accounts</string>
+    <string name="settings_manage_accounts_title">Accounts</string>
+    <string name="settings_manage_accounts_subtitle">Bank accounts, cards, loans and wallets</string>
     <string name="settings_categories_title">Categories</string>
     <string name="settings_categories_subtitle">Expense and income categories</string>
     <string name="settings_smart_rules_title">Smart rules</string>
@@ -262,7 +262,7 @@
 
     <!-- AI Features -->
     <string name="settings_ai_section">AI features</string>
-    <string name="settings_ai_chat_title">AI Chat Assistant</string>
+    <string name="settings_ai_chat_title">AI chat assistant</string>
     <!-- %1$d = model size in megabytes -->
     <string name="settings_ai_status_not_downloaded">Download AI model (%1$d MB)</string>
     <string name="settings_ai_status_downloading">Downloading AI model...</string>
@@ -376,9 +376,9 @@
     <string name="appearance_theme_monochrome" translatable="false">Monochrome</string>
 
     <!-- Toggles -->
-    <string name="appearance_amoled_title">AMOLED Black</string>
+    <string name="appearance_amoled_title">AMOLED black</string>
     <string name="appearance_amoled_subtitle">Use pure black background for deeper contrast</string>
-    <string name="appearance_blur_title">Blur Effects</string>
+    <string name="appearance_blur_title">Blur effects</string>
     <string name="appearance_red_spending_title">Red for spending</string>
     <string name="appearance_red_spending_subtitle">Show money you spend in red. Turn off for plain text, with red only for problems.</string>
     <string name="appearance_blur_subtitle">Enable glassmorphism blur effects in UI components</string>
@@ -393,7 +393,7 @@
     <string name="appearance_nav_normal_subtitle">Standard M3</string>
 
     <!-- Cover style -->
-    <string name="appearance_cover_section">Cover Style</string>
+    <string name="appearance_cover_section">Cover style</string>
     <string name="appearance_cover_none">None</string>
     <string name="appearance_cover_selected">Selected</string>
 
@@ -517,7 +517,7 @@
     <string name="webhooks_error_interval">Enter a number between %1$d and %2$d</string>
 
     <!-- ══ FAQ screen ══ -->
-    <string name="faq_title">FAQ</string>
+    <string name="faq_title">Help &amp; FAQ</string>
     <string name="faq_back">Back</string>
     <string name="faq_collapse">Collapse</string>
     <string name="faq_expand">Expand</string>
@@ -564,7 +564,7 @@
     <string name="faq_multiple_accounts_answer">The app automatically detects different accounts based on the last 4 digits shown in SMS.</string>
 
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Still Need Help?</string>
-    <string name="faq_report_issue_title">Report an Issue</string>
+    <string name="faq_still_need_help_section">Still need help?</string>
+    <string name="faq_report_issue_title">Report an issue</string>
     <string name="faq_report_issue_subtitle">Submit bug reports, bank requests, or feature improvements on GitHub</string>
 </resources>

@@ -30,14 +30,14 @@ import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
-import java.math.BigDecimal
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -148,7 +148,7 @@ class ManageAccountCardScreenshotTest {
             .onNodeWithText("Set a credit limit to see available credit and utilisation")
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("Available").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Credit Limit").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Credit limit").assertDoesNotExist()
     }
 
     @Test
