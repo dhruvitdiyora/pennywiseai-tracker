@@ -317,7 +317,6 @@
     <string name="transactions_filter_original_currency_description">শুধু এই মূল মুদ্রাগুলোতে রেকর্ড করা লেনদেন দেখান।</string>
     <string name="transactions_filter_unified_description">পরিমাণগুলো %1$s এ রূপান্তরের পরে তুলনা করা হয়। সীমা সক্রিয় থাকলে হার ছাড়া সারিগুলো বাদ যায়।</string>
     <string name="transactions_filter_native_description">পরিমাণগুলো নির্বাচিত মূল মুদ্রায় (%1$s) তুলনা করা হয়।</string>
-    <string name="transactions_filter_native_currency_note">মূল-মুদ্রা চিপ ইউনিফায়েড মোডে পাওয়া যায়। এখানে বিদ্যমান মুদ্রা নির্বাচক সক্রিয় থাকে।</string>
     <string name="transactions_filter_no_currencies">বর্তমান ফিল্টারের জন্য কোনো মূল মুদ্রা নেই।</string>
     <string name="transactions_filter_invalid_amount">একটি বৈধ সংখ্যা লিখুন।</string>
     <string name="transactions_filter_negative_amount">পরিমাণ ঋণাত্মক হতে পারে না।</string>

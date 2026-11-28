@@ -449,8 +449,8 @@ the period review banner are one component: `NoticeCard(icon, title, body =
 …, tone = NoticeTone.Info | Warning | Error | Neutral, actionLabel, onAction,
 secondaryActionLabel, onSecondaryAction, onDismiss, dismissContentDescription)`.
 A `surfaceContainerLow` glass card, a 40dp `IconTile` lead tinted by the tone
-(the only coloured part), title + body in `onSurface` / `onSurfaceVariant`, text
-actions at the end, a rounded close. Use an Iconax glyph. Don't build a new
+(the only coloured part), title + body in `onSurface` / `onSurfaceVariant`, the
+main action as a tonal button (a secondary one as text) at the end, a rounded close. Use an Iconax glyph. Don't build a new
 coloured banner.
 
 ### Menus and chips — `PennyWiseDropdownMenu`, `pennyWiseChipColors`
@@ -631,8 +631,13 @@ read `WidgetSemanticColors`.
 | `neutral` | `#5F6368` | `#B0B3BA` | No direction (adjustments, unknown) |
 | `warning` | `#8A4E00` | `#FFB547` | Getting close, degraded |
 | `credit` | `#A3410A` | `#FF9E64` | Card debt / utilisation |
-| `loan` | `#2F55A4` | `#8FB0FF` | Lent / borrowed |
+| `loan` | `#2F55A4` | `#8FB0FF` | Loan identity (icons, tiles) |
+| `debt` | = `credit` | = `credit` | Money you owe anywhere: borrowed, "You owe", card and loan outstanding, payoff progress. Owed to you is `income`; nothing owed stays plain |
 | `investment` | `#00695C` | `#5CC5BA` | Holdings |
+
+**FABs and full-width actions** use `pennyWiseFabContainerColor` /
+`pennyWiseWideButtonColors()` (`secondaryContainer`): a solid `primary` slab is pure
+white in dark and pure black in light under a monochrome palette.
 
 **Identity palette** (`theme/IdentityColors.kt`): 14 light/dark hues for things
 that need *a* colour but have no meaning — people, groups, merchants without a

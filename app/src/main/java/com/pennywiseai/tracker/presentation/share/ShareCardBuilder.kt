@@ -474,7 +474,7 @@ private fun achievementsCard(earned: List<Achievement>, picked: Set<String>?, de
             title = stringResource(R.string.share_card_achievement_title),
             subtitle = tierLabel(single),
             periodLabel = single.unlockedOn?.takeIf { dated }
-                ?.format(AppDates.pattern("d MMM yyyy"))?.uppercase(LocalConfiguration.current.locales[0]),
+                ?.format(AppDates.dateFormatter())?.uppercase(LocalConfiguration.current.locales[0]),
             achievements = badges,
         )
     } else {

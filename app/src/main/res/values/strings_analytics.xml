@@ -10,6 +10,11 @@
     <string name="analytics_chart_bar_full">Bar Chart</string>
     <string name="analytics_top_categories">Top Categories</string>
     <string name="analytics_toggle_view">Toggle View</string>
+    <!-- Labels on the Top categories view toggle: what tapping it switches to. -->
+    <string name="analytics_view_as_list">List</string>
+    <string name="analytics_view_as_chart">Chart</string>
+    <!-- Before the group-by chip above the breakdown, e.g. "Breakdown by [Category]". -->
+    <string name="analytics_breakdown_by">Breakdown by</string>
     <!-- %1$s = formatted refund amount -->
     <string name="analytics_refund_note">Total is net of %1$s in refunds. Category bars can\'t go below zero, so they may add up to more than the total shown.</string>
     <string name="analytics_top_tags">Top Tags</string>
@@ -210,7 +215,7 @@
     <string name="categories_action_cancel">Cancel</string>
     <string name="categories_show_category">Show category</string>
     <string name="categories_hide_category">Hide category</string>
-    <string name="categories_system_badge">System</string>
+    <string name="categories_hidden_badge">Hidden</string>
     <string name="categories_msg_system_not_editable">System categories cannot be edited</string>
     <string name="categories_msg_updated">Category updated successfully</string>
     <!-- %1$s = category name -->
@@ -256,6 +261,8 @@
     <string name="subscriptions_snackbar_hidden">%1$s hidden</string>
     <string name="subscriptions_snackbar_ended">%1$s ended</string>
     <string name="subscriptions_active_section">Active Subscriptions</string>
+    <!-- Section for recurring plans that bring money in (kept apart from the costs) -->
+    <string name="subscriptions_income_section">Income plans</string>
     <string name="subscriptions_empty_headline">No subscriptions detected yet</string>
     <string name="subscriptions_empty_description">Sync your SMS to detect subscriptions</string>
     <string name="subscriptions_cancelled_section">Cancelled (%1$d)</string>

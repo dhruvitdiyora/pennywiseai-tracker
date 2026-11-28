@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -77,9 +76,11 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -340,7 +341,7 @@ private fun LoanHeroCard(
     val directionColor = loanDirectionColor(loan.direction)
     val settled = loan.status == LoanStatus.SETTLED
     val progress = loanRepaidFraction(loan)
-    val statusColor = if (settled) scheme.onSurfaceVariant else scheme.income
+    val statusColor = if (settled) scheme.onSurfaceVariant else directionColor
     val actionShape = RoundedCornerShape(Dimensions.CornerRadius.card)
 
     Column(
@@ -384,9 +385,11 @@ private fun LoanHeroCard(
         )
 
         if (!settled) {
+            // Repaid so far, in the loan's own direction colour: a borrowed
+            // loan is a debt, never a green "good" bar.
             BudgetProgressTrack(
                 progress = progress,
-                color = scheme.income,
+                color = directionColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Spacing.xs),
@@ -417,6 +420,7 @@ private fun LoanHeroCard(
                 }
             } else {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onSettle,
                     modifier = Modifier
                         .weight(1f)
@@ -430,30 +434,22 @@ private fun LoanHeroCard(
                     )
                 }
             }
-            // A status pill, not a second button: sized to its text, not to the action.
-            Surface(
-                shape = CircleShape,
-                color = statusColor.copy(alpha = STATUS_CHIP_ALPHA),
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (settled) {
-                            stringResource(R.string.loans_status_settled)
-                        } else {
-                            stringResource(R.string.loan_detail_percent_repaid, (progress * 100).toInt())
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = statusColor,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            // Status as plain coloured text: a filled pill beside the button read
+            // as a second button.
+            Text(
+                text = if (settled) {
+                    stringResource(R.string.loans_status_settled)
+                } else {
+                    stringResource(R.string.loan_detail_percent_repaid, (progress * 100).toInt())
+                },
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = statusColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = Spacing.sm),
+            )
         }
 
         // The note captured in "mark as loan" had no home until now
@@ -468,19 +464,28 @@ private fun LoanHeroCard(
                 shape = actionShape,
                 color = scheme.surfaceContainerLow,
             ) {
-                Text(
-                    text = CurrencyFormatter.maskAmountsIn(note),
+                // A note glyph says what this box is; bare grey text read as a stray field.
+                Row(
                     modifier = Modifier.padding(Spacing.smd),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                )
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(
+                        imageVector = Iconax.DocumentText2,
+                        contentDescription = stringResource(R.string.account_options_note_label),
+                        tint = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(Dimensions.Icon.small),
+                    )
+                    Text(
+                        text = CurrencyFormatter.maskAmountsIn(note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurface,
+                    )
+                }
             }
         }
     }
 }
-
-/** Cashiro washes its status chip at 10%. */
-private const val STATUS_CHIP_ALPHA = 0.1f
 
 /** Cashiro's empty-transactions card, for a loan with no history yet. */
 @Composable
@@ -538,7 +543,8 @@ private fun LoanTransactionItem(
     val note = transaction.description?.takeIf { it.isNotBlank() }?.let(CurrencyFormatter::maskAmountsIn)
 
     ListItemCardV2(
-        title = transaction.merchantName,
+        // Every row is with the same person (the page title): name the movement instead.
+        title = stringResource(if (moneyIn) R.string.loan_detail_row_received else R.string.loan_detail_row_paid),
         // One sentence for accessibility; the tag below is its visual form.
         subtitle = listOfNotNull(date, originalLabel.takeIf { isOriginal }, note).joinToString(", "),
         // Show the portion assigned to this loan, not the full transaction

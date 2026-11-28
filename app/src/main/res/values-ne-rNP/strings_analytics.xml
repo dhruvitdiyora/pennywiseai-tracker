@@ -181,7 +181,6 @@
     <string name="categories_action_cancel">रद्द गर्नुहोस्</string>
     <string name="categories_show_category">वर्ग देखाउनुहोस्</string>
     <string name="categories_hide_category">वर्ग लुकाउनुहोस्</string>
-    <string name="categories_system_badge">प्रणाली</string>
     <string name="categories_msg_system_not_editable">प्रणाली वर्गहरू सम्पादन गर्न मिल्दैन</string>
     <string name="categories_msg_updated">वर्ग सफलतापूर्वक अपडेट भयो</string>
     <!-- %1$s = category name -->

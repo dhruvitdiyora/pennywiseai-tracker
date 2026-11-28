@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,7 +60,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.utils.AppDates
 
 /** Which account picker the shared account sheet is currently assigning to. */
@@ -127,13 +126,13 @@ fun TransactionTabContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 AddSectionLabel(text = stringResource(R.string.add_txn_type_label))
-                // Three to a row, so the five types wrap as 3 + 2 instead of
-                // leaving the last one alone on a second line.
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                // One scrolling line: wrapped, the last two types sat alone on a
+                // second row behind the chips' tall touch targets.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    maxItemsInEachRow = TYPE_CHIPS_PER_ROW
                 ) {
                     TransactionType.entries.forEach { type ->
                         AddChoiceChip(
@@ -152,12 +151,7 @@ fun TransactionTabContent(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 AddDateCard(
-                    dayLabel = uiState.date.format(
-                        AppDates.pattern("dd MMMM")
-                    ),
-                    yearLabel = uiState.date.format(
-                        AppDates.pattern("yyyy")
-                    ),
+                    dateLabel = uiState.date.format(AppDates.dateFormatter()),
                     onClickLabel = stringResource(R.string.add_pick_date),
                     onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)
@@ -228,7 +222,7 @@ fun TransactionTabContent(
                     TextField(
                         value = uiState.merchant,
                         onValueChange = viewModel::updateTransactionMerchant,
-                        label = { Text(stringResource(R.string.add_field_merchant), fontWeight = FontWeight.SemiBold) },
+                        label = { Text(stringResource(R.string.add_field_merchant)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -244,7 +238,7 @@ fun TransactionTabContent(
                 TextField(
                     value = uiState.notes,
                     onValueChange = viewModel::updateTransactionNotes,
-                    label = { Text(stringResource(R.string.add_field_notes), fontWeight = FontWeight.SemiBold) },
+                    label = { Text(stringResource(R.string.add_field_notes)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .addGlassField(notesShape),
@@ -255,7 +249,7 @@ fun TransactionTabContent(
                 TextField(
                     value = uiState.reference,
                     onValueChange = viewModel::updateTransactionReference,
-                    label = { Text(stringResource(R.string.add_field_reference), fontWeight = FontWeight.SemiBold) },
+                    label = { Text(stringResource(R.string.add_field_reference)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -480,7 +474,8 @@ internal fun AddCategorySelector(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = minHeight)
-                    .padding(horizontal = Dimensions.Padding.cardCompact),
+                    // Lines the icon and text up with the text fields below it.
+                    .padding(horizontal = Dimensions.Padding.cardCompact + Spacing.xs),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -890,6 +885,3 @@ fun ReceiptManager.PdfProblem.message(): UiText = UiText.Res(
         ReceiptManager.PdfProblem.UNREADABLE -> R.string.add_receipt_pdf_unreadable
     }
 )
-
-/** Transaction-type chips per row on the Add form. */
-private const val TYPE_CHIPS_PER_ROW = 3

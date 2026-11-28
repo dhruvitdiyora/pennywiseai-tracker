@@ -68,6 +68,8 @@ fun CardBillCard(
     modifier: Modifier = Modifier,
     /** Opens the card's bills by statement; the link is hidden when null. */
     onOpenBills: (() -> Unit)? = null,
+    /** What the last statement still asks for, worked out from tracked rows (formatted); null if unknown. */
+    workedOutBill: String? = null,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val card = status.card
@@ -105,6 +107,7 @@ fun CardBillCard(
                         text = when {
                             bill == null && entered && status.needsBill -> stringResource(R.string.card_bill_new_statement)
                             bill == null && entered -> stringResource(R.string.card_bill_paid)
+                            bill == null && workedOutBill != null -> stringResource(R.string.card_bill_confirm_worked_out, workedOutBill)
                             bill == null -> stringResource(R.string.card_bill_add)
                             overdue -> stringResource(
                                 R.string.card_bill_overdue,

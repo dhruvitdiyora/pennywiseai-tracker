@@ -2,11 +2,11 @@ package com.pennywiseai.tracker.presentation.subscriptions
 
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
-import java.math.BigDecimal
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
 
 class SubscriptionExpenseTotalsTest {
 
@@ -41,6 +41,50 @@ class SubscriptionExpenseTotalsTest {
         )
 
         assertEquals(0, BigDecimal("100").compareTo(totals.monthly.getValue("INR").amount))
+    }
+
+    @Test
+    fun `income plans total on their own, per currency, without any expense`() {
+        val subscriptions = listOf(
+            subscription(1, "100", currency = "INR"),
+            subscription(2, "5000", currency = "INR", direction = SubscriptionDirection.INCOME),
+            subscription(3, "20", currency = "USD", direction = SubscriptionDirection.INCOME),
+            subscription(4, "9", currency = "USD"),
+        )
+
+        val income = incomeSubscriptionTotals(subscriptions, isUnified = false, displayCurrency = "INR", convertedAmounts = emptyMap())
+        val cost = expenseSubscriptionTotals(subscriptions, isUnified = false, displayCurrency = "INR", convertedAmounts = emptyMap())
+
+        // Income: only the two income plans, each in its own currency.
+        assertEquals(setOf("INR", "USD"), income.monthly.keys)
+        assertEquals(0, BigDecimal("5000").compareTo(income.monthly.getValue("INR").amount))
+        assertEquals(0, BigDecimal("20").compareTo(income.monthly.getValue("USD").amount))
+        assertEquals(0, BigDecimal("240").compareTo(income.yearly.getValue("USD").amount))
+        // Cost: only the two expenses; no income leaks in, no currency is merged.
+        assertEquals(0, BigDecimal("100").compareTo(cost.monthly.getValue("INR").amount))
+        assertEquals(0, BigDecimal("9").compareTo(cost.monthly.getValue("USD").amount))
+        assertEquals(0, BigDecimal("108").compareTo(cost.yearly.getValue("USD").amount))
+    }
+
+    @Test
+    fun `unified income total converts like the cost and skips unconverted rows`() {
+        val subscriptions = listOf(
+            subscription(1, "100", currency = "INR"),
+            subscription(2, "10", currency = "USD", direction = SubscriptionDirection.INCOME),
+            subscription(3, "7", currency = "EUR", direction = SubscriptionDirection.INCOME),
+        )
+
+        val income = incomeSubscriptionTotals(
+            subscriptions,
+            isUnified = true,
+            displayCurrency = "INR",
+            // The USD income converts to 800 INR; the EUR one has no rate.
+            convertedAmounts = mapOf(2L to BigDecimal("800")),
+        )
+        val cost = expenseSubscriptionTotals(subscriptions, isUnified = true, displayCurrency = "INR", convertedAmounts = mapOf(2L to BigDecimal("800")))
+
+        assertEquals(0, BigDecimal("800").compareTo(income.monthly.getValue("INR").amount))
+        assertEquals(0, BigDecimal("100").compareTo(cost.monthly.getValue("INR").amount))
     }
 
     @Test

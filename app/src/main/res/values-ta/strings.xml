@@ -317,7 +317,6 @@
     <string name="transactions_filter_original_currency_description">இந்த அசல் நாணயங்களில் பதிவான பரிவர்த்தனைகளை மட்டும் காட்டு.</string>
     <string name="transactions_filter_unified_description">தொகைகள் %1$s ஆக மாற்றிய பின் ஒப்பிடப்படுகின்றன. வரம்பு செயலில் இருக்கும்போது விகிதம் இல்லாத வரிசைகள் விலக்கப்படும்.</string>
     <string name="transactions_filter_native_description">தொகைகள் தேர்ந்தெடுத்த அசல் நாணயத்தில் (%1$s) ஒப்பிடப்படுகின்றன.</string>
-    <string name="transactions_filter_native_currency_note">அசல்-நாணய சில்லுகள் ஒருங்கிணைந்த பயன்முறையில் கிடைக்கும். இங்கு தற்போதைய நாணயத் தேர்வி செயலில் இருக்கும்.</string>
     <string name="transactions_filter_no_currencies">தற்போதைய வடிகட்டிகளுக்கு அசல் நாணயங்கள் இல்லை.</string>
     <string name="transactions_filter_invalid_amount">சரியான எண்ணை உள்ளிடவும்.</string>
     <string name="transactions_filter_negative_amount">தொகைகள் எதிர்மறையாக இருக்க முடியாது.</string>

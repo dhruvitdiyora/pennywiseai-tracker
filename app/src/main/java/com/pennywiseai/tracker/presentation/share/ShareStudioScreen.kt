@@ -68,6 +68,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.periodLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Share
@@ -111,6 +112,7 @@ fun ShareStudioScreen(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     // Only an image the user has seen goes out: with amounts hidden
                     // app-wide, that means after Show preview.
                     enabled = card is ShareCardState.Ready && (revealed || !AmountPrivacy.hidden) && !sharing,

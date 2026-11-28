@@ -48,6 +48,7 @@ import com.pennywiseai.tracker.presentation.settings.glassPanel
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -199,6 +200,7 @@ internal fun FirstRunPrimaryButton(
     trailingIcon: ImageVector? = Icons.AutoMirrored.Rounded.ArrowForward,
 ) {
     Button(
+        colors = pennyWiseWideButtonColors(),
         onClick = { if (!loading) onClick() },
         modifier = modifier
             .fillMaxWidth()

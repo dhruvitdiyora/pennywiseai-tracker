@@ -47,6 +47,7 @@ import com.pennywiseai.tracker.domain.spending.EmiSchedule
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
@@ -302,6 +303,7 @@ fun LoanEventSheet(
                 )
                 val event = candidate()
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = {
                         if (event != null) {
                             onSave(event.copy(uid = java.util.UUID.randomUUID().toString()))

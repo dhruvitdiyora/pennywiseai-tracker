@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -56,8 +57,8 @@ fun ColorScheme.noticeToneColor(tone: NoticeTone): Color = when (tone) {
 /**
  * The one notice / alert card (Home's SMS access, tracking problem, payday, recurring
  * bills, period review, unsorted rows, and any banner like them): a glass card in the
- * standard `surfaceContainerLow`, a tinted [IconTile] lead, title and body, text
- * actions at the end, and a rounded close.
+ * standard `surfaceContainerLow`, a tinted [IconTile] lead, title and body, the main
+ * action as a tonal button (a quieter text action beside it), and a rounded close.
  *
  * Only the icon tile carries the [tone]; the card itself stays neutral so a column of
  * notices doesn't turn into a wall of colour, and the text always reads at AA.
@@ -164,7 +165,9 @@ fun NoticeCard(
                     }
                 }
                 if (actionLabel != null && onAction != null) {
-                    TextButton(onClick = onAction, shapes = ButtonDefaults.shapes()) {
+                    // The main action is a tonal button, so it reads as the thing to
+                    // tap rather than bare text; a secondary one stays text.
+                    FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes()) {
                         Text(actionLabel)
                     }
                 }

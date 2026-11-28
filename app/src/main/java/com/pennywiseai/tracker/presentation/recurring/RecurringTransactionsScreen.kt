@@ -102,6 +102,7 @@ import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -120,12 +121,12 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -173,8 +174,9 @@ fun RecurringTransactionsScreen(
         },
         floatingActionButton = {
             // Shown only at the end of the list so it never rests on a row's amount.
+            // The empty state carries the same action as a button, centred where the eye is.
             AnimatedVisibility(
-                visible = fabVisible,
+                visible = fabVisible && templates.isNotEmpty(),
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut()
             ) {
@@ -198,6 +200,8 @@ fun RecurringTransactionsScreen(
                     icon = Iconax.RefreshCircle,
                     headline = stringResource(R.string.recurring_empty_title),
                     description = stringResource(R.string.recurring_empty_hint),
+                    actionLabel = stringResource(R.string.recurring_fab_label),
+                    onAction = { editing = RecurringFormState(currency = baseCurrency) },
                     mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Receipt, interactive = true) }
                 )
             }
@@ -286,8 +290,7 @@ private fun RecurringFrequency.label(): String = stringResource(
     }
 )
 
-private fun recurringDateFormatter(): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
+private fun recurringDateFormatter(): DateTimeFormatter = AppDates.dateFormatter()
 
 private fun recurringDayOfWeekNames(): List<String> = DayOfWeek.values().map {
     it.getDisplayName(TextStyle.SHORT, Locale.getDefault())
@@ -900,6 +903,7 @@ internal fun RecurringEditorDialog(
             ) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.recurring_cancel)) }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { onSave(state) },
                     enabled = state.isValid,
                     modifier = Modifier

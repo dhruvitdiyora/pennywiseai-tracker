@@ -174,7 +174,6 @@
     <string name="categories_action_cancel">ยกเลิก</string>
     <string name="categories_show_category">แสดงหมวดหมู่</string>
     <string name="categories_hide_category">ซ่อนหมวดหมู่</string>
-    <string name="categories_system_badge">ระบบ</string>
     <string name="categories_msg_system_not_editable">แก้ไขหมวดหมู่ระบบไม่ได้</string>
     <string name="categories_msg_updated">อัปเดตหมวดหมู่แล้ว</string>
     <!-- %1$s = category name -->

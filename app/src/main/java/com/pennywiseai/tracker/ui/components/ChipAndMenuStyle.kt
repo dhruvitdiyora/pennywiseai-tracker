@@ -4,12 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
@@ -74,3 +77,28 @@ fun PennyWiseDropdownMenu(
         content = content,
     )
 }
+
+/**
+ * The fill for every floating action button. `primaryContainer` is the light-grey
+ * tone-85 slab under a monochrome (Dynamic) palette in dark, and FABs glared on
+ * every list; `secondaryContainer` is Material's tonal fill and stays calm in both
+ * themes and every palette. Pair it with [pennyWiseFabContentColor].
+ */
+val pennyWiseFabContainerColor: Color
+    @Composable get() = MaterialTheme.colorScheme.secondaryContainer
+
+/** The glyph and label colour on [pennyWiseFabContainerColor]. */
+val pennyWiseFabContentColor: Color
+    @Composable get() = MaterialTheme.colorScheme.onSecondaryContainer
+
+/**
+ * Colours for a full-width call to action (Share, Settle, Pay, Apply…). A solid
+ * `primary` slab across the screen is pure white in dark and pure black in light
+ * under a monochrome palette; the tonal fill keeps the action clear without the
+ * glare. Small inline buttons keep Material's default.
+ */
+@Composable
+fun pennyWiseWideButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)

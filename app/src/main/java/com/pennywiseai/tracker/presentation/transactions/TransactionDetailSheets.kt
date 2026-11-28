@@ -50,6 +50,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
@@ -244,6 +245,7 @@ internal fun TxnDetailMarkAsLoanSheet(
 
             // Confirm button
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = {
                     onConfirm(
                         personName.trim(),

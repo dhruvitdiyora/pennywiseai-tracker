@@ -75,7 +75,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
@@ -439,11 +439,11 @@ private fun PersonHeader(
     }
 }
 
-/** What this person nets to in one currency: owed to you is the income colour, what you owe the expense colour. */
+/** What this person nets to in one currency: owed to you is the income colour, what you owe the debt colour. */
 @Composable
 private fun NetBalancePill(currency: String, amount: BigDecimal) {
     val positive = amount.signum() > 0
-    val color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense
+    val color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt
     Surface(
         shape = CircleShape,
         color = color.copy(alpha = Dimensions.Alpha.tonalIconContainer),
@@ -497,7 +497,7 @@ private fun PersonBalanceRows(state: PersonDetailUiState) {
                         BalanceFigure(
                             label = stringResource(R.string.home_loans_label_you_owe),
                             amount = CurrencyFormatter.formatCurrency(borrowed, currency),
-                            color = MaterialTheme.colorScheme.expense,
+                            color = MaterialTheme.colorScheme.debt,
                             alignEnd = true,
                         )
                     }

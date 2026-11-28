@@ -66,6 +66,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SettledCheck
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.forPicker
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -74,6 +75,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.Instant
 import java.time.LocalDate
@@ -139,7 +141,7 @@ internal fun AddReviewCard(
                         ) {
                             Text(stringResource(R.string.chat_cancel))
                         }
-                        Button(onClick = onConfirm, enabled = enabled && selected > 0, modifier = Modifier.weight(1f), shapes = ButtonDefaults.shapes()) {
+                        Button(colors = pennyWiseWideButtonColors(), onClick = onConfirm, enabled = enabled && selected > 0, modifier = Modifier.weight(1f), shapes = ButtonDefaults.shapes()) {
                             Text(
                                 if (rows.size == 1) stringResource(R.string.chat_action_add)
                                 else pluralStringResource(R.plurals.chat_action_add_count, selected, selected)
@@ -334,6 +336,7 @@ private fun ReviewRowEditSheet(
                 }
             }
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = {
                     // A balance moves by the raw amount, so an account only keeps a row in its own currency.
                     val linked = keepAccount && currency == draft.currency
@@ -378,4 +381,4 @@ private fun ReviewRowEditSheet(
 }
 
 // Built on each use: one built once keeps the language the app started in.
-private val DATE get() = DateTimeFormatter.ofPattern("d MMM yyyy")
+private val DATE get() = AppDates.dateFormatter()

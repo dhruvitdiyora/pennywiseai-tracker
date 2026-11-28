@@ -159,7 +159,6 @@
     <string name="categories_action_cancel">રદ કરો</string>
     <string name="categories_show_category">શ્રેણી બતાવો</string>
     <string name="categories_hide_category">શ્રેણી છુપાવો</string>
-    <string name="categories_system_badge">સિસ્ટમ</string>
     <string name="categories_msg_system_not_editable">સિસ્ટમ શ્રેણીઓ સંપાદિત કરી શકાતી નથી</string>
     <string name="categories_msg_updated">શ્રેણી સફળતાપૂર્વક અપડેટ થઈ</string>
     <string name="categories_msg_already_exists">શ્રેણી \'%1$s\' પહેલેથી અસ્તિત્વમાં છે</string>

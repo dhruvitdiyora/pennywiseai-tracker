@@ -85,10 +85,11 @@ import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -110,6 +111,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -119,8 +121,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -201,10 +201,7 @@ internal fun subscriptionDueStatus(
 }
 
 private fun formatSubscriptionDate(date: LocalDate): String =
-    date.format(
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-            .withLocale(Locale.getDefault())
-    )
+    date.format(AppDates.dateFormatter())
 
 /**
  * The short date shown on a row ("Mar 27"). A date in another year keeps its
@@ -338,8 +335,8 @@ fun SubscriptionsScreen(
             ) {
                 FloatingActionButton(
                     onClick = onAddSubscriptionClick,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = pennyWiseFabContainerColor,
+                    contentColor = pennyWiseFabContentColor
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
@@ -385,9 +382,25 @@ fun SubscriptionsScreen(
                             convertedAmounts = uiState.convertedAmounts
                         )
                     }
+                    // Income plans are totalled on their own, never into the cost.
+                    val incomeTotals = remember(
+                        uiState.activeSubscriptions,
+                        uiState.isUnifiedMode,
+                        uiState.displayCurrency,
+                        uiState.convertedAmounts
+                    ) {
+                        incomeSubscriptionTotals(
+                            subscriptions = uiState.activeSubscriptions,
+                            isUnified = uiState.isUnifiedMode,
+                            displayCurrency = uiState.displayCurrency,
+                            convertedAmounts = uiState.convertedAmounts
+                        )
+                    }
                     TotalSubscriptionsSummary(
                         totals = expenseTotals,
-                        activeCount = uiState.activeSubscriptions.size,
+                        incomeTotals = incomeTotals,
+                        // The same count as Home's card: bills, not income plans.
+                        activeCount = uiState.activeSubscriptions.count { it.direction == SubscriptionDirection.EXPENSE },
                         paidThisCycleCount = uiState.paidThisCycleCount,
                         fallbackCurrency = uiState.displayCurrency ?: "INR"
                     )
@@ -432,13 +445,21 @@ fun SubscriptionsScreen(
                 }
             }
 
-            // Active Subscriptions (staggered 50ms per item, starting at 50ms)
-            if (uiState.activeSubscriptions.isNotEmpty()) {
-                item {
-                    SectionHeaderV2(title = stringResource(R.string.subscriptions_active_section))
+            // Active Subscriptions (staggered 50ms per item, starting at 50ms). Income
+            // plans (an allowance, rent received) get their own section: they are
+            // not part of the cost above, so they shouldn't sit among the costs.
+            val (incomePlans, costPlans) = uiState.activeSubscriptions
+                .partition { it.direction == SubscriptionDirection.INCOME }
+            listOf(
+                costPlans to R.string.subscriptions_active_section,
+                incomePlans to R.string.subscriptions_income_section,
+            ).forEach { (plans, titleRes) ->
+                if (plans.isEmpty()) return@forEach
+                item(key = "section-$titleRes") {
+                    SectionHeaderV2(title = stringResource(titleRes))
                 }
                 itemsIndexed(
-                    items = uiState.activeSubscriptions,
+                    items = plans,
                     key = { _, item -> item.id }
                 ) { index, subscription ->
                     StaggeredEntrance(delayMs = staggerDelayMs(index), skip = hasAnimated, modifier = Modifier.animateItem()) {
@@ -730,6 +751,7 @@ private fun EndedSubscriptionItem(
 @Composable
 private fun TotalSubscriptionsSummary(
     totals: SubscriptionExpenseTotals,
+    incomeTotals: SubscriptionExpenseTotals,
     activeCount: Int,
     paidThisCycleCount: Int,
     fallbackCurrency: String,
@@ -767,14 +789,6 @@ private fun TotalSubscriptionsSummary(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconTile(
-                icon = Iconax.VideoPlay,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = Spacing.sm),
-                size = Dimensions.Icon.list,
-                glyphSize = Dimensions.Icon.inline
-            )
         }
 
         Spacer(modifier = Modifier.height(Spacing.md))
@@ -809,6 +823,21 @@ private fun TotalSubscriptionsSummary(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+            )
+        }
+
+        // The tiles are the cost only. What income plans bring in gets its own
+        // line, per currency, so the green "+" rows below don't look counted.
+        val incomeMonthly = incomeTotals.monthly.filterValues { it.amount.signum() != 0 }
+        if (incomeMonthly.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            Text(
+                text = stringResource(
+                    R.string.subscriptions_income_note,
+                    CurrencyFormatter.formatByCurrency(incomeMonthly, signPrefix = "+", fallbackCurrency = fallbackCurrency)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.income
             )
         }
     }
@@ -1016,10 +1045,17 @@ internal fun SwipeableSubscriptionItem(
                     onClick = onTap,
                     contentPadding = Dimensions.Padding.none
                 ) {
+                    val progressLine = paymentsProgress(subscription, loanEvents)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(Dimensions.Padding.content),
+                            .padding(
+                                start = Dimensions.Padding.content,
+                                end = Dimensions.Padding.content,
+                                top = Dimensions.Padding.content,
+                                // The progress line below takes the bottom edge.
+                                bottom = if (progressLine != null) Spacing.xs else Dimensions.Padding.content,
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1039,8 +1075,10 @@ internal fun SwipeableSubscriptionItem(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = merchantDisplay(subscription.merchantName)
-                                    ?: subscription.merchantName,
+                                // A leading emoji ("🏠 Home loan") is already the avatar's
+                                // job; in the text it only pushed the name over.
+                                text = (merchantDisplay(subscription.merchantName) ?: subscription.merchantName)
+                                    .withoutLeadingSymbols(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 2,
@@ -1154,58 +1192,6 @@ internal fun SwipeableSubscriptionItem(
                                     )
                                 }
                             }
-                            // Its own line: as a pill it never fit the one-line row
-                            // above, so a plan's progress was always left out.
-                            paymentsProgress(subscription, loanEvents)?.let { progress ->
-                                // One line, shrinking to fit: it carries an amount,
-                                // which is never cut off, and the row stays at most
-                                // name + pills + this line. On an EMI plan the line is
-                                // the visible way into the schedule (the row tap marks
-                                // it paid), so it reads as a link.
-                                val scheduleLabel = stringResource(R.string.subscriptions_menu_emi_schedule)
-                                val lineColor = if (emiPlan != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = Spacing.xxs)
-                                        .then(
-                                            if (emiPlan != null) {
-                                                Modifier
-                                                    .clip(CircleShape)
-                                                    .clickable(onClickLabel = scheduleLabel, role = Role.Button) {
-                                                        showSchedule = true
-                                                    }
-                                            } else {
-                                                Modifier
-                                            }
-                                        ),
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                    // Top: on a wrapped line the icon stays beside the first line.
-                                    verticalAlignment = Alignment.Top,
-                                ) {
-                                    // Every progress line carries the icon, so plan rows match.
-                                    Icon(
-                                        imageVector = Iconax.Calendar,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(Dimensions.Icon.small),
-                                        tint = lineColor,
-                                    )
-                                    // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
-                                    // the figure the line is there to show.
-                                    Text(
-                                        text = progress,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = lineColor,
-                                        maxLines = 2,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            }
                         }
 
                         // Capped below the content column, so a long figure shrinks
@@ -1309,6 +1295,63 @@ internal fun SwipeableSubscriptionItem(
                                     destructive = true
                                 )
                             }
+                        }
+                    }
+                    // Its own line under the whole row, from the name's edge to the
+                    // card's: inside the name column it wrapped and cut its figure
+                    // ("... prin..") beside the amount and menu.
+                    progressLine?.let { progress ->
+                        // One line, shrinking to fit: it carries an amount,
+                        // which is never cut off, and the row stays at most
+                        // name + pills + this line. On an EMI plan the line is
+                        // the visible way into the schedule (the row tap marks
+                        // it paid), so it reads as a link.
+                        val scheduleLabel = stringResource(R.string.subscriptions_menu_emi_schedule)
+                        val lineColor = if (emiPlan != null) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = Dimensions.Padding.content + Dimensions.Icon.avatarLarge + Spacing.md,
+                                    end = Dimensions.Padding.content,
+                                    bottom = Dimensions.Padding.content,
+                                )
+                                .then(
+                                    if (emiPlan != null) {
+                                        Modifier
+                                            .clip(CircleShape)
+                                            .clickable(onClickLabel = scheduleLabel, role = Role.Button) {
+                                                showSchedule = true
+                                            }
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            // Top: on a wrapped line the icon stays beside the first line.
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            // Every progress line carries the icon, so plan rows match.
+                            Icon(
+                                imageVector = Iconax.Calendar,
+                                contentDescription = null,
+                                modifier = Modifier.size(Dimensions.Icon.small),
+                                tint = lineColor,
+                            )
+                            // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
+                            // the figure the line is there to show.
+                            Text(
+                                text = progress,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = lineColor,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -1788,3 +1831,7 @@ private fun SubscriptionItemSkeleton(
 ) {
     TransactionItemSkeleton(modifier = modifier)
 }
+
+/** The name without leading emoji, symbols and spaces; unchanged if nothing else is left. */
+internal fun String.withoutLeadingSymbols(): String =
+    dropWhile { !it.isLetterOrDigit() }.ifBlank { this }

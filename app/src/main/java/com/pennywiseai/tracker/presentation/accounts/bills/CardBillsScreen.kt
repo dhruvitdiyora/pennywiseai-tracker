@@ -43,6 +43,7 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SHORT_DATE
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -264,6 +265,7 @@ private fun CurrentBillCard(
             }
             if (onPay != null) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onPay,
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier
@@ -319,9 +321,10 @@ private fun PastBillRow(bill: CardStatement, today: LocalDate, position: ListIte
                 text = when {
                     bill.amount.signum() == 0 -> stringResource(R.string.card_bills_nothing_billed)
                     bill.isPaid -> stringResource(R.string.card_bills_paid_in_full)
+                    // Just what is left: "Paid X · Y left" wrapped an orphan word
+                    // beside the bill amount, which already says the total.
                     else -> stringResource(
-                        R.string.card_bills_paid_left,
-                        CurrencyFormatter.formatCurrency(bill.paid, bill.currency),
+                        R.string.card_bills_left,
                         CurrencyFormatter.formatCurrency(bill.remaining, bill.currency),
                     )
                 },

@@ -45,6 +45,8 @@ import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.PeriodFilterChip
+import com.pennywiseai.tracker.ui.components.cards.glassSurface
+import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
@@ -143,12 +145,22 @@ private fun AnalyticsMoreFiltersRow(
         targetValue = if (expanded) 180f else 0f,
         label = "analytics_more_filters_chevron",
     )
+    // The same glass pill as Transactions' "More Filters", not a bare row.
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+            .glassSurface(
+                shape = CircleShape,
+                blurEffects = LocalBlurEffects.current,
+                tint = if (active) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
+            )
+            .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+            .padding(horizontal = Spacing.md, vertical = Spacing.smd),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -246,8 +258,10 @@ internal fun AnalyticsChartTypePill(
         // Keeps the drawn pill small while the touch target reaches 48dp.
         modifier = modifier.minimumInteractiveComponentSize(),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        // Tonal: the accent container was a light-grey slab in dark under a
+        // monochrome palette. The chevron says it opens a list.
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.xs),
@@ -263,6 +277,11 @@ internal fun AnalyticsChartTypePill(
                 text = chartType.fullLabel(),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
+            )
+            Icon(
+                imageVector = Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.size(Dimensions.Icon.small),
             )
         }
     }

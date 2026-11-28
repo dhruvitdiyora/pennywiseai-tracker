@@ -52,6 +52,9 @@ fun TransactionTotalsCard(
     // The figures were converted across currencies, so they are approximate:
     // each is shown as "est. …". Only for callers that already convert.
     isEstimated: Boolean = false,
+    // The money-in tile's label: "Income" by default; a credit card passes
+    // "Payments & refunds", since nothing coming into a card is income.
+    incomeLabel: String? = null,
     modifier: Modifier = Modifier
 ) {
     val incomeAlpha by animateFloatAsState(
@@ -81,19 +84,16 @@ fun TransactionTotalsCard(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.BottomEnd
     ) {
-        // A glass pill (GlassCard.kt recipe): the tiles' outer corners
-        // (Spacing.lg) plus the card padding (Spacing.sm) give the concentric
-        // outer radius.
+        // The tiles sit on the page as one connected group, each its own glass
+        // surface (outer corners round, inner seams tight): a glass pill around
+        // tinted tiles was a card inside a card.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (hasCurrencyPill) Modifier.padding(bottom = Spacing.lg) else Modifier)
-                .txnGlass(RoundedCornerShape(Spacing.xl))
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Spacing.sm)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 if (title != null) {
                     Text(
@@ -109,7 +109,7 @@ fun TransactionTotalsCard(
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val tiles = buildList {
-                    add(TotalTileData(Iconax.ImportArrow01, stringResource(R.string.txn_totals_income),
+                    add(TotalTileData(Iconax.ImportArrow01, incomeLabel ?: stringResource(R.string.txn_totals_income),
                         CurrencyFormatter.formatCurrency(income, currency), MaterialTheme.colorScheme.income, incomeAlpha, isEstimated))
                     add(TotalTileData(Iconax.ExportArrow01, stringResource(R.string.txn_totals_expenses),
                         CurrencyFormatter.formatCurrency(expenses, currency), MaterialTheme.colorScheme.spending, expenseAlpha, isEstimated))
@@ -284,13 +284,6 @@ private fun CurrencyPickerPill(
     }
 }
 
-/** A total's tile: a quiet tonal wash over the glass pill. */
-@Composable
-private fun totalsTileColor(): androidx.compose.ui.graphics.Color =
-    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = TOTALS_TILE_ALPHA)
-
-private const val TOTALS_TILE_ALPHA = 0.55f
-
 enum class ExtraTotalKind { CREDIT, TRANSFER, INVESTMENT }
 
 data class ExtraTotal(val kind: ExtraTotalKind, val amount: BigDecimal)
@@ -331,7 +324,7 @@ private fun tileShape(top: Boolean, bottom: Boolean, start: Boolean, end: Boolea
 private fun TotalTile(tile: TotalTileData, shape: RoundedCornerShape, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .background(color = totalsTileColor(), shape = shape)
+            .txnGlass(shape)
             .padding(Spacing.sm),
         contentAlignment = Alignment.Center
     ) {

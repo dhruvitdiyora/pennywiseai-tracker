@@ -43,6 +43,7 @@ import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -294,6 +295,7 @@ internal fun RecurringSuggestionSheet(
             Spacer(Modifier.height(Spacing.lg))
 
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = { amount?.let { closeThen { onTrack(it) } } },
                 enabled = amount != null,
                 modifier = Modifier

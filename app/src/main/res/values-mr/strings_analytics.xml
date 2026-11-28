@@ -159,7 +159,6 @@
     <string name="categories_action_cancel">रद्द करा</string>
     <string name="categories_show_category">श्रेणी दाखवा</string>
     <string name="categories_hide_category">श्रेणी लपवा</string>
-    <string name="categories_system_badge">सिस्टम</string>
     <string name="categories_msg_system_not_editable">सिस्टम श्रेणी संपादित करता येत नाहीत</string>
     <string name="categories_msg_updated">श्रेणी यशस्वीरित्या अपडेट केली</string>
     <string name="categories_msg_already_exists">श्रेणी \'%1$s\' आधीच अस्तित्वात आहे</string>

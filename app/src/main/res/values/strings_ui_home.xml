@@ -8,7 +8,7 @@
     <!-- Accent-coloured section header above the latest transactions. -->
     <string name="home_recent_title">Recent</string>
 
-    <!-- Unit beside the subscriptions total, e.g. "₹198 / MONTH" (shown upper-case). -->
+    <!-- Unit beside the subscriptions total, e.g. "₹198 / month". -->
     <string name="home_subscriptions_per_month">/ month</string>
 
     <!-- "Saved" figure (income minus spending) in the expanded summary card. -->

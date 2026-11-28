@@ -10,11 +10,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -97,11 +95,11 @@ import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
-import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -128,7 +126,6 @@ import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /*
@@ -218,28 +215,28 @@ internal fun TxnDetailReadOnlyBody(
         // A split bill (#346) is already on Loans, one share per person, so it
         // can't also be marked as a loan.
         val showLoanRow = loan != null || transaction.lentSharesTotal == null
-        GroupedList {
-            if (showLoanRow) {
-                TxnDetailLoanRow(
-                    transaction = transaction,
-                    position = ListItemPosition.Top,
-                    loan = loan,
-                    onMark = { viewModel.showMarkAsLoanSheet() },
-                    onOpen = onNavigateToLoanDetail,
-                    onUnmark = onUnmarkLoanClick
-                )
-            }
-            // Exclude from analytics (#451). The switch carries its own
-            // semantics; the row tap is the single toggle handler.
-            PreferenceSwitch(
-                title = stringResource(R.string.txn_detail_exclude_analytics_title),
-                subtitle = stringResource(R.string.txn_detail_exclude_analytics_subtitle),
-                checked = transaction.excludedFromAnalytics,
-                onCheckedChange = { viewModel.setExcludedFromAnalytics(it) },
-                position = if (showLoanRow) ListItemPosition.Bottom else ListItemPosition.Single,
-                leadingIcon = { TxnDetailIcon(Iconax.Chart2) }
+        // Each its own card with the page's gap, like "What was this?" above: as a
+        // grouped pair they nearly touched under a wider gap.
+        if (showLoanRow) {
+            TxnDetailLoanRow(
+                transaction = transaction,
+                position = ListItemPosition.Single,
+                loan = loan,
+                onMark = { viewModel.showMarkAsLoanSheet() },
+                onOpen = onNavigateToLoanDetail,
+                onUnmark = onUnmarkLoanClick
             )
         }
+        // Exclude from analytics (#451). The switch carries its own
+        // semantics; the row tap is the single toggle handler.
+        PreferenceSwitch(
+            title = stringResource(R.string.txn_detail_exclude_analytics_title),
+            subtitle = stringResource(R.string.txn_detail_exclude_analytics_subtitle),
+            checked = transaction.excludedFromAnalytics,
+            onCheckedChange = { viewModel.setExcludedFromAnalytics(it) },
+            position = ListItemPosition.Single,
+            leadingIcon = { TxnDetailIcon(Iconax.Chart2) }
+        )
 
         receiptUri?.let { uri ->
             // A PDF opens in the phone's PDF viewer; a photo opens full screen here. With no
@@ -306,14 +303,13 @@ internal fun TxnDetailReadOnlyBody(
         // Share a plain-text summary: merchant, amount, date and category only —
         // never account numbers or the SMS body.
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = {
                 val text = context.getString(
                     R.string.txn_detail_share_text,
                     merchantTitle,
                     transaction.formatAmount(),
-                    transaction.dateTime.format(
-                        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-                    ),
+                    transaction.dateTime.format(AppDates.dateTimeFormatter()),
                     transaction.category
                 )
                 runCatching {

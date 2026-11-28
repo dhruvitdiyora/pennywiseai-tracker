@@ -43,6 +43,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.evaluateNumberExpression
 import com.pennywiseai.tracker.ui.components.formatNumberPadResult
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.ArrowLeft02
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -116,6 +117,7 @@ internal fun UpdateBalanceDialog(
                     Text(stringResource(R.string.account_update_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { result?.let(onConfirm) },
                     enabled = result != null,
                     modifier = Modifier
@@ -260,6 +262,7 @@ internal fun UpdateCreditCardDialog(
                     )
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = {
                         if (step == 1) {
                             step = 2

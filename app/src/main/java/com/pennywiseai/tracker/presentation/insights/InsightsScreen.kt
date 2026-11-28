@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.insights.Insight
 import com.pennywiseai.tracker.domain.insights.InsightAction
+import com.pennywiseai.tracker.domain.insights.InsightFact
 import com.pennywiseai.tracker.domain.insights.InsightRules
 import com.pennywiseai.tracker.domain.insights.InsightSeverity
 import com.pennywiseai.tracker.domain.review.CycleTotal
@@ -71,9 +73,17 @@ import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.chromaticOr
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Card
+import com.pennywiseai.tracker.ui.icons.iconax.Clock
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.FavoriteChart
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -308,25 +318,32 @@ private fun PeriodSummaryCard(state: InsightsUiState) {
         val subscriptions = state.subscriptionsMonthly
         val runway = state.runway
         if (income != null || subscriptions != null || runway != null) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
+            val figures = buildList {
                 if (income != null && review != null) {
                     val saved = income - review.spent
-                    Figure(stringResource(R.string.insights_income), CurrencyFormatter.formatCurrency(income, currency))
-                    Figure(stringResource(R.string.insights_saved), CurrencyFormatter.formatCurrency(saved, currency))
-                    Figure(
-                        stringResource(R.string.insights_savings_rate),
-                        percent(InsightRules.savingsPercent(saved, income)),
-                    )
+                    add(stringResource(R.string.insights_income) to CurrencyFormatter.formatCurrency(income, currency))
+                    add(stringResource(R.string.insights_saved) to CurrencyFormatter.formatCurrency(saved, currency))
+                    add(stringResource(R.string.insights_savings_rate) to percent(InsightRules.savingsPercent(saved, income)))
                 }
-                subscriptions?.let {
-                    Figure(stringResource(R.string.insights_subscriptions_monthly), it.format())
-                }
-                runway?.let {
-                    Figure(stringResource(R.string.insights_runway), runwayLength(it.months, it.lowConfidence))
+                subscriptions?.let { add(stringResource(R.string.insights_subscriptions_monthly) to it.format()) }
+                runway?.let { add(stringResource(R.string.insights_runway) to runwayLength(it.months, it.lowConfidence)) }
+            }
+            // A two-column grid, so every figure starts on the same column line
+            // (a flow row let each wrap wherever its width ran out).
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                figures.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+                    ) {
+                        pair.forEach { (label, value) ->
+                            Box(Modifier.weight(1f)) { Figure(label, value) }
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -353,10 +370,16 @@ private fun Figure(label: String, value: String) {
     }
 }
 
-/** A bar per cycle, this one in the accent; each bar reads its figure to a screen reader. */
+/**
+ * A bar per cycle with its figure on top, labelled by the month the cycle ends in
+ * (a cycle that starts in late October is November's). This one is in the heat
+ * hue, the others a lighter shade of it: solid grey/primary bars were black slabs
+ * under a monochrome palette. Each bar reads its figure to a screen reader.
+ */
 @Composable
 private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
     val highest = cycles.maxOf { it.spent }
+    val barHue = chromaticOr(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.warning)
     Text(
         text = stringResource(R.string.insights_last_cycles),
         style = MaterialTheme.typography.titleSmall,
@@ -377,6 +400,13 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                     .semantics(mergeDescendants = true) { contentDescription = spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                Text(
+                    text = CurrencyFormatter.formatAbbreviated(cycle.spent.toDouble(), currency),
+                    style = PennyWiseText.chartLabel,
+                    color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = Spacing.xxs),
+                )
                 Box(
                     modifier = Modifier.fillMaxWidth().height(Dimensions.Component.reviewBarHeight),
                     contentAlignment = Alignment.BottomCenter,
@@ -386,14 +416,13 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                             .fillMaxWidth()
                             .fillMaxHeight(fraction.coerceAtLeast(MIN_BAR_FRACTION))
                             .background(
-                                if (current) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                barHue.copy(alpha = if (current) 1f else PAST_CYCLE_ALPHA),
                                 MaterialTheme.shapes.extraSmall,
                             ),
                     )
                 }
                 Text(
-                    text = cycle.start.format(AppDates.pattern("MMM")),
+                    text = cycle.end.format(AppDates.pattern("MMM")),
                     style = PennyWiseText.chartLabel,
                     color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -432,6 +461,27 @@ internal fun severityStyle(severity: InsightSeverity): Pair<ImageVector, Color> 
 }
 
 /**
+ * An insight's own icon (what it is about: a budget, a card, a bill…) in its
+ * severity's colour. The section header keeps the severity glyph; a column of
+ * identical warning triangles under it said nothing about each row.
+ */
+@Composable
+internal fun insightStyle(insight: Insight): Pair<ImageVector, Color> {
+    val color = severityStyle(insight.severity).second
+    val icon = when (insight.fact) {
+        is InsightFact.BudgetOver, is InsightFact.BudgetPace, is InsightFact.BudgetsOnTrack -> Iconax.WalletMoney
+        is InsightFact.CategorySpike -> Iconax.StatusUp
+        is InsightFact.SavingsRate -> Iconax.FavoriteChart
+        is InsightFact.LargeTransaction -> Iconax.Receipt1
+        is InsightFact.PriceChange -> Iconax.Tag
+        is InsightFact.CardUtilisation -> Iconax.Card
+        is InsightFact.MoneyLasts -> Iconax.Clock
+        is InsightFact.BillsDue -> Iconax.Calendar
+    }
+    return icon to color
+}
+
+/**
  * The headline alone until tapped; then why, the figures behind it, and the one
  * thing to do about it. [secondaryLabel] dismisses or brings back.
  */
@@ -448,7 +498,7 @@ internal fun InsightCard(
     dismissed: Boolean = false,
 ) {
     val text = insightText(insight)
-    val (icon, severityColor) = severityStyle(insight.severity)
+    val (icon, severityColor) = insightStyle(insight)
     // A dismissed card is muted and says so, so it can't pass for an active one.
     val color = if (dismissed) MaterialTheme.colorScheme.onSurfaceVariant else severityColor
     val stateLabel = stringResource(if (expanded) R.string.insights_collapse else R.string.insights_expand)
@@ -562,3 +612,6 @@ private const val HEADS_UP_SHOWN = 3
 
 /** A cycle with almost nothing still shows a sliver, so it doesn't read as missing data. */
 private const val MIN_BAR_FRACTION = 0.02f
+
+/** Past cycles' bars: a lighter shade of this cycle's hue. */
+private const val PAST_CYCLE_ALPHA = 0.4f

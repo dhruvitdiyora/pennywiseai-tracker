@@ -51,6 +51,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.displayName
 import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Gallery
@@ -377,6 +378,7 @@ internal fun EditAccountSheet(
                     Text(stringResource(R.string.accounts_action_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = {
                         val balance = balanceText.toBigDecimalOrNull() ?: BigDecimal.ZERO
                         val creditLimit = if (isCreditForm) {

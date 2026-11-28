@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -29,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FilterAltOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -37,7 +37,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -50,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
@@ -63,16 +63,16 @@ import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
-import com.pennywiseai.tracker.presentation.add.addFieldColors
 import com.pennywiseai.tracker.presentation.common.AccountOption
 import com.pennywiseai.tracker.presentation.common.AmountRangeError
 import com.pennywiseai.tracker.presentation.common.TimePeriod
+import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomDateRangePickerDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
-import com.pennywiseai.tracker.ui.components.TiledIconBackground
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.profileIcon
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
@@ -80,7 +80,6 @@ import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -135,6 +134,9 @@ internal fun TransactionFiltersSheet(
     onApply: (TransactionFilterDraft) -> TransactionFilterDraftValidation,
     onDismiss: () -> Unit,
     amountSliderMax: BigDecimal? = null,
+    // The page's period chips show a cycle that doesn't start on the 1st as its
+    // dates; the sheet names the same periods the same way.
+    budgetCycleStartDay: Int = 1,
 ) {
     var draft by remember(initialDraft) { mutableStateOf(initialDraft) }
     var validation by remember { mutableStateOf<TransactionFilterDraftValidation?>(null) }
@@ -179,6 +181,9 @@ internal fun TransactionFiltersSheet(
                     // its Period header. Only a tap (Enter) focuses something.
                     .focusProperties { onEnter = { if (requestedFocusDirection != FocusDirection.Enter) cancelFocusChange() } }
                     .focusGroup()
+                    // Scrolled content stops at the header's edge instead of
+                    // showing a half-cut line under the subtitle.
+                    .clipToBounds()
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -193,7 +198,7 @@ internal fun TransactionFiltersSheet(
                     ) {
                         TimePeriod.entries.forEach { period ->
                             ChoiceChip(
-                                label = period.label,
+                                label = period.chipLabel(budgetCycleStartDay, null, period.label),
                                 selected = draft.period == period,
                                 onClick = {
                                     if (period == TimePeriod.CUSTOM) {
@@ -361,8 +366,10 @@ internal fun TransactionFiltersSheet(
                     }
                 }
 
-                FilterSection(title = stringResource(R.string.transactions_filter_original_currency)) {
-                    if (unifiedMode) {
+                // Only in unified mode, where it has chips to pick. Outside it the
+                // section was a title over a note with no control.
+                if (unifiedMode) {
+                    FilterSection(title = stringResource(R.string.transactions_filter_original_currency)) {
                         FilterDescription(
                             stringResource(R.string.transactions_filter_original_currency_description)
                         )
@@ -399,8 +406,6 @@ internal fun TransactionFiltersSheet(
                                 }
                             }
                         }
-                    } else {
-                        FilterDescription(stringResource(R.string.transactions_filter_native_currency_note))
                     }
                 }
 
@@ -480,6 +485,7 @@ internal fun TransactionFiltersSheet(
                     Text(stringResource(R.string.transactions_filter_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = { validation = onApply(draft) },
                     shape = CircleShape,
                     modifier = Modifier
@@ -501,8 +507,9 @@ internal fun TransactionFiltersSheet(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
+                    // Not the circling arrows: that is Sync's glyph on Home.
                     Icon(
-                        Iconax.RefreshArrow01,
+                        Icons.Rounded.FilterAltOff,
                         contentDescription = stringResource(R.string.transactions_filter_reset),
                     )
                 }
@@ -816,9 +823,8 @@ private fun AccountFilterCard(
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
-        if (bankName != null) {
-            TiledIconBackground(merchantName = bankName, modifier = Modifier.matchParentSize())
-        }
+        // Plain, like "All accounts" beside it: the tiled logo backdrop was busy
+        // behind the name. The logo avatar already says which bank.
         Row(
             modifier = Modifier
                 .fillMaxWidth()

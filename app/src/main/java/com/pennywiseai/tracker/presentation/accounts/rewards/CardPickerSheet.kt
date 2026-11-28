@@ -72,6 +72,7 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -662,6 +663,7 @@ private fun SetupScaffold(
                 Text(stringResource(R.string.card_setup_change))
             }
             Button(
+                colors = pennyWiseWideButtonColors(),
                 onClick = onConfirm,
                 enabled = confirmEnabled,
                 modifier = Modifier

@@ -6,11 +6,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -24,11 +30,14 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 /** Diameter of one tiled mark — big enough to read as a pattern, not as noise. */
 private val TILE_ICON_SIZE = Dimensions.Icon.avatarLarge + Spacing.sm
 
+/** Where, as a fraction of the card's height, the watermark has faded out completely. */
+private const val TILE_FADE_END = 0.6f
+
 /** The pattern is tilted so it reads as a texture rather than a spreadsheet grid. */
 private const val TILE_ROTATION_DEGREES = -20f
 
-/** Gap between marks, as a fraction of the mark size. */
-private const val TILE_GAP_FRACTION = 0.4f
+/** Gap between marks, as a fraction of the mark size: airy, so it reads as texture. */
+private const val TILE_GAP_FRACTION = 0.9f
 
 /**
  * Faint but visible — twice the quiet `decorativeWatermark` so the brand is
@@ -74,6 +83,16 @@ fun TiledIconBackground(
             modifier = modifier
                 .fillMaxSize()
                 .clipToBounds()
+                // Strongest at the top edge, gone before the card's lower half, so the
+                // headline figure and the name over it never compete with the marks.
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush = Brush.verticalGradient(0f to Color.Black, TILE_FADE_END to Color.Transparent),
+                        blendMode = BlendMode.DstIn,
+                    )
+                }
                 .clearAndSetSemantics { }
         ) {
             val sizePx = iconSize.toPx()

@@ -56,6 +56,7 @@ fun LoanOverflowDialog(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = onCountAsOwn,
                     modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),

@@ -90,7 +90,7 @@ internal fun HomeInsightsSection(
             val showCurrency = insights.any { it.currency != homeCurrency }
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
                 insights.forEach { insight ->
-                    val (icon, color) = com.pennywiseai.tracker.presentation.insights.severityStyle(insight.severity)
+                    val (icon, color) = com.pennywiseai.tracker.presentation.insights.insightStyle(insight)
                     // Without section headers here, the icon says how much it matters: "Needs attention, …".
                     Row(
                         modifier = Modifier.semantics(mergeDescendants = true) {},

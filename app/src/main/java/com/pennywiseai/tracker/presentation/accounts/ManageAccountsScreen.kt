@@ -78,7 +78,6 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHos
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
-import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
@@ -103,7 +102,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
-import com.pennywiseai.tracker.ui.icons.iconax.HierarchySquare3
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
@@ -288,11 +286,14 @@ fun ManageAccountsScreen(
                 actionContent = {
                     // Show Merge only when there are at least 2 accounts to choose between.
                     if (uiState.accounts.size >= 2) {
-                        PeopleTonalActionButton(
+                        // Words: the merge glyph alone didn't say what it does.
+                        TextButton(
                             onClick = { showMergeSheet = true },
-                            icon = Iconax.HierarchySquare3,
-                            contentDescription = stringResource(R.string.merge_accounts_title),
-                        )
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.padding(end = Dimensions.Padding.content),
+                        ) {
+                            Text(stringResource(R.string.manage_accounts_merge_action))
+                        }
                     }
                 },
                 hazeState = hazeState

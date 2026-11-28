@@ -189,6 +189,8 @@
 
     <!-- Transaction totals card -->
     <string name="txn_totals_income">Income</string>
+    <!-- The money-in tile on a credit card's detail: bill payments and refunds, not income. -->
+    <string name="txn_totals_card_credits">Payments &amp; refunds</string>
     <string name="txn_totals_expense">Expense</string>
     <string name="txn_totals_expenses">Expenses</string>
     <string name="txn_totals_credit">Credit</string>
@@ -287,7 +289,7 @@
     <string name="add_select_time">Select Time</string>
     <string name="add_txn_from_account">From account</string>
     <string name="add_txn_to_account">To account</string>
-    <string name="add_txn_select_account">Select Account</string>
+    <string name="add_txn_select_account">Select account</string>
     <string name="add_txn_no_account">No account (Manual Entry)</string>
     <string name="add_txn_no_account_hint">Won\'t affect account balance</string>
     <string name="add_receipt">Receipt (Optional)</string>

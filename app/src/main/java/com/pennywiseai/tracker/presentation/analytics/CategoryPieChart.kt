@@ -59,8 +59,12 @@ fun CategoryPieChart(
     // so an arc never bounces past its share.
     val motion = MaterialTheme.motionScheme
     val pieData = remember(categories) {
-        categories.sortedByDescending { it.amount }.map { category ->
-            val sliceColor = CategoryMapping.colorFor(category.name, category.color)
+        val sorted = categories.sortedByDescending { it.amount }
+        // Two greens side by side on a thin ring read as one slice: near-identical
+        // hues are turned apart (the legend uses the same colours).
+        val sliceColors = distinctSliceColors(sorted.map { CategoryMapping.colorFor(it.name, it.color) })
+        sorted.mapIndexed { index, category ->
+            val sliceColor = sliceColors[index]
             Pie(
                 label = category.name,
                 data = category.amount.toDouble(),

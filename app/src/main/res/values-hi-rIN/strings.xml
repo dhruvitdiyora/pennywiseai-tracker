@@ -304,7 +304,6 @@
     <string name="transactions_filter_original_currency_description">केवल इन मूल मुद्राओं में दर्ज लेन-देन दिखाएँ।</string>
     <string name="transactions_filter_unified_description">राशियों की तुलना %1$s में बदलने के बाद की जाती है। सीमा सक्रिय होने पर बिना दर वाली पंक्तियाँ बाहर रहती हैं।</string>
     <string name="transactions_filter_native_description">राशियों की तुलना चुनी गई मूल मुद्रा (%1$s) में की जाती है।</string>
-    <string name="transactions_filter_native_currency_note">मूल-मुद्रा चिप्स यूनिफ़ाइड मोड में उपलब्ध हैं। यहाँ मौजूदा मुद्रा चयनकर्ता सक्रिय रहता है।</string>
     <string name="transactions_filter_no_currencies">मौजूदा फ़िल्टर के लिए कोई मूल मुद्रा उपलब्ध नहीं है।</string>
     <string name="transactions_filter_invalid_amount">एक मान्य संख्या दर्ज करें।</string>
     <string name="transactions_filter_negative_amount">राशियाँ ऋणात्मक नहीं हो सकतीं।</string>

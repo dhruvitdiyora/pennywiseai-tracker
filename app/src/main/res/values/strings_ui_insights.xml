@@ -23,4 +23,6 @@
     <!-- Tile labels above the monthly and yearly cost (shown in upper case). -->
     <string name="subscriptions_monthly_label">Monthly</string>
     <string name="subscriptions_yearly_label">Yearly</string>
+    <!-- Under the cost tiles when income plans exist: what they bring in, kept out of the cost. %1$s = amount(s) per month. -->
+    <string name="subscriptions_income_note">Income plans, not in the cost: %1$s a month</string>
 </resources>

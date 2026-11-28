@@ -317,7 +317,6 @@
     <string name="transactions_filter_original_currency_description">ફક્ત આ મૂળ ચલણોમાં નોંધાયેલા વ્યવહારો બતાવો.</string>
     <string name="transactions_filter_unified_description">રકમોની સરખામણી %1$s માં રૂપાંતર પછી થાય છે. શ્રેણી સક્રિય હોય ત્યારે દર વગરની હરોળો બાકાત રહે છે.</string>
     <string name="transactions_filter_native_description">રકમોની સરખામણી પસંદ કરેલા મૂળ ચલણ (%1$s) માં થાય છે.</string>
-    <string name="transactions_filter_native_currency_note">મૂળ-ચલણ ચિપ્સ યુનિફાઇડ મોડમાં ઉપલબ્ધ છે. અહીં હાલનો ચલણ પસંદગીકાર સક્રિય રહે છે.</string>
     <string name="transactions_filter_no_currencies">હાલના ફિલ્ટર માટે કોઈ મૂળ ચલણ ઉપલબ્ધ નથી.</string>
     <string name="transactions_filter_invalid_amount">માન્ય સંખ્યા દાખલ કરો.</string>
     <string name="transactions_filter_negative_amount">રકમ ઋણ ન હોઈ શકે.</string>

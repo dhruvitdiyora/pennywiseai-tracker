@@ -159,7 +159,6 @@
     <string name="categories_action_cancel">বাতিল করুন</string>
     <string name="categories_show_category">বিভাগ দেখান</string>
     <string name="categories_hide_category">বিভাগ লুকান</string>
-    <string name="categories_system_badge">সিস্টেম</string>
     <string name="categories_msg_system_not_editable">সিস্টেম বিভাগ সম্পাদনা করা যায় না</string>
     <string name="categories_msg_updated">বিভাগ সফলভাবে আপডেট হয়েছে</string>
     <string name="categories_msg_already_exists">\'%1$s\' বিভাগটি আগে থেকেই আছে</string>

@@ -65,6 +65,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
@@ -459,6 +460,7 @@ private fun BalanceHistoryItem(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Button(
+                        colors = pennyWiseWideButtonColors(),
                         onClick = onSaveEdit,
                         enabled = editingValue.toBigDecimalOrNull() != null,
                         modifier = Modifier.weight(1f)

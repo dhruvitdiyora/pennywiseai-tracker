@@ -8,13 +8,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -26,8 +27,6 @@ import com.pennywiseai.tracker.data.repository.PersonLoanSummary
 import com.pennywiseai.tracker.data.repository.PersonWithSummary
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import java.math.BigDecimal
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -35,6 +34,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -63,7 +64,8 @@ class PeopleScreensVisualTest {
         composeTestRule.onRoot().captureRoboImage()
 
         composeTestRule.onNodeWithText("Household contact").performClick()
-        composeTestRule.onNodeWithContentDescription("Edit Work contact").performClick()
+        // Editing moved from a pencil on every tile to a long press on the tile.
+        composeTestRule.onNodeWithText("Work contact").performTouchInput { longClick() }
         assertEquals(1L, selectedPersonId)
         assertEquals(2L, editedPersonId)
     }

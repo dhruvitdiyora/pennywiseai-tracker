@@ -181,7 +181,6 @@
     <string name="categories_action_cancel">रद्द करें</string>
     <string name="categories_show_category">श्रेणी दिखाएँ</string>
     <string name="categories_hide_category">श्रेणी छिपाएँ</string>
-    <string name="categories_system_badge">सिस्टम</string>
     <string name="categories_msg_system_not_editable">सिस्टम श्रेणियाँ संपादित नहीं की जा सकतीं</string>
     <string name="categories_msg_updated">श्रेणी अपडेट हो गई</string>
     <!-- %1$s = category name -->

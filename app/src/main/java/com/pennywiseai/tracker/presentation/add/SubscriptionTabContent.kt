@@ -23,7 +23,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.presentation.subscriptions.CustomBillingCycleEditor
 import com.pennywiseai.tracker.presentation.subscriptions.subscriptionBillingCycleLabel
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -131,7 +130,7 @@ fun SubscriptionTabContent(
                         value = subscriptionBillingCycleLabel(uiState.billingCycle),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text(stringResource(R.string.add_sub_billing_cycle), fontWeight = FontWeight.SemiBold) },
+                        label = { Text(stringResource(R.string.add_sub_billing_cycle)) },
                         leadingIcon = { Icon(Iconax.VideoTime, contentDescription = null) },
                         trailingIcon = { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null) },
                         modifier = Modifier
@@ -161,12 +160,7 @@ fun SubscriptionTabContent(
 
                 // Next payment date
                 AddDateCard(
-                    dayLabel = uiState.nextPaymentDate.format(
-                        AppDates.pattern("dd MMMM")
-                    ),
-                    yearLabel = uiState.nextPaymentDate.format(
-                        AppDates.pattern("yyyy")
-                    ),
+                    dateLabel = uiState.nextPaymentDate.format(AppDates.dateFormatter()),
                     onClickLabel = stringResource(R.string.subscriptions_edit_next_date),
                     onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)
@@ -198,7 +192,7 @@ fun SubscriptionTabContent(
                     TextField(
                         value = uiState.totalPayments,
                         onValueChange = viewModel::updateSubscriptionTotalPayments,
-                        label = { Text(stringResource(R.string.add_sub_ends_after), fontWeight = FontWeight.SemiBold) },
+                        label = { Text(stringResource(R.string.add_sub_ends_after)) },
                         supportingText = { Text(stringResource(R.string.add_sub_ends_after_hint)) },
                         leadingIcon = { Icon(Iconax.Status, contentDescription = null) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -214,7 +208,7 @@ fun SubscriptionTabContent(
                         TextField(
                             value = uiState.paymentsMade,
                             onValueChange = viewModel::updateSubscriptionPaymentsMade,
-                            label = { Text(stringResource(R.string.add_sub_already_paid), fontWeight = FontWeight.SemiBold) },
+                            label = { Text(stringResource(R.string.add_sub_already_paid)) },
                             isError = uiState.paymentsMadeError,
                             supportingText = if (uiState.paymentsMadeError) {
                                 { Text(stringResource(R.string.add_sub_already_paid_error)) }
@@ -232,7 +226,7 @@ fun SubscriptionTabContent(
                         TextField(
                             value = uiState.loanPrincipal,
                             onValueChange = viewModel::updateSubscriptionLoanPrincipal,
-                            label = { Text(stringResource(R.string.add_sub_loan_amount), fontWeight = FontWeight.SemiBold) },
+                            label = { Text(stringResource(R.string.add_sub_loan_amount)) },
                             leadingIcon = { Icon(Iconax.Wallet3, contentDescription = null) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
@@ -245,7 +239,7 @@ fun SubscriptionTabContent(
                         TextField(
                             value = uiState.interestRate,
                             onValueChange = viewModel::updateSubscriptionInterestRate,
-                            label = { Text(stringResource(R.string.add_sub_interest_rate), fontWeight = FontWeight.SemiBold) },
+                            label = { Text(stringResource(R.string.add_sub_interest_rate)) },
                             isError = uiState.interestRateError,
                             supportingText = {
                                 Text(

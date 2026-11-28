@@ -190,9 +190,13 @@ fun IconTile(
 ) {
     // Cashiro's tinted tile: on a dark surface the pastel container becomes a
     // low-alpha wash of the glyph colour so the circles don't glare on dark glass.
+    // The wash takes the lighter of the pair: with a dark on-colour (a monochrome
+    // palette's onPrimaryContainer is near-black in dark) a wash of the glyph colour
+    // was dark on dark and the whole tile vanished.
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val tileColor = if (dark) contentColor.copy(alpha = 0.18f) else containerColor
-    val glyphColor = if (dark) lerp(contentColor, Color.White, 0.35f) else contentColor
+    val ink = if (contentColor.luminance() >= containerColor.luminance()) contentColor else containerColor
+    val tileColor = if (dark) ink.copy(alpha = 0.18f) else containerColor
+    val glyphColor = if (dark) lerp(ink, Color.White, 0.35f) else contentColor
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = size, minHeight = size)

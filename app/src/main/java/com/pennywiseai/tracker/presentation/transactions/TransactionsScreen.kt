@@ -79,6 +79,8 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -480,8 +482,8 @@ fun TransactionsScreen(
                 Box(modifier = Modifier.padding(bottom = bottomBarClearance)) {
                     ExtendedFloatingActionButton(
                         onClick = { editMenuOpen = true },
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        containerColor = pennyWiseFabContainerColor,
+                        contentColor = pennyWiseFabContentColor,
                         icon = { Icon(Iconax.Edit2, contentDescription = null) },
                         text = {
                             Text(
@@ -551,8 +553,8 @@ fun TransactionsScreen(
                         // Add Transaction FAB
                         FloatingActionButton(
                             onClick = onAddTransactionClick,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            containerColor = pennyWiseFabContainerColor,
+                            contentColor = pennyWiseFabContentColor
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
@@ -861,6 +863,7 @@ fun TransactionsScreen(
         }
         TransactionFiltersSheet(
             amountSliderMax = amountSliderMax,
+            budgetCycleStartDay = budgetCycleStartDay,
             initialDraft = committedFilterDraft,
             availableCategories = availableCategories,
             profiles = profiles,

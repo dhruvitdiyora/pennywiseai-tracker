@@ -159,7 +159,6 @@
     <string name="categories_action_cancel">రద్దు చేయండి</string>
     <string name="categories_show_category">వర్గాన్ని చూపించండి</string>
     <string name="categories_hide_category">వర్గాన్ని దాచండి</string>
-    <string name="categories_system_badge">సిస్టమ్</string>
     <string name="categories_msg_system_not_editable">సిస్టమ్ వర్గాలను సవరించలేరు</string>
     <string name="categories_msg_updated">వర్గం విజయవంతంగా అప్‌డేట్ అయింది</string>
     <string name="categories_msg_already_exists">\'%1$s\' వర్గం ఇప్పటికే ఉంది</string>

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -313,8 +314,9 @@ private fun RegularTopAppBar(
             // claimed to have no action button — so the nine screens that
             // claimed an action button while rendering none ended up with the
             // title visibly off to the right.
-            // One line with a gap either side, so a long title between two
-            // actions ellipsizes instead of running into the buttons.
+            // One line with a gap either side. A long title between two actions
+            // ("Transaction Details" beside Edit and ⋯) first shrinks a step or two
+            // to fit, and only ellipsizes past that.
             val barTitle: @Composable () -> Unit = {
                 Text(
                     text = title,
@@ -322,6 +324,10 @@ private fun RegularTopAppBar(
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                        maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                    ),
                     modifier = Modifier.padding(horizontal = Spacing.sm),
                 )
             }

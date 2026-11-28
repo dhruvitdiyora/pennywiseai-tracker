@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
@@ -99,7 +100,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.UserAdd
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.expense
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.transfer
@@ -139,9 +140,6 @@ private const val TILE_INITIALS_MIN_CONTRAST = 3f
 
 /** Where (as a fraction of the tile height) the contact tile's bottom fade begins. */
 private const val TILE_FADE_START = 0.4f
-
-/** Strength of the contact colour wash over the glass tile. */
-private const val TILE_WASH_ALPHA = 0.12f
 
 /** The carousel shows this many contacts; "View all" opens the rest. */
 private const val DASHBOARD_PEOPLE_LIMIT = 10
@@ -251,17 +249,28 @@ private fun DashboardBody(
         // The banner paints behind the transparent top bar, exactly as on Home: a
         // user-chosen image wins over the cover style.
         val bannerUri = state.homeBannerUri
+        // The banner scrolls up and fades with the page: held in place, its colour
+        // showed through behind the stats once they scrolled over it.
+        val bannerScroll = Modifier.graphicsLayer {
+            val scrolled = if (listState.firstVisibleItemIndex > 0) {
+                Float.MAX_VALUE
+            } else {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            }
+            translationY = -scrolled.coerceAtMost(size.height)
+            alpha = (1f - scrolled / size.height.coerceAtLeast(1f)).coerceIn(0f, 1f)
+        }
         if (bannerUri != null) {
             HomeBannerImage(
                 imageUri = bannerUri,
                 hazeStateBanner = hazeStateBanner,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).then(bannerScroll),
             )
         } else if (state.coverStyle != CoverStyle.NONE) {
             CoverGradientBanner(
                 coverStyle = state.coverStyle,
                 hazeStateBanner = hazeStateBanner,
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).then(bannerScroll),
             )
         }
 
@@ -316,8 +325,9 @@ private fun DashboardBody(
                     verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent),
                 ) {
                     SectionHeaderV2(title = stringResource(R.string.personal_dashboard_shortcuts))
-                    GroupedList {
-                        GlassGroupedRow(position = ListItemPosition.Top, onClick = onNavigateToContacts) {
+                    // Two separate cards with a real gap: joined, the rows read as touching.
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        GlassGroupedRow(position = ListItemPosition.Single, onClick = onNavigateToContacts) {
                             IconTile(
                                 icon = Iconax.Profile2User,
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
@@ -333,7 +343,7 @@ private fun DashboardBody(
                                 modifier = Modifier.size(Dimensions.Icon.inline),
                             )
                         }
-                        GlassGroupedRow(position = ListItemPosition.Bottom, onClick = onNavigateToLoans) {
+                        GlassGroupedRow(position = ListItemPosition.Single, onClick = onNavigateToLoans) {
                             IconTile(
                                 icon = Iconax.Transfer,
                                 containerColor = MaterialTheme.colorScheme.transfer.copy(alpha = Dimensions.Alpha.tonalIconContainer),
@@ -510,7 +520,7 @@ private fun DashboardGlanceCard(
                     label = stringResource(R.string.profile_page_stat_borrowed),
                     value = state.borrowedRecordCount.formatted(),
                     icon = Iconax.DirectboxReceive,
-                    color = MaterialTheme.colorScheme.expense,
+                    color = MaterialTheme.colorScheme.debt,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -663,7 +673,7 @@ private fun DashboardBalanceRows(summary: PersonLoanSummary) {
                             label = stringResource(R.string.home_loans_label_you_owe),
                             amount = borrowed,
                             currency = currency,
-                            color = MaterialTheme.colorScheme.expense,
+                            color = MaterialTheme.colorScheme.debt,
                             alignEnd = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -696,13 +706,13 @@ private fun CurrencyBadge(currency: String) {
     }
 }
 
-/** The same-currency net, washed in the income or expense colour. */
+/** The same-currency net, washed in the income or debt colour. */
 @Composable
 private fun NetPill(net: BigDecimal, currency: String) {
     val scheme = MaterialTheme.colorScheme
     val tone = when {
         net.signum() > 0 -> scheme.income
-        net.signum() < 0 -> scheme.expense
+        net.signum() < 0 -> scheme.debt
         else -> scheme.onSurfaceVariant
     }
     val wash = tone.copy(alpha = Dimensions.Alpha.tonalIconContainer)
@@ -839,14 +849,14 @@ private fun DashboardContactTile(
 ) {
     val person = row.person
     val color = parseProfileColor(person.color, MaterialTheme.colorScheme.primary)
-    // A glass tile like its neighbours: the contact's colour is a wash over
-    // surfaceContainerLow, not an opaque fill, so text uses the surface's on-colour.
+    // A plain glass tile like its neighbours. The contact's colour only tints the
+    // initials: a green or red wash over the whole tile read as "owed to you" or
+    // "you owe" whatever the balance pill below said.
     val scheme = MaterialTheme.colorScheme
     val onColor = scheme.onSurface
-    val wash = color.copy(alpha = TILE_WASH_ALPHA)
     val initialsColor = remember(color, scheme.surfaceContainerLow, onColor) {
         color.legibleOn(
-            background = wash.compositeOver(scheme.surfaceContainerLow),
+            background = scheme.surfaceContainerLow,
             towards = onColor,
             minContrast = TILE_INITIALS_MIN_CONTRAST,
         )
@@ -864,7 +874,6 @@ private fun DashboardContactTile(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine * CONTACT_TILE_HEIGHT_MULTIPLIER),
         ) {
-            Box(Modifier.matchParentSize().background(wash))
             if (avatarRes != null) {
                 Image(
                     painter = painterResource(avatarRes),
@@ -949,8 +958,8 @@ private fun ContactTileBalance(row: PersonWithSummary) {
             if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
             CurrencyFormatter.formatCurrency(first.value.abs(), first.key),
         ),
-        // Owed to you is the income colour, what you owe the expense colour.
-        color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.expense,
+        // Owed to you is the income colour, what you owe the debt colour.
+        color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
     )
     // A second open currency is never silently dropped.
     val hidden = entries.size - 1

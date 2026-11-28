@@ -31,14 +31,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,13 +65,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -114,6 +114,8 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.cards.cashFlowHasChannels
 import com.pennywiseai.tracker.ui.components.legibleOn
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
+import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
@@ -122,8 +124,8 @@ import com.pennywiseai.tracker.ui.components.spotlightTarget
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Gallery
+import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
@@ -133,6 +135,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.TrackingProblem
@@ -611,37 +614,6 @@ fun HomeScreen(
                     }
                 }
 
-                // 1.5. Cash-flow card (25ms delay) — absent on dormant months. Skipped
-                // as an item (not just drawn empty) so it leaves no list gap behind.
-                // When card spend counts as expense (#705) it's already in "Spent this
-                // month", so it's left out of this "outside cash flow" card.
-                val cashFlowCreditCard = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
-                if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item {
-                    val visible = remember { mutableStateOf(hasAnimated) }
-                    LaunchedEffect(Unit) {
-                        if (!hasAnimated) { delay(25); visible.value = true }
-                    }
-                    AnimatedVisibility(
-                        visible = visible.value,
-                        enter = fadeIn(tween(300)) + slideInVertically(
-                            initialOffsetY = { slideOffsetPx },
-                            animationSpec = tween(300)
-                        )
-                    ) {
-                        CashFlowCard(
-                            currency = uiState.selectedCurrency,
-                            creditCardSpend = cashFlowCreditCard,
-                            investments = uiState.currentMonthInvestment,
-                            transfers = uiState.currentMonthTransfer,
-                            isBalanceHidden = uiState.isBalanceHidden,
-                            onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                            blurEffects = blurEffects,
-                            hazeState = hazeStateBanner
-                        )
-                    }
-                }
-
                 // 2–6. User-orderable sections (#770). Hidden ones are absent from the
                 // list entirely; the entrance stagger follows the *displayed* position so
                 // it survives reordering. Each branch keeps its own data guard.
@@ -752,16 +724,34 @@ fun HomeScreen(
                                             animationSpec = motion.defaultSpatialSpec()
                                         )
                                     ) {
-                                        // Cashiro glass, header-less like Subscriptions and
-                                        // Lent / Borrowed below Recent.
-                                        com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
-                                            goals = goals,
-                                            onOpenGoal = onGoalClick,
-                                            onViewAll = onNavigateToBudgets,
-                                            blurEffects = blurEffects,
-                                            hazeState = hazeStateBanner,
-                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                        )
+                                        // The header sits on the page above the card, like
+                                        // Groups and Insights, not greyed inside it.
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)
+                                        ) {
+                                            SectionHeaderV2(
+                                                title = stringResource(R.string.home_section_goals),
+                                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                                action = {
+                                                    TextButton(onClick = onNavigateToBudgets, shapes = ButtonDefaults.shapes()) {
+                                                        Text(stringResource(R.string.home_view_all))
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(Dimensions.Icon.small)
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                            com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
+                                                goals = goals,
+                                                onOpenGoal = onGoalClick,
+                                                showHeader = false,
+                                                blurEffects = blurEffects,
+                                                hazeState = hazeStateBanner,
+                                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1014,8 +1004,13 @@ fun HomeScreen(
                         HomeSection.MONEY_IN_MOTION -> {
                             // Credit / invested / transferred: money outside net cash flow.
                             // Reference detail, so a late, hideable section rather than a fixed
-                            // card above the decision cards. Hides itself on dormant months.
-                            item(key = section.name) {
+                            // card above the decision cards. Absent on dormant months: skipped
+                            // as an item (not drawn empty), so it leaves no list gap. When card
+                            // spend counts as expense (#705) it's already in "Spent this month",
+                            // so it's left out of this "outside cash flow" card.
+                            val cashFlowCreditCard =
+                                if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
+                            if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item(key = section.name) {
                                 val visible = remember { mutableStateOf(hasAnimated) }
                                 LaunchedEffect(Unit) {
                                     if (!visible.value) { delay(delayMs); visible.value = true }
@@ -1029,15 +1024,14 @@ fun HomeScreen(
                                 ) {
                                     CashFlowCard(
                                         currency = uiState.selectedCurrency,
-                                        // When card spend counts as expense (#705) it's already in
-                                        // "Spent this month", so drop it from this "outside cash flow"
-                                        // card (a zero channel is filtered out) to avoid double-showing.
-                                        creditCardSpend = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard,
+                                        creditCardSpend = cashFlowCreditCard,
                                         investments = uiState.currentMonthInvestment,
                                         transfers = uiState.currentMonthTransfer,
                                         isBalanceHidden = uiState.isBalanceHidden,
                                         onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                        blurEffects = blurEffects,
+                                        hazeState = hazeStateBanner
                                     )
                                 }
                             }
@@ -1056,9 +1050,11 @@ fun HomeScreen(
                                         animationSpec = motion.defaultSpatialSpec()
                                     )
                                 ) {
-                                    // Header-less, as in Cashiro: the month labels say what it is.
+                                    // No section header, as in Cashiro: the card names itself
+                                    // and carries its own Less/More key.
                                     com.pennywiseai.tracker.ui.components.cards.HeatmapWidget(
                                         transactionHeatmap = uiState.transactionHeatmap,
+                                        title = stringResource(R.string.home_section_activity),
                                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                         blurEffects = blurEffects,
                                         hazeState = hazeStateBanner
@@ -1134,7 +1130,7 @@ fun HomeScreen(
                                     )
                                 },
                             shape = FloatingActionButtonDefaults.shape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = pennyWiseFabContainerColor,
                             shadowElevation = Dimensions.Elevation.fab,
                             tonalElevation = Dimensions.Elevation.fab,
                         ) {
@@ -1145,7 +1141,7 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(Dimensions.Icon.inline)
                                         .then(if (uiState.isScanning) Modifier.rotate(scanRotation) else Modifier),
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                    tint = pennyWiseFabContentColor
                                 )
                             }
                         }
@@ -1154,8 +1150,8 @@ fun HomeScreen(
                     // Add FAB (bottom, large, primary)
                     FloatingActionButton(
                         onClick = onNavigateToAddScreen,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = pennyWiseFabContainerColor,
+                        contentColor = pennyWiseFabContentColor
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
@@ -1439,8 +1435,14 @@ private fun BreakdownRow(
     }
 }
 
+/** Longest merchant name the "Next: …" line shows before shortening it. */
+private const val NEXT_DUE_NAME_MAX = 14
+
+private fun String.shortenedTo(max: Int): String =
+    if (length <= max) this else take(max - 1).trimEnd() + "…"
+
 /**
- * "2 active subscriptions · ₹198 / MONTH" with the brands' logos stacked on
+ * "2 active subscriptions · ₹198 / month" with the brands' logos stacked on
  * the right — Cashiro's subscriptions card. The whole card opens the
  * Subscriptions screen, so it needs no section header or "View" link of its own.
  *
@@ -1515,10 +1517,8 @@ private fun UpcomingSubscriptionsCard(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Text(
-                        text = stringResource(R.string.home_subscriptions_per_month).uppercase(),
+                        text = stringResource(R.string.home_subscriptions_per_month),
                         style = MaterialTheme.typography.bodySmall,
-                        fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.subtitle),
                         modifier = Modifier.padding(bottom = Spacing.xxs)
                     )
@@ -1535,13 +1535,17 @@ private fun UpcomingSubscriptionsCard(
                         else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
                     }
                     Text(
-                        text = stringResource(R.string.home_subscriptions_next_due, nextDue.merchantName, due),
+                        // One line: a long merchant name is shortened first, so the
+                        // line never wraps and the "when" it is there to say stays.
+                        text = stringResource(
+                            R.string.home_subscriptions_next_due,
+                            nextDue.merchantName.shortenedTo(NEXT_DUE_NAME_MAX),
+                            due
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (days < 0) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurfaceVariant,
-                        // Two lines, so a long merchant name doesn't cut off when
-                        // it's due - the part the line is there to say.
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1587,41 +1591,41 @@ internal fun LendBorrowCard(
     blurEffects: Boolean = false,
     hazeState: HazeState? = null
 ) {
-    GlassCard(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onClick,
-        shape = RoundedCornerShape(LEND_BORROW_CARD_RADIUS),
-        blurEffects = blurEffects,
-        hazeState = hazeState,
-        contentPadding = Dimensions.Padding.content
+    // Two tiles side by side on the page, each its own card: a grey card
+    // around two tinted tiles was a card inside a card.
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            LendBorrowTile(
-                label = stringResource(R.string.loans_direction_lent),
-                amount = summary.totalLentRemaining,
-                people = summary.lentPeople,
-                currency = currency,
-                // Semantic, not palette accents: primary/secondary turned the two
-                // tiles white and grey on monochrome themes, as if one were disabled.
-                color = MaterialTheme.colorScheme.income,
-                icon = Icons.Rounded.ArrowUpward,
-                modifier = Modifier.weight(1f),
-            )
-            LendBorrowTile(
-                label = stringResource(R.string.loans_direction_borrowed),
-                amount = summary.totalBorrowedRemaining,
-                people = summary.borrowedPeople,
-                currency = currency,
-                color = MaterialTheme.colorScheme.loan,
-                icon = Icons.Rounded.ArrowDownward,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        LendBorrowTile(
+            label = stringResource(R.string.loans_direction_lent),
+            amount = summary.totalLentRemaining,
+            people = summary.lentPeople,
+            currency = currency,
+            // Semantic, not palette accents: primary/secondary turned the two
+            // tiles white and grey on monochrome themes, as if one were disabled.
+            color = MaterialTheme.colorScheme.income,
+            icon = Icons.Rounded.ArrowUpward,
+            onClick = onClick,
+            blurEffects = blurEffects,
+            hazeState = hazeState,
+            modifier = Modifier.weight(1f),
+        )
+        LendBorrowTile(
+            label = stringResource(R.string.loans_direction_borrowed),
+            amount = summary.totalBorrowedRemaining,
+            people = summary.borrowedPeople,
+            currency = currency,
+            // What you owe: the debt colour used on Loans, Contacts and Accounts.
+            color = MaterialTheme.colorScheme.debt,
+            icon = Icons.Rounded.ArrowDownward,
+            onClick = onClick,
+            blurEffects = blurEffects,
+            hazeState = hazeState,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -1633,6 +1637,9 @@ private fun LendBorrowTile(
     currency: String,
     color: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    blurEffects: Boolean,
+    hazeState: HazeState?,
     modifier: Modifier = Modifier,
 ) {
     val tileColor = color.copy(alpha = LEND_BORROW_TILE_ALPHA)
@@ -1645,13 +1652,17 @@ private fun LendBorrowTile(
             towards = scheme.onSurface,
         )
     }
-    Surface(
+    GlassCard(
         modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(Dimensions.Glass.heroRadius),
-        color = tileColor,
+        onClick = onClick,
+        shape = RoundedCornerShape(LEND_BORROW_CARD_RADIUS),
+        blurEffects = blurEffects,
+        hazeState = hazeState,
+        // The direction wash is the card's own fill, not a tile on a card.
+        tint = tileColor.compositeOver(scheme.surfaceContainerLow),
+        contentPadding = Spacing.md,
     ) {
         Column(
-            modifier = Modifier.padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Row(
@@ -1949,7 +1960,7 @@ private fun HomeOptionsMenu(
                 Icon(Iconax.Wallet3, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, position = ListItemPosition.Middle) {
-                Icon(Iconax.Filter, contentDescription = null)
+                Icon(Iconax.Grid2, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
                 Icon(Iconax.Sync, contentDescription = null)
@@ -1962,7 +1973,7 @@ private fun HomeOptionsMenu(
                 )
             }
             HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
-                Icon(Icons.Rounded.Star, contentDescription = null)
+                Icon(Icons.Outlined.StarOutline, contentDescription = null)
             }
             HomeMenuItem(
                 label = stringResource(R.string.home_menu_show_banner),

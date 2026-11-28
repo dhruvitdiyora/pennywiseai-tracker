@@ -55,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
@@ -65,6 +66,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -181,7 +183,7 @@ internal fun BatchEditTransactionsSheet(
                     },
                 ) {
                     BatchEditValueRow(
-                        value = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+                        value = date.format(AppDates.dateFormatter()),
                         supporting = stringResource(R.string.batch_edit_date_hint),
                         action = stringResource(R.string.batch_edit_pick),
                         onClick = { showDatePicker = true },
@@ -287,6 +289,7 @@ internal fun BatchEditTransactionsSheet(
                     Text(stringResource(R.string.batch_edit_cancel))
                 }
                 Button(
+                    colors = pennyWiseWideButtonColors(),
                     onClick = {
                         onApply(
                             BatchEditRequest(

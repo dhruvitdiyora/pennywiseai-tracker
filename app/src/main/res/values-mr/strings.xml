@@ -317,7 +317,6 @@
     <string name="transactions_filter_original_currency_description">फक्त या मूळ चलनांमध्ये नोंदवलेले व्यवहार दाखवा.</string>
     <string name="transactions_filter_unified_description">रकमांची तुलना %1$s मध्ये रूपांतरित केल्यानंतर होते. श्रेणी सक्रिय असताना दर नसलेल्या ओळी वगळल्या जातात.</string>
     <string name="transactions_filter_native_description">रकमांची तुलना निवडलेल्या मूळ चलनात (%1$s) होते.</string>
-    <string name="transactions_filter_native_currency_note">मूळ-चलन चिप्स युनिफाइड मोडमध्ये उपलब्ध आहेत. येथे सध्याचा चलन निवडक सक्रिय राहतो.</string>
     <string name="transactions_filter_no_currencies">सध्याच्या फिल्टरसाठी कोणतेही मूळ चलन उपलब्ध नाही.</string>
     <string name="transactions_filter_invalid_amount">वैध संख्या टाका.</string>
     <string name="transactions_filter_negative_amount">रकमा ऋण असू शकत नाहीत.</string>

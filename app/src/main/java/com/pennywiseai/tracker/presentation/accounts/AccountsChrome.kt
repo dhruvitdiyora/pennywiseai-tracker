@@ -67,7 +67,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.loan
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /*
@@ -119,14 +119,15 @@ internal fun AccountAvatar(
             modifier = modifier
                 .size(size)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(MaterialTheme.colorScheme.loan.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
+                .background(MaterialTheme.colorScheme.debt.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Iconax.WalletMinus,
                 contentDescription = bankName.ifBlank { null },
                 modifier = Modifier.size(Dimensions.Icon.medium),
-                tint = MaterialTheme.colorScheme.loan,
+                // The debt colour, as the loan's outstanding figure.
+                tint = MaterialTheme.colorScheme.debt,
             )
         }
     } else if (isCash) {

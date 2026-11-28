@@ -69,10 +69,10 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.chromaticOr
 import com.pennywiseai.tracker.ui.icons.iconax.Card
-import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.Setting2
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -298,16 +298,15 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
     val accent = scheme.success
     val barColor = if (capFull) scheme.warning else accent
 
+    // A plain glass card: the green wash read as off-palette; the track keeps the accent.
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        rimColor = accent.copy(alpha = 0.1f),
         contentPadding = Dimensions.Padding.none,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .budgetColorWash(accent)
                 .padding(horizontal = Spacing.md + Spacing.xs, vertical = Spacing.md),
         ) {
             BudgetCardTitle(
@@ -317,13 +316,14 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
             )
             Spacer(Modifier.height(Spacing.sm))
 
-            FlowRow(
+            // One row, earned at a section-total size beside cap left: wrapped, the
+            // end-aligned cap column sat indented under an oversized headline.
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                itemVerticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalAlignment = Alignment.Bottom,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
                     Text(
                         text = if (snapshot.unit == RewardUnit.CASHBACK) {
@@ -331,11 +331,9 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
                         } else {
                             rewardTextWithValue(snapshot.earnedInCycle, snapshot.unit, snapshot.unitValue, currency)
                         },
-                        style = PennyWiseText.amountHeadline,
-                        fontWeight = FontWeight.Bold,
+                        style = PennyWiseText.amountLarge,
                         color = scheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
+                        maxLines = 2,
                     )
                 }
                 if (bucket != null && bucket.limit.signum() > 0) {
@@ -420,11 +418,13 @@ private fun capAmount(state: BucketState, amount: java.math.BigDecimal, unit: Re
 private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, position: ListItemPosition) {
     val scheme = MaterialTheme.colorScheme
     val full = state.remaining.signum() == 0
-    val color = if (full) scheme.warning else scheme.primary
+    // In the card's own colour when the theme's primary is grey, as the goals below.
+    val color = if (full) scheme.warning else chromaticOr(scheme.primary, scheme.credit)
     val window = state.window
     GroupedColumn(position = position, containerColor = glassRowColor()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            IconTile(icon = Iconax.Graph, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
+            // A meter rising toward its limit, not a pie chart.
+            IconTile(icon = Iconax.StatusUp, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
             RowLabels(
                 title = state.bucket.label ?: stringResource(R.string.card_setup_custom_cap_name),
                 subtitle = if (window != null) {
@@ -450,7 +450,10 @@ private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, posit
                 )
             }
         }
-        BudgetProgressTrack(progress = state.fraction, color = color)
+        // Nothing used yet: "0 of …" says it; an empty grey track only added a stripe.
+        if (state.used.signum() > 0) {
+            BudgetProgressTrack(progress = state.fraction, color = color)
+        }
     }
 }
 

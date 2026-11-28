@@ -43,8 +43,31 @@ internal fun expenseSubscriptionTotals(
     isUnified: Boolean,
     displayCurrency: String?,
     convertedAmounts: Map<Long, BigDecimal>,
+): SubscriptionExpenseTotals =
+    subscriptionTotals(SubscriptionDirection.EXPENSE, subscriptions, isUnified, displayCurrency, convertedAmounts)
+
+/**
+ * What the active **income** plans (an allowance, a wallet top-up) bring in, per
+ * month and per year, kept apart from [expenseSubscriptionTotals]: the header shows
+ * it as its own line, so money in is never read as part of the cost. Same currency
+ * rules as the expense totals.
+ */
+internal fun incomeSubscriptionTotals(
+    subscriptions: List<SubscriptionEntity>,
+    isUnified: Boolean,
+    displayCurrency: String?,
+    convertedAmounts: Map<Long, BigDecimal>,
+): SubscriptionExpenseTotals =
+    subscriptionTotals(SubscriptionDirection.INCOME, subscriptions, isUnified, displayCurrency, convertedAmounts)
+
+private fun subscriptionTotals(
+    direction: SubscriptionDirection,
+    subscriptions: List<SubscriptionEntity>,
+    isUnified: Boolean,
+    displayCurrency: String?,
+    convertedAmounts: Map<Long, BigDecimal>,
 ): SubscriptionExpenseTotals {
-    val expenses = subscriptions.filter { it.direction == SubscriptionDirection.EXPENSE }
+    val expenses = subscriptions.filter { it.direction == direction }
 
     val monthly: Map<String, Money> = if (isUnified) {
         if (displayCurrency == null) {

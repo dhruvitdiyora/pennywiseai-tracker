@@ -232,12 +232,13 @@ object Dimensions {
 
         /**
          * Track of the app's slider (PennyWiseSlider / PennyWiseRangeSlider): Material 3
-         * Expressive's 16dp track. A thin meter-like track made a full-range slider's
-         * handles read as the track's end caps rather than as something to drag.
+         * Expressive's medium track. A 4dp meter-like track made a full-range slider's
+         * handles read as the track's end caps; the full 16dp one was a solid slab
+         * under a monochrome palette that swallowed the thin handles.
          */
-        val sliderTrackHeight = 16.dp
+        val sliderTrackHeight = 10.dp
         /** The slider's handle: Material 3 Expressive's upright bar, standing proud of the track. */
-        val sliderThumbWidth = 4.dp
+        val sliderThumbWidth = 6.dp
         val sliderThumbHeight = 44.dp
         /** Gap between the handle and the track on either side of it. */
         val sliderThumbGap = 6.dp

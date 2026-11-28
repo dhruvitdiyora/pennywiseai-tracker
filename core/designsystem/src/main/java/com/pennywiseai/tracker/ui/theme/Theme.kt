@@ -180,6 +180,15 @@ val ColorScheme.loan: Color
     get() = (if (isDark) loan_dark else loan_light).readableOn(neutralSurfaces)
 
 /**
+ * Money you owe, wherever it shows: borrowed, "You owe", a card's or a loan's
+ * outstanding, and the progress of paying it back. One role so a debt reads the
+ * same on Home, Loans, Contacts, Accounts and Net worth. It is the [credit]
+ * liability hue; what is owed to you uses [income].
+ */
+val ColorScheme.debt: Color
+    get() = credit
+
+/**
  * The scheme [PennyWiseTheme] draws with for these settings. Appearance also uses it to
  * paint each theme's preview card in that theme's own colours.
  */

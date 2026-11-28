@@ -48,6 +48,7 @@ import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
@@ -426,11 +427,13 @@ private fun AddCalculatorChip(onClick: () -> Unit) {
 
 // ── Date / time ───────────────────────────────────────────────────────────
 
-/** Tonal date tile: small year over "dd MMMM", with the calendar glyph. */
+/**
+ * Tonal date tile: the date on one line in the app's one date format
+ * ([AppDates.dateFormatter]), with the calendar glyph.
+ */
 @Composable
 internal fun AddDateCard(
-    dayLabel: String,
-    yearLabel: String,
+    dateLabel: String,
     onClickLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -449,20 +452,14 @@ internal fun AddDateCard(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = yearLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = dayLabel,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = dateLabel,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -573,7 +570,8 @@ internal fun AddAccountSelectorCard(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine)
                 .padding(
-                    horizontal = Dimensions.Padding.cardCompact,
+                    // Lines the icon and text up with the Add form's text fields.
+                    horizontal = Dimensions.Padding.cardCompact + Spacing.xs,
                     vertical = Spacing.sm
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -772,6 +770,7 @@ internal fun BoxScope.AddSaveBar(
                 )
         )
         Button(
+            colors = pennyWiseWideButtonColors(),
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier

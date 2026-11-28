@@ -523,8 +523,7 @@ private fun TxnEditDateTime(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         AddDateCard(
-            dayLabel = dateTime.format(AppDates.pattern("dd MMMM")),
-            yearLabel = dateTime.format(AppDates.pattern("yyyy")),
+            dateLabel = dateTime.format(AppDates.dateFormatter()),
             onClickLabel = stringResource(R.string.add_pick_date),
             onClick = { showDatePicker = true },
             modifier = Modifier.weight(1f)
