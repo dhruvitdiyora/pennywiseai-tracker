@@ -236,12 +236,12 @@ object Dimensions {
          * handles read as the track's end caps; the full 16dp one was a solid slab
          * under a monochrome palette that swallowed the thin handles.
          */
-        val sliderTrackHeight = 10.dp
-        /** The slider's handle: Material 3 Expressive's upright bar, standing proud of the track. */
-        val sliderThumbWidth = 6.dp
-        val sliderThumbHeight = 44.dp
-        /** Gap between the handle and the track on either side of it. */
-        val sliderThumbGap = 6.dp
+        val sliderTrackHeight = 8.dp
+        /** The slider's round handle, at rest and while pressed or dragged. */
+        val sliderThumbSize = 24.dp
+        val sliderThumbPressedSize = 28.dp
+        /** Surface-coloured ring around the handle, so it stands off the track. */
+        val sliderThumbRing = 3.dp
 
         /** The "today" tick on a budget meter: stands a little proud of the track so it reads over the fill. */
         val paceTickHeight = 14.dp

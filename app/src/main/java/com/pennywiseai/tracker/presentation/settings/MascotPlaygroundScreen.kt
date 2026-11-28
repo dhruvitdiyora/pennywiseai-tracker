@@ -22,7 +22,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import com.pennywiseai.tracker.data.events.TransactionOrigin
 import com.pennywiseai.tracker.ui.animations.pwCollapse
 import com.pennywiseai.tracker.ui.animations.pwExpand
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.PennyWiseSlider
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
@@ -96,6 +96,8 @@ fun MascotPlaygroundScreen(
     // Collapsing, the slider row keeps drawing the slider it last had.
     val lastSlider = remember { arrayOfNulls<SliderState>(1) }
     if (slider != null) lastSlider[0] = slider
+    val lastRange = remember { arrayOfNulls<ClosedFloatingPointRange<Float>>(1) }
+    if (range != null) lastRange[0] = range
 
     PennyWiseScaffold(
         title = stringResource(R.string.mascot_playground_title),
@@ -137,8 +139,9 @@ fun MascotPlaygroundScreen(
                     val label = stringResource(R.string.mascot_playground_value, (state.value * 100).roundToInt())
                     Column(Modifier.padding(top = Spacing.sm)) {
                         Text(label, style = MaterialTheme.typography.labelLarge.tabular())
-                        Slider(
-                            state = state,
+                        PennyWiseSlider(
+                            value = state.value,
+                            valueRange = lastRange[0] ?: 0f..1f,
                             onValueChange = {
                                 state.value = it
                                 value = it
