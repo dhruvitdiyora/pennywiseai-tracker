@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -45,6 +44,7 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.maskedAccountDigits
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.effects.endFade
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
@@ -190,6 +190,11 @@ fun AccountDetailScreen(
                         onSave = viewModel::setCardBill,
                         onClear = viewModel::clearCardBill,
                         onOpenBills = onOpenCardBills?.let { open -> { open(uiState.bankName, uiState.accountLast4) } },
+                        // The bill the statement cycle works out, so an un-entered bill
+                        // doesn't read as unknown beside a worked-out one.
+                        workedOutBill = uiState.billedOutstanding
+                            ?.takeIf { it.signum() > 0 }
+                            ?.let { CurrencyFormatter.formatCurrency(it, uiState.billedCurrency ?: uiState.primaryCurrency) },
                         modifier = Modifier
                             .padding(horizontal = gutter)
                             .padding(bottom = sectionGap),
@@ -437,10 +442,6 @@ private fun AccountBalanceCard(
     } else balance
 
     val cardColor = accountBrandTint(accountBrandName(bankName), MaterialTheme.colorScheme.surfaceContainer)
-    // The strip is solid, like the card fill.
-    val stripColor = MaterialTheme.colorScheme.surfaceContainerLow
-        .copy(alpha = Dimensions.Glass.fillAlphaSolid)
-
     // Wallets and cash accounts have no number to show. Only a card gets the
     // four-group card mask; any other account (savings, current, manual) shows the
     // short "••1234" form used everywhere else. With an alias on top, the bank name
@@ -501,54 +502,42 @@ private fun AccountBalanceCard(
                                 R.string.account_detail_outstanding,
                                 CurrencyFormatter.formatCurrency(balance, primaryCurrency)
                             ),
-                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            style = MaterialTheme.typography.bodyMedium.tabular(),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         if (billedOutstanding != null && unbilledOutstanding != null) {
+                            // Label over figure at a readable size, and a line saying where
+                            // the split comes from: it's worked out from tracked rows, so it
+                            // needn't add up to the bank's outstanding figure.
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
                             ) {
-                                Column {
-                                    Text(
-                                        text = CurrencyFormatter.formatCurrency(billedOutstanding, billedCurrency ?: primaryCurrency),
-                                        style = PennyWiseText.amountSmall,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.account_detail_billed),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = CurrencyFormatter.formatCurrency(unbilledOutstanding, billedCurrency ?: primaryCurrency),
-                                        style = PennyWiseText.amountSmall,
-                                        fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.account_detail_unbilled),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                BilledFigure(
+                                    label = stringResource(R.string.account_detail_billed),
+                                    amount = CurrencyFormatter.formatCurrency(billedOutstanding, billedCurrency ?: primaryCurrency),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                BilledFigure(
+                                    label = stringResource(R.string.account_detail_unbilled),
+                                    amount = CurrencyFormatter.formatCurrency(unbilledOutstanding, billedCurrency ?: primaryCurrency),
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
+                            Text(
+                                text = stringResource(R.string.account_detail_billed_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
 
-                // Identity strip: fades the watermark out under the text.
+                // Identity strip on the card's own fill: the watermark fades out by
+                // itself, and a strip colour drew a seam across the card.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, stripColor, stripColor)
-                            )
-                        )
                         .padding(Spacing.md)
                 ) {
                     Row(
@@ -556,24 +545,18 @@ private fun AccountBalanceCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // The page title already names the account, so the strip leads
+                        // with the number (and the bank under an alias) instead of
+                        // repeating it; the name shows only when there is nothing else.
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = alias ?: bankName,
+                                text = supportingLine ?: (alias ?: bankName),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            supportingLine?.let {
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
                         }
                         Spacer(modifier = Modifier.width(Spacing.sm))
                         // Same avatar as the account's card in Manage Accounts.
@@ -591,14 +574,37 @@ private fun AccountBalanceCard(
     }
 }
 
+/** One of a card's Billed / Unbilled figures: a small label over the amount. */
+@Composable
+private fun BilledFigure(label: String, amount: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = amount,
+            style = PennyWiseText.amountMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+    }
+}
+
 @Composable
 private fun DateRangeFilter(
     selectedRange: DateRange,
     onRangeSelected: (DateRange) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val state = rememberLazyListState()
     LazyRow(
-        modifier = modifier.fillMaxWidth(),
+        state = state,
+        // The last period chip runs past the edge: fade it so the row reads as scrollable.
+        modifier = modifier
+            .fillMaxWidth()
+            .endFade(Spacing.xl, enabled = state.canScrollForward),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content)
     ) {

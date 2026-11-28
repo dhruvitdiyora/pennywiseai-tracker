@@ -298,16 +298,15 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
     val accent = scheme.success
     val barColor = if (capFull) scheme.warning else accent
 
+    // A plain glass card: the green wash read as off-palette; the track keeps the accent.
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        rimColor = accent.copy(alpha = 0.1f),
         contentPadding = Dimensions.Padding.none,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .budgetColorWash(accent)
                 .padding(horizontal = Spacing.md + Spacing.xs, vertical = Spacing.md),
         ) {
             BudgetCardTitle(
@@ -317,13 +316,14 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
             )
             Spacer(Modifier.height(Spacing.sm))
 
-            FlowRow(
+            // One row, earned at a section-total size beside cap left: wrapped, the
+            // end-aligned cap column sat indented under an oversized headline.
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                itemVerticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                verticalAlignment = Alignment.Bottom,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
                     Text(
                         text = if (snapshot.unit == RewardUnit.CASHBACK) {
@@ -331,11 +331,9 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
                         } else {
                             rewardTextWithValue(snapshot.earnedInCycle, snapshot.unit, snapshot.unitValue, currency)
                         },
-                        style = PennyWiseText.amountHeadline,
-                        fontWeight = FontWeight.Bold,
+                        style = PennyWiseText.amountLarge,
                         color = scheme.onSurface,
-                        maxLines = 1,
-                        softWrap = false,
+                        maxLines = 2,
                     )
                 }
                 if (bucket != null && bucket.limit.signum() > 0) {

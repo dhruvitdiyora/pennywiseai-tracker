@@ -17,6 +17,7 @@
     <string name="account_detail_outstanding">Outstanding: %1$s</string>
     <string name="account_detail_billed">Billed</string>
     <string name="account_detail_unbilled">Unbilled</string>
+    <string name="account_detail_billed_note">Billed is what your last statement still asks for; unbilled is spent since. Both come from tracked transactions, so they can differ from the bank\'s outstanding.</string>
     <string name="account_detail_current_balance">Current Balance</string>
     <string name="account_detail_income">Income</string>
     <string name="account_detail_expenses">Expenses</string>
@@ -325,6 +326,8 @@
     <string name="card_bill_paid">Paid. Add the next statement\'s amount when it arrives.</string>
     <string name="card_bill_new_statement">A newer statement has closed. Add its amount.</string>
     <string name="card_bill_add">Add the due day and statement amount, and Safe to spend will set this bill aside.</string>
+    <!-- %1$s = the amount the last statement still asks for, worked out from tracked transactions -->
+    <string name="card_bill_confirm_worked_out">Your last statement leaves about %1$s to pay. Confirm the amount and due day so Safe to spend sets it aside.</string>
     <string name="card_bill_due_day_label">Due day</string>
     <string name="card_bill_due_day_description">Day of the month the bill is due</string>
     <string name="card_bill_due_day_not_set">Not set. Type the day of the month the bill is due.</string>
