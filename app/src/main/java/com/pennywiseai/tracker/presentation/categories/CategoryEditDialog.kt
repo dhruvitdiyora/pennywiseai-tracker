@@ -20,6 +20,7 @@ import com.pennywiseai.tracker.data.database.entity.builtinKey
 import com.pennywiseai.tracker.ui.components.CategoryAvatar
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ColorSwatchRow
+import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
@@ -291,33 +292,20 @@ fun CategoryEditDialog(
                     }
                 }
 
-                // Action Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Text(stringResource(R.string.categories_action_cancel))
-                    }
-                    Button(
-                        onClick = {
-                            if (name.isNotBlank()) {
-                                onSave(name.trim(), selectedColor, isIncome, emoji.ifBlank { null }, parentId)
-                            } else {
-                                nameError = true
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = name.isNotBlank(),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Text(stringResource(if (category == null) R.string.category_edit_add else R.string.category_edit_save))
-                    }
-                }
+                // Action buttons: the connected pair every Cashiro sheet ends with.
+                ConnectedButtonPair(
+                    dismissLabel = stringResource(R.string.categories_action_cancel),
+                    onDismiss = onDismiss,
+                    confirmLabel = stringResource(if (category == null) R.string.category_edit_add else R.string.category_edit_save),
+                    onConfirm = {
+                        if (name.isNotBlank()) {
+                            onSave(name.trim(), selectedColor, isIncome, emoji.ifBlank { null }, parentId)
+                        } else {
+                            nameError = true
+                        }
+                    },
+                    confirmEnabled = name.isNotBlank(),
+                )
 
                 // Discoverable delete for custom categories (the swipe-to-delete
                 // gesture stays as a shortcut). System categories never show this.
