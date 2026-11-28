@@ -69,10 +69,10 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.chromaticOr
 import com.pennywiseai.tracker.ui.icons.iconax.Card
-import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.Setting2
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -418,11 +418,13 @@ private fun capAmount(state: BucketState, amount: java.math.BigDecimal, unit: Re
 private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, position: ListItemPosition) {
     val scheme = MaterialTheme.colorScheme
     val full = state.remaining.signum() == 0
-    val color = if (full) scheme.warning else scheme.primary
+    // In the card's own colour when the theme's primary is grey, as the goals below.
+    val color = if (full) scheme.warning else chromaticOr(scheme.primary, scheme.credit)
     val window = state.window
     GroupedColumn(position = position, containerColor = glassRowColor()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            IconTile(icon = Iconax.Graph, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
+            // A meter rising toward its limit, not a pie chart.
+            IconTile(icon = Iconax.StatusUp, containerColor = color.copy(alpha = Dimensions.Alpha.tonalIconContainer), contentColor = color)
             RowLabels(
                 title = state.bucket.label ?: stringResource(R.string.card_setup_custom_cap_name),
                 subtitle = if (window != null) {
@@ -448,7 +450,10 @@ private fun CapRow(state: BucketState, unit: RewardUnit, currency: String, posit
                 )
             }
         }
-        BudgetProgressTrack(progress = state.fraction, color = color)
+        // Nothing used yet: "0 of …" says it; an empty grey track only added a stripe.
+        if (state.used.signum() > 0) {
+            BudgetProgressTrack(progress = state.fraction, color = color)
+        }
     }
 }
 
