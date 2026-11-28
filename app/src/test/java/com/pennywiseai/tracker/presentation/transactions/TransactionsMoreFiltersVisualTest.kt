@@ -81,6 +81,30 @@ class TransactionsMoreFiltersVisualTest {
         composeTestRule.onRoot().captureRoboImage()
     }
 
+    /**
+     * Long chip rows fade at their clipped edge (#221), and once the sections scroll
+     * under the header a divider and a top fade set them apart from the subtitle (#202).
+     */
+    @Test
+    fun scrolledSheetFadesRowsAndDividesHeader_light() = scrolledSheet(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun scrolledSheetFadesRowsAndDividesHeader_dark() = scrolledSheet(darkTheme = true)
+
+    private fun scrolledSheet(darkTheme: Boolean) {
+        setContent(darkTheme = darkTheme) {
+            sheet(
+                categories = listOf("Food", "Travel", "Shopping", "Groceries", "Entertainment", "Healthcare", "Bills"),
+                onApply = { it.validation },
+                onDismiss = {},
+            )
+        }
+        // Scroll the sections so the period and type rows pass under the header.
+        composeTestRule.onNodeWithText("Original currency").performScrollTo()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
     @Test
     fun applyReturnsOneCompleteDraft() {
         var applied: TransactionFilterDraft? = null
@@ -194,12 +218,13 @@ class TransactionsMoreFiltersVisualTest {
     private fun sheet(
         initialDraft: TransactionFilterDraft = sampleDraft,
         unifiedMode: Boolean = true,
+        categories: List<String> = listOf("Food", "Travel"),
         onApply: (TransactionFilterDraft) -> TransactionFilterDraftValidation,
         onDismiss: () -> Unit,
     ) {
         TransactionFiltersSheet(
             initialDraft = initialDraft,
-            availableCategories = listOf("Food", "Travel"),
+            availableCategories = categories,
             profiles = listOf(
                 ProfileEntity(1L, "Personal", "#B4637A"),
                 ProfileEntity(2L, "Business", "#31748F"),

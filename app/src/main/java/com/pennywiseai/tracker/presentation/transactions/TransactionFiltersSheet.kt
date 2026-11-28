@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +35,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +76,8 @@ import com.pennywiseai.tracker.ui.components.CustomDateRangePickerDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.profileIcon
+import com.pennywiseai.tracker.ui.effects.edgeFades
+import com.pennywiseai.tracker.ui.effects.topFade
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -172,6 +176,14 @@ internal fun TransactionFiltersSheet(
                 )
             }
 
+            // Once the sections scroll up under the header, a hairline divides them
+            // from the subtitle and their top edge fades out, so a half-scrolled row
+            // never reads as part of the header.
+            val sectionsScroll = rememberScrollState()
+            val scrolled = sectionsScroll.canScrollBackward
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (scrolled) 1f else 0f),
+            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -184,15 +196,18 @@ internal fun TransactionFiltersSheet(
                     // Scrolled content stops at the header's edge instead of
                     // showing a half-cut line under the subtitle.
                     .clipToBounds()
-                    .verticalScroll(rememberScrollState())
+                    .topFade(Spacing.lg, enabled = scrolled)
+                    .verticalScroll(sectionsScroll)
                     .padding(vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 FilterSection(title = stringResource(R.string.transactions_filters_period)) {
                     // One scrolling chip row, as in Cashiro's filter sheet.
+                    val periodScroll = rememberScrollState()
                     Row(
                         modifier = Modifier
-                            .horizontalScroll(rememberScrollState())
+                            .fadingRowEdges(periodScroll.canScrollBackward, periodScroll.canScrollForward)
+                            .horizontalScroll(periodScroll)
                             .padding(horizontal = Dimensions.Padding.content),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
@@ -227,7 +242,10 @@ internal fun TransactionFiltersSheet(
                 }
 
                 FilterSection(title = stringResource(R.string.transactions_filters_type)) {
+                    val typeRow = rememberLazyListState()
                     LazyRow(
+                        state = typeRow,
+                        modifier = Modifier.fadingRowEdges(typeRow.canScrollBackward, typeRow.canScrollForward),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                     ) {
@@ -272,7 +290,10 @@ internal fun TransactionFiltersSheet(
                             )
                         }
                     val allSelected = draft.category == null && draft.navigationCategories == null
+                    val categoryRow = rememberLazyListState()
                     LazyRow(
+                        state = categoryRow,
+                        modifier = Modifier.fadingRowEdges(categoryRow.canScrollBackward, categoryRow.canScrollForward),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
                         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                     ) {
@@ -340,7 +361,10 @@ internal fun TransactionFiltersSheet(
 
                 if (accountOptions.isNotEmpty() || draft.accountKey != null) {
                     FilterSection(title = stringResource(R.string.transactions_filters_account)) {
+                        val accountRow = rememberLazyListState()
                         LazyRow(
+                            state = accountRow,
+                            modifier = Modifier.fadingRowEdges(accountRow.canScrollBackward, accountRow.canScrollForward),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                             contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                         ) {
@@ -384,7 +408,10 @@ internal fun TransactionFiltersSheet(
                         if (currencies.isEmpty()) {
                             FilterDescription(stringResource(R.string.transactions_filter_no_currencies))
                         } else {
+                            val currencyRow = rememberLazyListState()
                             LazyRow(
+                                state = currencyRow,
+                                modifier = Modifier.fadingRowEdges(currencyRow.canScrollBackward, currencyRow.canScrollForward),
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                             ) {
@@ -413,7 +440,10 @@ internal fun TransactionFiltersSheet(
                     title = stringResource(R.string.transactions_filters_profile),
                     description = stringResource(R.string.transactions_filters_profile_description),
                 ) {
+                    val profileRow = rememberLazyListState()
                     LazyRow(
+                        state = profileRow,
+                        modifier = Modifier.fadingRowEdges(profileRow.canScrollBackward, profileRow.canScrollForward),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                     ) {
@@ -440,7 +470,10 @@ internal fun TransactionFiltersSheet(
 
                 if (availableTags.isNotEmpty() || draft.tag != null) {
                     FilterSection(title = stringResource(R.string.transactions_filters_tag)) {
+                        val tagRow = rememberLazyListState()
                         LazyRow(
+                            state = tagRow,
+                            modifier = Modifier.fadingRowEdges(tagRow.canScrollBackward, tagRow.canScrollForward),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                             contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                         ) {
@@ -533,6 +566,10 @@ internal fun TransactionFiltersSheet(
         )
     }
 }
+
+/** Fades a scrolling chip row's clipped edge(s), so a cut chip reads as "more this way". */
+private fun Modifier.fadingRowEdges(canScrollBackward: Boolean, canScrollForward: Boolean): Modifier =
+    edgeFades(width = Spacing.xl, start = canScrollBackward, end = canScrollForward)
 
 @Composable
 private fun FilterSection(
