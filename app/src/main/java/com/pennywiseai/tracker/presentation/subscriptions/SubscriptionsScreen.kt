@@ -94,6 +94,7 @@ import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.BrandIcons
+import com.pennywiseai.tracker.ui.icons.CategoryIcons
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.categoryColor
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -568,6 +569,9 @@ private const val SUGGESTIONS_PREVIEW = 3
 /** Category names that carry no glyph of their own: an unknown merchant falls back to initials. */
 private val GENERIC_CATEGORIES = setOf("others", "other", "uncategorized")
 
+/** Categories that name the whole list, not the plan: the plan's own name picks a better glyph. */
+private val BUCKET_CATEGORIES = GENERIC_CATEGORIES + "subscriptions"
+
 /**
  * A subscription's avatar: the brand logo or its category's illustration when
  * either is known, else the merchant's identity initials, never the generic
@@ -580,12 +584,28 @@ internal fun SubscriptionAvatar(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val hasGlyph = remember(merchantName, category) {
-        val effective = category?.takeIf { it.isNotBlank() } ?: CategoryMapping.getCategory(merchantName)
-        BrandIcons.getIconResource(merchantName) != null || effective.lowercase() !in GENERIC_CATEGORIES
+    val effective = remember(merchantName, category) {
+        category?.takeIf { it.isNotBlank() } ?: CategoryMapping.getCategory(merchantName)
+    }
+    // "Subscriptions" only says what the screen already says: when the plan's own
+    // name names a built-in category ("... insurance"), draw that one's glyph rather
+    // than the TV every plan in the bucket shares.
+    val glyphCategory = remember(merchantName, effective) {
+        if (effective.lowercase() in BUCKET_CATEGORIES) {
+            CategoryIcons.keywordKeyFor(merchantName)?.let { key ->
+                CategoryIcons.builtinKeys.entries.firstOrNull { it.value == key }?.key
+            }?.takeIf { it.lowercase() !in BUCKET_CATEGORIES } ?: category
+        } else {
+            category
+        }
+    }
+    val hasGlyph = remember(merchantName, effective, glyphCategory) {
+        BrandIcons.getIconResource(merchantName) != null ||
+            effective.lowercase() !in GENERIC_CATEGORIES ||
+            glyphCategory != category
     }
     if (hasGlyph) {
-        BrandIcon(merchantName = merchantName, category = category, modifier = modifier, size = size)
+        BrandIcon(merchantName = merchantName, category = glyphCategory, modifier = modifier, size = size)
     } else {
         IdentityAvatar(name = merchantName, modifier = modifier, size = size)
     }
@@ -783,8 +803,9 @@ private fun TotalSubscriptionsSummary(
                     totals.yearly,
                     fallbackCurrency = fallbackCurrency
                 ),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                // Same fill as Monthly: a tinted tile read as the selected one of a pair.
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -1012,10 +1033,10 @@ internal fun SwipeableSubscriptionItem(
                         }
 
                         // Content
+                        // No extra end padding: the row's spacing already parts it from the
+                        // amount, and the name needs every dp it can get.
                         Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = Spacing.sm)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 text = merchantDisplay(subscription.merchantName)
@@ -1163,23 +1184,23 @@ internal fun SwipeableSubscriptionItem(
                                             }
                                         ),
                                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                    verticalAlignment = Alignment.CenterVertically,
+                                    // Top: on a wrapped line the icon stays beside the first line.
+                                    verticalAlignment = Alignment.Top,
                                 ) {
-                                    if (emiPlan != null) {
-                                        Icon(
-                                            imageVector = Iconax.Calendar,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(Dimensions.Icon.small),
-                                            tint = lineColor,
-                                        )
-                                    }
+                                    // Every progress line carries the icon, so plan rows match.
+                                    Icon(
+                                        imageVector = Iconax.Calendar,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(Dimensions.Icon.small),
+                                        tint = lineColor,
+                                    )
                                     // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
                                     // the figure the line is there to show.
                                     Text(
                                         text = progress,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = lineColor,
-                                        maxLines = 3,
+                                        maxLines = 2,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
                                     )
