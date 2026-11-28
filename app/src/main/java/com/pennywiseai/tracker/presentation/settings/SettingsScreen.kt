@@ -125,8 +125,8 @@ import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 import com.pennywiseai.tracker.utils.AppDates
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import java.text.NumberFormat
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import com.pennywiseai.tracker.navigation.SettingsSection as SettingsPageSection
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -845,7 +845,6 @@ private fun SettingsProfileHeaderCard(
                     modifier = Modifier.size(Dimensions.Icon.inline)
                 )
             }
-
         }
     }
 }

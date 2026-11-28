@@ -75,7 +75,7 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.format.FormatStyle
+import java.time.format.FormatStyle
 
 /**
  * The colour a loan direction reads in everywhere on the lend & borrow

@@ -126,7 +126,7 @@ import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import java.time.format.FormatStyle
+import java.time.format.FormatStyle
 
 /*
  * The read-only body of the Transaction Detail screen, Cashiro-style: one

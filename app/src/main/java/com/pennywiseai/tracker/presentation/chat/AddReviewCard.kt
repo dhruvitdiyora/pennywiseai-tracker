@@ -80,7 +80,7 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatter
 
 /**
  * What the model proposed from one message. Nothing is written until the user taps Add (#170).

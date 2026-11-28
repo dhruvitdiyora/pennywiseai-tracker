@@ -2,11 +2,11 @@ package com.pennywiseai.tracker.presentation.subscriptions
 
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
-import java.math.BigDecimal
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
 
 class SubscriptionExpenseTotalsTest {
 

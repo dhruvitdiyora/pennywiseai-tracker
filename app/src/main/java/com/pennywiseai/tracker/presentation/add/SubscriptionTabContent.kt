@@ -41,7 +41,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import java.util.Locale
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

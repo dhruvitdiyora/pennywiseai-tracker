@@ -141,8 +141,6 @@ private const val TILE_INITIALS_MIN_CONTRAST = 3f
 /** Where (as a fraction of the tile height) the contact tile's bottom fade begins. */
 private const val TILE_FADE_START = 0.4f
 
-/** Strength of the contact colour wash over the glass tile. */
-
 /** The carousel shows this many contacts; "View all" opens the rest. */
 private const val DASHBOARD_PEOPLE_LIMIT = 10
 
