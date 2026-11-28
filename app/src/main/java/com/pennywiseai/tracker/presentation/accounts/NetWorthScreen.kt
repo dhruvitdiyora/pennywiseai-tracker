@@ -334,7 +334,8 @@ private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
                 held to scheme.income,
                 total.cards.abs() to scheme.credit,
                 total.loans.abs() to scheme.loan,
-                total.payables.abs() to scheme.expense,
+                // Borrowed reads in the debt colour, as on Home, Loans and Contacts.
+                total.payables.abs() to scheme.debt,
             ).filter { (amount, _) -> amount.signum() > 0 }
             Row(
                 modifier = Modifier
@@ -375,7 +376,7 @@ private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
                 Figure(stringResource(R.string.net_worth_lent), CurrencyFormatter.formatCurrency(total.receivables, currency), scheme.income)
             }
             if (total.payables.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_borrowed), CurrencyFormatter.formatCurrency(total.payables.negate(), currency), scheme.expense)
+                Figure(stringResource(R.string.net_worth_borrowed), CurrencyFormatter.formatCurrency(total.payables.negate(), currency), scheme.debt)
             }
         }
     }
