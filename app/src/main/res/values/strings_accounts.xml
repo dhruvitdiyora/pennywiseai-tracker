@@ -316,8 +316,8 @@
     <string name="accounts_overview_available_limit">Available limit</string>
     <string name="accounts_overview_show_less">Show less</string>
     <plurals name="accounts_overview_view_all">
-        <item quantity="one">View All %1$d Account</item>
-        <item quantity="other">View All %1$d Accounts</item>
+        <item quantity="one">View all %1$d account</item>
+        <item quantity="other">View all %1$d accounts</item>
     </plurals>
 
     <!-- Card bill on a credit card's page (Safe to spend sets it aside) -->
