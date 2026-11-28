@@ -14,6 +14,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,8 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.*
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -468,20 +471,30 @@ fun AnalyticsScreen(
                         AnalyticsSectionHeader(
                             title = stringResource(R.string.analytics_top_categories),
                             action = {
-                                IconButton(onClick = {
+                                // Says what it switches to, not a bare list glyph.
+                                TextButton(onClick = {
                                     categoryViewType = if (categoryViewType == CategoryViewType.CHART) {
                                         CategoryViewType.LIST
                                     } else {
                                         CategoryViewType.CHART
                                     }
-                                }, shapes = IconButtonDefaults.shapes()) {
+                                }) {
                                     Icon(
                                         imageVector = if (categoryViewType == CategoryViewType.CHART)
                                             Iconax.Menu
                                         else Iconax.Status,
-                                        contentDescription = stringResource(R.string.analytics_toggle_view),
-                                        modifier = Modifier.size(Dimensions.Icon.medium),
-                                        tint = MaterialTheme.colorScheme.primary
+                                        contentDescription = null,
+                                        modifier = Modifier.size(Dimensions.Icon.small)
+                                    )
+                                    Spacer(Modifier.width(Spacing.xs))
+                                    Text(
+                                        stringResource(
+                                            if (categoryViewType == CategoryViewType.CHART) {
+                                                R.string.analytics_view_as_list
+                                            } else {
+                                                R.string.analytics_view_as_chart
+                                            }
+                                        )
                                     )
                                 }
                             }
@@ -1192,8 +1205,9 @@ private fun EmptyAnalyticsState(
 }
 
 /**
- * Cashiro's Analytics action: a round "more" button that opens a small menu
- * with Search (the transaction list) and Ask AI (the Chat tab).
+ * Cashiro's Analytics action: a labelled "Search and AI" button that opens a small
+ * menu with Search (the transaction list) and Ask AI (the Chat tab). A bare "⋯"
+ * round button didn't say what it held.
  */
 @Composable
 private fun AnalyticsOptionsFab(
@@ -1203,17 +1217,14 @@ private fun AnalyticsOptionsFab(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        FloatingActionButton(
+        ExtendedFloatingActionButton(
             onClick = { expanded = true },
-            shape = CircleShape,
+            icon = { Icon(imageVector = Iconax.Search, contentDescription = null) },
+            text = { Text(stringResource(R.string.analytics_fab_options)) },
+            shape = MaterialTheme.shapes.extraLarge,
             containerColor = pennyWiseFabContainerColor,
             contentColor = pennyWiseFabContentColor,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.MoreHoriz,
-                contentDescription = stringResource(R.string.analytics_fab_options),
-            )
-        }
+        )
         PennyWiseDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -1253,6 +1264,13 @@ private fun AnalyticsGroupByRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
+        // Named, so the chip doesn't float unexplained above the breakdown.
+        Text(
+            text = stringResource(R.string.analytics_breakdown_by),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Spacing.sm)
+        )
         Box {
             ExpressiveFilterChip(
                 colors = analyticsFilterChipColors(),

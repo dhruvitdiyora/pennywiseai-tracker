@@ -10,6 +10,11 @@
     <string name="analytics_chart_bar_full">Bar Chart</string>
     <string name="analytics_top_categories">Top Categories</string>
     <string name="analytics_toggle_view">Toggle View</string>
+    <!-- Labels on the Top categories view toggle: what tapping it switches to. -->
+    <string name="analytics_view_as_list">List</string>
+    <string name="analytics_view_as_chart">Chart</string>
+    <!-- Before the group-by chip above the breakdown, e.g. "Breakdown by [Category]". -->
+    <string name="analytics_breakdown_by">Breakdown by</string>
     <!-- %1$s = formatted refund amount -->
     <string name="analytics_refund_note">Total is net of %1$s in refunds. Category bars can\'t go below zero, so they may add up to more than the total shown.</string>
     <string name="analytics_top_tags">Top Tags</string>

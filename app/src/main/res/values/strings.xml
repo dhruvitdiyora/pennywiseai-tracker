@@ -1,4 +1,6 @@
 <resources>
+    <!-- A balance / spending chart with a single data point: the figure and its date instead of a one-point line. -->
+    <string name="balance_chart_single_point">%1$s on %2$s. The trend appears once there is more history.</string>
     <string name="app_name" translatable="false">PennyWise</string>
     <string name="widget_name_budget">Budget Overview</string>
     <string name="widget_description_budget">Shows your monthly budget progress, savings, and daily allowance at a glance.</string>

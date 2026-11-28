@@ -28,6 +28,7 @@ import ir.ehsannarmani.compose_charts.models.DotProperties
 import ir.ehsannarmani.compose_charts.models.DrawStyle
 import ir.ehsannarmani.compose_charts.models.GridProperties
 import ir.ehsannarmani.compose_charts.models.HorizontalIndicatorProperties
+import ir.ehsannarmani.compose_charts.models.IndicatorCount
 import ir.ehsannarmani.compose_charts.models.LabelHelperProperties
 import ir.ehsannarmani.compose_charts.models.LabelProperties
 import ir.ehsannarmani.compose_charts.models.Line
@@ -113,6 +114,35 @@ fun BalanceChart(
         }.let(::thinAxisLabels)
     }
 
+    // One point is not a trend: the library draws it as a wedge sloping to zero.
+    // Say the one figure plainly instead.
+    if (chartValues.size == 1) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(Spacing.md),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.balance_chart_single_point,
+                    CurrencyFormatter.formatCurrency(smoothedHistory.first().balance, primaryCurrency),
+                    smoothedHistory.first().timestamp.format(AppDates.dateFormatter())
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+        return
+    }
+    // Sparse days (mostly zero spend) curve into needles: draw them straight.
+    val curved = chartValues.none { it == 0.0 }
+    // A dot on every day crowds a month-long line; dots only on short series.
+    val showDots = chartValues.size <= MAX_DOTTED_POINTS
+    // A short chart (a card's balance trend) has room for three value labels, not five.
+    val valueLabels = if (height < TALL_CHART_HEIGHT) SHORT_CHART_VALUE_LABELS else TALL_CHART_VALUE_LABELS
+
     val animationsEnabled = rememberAnimationsEnabled()
     LineChart(
         modifier = modifier
@@ -130,9 +160,9 @@ fun BalanceChart(
                 gradientAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
                 gradientAnimationDelay = 750,
                 drawStyle = DrawStyle.Stroke(width = 2.dp),
-                curvedEdges = true,
+                curvedEdges = curved,
                 dotProperties = DotProperties(
-                    enabled = true,
+                    enabled = showDots,
                     color = SolidColor(themeColors.primary),
                     strokeWidth = 3.dp,
                     radius = 4.dp,
@@ -153,6 +183,7 @@ fun BalanceChart(
         ),
         indicatorProperties = HorizontalIndicatorProperties(
             enabled = true,
+            count = IndicatorCount.CountBased(valueLabels),
             textStyle = chartLabel.copy(
                 color = themeColors.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -161,8 +192,10 @@ fun BalanceChart(
                 CurrencyFormatter.formatAbbreviated(abs(value), primaryCurrency)
             }
         ),
+        // No legend: the one series is already named by the card or section
+        // title above the chart ("Balance trend", "Trends").
         labelHelperProperties = LabelHelperProperties(
-            enabled = true,
+            enabled = false,
             textStyle = chartLabel.copy(
                 color = themeColors.onSurface,
                 textAlign = TextAlign.End
@@ -220,6 +253,14 @@ fun BalanceChart(
 
 /** False when every value is zero, which the line chart can't scale. */
 internal fun hasValuesToPlot(values: List<Double>): Boolean = values.any { it != 0.0 }
+
+/** Longest series that still gets a dot on every point. */
+private const val MAX_DOTTED_POINTS = 12
+
+/** Charts shorter than this (in dp) get [SHORT_CHART_VALUE_LABELS] value labels. */
+private const val TALL_CHART_HEIGHT = 240
+private const val SHORT_CHART_VALUE_LABELS = 3
+private const val TALL_CHART_VALUE_LABELS = 5
 
 /** Most x-axis labels the trend chart draws, so a flat "dd MMM" row fits a phone width. */
 private const val MAX_AXIS_LABELS = 5
