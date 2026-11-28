@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -434,11 +435,23 @@ fun HomeScreen(
             // Banner at y=0 — paints behind the transparent TopAppBar.
             // Toggle on: the user's photo, else the bundled default banner (as in
             // Cashiro). Toggle off: the chosen cover style.
+            // It scrolls away with the first card instead of staying pinned, so the
+            // scenery never shows through the cards further down the page.
+            val bannerScroll = Modifier.graphicsLayer {
+                if (lazyListState.firstVisibleItemIndex > 0) {
+                    alpha = 0f
+                } else {
+                    val scrolled = lazyListState.firstVisibleItemScrollOffset.toFloat()
+                    translationY = -scrolled
+                    // Gone before the first card has fully left, so it never pops out.
+                    alpha = (1f - scrolled / (size.height * BANNER_FADE_FRACTION)).coerceIn(0f, 1f)
+                }
+            }
             if (uiState.showHomeBanner) {
                 HomeBannerImage(
                     imageUri = uiState.homeBannerUri,
                     hazeStateBanner = hazeStateBanner,
-                    modifier = Modifier.align(Alignment.TopCenter)
+                    modifier = Modifier.align(Alignment.TopCenter).then(bannerScroll)
                 )
             } else if (coverStyle != CoverStyle.NONE) {
                 CoverGradientBanner(
@@ -447,6 +460,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.TopCenter)
+                        .then(bannerScroll)
                 )
             }
 
@@ -2054,6 +2068,9 @@ private fun ResyncOption(title: String, description: String, position: ListItemP
 
 /** Gap between the Sync and Add FABs in Home's floating stack. */
 private val HomeFabStackGap = Spacing.smd
+
+/** Share of the banner's height the list scrolls through while the banner fades out. */
+private const val BANNER_FADE_FRACTION = 0.5f
 
 /**
  * Bottom content padding for Home's list: the whole floating FAB stack (its
