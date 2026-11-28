@@ -127,10 +127,13 @@ fun TransactionTabContent(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 AddSectionLabel(text = stringResource(R.string.add_txn_type_label))
+                // Three to a row, so the five types wrap as 3 + 2 instead of
+                // leaving the last one alone on a second line.
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    maxItemsInEachRow = TYPE_CHIPS_PER_ROW
                 ) {
                     TransactionType.entries.forEach { type ->
                         AddChoiceChip(
@@ -887,3 +890,6 @@ fun ReceiptManager.PdfProblem.message(): UiText = UiText.Res(
         ReceiptManager.PdfProblem.UNREADABLE -> R.string.add_receipt_pdf_unreadable
     }
 )
+
+/** Transaction-type chips per row on the Add form. */
+private const val TYPE_CHIPS_PER_ROW = 3
