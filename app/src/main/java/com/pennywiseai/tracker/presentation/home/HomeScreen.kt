@@ -617,37 +617,6 @@ fun HomeScreen(
                     }
                 }
 
-                // 1.5. Cash-flow card (25ms delay) — absent on dormant months. Skipped
-                // as an item (not just drawn empty) so it leaves no list gap behind.
-                // When card spend counts as expense (#705) it's already in "Spent this
-                // month", so it's left out of this "outside cash flow" card.
-                val cashFlowCreditCard = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
-                if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item {
-                    val visible = remember { mutableStateOf(hasAnimated) }
-                    LaunchedEffect(Unit) {
-                        if (!hasAnimated) { delay(25); visible.value = true }
-                    }
-                    AnimatedVisibility(
-                        visible = visible.value,
-                        enter = fadeIn(tween(300)) + slideInVertically(
-                            initialOffsetY = { slideOffsetPx },
-                            animationSpec = tween(300)
-                        )
-                    ) {
-                        CashFlowCard(
-                            currency = uiState.selectedCurrency,
-                            creditCardSpend = cashFlowCreditCard,
-                            investments = uiState.currentMonthInvestment,
-                            transfers = uiState.currentMonthTransfer,
-                            isBalanceHidden = uiState.isBalanceHidden,
-                            onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                            blurEffects = blurEffects,
-                            hazeState = hazeStateBanner
-                        )
-                    }
-                }
-
                 // 2–6. User-orderable sections (#770). Hidden ones are absent from the
                 // list entirely; the entrance stagger follows the *displayed* position so
                 // it survives reordering. Each branch keeps its own data guard.
@@ -1038,8 +1007,13 @@ fun HomeScreen(
                         HomeSection.MONEY_IN_MOTION -> {
                             // Credit / invested / transferred: money outside net cash flow.
                             // Reference detail, so a late, hideable section rather than a fixed
-                            // card above the decision cards. Hides itself on dormant months.
-                            item(key = section.name) {
+                            // card above the decision cards. Absent on dormant months: skipped
+                            // as an item (not drawn empty), so it leaves no list gap. When card
+                            // spend counts as expense (#705) it's already in "Spent this month",
+                            // so it's left out of this "outside cash flow" card.
+                            val cashFlowCreditCard =
+                                if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard
+                            if (cashFlowHasChannels(cashFlowCreditCard, uiState.currentMonthInvestment, uiState.currentMonthTransfer)) item(key = section.name) {
                                 val visible = remember { mutableStateOf(hasAnimated) }
                                 LaunchedEffect(Unit) {
                                     if (!visible.value) { delay(delayMs); visible.value = true }
@@ -1053,15 +1027,14 @@ fun HomeScreen(
                                 ) {
                                     CashFlowCard(
                                         currency = uiState.selectedCurrency,
-                                        // When card spend counts as expense (#705) it's already in
-                                        // "Spent this month", so drop it from this "outside cash flow"
-                                        // card (a zero channel is filtered out) to avoid double-showing.
-                                        creditCardSpend = if (uiState.countCreditCardAsExpense) BigDecimal.ZERO else uiState.currentMonthCreditCard,
+                                        creditCardSpend = cashFlowCreditCard,
                                         investments = uiState.currentMonthInvestment,
                                         transfers = uiState.currentMonthTransfer,
                                         isBalanceHidden = uiState.isBalanceHidden,
                                         onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
-                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                        blurEffects = blurEffects,
+                                        hazeState = hazeStateBanner
                                     )
                                 }
                             }
