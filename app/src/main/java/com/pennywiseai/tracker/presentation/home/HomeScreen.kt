@@ -1606,7 +1606,9 @@ internal fun LendBorrowCard(
                 amount = summary.totalLentRemaining,
                 people = summary.lentPeople,
                 currency = currency,
-                color = MaterialTheme.colorScheme.primary,
+                // Semantic, not palette accents: primary/secondary turned the two
+                // tiles white and grey on monochrome themes, as if one were disabled.
+                color = MaterialTheme.colorScheme.income,
                 icon = Icons.Rounded.ArrowUpward,
                 modifier = Modifier.weight(1f),
             )
@@ -1615,7 +1617,7 @@ internal fun LendBorrowCard(
                 amount = summary.totalBorrowedRemaining,
                 people = summary.borrowedPeople,
                 currency = currency,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.loan,
                 icon = Icons.Rounded.ArrowDownward,
                 modifier = Modifier.weight(1f),
             )
