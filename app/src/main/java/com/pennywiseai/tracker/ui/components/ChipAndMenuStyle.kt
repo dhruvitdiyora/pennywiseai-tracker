@@ -1,18 +1,20 @@
 package com.pennywiseai.tracker.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 
 /*
  * One selected-chip colour and one menu look for the whole app. Before these, the app
@@ -36,8 +38,10 @@ fun pennyWiseChipColors(): SelectableChipColors = FilterChipDefaults.filterChipC
 )
 
 /**
- * The app's dropdown menu: Material's [DropdownMenu] with `shapes.large` corners on the
- * default menu container, no extra elevation tint. Same slots as [DropdownMenu]; use it
+ * The app's dropdown menu: Material's [DropdownMenu] with `shapes.large` corners on a
+ * `surfaceContainerHigh` container, a step above the cards it opens over, with the
+ * dialog shadow and, in dark, a hairline edge: on a dark page a menu on the cards' own
+ * tone had no edge at all. No elevation tint. Same slots as [DropdownMenu]; use it
  * for every overflow, action and picker menu. Single-choice items still use
  * `SelectableDropdownMenuItem` with `MenuDefaults.itemShape(index, count)`.
  */
@@ -59,7 +63,14 @@ fun PennyWiseDropdownMenu(
         scrollState = scrollState,
         properties = properties,
         shape = MaterialTheme.shapes.large,
-        containerColor = MenuDefaults.containerColor,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = Dimensions.Elevation.none,
+        shadowElevation = Dimensions.Elevation.dialog,
+        border = if (isAppInDarkTheme()) {
+            BorderStroke(Dimensions.Component.hairline, MaterialTheme.colorScheme.outlineVariant)
+        } else {
+            null
+        },
         content = content,
     )
 }
