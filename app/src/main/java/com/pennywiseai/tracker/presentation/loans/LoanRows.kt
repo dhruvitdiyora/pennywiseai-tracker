@@ -390,10 +390,11 @@ internal fun LoanPersonBlock(
                         )
                     }
                 }
-                // At most half the row, so a long balance never squeezes the
-                // name into breaking mid-word; the figure shrinks to fit instead.
+                // Half the row, so a long balance never squeezes the name into
+                // breaking mid-word (the figure shrinks to fit instead), and every
+                // row's chevron lines up at the end whatever its figure's width.
                 Column(
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
                 ) {

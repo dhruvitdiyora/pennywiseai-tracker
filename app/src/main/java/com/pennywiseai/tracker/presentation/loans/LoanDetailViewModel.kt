@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.repository.LoanRepository
+import com.pennywiseai.tracker.data.repository.PersonRepository
 import com.pennywiseai.tracker.domain.loan.LoanOverflow
 import com.pennywiseai.tracker.domain.loan.LoanOverflowPrompt
 import com.pennywiseai.tracker.widget.WidgetRefresher
@@ -36,11 +37,14 @@ data class LoanDetailUiState(
     val isDeleted: Boolean = false,
     /** A repayment the repository refused (currency mismatch, split bill, bad amount); shown once. */
     val repaymentFailed: Boolean = false,
+    /** The linked contact's own colour, so the avatar matches the loans list and their page. */
+    val personColor: String? = null,
 )
 
 @HiltViewModel
 class LoanDetailViewModel @Inject constructor(
     private val loanRepository: LoanRepository,
+    private val personRepository: PersonRepository,
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -60,6 +64,10 @@ class LoanDetailViewModel @Inject constructor(
             loanRepository.refreshActiveLoans()
             val loan = loanRepository.getLoanById(loanId)
             _uiState.value = _uiState.value.copy(loan = loan, isLoading = false)
+            val personId = loan?.personId ?: return@launch
+            personRepository.observePerson(personId).collect { person ->
+                _uiState.value = _uiState.value.copy(personColor = person?.color)
+            }
         }
         viewModelScope.launch {
             loanRepository.getTransactionsForLoan(loanId).collect { txns ->

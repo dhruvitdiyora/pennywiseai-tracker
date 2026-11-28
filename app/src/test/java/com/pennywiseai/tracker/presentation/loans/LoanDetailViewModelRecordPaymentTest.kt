@@ -1,17 +1,16 @@
 package com.pennywiseai.tracker.presentation.loans
 
-import androidx.sqlite.driver.AndroidSQLiteDriver
 import android.content.Context
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
 import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.repository.LoanRepository
-import java.math.BigDecimal
-import java.time.LocalDateTime
+import com.pennywiseai.tracker.data.repository.PersonRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,6 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 /**
  * Recording a repayment writes a transaction, which re-emits the sheet's
@@ -76,7 +77,12 @@ class LoanDetailViewModelRecordPaymentTest {
                 dateTime = LocalDateTime.of(2026, 9, 2, 10, 30),
             )
         }
-        val viewModel = LoanDetailViewModel(repository, ApplicationProvider.getApplicationContext(), SavedStateHandle(mapOf("loanId" to loanId)))
+        val viewModel = LoanDetailViewModel(
+            repository,
+            PersonRepository(database.personDao(), database.loanDao(), database),
+            ApplicationProvider.getApplicationContext(),
+            SavedStateHandle(mapOf("loanId" to loanId)),
+        )
         settle(3_000) { viewModel.uiState.value.loan != null }
 
         viewModel.showRecordPayment()

@@ -246,7 +246,7 @@ fun SubscriptionsScreen(
     // Scroll behaviors for collapsible TopAppBar
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
-    val fabVisible by rememberFabStackVisible(lazyListState)
+    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
 
     // Staggered entrance — only animates on first composition
     val hasAnimated = rememberEntranceDone()
@@ -328,8 +328,8 @@ fun SubscriptionsScreen(
         hazeState = hazeState,
         floatingActionButton = {
             // A square "+" like Cashiro's, in the same container tone as the
-            // other primary actions; hidden while scrolling forward so it never
-            // rests on a row's amount.
+            // other primary actions; shown only at the end of the list so it
+            // never rests on a row's amount.
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),
@@ -1022,7 +1022,7 @@ internal fun SwipeableSubscriptionItem(
                                     ?: subscription.merchantName,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
 
@@ -1173,10 +1173,14 @@ internal fun SwipeableSubscriptionItem(
                                             tint = lineColor,
                                         )
                                     }
-                                    AmountText(
+                                    // Wraps rather than clipping: "18 of 240 paid · ₹29,3…" hid
+                                    // the figure the line is there to show.
+                                    Text(
                                         text = progress,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = lineColor,
+                                        maxLines = 3,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }

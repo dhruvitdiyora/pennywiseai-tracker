@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +62,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.parseProfileColor
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -141,6 +147,7 @@ internal fun ProfileScreenContent(
     val hazeState = remember { HazeState() }
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(listState, overRows = false)
 
     PennyWiseScaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -161,11 +168,19 @@ internal fun ProfileScreenContent(
             )
         },
         floatingActionButton = {
-            PeopleExtendedFab(
-                label = stringResource(R.string.profile_add),
-                onClick = onAddProfile,
-                expanded = fabExpanded,
-            )
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                PeopleExtendedFab(
+                    label = stringResource(R.string.profile_add),
+                    onClick = onAddProfile,
+                    expanded = fabExpanded,
+                )
+            }
         },
     ) { paddingValues ->
         LazyColumn(

@@ -7,12 +7,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -72,6 +76,7 @@ import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
 import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -123,6 +128,11 @@ fun BudgetGroupsScreen(
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
+    // Hoisted so the New Budget button can tell whether anything sits under it.
+    val groupsListState = rememberLazyListState()
+    val emptyScrollState = rememberScrollState()
+    val listFabVisible by rememberFabStackVisible(groupsListState, overRows = false)
+    val emptyFabVisible by rememberFabStackVisible(emptyScrollState, overRows = false)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -143,11 +153,17 @@ fun BudgetGroupsScreen(
             )
         },
         floatingActionButton = {
-            // Always present, as in Cashiro: the empty state offers the
-            // smart-defaults shortcut, the FAB is the one place to add a budget.
-            // The label is the action ("New Budget"), so the icon is decorative.
-            if (!uiState.isLoading) {
-                val newBudgetLabel = stringResource(R.string.budget_edit_title_new)
+            // As in Cashiro: the empty state offers the smart-defaults shortcut,
+            // the FAB is the one place to add a budget. It shows only at the end
+            // of the list, where the bottom padding leaves room, so it never rests
+            // on a card's figures. The label is the action ("New Budget"), so the
+            // icon is decorative.
+            val newBudgetLabel = stringResource(R.string.budget_edit_title_new)
+            AnimatedVisibility(
+                visible = !uiState.isLoading && if (uiState.hasGroups) listFabVisible else emptyFabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 ExtendedFloatingActionButton(
                     onClick = { onNavigateToGroupEdit(-1L) },
                     // The label Text reached the accessibility tree empty, so
@@ -205,6 +221,7 @@ fun BudgetGroupsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
+                    scrollState = emptyScrollState,
                     onSmartDefaults = { viewModel.runSmartDefaults() },
                     onCreateNew = { onNavigateToGroupEdit(-1L) }
                 )
@@ -213,6 +230,7 @@ fun BudgetGroupsScreen(
             BudgetGroupsContent(
                 modifier = Modifier.hazeSource(hazeState).background(MaterialTheme.colorScheme.background),
                 topPadding = paddingValues.calculateTopPadding(),
+                listState = groupsListState,
                 uiState = uiState,
                 goalsSection = goalsSection,
                 onPreviousMonth = { viewModel.selectPreviousMonth() },
@@ -247,6 +265,7 @@ fun BudgetGroupsScreen(
 @Composable
 private fun EmptyBudgetState(
     modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
     onSmartDefaults: () -> Unit,
     onCreateNew: () -> Unit
 ) {
@@ -255,7 +274,7 @@ private fun EmptyBudgetState(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .heightIn(min = minHeight)
                 .padding(
                     start = Dimensions.Padding.empty,
@@ -337,6 +356,7 @@ private val EMPTY_STATE_TEXT_MAX_WIDTH = 280.dp
 private fun BudgetGroupsContent(
     modifier: Modifier = Modifier,
     topPadding: Dp = Spacing.none,
+    listState: LazyListState = rememberLazyListState(),
     uiState: BudgetGroupsUiState,
     goalsSection: @Composable () -> Unit = {},
     onPreviousMonth: () -> Unit,
@@ -367,7 +387,7 @@ private fun BudgetGroupsContent(
         }
     }
 
-    val lazyListState = rememberLazyListState()
+    val lazyListState = listState
     LazyColumn(
         state = lazyListState,
         modifier = modifier.fillMaxSize().overScrollVertical(),

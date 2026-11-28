@@ -1,6 +1,11 @@
 package com.pennywiseai.tracker.presentation.categories
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Box
@@ -44,6 +49,7 @@ import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberLegibleCategoryTint
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -102,6 +108,7 @@ fun CategoriesScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
+    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -123,21 +130,29 @@ fun CategoriesScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { viewModel.showAddDialog() },
-                expanded = fabExpanded,
-                icon = {
-                    // While the label is showing it already names the action.
-                    Icon(
-                        Icons.Rounded.Add,
-                        contentDescription = if (fabExpanded) null else stringResource(R.string.categories_add)
-                    )
-                },
-                text = { Text(stringResource(R.string.categories_add)) },
-                shape = if (fabExpanded) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            // Shown only at the end of the list, where its bottom padding leaves room,
+            // so it never rests on a row's amount or control.
+            AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                ExtendedFloatingActionButton(
+                    onClick = { viewModel.showAddDialog() },
+                    expanded = fabExpanded,
+                    icon = {
+                        // While the label is showing it already names the action.
+                        Icon(
+                            Icons.Rounded.Add,
+                            contentDescription = if (fabExpanded) null else stringResource(R.string.categories_add)
+                        )
+                    },
+                    text = { Text(stringResource(R.string.categories_add)) },
+                    shape = if (fabExpanded) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
     ) { paddingValues ->
         LazyColumn(

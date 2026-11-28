@@ -207,9 +207,9 @@ fun AnalyticsScreen(
             )
         },
         floatingActionButton = {
-            // Tucks away while scrolling forward, so it never rests on the trend
-            // chart's latest point or a row's figure; back on scroll up and at the ends.
-            val showFab by rememberFabStackVisible(listState)
+            // Shows only at the end of the list, where the bottom padding leaves
+            // room for it, so it never rests on a chart's latest point or a figure.
+            val showFab by rememberFabStackVisible(listState, overRows = false)
             AnimatedVisibility(
                 visible = showFab,
                 enter = fadeIn() + scaleIn(),
