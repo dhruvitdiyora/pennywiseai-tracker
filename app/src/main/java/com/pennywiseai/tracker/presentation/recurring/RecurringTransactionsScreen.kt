@@ -174,8 +174,9 @@ fun RecurringTransactionsScreen(
         },
         floatingActionButton = {
             // Shown only at the end of the list so it never rests on a row's amount.
+            // The empty state carries the same action as a button, centred where the eye is.
             AnimatedVisibility(
-                visible = fabVisible,
+                visible = fabVisible && templates.isNotEmpty(),
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut()
             ) {
@@ -199,6 +200,8 @@ fun RecurringTransactionsScreen(
                     icon = Iconax.RefreshCircle,
                     headline = stringResource(R.string.recurring_empty_title),
                     description = stringResource(R.string.recurring_empty_hint),
+                    actionLabel = stringResource(R.string.recurring_fab_label),
+                    onAction = { editing = RecurringFormState(currency = baseCurrency) },
                     mascot = { Mascot(size = Dimensions.Icon.extraLarge, shape = MascotShape.Receipt, interactive = true) }
                 )
             }
