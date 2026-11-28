@@ -35,9 +35,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -233,10 +239,20 @@ fun AnalyticsScreen(
         }
     ) { paddingValues ->
         val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val density = LocalDensity.current
+        // Where the floating nav bar's top sits, in root coordinates: the trend chart
+        // is sized at rest so its x-axis ends above it instead of under it (#21).
+        var restingSafeBottom by remember { mutableFloatStateOf(0f) }
+        var restingChartHeight by remember { mutableStateOf<Dp?>(null) }
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .onGloballyPositioned { coords ->
+                    restingSafeBottom = coords.boundsInRoot().bottom - with(density) {
+                        (navBarInset + Dimensions.Component.bottomBarHeight + Spacing.sm).toPx()
+                    }
+                }
                 .overScrollVertical()
                 .hazeSource(hazeState)
                 .background(MaterialTheme.colorScheme.background),
@@ -440,6 +456,19 @@ fun AnalyticsScreen(
                             chartType = chartType,
                             selectedCurrency = selectedCurrency,
                             data = uiState.spendingTrend,
+                            chartHeight = restingChartHeight,
+                            modifier = Modifier.onGloballyPositioned { coords ->
+                                // Only while the page is at its resting top: once scrolled
+                                // the size stays put, so the card doesn't resize under a finger.
+                                val atRest = listState.firstVisibleItemIndex == 0 &&
+                                    listState.firstVisibleItemScrollOffset == 0
+                                if (atRest && restingSafeBottom > 0f) {
+                                    val room = with(density) {
+                                        (restingSafeBottom - coords.positionInRoot().y).toDp()
+                                    }
+                                    restingChartHeight = restingTrendChartHeight(room)
+                                }
+                            },
                         )
                     }
                 }
@@ -747,6 +776,8 @@ internal fun AnalyticsChartModeCard(
     selectedCurrency: String,
     data: List<BalancePoint>,
     modifier: Modifier = Modifier,
+    /** Height fitted to the resting viewport by [restingTrendChartHeight]; null keeps each mode's own. */
+    chartHeight: Dp? = null,
 ) {
     GlassCard(
         modifier = modifier.fillMaxWidth(),
@@ -760,13 +791,13 @@ internal fun AnalyticsChartModeCard(
                 ChartType.LINE -> BalanceChart(
                     primaryCurrency = selectedCurrency,
                     balanceHistory = data,
-                    height = 280,
+                    height = chartHeight?.value?.toInt()?.coerceAtMost(LINE_CHART_HEIGHT) ?: LINE_CHART_HEIGHT,
                     seriesLabel = stringResource(R.string.analytics_spending_trend),
                 )
                 ChartType.BAR -> SpendingBarChart(
                     primaryCurrency = selectedCurrency,
                     data = data,
-                    height = 220,
+                    height = chartHeight?.value?.toInt()?.coerceAtMost(BAR_CHART_HEIGHT) ?: BAR_CHART_HEIGHT,
                 )
                 ChartType.HEATMAP -> SpendingHeatmap(data = data)
             }
@@ -786,6 +817,23 @@ internal fun AnalyticsChartModeCard(
         }
     }
 }
+
+private const val LINE_CHART_HEIGHT = 280
+private const val BAR_CHART_HEIGHT = 220
+
+/** The trend chart never shrinks below this to fit; a short phone scrolls to see the rest. */
+private val MIN_RESTING_CHART_HEIGHT = 160.dp
+
+/** The chart card's padding and "Through ..." footer, around the chart itself. */
+private val CHART_CARD_CHROME = 40.dp
+
+/**
+ * The trend chart's height when the card's top has [room] above the floating nav
+ * bar with the page at rest: as tall as fits, so its x-axis labels are never under
+ * the bar (#21), between [MIN_RESTING_CHART_HEIGHT] and the mode's own height.
+ */
+internal fun restingTrendChartHeight(room: Dp): Dp =
+    (room - CHART_CARD_CHROME).coerceIn(MIN_RESTING_CHART_HEIGHT, LINE_CHART_HEIGHT.dp)
 
 /** The card surface behind a category / tag donut and its legend. */
 @Composable
