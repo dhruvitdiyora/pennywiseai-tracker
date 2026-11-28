@@ -85,7 +85,6 @@ import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
-import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
@@ -112,6 +111,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -387,9 +387,25 @@ fun SubscriptionsScreen(
                             convertedAmounts = uiState.convertedAmounts
                         )
                     }
+                    // Income plans are totalled on their own, never into the cost.
+                    val incomeTotals = remember(
+                        uiState.activeSubscriptions,
+                        uiState.isUnifiedMode,
+                        uiState.displayCurrency,
+                        uiState.convertedAmounts
+                    ) {
+                        incomeSubscriptionTotals(
+                            subscriptions = uiState.activeSubscriptions,
+                            isUnified = uiState.isUnifiedMode,
+                            displayCurrency = uiState.displayCurrency,
+                            convertedAmounts = uiState.convertedAmounts
+                        )
+                    }
                     TotalSubscriptionsSummary(
                         totals = expenseTotals,
-                        activeCount = uiState.activeSubscriptions.size,
+                        incomeTotals = incomeTotals,
+                        // The same count as Home's card: bills, not income plans.
+                        activeCount = uiState.activeSubscriptions.count { it.direction == SubscriptionDirection.EXPENSE },
                         paidThisCycleCount = uiState.paidThisCycleCount,
                         fallbackCurrency = uiState.displayCurrency ?: "INR"
                     )
@@ -732,6 +748,7 @@ private fun EndedSubscriptionItem(
 @Composable
 private fun TotalSubscriptionsSummary(
     totals: SubscriptionExpenseTotals,
+    incomeTotals: SubscriptionExpenseTotals,
     activeCount: Int,
     paidThisCycleCount: Int,
     fallbackCurrency: String,
@@ -769,14 +786,6 @@ private fun TotalSubscriptionsSummary(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconTile(
-                icon = Iconax.VideoPlay,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = Spacing.sm),
-                size = Dimensions.Icon.list,
-                glyphSize = Dimensions.Icon.inline
-            )
         }
 
         Spacer(modifier = Modifier.height(Spacing.md))
@@ -811,6 +820,21 @@ private fun TotalSubscriptionsSummary(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+            )
+        }
+
+        // The tiles are the cost only. What income plans bring in gets its own
+        // line, per currency, so the green "+" rows below don't look counted.
+        val incomeMonthly = incomeTotals.monthly.filterValues { it.amount.signum() != 0 }
+        if (incomeMonthly.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            Text(
+                text = stringResource(
+                    R.string.subscriptions_income_note,
+                    CurrencyFormatter.formatByCurrency(incomeMonthly, signPrefix = "+", fallbackCurrency = fallbackCurrency)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.income
             )
         }
     }

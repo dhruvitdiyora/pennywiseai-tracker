@@ -175,7 +175,8 @@ class SubscriptionsViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     activeSubscriptions = ordered,
                     paidThisCycleIds = paidIds,
-                    paidThisCycleCount = paid.size,
+                    // Bills only, as on Home's "N active": an income plan isn't paid.
+                    paidThisCycleCount = paid.count { it.direction == SubscriptionDirection.EXPENSE },
                     endedSubscriptions = endedSubscriptions,
                     convertedAmounts = convertedAmounts,
                     displayCurrency = if (isUnified) displayCurrency else baseCurrency,
