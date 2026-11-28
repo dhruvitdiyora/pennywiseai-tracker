@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1441,8 +1440,14 @@ private fun BreakdownRow(
     }
 }
 
+/** Longest merchant name the "Next: …" line shows before shortening it. */
+private const val NEXT_DUE_NAME_MAX = 14
+
+private fun String.shortenedTo(max: Int): String =
+    if (length <= max) this else take(max - 1).trimEnd() + "…"
+
 /**
- * "2 active subscriptions · ₹198 / MONTH" with the brands' logos stacked on
+ * "2 active subscriptions · ₹198 / month" with the brands' logos stacked on
  * the right — Cashiro's subscriptions card. The whole card opens the
  * Subscriptions screen, so it needs no section header or "View" link of its own.
  *
@@ -1517,10 +1522,8 @@ private fun UpcomingSubscriptionsCard(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     Text(
-                        text = stringResource(R.string.home_subscriptions_per_month).uppercase(),
+                        text = stringResource(R.string.home_subscriptions_per_month),
                         style = MaterialTheme.typography.bodySmall,
-                        fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.subtitle),
                         modifier = Modifier.padding(bottom = Spacing.xxs)
                     )
@@ -1537,13 +1540,17 @@ private fun UpcomingSubscriptionsCard(
                         else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
                     }
                     Text(
-                        text = stringResource(R.string.home_subscriptions_next_due, nextDue.merchantName, due),
+                        // One line: a long merchant name is shortened first, so the
+                        // line never wraps and the "when" it is there to say stays.
+                        text = stringResource(
+                            R.string.home_subscriptions_next_due,
+                            nextDue.merchantName.shortenedTo(NEXT_DUE_NAME_MAX),
+                            due
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (days < 0) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurfaceVariant,
-                        // Two lines, so a long merchant name doesn't cut off when
-                        // it's due - the part the line is there to say.
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
