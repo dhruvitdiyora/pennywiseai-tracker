@@ -96,6 +96,7 @@ import com.pennywiseai.tracker.ui.viewmodel.PennyWiseUserTheme
 import com.pennywiseai.tracker.ui.voice.VoiceMicButton
 import com.pennywiseai.tracker.ui.voice.VoiceStatusBar
 import com.pennywiseai.tracker.ui.voice.rememberVoiceInput
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.withLatinDigits
 import com.pennywiseai.tracker.widget.WidgetRefresher
@@ -111,8 +112,6 @@ import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import javax.inject.Inject
 
 /**
@@ -449,7 +448,7 @@ class QuickAddActivity : FragmentActivity() {
                     // The Add screen's glass pill; tapping it goes back to today.
                     AssistChip(
                         onClick = { day = null },
-                        label = { Text(d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) },
+                        label = { Text(d.format(AppDates.dateFormatter())) },
                         modifier = Modifier.addGlassField(CircleShape),
                         leadingIcon = {
                             Icon(

@@ -70,12 +70,12 @@ import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.time.format.FormatStyle
 
 /**
  * The colour a loan direction reads in everywhere on the lend & borrow
@@ -228,7 +228,7 @@ fun LoanListItem(
         loan.personName
     } else {
         loan.note?.trim()?.takeIf { it.isNotEmpty() }
-            ?: loan.createdAt.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            ?: loan.createdAt.format(AppDates.dateFormatter())
     }
 
     ListItemCardV2(

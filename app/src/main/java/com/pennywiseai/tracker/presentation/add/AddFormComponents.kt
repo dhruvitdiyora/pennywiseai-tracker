@@ -427,11 +427,13 @@ private fun AddCalculatorChip(onClick: () -> Unit) {
 
 // ── Date / time ───────────────────────────────────────────────────────────
 
-/** Tonal date tile: small year over "dd MMMM", with the calendar glyph. */
+/**
+ * Tonal date tile: the date on one line in the app's one date format
+ * ([AppDates.dateFormatter]), with the calendar glyph.
+ */
 @Composable
 internal fun AddDateCard(
-    dayLabel: String,
-    yearLabel: String,
+    dateLabel: String,
     onClickLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -450,20 +452,14 @@ internal fun AddDateCard(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurface
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = yearLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = dayLabel,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = dateLabel,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

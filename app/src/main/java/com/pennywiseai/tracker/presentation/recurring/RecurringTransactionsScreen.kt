@@ -121,12 +121,12 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.warning
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.time.DayOfWeek
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -287,8 +287,7 @@ private fun RecurringFrequency.label(): String = stringResource(
     }
 )
 
-private fun recurringDateFormatter(): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
+private fun recurringDateFormatter(): DateTimeFormatter = AppDates.dateFormatter()
 
 private fun recurringDayOfWeekNames(): List<String> = DayOfWeek.values().map {
     it.getDisplayName(TextStyle.SHORT, Locale.getDefault())

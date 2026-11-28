@@ -121,8 +121,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -203,10 +201,7 @@ internal fun subscriptionDueStatus(
 }
 
 private fun formatSubscriptionDate(date: LocalDate): String =
-    date.format(
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-            .withLocale(Locale.getDefault())
-    )
+    date.format(AppDates.dateFormatter())
 
 /**
  * The short date shown on a row ("Mar 27"). A date in another year keeps its

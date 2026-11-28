@@ -96,10 +96,10 @@ import com.pennywiseai.tracker.ui.theme.red_dark
 import com.pennywiseai.tracker.ui.theme.red_light
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
+import com.pennywiseai.tracker.utils.AppDates
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.time.format.FormatStyle
 
 /**
  * Settings → Backup → Cloud backup, in the Cashiro settings style: a tonal
@@ -522,8 +522,7 @@ private fun statusLine(lastSuccessAt: Long?, lastError: CloudBackupError?): Stri
 }
 
 private fun formatInstant(instant: Instant): String =
-    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-        .format(instant.atZone(ZoneId.systemDefault()))
+    AppDates.dateTimeFormatter().format(instant.atZone(ZoneId.systemDefault()))
 
 private fun CloudBackupFrequency.label(): Int = when (this) {
     CloudBackupFrequency.DAILY -> R.string.cloud_backup_frequency_daily

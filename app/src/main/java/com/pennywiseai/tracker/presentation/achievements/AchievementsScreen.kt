@@ -229,7 +229,7 @@ private fun AchievementRow(a: Achievement, position: ListItemPosition, onShare: 
 @Composable
 private fun earnedLine(a: Achievement): String? {
     if (!a.earned) return null
-    val earnedOn = a.unlockedOn?.let { stringResource(R.string.achievements_earned_on, it.format(AppDates.pattern("d MMM yyyy"))) }
+    val earnedOn = a.unlockedOn?.let { stringResource(R.string.achievements_earned_on, it.format(AppDates.dateFormatter())) }
     return listOfNotNull(tierLabel(a), earnedOn).joinToString(SEPARATOR).ifEmpty { null }
 }
 

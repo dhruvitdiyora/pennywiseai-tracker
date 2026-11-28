@@ -23,7 +23,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.presentation.subscriptions.CustomBillingCycleEditor
 import com.pennywiseai.tracker.presentation.subscriptions.subscriptionBillingCycleLabel
-import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -42,7 +41,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import java.util.Locale
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -161,12 +160,7 @@ fun SubscriptionTabContent(
 
                 // Next payment date
                 AddDateCard(
-                    dayLabel = uiState.nextPaymentDate.format(
-                        AppDates.pattern("dd MMMM")
-                    ),
-                    yearLabel = uiState.nextPaymentDate.format(
-                        AppDates.pattern("yyyy")
-                    ),
+                    dateLabel = uiState.nextPaymentDate.format(AppDates.dateFormatter()),
                     onClickLabel = stringResource(R.string.subscriptions_edit_next_date),
                     onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)

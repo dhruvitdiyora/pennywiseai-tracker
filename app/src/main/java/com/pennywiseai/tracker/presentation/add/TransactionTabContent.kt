@@ -60,7 +60,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.utils.AppDates
 
 /** Which account picker the shared account sheet is currently assigning to. */
@@ -152,12 +151,7 @@ fun TransactionTabContent(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 AddDateCard(
-                    dayLabel = uiState.date.format(
-                        AppDates.pattern("dd MMMM")
-                    ),
-                    yearLabel = uiState.date.format(
-                        AppDates.pattern("yyyy")
-                    ),
+                    dateLabel = uiState.date.format(AppDates.dateFormatter()),
                     onClickLabel = stringResource(R.string.add_pick_date),
                     onClick = { focusManager.clearFocus(); showDatePicker = true },
                     modifier = Modifier.weight(1f)
