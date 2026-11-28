@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -366,7 +365,8 @@ private fun HistoryRow(
             }
         }
         if (onUndo != null) {
-            TextButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
+            // Outlined like the sheet's other actions, not a bare word floating in the row.
+            OutlinedButton(onClick = onUndo, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.emi_history_undo))
             }
         }
@@ -382,7 +382,8 @@ private fun SummaryLine(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        Text(text = value, style = PennyWiseText.amountSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        // A row figure, as on Net worth: smaller than its own label it read as a footnote.
+        Text(text = value, style = PennyWiseText.amountRow, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
