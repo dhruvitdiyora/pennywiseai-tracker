@@ -212,11 +212,11 @@ fun GoalsHomeCard(
 @Composable
 fun GoalCard(progress: GoalProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val goal = progress.goal
-    // Cashiro glass like the budget cards below it, with the goal's colour as a
-    // faint rim only: a tinted fill turned a dark goal colour into a navy card.
+    // Plain Cashiro glass, as on every other card: the goal's colour lives in the
+    // ring. A tinted fill turned a dark goal colour into a navy card, and a
+    // coloured rim read as an odd outline no other card had.
     com.pennywiseai.tracker.ui.components.cards.GlassCard(
         modifier = modifier.fillMaxWidth(),
-        rimColor = progress.color().copy(alpha = Dimensions.Alpha.divider),
         onClick = onClick,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
