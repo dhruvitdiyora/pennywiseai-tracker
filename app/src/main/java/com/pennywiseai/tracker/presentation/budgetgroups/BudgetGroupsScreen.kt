@@ -71,6 +71,7 @@ import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.PaceInfo
 import com.pennywiseai.tracker.ui.components.cards.RolloverLine
+import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.budgetBarColor
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
@@ -89,8 +90,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
-import com.pennywiseai.tracker.ui.icons.iconax.Status
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
@@ -135,7 +136,6 @@ fun BudgetGroupsScreen(
     val groupsListState = rememberLazyListState()
     val emptyScrollState = rememberScrollState()
     val listFabVisible by rememberFabStackVisible(groupsListState, overRows = false)
-    val emptyFabVisible by rememberFabStackVisible(emptyScrollState, overRows = false)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -163,7 +163,8 @@ fun BudgetGroupsScreen(
             // icon is decorative.
             val newBudgetLabel = stringResource(R.string.budget_edit_title_new)
             AnimatedVisibility(
-                visible = !uiState.isLoading && if (uiState.hasGroups) listFabVisible else emptyFabVisible,
+                // The empty state carries its own two actions; a third (this FAB) competed with them.
+                visible = !uiState.isLoading && uiState.hasGroups && listFabVisible,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
             ) {
@@ -212,6 +213,7 @@ fun BudgetGroupsScreen(
                         bottom = Dimensions.Padding.content
                     )
                 ) { goalsSection() }
+                BudgetsHeader(Modifier.padding(horizontal = Dimensions.Padding.content))
                 MonthSelector(
                     year = uiState.selectedYear,
                     month = uiState.selectedMonth,
@@ -292,16 +294,16 @@ private fun EmptyBudgetState(
                 modifier = Modifier
                     .size(Dimensions.Icon.emptyStateContainer)
                     .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Iconax.Status,
+                    imageVector = Iconax.WalletMoney,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.emptyStateGlyph),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
 
@@ -408,6 +410,10 @@ private fun BudgetGroupsContent(
         // Goals (#914) sit above the spending budgets; they aren't month-based.
         item(key = "goals") { goalsSection() }
 
+        // Names the month switcher as the budgets' own, so the goals above don't
+        // read as scoped to the month.
+        item(key = "budgets_header") { BudgetsHeader() }
+
         // Month Selector
         item {
             val visible = remember { mutableStateOf(hasAnimated) }
@@ -488,6 +494,11 @@ private fun BudgetGroupsContent(
 }
 
 @Composable
+private fun BudgetsHeader(modifier: Modifier = Modifier) {
+    SectionHeaderV2(title = stringResource(R.string.budgets_title), modifier = modifier)
+}
+
+@Composable
 private fun MonthSelector(
     year: Int,
     month: Int,
@@ -503,7 +514,8 @@ private fun MonthSelector(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilledTonalIconButton(
+        // Plain arrows: a filled one beside a disabled one looked mismatched.
+        IconButton(
             onClick = onPrevious,
             modifier = Modifier.size(Dimensions.Component.minTouchTarget)
         ) {
@@ -531,7 +543,7 @@ private fun MonthSelector(
 
         Spacer(modifier = Modifier.width(Spacing.md))
 
-        FilledTonalIconButton(
+        IconButton(
             onClick = onNext,
             enabled = !isCurrentMonth,
             modifier = Modifier.size(Dimensions.Component.minTouchTarget)
