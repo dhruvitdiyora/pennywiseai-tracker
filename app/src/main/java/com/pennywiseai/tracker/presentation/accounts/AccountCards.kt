@@ -49,6 +49,7 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
+import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
@@ -397,7 +398,7 @@ internal fun AccountItem(
     )
 
     AccountCardShell(
-        merchantName = account.bankName,
+        merchantName = accountBrandName(account.bankName),
         label = stringResource(
             when {
                 isLowBalance -> R.string.manage_accounts_low_balance
@@ -707,7 +708,7 @@ internal fun CreditCardItem(
     }
 
     AccountCardShell(
-        merchantName = card.bankName,
+        merchantName = accountBrandName(card.bankName),
         label = stringResource(R.string.manage_accounts_outstanding),
         amount = CurrencyFormatter.formatCurrency(card.balance, card.currency),
         title = card.bankName,

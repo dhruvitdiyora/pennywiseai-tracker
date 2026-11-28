@@ -111,6 +111,19 @@ fun BrandIcon(
     }
 }
 
+/**
+ * The name to look an account's logo up by. Accounts are often named without the
+ * word "Bank" ("Shopping Axis"), which the logo keys need ("axis bank"), so such
+ * a name also tries "<name> Bank"; otherwise it is [bankName] unchanged. Only for
+ * accounts: a merchant called "Axis" is not the bank.
+ */
+fun accountBrandName(bankName: String): String {
+    if (bankName.isBlank() || BrandIcons.getIconResource(bankName) != null) return bankName
+    if (bankName.contains("bank", ignoreCase = true)) return bankName
+    val withBank = "$bankName Bank"
+    return if (BrandIcons.getIconResource(withBank) != null) withBank else bankName
+}
+
 /** Inset of a brand logo inside its cookie, as a share of the avatar size (8dp at 40dp). */
 private const val BRAND_LOGO_INSET = 0.2f
 

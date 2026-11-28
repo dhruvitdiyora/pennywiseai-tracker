@@ -38,6 +38,7 @@ import com.pennywiseai.tracker.data.database.entity.formatBalance
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.TiledIconBackground
+import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.effects.frostedBlur
@@ -141,7 +142,7 @@ private fun AccountCarouselCard(
     val glassTint = if (isLowBalance) {
         MaterialTheme.colorScheme.errorContainer
     } else {
-        accountBrandTint(account.bankName, MaterialTheme.colorScheme.surfaceContainerLow)
+        accountBrandTint(accountBrandName(account.bankName), MaterialTheme.colorScheme.surfaceContainerLow)
     }
     val glassSolidAlpha = if (isLowBalance) Dimensions.Glass.fillAlphaTinted else Dimensions.Glass.fillAlphaSolid
     val containerColor = glassFill(glassTint, blurEffects && hazeState != null, glassSolidAlpha)
@@ -201,7 +202,7 @@ private fun AccountCarouselCard(
                 .fillMaxHeight()
         ) {
             TiledIconBackground(
-                merchantName = account.bankName,
+                merchantName = accountBrandName(account.bankName),
                 modifier = Modifier.matchParentSize()
             )
             // Fade the pattern out toward the bottom so the balance text sits on
@@ -236,7 +237,7 @@ private fun AccountCarouselCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     BrandIcon(
-                        merchantName = account.bankName,
+                        merchantName = accountBrandName(account.bankName),
                         size = Dimensions.Icon.avatarLarge,
                         showBackground = true
                     )

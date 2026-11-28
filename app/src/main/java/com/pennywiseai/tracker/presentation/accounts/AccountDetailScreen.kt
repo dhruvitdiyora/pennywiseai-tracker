@@ -433,7 +433,7 @@ private fun AccountBalanceCard(
         com.pennywiseai.tracker.data.ledger.BalanceCalculator.availableCredit(creditLimit, balance)
     } else balance
 
-    val cardColor = accountBrandTint(bankName, MaterialTheme.colorScheme.surfaceContainer)
+    val cardColor = accountBrandTint(accountBrandName(bankName), MaterialTheme.colorScheme.surfaceContainer)
     // The strip is solid, like the card fill.
     val stripColor = MaterialTheme.colorScheme.surfaceContainerLow
         .copy(alpha = Dimensions.Glass.fillAlphaSolid)
@@ -464,7 +464,7 @@ private fun AccountBalanceCard(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             TiledIconBackground(
-                merchantName = bankName,
+                merchantName = accountBrandName(bankName),
                 modifier = Modifier.matchParentSize()
             )
 
