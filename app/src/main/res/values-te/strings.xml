@@ -317,7 +317,6 @@
     <string name="transactions_filter_original_currency_description">ఈ అసలు కరెన్సీలలో నమోదైన లావాదేవీలను మాత్రమే చూపించండి.</string>
     <string name="transactions_filter_unified_description">మొత్తాలు %1$s కి మార్చిన తర్వాత పోల్చబడతాయి. పరిధి సక్రియంగా ఉన్నప్పుడు రేటు లేని వరుసలు మినహాయించబడతాయి.</string>
     <string name="transactions_filter_native_description">మొత్తాలు ఎంచుకున్న అసలు కరెన్సీ (%1$s) లో పోల్చబడతాయి.</string>
-    <string name="transactions_filter_native_currency_note">అసలు-కరెన్సీ చిప్‌లు యూనిఫైడ్ మోడ్‌లో అందుబాటులో ఉంటాయి. ఇక్కడ ప్రస్తుత కరెన్సీ ఎంపిక సక్రియంగా ఉంటుంది.</string>
     <string name="transactions_filter_no_currencies">ప్రస్తుత ఫిల్టర్‌లకు అసలు కరెన్సీలు అందుబాటులో లేవు.</string>
     <string name="transactions_filter_invalid_amount">సరైన సంఖ్యను నమోదు చేయండి.</string>
     <string name="transactions_filter_negative_amount">మొత్తాలు రుణాత్మకంగా ఉండకూడదు.</string>

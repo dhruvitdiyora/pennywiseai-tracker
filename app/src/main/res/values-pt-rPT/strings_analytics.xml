@@ -186,7 +186,6 @@
     <string name="categories_action_cancel">cancelar</string>
     <string name="categories_show_category">Exibir categoria</string>
     <string name="categories_hide_category">Ocultar categoria</string>
-    <string name="categories_system_badge">Sistema</string>
     <string name="categories_msg_system_not_editable">Categorias do sistema não podem ser editadas</string>
     <string name="categories_msg_updated">Categoria atualizada com sucesso</string>
     <!-- %1$s = category name -->

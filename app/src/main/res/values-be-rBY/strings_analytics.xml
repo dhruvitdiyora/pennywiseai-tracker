@@ -194,7 +194,6 @@
     <string name="categories_action_cancel">Скасаваць</string>
     <string name="categories_show_category">Паказаць катэгорыю</string>
     <string name="categories_hide_category">Схаваць катэгорыю</string>
-    <string name="categories_system_badge">Сістэмная</string>
     <string name="categories_msg_system_not_editable">Сістэмныя катэгорыі нельга змяняць</string>
     <string name="categories_msg_updated">Катэгорыя абноўлена</string>
     <!-- %1$s = category name -->

@@ -225,7 +225,6 @@
     <string name="categories_action_cancel">إلغاء</string>
     <string name="categories_show_category">إظهار الفئة</string>
     <string name="categories_hide_category">إخفاء الفئة</string>
-    <string name="categories_system_badge">من النظام</string>
     <string name="categories_msg_system_not_editable">لا يمكن تعديل فئات النظام</string>
     <string name="categories_msg_updated">تم تحديث الفئة بنجاح</string>
     <!-- %1$s = category name -->

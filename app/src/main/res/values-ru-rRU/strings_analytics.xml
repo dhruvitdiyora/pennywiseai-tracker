@@ -200,7 +200,6 @@
     <string name="categories_action_cancel">Отмена</string>
     <string name="categories_show_category">Показать категорию</string>
     <string name="categories_hide_category">Скрыть категорию</string>
-    <string name="categories_system_badge">Система</string>
     <string name="categories_msg_system_not_editable">Системные категории не могут быть изменены</string>
     <string name="categories_msg_updated">Категория успешно обновлена</string>
     <!-- %1$s = category name -->

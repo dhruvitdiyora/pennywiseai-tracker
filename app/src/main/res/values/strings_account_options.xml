@@ -53,7 +53,6 @@
     <string name="card_bills_pay">Pay</string>
     <string name="card_bills_pay_hint">Opens a transfer to this card for you to check and save. Nothing is paid from here.</string>
     <string name="card_bills_paid_of">Paid %1$s of %2$s</string>
-    <string name="card_bills_paid_left">Paid %1$s · %2$s left</string>
     <!-- A past bill not fully paid; %1$s = the amount still to pay -->
     <string name="card_bills_left">%1$s left to pay</string>
     <string name="card_bills_paid_in_full">Paid in full</string>

@@ -215,7 +215,6 @@
     <string name="categories_action_cancel">Cancel</string>
     <string name="categories_show_category">Show category</string>
     <string name="categories_hide_category">Hide category</string>
-    <string name="categories_system_badge">System</string>
     <string name="categories_hidden_badge">Hidden</string>
     <string name="categories_msg_system_not_editable">System categories cannot be edited</string>
     <string name="categories_msg_updated">Category updated successfully</string>

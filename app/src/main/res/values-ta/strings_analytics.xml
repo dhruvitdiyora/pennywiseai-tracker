@@ -159,7 +159,6 @@
     <string name="categories_action_cancel">ரத்துசெய்</string>
     <string name="categories_show_category">வகையைக் காட்டு</string>
     <string name="categories_hide_category">வகையை மறை</string>
-    <string name="categories_system_badge">சிஸ்டம்</string>
     <string name="categories_msg_system_not_editable">சிஸ்டம் வகைகளைத் திருத்த முடியாது</string>
     <string name="categories_msg_updated">வகை வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது</string>
     <string name="categories_msg_already_exists">\'%1$s\' வகை ஏற்கனவே உள்ளது</string>

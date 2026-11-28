@@ -181,7 +181,6 @@
     <string name="categories_action_cancel">Ghairi</string>
     <string name="categories_show_category">Onyesha kategoria</string>
     <string name="categories_hide_category">Ficha kategoria</string>
-    <string name="categories_system_badge">Mfumo</string>
     <string name="categories_msg_system_not_editable">Kategoria za mfumo haziwezi kuhaririwa</string>
     <string name="categories_msg_updated">Kategoria imesasishwa</string>
     <!-- %1$s = category name -->

@@ -329,7 +329,6 @@
     <string name="transactions_filter_original_currency_description">Only show transactions recorded in these native currencies.</string>
     <string name="transactions_filter_unified_description">Amounts are compared after conversion to %1$s. Rows without a rate are excluded when a range is active.</string>
     <string name="transactions_filter_native_description">Amounts are compared in the selected native currency (%1$s).</string>
-    <string name="transactions_filter_native_currency_note">Original-currency chips are available in unified mode. The existing currency selector remains active here.</string>
     <string name="transactions_filter_no_currencies">No original currencies are available for the current filters.</string>
     <string name="transactions_filter_invalid_amount">Enter a valid number.</string>
     <string name="transactions_filter_negative_amount">Amounts cannot be negative.</string>

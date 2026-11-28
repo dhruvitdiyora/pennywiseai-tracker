@@ -200,7 +200,6 @@
     <string name="categories_action_cancel">Zrušit</string>
     <string name="categories_show_category">Zobrazit kategorii</string>
     <string name="categories_hide_category">Skrýt kategorii</string>
-    <string name="categories_system_badge">Systém</string>
     <string name="categories_msg_system_not_editable">Systémové kategorie nelze upravit</string>
     <string name="categories_msg_updated">Kategorie byla úspěšně aktualizována</string>
     <!-- %1$s = category name -->
