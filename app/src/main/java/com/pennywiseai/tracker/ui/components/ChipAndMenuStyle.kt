@@ -9,7 +9,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonColors
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableChipColors
+import androidx.compose.material3.ToggleButtonColors
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,6 +42,35 @@ fun pennyWiseChipColors(): SelectableChipColors = FilterChipDefaults.filterChipC
     selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedTrailingIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)
+
+/**
+ * The checked colours for a connected toggle-button group ([ConnectedChoiceRow]):
+ * the same calm `secondaryContainer` as [pennyWiseChipColors]. Material's default
+ * checked fill is solid `primary`, a white slab in dark and a black one in light
+ * under a monochrome palette (the Net worth currency and range pickers).
+ */
+@Composable
+fun pennyWiseToggleButtonColors(): ToggleButtonColors = ToggleButtonDefaults.colors(
+    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)
+
+/**
+ * Segmented-button colours with the same selected fill as [pennyWiseChipColors],
+ * borderless on a quiet [inactiveContainerColor]. A `primaryContainer` active
+ * segment was the light-grey slab in dark under a monochrome palette.
+ */
+@Composable
+fun pennyWiseSegmentedButtonColors(
+    inactiveContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+): SegmentedButtonColors = SegmentedButtonDefaults.colors(
+    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    activeBorderColor = Color.Transparent,
+    inactiveContainerColor = inactiveContainerColor,
+    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    inactiveBorderColor = Color.Transparent,
 )
 
 /**

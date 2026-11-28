@@ -20,7 +20,8 @@ import androidx.compose.ui.text.style.TextOverflow
  * Single-choice Material 3 Expressive connected button group — the replacement
  * for `SingleChoiceSegmentedButtonRow`. Exactly one of [options] is [selected];
  * tapping any button calls [onSelect] with its option (including the already
- * selected one, matching `SegmentedButton.onClick`).
+ * selected one, matching `SegmentedButton.onClick`). The selected button takes
+ * the app's calm selected fill ([pennyWiseToggleButtonColors]), not a solid slab.
  *
  * Labels are single-line with ellipsis so long translations don't wrap.
  * With [fillMaxWidth] the row fills the available width and the buttons share
@@ -52,6 +53,7 @@ fun <T> ConnectedChoiceRow(
                 modifier = (if (fillMaxWidth) Modifier.weight(1f) else Modifier)
                     .semantics { role = Role.RadioButton },
                 shapes = shapes,
+                colors = pennyWiseToggleButtonColors(),
             ) {
                 Text(
                     text = label(option),

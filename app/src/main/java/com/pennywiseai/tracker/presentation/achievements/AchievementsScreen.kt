@@ -50,6 +50,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.AppDates
 
 /**
@@ -157,7 +158,9 @@ private fun Summary(all: List<Achievement>) {
             )
             BudgetProgressTrack(
                 progress = if (all.isEmpty()) 0f else earned.toFloat() / all.size,
-                color = MaterialTheme.colorScheme.primary,
+                // Progress made is the success role: `primary` was a solid black bar in
+                // light (white in dark) under a grey palette.
+                color = MaterialTheme.colorScheme.success,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(

@@ -229,8 +229,40 @@ fun pennyWiseColorScheme(
     } else {
         colorScheme
     }
-    return if (darkTheme && isAmoledMode) paged.withAmoledSurfaces() else paged
+    val calm = paged.withCalmAchromaticContainers(darkTheme)
+    return if (darkTheme && isAmoledMode) calm.withAmoledSurfaces() else calm
 }
+
+/**
+ * A grey-wallpaper dynamic palette (and the Monochrome style) puts
+ * `primaryContainer` at the far end of the tone scale: near-white in dark and
+ * near-black in light. Every disc, selected tile and avatar filled with it then
+ * glared as a slab among the app's tonal surfaces. When the container is both
+ * achromatic and that extreme, it takes the calm `secondaryContainer` pair
+ * instead; a coloured palette is left exactly as it is.
+ */
+internal fun ColorScheme.withCalmAchromaticContainers(darkTheme: Boolean): ColorScheme {
+    val container = primaryContainer
+    val extreme = if (darkTheme) {
+        container.luminance() > EXTREME_LIGHT_LUMINANCE
+    } else {
+        container.luminance() < EXTREME_DARK_LUMINANCE
+    }
+    if (!extreme || !container.isAchromatic()) return this
+    return copy(primaryContainer = secondaryContainer, onPrimaryContainer = onSecondaryContainer)
+}
+
+/** Channels within this spread read as grey (8/255). */
+private const val ACHROMATIC_SPREAD = 0.032f
+
+/** A container lighter than this in dark reads as a white slab (about tone 75 and up). */
+private const val EXTREME_LIGHT_LUMINANCE = 0.45f
+
+/** A container darker than this in light reads as a black slab (about tone 25 and down). */
+private const val EXTREME_DARK_LUMINANCE = 0.05f
+
+private fun Color.isAchromatic(): Boolean =
+    maxOf(red, green, blue) - minOf(red, green, blue) <= ACHROMATIC_SPREAD
 
 /** The fixed palette behind a style, or null for the accent-driven (BRANDED) and wallpaper (DYNAMIC) styles. */
 internal fun ThemeStyle.palette(): BaseColorScheme? = when (this) {

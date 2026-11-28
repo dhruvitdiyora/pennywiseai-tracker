@@ -198,8 +198,8 @@ fun UnrecognizedSmsScreen(
                                                 unreportedCount,
                                                 unreportedCount
                                             ),
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                     }
                                     if (reportedCount > 0) {

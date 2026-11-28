@@ -46,6 +46,7 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.glassBorder
 import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.pennyWiseSegmentedButtonColors
 import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -281,7 +282,8 @@ internal fun EditCardDialog(
                         SegmentedButton(
                             selected = cardType == type,
                             onClick = { cardType = type },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size)
+                            shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                            colors = pennyWiseSegmentedButtonColors()
                         ) { Text(label) }
                     }
                 }

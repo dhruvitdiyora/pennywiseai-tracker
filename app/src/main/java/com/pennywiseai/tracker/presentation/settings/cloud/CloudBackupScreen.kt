@@ -473,8 +473,10 @@ private fun CloudHero() {
         ) {
             IconTile(
                 icon = Iconax.SecuritySafe,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                // Tonal, as every other icon tile: a solid `primary` disc was a black
+                // (light) or white (dark) slab under a grey palette.
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                contentColor = MaterialTheme.colorScheme.primary,
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
