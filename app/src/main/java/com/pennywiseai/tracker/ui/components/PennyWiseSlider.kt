@@ -19,10 +19,10 @@ import androidx.compose.ui.unit.DpSize
 import com.pennywiseai.tracker.ui.theme.Dimensions
 
 /*
- * The app's slider look: a thin theme-coloured track (`primary` filled, a
- * `secondaryContainer` remainder, no stop dots) and Material 3 Expressive's upright
- * bar handle with a small gap either side. The stock slider drew a thick neutral
- * track that read as a plain black or white bar on the glass filter sheet.
+ * The app's slider look: Material 3 Expressive's 16dp theme-coloured track
+ * (`primary` filled, a `secondaryContainer` remainder, no stop dots) and its tall
+ * upright bar handle with a gap either side. A thinner track made the handles of a
+ * full-range slider look like the track's end caps.
  */
 
 /** The slider colours: theme-tinted active and inactive track, `primary` handle. */
