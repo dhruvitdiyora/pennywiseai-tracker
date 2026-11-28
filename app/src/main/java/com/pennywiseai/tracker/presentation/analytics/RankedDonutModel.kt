@@ -174,6 +174,9 @@ internal fun formatDonutShare(fraction: Float, locale: Locale = Locale.getDefaul
     }
 }
 
+/** A measured outside label: its widest line, and its full height. */
+internal data class DonutLabelSize(val width: Float, val height: Float)
+
 /** A placed outside label: text box at ([x], [top]) of [width] x [height], and its leader line. */
 internal data class DonutLabelPlacement(
     val index: Int,
@@ -197,8 +200,10 @@ internal data class DonutLabelPlacement(
  * [minFraction], is left out (the legend strip still names it), so labels never
  * overlap each other, the ring or the canvas edge.
  *
- * [measure] returns the label's text width when given at most `maxWidth` px, or null
- * when even a shortened name wouldn't be readable there.
+ * [measure] returns the label's size when given at most `maxWidth` px (a long name may
+ * wrap to a second line, so heights differ), or null when even a shortened name
+ * wouldn't be readable there. [labelHeight] is a one-line label's height, the step
+ * labels are nudged by.
  */
 internal fun layoutDonutLabels(
     fractions: List<Float>,
@@ -209,7 +214,7 @@ internal fun layoutDonutLabels(
     legLength: Float,
     labelHeight: Float,
     minFraction: Float = 0.04f,
-    measure: (index: Int, maxWidth: Float) -> Float?,
+    measure: (index: Int, maxWidth: Float) -> DonutLabelSize?,
 ): List<DonutLabelPlacement> {
     val cx = width / 2f
     val cy = height / 2f
@@ -236,8 +241,6 @@ internal fun layoutDonutLabels(
         val nudges = listOf(0f, -0.6f, 0.6f, -1.2f, 1.2f, -1.8f, 1.8f)
         for (nudge in nudges) {
             val elbowY = baseElbowY + nudge * labelHeight
-            val top = elbowY - labelHeight / 2f
-            if (top < 0f || top + labelHeight > height) continue
             // Keep the elbow outside the ring when the nudge pulls it towards the middle.
             val dy = elbowY - cy
             val minDx = if (kotlin.math.abs(dy) < elbowR) {
@@ -250,14 +253,17 @@ internal fun layoutDonutLabels(
             val textStart = if (right) endX + LABEL_TEXT_GAP_FRACTION * legLength else 0f
             val available = if (right) width - textStart else endX - LABEL_TEXT_GAP_FRACTION * legLength
             if (available <= 0f) continue
-            val textWidth = measure(index, available) ?: continue
+            val label = measure(index, available) ?: continue
+            val textWidth = label.width
+            val top = elbowY - label.height / 2f
+            if (top < 0f || top + label.height > height) continue
             val x = if (right) textStart else available - textWidth
-            val box = Box(x, top, x + textWidth, top + labelHeight)
+            val box = Box(x, top, x + textWidth, top + label.height)
             if (box.left < 0f || box.right > width) continue
             if (box.distanceTo(cx, cy) < elbowR) continue
             if (placed.any { box.overlaps(Box(it.x, it.top, it.x + it.width, it.top + it.height)) }) continue
             placed += DonutLabelPlacement(
-                index = index, x = x, top = top, width = textWidth, height = labelHeight,
+                index = index, x = x, top = top, width = textWidth, height = label.height,
                 alignEnd = !right, ringX = ringX, ringY = ringY, elbowX = elbowX, elbowY = elbowY,
                 endX = endX,
             )

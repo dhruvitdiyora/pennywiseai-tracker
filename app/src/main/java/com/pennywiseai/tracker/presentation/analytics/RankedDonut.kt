@@ -80,6 +80,7 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.isDark
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -306,14 +307,16 @@ private fun DonutChart(
             }
 
             // Outside labels on leader lines: the name, and its share under it. A long
-            // name is shortened to fit; a label that still can't fit is left to the
-            // legend strip, so nothing overlaps or runs off the card.
+            // name wraps to a second line in the room on its side, and only past that is
+            // shortened; a label that still can't fit is left to the legend strip, so
+            // nothing overlaps or runs off the card.
             val minNameWidth = with(density) { 36.dp.toPx() }
             val lineGap = with(density) { 1.dp.toPx() }
             val layouts = HashMap<Int, Pair<TextLayoutResult, TextLayoutResult>>()
             val nameHeight = measurer.measure(names.first(), nameStyle, maxLines = 1).size.height.toFloat()
             val shareHeight = measurer.measure(shares.first(), shareStyle, maxLines = 1).size.height.toFloat()
             val liftWidth = selectedWidth - restWidth
+            val labelPadding = with(density) { 4.dp.toPx() }
             val placements = layoutDonutLabels(
                 fractions = fractions,
                 width = size.width,
@@ -321,22 +324,37 @@ private fun DonutChart(
                 ringRadius = outer + liftWidth / 2f,
                 elbowGap = with(density) { 10.dp.toPx() },
                 legLength = with(density) { 12.dp.toPx() },
-                labelHeight = nameHeight + lineGap + shareHeight + with(density) { 4.dp.toPx() },
+                labelHeight = nameHeight + lineGap + shareHeight + labelPadding,
             ) { index, maxWidth ->
                 if (maxWidth < minNameWidth) return@layoutDonutLabels null
                 val share = measurer.measure(shares[index], shareStyle, maxLines = 1)
                 val name = measurer.measure(
                     names[index],
                     nameStyle,
-                    maxLines = 1,
+                    maxLines = LABEL_NAME_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
                     constraints = Constraints(maxWidth = maxWidth.toInt()),
                 )
                 layouts[index] = name to share
-                max(name.getLineRight(0), share.size.width.toFloat())
+                DonutLabelSize(
+                    width = max(name.widestLine(), share.size.width.toFloat()),
+                    height = name.size.height + lineGap + shareHeight + labelPadding,
+                )
             }
             placements.forEach { p ->
-                val (name, share) = layouts[p.index] ?: return@forEach
+                val (measured, share) = layouts[p.index] ?: return@forEach
+                // A wrapped name on the left side lines up on its right edge, by the leader.
+                val name = if (p.alignEnd && measured.lineCount > 1) {
+                    measurer.measure(
+                        measured.layoutInput.text,
+                        nameStyle.copy(textAlign = TextAlign.End),
+                        maxLines = LABEL_NAME_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                        constraints = Constraints.fixedWidth(ceil(p.width).toInt()),
+                    )
+                } else {
+                    measured
+                }
                 val alpha = 1f - DIM_ALPHA_DROP * dim * (if (selection == p.index) 0f else 1f)
                 val lineColor = leaderColor.copy(alpha = leaderColor.alpha * alpha)
                 val stroke = with(density) { 1.dp.toPx() }
@@ -349,18 +367,27 @@ private fun DonutChart(
                 )
                 drawLine(lineColor, ringStart, Offset(p.elbowX, p.elbowY), stroke)
                 drawLine(lineColor, Offset(p.elbowX, p.elbowY), Offset(p.endX, p.elbowY), stroke)
-                val top = p.elbowY - (nameHeight + lineGap + shareHeight) / 2f
-                val nameWidth = name.getLineRight(0)
-                val nameX = if (p.alignEnd) p.x + p.width - nameWidth else p.x
+                val top = p.elbowY - (name.size.height + lineGap + shareHeight) / 2f
+                val nameX = when {
+                    !p.alignEnd -> p.x
+                    name !== measured -> p.x + p.width - name.size.width
+                    else -> p.x + p.width - name.widestLine()
+                }
                 val shareX = if (p.alignEnd) p.x + p.width - share.size.width else p.x
                 drawText(name, topLeft = Offset(nameX, top), alpha = alpha)
-                drawText(share, topLeft = Offset(shareX, top + nameHeight + lineGap), alpha = alpha)
+                drawText(share, topLeft = Offset(shareX, top + name.size.height + lineGap), alpha = alpha)
             }
         }
         val holeWidth = (RING_RADIUS - RING_WIDTH) * 2 - Spacing.md
         Box(Modifier.width(holeWidth), contentAlignment = Alignment.Center) { centre() }
     }
 }
+
+/** An outside label's name wraps to at most this many lines before it is shortened. */
+private const val LABEL_NAME_MAX_LINES = 2
+
+/** The right edge of the widest line, i.e. how wide the text really draws. */
+private fun TextLayoutResult.widestLine(): Float = (0 until lineCount).maxOf { getLineRight(it) }
 
 /** How much the unselected slices and labels fade while one is selected. */
 private const val DIM_ALPHA_DROP = 0.65f

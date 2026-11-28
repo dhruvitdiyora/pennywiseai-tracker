@@ -123,7 +123,11 @@ class RankedDonutModelTest {
             elbowGap = 28f,
             legLength = 38f,
             labelHeight = 50f,
-        ) { _, maxWidth -> minOf(maxWidth, 260f).takeIf { it >= 120f } }
+        ) { index, maxWidth ->
+            // Every other label wraps to two lines, so heights differ.
+            minOf(maxWidth, 260f).takeIf { it >= 120f }
+                ?.let { DonutLabelSize(it, if (index % 2 == 0) 50f else 80f) }
+        }
         assertTrue(placed.isNotEmpty())
         placed.forEach { p ->
             assertTrue(p.x >= 0f && p.x + p.width <= width)
@@ -150,7 +154,7 @@ class RankedDonutModelTest {
             elbowGap = 28f,
             legLength = 38f,
             labelHeight = 50f,
-        ) { _, maxWidth -> minOf(maxWidth, 200f) }
+        ) { _, maxWidth -> DonutLabelSize(minOf(maxWidth, 200f), 50f) }
         assertEquals(listOf(0), placed.map { it.index })
     }
 
