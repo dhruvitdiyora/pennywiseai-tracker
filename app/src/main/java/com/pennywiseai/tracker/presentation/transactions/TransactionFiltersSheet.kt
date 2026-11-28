@@ -66,6 +66,7 @@ import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.AccountOption
 import com.pennywiseai.tracker.presentation.common.AmountRangeError
 import com.pennywiseai.tracker.presentation.common.TimePeriod
+import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryIcon
@@ -133,6 +134,9 @@ internal fun TransactionFiltersSheet(
     onApply: (TransactionFilterDraft) -> TransactionFilterDraftValidation,
     onDismiss: () -> Unit,
     amountSliderMax: BigDecimal? = null,
+    // The page's period chips show a cycle that doesn't start on the 1st as its
+    // dates; the sheet names the same periods the same way.
+    budgetCycleStartDay: Int = 1,
 ) {
     var draft by remember(initialDraft) { mutableStateOf(initialDraft) }
     var validation by remember { mutableStateOf<TransactionFilterDraftValidation?>(null) }
@@ -194,7 +198,7 @@ internal fun TransactionFiltersSheet(
                     ) {
                         TimePeriod.entries.forEach { period ->
                             ChoiceChip(
-                                label = period.label,
+                                label = period.chipLabel(budgetCycleStartDay, null, period.label),
                                 selected = draft.period == period,
                                 onClick = {
                                     if (period == TimePeriod.CUSTOM) {

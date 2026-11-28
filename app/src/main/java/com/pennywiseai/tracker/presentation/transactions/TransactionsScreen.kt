@@ -863,6 +863,7 @@ fun TransactionsScreen(
         }
         TransactionFiltersSheet(
             amountSliderMax = amountSliderMax,
+            budgetCycleStartDay = budgetCycleStartDay,
             initialDraft = committedFilterDraft,
             availableCategories = availableCategories,
             profiles = profiles,
