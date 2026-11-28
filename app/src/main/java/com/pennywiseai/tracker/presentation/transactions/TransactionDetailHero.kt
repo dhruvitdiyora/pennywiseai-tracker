@@ -63,6 +63,7 @@ import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.icons.IconProvider
 import com.pennywiseai.tracker.ui.icons.IconResource
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Graph
@@ -319,78 +320,26 @@ private fun TxnDetailMerchantPill(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = scheme.onSurface,
-                maxLines = 2,
+                // One line: a two-line pill crowded the receipt's top edge.
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
-/** "Date / 8 Oct 2026" on the left, the time as hour : minute chips on the right. */
+/**
+ * The date and time as a leader row like every other line on the receipt:
+ * "DATE ----- Sat, 28 Nov 2026 · 9:32 AM", in the app's one date format.
+ */
 @Composable
 private fun TxnReceiptDateTime(transaction: TransactionEntity) {
-    val scheme = MaterialTheme.colorScheme
-    val dateTime = transaction.dateTime
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            Text(
-                // Upper case, like every other label on the receipt.
-                text = stringResource(R.string.txn_detail_receipt_date).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.onSurfaceVariant
-            )
-            Text(
-                text = dateTime.format(AppDates.pattern("EEE")) + ", " + dateTime.format(AppDates.dateFormatter()),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onSurface
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            TxnTimeChip(
-                text = dateTime.format(AppDates.pattern("hh")),
-                container = scheme.primary.copy(alpha = Dimensions.Alpha.tonalIconContainer),
-                content = scheme.primary
-            )
-            Text(text = ":", fontWeight = FontWeight.Bold, color = scheme.onSurface)
-            TxnTimeChip(
-                text = dateTime.format(AppDates.pattern("mm")),
-                container = scheme.surfaceContainerHighest,
-                content = scheme.onSurface
-            )
-            Text(
-                text = dateTime.format(AppDates.pattern("a")),
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = Spacing.xs)
-            )
-        }
+    TxnReceiptRow(label = stringResource(R.string.txn_detail_receipt_date)) {
+        TxnReceiptChip(
+            text = transaction.dateTime.format(AppDates.dateTimeFormatter(weekday = true)),
+            leading = { TxnReceiptChipIcon(Iconax.Calendar) },
+        )
     }
-}
-
-@Composable
-private fun TxnTimeChip(text: String, container: Color, content: Color) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        color = content,
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .background(container)
-            .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
-    )
 }
 
 /**

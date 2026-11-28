@@ -215,28 +215,28 @@ internal fun TxnDetailReadOnlyBody(
         // A split bill (#346) is already on Loans, one share per person, so it
         // can't also be marked as a loan.
         val showLoanRow = loan != null || transaction.lentSharesTotal == null
-        GroupedList {
-            if (showLoanRow) {
-                TxnDetailLoanRow(
-                    transaction = transaction,
-                    position = ListItemPosition.Top,
-                    loan = loan,
-                    onMark = { viewModel.showMarkAsLoanSheet() },
-                    onOpen = onNavigateToLoanDetail,
-                    onUnmark = onUnmarkLoanClick
-                )
-            }
-            // Exclude from analytics (#451). The switch carries its own
-            // semantics; the row tap is the single toggle handler.
-            PreferenceSwitch(
-                title = stringResource(R.string.txn_detail_exclude_analytics_title),
-                subtitle = stringResource(R.string.txn_detail_exclude_analytics_subtitle),
-                checked = transaction.excludedFromAnalytics,
-                onCheckedChange = { viewModel.setExcludedFromAnalytics(it) },
-                position = if (showLoanRow) ListItemPosition.Bottom else ListItemPosition.Single,
-                leadingIcon = { TxnDetailIcon(Iconax.Chart2) }
+        // Each its own card with the page's gap, like "What was this?" above: as a
+        // grouped pair they nearly touched under a wider gap.
+        if (showLoanRow) {
+            TxnDetailLoanRow(
+                transaction = transaction,
+                position = ListItemPosition.Single,
+                loan = loan,
+                onMark = { viewModel.showMarkAsLoanSheet() },
+                onOpen = onNavigateToLoanDetail,
+                onUnmark = onUnmarkLoanClick
             )
         }
+        // Exclude from analytics (#451). The switch carries its own
+        // semantics; the row tap is the single toggle handler.
+        PreferenceSwitch(
+            title = stringResource(R.string.txn_detail_exclude_analytics_title),
+            subtitle = stringResource(R.string.txn_detail_exclude_analytics_subtitle),
+            checked = transaction.excludedFromAnalytics,
+            onCheckedChange = { viewModel.setExcludedFromAnalytics(it) },
+            position = ListItemPosition.Single,
+            leadingIcon = { TxnDetailIcon(Iconax.Chart2) }
+        )
 
         receiptUri?.let { uri ->
             // A PDF opens in the phone's PDF viewer; a photo opens full screen here. With no
