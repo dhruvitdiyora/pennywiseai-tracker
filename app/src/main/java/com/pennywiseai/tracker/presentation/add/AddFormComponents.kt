@@ -570,7 +570,8 @@ internal fun AddAccountSelectorCard(
                 .fillMaxWidth()
                 .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine)
                 .padding(
-                    horizontal = Dimensions.Padding.cardCompact,
+                    // Lines the icon and text up with the Add form's text fields.
+                    horizontal = Dimensions.Padding.cardCompact + Spacing.xs,
                     vertical = Spacing.sm
                 ),
             verticalAlignment = Alignment.CenterVertically,
