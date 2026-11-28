@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -321,7 +322,8 @@ private fun ExpandableBalanceChart(
     selectedTimeframe: String,
     modifier: Modifier = Modifier
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
+    // Open by default: the trend is the reason to visit, not a detail to dig for.
+    var isExpanded by rememberSaveable { mutableStateOf(true) }
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
