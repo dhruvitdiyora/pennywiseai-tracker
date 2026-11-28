@@ -313,11 +313,16 @@ private fun RegularTopAppBar(
             // claimed to have no action button — so the nine screens that
             // claimed an action button while rendering none ended up with the
             // title visibly off to the right.
+            // One line with a gap either side, so a long title between two
+            // actions ellipsizes instead of running into the buttons.
             val barTitle: @Composable () -> Unit = {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = Spacing.sm),
                 )
             }
             if (subtitle == null) {
