@@ -32,8 +32,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.initialsInk
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
@@ -43,7 +45,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.bestInk
 
 /*
  * Small pieces shared by the Contacts, Person detail and Lend & Borrow screens,
@@ -65,10 +66,10 @@ internal fun PersonEntity.initials(): String = initialsOf(name)
 
 /**
  * Text colour that reads on a solid, user-chosen [color] (a contact's swatch):
- * the design system's best ink, because a contact colour is arbitrary and no
- * theme role is guaranteed to contrast with it.
+ * the same white-first ink as [IdentityAvatar]'s initials, because a contact
+ * colour is arbitrary and no theme role is guaranteed to contrast with it.
  */
-internal fun contentColorOn(color: Color): Color = color.bestInk()
+internal fun contentColorOn(color: Color): Color = initialsInk(color)
 
 /** The avatar that heads a person or loan detail screen: a step above a row avatar. */
 internal val PersonHeaderAvatarSize: Dp = Dimensions.Icon.avatarLarge + Spacing.lg

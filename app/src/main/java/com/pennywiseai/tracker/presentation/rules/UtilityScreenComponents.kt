@@ -48,10 +48,12 @@ internal fun UtilityHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Tonal, like the Settings tiles: a solid primary disc was pure
+                // black in light under a monochrome palette.
                 IconTile(
                     icon = icon,
-                    containerColor = scheme.primary,
-                    contentColor = scheme.onPrimary,
+                    containerColor = scheme.secondaryContainer,
+                    contentColor = scheme.onSecondaryContainer,
                 )
                 Column(
                     modifier = Modifier.weight(1f),

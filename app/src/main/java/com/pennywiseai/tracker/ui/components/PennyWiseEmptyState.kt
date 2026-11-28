@@ -99,14 +99,16 @@ fun PennyWiseEmptyState(
                         shape = MorphShape(morph, settle.value.coerceIn(0f, 1f))
                         clip = true
                     }
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    // Decorative, so tonal rather than the accent container (a near-black
+                    // disc in light under a monochrome palette).
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(Dimensions.Icon.emptyStateGlyph),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         }

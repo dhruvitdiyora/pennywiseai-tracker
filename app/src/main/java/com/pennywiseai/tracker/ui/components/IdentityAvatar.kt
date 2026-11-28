@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.toColorInt
 import com.pennywiseai.tracker.ui.theme.Dimensions
-import com.pennywiseai.tracker.ui.theme.bestInk
+import com.pennywiseai.tracker.ui.theme.contrastRatio
 import com.pennywiseai.tracker.ui.theme.identityColorFor
 
 /**
@@ -35,7 +35,7 @@ private val UNPICKED_COLOURS = setOf("#4CAF50")
  *
  * The fill is [colorHex] when the user picked one, else a stable hue hashed from
  * [name] over the theme's identity palette (`identityColor`), so the same name keeps
- * its colour everywhere. The initials are `bestInk()` of the fill, so they always read.
+ * its colour everywhere. The initials are [initialsInk] of the fill, so they always read.
  *
  * @param colorHex a user-chosen colour ("#RRGGBB"); blank, unparsable or the entity
  *   default (#4CAF50) fall back to the name's hue.
@@ -62,11 +62,21 @@ fun IdentityAvatar(
             text = initials,
             style = initialsStyle(size),
             fontWeight = FontWeight.Bold,
-            color = fill.bestInk(),
+            color = initialsInk(fill),
             maxLines = 1,
         )
     }
 }
+
+/**
+ * The initials' colour on [fill]: white wherever it clears 3:1 (bold initials are
+ * large text), else black. Plain `bestInk()` picked black on the light theme's
+ * deep olive, teal, navy and slate fills by a hair, which read as low contrast.
+ */
+fun initialsInk(fill: Color): Color =
+    if (contrastRatio(Color.White, fill) >= INITIALS_MIN_CONTRAST) Color.White else Color.Black
+
+private const val INITIALS_MIN_CONTRAST = 3f
 
 /** [IdentityAvatar]'s fill: the picked colour, else [name]'s identity hue for this theme. */
 @Composable

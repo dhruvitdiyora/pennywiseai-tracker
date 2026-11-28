@@ -399,7 +399,7 @@
     <string name="rules_reset_title">Reset Rules</string>
     <string name="rules_reset_body">Reset all rules to default settings? Your custom settings will be lost.</string>
     <string name="rules_reset">Reset</string>
-    <string name="rules_auto_categorization_title">Automatic Categorization</string>
+    <string name="rules_auto_categorization_title">Automatic categorization</string>
     <string name="rules_auto_categorization_body">Enable rules to automatically categorize your transactions based on patterns</string>
     <string name="rules_group_daily">Daily Expenses</string>
     <string name="rules_group_income">Income &amp; Cashback</string>

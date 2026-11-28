@@ -19,17 +19,21 @@ import androidx.compose.ui.unit.DpSize
 import com.pennywiseai.tracker.ui.theme.Dimensions
 
 /*
- * The app's slider look: Material 3 Expressive's 16dp theme-coloured track
- * (`primary` filled, a `secondaryContainer` remainder, no stop dots) and its tall
- * upright bar handle with a gap either side. A thinner track made the handles of a
- * full-range slider look like the track's end caps.
+ * The app's slider look: a medium theme-coloured track (a softened `primary` filled,
+ * a `secondaryContainer` remainder, no stop dots) and a tall upright bar handle in
+ * full `primary` with a gap either side, so the handles stand out from the track.
+ * A solid `primary` track was a white (dark) or black (light) slab under a
+ * monochrome palette, with the handles lost against it.
  */
+
+/** How strongly the filled part of the track shows `primary`; the handles keep it whole. */
+private const val ACTIVE_TRACK_ALPHA = 0.5f
 
 /** The slider colours: theme-tinted active and inactive track, `primary` handle. */
 @Composable
 fun pennyWiseSliderColors(): SliderColors = SliderDefaults.colors(
     thumbColor = MaterialTheme.colorScheme.primary,
-    activeTrackColor = MaterialTheme.colorScheme.primary,
+    activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = ACTIVE_TRACK_ALPHA),
     inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
     activeTickColor = MaterialTheme.colorScheme.onPrimary,
     inactiveTickColor = MaterialTheme.colorScheme.onSecondaryContainer,
