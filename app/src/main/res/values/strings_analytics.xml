@@ -461,4 +461,17 @@
     <string name="analytics_forecast_above_usual">About %1$s above your usual</string>
     <string name="analytics_forecast_stay_under">Spend under %1$s a day to stay at %2$s.</string>
 
+    <!-- Breakdown donut -->
+    <string name="analytics_donut_all">All</string>
+    <string name="analytics_donut_other">Other</string>
+    <string name="analytics_donut_view_transactions">View %1$s transactions</string>
+    <string name="analytics_donut_slice_description">%1$s, %2$s, %3$s of total</string>
+    <plurals name="analytics_donut_other_note">
+        <item quantity="one">Includes %1$d smaller row. Switch to List to see it.</item>
+        <item quantity="other">Includes %1$d smaller rows. Switch to List to see them.</item>
+    </plurals>
+    <plurals name="analytics_donut_chart_description">
+        <item quantity="one">Breakdown chart with %1$d slice. Use the legend below to hear each one.</item>
+        <item quantity="other">Breakdown chart with %1$d slices. Use the legend below to hear each one.</item>
+    </plurals>
 </resources>
