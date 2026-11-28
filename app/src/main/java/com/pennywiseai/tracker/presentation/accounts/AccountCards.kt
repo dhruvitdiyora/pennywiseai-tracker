@@ -46,7 +46,6 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.UtilisationRing
 import com.pennywiseai.tracker.presentation.accounts.rewards.networkDisplayName
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.SubtitleTag
-import com.pennywiseai.tracker.ui.components.TiledIconBackground
 import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
@@ -77,6 +76,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.debt
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
@@ -86,7 +86,7 @@ import java.math.BigDecimal
 /**
  * The account identity card shared by bank accounts, credit cards and the live
  * preview in the editor: a tinted top zone (label, headline amount, optional
- * action menu) over the bank's tiled logo, then a strip with the account's name,
+ * action menu), then a strip with the account's name,
  * masked number and avatar, then an optional [footer] zone for details and the
  * primary action.
  *
@@ -130,14 +130,12 @@ internal fun AccountCardShell(
         shape = MaterialTheme.shapes.extraLarge,
         tint = topColor,
         solidFillAlpha = if (isAlert) GLASS_TINTED_ALPHA else Dimensions.Glass.fillAlphaSolid,
-        // Full-bleed layers: the watermark and the strip reach the card edge.
+        // Full-bleed layers: the strip reaches the card edge.
         contentPadding = Dimensions.Padding.none,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            TiledIconBackground(
-                merchantName = merchantName,
-                modifier = Modifier.matchParentSize(),
-            )
+            // No logo backdrop: the tiled marks sat behind the headline figure. The
+            // logo avatar beside the name already says which bank (127).
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
@@ -182,8 +180,8 @@ internal fun AccountCardShell(
 
                 Spacer(modifier = Modifier.height(Spacing.sm))
 
-                // Identity strip, on the card's own fill: the watermark fades out by
-                // itself, so a second strip colour only drew a seam across the card.
+                // Identity strip, on the card's own fill: a second strip colour only
+                // drew a seam across the card.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -412,7 +410,8 @@ internal fun AccountItem(
         isHidden = isHidden,
         isAlert = isLowBalance,
         // What a loan still owes reads in the debt colour, as on Net worth and Loans.
-        amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.debt else null,
+        // The loan role, as Net worth's Loans figure and bar segment (212).
+        amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.loan else null,
         menu = {
             AccountMoreMenu { closeMenu ->
                 // SMS-tracked accounts reach the edit sheet (name, currency, type)

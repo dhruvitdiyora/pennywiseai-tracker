@@ -300,7 +300,7 @@ private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> U
 /** The one number, then what it's made of, and how assets weigh against what's owed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
+internal fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
     val currency = total.currency
     val scheme = MaterialTheme.colorScheme
     GlassCard(modifier = modifier.fillMaxWidth()) {
@@ -501,12 +501,14 @@ private fun AccountLine(
         Text(
             text = CurrencyFormatter.formatCurrency(signed, account.currency),
             style = PennyWiseText.amountRow,
-            // What's owed reads in its own colour (card, loan, or red for an
+            // What's owed reads in its own colour (the card's debt colour, the
+            // loan colour as in the Loans figure and bar above, or red for an
             // overdrawn account), not the plain white of what's held.
             color = when {
                 // Muted when left out, or at zero: nothing held or owed steps back.
                 !counted || signed.signum() == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
-                account.isCreditCard || account.isLoan -> MaterialTheme.colorScheme.debt
+                account.isLoan -> MaterialTheme.colorScheme.loan
+                account.isCreditCard -> MaterialTheme.colorScheme.debt
                 signed.signum() < 0 -> MaterialTheme.colorScheme.expense
                 else -> MaterialTheme.colorScheme.onSurface
             },

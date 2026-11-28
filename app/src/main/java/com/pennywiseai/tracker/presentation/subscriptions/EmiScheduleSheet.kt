@@ -116,7 +116,8 @@ fun EmiScheduleSheet(
                         Spacer(Modifier.width(Spacing.md))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = subscription.merchantName,
+                                // Without the emoji prefix, as the Subscriptions row shows it (213).
+                                text = subscription.merchantName.withoutLeadingSymbols(),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,

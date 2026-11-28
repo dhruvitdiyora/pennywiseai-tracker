@@ -53,7 +53,7 @@ fun TransactionTotalsCard(
     // each is shown as "est. …". Only for callers that already convert.
     isEstimated: Boolean = false,
     // The money-in tile's label: "Income" by default; a credit card passes
-    // "Payments & refunds", since nothing coming into a card is income.
+    // "Money in", since nothing coming into a card is income.
     incomeLabel: String? = null,
     modifier: Modifier = Modifier
 ) {

@@ -25,6 +25,7 @@ import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.pennyWiseSegmentedButtonColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
@@ -736,14 +737,7 @@ private fun LogicalOperatorToggle(
                 selected = selected == op,
                 onClick = { onSelect(op) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = scheme.primaryContainer,
-                    activeContentColor = scheme.onPrimaryContainer,
-                    activeBorderColor = Color.Transparent,
-                    inactiveContainerColor = scheme.surface,
-                    inactiveContentColor = scheme.onSurfaceVariant,
-                    inactiveBorderColor = Color.Transparent
-                ),
+                colors = pennyWiseSegmentedButtonColors(inactiveContainerColor = scheme.surface),
                 label = {
                     Text(
                         text = stringResource(

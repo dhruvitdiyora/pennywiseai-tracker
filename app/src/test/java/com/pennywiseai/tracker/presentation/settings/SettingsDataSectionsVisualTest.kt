@@ -48,8 +48,8 @@ class SettingsDataSectionsVisualTest {
             )
         }
 
-        composeTestRule.onNodeWithText("Manage accounts").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Manage accounts").performClick()
+        composeTestRule.onNodeWithText("Accounts").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Accounts").performClick()
         assertTrue(accountsRequested)
         composeTestRule.onRoot().captureRoboImage()
     }

@@ -82,6 +82,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseSegmentedButtonColors
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -276,14 +277,7 @@ fun BudgetGroupEditScreen(
                                         index = index,
                                         count = periods.size
                                     ),
-                                    colors = SegmentedButtonDefaults.colors(
-                                        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                                        activeBorderColor = Color.Transparent,
-                                        inactiveBorderColor = Color.Transparent
-                                    ),
+                                    colors = pennyWiseSegmentedButtonColors(),
                                     icon = {},
                                     label = {
                                         Text(

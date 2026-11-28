@@ -3,7 +3,7 @@
     <!-- ══ Manage accounts, Cashiro-style layout ══ -->
 
     <!-- Section heading for manually added cash accounts and mobile-money wallets. -->
-    <string name="manage_accounts_section_cash">Cash &amp; Wallets</string>
+    <string name="manage_accounts_section_cash">Cash &amp; wallets</string>
 
     <!-- ══ Add / edit account, Cashiro-style layout ══ -->
 

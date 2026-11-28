@@ -29,7 +29,7 @@
     <string name="settings_exchange_rates_subtitle">View and customize rates</string>
     <string name="settings_card_spend_as_expense_title">Count card spend as expense</string>
     <string name="settings_card_spend_as_expense_subtitle">Include credit-card spend in \"Spent this month\"</string>
-    <string name="settings_atm_cash_to_wallet_title">Send ATM cash to my Cash wallet</string>
+    <string name="settings_atm_cash_to_wallet_title">Send ATM cash to my cash wallet</string>
     <string name="settings_atm_cash_to_wallet_subtitle">On: cash you take out goes to your Cash wallet and isn\'t counted as spending. Off: it counts as spending right away.</string>
     <string name="settings_default_currency_title">Default currency</string>
     <string name="settings_default_currency_subtitle">Currency used for conversions</string>
@@ -84,9 +84,9 @@
     </plurals>
 
     <!-- Data Management -->
-    <string name="settings_data_section">Data Management</string>
-    <string name="settings_manage_accounts_title">Manage accounts</string>
-    <string name="settings_manage_accounts_subtitle">View and manage your bank accounts</string>
+    <string name="settings_data_section">Data management</string>
+    <string name="settings_manage_accounts_title">Accounts</string>
+    <string name="settings_manage_accounts_subtitle">Bank accounts, cards, loans and wallets</string>
     <string name="settings_categories_title">Categories</string>
     <string name="settings_categories_subtitle">Expense and income categories</string>
     <string name="settings_smart_rules_title">Smart rules</string>
@@ -140,7 +140,7 @@
         <item quantity="one">Scan last %1$d month</item>
         <item quantity="other">Scan last %1$d months</item>
     </plurals>
-    <string name="settings_sms_scan_all_time">All Time</string>
+    <string name="settings_sms_scan_all_time">All time</string>
     <string name="settings_sms_scan_custom_short">Custom</string>
     <!-- Short badge next to the row, e.g. "3 mo" -->
     <plurals name="settings_sms_scan_months_short">
@@ -170,7 +170,7 @@
     <!-- %1$s = the confirmation word the user must type; it is not translated -->
     <string name="settings_delete_all_dialog_type_to_confirm">Type %1$s to confirm</string>
     <string name="settings_delete_all_dialog_deleting">Deleting…</string>
-    <string name="settings_delete_all_dialog_confirm">Delete All</string>
+    <string name="settings_delete_all_dialog_confirm">Delete all</string>
     <string name="settings_delete_all_result_title">Transactions</string>
     <string name="settings_delete_all_result_none">There were no transactions to delete.</string>
     <plurals name="settings_delete_all_result_deleted">
@@ -233,10 +233,10 @@
     <string name="settings_save_backup_title">Save backup</string>
     <string name="settings_save_backup_created">Backup created successfully!</string>
     <string name="settings_save_backup_choose">Choose how you want to save it:</string>
-    <string name="settings_save_backup_to_files">Save to Files</string>
+    <string name="settings_save_backup_to_files">Save to files</string>
     <string name="settings_save_backup_share">Share</string>
     <string name="settings_share_backup_subject">PennyWise Backup</string>
-    <string name="settings_share_backup_chooser">Share Backup</string>
+    <string name="settings_share_backup_chooser">Share backup</string>
 
     <!-- Notifications -->
     <string name="settings_notifications_section">Notifications</string>
@@ -262,7 +262,7 @@
 
     <!-- AI Features -->
     <string name="settings_ai_section">AI features</string>
-    <string name="settings_ai_chat_title">AI Chat Assistant</string>
+    <string name="settings_ai_chat_title">AI chat assistant</string>
     <!-- %1$d = model size in megabytes -->
     <string name="settings_ai_status_not_downloaded">Download AI model (%1$d MB)</string>
     <string name="settings_ai_status_downloading">Downloading AI model...</string>
@@ -277,9 +277,9 @@
     <string name="settings_ai_error">Error</string>
     <!-- %1$d = downloaded megabytes, %2$d = total megabytes -->
     <string name="settings_ai_download_progress">%1$d MB / %2$d MB</string>
-    <string name="settings_ai_cancel_download">Cancel Download</string>
+    <string name="settings_ai_cancel_download">Cancel download</string>
     <string name="settings_ai_info">Chat with AI about your expenses and get financial insights. All conversations stay private on your device.</string>
-    <string name="settings_ai_download_notification_title">AI Chat Model</string>
+    <string name="settings_ai_download_notification_title">AI chat model</string>
     <string name="settings_ai_download_notification_description">Downloading AI chat assistant for PennyWise</string>
 
     <!-- Developer -->
@@ -290,7 +290,7 @@
     <string name="settings_webhooks_subtitle">Send selected data to your endpoint</string>
 
     <!-- Support & Community -->
-    <string name="settings_support_section">Support &amp; Community</string>
+    <string name="settings_support_section">Support &amp; community</string>
     <string name="settings_help_faq_title">Help &amp; FAQ</string>
     <string name="settings_help_faq_subtitle">Answers to common questions</string>
     <string name="settings_user_guide_title">User guide</string>
@@ -376,9 +376,9 @@
     <string name="appearance_theme_monochrome" translatable="false">Monochrome</string>
 
     <!-- Toggles -->
-    <string name="appearance_amoled_title">AMOLED Black</string>
+    <string name="appearance_amoled_title">AMOLED black</string>
     <string name="appearance_amoled_subtitle">Use pure black background for deeper contrast</string>
-    <string name="appearance_blur_title">Blur Effects</string>
+    <string name="appearance_blur_title">Blur effects</string>
     <string name="appearance_red_spending_title">Red for spending</string>
     <string name="appearance_red_spending_subtitle">Show money you spend in red. Turn off for plain text, with red only for problems.</string>
     <string name="appearance_blur_subtitle">Enable glassmorphism blur effects in UI components</string>
@@ -388,12 +388,12 @@
     <string name="appearance_bottom_bar_section">Bottom bar</string>
     <string name="appearance_bottom_bar_subtitle">Choose which tabs to show. Home always stays.</string>
     <string name="appearance_nav_floating">Floating</string>
-    <string name="appearance_nav_floating_subtitle">Modern &amp; Sleek</string>
+    <string name="appearance_nav_floating_subtitle">Modern &amp; sleek</string>
     <string name="appearance_nav_normal">Normal</string>
     <string name="appearance_nav_normal_subtitle">Standard M3</string>
 
     <!-- Cover style -->
-    <string name="appearance_cover_section">Cover Style</string>
+    <string name="appearance_cover_section">Cover style</string>
     <string name="appearance_cover_none">None</string>
     <string name="appearance_cover_selected">Selected</string>
 
@@ -517,13 +517,13 @@
     <string name="webhooks_error_interval">Enter a number between %1$d and %2$d</string>
 
     <!-- ══ FAQ screen ══ -->
-    <string name="faq_title">FAQ</string>
+    <string name="faq_title">Help &amp; FAQ</string>
     <string name="faq_back">Back</string>
     <string name="faq_collapse">Collapse</string>
     <string name="faq_expand">Expand</string>
 
     <!-- Transaction Types -->
-    <string name="faq_transaction_types_section">Transaction Types</string>
+    <string name="faq_transaction_types_section">Transaction types</string>
     <string name="faq_wallet_credit_question">Why are wallet transactions marked as Credit?</string>
     <string name="faq_wallet_credit_answer">Wallet transactions (Amazon Pay, Paytm, etc.) are marked as Credit because they\'re charged to your bank account or credit card first, not direct bank debits. This helps track the actual payment method used.</string>
     <string name="faq_transaction_types_question">What\'s the difference between the 5 transaction types?</string>
@@ -532,7 +532,7 @@
     <string name="faq_transfer_vs_expense_answer">Use Transfer when moving money between your own accounts (e.g., savings to checking). These don\'t affect your net worth. Use Expense for actual spending.</string>
 
     <!-- SMS Parsing -->
-    <string name="faq_sms_parsing_section">SMS Parsing</string>
+    <string name="faq_sms_parsing_section">SMS parsing</string>
     <string name="faq_sms_not_detected_question">Why aren\'t my bank SMS being detected?</string>
     <string name="faq_sms_not_detected_answer">Check if your bank is supported in our list. If not, report it via GitHub. Ensure SMS permissions are granted and the sender format matches standard bank SMS patterns.</string>
     <string name="faq_unrecognized_sms_question">What happens to unrecognized SMS?</string>
@@ -541,7 +541,7 @@
     <string name="faq_duplicates_answer">Some banks send multiple SMS for the same transaction. The app tries to detect duplicates, but you can manually delete any that slip through.</string>
 
     <!-- Privacy & Data -->
-    <string name="faq_privacy_section">Privacy &amp; Data</string>
+    <string name="faq_privacy_section">Privacy &amp; data</string>
     <string name="faq_data_secure_question">Is my financial data secure?</string>
     <string name="faq_data_secure_answer">Yes. Your transactions and SMS are stored only on your phone, and the AI model runs on it too. The app goes online only to download the model, fetch exchange rates, and, if you turn it on, let an AI assistant you connect ask your phone questions through a relay that stores none of the answers.</string>
     <string name="faq_backup_question">Can I backup my data?</string>
@@ -550,21 +550,21 @@
     <string name="faq_data_access_answer">Only SMS messages from known bank senders. We don\'t read personal messages or access other app data.</string>
 
     <!-- AI Features -->
-    <string name="faq_ai_section">AI Features</string>
+    <string name="faq_ai_section">AI features</string>
     <string name="faq_ai_download_question">Why do I need to download the AI model?</string>
     <string name="faq_ai_download_answer">The 750MB model enables on-device chat about your expenses without sending data to any server, ensuring complete privacy.</string>
     <string name="faq_ai_ask_question">What can I ask the AI assistant?</string>
     <string name="faq_ai_ask_answer">You can ask about spending patterns, budget advice, transaction summaries, and general financial questions based on your data.</string>
 
     <!-- Account Management -->
-    <string name="faq_accounts_section">Account Management</string>
+    <string name="faq_accounts_section">Account management</string>
     <string name="faq_manual_accounts_question">What are manual accounts?</string>
     <string name="faq_manual_accounts_answer">Manual accounts let you track cash, investments, or accounts from unsupported banks. You update balances manually.</string>
     <string name="faq_multiple_accounts_question">How do I track multiple accounts from the same bank?</string>
     <string name="faq_multiple_accounts_answer">The app automatically detects different accounts based on the last 4 digits shown in SMS.</string>
 
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Still Need Help?</string>
-    <string name="faq_report_issue_title">Report an Issue</string>
+    <string name="faq_still_need_help_section">Still need help?</string>
+    <string name="faq_report_issue_title">Report an issue</string>
     <string name="faq_report_issue_subtitle">Submit bug reports, bank requests, or feature improvements on GitHub</string>
 </resources>

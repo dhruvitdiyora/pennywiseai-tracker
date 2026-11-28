@@ -410,10 +410,14 @@ internal fun AppearanceChoiceTile(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     fontFamily: FontFamily = FontFamily.Default,
-    selectedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     minHeight: Dp = Dimensions.Component.appearanceChoiceHeight,
 ) {
+    // One calm selected fill for every choice on this screen, as the app's chips
+    // use: the solid secondary / primary / tertiary containers each choice used to
+    // pick were a light-grey slab in dark and a dark one in light under a
+    // monochrome palette.
+    val selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
+    val selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
     val contentColor = if (selected) {
         selectedContentColor
     } else {
@@ -448,7 +452,10 @@ internal fun AppearanceChoiceTile(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                icon?.let {
+                // The selected tile shows a check in place of its icon: a ring would be
+                // clipped by the connected neighbours, and the calm fill alone is a
+                // light step off the page in a grey palette.
+                (if (selected) Icons.Rounded.Check else icon)?.let {
                     Icon(
                         imageVector = it,
                         contentDescription = null,
@@ -506,8 +513,6 @@ internal fun ThemeModeSelector(
         )
 
         options.forEachIndexed { index, option ->
-            // Cashiro fills the active mode with the solid secondary colour,
-            // which is what separates this row from the style tiles below it.
             AppearanceChoiceTile(
                 title = option.label,
                 subtitle = null,
@@ -516,8 +521,6 @@ internal fun ThemeModeSelector(
                 count = options.size,
                 onClick = { onModeSelected(option.value) },
                 icon = option.icon,
-                selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                selectedContentColor = MaterialTheme.colorScheme.onSecondary,
                 minHeight = Dimensions.Component.listItemMinHeight,
                 modifier = Modifier.weight(1f)
             )
@@ -680,26 +683,18 @@ internal fun NavBarStyleSelector(
         val style: NavBarStyle,
         val title: Int,
         val subtitle: Int,
-        val selectedContainer: Color,
-        val selectedContent: Color,
     )
 
-    // Floating takes the tertiary tint and Normal the secondary one, so the
-    // two halves of the joined pair read as distinct choices (as in Cashiro).
     val options = listOf(
         NavOption(
             NavBarStyle.FLOATING,
             R.string.appearance_nav_floating,
             R.string.appearance_nav_floating_subtitle,
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
         ),
         NavOption(
             NavBarStyle.NORMAL,
             R.string.appearance_nav_normal,
             R.string.appearance_nav_normal_subtitle,
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer
         )
     )
     Row(
@@ -717,8 +712,6 @@ internal fun NavBarStyleSelector(
                 index = index,
                 count = options.size,
                 onClick = { onStyleSelected(option.style) },
-                selectedContainerColor = option.selectedContainer,
-                selectedContentColor = option.selectedContent,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -811,26 +804,19 @@ internal fun FontSelector(
         val title: Int,
         val subtitle: Int,
         val family: FontFamily,
-        val selectedContainer: Color,
-        val selectedContent: Color,
     )
-    // System keeps the primary tint and SN Pro takes the tertiary one, as in Cashiro.
     val options = listOf(
         FontOption(
             AppFont.SYSTEM,
             R.string.appearance_font_default,
             R.string.appearance_font_default_subtitle,
             FontFamily.Default,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
         ),
         FontOption(
             AppFont.SN_PRO,
             R.string.appearance_font_sn_pro,
             R.string.appearance_font_sn_pro_subtitle,
             SNProFontFamily,
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
         )
     )
     Row(
@@ -849,8 +835,6 @@ internal fun FontSelector(
                 count = options.size,
                 onClick = { onFontSelected(option.font) },
                 fontFamily = option.family,
-                selectedContainerColor = option.selectedContainer,
-                selectedContentColor = option.selectedContent,
                 modifier = Modifier.weight(1f)
             )
         }

@@ -268,7 +268,7 @@ fun BudgetGroupsScreen(
  * makes it taller than the screen.
  */
 @Composable
-private fun EmptyBudgetState(
+internal fun EmptyBudgetState(
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     onSmartDefaults: () -> Unit,
@@ -343,12 +343,20 @@ private fun EmptyBudgetState(
                 Text(stringResource(R.string.budgets_setup_smart_defaults))
             }
 
-            Spacer(modifier = Modifier.height(Spacing.xs))
+            Spacer(modifier = Modifier.height(Spacing.sm))
 
-            TextButton(
+            // A real button, not bare text: it is the other way in, so it reads as
+            // one, with its own glyph, a step quieter than the tonal button above.
+            OutlinedButton(
                 onClick = onCreateNew,
                 modifier = Modifier.defaultMinSize(minHeight = Dimensions.Component.minTouchTarget)
             ) {
+                Icon(
+                    Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(Dimensions.Icon.small)
+                )
+                Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(stringResource(R.string.budgets_setup_custom))
             }
         }

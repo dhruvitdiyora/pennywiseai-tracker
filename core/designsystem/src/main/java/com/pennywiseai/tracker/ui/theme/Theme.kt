@@ -20,6 +20,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -229,8 +230,81 @@ fun pennyWiseColorScheme(
     } else {
         colorScheme
     }
-    return if (darkTheme && isAmoledMode) paged.withAmoledSurfaces() else paged
+    val calm = paged.withCalmAchromaticContainers(darkTheme)
+    return if (darkTheme && isAmoledMode) calm.withAmoledSurfaces() else calm
 }
+
+/**
+ * A grey-wallpaper dynamic palette (and the Monochrome style) puts
+ * `primaryContainer` at the far end of the tone scale: near-white in dark and
+ * near-black in light. Every disc, selected tile and avatar filled with it then
+ * glared as a slab among the app's tonal surfaces. When the container is both
+ * achromatic and that extreme, it takes the calm `secondaryContainer` pair
+ * instead; a coloured palette is left exactly as it is.
+ */
+internal fun ColorScheme.withCalmAchromaticContainers(darkTheme: Boolean): ColorScheme {
+    val calm = withCalmSecondaryContainer(darkTheme)
+    val container = calm.primaryContainer
+    val extreme = if (darkTheme) {
+        container.luminance() > EXTREME_LIGHT_LUMINANCE
+    } else {
+        container.luminance() < EXTREME_DARK_LUMINANCE
+    }
+    if (!extreme || !container.isAchromatic()) return calm
+    return calm.copy(primaryContainer = calm.secondaryContainer, onPrimaryContainer = calm.onSecondaryContainer)
+}
+
+/**
+ * The selected-state fill (chips, segments, choice tiles) is `secondaryContainer`.
+ * A grey palette puts it at a mid grey: a heavy block under black text in light
+ * and a bright one in dark. When it is achromatic and that far from the page, it
+ * becomes a light tonal step off the page ([calmSelectedFill]) with `onSurface` ink, that
+ * keeps full contrast. Selected controls also draw a check, so the fill need not
+ * carry the selection alone.
+ */
+private fun ColorScheme.withCalmSecondaryContainer(darkTheme: Boolean): ColorScheme {
+    val container = secondaryContainer
+    if (!container.isAchromatic()) return this
+    val heavy = if (darkTheme) {
+        container.luminance() > HEAVY_DARK_CONTAINER_LUMINANCE
+    } else {
+        container.luminance() < HEAVY_LIGHT_CONTAINER_LUMINANCE
+    }
+    if (!heavy) return this
+    return copy(secondaryContainer = calmSelectedFill(darkTheme), onSecondaryContainer = onSurface)
+}
+
+/**
+ * A tonal step off the page, the level of a top surface container. Blended from
+ * the scheme itself because a fixed grey palette may set its top surface
+ * container to the page colour (Monochrome: pure white / black).
+ */
+internal fun ColorScheme.calmSelectedFill(darkTheme: Boolean): Color =
+    lerp(surface, onSurface, if (darkTheme) CALM_SELECTED_FILL_FRACTION_DARK else CALM_SELECTED_FILL_FRACTION_LIGHT)
+
+/** How far [calmSelectedFill] moves from the page toward the ink in light (about tone 90). */
+private const val CALM_SELECTED_FILL_FRACTION_LIGHT = 0.1f
+
+/** The same step in dark is larger: a tenth of the way off a black page does not show (about tone 20). */
+private const val CALM_SELECTED_FILL_FRACTION_DARK = 0.18f
+
+/** In light, a grey selected fill darker than this reads as a block (about tone 80 and down). */
+private const val HEAVY_LIGHT_CONTAINER_LUMINANCE = 0.55f
+
+/** In dark, a grey selected fill lighter than this reads as a block (about tone 40 and up). */
+private const val HEAVY_DARK_CONTAINER_LUMINANCE = 0.11f
+
+/** Channels within this spread read as grey (8/255). */
+private const val ACHROMATIC_SPREAD = 0.032f
+
+/** A container lighter than this in dark reads as a white slab (about tone 75 and up). */
+private const val EXTREME_LIGHT_LUMINANCE = 0.45f
+
+/** A container darker than this in light reads as a black slab (about tone 25 and down). */
+private const val EXTREME_DARK_LUMINANCE = 0.05f
+
+private fun Color.isAchromatic(): Boolean =
+    maxOf(red, green, blue) - minOf(red, green, blue) <= ACHROMATIC_SPREAD
 
 /** The fixed palette behind a style, or null for the accent-driven (BRANDED) and wallpaper (DYNAMIC) styles. */
 internal fun ThemeStyle.palette(): BaseColorScheme? = when (this) {

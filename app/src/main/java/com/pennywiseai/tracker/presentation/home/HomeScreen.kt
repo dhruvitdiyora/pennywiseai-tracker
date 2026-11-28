@@ -31,11 +31,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -84,6 +84,7 @@ import com.pennywiseai.tracker.domain.review.ReviewKind
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
 import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
+import com.pennywiseai.tracker.presentation.subscriptions.withoutLeadingSymbols
 import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
 import com.pennywiseai.tracker.ui.components.AmountText
@@ -124,14 +125,15 @@ import com.pennywiseai.tracker.ui.components.spotlightTarget
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Setting2
-import com.pennywiseai.tracker.ui.icons.iconax.Share
+import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
@@ -1539,7 +1541,7 @@ private fun UpcomingSubscriptionsCard(
                         // line never wraps and the "when" it is there to say stays.
                         text = stringResource(
                             R.string.home_subscriptions_next_due,
-                            nextDue.merchantName.shortenedTo(NEXT_DUE_NAME_MAX),
+                            nextDue.merchantName.withoutLeadingSymbols().shortenedTo(NEXT_DUE_NAME_MAX),
                             due
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1918,84 +1920,121 @@ private fun HomeOptionsMenu(
     onDiscord: () -> Unit,
     onRate: () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
     com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(
+        HomeOptionsMenuContent(
+            versionName = versionName,
+            showBannerImage = showBannerImage,
+            onShowBannerImageChange = onShowBannerImageChange,
+            onInsights = onInsights,
+            onReview = onReview,
+            onAchievements = onAchievements,
+            onShareCard = onShareCard,
+            onSettings = onSettings,
+            onManageAccounts = onManageAccounts,
+            onEditHome = onEditHome,
+            onReadMessagesAgain = onReadMessagesAgain,
+            onDiscord = onDiscord,
+            onRate = onRate,
+        )
+    }
+}
+
+/**
+ * The rows of Home's "More options" sheet. Every icon is an Iconax bold (filled) glyph
+ * so the list reads as one set; kept apart from the sheet so a visual test can draw it.
+ */
+@Composable
+internal fun HomeOptionsMenuContent(
+    versionName: String?,
+    showBannerImage: Boolean,
+    onShowBannerImageChange: (Boolean) -> Unit,
+    onInsights: () -> Unit,
+    onReview: () -> Unit,
+    onAchievements: () -> Unit,
+    onShareCard: () -> Unit,
+    onSettings: () -> Unit,
+    onManageAccounts: () -> Unit,
+    onEditHome: () -> Unit,
+    onReadMessagesAgain: () -> Unit,
+    onDiscord: () -> Unit,
+    onRate: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimensions.Padding.content)
+            .padding(bottom = Spacing.md)
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+    ) {
+        Text(
+            text = stringResource(R.string.home_menu_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimensions.Padding.content)
-                .padding(bottom = Spacing.md)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+                .padding(vertical = Spacing.md),
+        )
+        HomeMenuItem(stringResource(R.string.insights_title), onInsights, position = ListItemPosition.Top) {
+            Icon(Iconax.StatusUp, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.review_title), onReview, position = ListItemPosition.Middle) {
+            Icon(Iconax.Calendar, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.achievements_title), onAchievements, position = ListItemPosition.Middle) {
+            Icon(Iconax.MedalStar, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.home_menu_share_card), onShareCard, position = ListItemPosition.Middle) {
+            Icon(Iconax.ExportArrow01, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.home_menu_settings), onSettings, position = ListItemPosition.Middle) {
+            Icon(Iconax.Setting2, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.settings_manage_accounts_title), onManageAccounts, position = ListItemPosition.Middle) {
+            Icon(Iconax.Wallet3, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, position = ListItemPosition.Middle) {
+            Icon(Iconax.Grid2, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
+            Icon(Iconax.RefreshCircle, contentDescription = null)
+        }
+        HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, position = ListItemPosition.Middle) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_discord),
+                contentDescription = null,
+                modifier = Modifier.size(Dimensions.Icon.medium)
+            )
+        }
+        HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
+            Icon(Icons.Rounded.Star, contentDescription = null)
+        }
+        HomeMenuItem(
+            label = stringResource(R.string.home_menu_show_banner),
+            onClick = { onShowBannerImageChange(!showBannerImage) },
+            position = ListItemPosition.Bottom,
+            trailing = {
+                Switch(checked = showBannerImage, onCheckedChange = null)
+            },
         ) {
+            Icon(Iconax.Gallery, contentDescription = null)
+        }
+        versionName?.let {
             Text(
-                text = stringResource(R.string.home_menu_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+                text = stringResource(R.string.home_version, it),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = Spacing.md),
+                    .padding(top = Spacing.sm),
+                textAlign = TextAlign.Center
             )
-            HomeMenuItem(stringResource(R.string.insights_title), onInsights, position = ListItemPosition.Top) {
-                Icon(Iconax.LampCharge, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.review_title), onReview, position = ListItemPosition.Middle) {
-                Icon(Iconax.Calendar, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.achievements_title), onAchievements, position = ListItemPosition.Middle) {
-                Icon(Iconax.MedalStar, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.home_menu_share_card), onShareCard, position = ListItemPosition.Middle) {
-                Icon(Iconax.Share, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.home_menu_settings), onSettings, position = ListItemPosition.Middle) {
-                Icon(Iconax.Setting2, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.settings_manage_accounts_title), onManageAccounts, position = ListItemPosition.Middle) {
-                Icon(Iconax.Wallet3, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, position = ListItemPosition.Middle) {
-                Icon(Iconax.Grid2, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
-                Icon(Iconax.Sync, contentDescription = null)
-            }
-            HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, position = ListItemPosition.Middle) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_discord),
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimensions.Icon.medium)
-                )
-            }
-            HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
-                Icon(Icons.Outlined.StarOutline, contentDescription = null)
-            }
-            HomeMenuItem(
-                label = stringResource(R.string.home_menu_show_banner),
-                onClick = { onShowBannerImageChange(!showBannerImage) },
-                position = ListItemPosition.Bottom,
-                trailing = {
-                    Switch(checked = showBannerImage, onCheckedChange = null)
-                },
-            ) {
-                Icon(Iconax.Gallery, contentDescription = null)
-            }
-            versionName?.let {
-                Text(
-                    text = stringResource(R.string.home_version, it),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Spacing.sm),
-                    textAlign = TextAlign.Center
-                )
-            }
         }
     }
 }

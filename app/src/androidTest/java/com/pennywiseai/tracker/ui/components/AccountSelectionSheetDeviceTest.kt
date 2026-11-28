@@ -12,13 +12,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
-import java.math.BigDecimal
-import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @RunWith(AndroidJUnit4::class)
 class AccountSelectionSheetDeviceTest {
@@ -54,7 +54,7 @@ class AccountSelectionSheetDeviceTest {
             onAccountSelected = { selected = it },
         )
 
-        composeTestRule.onNodeWithText("No account (Manual Entry)")
+        composeTestRule.onNodeWithText("No account (manual entry)")
             .assertIsDisplayed()
             .performClick()
 

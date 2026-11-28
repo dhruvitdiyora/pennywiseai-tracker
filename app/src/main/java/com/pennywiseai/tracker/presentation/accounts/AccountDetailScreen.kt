@@ -148,7 +148,7 @@ fun AccountDetailScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
             flingBehavior = rememberOverscrollFlingBehavior { lazyListState }
         ) {
-            // Balance card: tiled bank logo, balance, bank name + masked number
+            // Balance card: balance, bank name + masked number
             item {
                 AccountBalanceCard(
                     balance = uiState.currentBalance?.balance ?: BigDecimal.ZERO,
@@ -399,8 +399,7 @@ private fun ExpandableBalanceChart(
 private const val CASH_ACCOUNT_LAST4 = "CASH"
 
 /**
- * The account's identity card: the bank's logo tiled faintly behind the
- * balance, with the bank (or the user's alias) and a masked number plus the
+ * The account's identity card: the balance, with the bank (or the user's alias) and a masked number plus the
  * logo along the bottom edge. Credit cards swap the headline for available
  * credit and keep their outstanding / billed / unbilled breakdown.
  *
@@ -463,14 +462,12 @@ private fun AccountBalanceCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         tint = cardColor,
-        // Full-bleed layers: the watermark and the bottom strip reach the edge.
+        // Full-bleed layers: the bottom strip reaches the edge.
         contentPadding = Dimensions.Padding.none
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            TiledIconBackground(
-                merchantName = accountBrandName(bankName),
-                modifier = Modifier.matchParentSize()
-            )
+            // No logo backdrop behind the figures (127): the header's logo says
+            // which bank.
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -533,8 +530,8 @@ private fun AccountBalanceCard(
                     }
                 }
 
-                // Identity strip on the card's own fill: the watermark fades out by
-                // itself, and a strip colour drew a seam across the card.
+                // Identity strip on the card's own fill: a strip colour drew a seam
+                // across the card.
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

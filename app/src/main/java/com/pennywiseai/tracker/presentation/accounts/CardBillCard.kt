@@ -48,6 +48,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.success
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
@@ -122,7 +123,8 @@ fun CardBillCard(
                         },
                         style = PennyWiseText.rowSubtitle,
                         color = if (overdue) scheme.error else scheme.onSurfaceVariant,
-                        maxLines = 3,
+                        // Shown in full: capped at three lines it stopped mid-sentence
+                        // with no ellipsis (209). It is at most a few short lines.
                     )
                 }
                 IconButton(onClick = { editing = true }) {
@@ -154,7 +156,9 @@ fun CardBillCard(
                         color = when {
                             bill.isRetired -> scheme.success
                             overdue -> scheme.error
-                            else -> scheme.primary
+                            // Paying back what's owed: the debt role, as on every other
+                            // repayment track (`primary` was a black bar in light).
+                            else -> scheme.debt
                         },
                     )
                 }

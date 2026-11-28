@@ -695,7 +695,7 @@ private fun EndedSubscriptionItem(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = subscription.merchantName,
+                    text = subscription.merchantName.withoutLeadingSymbols(),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1074,16 +1074,40 @@ internal fun SwipeableSubscriptionItem(
                         Column(
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(
-                                // A leading emoji ("🏠 Home loan") is already the avatar's
-                                // job; in the text it only pushed the name over.
-                                text = (merchantDisplay(subscription.merchantName) ?: subscription.merchantName)
-                                    .withoutLeadingSymbols(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 2,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
+                            // First line: the name takes every dp the amount leaves, on
+                            // one line with an ellipsis (72). The amount column used to sit
+                            // beside the whole block and pinch the name into two lines.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    // A leading emoji ("🏠 Home loan") is already the avatar's
+                                    // job; in the text it only pushed the name over.
+                                    text = (merchantDisplay(subscription.merchantName) ?: subscription.merchantName)
+                                        .withoutLeadingSymbols(),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                // Capped, so a long figure shrinks to fit instead of
+                                // squeezing the name.
+                                AmountText(
+                                    text = if (convertedAmount != null && displayCurrency != null) {
+                                        CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency))
+                                    } else {
+                                        CurrencyFormatter.signed(amountPrefix, subscription.formatAmount())
+                                    },
+                                    style = PennyWiseText.amountRow,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = amountColor,
+                                    textAlign = TextAlign.End,
+                                    modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
+                                )
+                            }
 
                             // Metadata: ONE line of pills, like Cashiro's -
                             // [calendar] date or status, paid state, billing
@@ -1115,113 +1139,99 @@ internal fun SwipeableSubscriptionItem(
                                 dueSoon -> MaterialTheme.colorScheme.warning
                                 else -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
-                            // One line of whole pills: any that don't fit are left
-                            // out rather than squeezed to an unreadable "M…".
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                                itemVerticalAlignment = Alignment.CenterVertically,
-                                maxLines = 1,
+                            // Second line: one line of whole pills (any that don't fit
+                            // are left out rather than squeezed to an unreadable "M…"),
+                            // then the amount in the plan's own currency when converted.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                SubscriptionPill(
-                                    text = when (dueStatus.kind) {
-                                        SubscriptionDueStatusKind.OVERDUE ->
-                                            stringResource(R.string.subscription_overdue)
-                                        SubscriptionDueStatusKind.DUE_TODAY ->
-                                            stringResource(R.string.subscriptions_due_today)
-                                        SubscriptionDueStatusKind.DUE_TOMORROW ->
-                                            stringResource(R.string.subscriptions_due_tomorrow)
-                                        SubscriptionDueStatusKind.DUE_IN_DAYS ->
-                                            pluralStringResource(
-                                                R.plurals.subscriptions_due_in_days,
-                                                (dueStatus.daysUntilDue ?: 0L).toInt(),
-                                                dueStatus.daysUntilDue ?: 0L,
-                                            )
-                                        SubscriptionDueStatusKind.PAID,
-                                        SubscriptionDueStatusKind.LATER ->
-                                            dueStatus.date
-                                                ?.let { formatCompactSubscriptionDate(it, today) }
-                                                .orEmpty()
-                                        SubscriptionDueStatusKind.NO_DATE ->
-                                            stringResource(R.string.subscriptions_no_date)
-                                    },
-                                    containerColor = dateContainer,
-                                    contentColor = dateContent,
-                                    icon = Iconax.Calendar.takeIf {
-                                        dueStatus.kind != SubscriptionDueStatusKind.NO_DATE
-                                    },
-                                    emphasized = isOverdue || dueSoon,
-                                )
-                                // Paid this cycle (#412) - computed in the VM
-                                // (today-anchored cycle check, shared with the
-                                // partition sort).
-                                if (isPaidThisCycle) {
+                                FlowRow(
+                                    modifier = Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                    itemVerticalAlignment = Alignment.CenterVertically,
+                                    maxLines = 1,
+                                ) {
                                     SubscriptionPill(
-                                        text = subscription.lastPaidAt?.let {
-                                            stringResource(
-                                                R.string.subscriptions_paid_on,
-                                                formatCompactSubscriptionDate(it, today),
-                                            )
-                                        } ?: stringResource(R.string.subscription_paid),
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        icon = Icons.Rounded.CheckCircle,
+                                        text = when (dueStatus.kind) {
+                                            SubscriptionDueStatusKind.OVERDUE ->
+                                                stringResource(R.string.subscription_overdue)
+                                            SubscriptionDueStatusKind.DUE_TODAY ->
+                                                stringResource(R.string.subscriptions_due_today)
+                                            SubscriptionDueStatusKind.DUE_TOMORROW ->
+                                                stringResource(R.string.subscriptions_due_tomorrow)
+                                            SubscriptionDueStatusKind.DUE_IN_DAYS ->
+                                                pluralStringResource(
+                                                    R.plurals.subscriptions_due_in_days,
+                                                    (dueStatus.daysUntilDue ?: 0L).toInt(),
+                                                    dueStatus.daysUntilDue ?: 0L,
+                                                )
+                                            SubscriptionDueStatusKind.PAID,
+                                            SubscriptionDueStatusKind.LATER ->
+                                                dueStatus.date
+                                                    ?.let { formatCompactSubscriptionDate(it, today) }
+                                                    .orEmpty()
+                                            SubscriptionDueStatusKind.NO_DATE ->
+                                                stringResource(R.string.subscriptions_no_date)
+                                        },
+                                        containerColor = dateContainer,
+                                        contentColor = dateContent,
+                                        icon = Iconax.Calendar.takeIf {
+                                            dueStatus.kind != SubscriptionDueStatusKind.NO_DATE
+                                        },
+                                        emphasized = isOverdue || dueSoon,
                                     )
-                                }
-                                SubscriptionPill(
-                                    text = subscriptionBillingCycleLabel(subscription.billingCycle),
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                subscription.category?.takeIf { it.isNotBlank() }?.let { category ->
-                                    // The category's own colour, as everywhere else it is named.
-                                    val tone = categoryColor(category)
+                                    // Paid this cycle (#412) - computed in the VM
+                                    // (today-anchored cycle check, shared with the
+                                    // partition sort).
+                                    if (isPaidThisCycle) {
+                                        SubscriptionPill(
+                                            text = subscription.lastPaidAt?.let {
+                                                stringResource(
+                                                    R.string.subscriptions_paid_on,
+                                                    formatCompactSubscriptionDate(it, today),
+                                                )
+                                            } ?: stringResource(R.string.subscription_paid),
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            icon = Icons.Rounded.CheckCircle,
+                                        )
+                                    }
                                     SubscriptionPill(
-                                        text = categoryLabel(category),
-                                        containerColor = tone.copy(alpha = Dimensions.Alpha.tonalIconContainer),
-                                        contentColor = tone,
+                                        text = subscriptionBillingCycleLabel(subscription.billingCycle),
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    subscription.category?.takeIf { it.isNotBlank() }?.let { category ->
+                                        // The category's own colour, as everywhere else it is named.
+                                        val tone = categoryColor(category)
+                                        SubscriptionPill(
+                                            text = categoryLabel(category),
+                                            containerColor = tone.copy(alpha = Dimensions.Alpha.tonalIconContainer),
+                                            contentColor = tone,
+                                        )
+                                    }
+                                    if (!subscription.smsBody.isNullOrBlank()) {
+                                        Icon(
+                                            imageVector = Iconax.Messages,
+                                            contentDescription = stringResource(R.string.subscriptions_sms_available),
+                                            modifier = Modifier
+                                                .padding(vertical = Spacing.xs)
+                                                .size(Dimensions.Icon.small),
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                                if (convertedAmount != null && displayCurrency != null) {
+                                    AmountText(
+                                        text = "(${subscription.formatAmount()})",
+                                        style = PennyWiseText.amountSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
                                     )
                                 }
-                                if (!subscription.smsBody.isNullOrBlank()) {
-                                    Icon(
-                                        imageVector = Iconax.Messages,
-                                        contentDescription = stringResource(R.string.subscriptions_sms_available),
-                                        modifier = Modifier
-                                            .padding(vertical = Spacing.xs)
-                                            .size(Dimensions.Icon.small),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-
-                        // Capped below the content column, so a long figure shrinks
-                        // to fit instead of squeezing the name and pills.
-                        Column(
-                            modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            if (convertedAmount != null && displayCurrency != null) {
-                                AmountText(
-                                    text = CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(convertedAmount, displayCurrency)),
-                                    style = PennyWiseText.amountRow,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = amountColor,
-                                    textAlign = TextAlign.End
-                                )
-                                AmountText(
-                                    text = "(${subscription.formatAmount()})",
-                                    style = PennyWiseText.amountSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.End
-                                )
-                            } else {
-                                AmountText(
-                                    text = CurrencyFormatter.signed(amountPrefix, subscription.formatAmount()),
-                                    style = PennyWiseText.amountRow,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = amountColor,
-                                    textAlign = TextAlign.End
-                                )
                             }
                         }
 

@@ -51,6 +51,7 @@ import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -158,7 +159,8 @@ fun MarkAsPaidSheet(
                 Spacer(Modifier.width(Spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = subscription.merchantName,
+                        // Without the emoji prefix, as the Subscriptions row shows it (213).
+                        text = subscription.merchantName.withoutLeadingSymbols(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -257,10 +259,7 @@ fun MarkAsPaidSheet(
                     .fillMaxWidth()
                     .height(Dimensions.Component.buttonHeight),
                 shape = RoundedCornerShape(Dimensions.CornerRadius.large),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+                colors = pennyWiseWideButtonColors(),
                 contentPadding = PaddingValues(horizontal = Spacing.md),
             ) {
                 Text(

@@ -14,7 +14,7 @@
     <string name="background_access_all_set">All set. PennyWise can keep tracking your bank messages in the background.</string>
 
     <string name="background_access_allow">Allow</string>
-    <string name="background_access_open_settings">Open Settings</string>
+    <string name="background_access_open_settings">Open settings</string>
     <string name="background_access_mark_done">I\'ve done this</string>
     <string name="background_access_confirmed_by_you">Confirmed by you</string>
     <string name="background_access_undo">Undo</string>
@@ -22,7 +22,7 @@
     <string name="background_access_status_needed">Needs attention</string>
     <string name="background_access_status_optional">Optional</string>
 
-    <string name="background_access_battery_title">Battery: Unrestricted</string>
+    <string name="background_access_battery_title">Battery: unrestricted</string>
     <string name="background_access_battery_why">Stops Android from putting PennyWise to sleep, so your bank transactions arrive on time. Find PennyWise in the list and choose Don\'t optimize.</string>
     <string name="background_access_activity_title">Background activity</string>
     <string name="background_access_activity_why">PennyWise is set to Restricted. Open its battery settings and choose Unrestricted.</string>

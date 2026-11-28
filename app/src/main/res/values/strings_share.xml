@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Share studio: the screen -->
-    <string name="share_studio_title">Share</string>
+    <string name="share_studio_title">Share card</string>
     <string name="share_studio_back">Back</string>
     <string name="share_studio_share">Share image</string>
     <string name="share_studio_failed">Couldn\'t share the image. Try again.</string>

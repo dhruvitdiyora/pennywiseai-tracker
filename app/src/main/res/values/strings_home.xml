@@ -5,7 +5,7 @@
     <string name="home_undo">Undo</string>
     <string name="home_profile_filter">Profile filter</string>
     <string name="home_more_options">More options</string>
-    <string name="home_view_all">View All</string>
+    <string name="home_view_all">View all</string>
     <string name="home_view">View</string>
     <string name="home_manage">Manage</string>
     <string name="home_search_transactions">Search transactions</string>
@@ -18,19 +18,19 @@
     <string name="home_section_goals">Goals</string>
     <string name="home_section_loans">Loans</string>
     <string name="home_section_groups">Groups</string>
-    <string name="home_section_recent_transactions">Recent Transactions</string>
-    <string name="home_section_accounts">Bank Accounts</string>
-    <string name="home_section_subscriptions">Upcoming Subscriptions</string>
+    <string name="home_section_recent_transactions">Recent</string>
+    <string name="home_section_accounts">Accounts</string>
+    <string name="home_section_subscriptions">Subscriptions</string>
     <string name="home_section_money_in_motion">Money in motion</string>
     <string name="home_section_activity">Activity</string>
 
     <!-- Empty state -->
     <string name="home_empty_headline">No transactions yet</string>
     <string name="home_empty_description">Scan your SMS to get started — we\'ll find your transactions automatically</string>
-    <string name="home_empty_action">Scan Now</string>
+    <string name="home_empty_action">Scan now</string>
 
     <!-- FABs + full resync -->
-    <string name="home_fab_add">Add Transaction or Subscription</string>
+    <string name="home_fab_add">Add transaction or subscription</string>
     <string name="home_fab_sync">Sync SMS (long press for full resync)</string>
     <string name="home_fab_sync_hint">Hold for full resync</string>
     <string name="home_resync_title">Read messages again</string>
@@ -57,13 +57,13 @@
     <string name="home_edit_move_down">Move %1$s down</string>
 
     <!-- Calculation breakdown dialog -->
-    <string name="home_breakdown_title">Calculation Breakdown</string>
+    <string name="home_breakdown_title">Calculation breakdown</string>
     <!-- Month name, then day range, e.g. "March 1-15" -->
     <string name="home_breakdown_period">%1$s 1-%2$d</string>
     <string name="home_breakdown_formula">Formula: Income - Expenses = Net Worth\nGreen (+) = Savings | Red (-) = Overspending</string>
     <string name="home_breakdown_income">Income</string>
     <string name="home_breakdown_expenses">Expenses</string>
-    <string name="home_breakdown_net_worth">Net Worth</string>
+    <string name="home_breakdown_net_worth">Net worth</string>
 
     <!-- Subscriptions + loans summary cards -->
     <plurals name="home_active_subscriptions">
@@ -103,7 +103,7 @@
     <string name="expandable_list_view_all_more">View all (%1$d more)</string>
     <string name="error_state_retry">Retry</string>
     <string name="color_swatch_selected">Selected</string>
-    <string name="profile_filter_all_accounts">All Accounts</string>
+    <string name="profile_filter_all_accounts">All accounts</string>
     <string name="whats_new_got_it">Got it</string>
     <string name="whats_new_title">What\'s new</string>
     <string name="whats_new_version">Version %1$s</string>
@@ -122,8 +122,8 @@
     <string name="type_filter_investment">Invest</string>
 
     <!-- ══ SMS scan progress dialog ══ -->
-    <string name="sms_scan_title">Scanning SMS Messages</string>
-    <string name="sms_scan_cancel">Cancel Scan</string>
+    <string name="sms_scan_title">Scanning SMS messages</string>
+    <string name="sms_scan_cancel">Cancel scan</string>
     <string name="sms_scan_done">Done</string>
     <string name="sms_scan_close">Close</string>
     <string name="sms_scan_all_processed">All messages processed!</string>
@@ -176,7 +176,7 @@
     <string name="balance_card_this_month">This month</string>
     <string name="balance_card_last_month">Last month</string>
     <string name="balance_card_accounts">Accounts</string>
-    <string name="balance_card_credit_cards">Credit Cards</string>
+    <string name="balance_card_credit_cards">Credit cards</string>
     <string name="balance_card_total">Total</string>
     <string name="balance_card_other_currency_note">* Accounts in other currencies aren\'t included in this total.</string>
     <string name="balance_card_spent_this_month">Spent this month</string>
@@ -257,7 +257,7 @@
     <string name="budget_cadence_monthly">Monthly</string>
     <string name="budget_cadence_one_time">One-time</string>
     <string name="budget_carousel_empty">Set a budget to track your spending</string>
-    <string name="budget_carousel_create">Create Budget</string>
+    <string name="budget_carousel_create">Create budget</string>
 
     <!-- Group cards -->
     <plurals name="group_card_item_count">
@@ -325,13 +325,13 @@
 
     <!-- ══ Notifications ══ -->
     <!-- SMS scan progress (foreground worker) -->
-    <string name="notif_sms_scan_channel_name">SMS Scan</string>
+    <string name="notif_sms_scan_channel_name">SMS scan</string>
     <string name="notif_sms_scan_title">Scanning transactions…</string>
     <string name="notif_sms_scan_progress">Processed %1$d / %2$d</string>
     <string name="notif_sms_scan_reading">Reading SMS…</string>
 
     <!-- New transaction notification -->
-    <string name="notif_txn_channel_name">Transaction Notifications</string>
+    <string name="notif_txn_channel_name">Transaction notifications</string>
     <string name="notif_txn_channel_description">Notifications for new transactions</string>
     <string name="notif_txn_unknown_merchant">Unknown</string>
     <string name="notif_txn_unknown_bank">Bank</string>
@@ -406,7 +406,7 @@
     </plurals>
 
     <!-- Balance chart legend -->
-    <string name="balance_chart_label">Balance Trend</string>
+    <string name="balance_chart_label">Balance trend</string>
 
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">Start budgets on payday?</string>

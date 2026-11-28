@@ -60,6 +60,8 @@ import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.identityFill
+import com.pennywiseai.tracker.ui.components.initialsInk
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
@@ -67,7 +69,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.debt
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 
 /*
@@ -75,6 +77,9 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
  * Add Account screen, so the accounts screens read as one Cashiro-style family
  * instead of each re-declaring its own avatar, menu and tonal field.
  */
+
+/** Seeds a nameless cash wallet's identity hue, so every such wallet shares one. */
+private const val CASH_IDENTITY_SEED = "Cash"
 
 /**
  * The avatar of an account: the icon the user chose for it, else the bank's
@@ -119,30 +124,34 @@ internal fun AccountAvatar(
             modifier = modifier
                 .size(size)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(MaterialTheme.colorScheme.debt.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
+                .background(MaterialTheme.colorScheme.loan.copy(alpha = Dimensions.Alpha.tonalIconContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Iconax.WalletMinus,
                 contentDescription = bankName.ifBlank { null },
                 modifier = Modifier.size(Dimensions.Icon.medium),
-                // The debt colour, as the loan's outstanding figure.
-                tint = MaterialTheme.colorScheme.debt,
+                // The loan colour, as the loan's outstanding figure and Net worth.
+                tint = MaterialTheme.colorScheme.loan,
             )
         }
     } else if (isCash) {
+        // The wallet's own identity hue, as the initials avatars around it: the
+        // primaryContainer fill was a light-grey disc in dark and a near-black one
+        // in light under a monochrome palette, glaring among the coloured avatars.
+        val fill = identityFill(bankName.ifBlank { CASH_IDENTITY_SEED })
         Box(
             modifier = modifier
                 .size(size)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(fill),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Iconax.WalletMoney,
                 contentDescription = bankName,
                 modifier = Modifier.size(Dimensions.Icon.medium),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = initialsInk(fill),
             )
         }
     } else if (bankName.isNotBlank() && BrandIcons.getIconResource(logoName) == null) {
