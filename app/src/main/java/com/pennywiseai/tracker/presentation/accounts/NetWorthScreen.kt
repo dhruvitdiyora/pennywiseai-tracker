@@ -69,8 +69,10 @@ import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.credit
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.tabular
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
@@ -324,7 +326,14 @@ private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
         val held = total.assets.abs() + total.receivables.abs()
         val whole = held + owed
         if (whole.signum() > 0 && owed.signum() > 0) {
-            val share = held.divide(whole, 4, java.math.RoundingMode.HALF_UP).toFloat()
+            // One segment per kind, in the same colours as the dots below, so
+            // credit cards and loans don't merge into one red block.
+            val segments = listOf(
+                held to scheme.income,
+                total.cards.abs() to scheme.credit,
+                total.loans.abs() to scheme.loan,
+                total.payables.abs() to scheme.expense,
+            ).filter { (amount, _) -> amount.signum() > 0 }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -333,21 +342,16 @@ private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
                     .clip(CircleShape),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
             ) {
-                if (share > 0f) {
-                    Box(
-                        Modifier
-                            .weight(share)
-                            .fillMaxHeight()
-                            .background(scheme.income)
-                    )
-                }
-                if (share < 1f) {
-                    Box(
-                        Modifier
-                            .weight(1f - share)
-                            .fillMaxHeight()
-                            .background(scheme.expense)
-                    )
+                segments.forEach { (amount, color) ->
+                    val share = amount.divide(whole, 4, java.math.RoundingMode.HALF_UP).toFloat()
+                    if (share > 0f) {
+                        Box(
+                            Modifier
+                                .weight(share)
+                                .fillMaxHeight()
+                                .background(color)
+                        )
+                    }
                 }
             }
         }
@@ -360,10 +364,10 @@ private fun SummaryCard(total: NetWorthTotal, modifier: Modifier = Modifier) {
         ) {
             Figure(stringResource(R.string.net_worth_assets), CurrencyFormatter.formatCurrency(total.assets, currency), scheme.income)
             if (total.cards.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_cards), CurrencyFormatter.formatCurrency(total.cards.negate(), currency), scheme.expense)
+                Figure(stringResource(R.string.net_worth_cards), CurrencyFormatter.formatCurrency(total.cards.negate(), currency), scheme.credit)
             }
             if (total.loans.signum() != 0) {
-                Figure(stringResource(R.string.net_worth_loans), CurrencyFormatter.formatCurrency(total.loans.negate(), currency), scheme.expense)
+                Figure(stringResource(R.string.net_worth_loans), CurrencyFormatter.formatCurrency(total.loans.negate(), currency), scheme.loan)
             }
             if (total.receivables.signum() != 0) {
                 Figure(stringResource(R.string.net_worth_lent), CurrencyFormatter.formatCurrency(total.receivables, currency), scheme.income)
@@ -471,7 +475,8 @@ private fun AccountLine(
     val alias = account.alias?.trim()?.takeIf { it.isNotEmpty() }
     val subtitle = listOfNotNull(
         account.getAccountType().displayName(),
-        alias?.let { account.bankName },
+        // The bank only when the alias doesn't already say it.
+        alias?.let { account.bankName }?.takeUnless { it.trim().equals(alias, ignoreCase = true) },
         maskedAccountDigits(account.accountLast4)?.takeIf { alias != null },
     ).joinToString(" · ")
     GroupedRow(position = position, modifier = modifier, onClick = onClick) {
@@ -486,7 +491,15 @@ private fun AccountLine(
         Text(
             text = CurrencyFormatter.formatCurrency(signed, account.currency),
             style = PennyWiseText.amountRow,
-            color = if (counted) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            // What's owed reads in its own colour (card, loan, or red for an
+            // overdrawn account), not the plain white of what's held.
+            color = when {
+                !counted -> MaterialTheme.colorScheme.onSurfaceVariant
+                account.isCreditCard -> MaterialTheme.colorScheme.credit
+                account.isLoan -> MaterialTheme.colorScheme.loan
+                signed.signum() < 0 -> MaterialTheme.colorScheme.expense
+                else -> MaterialTheme.colorScheme.onSurface
+            },
             maxLines = 1,
         )
     }
