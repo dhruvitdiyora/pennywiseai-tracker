@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -19,13 +20,13 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
-import java.math.BigDecimal
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,13 +54,18 @@ class HomeLoanSummaryCardVisualTest {
     }
 
     @Test
-    fun whole_card_is_single_navigation_target() {
-        var clicked = false
-        setContent(darkTheme = false, onClick = { clicked = true })
+    fun each_tile_opens_loans() {
+        // Lent and Borrowed are two cards of their own (no card around them);
+        // either one is a way into Loans.
+        var clicks = 0
+        setContent(darkTheme = false, onClick = { clicks++ })
 
-        composeTestRule.onNode(hasClickAction()).performClick()
+        val tiles = composeTestRule.onAllNodes(hasClickAction())
+        tiles.assertCountEquals(2)
+        tiles[0].performClick()
+        tiles[1].performClick()
 
-        assertTrue(clicked)
+        assertEquals(2, clicks)
     }
 
     private fun setContent(

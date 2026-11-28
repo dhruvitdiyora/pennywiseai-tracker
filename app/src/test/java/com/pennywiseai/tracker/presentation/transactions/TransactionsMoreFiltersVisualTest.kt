@@ -176,7 +176,7 @@ class TransactionsMoreFiltersVisualTest {
     }
 
     @Test
-    fun nativeModeKeepsExistingCurrencySelectorCanonical() {
+    fun nativeModeHasNoOriginalCurrencySection() {
         setContent(darkTheme = false) {
             sheet(
                 unifiedMode = false,
@@ -185,12 +185,9 @@ class TransactionsMoreFiltersVisualTest {
             )
         }
 
-        composeTestRule
-            .onNodeWithText(
-                "Original-currency chips are available in unified mode. The existing currency selector remains active here."
-            )
-            .performScrollTo()
-            .assertIsDisplayed()
+        // Outside unified mode there are no chips to pick, so the section (a title
+        // over a note with no control) is left out; the page's selector stays canonical.
+        composeTestRule.onNodeWithText("Original currency").assertDoesNotExist()
     }
 
     @Composable
