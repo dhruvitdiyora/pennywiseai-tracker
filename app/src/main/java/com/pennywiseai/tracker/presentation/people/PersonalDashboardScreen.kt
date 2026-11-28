@@ -86,12 +86,11 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.legibleOn
-import com.pennywiseai.tracker.ui.components.parseProfileColor
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.iconax.Convertshape2
 import com.pennywiseai.tracker.ui.icons.iconax.DirectboxReceive
 import com.pennywiseai.tracker.ui.icons.iconax.DirectboxSend
-import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
@@ -132,11 +131,8 @@ private val HeroMinHeight = HeroAvatarSize + Spacing.xxxl + Spacing.lg
 private const val CONTACT_TILE_WIDTH_MULTIPLIER = 1.75f
 private const val CONTACT_TILE_HEIGHT_MULTIPLIER = 2.5f
 
-/**
- * Contrast the contact tile's initials keep against the tile (WCAG large text):
- * still a quiet tone of the tile colour, but never a faint ghost.
- */
-private const val TILE_INITIALS_MIN_CONTRAST = 3f
+/** Open currencies a contact tile spells out before counting the rest. */
+private const val TILE_MAX_CURRENCY_PILLS = 2
 
 /** Where (as a fraction of the tile height) the contact tile's bottom fade begins. */
 private const val TILE_FADE_START = 0.4f
@@ -296,7 +292,7 @@ private fun DashboardBody(
             }
 
             item(key = "glance") {
-                DashboardGlanceCard(state, hazeStateBanner, Modifier.padding(horizontal = gutter))
+                DashboardGlanceSection(state, Modifier.padding(horizontal = gutter))
             }
 
             item(key = "balances") {
@@ -474,40 +470,28 @@ private fun DashboardAvatar(
 }
 
 /**
- * A card of four stat tiles (Cashiro's "Financial overview" card, with tonal
- * glyph tiles). They are all counts: what is owed in money is shown per
- * currency just below, so no figure is repeated and no amount is ever added
- * across currencies.
+ * Four stat tiles under a section header, like the page's other sections: the
+ * tiles sit straight on the page, not inside a second card (a card of cards).
+ * They are all counts: what is owed in money is shown per currency just below,
+ * so no figure is repeated and no amount is ever added across currencies.
  */
 @Composable
-private fun DashboardGlanceCard(
+private fun DashboardGlanceSection(
     state: PersonalDashboardUiState,
-    hazeStateBanner: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val summary = state.loanSummary
     val currencyCount = (summary.lentByCurrency.keys + summary.borrowedByCurrency.keys).size
 
-    GlassCard(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        hazeState = hazeStateBanner,
-        // One step below the tiles, so the tiles read as raised chips on the card.
-        tint = MaterialTheme.colorScheme.surfaceContainerLowest,
-        contentPadding = Spacing.lg,
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent),
     ) {
-        Text(
-            text = stringResource(R.string.profile_page_glance_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Column(
-            modifier = Modifier.padding(top = Spacing.smd),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
+        SectionHeaderV2(title = stringResource(R.string.profile_page_glance_title))
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 GlanceTile(
                     label = stringResource(R.string.profile_page_stat_lent),
@@ -526,7 +510,7 @@ private fun DashboardGlanceCard(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 GlanceTile(
                     label = stringResource(R.string.profile_page_stat_settled),
@@ -538,8 +522,10 @@ private fun DashboardGlanceCard(
                 GlanceTile(
                     label = stringResource(R.string.profile_page_stat_currencies),
                     value = currencyCount.formatted(),
-                    icon = Iconax.DollarCircle,
-                    color = MaterialTheme.colorScheme.primary,
+                    // An outline glyph in the tertiary role: the filled dollar disc in
+                    // `primary` was a solid black coin in light under a monochrome palette.
+                    icon = Iconax.Convertshape2,
+                    color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -568,7 +554,7 @@ private fun GlanceTile(
         Row(
             modifier = Modifier
                 .semantics(mergeDescendants = true) {}
-                .padding(Spacing.xs),
+                .padding(Spacing.sm),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -848,19 +834,13 @@ private fun DashboardContactTile(
     modifier: Modifier = Modifier,
 ) {
     val person = row.person
-    val color = parseProfileColor(person.color, MaterialTheme.colorScheme.primary)
-    // A plain glass tile like its neighbours. The contact's colour only tints the
-    // initials: a green or red wash over the whole tile read as "owed to you" or
-    // "you owe" whatever the balance pill below said.
+    // A plain glass tile like its neighbours, with neutral initials: the default
+    // contact colour is green, and green initials over a "You owe" pill read as
+    // the opposite of the balance. Direction lives only in the pill's debt /
+    // income colour.
     val scheme = MaterialTheme.colorScheme
     val onColor = scheme.onSurface
-    val initialsColor = remember(color, scheme.surfaceContainerLow, onColor) {
-        color.legibleOn(
-            background = scheme.surfaceContainerLow,
-            towards = onColor,
-            minContrast = TILE_INITIALS_MIN_CONTRAST,
-        )
-    }
+    val initialsColor = scheme.onSurfaceVariant
     val avatarRes = person.avatar?.let(AvatarHelper::resolveAvatarDrawable)
 
     GlassCard(
@@ -921,14 +901,18 @@ private fun DashboardContactTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = person.category ?: stringResource(R.string.people_contact),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = onColor.copy(alpha = Dimensions.Alpha.subtitle),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Only a real relationship ("Family", "Work"); "Contact" under every
+                // name said nothing. The balance below is the useful line.
+                person.category?.takeIf { it.isNotBlank() }?.let { category ->
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Column(
                     modifier = Modifier.padding(top = Spacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -952,17 +936,20 @@ private fun ContactTileBalance(row: PersonWithSummary) {
         )
         return
     }
-    val positive = first.value.signum() > 0
-    TileBalancePill(
-        text = stringResource(
-            if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
-            CurrencyFormatter.formatCurrency(first.value.abs(), first.key),
-        ),
-        // Owed to you is the income colour, what you owe the debt colour.
-        color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
-    )
-    // A second open currency is never silently dropped.
-    val hidden = entries.size - 1
+    // One pill per open currency (each in its own currency, never added up), up
+    // to two; any further ones are counted, never silently dropped.
+    entries.take(TILE_MAX_CURRENCY_PILLS).forEach { (currency, net) ->
+        val positive = net.signum() > 0
+        TileBalancePill(
+            text = stringResource(
+                if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
+                CurrencyFormatter.formatCurrency(net.abs(), currency),
+            ),
+            // Owed to you is the income colour, what you owe the debt colour.
+            color = if (positive) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
+        )
+    }
+    val hidden = entries.size - TILE_MAX_CURRENCY_PILLS
     if (hidden > 0) {
         TileBalancePill(
             text = stringResource(R.string.people_more_balances, hidden),
