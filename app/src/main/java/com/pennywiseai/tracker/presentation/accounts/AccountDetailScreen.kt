@@ -159,6 +159,7 @@ fun AccountDetailScreen(
                     primaryCurrency = uiState.primaryCurrency,
                     billedOutstanding = uiState.billedOutstanding,
                     unbilledOutstanding = uiState.unbilledOutstanding,
+                    billedCurrency = uiState.billedCurrency,
                     isCardAccount = isCardAccount,
                     isCashAccount = uiState.currentBalance?.accountType
                         .equals(AccountType.CASH.name, ignoreCase = true),
@@ -411,6 +412,7 @@ private fun AccountBalanceCard(
     modifier: Modifier = Modifier,
     billedOutstanding: BigDecimal? = null,
     unbilledOutstanding: BigDecimal? = null,
+    billedCurrency: String? = null,
     /** True for a credit card: the only kind of account whose number is shown card-style. */
     isCardAccount: Boolean = false,
     /** True for a cash account, whose placeholder last4 ("CASH") is not a number. */
@@ -506,7 +508,7 @@ private fun AccountBalanceCard(
                             ) {
                                 Column {
                                     Text(
-                                        text = CurrencyFormatter.formatCurrency(billedOutstanding, primaryCurrency),
+                                        text = CurrencyFormatter.formatCurrency(billedOutstanding, billedCurrency ?: primaryCurrency),
                                         style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -519,7 +521,7 @@ private fun AccountBalanceCard(
                                 }
                                 Column {
                                     Text(
-                                        text = CurrencyFormatter.formatCurrency(unbilledOutstanding, primaryCurrency),
+                                        text = CurrencyFormatter.formatCurrency(unbilledOutstanding, billedCurrency ?: primaryCurrency),
                                         style = PennyWiseText.amountSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSurface
