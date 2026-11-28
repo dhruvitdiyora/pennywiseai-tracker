@@ -15,6 +15,12 @@
     <string name="settings_privacy_security_title">Privacy &amp; security</string>
     <string name="settings_privacy_security_subtitle">App lock, contacts and privacy</string>
     <string name="settings_advanced_title">Advanced</string>
+    <!-- Section headers over the groups on the main Settings screen. -->
+    <string name="settings_group_personal">Personalize</string>
+    <string name="settings_group_money">Your money</string>
+    <string name="settings_group_data">Data &amp; security</string>
+    <string name="settings_group_features">Tracking &amp; features</string>
+    <string name="settings_group_help">Help &amp; about</string>
     <string name="settings_advanced_subtitle">Notifications, AI and dev mode</string>
 
     <!-- Updated FAQ answers (Codex's port refreshed these to describe backup/export,

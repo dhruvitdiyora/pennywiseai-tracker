@@ -114,8 +114,9 @@ class SettingsViewModel @Inject constructor(
     val userPreferences = userPreferencesRepository.userPreferences
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.pennywiseai.tracker.data.preferences.UserPreferences())
 
-    // Total transaction count for the profile header
-    val transactionCount: StateFlow<Int> = transactionRepository.observeAllTransactionCount()
+    // Transaction count for the profile header: the ones the user can see, not
+    // soft-deleted rows, so it is closer to the count Achievements shows.
+    val transactionCount: StateFlow<Int> = transactionRepository.observeActiveTransactionCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     // Receipts too large for the backup just created; the Save/Share dialog says so.
     private val _exportSkippedReceipts = MutableStateFlow(0)

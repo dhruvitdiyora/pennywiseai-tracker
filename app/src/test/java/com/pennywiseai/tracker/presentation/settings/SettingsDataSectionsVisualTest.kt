@@ -51,8 +51,8 @@ class SettingsDataSectionsVisualTest {
             )
         }
 
-        composeTestRule.onNodeWithText("Manage Accounts").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Manage Accounts").performClick()
+        composeTestRule.onNodeWithText("Manage accounts").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Manage accounts").performClick()
         assertTrue(accountsRequested)
         composeTestRule.onRoot().captureRoboImage()
     }
@@ -64,7 +64,7 @@ class SettingsDataSectionsVisualTest {
             DataSections(scheduledBackupEnabled = true)
         }
 
-        composeTestRule.onNodeWithText("Back Up Now").fetchSemanticsNode()
+        composeTestRule.onNodeWithText("Back up now").fetchSemanticsNode()
         composeTestRule.onNodeWithText("Imports & SMS").performScrollTo().assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }

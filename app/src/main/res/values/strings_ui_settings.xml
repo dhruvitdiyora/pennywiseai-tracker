@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings profile header card: total transaction count under the name -->
     <plurals name="settings_profile_header_subtitle">
-        <item quantity="one">%1$d transaction</item>
-        <item quantity="other">%1$d transactions</item>
+        <item quantity="one">%1$s transaction</item>
+        <item quantity="other">%1$s transactions</item>
     </plurals>
 </resources>

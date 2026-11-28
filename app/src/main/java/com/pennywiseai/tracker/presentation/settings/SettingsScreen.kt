@@ -19,8 +19,8 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
@@ -62,7 +62,9 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.icons.iconax.AiCommentary
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.CodeCircle
@@ -123,6 +125,7 @@ import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 import com.pennywiseai.tracker.utils.AppDates
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import java.text.NumberFormat
 import kotlinx.coroutines.launch
 import com.pennywiseai.tracker.navigation.SettingsSection as SettingsPageSection
 
@@ -233,186 +236,197 @@ fun SettingsScreen(
             }
 
             // ── Personalization ──
-            SettingsGroup {
-                SettingsNavItem(
-                    icon = Iconax.ColorSwatch,
-                    iconBgColor = orange_light,
-                    iconTint = orange_dark,
-                    title = stringResource(R.string.settings_appearance_title),
-                    subtitle = stringResource(R.string.settings_appearance_subtitle),
-                    onClick = onNavigateToAppearance,
-                    position = ListItemPosition.Top
-                )
-                // In-app picker on every Android version (Cashiro's sheet);
-                // 13+ also lists the same languages in System settings.
-                SettingsNavItem(
-                    icon = Icons.Rounded.Language,
-                    iconBgColor = blue_light,
-                    iconTint = blue_dark,
-                    title = stringResource(R.string.settings_language_title),
-                    subtitle = currentAppLanguageLabel(),
-                    onClick = { showLanguageSheet = true },
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.DollarCircle,
-                    iconBgColor = cyan_light,
-                    iconTint = cyan_dark,
-                    title = stringResource(R.string.settings_currency_formats_title),
-                    subtitle = stringResource(R.string.settings_currency_formats_subtitle),
-                    onClick = onNavigateToCurrencyFormats,
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.Profile2User,
-                    iconBgColor = purple_light,
-                    iconTint = purple_dark,
-                    title = stringResource(R.string.profile_settings_title),
-                    subtitle = stringResource(R.string.profile_settings_subtitle),
-                    onClick = onNavigateToProfiles,
-                    position = ListItemPosition.Bottom,
-                )
+            SettingsSection(title = stringResource(R.string.settings_group_personal)) {
+                SettingsGroup {
+                    SettingsNavItem(
+                        icon = Iconax.ColorSwatch,
+                        iconBgColor = orange_light,
+                        iconTint = orange_dark,
+                        title = stringResource(R.string.settings_appearance_title),
+                        subtitle = stringResource(R.string.settings_appearance_subtitle),
+                        onClick = onNavigateToAppearance,
+                        position = ListItemPosition.Top
+                    )
+                    // In-app picker on every Android version (Cashiro's sheet);
+                    // 13+ also lists the same languages in System settings.
+                    SettingsNavItem(
+                        icon = Icons.Rounded.Language,
+                        iconBgColor = blue_light,
+                        iconTint = blue_dark,
+                        title = stringResource(R.string.settings_language_title),
+                        subtitle = currentAppLanguageLabel(),
+                        onClick = { showLanguageSheet = true },
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.DollarCircle,
+                        iconBgColor = cyan_light,
+                        iconTint = cyan_dark,
+                        title = stringResource(R.string.settings_currency_formats_title),
+                        subtitle = stringResource(R.string.settings_currency_formats_subtitle),
+                        onClick = onNavigateToCurrencyFormats,
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.Profile2User,
+                        iconBgColor = purple_light,
+                        iconTint = purple_dark,
+                        title = stringResource(R.string.profile_settings_title),
+                        subtitle = stringResource(R.string.profile_settings_subtitle),
+                        onClick = onNavigateToProfiles,
+                        position = ListItemPosition.Bottom,
+                    )
+                }
             }
 
             // ── Manage data ──
-            SettingsManageDataGroup(
-                onNavigateToManageAccounts = onNavigateToManageAccounts,
-                onNavigateToCategories = onNavigateToCategories,
-                onNavigateToRules = onNavigateToRules,
-                onNavigateToBudgets = onNavigateToBudgets,
-                onNavigateToLoans = onNavigateToLoans,
-                onNavigateToRecurring = onNavigateToRecurring,
-                onNavigateToTransactionGroups = onNavigateToTransactionGroups,
-            )
+            SettingsSection(title = stringResource(R.string.settings_group_money)) {
+                SettingsManageDataGroup(
+                    onNavigateToManageAccounts = onNavigateToManageAccounts,
+                    onNavigateToCategories = onNavigateToCategories,
+                    onNavigateToRules = onNavigateToRules,
+                    onNavigateToBudgets = onNavigateToBudgets,
+                    onNavigateToLoans = onNavigateToLoans,
+                    onNavigateToRecurring = onNavigateToRecurring,
+                    onNavigateToTransactionGroups = onNavigateToTransactionGroups,
+                )
+            }
 
             // ── Data, security & advanced ──
-            SettingsGroup {
-                SettingsNavItem(
-                    icon = Iconax.DriverRefresh,
-                    iconBgColor = blue_light,
-                    iconTint = blue_dark,
-                    title = stringResource(R.string.settings_backup_import_title),
-                    subtitle = stringResource(R.string.settings_backup_import_subtitle),
-                    onClick = onNavigateToBackupImport,
-                    position = ListItemPosition.Top
-                )
-                SettingsNavItem(
-                    icon = Iconax.Padlock,
-                    iconBgColor = red_light,
-                    iconTint = red_dark,
-                    title = stringResource(R.string.settings_privacy_security_title),
-                    subtitle = stringResource(R.string.settings_privacy_security_subtitle),
-                    onClick = onNavigateToPrivacySecurity,
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.Setting2,
-                    iconBgColor = grey_light,
-                    iconTint = grey_dark,
-                    title = stringResource(R.string.settings_advanced_title),
-                    subtitle = stringResource(R.string.settings_advanced_subtitle),
-                    onClick = onNavigateToAdvanced,
-                    position = ListItemPosition.Bottom
-                )
+            SettingsSection(title = stringResource(R.string.settings_group_data)) {
+                SettingsGroup {
+                    SettingsNavItem(
+                        icon = Iconax.DriverRefresh,
+                        iconBgColor = blue_light,
+                        iconTint = blue_dark,
+                        title = stringResource(R.string.settings_backup_import_title),
+                        subtitle = stringResource(R.string.settings_backup_import_subtitle),
+                        onClick = onNavigateToBackupImport,
+                        position = ListItemPosition.Top
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.Padlock,
+                        iconBgColor = red_light,
+                        iconTint = red_dark,
+                        title = stringResource(R.string.settings_privacy_security_title),
+                        subtitle = stringResource(R.string.settings_privacy_security_subtitle),
+                        onClick = onNavigateToPrivacySecurity,
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.Setting2,
+                        iconBgColor = grey_light,
+                        iconTint = grey_dark,
+                        title = stringResource(R.string.settings_advanced_title),
+                        subtitle = stringResource(R.string.settings_advanced_subtitle),
+                        onClick = onNavigateToAdvanced,
+                        position = ListItemPosition.Bottom
+                    )
+                }
             }
 
             // ── Tracking, planning, notifications & AI ── upstream's explained pages,
             // where its newer settings (background access, SMS check-up, budget alerts,
             // weekly summary, webhooks, AI access) live.
-            SettingsGroup {
-                fun open(section: SettingsPageSection) = onNavigate(SettingsPage(section))
-                SettingsNavItem(
-                    icon = Iconax.Messages,
-                    iconBgColor = orange_light,
-                    iconTint = orange_dark,
-                    title = stringResource(R.string.settings_tracking_title),
-                    subtitle = stringResource(R.string.settings_tracking_summary),
-                    onClick = { open(SettingsPageSection.TRACKING) },
-                    position = ListItemPosition.Top
-                )
-                SettingsNavItem(
-                    icon = Iconax.Wallet3,
-                    iconBgColor = green_light,
-                    iconTint = green_dark,
-                    title = stringResource(R.string.settings_planning_title),
-                    subtitle = stringResource(R.string.settings_planning_summary),
-                    onClick = { open(SettingsPageSection.PLANNING) },
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.NotificationBing,
-                    iconBgColor = indigo_light,
-                    iconTint = indigo_dark,
-                    title = stringResource(R.string.settings_notifications_section),
-                    subtitle = stringResource(R.string.settings_notifications_summary),
-                    onClick = { open(SettingsPageSection.NOTIFICATIONS) },
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.Magicpen,
-                    iconBgColor = yellow_light,
-                    iconTint = yellow_dark,
-                    title = stringResource(R.string.settings_ai_section),
-                    subtitle = stringResource(R.string.settings_ai_summary),
-                    onClick = { open(SettingsPageSection.AI) },
-                    position = ListItemPosition.Middle
-                )
-                SettingsNavItem(
-                    icon = Iconax.CodeCircle,
-                    iconBgColor = grey_light,
-                    iconTint = grey_dark,
-                    title = stringResource(R.string.settings_developer_section),
-                    subtitle = stringResource(R.string.settings_developer_summary),
-                    onClick = { open(SettingsPageSection.DEVELOPER) },
-                    position = ListItemPosition.Bottom
-                )
+            SettingsSection(title = stringResource(R.string.settings_group_features)) {
+                SettingsGroup {
+                    fun open(section: SettingsPageSection) = onNavigate(SettingsPage(section))
+                    SettingsNavItem(
+                        icon = Iconax.Messages,
+                        iconBgColor = orange_light,
+                        iconTint = orange_dark,
+                        title = stringResource(R.string.settings_tracking_title),
+                        subtitle = stringResource(R.string.settings_tracking_summary),
+                        onClick = { open(SettingsPageSection.TRACKING) },
+                        position = ListItemPosition.Top
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.CalendarEdit,
+                        iconBgColor = green_light,
+                        iconTint = green_dark,
+                        title = stringResource(R.string.settings_planning_title),
+                        subtitle = stringResource(R.string.settings_planning_summary),
+                        onClick = { open(SettingsPageSection.PLANNING) },
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.NotificationBing,
+                        iconBgColor = indigo_light,
+                        iconTint = indigo_dark,
+                        title = stringResource(R.string.settings_notifications_section),
+                        subtitle = stringResource(R.string.settings_notifications_summary),
+                        onClick = { open(SettingsPageSection.NOTIFICATIONS) },
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.AiCommentary,
+                        iconBgColor = yellow_light,
+                        iconTint = yellow_dark,
+                        title = stringResource(R.string.settings_ai_section),
+                        subtitle = stringResource(R.string.settings_ai_summary),
+                        onClick = { open(SettingsPageSection.AI) },
+                        position = ListItemPosition.Middle
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.CodeCircle,
+                        iconBgColor = grey_light,
+                        iconTint = grey_dark,
+                        title = stringResource(R.string.settings_developer_section),
+                        subtitle = stringResource(R.string.settings_developer_summary),
+                        onClick = { open(SettingsPageSection.DEVELOPER) },
+                        position = ListItemPosition.Bottom
+                    )
+                }
             }
 
             // ── Support & Community ──
-            SettingsGroup {
-                SettingsNavItem(
-                    icon = Iconax.MessageQuestion,
-                    iconBgColor = pink_light,
-                    iconTint = pink_dark,
-                    title = stringResource(R.string.settings_help_faq_title),
-                    subtitle = stringResource(R.string.settings_help_faq_subtitle),
-                    onClick = onNavigateToFaq,
-                    position = ListItemPosition.Top
-                )
-                SettingsNavItem(
-                    icon = Iconax.DocumentText2,
-                    iconBgColor = blue_light,
-                    iconTint = blue_dark,
-                    title = stringResource(R.string.settings_user_guide_title),
-                    subtitle = stringResource(R.string.settings_user_guide_subtitle),
-                    onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.USER_GUIDE_URL)))
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Iconax.ExportArrow02
-                )
-                SettingsNavItem(
-                    icon = Icons.Rounded.BugReport,
-                    iconBgColor = teal_light,
-                    iconTint = teal_dark,
-                    title = stringResource(R.string.settings_report_issue_title),
-                    subtitle = stringResource(R.string.settings_report_issue_subtitle),
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose"))
-                        context.startActivity(intent)
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Iconax.ExportArrow02
-                )
-                SettingsNavItem(
-                    icon = Iconax.Information,
-                    iconBgColor = indigo_light,
-                    iconTint = indigo_dark,
-                    title = stringResource(R.string.about_title),
-                    subtitle = stringResource(R.string.about_settings_subtitle),
-                    onClick = onNavigateToAbout,
-                    position = ListItemPosition.Bottom,
-                )
+            SettingsSection(title = stringResource(R.string.settings_group_help)) {
+                SettingsGroup {
+                    SettingsNavItem(
+                        icon = Iconax.MessageQuestion,
+                        iconBgColor = pink_light,
+                        iconTint = pink_dark,
+                        title = stringResource(R.string.settings_help_faq_title),
+                        subtitle = stringResource(R.string.settings_help_faq_subtitle),
+                        onClick = onNavigateToFaq,
+                        position = ListItemPosition.Top
+                    )
+                    SettingsNavItem(
+                        icon = Iconax.DocumentText2,
+                        iconBgColor = blue_light,
+                        iconTint = blue_dark,
+                        title = stringResource(R.string.settings_user_guide_title),
+                        subtitle = stringResource(R.string.settings_user_guide_subtitle),
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.USER_GUIDE_URL)))
+                        },
+                        position = ListItemPosition.Middle,
+                        trailingIcon = Iconax.ExportArrow02
+                    )
+                    SettingsNavItem(
+                        icon = Icons.Rounded.BugReport,
+                        iconBgColor = teal_light,
+                        iconTint = teal_dark,
+                        title = stringResource(R.string.settings_report_issue_title),
+                        subtitle = stringResource(R.string.settings_report_issue_subtitle),
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose"))
+                            context.startActivity(intent)
+                        },
+                        position = ListItemPosition.Middle,
+                        trailingIcon = Iconax.ExportArrow02
+                    )
+                    SettingsNavItem(
+                        // An "i", not Iconsax's badge, which read as an alert.
+                        icon = Icons.Rounded.Info,
+                        iconBgColor = indigo_light,
+                        iconTint = indigo_dark,
+                        title = stringResource(R.string.about_title),
+                        subtitle = stringResource(R.string.about_settings_subtitle),
+                        onClick = onNavigateToAbout,
+                        position = ListItemPosition.Bottom,
+                    )
+                }
             }
 
             // App Version
@@ -628,11 +642,11 @@ internal fun SettingsBackupSections(
                 title = stringResource(R.string.settings_import_data_title),
                 subtitle = stringResource(R.string.settings_import_data_subtitle),
                 onClick = onImportBackup,
-                position = ListItemPosition.Bottom,
+                position = if (onCloudBackup != null) ListItemPosition.Middle else ListItemPosition.Bottom,
             )
-        }
-        if (onCloudBackup != null) {
-            SettingsGroup {
+            // In the same group as export / import: as a group of its own it sat
+            // under an extra gap, as if it were a different section.
+            if (onCloudBackup != null) {
                 SettingsNavItem(
                     icon = Iconax.Sync,
                     iconBgColor = teal_light,
@@ -643,7 +657,7 @@ internal fun SettingsBackupSections(
                         else R.string.cloud_backup_entry_subtitle_webdav_only
                     ),
                     onClick = onCloudBackup,
-                    position = ListItemPosition.Single,
+                    position = ListItemPosition.Bottom,
                 )
             }
         }
@@ -811,7 +825,12 @@ private fun SettingsProfileHeaderCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = pluralStringResource(R.plurals.settings_profile_header_subtitle, transactionCount, transactionCount),
+                    // Grouped digits ("4,881"), as everywhere else a count is shown.
+                    text = pluralStringResource(
+                        R.plurals.settings_profile_header_subtitle,
+                        transactionCount,
+                        NumberFormat.getIntegerInstance().format(transactionCount)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -827,13 +846,6 @@ private fun SettingsProfileHeaderCard(
                 )
             }
 
-            // Chevron
-            Icon(
-                Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(Dimensions.Icon.inline)
-            )
         }
     }
 }
