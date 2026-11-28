@@ -449,8 +449,8 @@ the period review banner are one component: `NoticeCard(icon, title, body =
 …, tone = NoticeTone.Info | Warning | Error | Neutral, actionLabel, onAction,
 secondaryActionLabel, onSecondaryAction, onDismiss, dismissContentDescription)`.
 A `surfaceContainerLow` glass card, a 40dp `IconTile` lead tinted by the tone
-(the only coloured part), title + body in `onSurface` / `onSurfaceVariant`, text
-actions at the end, a rounded close. Use an Iconax glyph. Don't build a new
+(the only coloured part), title + body in `onSurface` / `onSurfaceVariant`, the
+main action as a tonal button (a secondary one as text) at the end, a rounded close. Use an Iconax glyph. Don't build a new
 coloured banner.
 
 ### Menus and chips — `PennyWiseDropdownMenu`, `pennyWiseChipColors`

@@ -37,8 +37,10 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -753,16 +755,34 @@ fun HomeScreen(
                                             animationSpec = motion.defaultSpatialSpec()
                                         )
                                     ) {
-                                        // Cashiro glass, header-less like Subscriptions and
-                                        // Lent / Borrowed below Recent.
-                                        com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
-                                            goals = goals,
-                                            onOpenGoal = onGoalClick,
-                                            onViewAll = onNavigateToBudgets,
-                                            blurEffects = blurEffects,
-                                            hazeState = hazeStateBanner,
-                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                        )
+                                        // The header sits on the page above the card, like
+                                        // Groups and Insights, not greyed inside it.
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)
+                                        ) {
+                                            SectionHeaderV2(
+                                                title = stringResource(R.string.home_section_goals),
+                                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                                action = {
+                                                    TextButton(onClick = onNavigateToBudgets, shapes = ButtonDefaults.shapes()) {
+                                                        Text(stringResource(R.string.home_view_all))
+                                                        Icon(
+                                                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(Dimensions.Icon.small)
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                            com.pennywiseai.tracker.presentation.goals.GoalsHomeCard(
+                                                goals = goals,
+                                                onOpenGoal = onGoalClick,
+                                                showHeader = false,
+                                                blurEffects = blurEffects,
+                                                hazeState = hazeStateBanner,
+                                                modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1057,9 +1077,11 @@ fun HomeScreen(
                                         animationSpec = motion.defaultSpatialSpec()
                                     )
                                 ) {
-                                    // Header-less, as in Cashiro: the month labels say what it is.
+                                    // No section header, as in Cashiro: the card names itself
+                                    // and carries its own Less/More key.
                                     com.pennywiseai.tracker.ui.components.cards.HeatmapWidget(
                                         transactionHeatmap = uiState.transactionHeatmap,
+                                        title = stringResource(R.string.home_section_activity),
                                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                         blurEffects = blurEffects,
                                         hazeState = hazeStateBanner

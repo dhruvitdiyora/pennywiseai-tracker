@@ -142,6 +142,9 @@ fun GoalsHomeCard(
     onViewAll: (() -> Unit)? = null,
     blurEffects: Boolean = false,
     hazeState: dev.chrisbanes.haze.HazeState? = null,
+    // False when the caller puts a section header above the card (Home), so the
+    // "Goals" title sits outside like the Groups and Insights headers.
+    showHeader: Boolean = true,
 ) {
     val context = LocalContext.current
     val shown = goals.take(maxGoals)
@@ -152,27 +155,29 @@ fun GoalsHomeCard(
         hazeState = hazeState,
         contentPadding = Spacing.md,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.home_section_goals),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.subtitle),
-                modifier = Modifier.weight(1f),
-            )
-            if (onViewAll != null) {
-                TextButton(onClick = onViewAll) {
-                    Text(stringResource(R.string.home_view_all), style = MaterialTheme.typography.labelLarge)
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        modifier = Modifier.size(Dimensions.Icon.small),
-                    )
+        if (showHeader) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.home_section_goals),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.subtitle),
+                    modifier = Modifier.weight(1f),
+                )
+                if (onViewAll != null) {
+                    TextButton(onClick = onViewAll) {
+                        Text(stringResource(R.string.home_view_all), style = MaterialTheme.typography.labelLarge)
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(Dimensions.Icon.small),
+                        )
+                    }
                 }
             }
         }

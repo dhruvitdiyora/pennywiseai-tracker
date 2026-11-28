@@ -21,7 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.components.HEAT_LEVELS
 import com.pennywiseai.tracker.ui.components.buildHeatmapMonthLabels
 import com.pennywiseai.tracker.ui.components.heatLevelColor
 import com.pennywiseai.tracker.ui.effects.frostedBlur
@@ -37,6 +42,8 @@ fun HeatmapWidget(
     modifier: Modifier = Modifier,
     blurEffects: Boolean = false,
     hazeState: HazeState? = null,
+    // Shown inside the card when no section header names it (Home).
+    title: String? = null,
 ) {
     val weeksToShow = 26
     val today = LocalDate.now()
@@ -61,10 +68,19 @@ fun HeatmapWidget(
         blurEffects = blurEffects,
         hazeState = hazeState
     ) {
-        // No section header here: every caller places this card under an
-        // "Activity" SectionHeaderV2, so a second one inside the card rendered
-        // the word twice, one above the other.
+        // A caller under an "Activity" SectionHeaderV2 passes no [title], so the
+        // word isn't rendered twice; Home has no header and names it here.
         Column {
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(bottom = Spacing.sm)
+                        .semantics { heading() }
+                )
+            }
             val cellSize = HEATMAP_CELL_SIZE
             val gapSize = HEATMAP_CELL_GAP
             val dayLabelWidth = HEATMAP_DAY_LABEL_WIDTH
@@ -152,7 +168,37 @@ fun HeatmapWidget(
                     }
                 }
             }
+            HeatLegend(modifier = Modifier.align(Alignment.End).padding(top = Spacing.sm))
         }
+    }
+}
+
+/** "Less ■■■■ More": the key to the grid's shades, drawn from the same scale. */
+@Composable
+private fun HeatLegend(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Text(
+            text = stringResource(R.string.calendar_legend_less),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        (0..HEAT_LEVELS).forEach { level ->
+            Box(
+                Modifier
+                    .size(Dimensions.Component.legendDot)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(heatLevelColor(level))
+            )
+        }
+        Text(
+            text = stringResource(R.string.calendar_legend_more),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
