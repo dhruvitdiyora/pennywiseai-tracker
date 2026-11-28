@@ -452,7 +452,10 @@ internal fun AppearanceChoiceTile(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                icon?.let {
+                // The selected tile shows a check in place of its icon: a ring would be
+                // clipped by the connected neighbours, and the calm fill alone is a
+                // light step off the page in a grey palette.
+                (if (selected) Icons.Rounded.Check else icon)?.let {
                     Icon(
                         imageVector = it,
                         contentDescription = null,

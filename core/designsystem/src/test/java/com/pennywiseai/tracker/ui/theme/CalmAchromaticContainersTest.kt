@@ -43,6 +43,18 @@ class CalmAchromaticContainersTest {
     }
 
     @Test
+    fun monochrome_midGreySelectedFill_becomesLightTonal() {
+        for (dark in listOf(true, false)) {
+            val base = if (dark) MonochromeColorScheme.darkScheme else MonochromeColorScheme.lightScheme
+            val scheme = base.withCalmAchromaticContainers(darkTheme = dark)
+            assertEquals(base.calmSelectedFill(dark), scheme.secondaryContainer)
+            assertEquals(base.onSurface, scheme.onSecondaryContainer)
+            // The swapped primary container follows the same calm pair (discs, avatars).
+            assertEquals(scheme.secondaryContainer, scheme.primaryContainer)
+        }
+    }
+
+    @Test
     fun colouredPalettes_areUntouched() {
         val dark = CatppuccinColorScheme.darkScheme
         assertEquals(dark, dark.withCalmAchromaticContainers(darkTheme = true))
