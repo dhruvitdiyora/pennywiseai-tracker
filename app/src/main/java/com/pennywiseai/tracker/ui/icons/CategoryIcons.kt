@@ -289,7 +289,9 @@ object CategoryIcons {
         "finance_chart_decreasing" to listOf("loss"),
         "finance_chart_increasing" to listOf("invest", "stock", "share", "sip", "mutual fund", "mf", "equity", "trading", "demat", "dividend", "portfolio", "fd", "fixed deposit", "ppf", "nps"),
         "finance_coin" to listOf("crypto", "bitcoin", "saving", "piggy", "coin", "change"),
-        "finance_dollar_banknote" to listOf("income", "cash", "atm", "withdrawal", "refund", "cashback", "reimbursement", "earning", "allowance", "pocket money"),
+        // Before "cash", so Cashback doesn't share Cash's banknote: a reward, not money drawn.
+        "stationary_wrapped_gift" to listOf("cashback", "cash back", "reward", "rewards"),
+        "finance_dollar_banknote" to listOf("income", "cash", "atm", "withdrawal", "refund", "reimbursement", "earning", "allowance", "pocket money"),
         "shopping_briefcase" to listOf("freelance", "business", "office", "work!", "client", "consulting", "professional"),
         "finance_bank" to listOf("bank", "banking", "interest"),
 
