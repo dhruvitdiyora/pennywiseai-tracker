@@ -8,13 +8,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -63,7 +64,8 @@ class PeopleScreensVisualTest {
         composeTestRule.onRoot().captureRoboImage()
 
         composeTestRule.onNodeWithText("Household contact").performClick()
-        composeTestRule.onNodeWithContentDescription("Edit Work contact").performClick()
+        // Editing moved from a pencil on every tile to a long press on the tile.
+        composeTestRule.onNodeWithText("Work contact").performTouchInput { longClick() }
         assertEquals(1L, selectedPersonId)
         assertEquals(2L, editedPersonId)
     }
