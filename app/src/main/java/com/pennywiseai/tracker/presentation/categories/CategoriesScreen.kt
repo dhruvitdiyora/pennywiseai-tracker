@@ -53,6 +53,7 @@ import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberLegibleCategoryTint
+import com.pennywiseai.tracker.ui.effects.endFade
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
@@ -535,12 +536,11 @@ private fun CategoryGroupCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Dim only the avatar of a hidden category, so it reads as "tucked away"
-                // while its name keeps full contrast.
+                // The avatar dims for a hidden category so it reads as "tucked away".
                 CategoryAvatar(
                     category = category,
                     size = Dimensions.Icon.avatarLarge,
-                    modifier = Modifier.alpha(if (category.isHidden) Dimensions.Alpha.medium else 1f)
+                    modifier = Modifier.alpha(if (category.isHidden) HIDDEN_AVATAR_ALPHA else 1f)
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -549,17 +549,25 @@ private fun CategoryGroupCard(
                     Text(
                         text = category.name,
                         style = MaterialTheme.typography.titleMedium,
+                        // A hidden category steps back (still AA) beside the visible ones.
+                        color = if (category.isHidden) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (category.isSystem || children.isNotEmpty()) {
+                    // Hidden is the state worth flagging; "System" on most rows was noise
+                    // (a system category simply has no swipe-to-delete).
+                    if (category.isHidden || children.isNotEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
-                            if (category.isSystem) {
+                            if (category.isHidden) {
                                 SubtitleTag(
-                                    text = stringResource(R.string.categories_system_badge),
+                                    text = stringResource(R.string.categories_hidden_badge),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -596,8 +604,13 @@ private fun CategoryGroupCard(
         }
 
         if (children.isNotEmpty()) {
+            val chipsState = rememberLazyListState()
             LazyRow(
-                modifier = Modifier.fillMaxWidth(),
+                state = chipsState,
+                // Chips running past the edge fade out, so the row reads as scrollable.
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .endFade(Spacing.xl, enabled = chipsState.canScrollForward),
                 contentPadding = PaddingValues(
                     start = Dimensions.Padding.content,
                     end = Dimensions.Padding.content,
@@ -683,3 +696,6 @@ private fun SubCategoryChip(
         }
     }
 }
+
+/** A hidden category's avatar: clearly dimmer than the medium alpha it had. */
+private const val HIDDEN_AVATAR_ALPHA = 0.38f
