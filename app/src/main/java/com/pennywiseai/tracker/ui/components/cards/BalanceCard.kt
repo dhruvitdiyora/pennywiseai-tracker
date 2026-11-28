@@ -223,6 +223,14 @@ fun BalanceCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            // Names the figure: a bare amount read as a balance or a total.
+                            Text(
+                                text = stringResource(R.string.net_worth_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                modifier = Modifier.padding(start = Spacing.xs),
+                            )
                             AnimatedCurrencyText(
                                 text = if (isBalanceHidden) nameAbbreviation else netWorthText,
                                 style = MaterialTheme.typography.headlineSmall,

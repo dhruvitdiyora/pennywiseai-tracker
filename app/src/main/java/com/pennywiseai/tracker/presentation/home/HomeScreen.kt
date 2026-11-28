@@ -31,11 +31,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.DashboardCustomize
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -124,16 +133,10 @@ import com.pennywiseai.tracker.ui.components.spotlightTarget
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
-import com.pennywiseai.tracker.ui.icons.iconax.Filter
-import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
-import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
 import com.pennywiseai.tracker.ui.icons.iconax.Search
-import com.pennywiseai.tracker.ui.icons.iconax.Setting2
 import com.pennywiseai.tracker.ui.icons.iconax.Share
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
-import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.utils.AppDates
@@ -1969,28 +1972,28 @@ private fun HomeOptionsMenu(
                     .padding(vertical = Spacing.md),
             )
             HomeMenuItem(stringResource(R.string.insights_title), onInsights, position = ListItemPosition.Top) {
-                Icon(Iconax.LampCharge, contentDescription = null)
+                Icon(Icons.Outlined.Lightbulb, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.review_title), onReview, position = ListItemPosition.Middle) {
-                Icon(Iconax.Calendar, contentDescription = null)
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.achievements_title), onAchievements, position = ListItemPosition.Middle) {
-                Icon(Iconax.MedalStar, contentDescription = null)
+                Icon(Icons.Outlined.EmojiEvents, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_menu_share_card), onShareCard, position = ListItemPosition.Middle) {
-                Icon(Iconax.Share, contentDescription = null)
+                Icon(Icons.Outlined.Share, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_menu_settings), onSettings, position = ListItemPosition.Middle) {
-                Icon(Iconax.Setting2, contentDescription = null)
+                Icon(Icons.Outlined.Settings, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.settings_manage_accounts_title), onManageAccounts, position = ListItemPosition.Middle) {
-                Icon(Iconax.Wallet3, contentDescription = null)
+                Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_menu_edit_home), onEditHome, position = ListItemPosition.Middle) {
-                Icon(Iconax.Filter, contentDescription = null)
+                Icon(Icons.Outlined.DashboardCustomize, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
-                Icon(Iconax.Sync, contentDescription = null)
+                Icon(Icons.Outlined.Sync, contentDescription = null)
             }
             HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, position = ListItemPosition.Middle) {
                 Icon(
@@ -2000,7 +2003,7 @@ private fun HomeOptionsMenu(
                 )
             }
             HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
-                Icon(Icons.Rounded.Star, contentDescription = null)
+                Icon(Icons.Outlined.StarOutline, contentDescription = null)
             }
             HomeMenuItem(
                 label = stringResource(R.string.home_menu_show_banner),
@@ -2010,7 +2013,7 @@ private fun HomeOptionsMenu(
                     Switch(checked = showBannerImage, onCheckedChange = null)
                 },
             ) {
-                Icon(Iconax.Gallery, contentDescription = null)
+                Icon(Icons.Outlined.Image, contentDescription = null)
             }
             versionName?.let {
                 Text(
