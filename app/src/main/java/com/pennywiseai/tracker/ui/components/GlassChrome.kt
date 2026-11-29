@@ -16,16 +16,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -34,6 +38,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -41,25 +46,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Dimensions
-import kotlinx.coroutines.launch
-import androidx.compose.material3.Icon
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.pennywiseai.tracker.ui.theme.Spacing
+import kotlinx.coroutines.launch
 
 /*
  * Shared glass chrome — the Cashiro look for modal surfaces and small controls.
@@ -358,9 +364,14 @@ fun ConnectedButtonPair(
 }
 
 /**
- * Cashiro's segmented switcher (its `GenericTypeSwitcher`): a glass track with
- * a sliding raised indicator under the selected option. Use for 2–4 mutually
- * exclusive views (Expense / Income, Monthly / Yearly).
+ * The app's one segmented control (Cashiro's `GenericTypeSwitcher`): a tonal track
+ * with a sliding indicator under the selected option. Use for 2–4 mutually exclusive
+ * views (Transaction / Subscription, All / You get / You owe / Settled).
+ *
+ * The indicator is always a step lighter than its track, never darker (#306): in dark
+ * themes `surface` sits below the track's tone, so a `surface` indicator read as a
+ * hole punched in the track. The selected label is bold with a check, so the choice
+ * doesn't rest on the tonal step alone.
  *
  * Each option is a selectable tab for accessibility; the row mirrors in RTL.
  */
@@ -372,17 +383,18 @@ fun PennyWiseSegmentedSwitcher(
     modifier: Modifier = Modifier,
 ) {
     if (options.isEmpty()) return
+    val scheme = MaterialTheme.colorScheme
     val trackShape = MaterialTheme.shapes.large
     val indicatorShape = MaterialTheme.shapes.medium
-    // Cashiro's GenericTypeSwitcher: surface in dark themes, white in light ones.
-    val indicatorColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f)
-        MaterialTheme.colorScheme.surface else Color.White
+    val dark = scheme.surface.luminance() < 0.5f
+    val trackColor = scheme.surfaceVariant.copy(alpha = Dimensions.Glass.fillAlphaControl)
+    val indicatorColor = segmentedIndicatorColor(trackColor.compositeOver(scheme.background), scheme.onSurface, dark)
 
     BoxWithConstraints(
         modifier = modifier
             .height(Dimensions.Glass.switcherHeight)
             .clip(trackShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Dimensions.Glass.fillAlphaControl))
+            .background(trackColor)
             .padding(Dimensions.Glass.switcherInset)
     ) {
         val segmentWidth = maxWidth / options.size
@@ -396,14 +408,14 @@ fun PennyWiseSegmentedSwitcher(
                 .offset(x = indicatorOffset)
                 .width(segmentWidth)
                 .fillMaxHeight()
-                .shadow(2.dp, indicatorShape)
+                .then(if (dark) Modifier else Modifier.shadow(2.dp, indicatorShape))
                 .clip(indicatorShape)
                 .background(indicatorColor)
         )
         Row(modifier = Modifier.fillMaxSize().selectableGroup()) {
             options.forEachIndexed { index, label ->
                 val selected = index == selectedIndex
-                Box(
+                Row(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -411,14 +423,24 @@ fun PennyWiseSegmentedSwitcher(
                             selected = selected,
                             role = Role.Tab,
                             onClick = { onIndexChange(index) },
-                        ),
-                    contentAlignment = Alignment.Center,
+                        )
+                        .padding(horizontal = Spacing.xs),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (selected) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = scheme.onSurface,
+                            modifier = Modifier.padding(end = Spacing.xs).size(Dimensions.Icon.small),
+                        )
+                    }
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -427,3 +449,13 @@ fun PennyWiseSegmentedSwitcher(
         }
     }
 }
+
+/**
+ * The selected segment's fill over a track of colour [track]: white in light themes (as
+ * Cashiro), and in dark a step of [onSurface] over the track, so it is always lighter.
+ */
+internal fun segmentedIndicatorColor(track: Color, onSurface: Color, dark: Boolean): Color =
+    if (dark) lerp(track, onSurface, SEGMENT_DARK_STEP) else Color.White
+
+/** How far a dark theme's selected segment moves from its track toward the text colour. */
+private const val SEGMENT_DARK_STEP = 0.22f
