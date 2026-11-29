@@ -124,7 +124,7 @@ class BudgetDetailVisualTest {
         }
 
         composeTestRule
-            .onNodeWithText("No transactions matched this budget during the selected window.")
+            .onNodeWithText("No transactions matched this budget in this period.")
             .performScrollTo()
             .assertIsDisplayed()
     }

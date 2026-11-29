@@ -107,7 +107,7 @@ class BudgetGroupsOverviewCardVisualTest {
         composeTestRule.onNodeWithText("Edit").performClick()
 
         openMenu()
-        composeTestRule.onNodeWithText("View this period history").performClick()
+        composeTestRule.onNodeWithText("View this period's history").performClick()
 
         openMenu()
         composeTestRule.onNodeWithText("Move down").performClick()
