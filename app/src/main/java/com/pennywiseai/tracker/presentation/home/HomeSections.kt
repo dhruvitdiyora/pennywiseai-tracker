@@ -22,12 +22,9 @@ import com.pennywiseai.tracker.ui.theme.*
 // What each Home section shows. HomeScreen owns the order, the data guards
 // and the entrance stagger; these are the bodies it places in the list.
 
-/** How many unsorted rows one tap on the "Needs a category" card walks, oldest first. */
-internal const val UNSORTED_WALK_SIZE = 20
-
 /**
  * "3 transactions this month need a category": a count only, no amounts. Tapping walks
- * the oldest [UNSORTED_WALK_SIZE] in the category picker, as the evening recap does.
+ * all of them in the category picker, oldest first, as the evening recap does.
  */
 @Composable
 internal fun HomeUnsortedCard(
@@ -41,7 +38,6 @@ internal fun HomeUnsortedCard(
         body = pluralStringResource(R.plurals.home_unsorted_body, count),
         tone = NoticeTone.Neutral,
         actionLabel = when {
-            count > UNSORTED_WALK_SIZE -> stringResource(R.string.home_unsorted_action_batch, UNSORTED_WALK_SIZE)
             count > 1 -> stringResource(R.string.notif_daily_action_sort_all)
             else -> stringResource(R.string.notif_daily_action_sort)
         },

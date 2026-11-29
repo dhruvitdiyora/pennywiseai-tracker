@@ -397,8 +397,6 @@
         <item quantity="one">Sort it so only real spending counts.</item>
         <item quantity="other">Sort them so only real spending counts.</item>
     </plurals>
-    <!-- %d is how many one round of sorting covers, oldest first -->
-    <string name="home_unsorted_action_batch">Sort the oldest %d</string>
     <!-- Header over a stack of transaction alerts -->
     <plurals name="notif_txn_group_title">
         <item quantity="one">%d new transaction</item>

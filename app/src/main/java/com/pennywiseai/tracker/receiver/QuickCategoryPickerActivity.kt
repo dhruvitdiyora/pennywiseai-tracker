@@ -60,7 +60,7 @@ import javax.inject.Inject
  * (#451) — never a delete, which would shift the balance ledger.
  *
  * From the evening recap it walks the day's unsorted rows ([EXTRA_WALK_IDS]),
- * and from Home's "Needs a category" card this month's oldest ones:
+ * and from Home's "Needs a category" card all of this month's, oldest first:
  * each pick shows the next one still unsorted (re-read, since learning a
  * merchant can sort others) until none are left or the user dismisses.
  * A Home walk keeps its "Saved as" notes in one slot, so only the last
@@ -221,7 +221,7 @@ class QuickCategoryPickerActivity : FragmentActivity() {
         saving = false
         val next = left.firstOrNull()
         if (next == null) {
-            // All of today's are answered: the recap's "N need a category" is stale. Home's batch may not hold today's.
+            // All of today's are answered: the recap's "N need a category" is stale. Home's walk holds Home's rows, not the recap's.
             if (!walkFromHome) (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(DailySummaryWorker.NOTIFICATION_ID)
             finish()
         } else {
