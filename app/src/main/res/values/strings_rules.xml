@@ -44,7 +44,7 @@
     <string name="unrecognized_title">Unrecognized SMS</string>
     <string name="unrecognized_back">Back</string>
     <string name="unrecognized_header_title">Unrecognized bank messages</string>
-    <string name="unrecognized_header_body">These messages from potential banks couldn\'t be automatically parsed. Help improve PennyWise by reporting them so we can add support for more banks.</string>
+    <string name="unrecognized_header_body">PennyWise couldn\'t read these messages from possible banks. Report them to help add support for more banks.</string>
     <string name="unrecognized_show_reported">Show reported</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d new</item>

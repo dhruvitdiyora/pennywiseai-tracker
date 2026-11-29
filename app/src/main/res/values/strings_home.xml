@@ -31,8 +31,8 @@
 
     <!-- FABs + full resync -->
     <string name="home_fab_add">Add transaction or subscription</string>
-    <string name="home_fab_sync">Sync SMS (long press for full resync)</string>
-    <string name="home_fab_sync_hint">Hold for full resync</string>
+    <string name="home_fab_sync">Check SMS for new transactions. Hold to read all messages again.</string>
+    <string name="home_fab_sync_hint">Hold to read all messages again</string>
     <string name="home_resync_title">Read messages again</string>
     <string name="home_resync_scan_again">Scan all messages again</string>
     <string name="home_resync_scan_again_desc">Adds anything that was missed. Your edits and all existing transactions stay as they are.</string>

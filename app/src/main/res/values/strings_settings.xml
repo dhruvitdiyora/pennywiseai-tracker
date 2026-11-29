@@ -196,7 +196,7 @@
     <!-- %1$s = technical error detail -->
     <string name="settings_export_failed">Export failed: %1$s</string>
     <string name="settings_export_error">Export error: %1$s</string>
-    <string name="settings_backup_saved">Backup saved successfully!</string>
+    <string name="settings_backup_saved">Backup saved</string>
     <string name="settings_backup_save_failed">Failed to save backup: %1$s</string>
     <string name="settings_importing_backup">Importing backup...</string>
     <string name="settings_import_backup_success">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates.</string>
@@ -213,7 +213,7 @@
     <string name="settings_import_error">Import error: %1$s</string>
     <string name="settings_importing_transactions">Importing transactions...</string>
     <string name="settings_import_csv_success">Imported %1$d transactions, skipped %2$d duplicates</string>
-    <string name="settings_import_csv_success_with_failed_rows">Imported %1$d transactions, skipped %2$d duplicates, %3$d rows could not be parsed</string>
+    <string name="settings_import_csv_success_with_failed_rows">Imported %1$d transactions, skipped %2$d duplicates, %3$d rows couldn\'t be read</string>
     <string name="settings_folder_backup_disabled">Automatic folder backup disabled</string>
     <string name="settings_folder_access_failed">Could not access the selected folder: %1$s</string>
     <string name="settings_folder_select_first">Select a backup folder first</string>
@@ -231,7 +231,7 @@
 
     <!-- Data Management → Save backup dialog -->
     <string name="settings_save_backup_title">Save backup</string>
-    <string name="settings_save_backup_created">Backup created successfully!</string>
+    <string name="settings_save_backup_created">Backup created</string>
     <string name="settings_save_backup_choose">Choose how you want to save it:</string>
     <string name="settings_save_backup_to_files">Save to files</string>
     <string name="settings_save_backup_share">Share</string>
