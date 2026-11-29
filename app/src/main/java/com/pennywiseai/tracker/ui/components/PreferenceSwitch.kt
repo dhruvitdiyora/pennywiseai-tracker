@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.ui.components
 
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -81,6 +79,7 @@ fun PreferenceSwitch(
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
                 },
+                colors = pennyWiseSwitchColors(),
             )
         }
     }

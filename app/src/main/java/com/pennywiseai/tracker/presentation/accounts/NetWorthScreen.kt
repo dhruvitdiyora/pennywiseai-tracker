@@ -62,6 +62,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.shownName
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
@@ -293,7 +294,7 @@ private fun LentBorrowedToggle(checked: Boolean, onCheckedChange: (Boolean) -> U
             titleMaxLines = 2,
             subtitleMaxLines = 2,
         )
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, colors = pennyWiseSwitchColors())
     }
 }
 

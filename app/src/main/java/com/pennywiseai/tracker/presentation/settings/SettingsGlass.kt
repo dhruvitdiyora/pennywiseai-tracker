@@ -33,6 +33,7 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.glassSurface
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
 import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -198,6 +199,7 @@ internal fun GlassPreferenceSwitch(
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
                 },
+                colors = pennyWiseSwitchColors(),
             )
         }
     }

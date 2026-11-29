@@ -55,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -394,7 +395,7 @@ private fun BatchEditOptionCard(
                 modifier = Modifier.weight(1f),
             )
             // The row owns the toggle, so the switch itself isn't a second target.
-            Switch(checked = checked, onCheckedChange = null)
+            Switch(checked = checked, onCheckedChange = null, colors = pennyWiseSwitchColors())
         }
         AnimatedVisibility(visible = checked) {
             Box(Modifier.padding(top = Spacing.xs)) { content() }
