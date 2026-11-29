@@ -14,6 +14,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.scrimAtTop
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
@@ -48,7 +49,10 @@ fun AddScreen(
                         contentDescription = stringResource(R.string.add_back)
                     )
                 },
-                hazeState = hazeState
+                hazeState = hazeState,
+                // The mode switcher sits fixed under the bar; the pages below it carry
+                // the scrim instead (#101).
+                contentScrim = false,
             )
         }
     ) { paddingValues ->
@@ -74,11 +78,15 @@ fun AddScreen(
                 )
             )
 
+            val pageBackground = MaterialTheme.colorScheme.background
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
+                    // Form content scrolls once the bar has collapsed; it dissolves
+                    // under the switcher rather than being sliced at its edge.
+                    .scrimAtTop(pageBackground) { scrollBehaviorLarge.state.collapsedFraction }
             ) { page ->
                 when (page) {
                     0 -> TransactionTabContent(

@@ -3,6 +3,7 @@ package com.pennywiseai.tracker.ui.components
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -99,36 +100,40 @@ fun HomeTopBar(
     )
 
     // Compact: avatar · centred title · round actions, fading in as the bar collapses.
-    BlurredAnimatedVisibility(
-        visible = collapsedFraction > 0.01f,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        // CenterAlignedTopAppBar centres the title against the whole bar rather
-        // than against whatever room is left beside the avatar, and only
-        // nudges it aside when the actions genuinely need the space.
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            },
-            colors = barColors,
-            navigationIcon = navigationContent,
-            actions = {
-                Row(verticalAlignment = Alignment.CenterVertically) { actionContent() }
-            },
-            scrollBehavior = scrollBehaviorSmall,
-            windowInsets = WindowInsets(0.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .compactBarGlass(pageBackground)
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .alpha(collapsedFraction)
-        )
+    // The scrim under it is drawn outside its animated layer, which a device clips to
+    // the bar's own bounds (#101).
+    Box(modifier = Modifier.scrimBelow(pageBackground) { scrollBehaviorLarge.state.collapsedFraction }) {
+        BlurredAnimatedVisibility(
+            visible = collapsedFraction > 0.01f,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            // CenterAlignedTopAppBar centres the title against the whole bar rather
+            // than against whatever room is left beside the avatar, and only
+            // nudges it aside when the actions genuinely need the space.
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                colors = barColors,
+                navigationIcon = navigationContent,
+                actions = {
+                    Row(verticalAlignment = Alignment.CenterVertically) { actionContent() }
+                },
+                scrollBehavior = scrollBehaviorSmall,
+                windowInsets = WindowInsets(0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .compactBarGlass(pageBackground)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .alpha(collapsedFraction)
+            )
+        }
     }
 }
