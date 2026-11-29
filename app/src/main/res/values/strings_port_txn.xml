@@ -10,5 +10,5 @@
     <string name="categories_msg_budget_conflict_generic">Choose another category or edit the active budget first; both categories already exist there</string>
 
     <!-- Budget history: per-window section header (BudgetHistoryScreen) -->
-    <string name="budget_history_per_window_hint">Tap a window to view its category breakdown</string>
+    <string name="budget_history_per_window_hint">Tap a period to see its categories</string>
 </resources>
