@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.ui.components.cards
 
-import com.pennywiseai.tracker.ui.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +34,9 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 fun HomeGroupCard(
     summary: GroupSummary,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Figure lines to reserve, so every card in the rail is as tall as the tallest (#311). */
+    amountLineSlots: Int = homeGroupAmountLines(summary),
 ) {
     val accentColor = MaterialTheme.colorScheme.income
     val expenseColor = MaterialTheme.colorScheme.spending
@@ -74,6 +75,16 @@ fun HomeGroupCard(
             // Only an empty group is empty. Keying this on expense/income alone
             // printed "No transactions yet" under "25 items" for a group of
             // investments (#837).
+            // Blank lines for the figures this group lacks, so a one-line card is as tall
+            // as its two-line neighbour in the rail.
+            repeat((amountLineSlots - homeGroupAmountLines(summary)).coerceAtLeast(0)) {
+                Text(
+                    text = " ",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
             if (summary.transactionCount == 0) {
                 Text(
                     text = stringResource(R.string.group_card_no_transactions),
@@ -118,3 +129,11 @@ fun HomeGroupCard(
         }
     }
 }
+
+/** How many figure lines a group's Home card shows: one per direction, or the empty note. */
+fun homeGroupAmountLines(summary: GroupSummary): Int =
+    if (summary.transactionCount == 0) {
+        1
+    } else {
+        listOf(summary.hasExpense, summary.hasInvested, summary.hasIncome).count { it }.coerceAtLeast(1)
+    }

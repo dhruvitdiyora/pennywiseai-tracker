@@ -40,10 +40,10 @@ import com.pennywiseai.tracker.data.repository.GroupSummary
 import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
-import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -224,7 +224,7 @@ fun TransactionGroupsScreen(
  * currencies list side by side instead of being added).
  */
 @Composable
-private fun GroupRow(
+internal fun GroupRow(
     summary: GroupSummary,
     position: ListItemPosition,
     onClick: () -> Unit,
@@ -241,13 +241,10 @@ private fun GroupRow(
         minHeight = Dimensions.Component.listItemMinHeightTwoLine,
         horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
     ) {
-        // A group is a topic, not a person: a folder tile, not a name's initials.
-        IconTile(
-            icon = Iconax.Folder2,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            size = Dimensions.Icon.avatarLarge,
-        )
+        // The group's identity avatar, the same one its Home card shows (#311), so a
+        // group looks like itself on both screens; a grey folder disc read as a
+        // black slab in light grey palettes (#302).
+        IdentityAvatar(name = summary.group.name, size = Dimensions.Icon.avatarLarge)
 
         Column(
             modifier = Modifier.weight(1f),

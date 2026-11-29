@@ -114,9 +114,11 @@ import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.cards.cashFlowHasChannels
+import com.pennywiseai.tracker.ui.components.cards.homeGroupAmountLines
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
@@ -827,10 +829,12 @@ fun HomeScreen(
                                                 contentPadding = PaddingValues(horizontal = Dimensions.Padding.content),
                                                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                             ) {
+                                                val groupLines = groupSummaries.maxOfOrNull(::homeGroupAmountLines) ?: 1
                                                 items(groupSummaries, key = { it.group.id }) { summary ->
                                                     HomeGroupCard(
                                                         summary = summary,
-                                                        onClick = { onGroupClick(summary.group.id) }
+                                                        onClick = { onGroupClick(summary.group.id) },
+                                                        amountLineSlots = groupLines
                                                     )
                                                 }
                                             }
@@ -2020,7 +2024,7 @@ internal fun HomeOptionsMenuContent(
             onClick = { onShowBannerImageChange(!showBannerImage) },
             position = ListItemPosition.Bottom,
             trailing = {
-                Switch(checked = showBannerImage, onCheckedChange = null)
+                Switch(checked = showBannerImage, onCheckedChange = null, colors = pennyWiseSwitchColors())
             },
         ) {
             Icon(Iconax.Gallery, contentDescription = null)
