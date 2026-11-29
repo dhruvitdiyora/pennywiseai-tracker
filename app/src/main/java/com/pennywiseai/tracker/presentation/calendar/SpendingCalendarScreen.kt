@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,7 +82,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.bestInk
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -362,7 +362,7 @@ private fun DayCell(
 ) {
     val colors = MaterialTheme.colorScheme
     val fill = dayFill(level)
-    val ink = if (level == 0) colors.onSurface else fill.compositeOver(colors.background).bestInk()
+    val ink = if (level == 0) colors.onSurface else calendarDayInk(fill.compositeOver(colors.surfaceContainerLow))
     val hasDue = day?.planned?.isNotEmpty() == true
     val description = dayDescription(date, day)
     val todayLabel = stringResource(R.string.calendar_day_today)
@@ -412,6 +412,17 @@ private fun DayCell(
         )
     }
 }
+
+/**
+ * The day number's colour on a shaded day, picked by the fill's luminance (#310): white
+ * from a mid-brown down, black on the pale shades. WCAG's black-or-white tie-break kept
+ * black on the mid and dark browns, where it read as a smudge at a glance.
+ */
+internal fun calendarDayInk(fill: Color): Color =
+    if (fill.luminance() < DAY_INK_LUMINANCE) Color.White else Color.Black
+
+/** Fills darker than this luminance take white day numbers. */
+private const val DAY_INK_LUMINANCE = 0.3f
 
 /** The border is drawn inside the cell, so the inset is its width plus a visible gap of page. */
 private val TODAY_RING_INSET = Dimensions.Component.dividerThicknessEmphasis + Spacing.xxs
