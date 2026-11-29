@@ -46,8 +46,8 @@
         <item quantity="other">%1$d records • Latest balance is shown in accounts</item>
     </plurals>
     <string name="balance_history_delete_title">Delete balance record</string>
-    <string name="balance_history_delete_message">Are you sure you want to delete this balance record? This action cannot be undone.</string>
-    <string name="balance_history_current_badge">CURRENT</string>
+    <string name="balance_history_delete_message">Delete this balance record? This can\'t be undone.</string>
+    <string name="balance_history_current_badge">Current</string>
     <string name="balance_history_source_transaction">Transaction</string>
     <string name="balance_history_source_sms">Balance SMS</string>
     <string name="balance_history_source_card_link">Card link</string>
@@ -77,7 +77,7 @@
     <string name="add_account_last4_label">Last 4 digits *</string>
     <string name="add_account_balance_label">Current balance *</string>
     <string name="add_account_credit_limit_label">Credit limit</string>
-    <string name="add_account_credit_limit_hint">Optional: Set credit limit for utilization tracking</string>
+    <string name="add_account_credit_limit_hint">Optional. Shows how much of the limit you\'ve used</string>
 
     <!-- ══ Merge accounts sheet ══ -->
     <string name="merge_accounts_title">Merge accounts</string>
@@ -103,18 +103,18 @@
     <!-- ══ Manage accounts: status messages ══ -->
     <string name="manage_accounts_msg_account_exists">Account already exists</string>
     <!-- %1$s = formatted balance -->
-    <string name="manage_accounts_msg_card_linked_balance">Card linked successfully. Balance updated to %1$s</string>
-    <string name="manage_accounts_msg_card_linked_balance_failed">Card linked successfully (balance update failed)</string>
-    <string name="manage_accounts_msg_card_linked">Card linked successfully</string>
+    <string name="manage_accounts_msg_card_linked_balance">Card linked. Balance updated to %1$s</string>
+    <string name="manage_accounts_msg_card_linked_balance_failed">Card linked, but the balance couldn\'t be updated</string>
+    <string name="manage_accounts_msg_card_linked">Card linked</string>
     <string name="manage_accounts_msg_link_card_failed">Failed to link card: %1$s</string>
-    <string name="manage_accounts_msg_card_deleted">Card deleted successfully</string>
+    <string name="manage_accounts_msg_card_deleted">Card deleted</string>
     <string name="manage_accounts_msg_delete_card_failed">Failed to delete card: %1$s</string>
     <string name="manage_accounts_msg_card_missing">Card no longer exists — it may have been deleted.</string>
     <string name="manage_accounts_msg_card_updated">Card updated</string>
     <string name="manage_accounts_msg_update_card_failed">Failed to update card: %1$s</string>
     <plurals name="manage_accounts_msg_account_deleted">
-        <item quantity="one">Account deleted successfully (%1$d balance record removed)</item>
-        <item quantity="other">Account deleted successfully (%1$d balance records removed)</item>
+        <item quantity="one">Account deleted (%1$d balance record removed)</item>
+        <item quantity="other">Account deleted (%1$d balance records removed)</item>
     </plurals>
     <string name="manage_accounts_msg_delete_account_failed">Failed to delete account: %1$s</string>
     <string name="manage_accounts_msg_merge_same_account">Source and target are the same account</string>
@@ -131,7 +131,7 @@
     <string name="manage_accounts_msg_rename_failed">Failed to rename account: %1$s</string>
     <string name="manage_accounts_msg_set_alert_failed">Failed to set alert: %1$s</string>
     <string name="manage_accounts_msg_move_failed">Failed to move transactions: %1$s</string>
-    <string name="manage_accounts_msg_account_updated">Account updated successfully</string>
+    <string name="manage_accounts_msg_account_updated">Account updated</string>
     <string name="manage_accounts_msg_update_account_failed">Failed to update account: %1$s</string>
 
     <!-- ══ Manage accounts screen ══ -->
@@ -194,7 +194,7 @@
     <!-- %1$s = formatted current balance -->
     <string name="manage_accounts_low_balance_alert_description">Flag this account and notify you when its balance falls to or below this amount. Current balance: %1$s</string>
     <!-- %1$s = currency code -->
-    <string name="manage_accounts_threshold_label">Threshold (%1$s)</string>
+    <string name="manage_accounts_threshold_label">Alert at or below (%1$s)</string>
     <string name="manage_accounts_rename_title">Rename account</string>
     <string name="manage_accounts_alias_label">Alias</string>
     <string name="manage_accounts_alias_placeholder">e.g. Salary account</string>
@@ -210,7 +210,7 @@
     <string name="manage_accounts_unlinked_credit_card">Credit card (unlinked)</string>
     <string name="manage_accounts_unlinked_debit_card">Debit card (unlinked)</string>
     <!-- %1$s = formatted balance -->
-    <string name="manage_accounts_last_balance">Last Balance: %1$s</string>
+    <string name="manage_accounts_last_balance">Last balance: %1$s</string>
     <!-- %1$s = SMS text -->
     <string name="manage_accounts_card_sms">SMS: %1$s</string>
     <string name="manage_accounts_card_sms_truncated">SMS: %1$s... (tap to expand)</string>
@@ -307,9 +307,9 @@
     <!-- ══ Accounts overview card (home) ══ -->
     <string name="accounts_overview_title">Accounts overview</string>
     <string name="accounts_overview_bank_balance">Bank balance</string>
-    <string name="accounts_overview_bank_balance_count">Bank Balance • %1$d</string>
+    <string name="accounts_overview_bank_balance_count">Bank balance • %1$d</string>
     <string name="accounts_overview_available_credit">Available credit</string>
-    <string name="accounts_overview_available_credit_count">Available Credit • %1$d</string>
+    <string name="accounts_overview_available_credit_count">Available credit • %1$d</string>
     <string name="accounts_overview_balance">Balance</string>
     <!-- %1$s = formatted used amount, %2$d = utilization percentage -->
     <string name="accounts_overview_used">Used: %1$s (%2$d%%)</string>

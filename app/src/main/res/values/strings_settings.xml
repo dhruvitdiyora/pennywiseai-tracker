@@ -188,7 +188,7 @@
 
     <!-- Data Management → Backup / import status -->
     <string name="settings_backup_status_title">Backup status</string>
-    <string name="settings_backup_created_choose">Backup created successfully! Choose where to save it.</string>
+    <string name="settings_backup_created_choose">Backup created. Choose where to save it.</string>
     <plurals name="settings_backup_created_skipped_receipts">
         <item quantity="one">Backup created, but %d PDF receipt was left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
         <item quantity="other">Backup created, but %d PDF receipts were left out (a backup holds PDFs up to 5 MB each, 50 MB in all).</item>
@@ -199,15 +199,15 @@
     <string name="settings_backup_saved">Backup saved</string>
     <string name="settings_backup_save_failed">Failed to save backup: %1$s</string>
     <string name="settings_importing_backup">Importing backup...</string>
-    <string name="settings_import_backup_success">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates.</string>
-    <string name="settings_import_backup_success_with_skipped_rows">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported.</string>
+    <string name="settings_import_backup_success">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates.</string>
+    <string name="settings_import_backup_success_with_skipped_rows">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported.</string>
     <plurals name="settings_import_backup_success_skipped_receipts">
-        <item quantity="one">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipt was too large to restore.</item>
-        <item quantity="other">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipts were too large to restore.</item>
+        <item quantity="one">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipt was too large to restore.</item>
+        <item quantity="other">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d PDF receipts were too large to restore.</item>
     </plurals>
     <plurals name="settings_import_backup_success_skipped_rows_and_receipts">
-        <item quantity="one">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipt was too large to restore.</item>
-        <item quantity="other">Import successful! Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipts were too large to restore.</item>
+        <item quantity="one">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipt was too large to restore.</item>
+        <item quantity="other">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipts were too large to restore.</item>
     </plurals>
     <string name="settings_import_failed">Import failed: %1$s</string>
     <string name="settings_import_error">Import error: %1$s</string>
@@ -381,16 +381,16 @@
     <string name="appearance_blur_title">Blur effects</string>
     <string name="appearance_red_spending_title">Red for spending</string>
     <string name="appearance_red_spending_subtitle">Show money you spend in red. Turn off for plain text, with red only for problems.</string>
-    <string name="appearance_blur_subtitle">Enable glassmorphism blur effects in UI components</string>
+    <string name="appearance_blur_subtitle">A frosted-glass look behind bars and cards</string>
 
     <!-- Navigation -->
     <string name="appearance_navigation_section">Navigation</string>
     <string name="appearance_bottom_bar_section">Bottom bar</string>
     <string name="appearance_bottom_bar_subtitle">Choose which tabs to show. Home always stays.</string>
     <string name="appearance_nav_floating">Floating</string>
-    <string name="appearance_nav_floating_subtitle">Modern &amp; sleek</string>
+    <string name="appearance_nav_floating_subtitle">Floats above the content</string>
     <string name="appearance_nav_normal">Normal</string>
-    <string name="appearance_nav_normal_subtitle">Standard M3</string>
+    <string name="appearance_nav_normal_subtitle">Fixed to the bottom</string>
 
     <!-- Cover style -->
     <string name="appearance_cover_section">Cover style</string>
@@ -532,11 +532,11 @@
     <string name="faq_transfer_vs_expense_answer">Use Transfer when moving money between your own accounts (e.g., savings to checking). These don\'t affect your net worth. Use Expense for actual spending.</string>
 
     <!-- SMS Parsing -->
-    <string name="faq_sms_parsing_section">SMS parsing</string>
+    <string name="faq_sms_parsing_section">Reading SMS</string>
     <string name="faq_sms_not_detected_question">Why aren\'t my bank SMS being detected?</string>
     <string name="faq_sms_not_detected_answer">Check if your bank is supported in our list. If not, report it via GitHub. Ensure SMS permissions are granted and the sender format matches standard bank SMS patterns.</string>
     <string name="faq_unrecognized_sms_question">What happens to unrecognized SMS?</string>
-    <string name="faq_unrecognized_sms_answer">They\'re saved in \'Unrecognized Messages\' where you can manually review them or report them to help us improve parsing.</string>
+    <string name="faq_unrecognized_sms_answer">They\'re kept in Settings › Unrecognized SMS, where you can review them or report them so your bank can be supported.</string>
     <string name="faq_duplicates_question">Why are some transactions duplicated?</string>
     <string name="faq_duplicates_answer">Some banks send multiple SMS for the same transaction. The app tries to detect duplicates, but you can manually delete any that slip through.</string>
 
@@ -552,7 +552,7 @@
     <!-- AI Features -->
     <string name="faq_ai_section">AI features</string>
     <string name="faq_ai_download_question">Why do I need to download the AI model?</string>
-    <string name="faq_ai_download_answer">The 750MB model enables on-device chat about your expenses without sending data to any server, ensuring complete privacy.</string>
+    <string name="faq_ai_download_answer">The model runs on your phone, so you can chat about your expenses without your data going to any server.</string>
     <string name="faq_ai_ask_question">What can I ask the AI assistant?</string>
     <string name="faq_ai_ask_answer">You can ask about spending patterns, budget advice, transaction summaries, and general financial questions based on your data.</string>
 

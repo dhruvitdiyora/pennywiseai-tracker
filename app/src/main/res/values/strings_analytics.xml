@@ -90,14 +90,14 @@
     <string name="budgets_setup_custom">Create my own budget</string>
     <string name="budgets_delete_title">Delete budget</string>
     <!-- %1$s = budget name -->
-    <string name="budgets_delete_message">Are you sure you want to delete \"%1$s\"? This cannot be undone.</string>
+    <string name="budgets_delete_message">Delete \"%1$s\"? This can\'t be undone.</string>
     <string name="budgets_previous_month">Previous month</string>
     <string name="budgets_next_month">Next month</string>
     <string name="budgets_percent">%1$d%%</string>
     <string name="budgets_edit">Edit budget</string>
     <string name="budgets_delete">Delete budget</string>
     <string name="budgets_more_options">More options</string>
-    <string name="budgets_view_history">View this period history</string>
+    <string name="budgets_view_history">View this period\'s history</string>
     <string name="budgets_move_up">Move up</string>
     <string name="budgets_move_down">Move down</string>
     <!-- %1$s = formatted amount -->
@@ -106,11 +106,11 @@
     <string name="budgets_over_by">Over by %1$s</string>
     <string name="budgets_finished">Finished</string>
     <!-- %1$s = weekday name -->
-    <string name="budgets_resets_today_weekly">Resets today · %1$s renew</string>
+    <string name="budgets_resets_today_weekly">Resets today · every %1$s</string>
     <!-- %1$d = days, %2$s = weekday name -->
     <plurals name="budgets_resets_in_weekly">
-        <item quantity="one">Resets in %1$d day · %2$s renew</item>
-        <item quantity="other">Resets in %1$d days · %2$s renew</item>
+        <item quantity="one">Resets in %1$d day · every %2$s</item>
+        <item quantity="other">Resets in %1$d days · every %2$s</item>
     </plurals>
     <!-- %1$d = day of month the budget starts on -->
     <string name="budgets_resets_today_monthly">Resets today · day %1$d</string>
@@ -156,7 +156,7 @@
     <string name="budget_edit_resets_on_day">Resets on day %1$d of every month</string>
     <string name="budget_edit_resets_last_working_day">Resets on the last working day of every month</string>
     <string name="budget_edit_runs_once">Runs once, no rollover</string>
-    <string name="budget_edit_current_window">Current window</string>
+    <string name="budget_edit_current_window">Current period</string>
     <string name="budget_edit_rollover">Roll over unspent or overspent</string>
     <string name="budget_edit_rollover_subtitle">Unspent money adds to the next period and overspending comes off it, up to one budget\'s worth.</string>
     <string name="budget_rollover_carried_in">Base %1$s + %2$s carried over = %3$s</string>
@@ -190,13 +190,13 @@
     <string name="budget_history_title">Budget history</string>
     <string name="budget_history_loading">Loading…</string>
     <string name="budget_history_not_found">Budget not found</string>
-    <string name="budget_history_window">Window: %1$s – %2$s</string>
+    <string name="budget_history_window">Period: %1$s – %2$s</string>
     <string name="budget_history_per_week">Per-week breakdown</string>
     <string name="budget_history_cycle">Cycle</string>
     <string name="budget_history_range">Range</string>
     <string name="budget_history_current">Current</string>
-    <string name="budget_history_live">Live · still accumulating</string>
-    <string name="budget_history_frozen">Frozen as of %1$s</string>
+    <string name="budget_history_live">In progress</string>
+    <string name="budget_history_frozen">Finished %1$s</string>
     <string name="budget_history_not_started">Not started yet</string>
     <string name="budget_history_categories">Categories</string>
     <!-- %1$s = budget amount, %2$d = percent used -->
@@ -217,14 +217,14 @@
     <string name="categories_hide_category">Hide category</string>
     <string name="categories_hidden_badge">Hidden</string>
     <string name="categories_msg_system_not_editable">System categories cannot be edited</string>
-    <string name="categories_msg_updated">Category updated successfully</string>
+    <string name="categories_msg_updated">Category updated</string>
     <!-- %1$s = category name -->
     <string name="categories_msg_already_exists">Category \'%1$s\' already exists</string>
-    <string name="categories_msg_created">Category created successfully</string>
+    <string name="categories_msg_created">Category created</string>
     <!-- %1$s = error detail -->
     <string name="categories_msg_save_error">Error saving category: %1$s</string>
     <string name="categories_msg_system_not_deletable">System categories cannot be deleted</string>
-    <string name="categories_msg_deleted">Category deleted successfully</string>
+    <string name="categories_msg_deleted">Category deleted</string>
     <string name="categories_msg_cannot_delete">Cannot delete this category</string>
     <string name="categories_msg_delete_error">Error deleting category: %1$s</string>
     <string name="categories_msg_hidden">%1$s hidden</string>
@@ -419,12 +419,12 @@
     </plurals>
 
     <!-- Mark-as-paid results (snackbar); %1$s = merchant, %2$s = next payment date -->
-    <string name="subscriptions_msg_marked_paid">%1$s marked paid · next cycle on %2$s</string>
-    <string name="subscriptions_msg_linked">%1$s linked · next cycle on %2$s</string>
-    <string name="subscriptions_msg_already_marked">%1$s already marked this cycle · advanced to %2$s</string>
+    <string name="subscriptions_msg_marked_paid">%1$s marked paid · next due %2$s</string>
+    <string name="subscriptions_msg_linked">%1$s linked · next due %2$s</string>
+    <string name="subscriptions_msg_already_marked">%1$s was already paid this cycle · next due %2$s</string>
     <string name="subscriptions_msg_no_scheduled_date">Set a next-payment date on %1$s first</string>
     <string name="subscriptions_msg_not_found">Couldn\'t find that subscription</string>
-    <string name="subscriptions_msg_linked_existing">%1$s linked to existing payment · next cycle on %2$s</string>
+    <string name="subscriptions_msg_linked_existing">%1$s linked to an existing payment · next due %2$s</string>
     <string name="subscriptions_msg_linked_generic">Linked</string>
     <!-- %1$s = merchant, %2$d = number of payments in the plan -->
     <string name="subscriptions_msg_plan_done">%1$s: all %2$d payments made</string>
@@ -443,8 +443,8 @@
     <string name="mark_paid_cta_paid">Mark paid · %1$s</string>
     <string name="mark_paid_cta_received">Mark received · %1$s</string>
     <!-- %1$s = currency code -->
-    <string name="mark_paid_helper_income">We\'ll log a %1$s income and roll the schedule to the next cycle.</string>
-    <string name="mark_paid_helper_expense">We\'ll log the expense and roll the schedule to the next cycle.</string>
+    <string name="mark_paid_helper_income">We\'ll log a %1$s income and set the next due date.</string>
+    <string name="mark_paid_helper_expense">We\'ll log the expense and set the next due date.</string>
     <!-- %1$s = relative date, %2$s = bank name -->
     <string name="mark_paid_candidate_subtitle">%1$s · %2$s</string>
     <string name="mark_paid_link_payment">Link this payment</string>
