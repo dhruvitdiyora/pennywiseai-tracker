@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
@@ -34,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.grey_dark
+import com.pennywiseai.tracker.ui.theme.grey_light
 
 /**
  * The app's one grouped-list pattern: sibling rows share a tonal surface and
@@ -193,10 +196,23 @@ fun IconTile(
     // The wash takes the lighter of the pair: with a dark on-colour (a monochrome
     // palette's onPrimaryContainer is near-black in dark) a wash of the glyph colour
     // was dark on dark and the whole tile vanished.
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val surface = MaterialTheme.colorScheme.surface
+    val dark = surface.luminance() < 0.5f
     val ink = if (contentColor.luminance() >= containerColor.luminance()) contentColor else containerColor
-    val tileColor = if (dark) ink.copy(alpha = 0.18f) else containerColor
-    val glyphColor = if (dark) lerp(ink, Color.White, 0.35f) else contentColor
+    // In a light theme a tile is a pale disc. A caller's theme role can be a dark slab
+    // there (a grey palette's primaryContainer is black, its secondaryContainer mid
+    // grey under a black glyph): those fall back to the neutral tonal pair (#302).
+    val slab = !dark && containerColor.compositeOver(surface).isGreySlab()
+    val tileColor = when {
+        dark -> ink.copy(alpha = 0.18f)
+        slab -> grey_light
+        else -> containerColor
+    }
+    val glyphColor = when {
+        dark -> lerp(ink, Color.White, 0.35f)
+        slab -> grey_dark
+        else -> contentColor
+    }
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = size, minHeight = size)
@@ -252,4 +268,35 @@ fun RowScope.RowLabels(
             )
         }
     }
+}
+
+/**
+ * A grey (colourless) fill dark enough to read as a slab on a light page rather than a
+ * tonal disc. Coloured fills are the caller's choice and are left alone.
+ */
+internal fun Color.isGreySlab(): Boolean =
+    maxOf(red, green, blue) - minOf(red, green, blue) < GREY_TILE_CHROMA && luminance() < LIGHT_TILE_MIN_LUMINANCE
+
+/** Below this luminance a light theme's grey tile reads as a dark slab. */
+private const val LIGHT_TILE_MIN_LUMINANCE = 0.45f
+
+/** Channel spread under which a tile fill counts as grey. */
+private const val GREY_TILE_CHROMA = 0.08f
+
+/**
+ * The fill of a neutral icon or initials disc (#302): a pale grey in light themes, a
+ * soft lift of the text colour in dark ones. Never a palette container role, which in
+ * a grey palette is a black or mid-grey slab.
+ */
+@Composable
+fun neutralDiscFill(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.surface.luminance() < 0.5f) scheme.onSurface.copy(alpha = 0.14f) else grey_light
+}
+
+/** The glyph or text on a [neutralDiscFill] disc. */
+@Composable
+fun neutralDiscInk(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.surface.luminance() < 0.5f) scheme.onSurfaceVariant else grey_dark
 }

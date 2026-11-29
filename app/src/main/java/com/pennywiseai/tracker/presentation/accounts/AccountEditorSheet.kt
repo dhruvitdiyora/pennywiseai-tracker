@@ -51,6 +51,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.displayName
 import com.pennywiseai.tracker.ui.components.maskedAccountDigits
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
@@ -480,7 +481,7 @@ private fun AccountOptionsFields(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = includeInNetWorth, onCheckedChange = onIncludeInNetWorthChange)
+            Switch(checked = includeInNetWorth, onCheckedChange = onIncludeInNetWorthChange, colors = pennyWiseSwitchColors())
         }
         AccountPickerField(
             label = stringResource(R.string.account_options_group_label),

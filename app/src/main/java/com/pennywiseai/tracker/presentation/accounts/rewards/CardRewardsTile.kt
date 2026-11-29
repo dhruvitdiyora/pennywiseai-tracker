@@ -200,9 +200,19 @@ internal fun CardRewardsTileSection(
     val capFull = bucket != null && bucket.remaining.signum() == 0
 
     RewardsInset(modifier = modifier) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Column(modifier = Modifier.weight(1f)) {
-                BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
+        // Captions on one line, figures on one baseline (#309): bottom-aligned columns
+        // of different type sizes set "Earned" and "Cap left" at different heights.
+        if (bucket != null && snapshot.needsInputCount > 0) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                NeedsInputBadge(snapshot.needsInputCount)
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            BudgetCardCaption(stringResource(R.string.card_rewards_earned_label), modifier = Modifier.weight(1f))
+            if (bucket != null) BudgetCardCaption(stringResource(R.string.card_rewards_cap_left_label))
+        }
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f).alignByBaseline()) {
                 Text(
                     text = rewardText(snapshot.earnedInCycle, snapshot.unit, currency),
                     style = PennyWiseText.amountMedium,
@@ -212,12 +222,7 @@ internal fun CardRewardsTileSection(
                 )
             }
             if (bucket != null) {
-                Column(horizontalAlignment = Alignment.End) {
-                    if (snapshot.needsInputCount > 0) {
-                        NeedsInputBadge(snapshot.needsInputCount)
-                        Spacer(Modifier.size(Spacing.xs))
-                    }
-                    BudgetCardCaption(stringResource(R.string.card_rewards_cap_left_label))
+                Column(horizontalAlignment = Alignment.End, modifier = Modifier.alignByBaseline()) {
                     Text(
                         text = if (capFull) {
                             stringResource(R.string.card_rewards_cap_full)

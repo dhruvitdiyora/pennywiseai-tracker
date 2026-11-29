@@ -20,9 +20,13 @@
 
     <!-- ══ Subscriptions header, Cashiro-style layout ══ -->
     <string name="subscriptions_total_title">Total subscriptions</string>
-    <!-- Tile labels above the monthly and yearly cost (shown in upper case). -->
+    <!-- Tile labels above the monthly and yearly cost (sentence case, matching the row cycle labels). -->
     <string name="subscriptions_monthly_label">Monthly</string>
     <string name="subscriptions_yearly_label">Yearly</string>
+    <!-- Under a plan whose name and cycle match another plan's. %1$s = account, e.g. "Bank ••1234". -->
+    <string name="subscriptions_identity_account">Account: %1$s</string>
+    <!-- Same, for a plan with no account. %1$s = the date it was added. -->
+    <string name="subscriptions_identity_added">Added %1$s</string>
     <!-- Under the cost tiles when income plans exist: what they bring in, kept out of the cost. %1$s = amount(s) per month. -->
     <string name="subscriptions_income_note">Income plans, not in the cost: %1$s a month</string>
 </resources>

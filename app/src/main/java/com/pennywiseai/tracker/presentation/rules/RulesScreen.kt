@@ -78,6 +78,7 @@ import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -609,7 +610,8 @@ private fun RuleRow(
 
         Switch(
             checked = rule.isActive,
-            onCheckedChange = onToggle
+            onCheckedChange = onToggle,
+            colors = pennyWiseSwitchColors(),
         )
     }
 

@@ -83,6 +83,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.pennyWiseSegmentedButtonColors
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -594,6 +595,6 @@ private fun RolloverRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, st
             }
         }
         Spacer(modifier = Modifier.width(Spacing.sm))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, colors = pennyWiseSwitchColors())
     }
 }

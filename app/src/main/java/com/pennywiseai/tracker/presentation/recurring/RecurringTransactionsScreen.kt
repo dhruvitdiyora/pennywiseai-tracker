@@ -102,6 +102,7 @@ import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.legibleOn
 import com.pennywiseai.tracker.ui.components.mascot.Mascot
 import com.pennywiseai.tracker.ui.components.mascot.MascotShape
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.pickerDefault
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
@@ -891,7 +892,8 @@ internal fun RecurringEditorDialog(
                     )
                     Switch(
                         checked = state.isActive,
-                        onCheckedChange = { state = state.copy(isActive = it) }
+                        onCheckedChange = { state = state.copy(isActive = it) },
+                        colors = pennyWiseSwitchColors(),
                     )
                 }
             }

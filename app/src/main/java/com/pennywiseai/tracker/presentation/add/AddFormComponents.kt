@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.add
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -48,6 +46,7 @@ import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.PennyWiseSegmentedSwitcher
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -155,62 +154,13 @@ internal fun AddPillSwitcher(
     onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val trackShape = MaterialTheme.shapes.large
-    val thumbShape = MaterialTheme.shapes.medium
-
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .txnGlass(trackShape, tint = MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(Spacing.xs)
-    ) {
-        val thumbWidth = maxWidth / options.size
-        val thumbOffset by animateDpAsState(
-            targetValue = thumbWidth * selectedIndex,
-            animationSpec = tween(durationMillis = Dimensions.Animation.medium),
-            label = "pillThumbOffset"
-        )
-
-        Box(
-            modifier = Modifier
-                .offset(x = thumbOffset)
-                .width(thumbWidth)
-                .height(Dimensions.Component.minTouchTarget)
-                .clip(thumbShape)
-                .background(MaterialTheme.colorScheme.surface)
-        )
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, label ->
-                val selected = index == selectedIndex
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(Dimensions.Component.minTouchTarget)
-                        .clip(thumbShape)
-                        .selectable(
-                            selected = selected,
-                            role = Role.Tab,
-                            onClick = { onIndexChange(index) }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-    }
+    // The app's one segmented control (#306), so Add and Loans can't drift apart.
+    PennyWiseSegmentedSwitcher(
+        options = options,
+        selectedIndex = selectedIndex,
+        onIndexChange = onIndexChange,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 // ── Choice chips ──────────────────────────────────────────────────────────
@@ -501,10 +451,12 @@ internal fun AddTimeCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     style = PennyWiseText.amountMedium
                 )
+                // The same tonal tile as the hour (#305): a surface-container fill
+                // vanished on the light card, so the minutes read as unboxed.
                 TimeDigits(
                     text = String.format(Locale.getDefault(), "%02d", minute),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = HOUR_CHIP_ALPHA),
+                    contentColor = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = amPm,
@@ -711,7 +663,7 @@ internal fun AddErrorBanner(message: String, modifier: Modifier = Modifier) {
 /** Cashiro's translucent unselected choice chip. */
 private const val CHOICE_CHIP_ALPHA = 0.7f
 
-/** Cashiro's hour chip: a primary wash behind primary digits. */
+/** Cashiro's hour and minute chips: a primary wash behind primary digits. */
 private const val HOUR_CHIP_ALPHA = 0.2f
 
 /** Height of [AddSaveBar] above the navigation bar: fade + button + bottom gap. */

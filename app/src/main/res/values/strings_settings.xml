@@ -235,7 +235,7 @@
     <string name="settings_save_backup_choose">Choose how you want to save it:</string>
     <string name="settings_save_backup_to_files">Save to files</string>
     <string name="settings_save_backup_share">Share</string>
-    <string name="settings_share_backup_subject">PennyWise Backup</string>
+    <string name="settings_share_backup_subject">PennyWise backup</string>
     <string name="settings_share_backup_chooser">Share backup</string>
 
     <!-- Notifications -->

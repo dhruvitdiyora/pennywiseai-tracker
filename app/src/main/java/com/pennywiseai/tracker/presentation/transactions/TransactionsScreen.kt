@@ -83,7 +83,9 @@ import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.components.scrimAtTop
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.components.topEdgeCutFraction
 import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -456,6 +458,9 @@ fun TransactionsScreen(
                     scrollBehaviorLarge = scrollBehaviorLarge,
                     title = stringResource(R.string.txn_list_title),
                     hasBackButton = showBackButton,
+                    // The search field sits fixed under the bar; the list below it
+                    // carries its own scrim instead (#301).
+                    contentScrim = false,
                     navigationContent = {
                         TonalNavigationButton(
                             onClick = onNavigateBack,
@@ -654,9 +659,16 @@ fun TransactionsScreen(
                     )
                 }
                 else -> {
+                    val pageBackground = MaterialTheme.colorScheme.background
+                    val scrimEasePx = with(LocalDensity.current) { Spacing.md.toPx() }
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize().overScrollVertical(),
+                        // Rows cut by the fixed search field above dissolve into the
+                        // page rather than being sliced at its edge (#301).
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .scrimAtTop(pageBackground) { listState.topEdgeCutFraction(scrimEasePx) }
+                            .overScrollVertical(),
                         contentPadding = PaddingValues(
                             start = Dimensions.Padding.content,
                             end = Dimensions.Padding.content,

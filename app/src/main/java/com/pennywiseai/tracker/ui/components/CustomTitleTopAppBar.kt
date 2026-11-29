@@ -35,21 +35,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.animations.pwFadeIn
 import com.pennywiseai.tracker.ui.animations.pwFadeOut
 import com.pennywiseai.tracker.ui.effects.BlurredAnimatedVisibility
@@ -77,7 +71,13 @@ fun CustomTitleTopAppBar(
     profileImageUri: String? = null,
     profileBackgroundColor: Int = 0,
     hazeState: HazeState = HazeState(),
-    blurEffects: Boolean = LocalBlurEffects.current
+    blurEffects: Boolean = LocalBlurEffects.current,
+    /**
+     * Dissolve the content scrolling under the collapsed bar (#101). Off for a screen
+     * whose content starts with a fixed header (Transactions' search field, Add's
+     * switcher): the scrim would fade that header, so the screen fades its own list.
+     */
+    contentScrim: Boolean = true,
 ) {
     val collapsedFraction = scrollBehaviorLarge.state.collapsedFraction
 
@@ -114,7 +114,16 @@ fun CustomTitleTopAppBar(
         collapsedFraction = if (scrollBehaviorLarge != scrollBehaviorSmall) collapsedFraction else 1f,
         modifier = modifier,
         hazeState = hazeState,
-        blurEffects = blurEffects
+        blurEffects = blurEffects,
+        // A single pinned bar (no large one) has no collapsed state to follow; its
+        // screens keep their own content clear of it.
+        scrimAlpha = {
+            if (contentScrim && scrollBehaviorLarge != scrollBehaviorSmall) {
+                scrollBehaviorLarge.state.collapsedFraction
+            } else {
+                0f
+            }
+        },
     )
 }
 
@@ -264,77 +273,49 @@ private fun RegularTopAppBar(
     profileBackgroundColor: Int = 0,
     collapsedFraction: Float,
     hazeState: HazeState,
-    blurEffects: Boolean = true
+    blurEffects: Boolean = true,
+    scrimAlpha: () -> Float = { 0f },
 ) {
-    BlurredAnimatedVisibility(
-        visible = collapsedFraction > 0.01f,
-        enter = pwFadeIn(),
-        exit = pwFadeOut()
-    ) {
-        val barColors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent
-        )
-        val navigationIcon: @Composable () -> Unit = {
-            BlurredAnimatedVisibility(
-                visible = hasBackButton,
-                enter = pwFadeIn(),
-                exit = pwFadeOut()
-            ) {
-                navigationContent()
-            }
-        }
-        val barModifier = modifier
-            .fillMaxWidth()
-            .compactBarGlass(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .alpha(collapsedFraction)
-
-        if (isHomeScreen) {
-            // Home's "title" is an avatar next to a name — it belongs at the
-            // start, so this one stays a plain (start-aligned) app bar.
-            TopAppBar(
-                title = {
-                    HomeBarTitle(
-                        userName = userName,
-                        profileImageUri = profileImageUri,
-                        profileBackgroundColor = profileBackgroundColor,
-                    )
-                },
-                colors = barColors,
-                navigationIcon = navigationIcon,
-                actions = { actionContent() },
-                scrollBehavior = scrollBehaviorSmall,
-                windowInsets = WindowInsets(0.dp),
-                modifier = barModifier
+    // The scrim is drawn here, outside the animated (blurred) layer below: inside it,
+    // the device renders the layer offscreen at the bar's own size and clips anything
+    // drawn past its bottom edge (#101).
+    val pageBackground = MaterialTheme.colorScheme.background
+    Box(modifier = Modifier.scrimBelow(pageBackground, scrimAlpha)) {
+        BlurredAnimatedVisibility(
+            visible = collapsedFraction > 0.01f,
+            enter = pwFadeIn(),
+            exit = pwFadeOut()
+        ) {
+            val barColors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
             )
-        } else {
-            // CenterAlignedTopAppBar centres against the *bar*, not against
-            // whatever is left over beside the navigation icon. This used to
-            // be a hand-rolled -26dp nudge applied only when the caller
-            // claimed to have no action button — so the nine screens that
-            // claimed an action button while rendering none ended up with the
-            // title visibly off to the right.
-            // One line with a gap either side. A long title between two actions
-            // ("Transaction Details" beside Edit and ⋯) first shrinks a step or two
-            // to fit, and only ellipsizes past that.
-            val barTitle: @Composable () -> Unit = {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = MaterialTheme.typography.titleSmall.fontSize,
-                        maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
-                    ),
-                    modifier = Modifier.padding(horizontal = Spacing.sm),
-                )
+            val navigationIcon: @Composable () -> Unit = {
+                BlurredAnimatedVisibility(
+                    visible = hasBackButton,
+                    enter = pwFadeIn(),
+                    exit = pwFadeOut()
+                ) {
+                    navigationContent()
+                }
             }
-            if (subtitle == null) {
-                CenterAlignedTopAppBar(
-                    title = barTitle,
+            val barModifier = modifier
+                .fillMaxWidth()
+                .compactBarGlass(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .alpha(collapsedFraction)
+
+            if (isHomeScreen) {
+                // Home's "title" is an avatar next to a name — it belongs at the
+                // start, so this one stays a plain (start-aligned) app bar.
+                TopAppBar(
+                    title = {
+                        HomeBarTitle(
+                            userName = userName,
+                            profileImageUri = profileImageUri,
+                            profileBackgroundColor = profileBackgroundColor,
+                        )
+                    },
                     colors = barColors,
                     navigationIcon = navigationIcon,
                     actions = { actionContent() },
@@ -343,21 +324,56 @@ private fun RegularTopAppBar(
                     modifier = barModifier
                 )
             } else {
-                // Same centred layout (both share M3's single-row bar), plus
-                // the subtitle line under the title.
-                TopAppBar(
-                    title = barTitle,
-                    subtitle = {
-                        Text(text = subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
-                    titleHorizontalAlignment = Alignment.CenterHorizontally,
-                    colors = barColors,
-                    navigationIcon = navigationIcon,
-                    actions = { actionContent() },
-                    scrollBehavior = scrollBehaviorSmall,
-                    windowInsets = WindowInsets(0.dp),
-                    modifier = barModifier
-                )
+                // CenterAlignedTopAppBar centres against the *bar*, not against
+                // whatever is left over beside the navigation icon. This used to
+                // be a hand-rolled -26dp nudge applied only when the caller
+                // claimed to have no action button — so the nine screens that
+                // claimed an action button while rendering none ended up with the
+                // title visibly off to the right.
+                // One line with a gap either side. A long title between two actions
+                // ("Transaction Details" beside Edit and ⋯) first shrinks a step or two
+                // to fit, and only ellipsizes past that.
+                val barTitle: @Composable () -> Unit = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                            maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                        ),
+                        modifier = Modifier.padding(horizontal = Spacing.sm),
+                    )
+                }
+                if (subtitle == null) {
+                    CenterAlignedTopAppBar(
+                        title = barTitle,
+                        colors = barColors,
+                        navigationIcon = navigationIcon,
+                        actions = { actionContent() },
+                        scrollBehavior = scrollBehaviorSmall,
+                        windowInsets = WindowInsets(0.dp),
+                        modifier = barModifier
+                    )
+                } else {
+                    // Same centred layout (both share M3's single-row bar), plus
+                    // the subtitle line under the title.
+                    TopAppBar(
+                        title = barTitle,
+                        subtitle = {
+                            Text(text = subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        titleHorizontalAlignment = Alignment.CenterHorizontally,
+                        colors = barColors,
+                        navigationIcon = navigationIcon,
+                        actions = { actionContent() },
+                        scrollBehavior = scrollBehaviorSmall,
+                        windowInsets = WindowInsets(0.dp),
+                        modifier = barModifier
+                    )
+                }
             }
         }
     }
@@ -427,45 +443,13 @@ private fun HomeBarTitle(
 }
 
 /**
- * Surface for the collapsed (sticky) top bar: the solid page colour, carried a little
- * below the bar with a short soft edge, so a header sliding beneath is hidden instead
- * of showing as ghost text along the edge (#101).
+ * Surface for the collapsed (sticky) top bar: the solid page colour. What scrolls
+ * beneath it dissolves under the bar's scrim ([scrimBelow]), drawn by the bar's
+ * outermost node: a fade drawn here, inside the bar's animated layer, was clipped
+ * at the bar's edge on a device and never showed (#101).
  *
  * It used to be frosted glass (a Haze blur under an 88-97% tint), but at that
  * density the blur added nothing except a legible ghost of whatever passed under
  * the bar, so it is a plain surface whether or not blur is on.
  */
-fun Modifier.compactBarGlass(pageBackground: Color): Modifier = this
-    .drawBehind {
-        // Below the bar, inside the content: solid page colour first, so a header cut by
-        // the bar's edge doesn't read through as a ghost (#101), then a short soft edge.
-        val fade = COMPACT_BAR_FADE.toPx()
-        drawRect(
-            brush = Brush.verticalGradient(
-                colorStops = COMPACT_BAR_FADE_STOPS
-                    .map { (at, alpha) -> at to pageBackground.copy(alpha = pageBackground.alpha * alpha) }
-                    .toTypedArray(),
-                startY = size.height,
-                endY = size.height + fade,
-            ),
-            topLeft = Offset(0f, size.height),
-            size = Size(size.width, fade),
-        )
-    }
-    .background(pageBackground)
-
-/**
- * The edge under the compact bar, as (position, page-colour alpha): solid for most of
- * its depth, so a header cut by the bar is hidden rather than left as a faint ghost,
- * then a short soft edge. A long gradual fade would leave cut text half-dimmed but
- * still readable, so the soft part is kept short: text below it reads at full contrast.
- */
-private val COMPACT_BAR_FADE_STOPS = listOf(
-    0f to 1f,
-    0.65f to 1f,
-    0.8f to 0.6f,
-    1f to 0f,
-)
-
-/** How far below the compact bar its solid edge and soft fade reach into the content. */
-private val COMPACT_BAR_FADE = 18.dp
+fun Modifier.compactBarGlass(pageBackground: Color): Modifier = this.background(pageBackground)

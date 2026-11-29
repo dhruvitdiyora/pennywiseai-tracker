@@ -30,6 +30,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.theme.*
 
 /**
@@ -183,7 +184,8 @@ internal fun EditHomeSectionsSheet(
                         )
                         Switch(
                             checked = isVisible,
-                            onCheckedChange = { on -> onSetSectionVisible(section, on) }
+                            onCheckedChange = { on -> onSetSectionVisible(section, on) },
+                            colors = pennyWiseSwitchColors(),
                         )
                     }
                 }
