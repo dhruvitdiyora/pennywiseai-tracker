@@ -122,7 +122,6 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 
 /**
  * The semantic state of a subscription's persisted next-payment date.
@@ -455,6 +454,9 @@ fun SubscriptionsScreen(
                 incomePlans to R.string.subscriptions_income_section,
             ).forEach { (plans, titleRes) ->
                 if (plans.isEmpty()) return@forEach
+                // Plans that read the same (name, cycle) get a line naming the account
+                // or start date, so three "Salary · Monthly" rows can be told apart (#307).
+                val lookAlikes = lookAlikeSubscriptionIds(plans)
                 item(key = "section-$titleRes") {
                     SectionHeaderV2(title = stringResource(titleRes))
                 }
@@ -466,6 +468,7 @@ fun SubscriptionsScreen(
                         SwipeableSubscriptionItem(
                             subscription = subscription,
                             accounts = accounts,
+                            showIdentityLine = subscription.id in lookAlikes,
                             isPaidThisCycle = subscription.id in uiState.paidThisCycleIds,
                             settled = subscription.id == uiState.settledSubscriptionId,
                             convertedAmount = uiState.convertedAmounts[subscription.id],
@@ -863,8 +866,9 @@ private fun SubscriptionCostTile(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = label.uppercase(Locale.getDefault()),
-            style = PennyWiseText.overline,
+            // Sentence case, the same word the rows use (#307).
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
             color = contentColor,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -945,6 +949,7 @@ internal fun SwipeableSubscriptionItem(
     loanEvents: List<LoanEventEntity> = emptyList(),
     onAddLoanEvent: ((LoanEventEntity) -> Unit)? = null,
     onRemoveLoanEvent: ((LoanEventEntity) -> Unit)? = null,
+    showIdentityLine: Boolean = false,
 ) {
     // Display-only alias for the stored merchant (e.g. a resolved contact for
     // a raw VPA); the stored name is never changed.
@@ -1232,6 +1237,16 @@ internal fun SwipeableSubscriptionItem(
                                         modifier = Modifier.widthIn(max = Dimensions.Component.rowAmountMaxWidth),
                                     )
                                 }
+                            }
+                            if (showIdentityLine) {
+                                Text(
+                                    text = subscriptionIdentityLine(subscription),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = Spacing.xs),
+                                )
                             }
                         }
 
@@ -1845,3 +1860,30 @@ private fun SubscriptionItemSkeleton(
 /** The name without leading emoji, symbols and spaces; unchanged if nothing else is left. */
 internal fun String.withoutLeadingSymbols(): String =
     dropWhile { !it.isLetterOrDigit() }.ifBlank { this }
+
+/**
+ * The ids of plans that share their name and billing cycle with another plan in [plans]:
+ * on screen those rows would be identical apart from a masked amount (#307).
+ */
+internal fun lookAlikeSubscriptionIds(plans: List<SubscriptionEntity>): Set<Long> =
+    plans.groupBy { it.merchantName.trim().lowercase() to it.billingCycle }
+        .values
+        .filter { it.size > 1 }
+        .flatMap { group -> group.map { it.id } }
+        .toSet()
+
+/** What tells a look-alike plan apart: its account ("Bank ••1234"), else when it was added. */
+@Composable
+private fun subscriptionIdentityLine(subscription: SubscriptionEntity): String {
+    val bank = subscription.bankName?.takeIf { it.isNotBlank() }
+    val last4 = subscription.accountLast4?.takeIf { it.isNotBlank() }
+    return when {
+        bank != null && last4 != null -> stringResource(R.string.subscriptions_identity_account, "$bank ••$last4")
+        bank != null -> stringResource(R.string.subscriptions_identity_account, bank)
+        last4 != null -> stringResource(R.string.subscriptions_identity_account, "••$last4")
+        else -> stringResource(
+            R.string.subscriptions_identity_added,
+            subscription.createdAt.toLocalDate().format(AppDates.dateFormatter())
+        )
+    }
+}

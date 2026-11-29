@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,14 +37,12 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.accountBrandName
 import com.pennywiseai.tracker.ui.components.accountBrandTint
 import com.pennywiseai.tracker.ui.components.shownName
-import com.pennywiseai.tracker.ui.effects.frostedBlur
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.money
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import dev.chrisbanes.haze.HazeState
 
@@ -155,9 +152,10 @@ private fun AccountCarouselCard(
     }
 
     val cardShape = MaterialTheme.shapes.extraLarge
-    // The alias the user chose, else "BANK ••1234" — just the name for a wallet or
-    // an imported account whose code isn't real digits.
-    val captionText = account.shownName.uppercase()
+    // The alias the user chose, else "Bank ••1234" — just the name for a wallet or
+    // an imported account whose code isn't real digits. Shown as written, the way
+    // Accounts shows it, not forced into capitals (#304).
+    val captionText = account.shownName
     val accountTypeLabel = when {
         isCreditCard || account.accountType.equals("CREDIT", ignoreCase = true) -> {
             stringResource(R.string.account_type_credit)

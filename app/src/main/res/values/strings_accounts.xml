@@ -73,9 +73,9 @@
     <string name="add_account_type_label">Account type</string>
     <string name="add_account_currency_label">Currency</string>
     <string name="add_account_name_label">Account name *</string>
-    <string name="add_account_identifier_label">Identifier (Optional)</string>
-    <string name="add_account_last4_label">Last 4 Digits *</string>
-    <string name="add_account_balance_label">Current Balance *</string>
+    <string name="add_account_identifier_label">Identifier (optional)</string>
+    <string name="add_account_last4_label">Last 4 digits *</string>
+    <string name="add_account_balance_label">Current balance *</string>
     <string name="add_account_credit_limit_label">Credit limit</string>
     <string name="add_account_credit_limit_hint">Optional: Set credit limit for utilization tracking</string>
 
@@ -320,7 +320,7 @@
         <item quantity="other">View all %1$d accounts</item>
     </plurals>
 
-    <!-- Card bill on a credit card's page (Safe to spend sets it aside) -->
+    <!-- Card bill on a credit card's page. Worded without "Safe to spend": that Home section can be off (#312). -->
     <string name="card_bill_title">Card bill</string>
     <string name="card_bill_edit">Edit card bill</string>
     <string name="card_bill_due">%1$s due %2$s</string>
@@ -328,9 +328,9 @@
     <string name="card_bill_paid_part">%1$s paid of %2$s</string>
     <string name="card_bill_paid">Paid. Add the next statement\'s amount when it arrives.</string>
     <string name="card_bill_new_statement">A newer statement has closed. Add its amount.</string>
-    <string name="card_bill_add">Add the due day and statement amount, and Safe to spend will set this bill aside.</string>
+    <string name="card_bill_add">Add the due day and statement amount to keep track of this bill.</string>
     <!-- %1$s = the amount the last statement still asks for, worked out from tracked transactions -->
-    <string name="card_bill_confirm_worked_out">Your last statement leaves about %1$s to pay. Confirm the amount and due day so Safe to spend sets it aside.</string>
+    <string name="card_bill_confirm_worked_out">Your last statement leaves about %1$s to pay. Confirm the amount and due day to keep track of this bill.</string>
     <string name="card_bill_due_day_label">Due day</string>
     <string name="card_bill_due_day_description">Day of the month the bill is due</string>
     <string name="card_bill_due_day_not_set">Not set. Type the day of the month the bill is due.</string>
@@ -339,7 +339,7 @@
     <string name="card_bill_amount_hint">The total on your latest statement</string>
     <string name="card_bill_amount_new_hint">The total on your new statement. Left blank, the last bill stays as it is.</string>
     <string name="card_bill_clear_title">Clear card bill?</string>
-    <string name="card_bill_clear_message">The due day and statement amount are removed, and Safe to spend stops setting this bill aside.</string>
+    <string name="card_bill_clear_message">The due day and statement amount are removed, and this bill is no longer tracked.</string>
 
     <!-- Net worth: what you own minus what you owe, per currency -->
     <string name="net_worth_title">Net worth</string>

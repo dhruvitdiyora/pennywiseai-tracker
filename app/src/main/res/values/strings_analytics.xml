@@ -61,8 +61,8 @@
     <!-- Summary card -->
     <string name="analytics_summary_total">TOTAL</string>
     <plurals name="analytics_summary_txns">
-        <item quantity="one">%1$d TXN</item>
-        <item quantity="other">%1$d TXNS</item>
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
     </plurals>
     <string name="analytics_summary_average">AVERAGE</string>
     <string name="analytics_summary_per_day">" /day"</string>
@@ -74,8 +74,8 @@
     <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>
 
     <!-- Breakdown cards -->
-    <string name="analytics_spending_by_category">Spending by Category</string>
-    <string name="analytics_spending_by_tag">Spending by Tag</string>
+    <string name="analytics_spending_by_category">Spending by category</string>
+    <string name="analytics_spending_by_tag">Spending by tag</string>
 
     <!-- ══ Budgets screen ══ -->
     <string name="budgets_title">Budgets</string>

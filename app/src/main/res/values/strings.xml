@@ -76,8 +76,8 @@
     <string name="subscription_cycle_weekly">Weekly</string>
     <string name="subscription_cycle_monthly">Monthly</string>
     <string name="subscription_cycle_quarterly">Quarterly</string>
-    <string name="subscription_cycle_semi_annual">Semi-Annual</string>
-    <string name="subscription_cycle_annual">Annual</string>
+    <string name="subscription_cycle_semi_annual">Semi-annual</string>
+    <string name="subscription_cycle_annual">Yearly</string>
     <string name="subscription_cycle_interval_title">Custom interval</string>
     <string name="subscription_cycle_repeat_every">Repeat every</string>
     <string name="subscription_cycle_unit">Unit</string>
@@ -418,7 +418,7 @@
     <string name="manage_accounts_alias_description">Leave blank to clear the alias.</string>
     <string name="manage_accounts_masked_number">••%1$s</string>
     <string name="manage_accounts_card_identity">%1$s ••%2$s</string>
-    <string name="manage_accounts_unlinked_card_type">%1$s Card (Unlinked)</string>
+    <string name="manage_accounts_unlinked_card_type">%1$s card (unlinked)</string>
     <string name="manage_accounts_link">Link</string>
     <string name="manage_accounts_sms_full">SMS: %1$s</string>
     <string name="manage_accounts_sms_collapsed">SMS: %1$s... (tap to expand)</string>

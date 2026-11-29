@@ -9,12 +9,12 @@
     <string name="profile_default_business">Business</string>
 
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
-    <string name="rule_template_small_payments_name">Small Payments to Food</string>
+    <string name="rule_template_small_payments_name">Small payments to food</string>
     <string name="rule_template_small_payments_description">Categorize small expense payments (under 200) as Food &amp; Dining</string>
 
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Spending</string>
-    <string name="budget_group_default_fixed_costs">Fixed Costs</string>
+    <string name="budget_group_default_fixed_costs">Fixed costs</string>
     <string name="budget_group_default_investments">Investments</string>
-    <string name="budget_group_default_monthly">Monthly Budget</string>
+    <string name="budget_group_default_monthly">Monthly budget</string>
 </resources>
