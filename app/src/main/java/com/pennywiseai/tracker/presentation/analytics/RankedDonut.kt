@@ -467,6 +467,12 @@ private fun DonutLegendStrip(
     icon: (@Composable (DonutEntry, Color) -> Unit)?,
 ) {
     val state = rememberLazyListState()
+    // The strip's scroll is saved with the screen, so coming back (or a new period's
+    // data) left the biggest chips hidden past the left edge (#313). On entry and
+    // whenever the slices change, start at the selected chip, or at the first one.
+    LaunchedEffect(slices) {
+        state.scrollToItem(selection?.coerceIn(0, (slices.size - 1).coerceAtLeast(0)) ?: 0)
+    }
     LaunchedEffect(selection) {
         val index = selection ?: return@LaunchedEffect
         val info = state.layoutInfo
