@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -56,7 +57,6 @@ import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
-import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
@@ -290,7 +290,7 @@ private fun SubHeader(title: String) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
+internal fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
     val scheme = MaterialTheme.colorScheme
     val currency = snapshot.currency
     val bucket = snapshot.headlineBucket
@@ -309,22 +309,43 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.md + Spacing.xs, vertical = Spacing.md),
         ) {
-            BudgetCardTitle(
-                name = cardName,
-                markerColor = barColor,
-                modifier = Modifier.heightIn(min = Dimensions.Icon.large),
-            )
+            // The card's name as written, on up to two lines (#309): in tracked capitals
+            // a long name ("Bank Supermoney Rupay Credit Card") was cut to an ellipsis.
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Icon.large),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Api,
+                    contentDescription = null,
+                    modifier = Modifier.size(Dimensions.Icon.small),
+                    tint = barColor,
+                )
+                Spacer(Modifier.width(Spacing.sm))
+                Text(
+                    text = cardName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Spacer(Modifier.height(Spacing.sm))
 
-            // One row, earned at a section-total size beside cap left: wrapped, the
-            // end-aligned cap column sat indented under an oversized headline.
+            // Earned at a section-total size beside cap left. The two captions share one
+            // line and the two figures share a baseline (#309): bottom-aligned columns
+            // of different type sizes put "Earned" and "Cap left" at different heights.
+            val showCap = bucket != null && bucket.limit.signum() > 0
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                BudgetCardCaption(stringResource(R.string.card_rewards_earned_label), modifier = Modifier.weight(1f))
+                if (showCap) BudgetCardCaption(stringResource(R.string.card_rewards_cap_left_label))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                verticalAlignment = Alignment.Bottom,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    BudgetCardCaption(stringResource(R.string.card_rewards_earned_label))
+                Column(modifier = Modifier.weight(1f).alignByBaseline()) {
                     Text(
                         text = if (snapshot.unit == RewardUnit.CASHBACK) {
                             rewardText(snapshot.earnedInCycle, snapshot.unit, currency)
@@ -336,9 +357,8 @@ private fun RewardsHero(snapshot: RewardSnapshot, cardName: String) {
                         maxLines = 2,
                     )
                 }
-                if (bucket != null && bucket.limit.signum() > 0) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        BudgetCardCaption(stringResource(R.string.card_rewards_cap_left_label))
+                if (showCap && bucket != null) {
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.alignByBaseline()) {
                         Text(
                             text = if (capFull) {
                                 stringResource(R.string.card_rewards_cap_full)

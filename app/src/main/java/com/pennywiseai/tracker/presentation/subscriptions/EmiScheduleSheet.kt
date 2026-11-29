@@ -180,20 +180,20 @@ fun EmiScheduleSheet(
                         shape = MaterialTheme.shapes.large,
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            SummaryLine(stringResource(R.string.emi_sheet_interest_paid), money(plan.interestPaid))
-                            SummaryLine(stringResource(R.string.emi_sheet_interest_left), money(plan.interestLeft))
-                            SummaryLine(stringResource(R.string.emi_sheet_total_interest), money(plan.totalInterest))
-                            SummaryLine(stringResource(R.string.emi_sheet_amount_left), money(plan.amountLeft))
+                            EmiSummaryLine(stringResource(R.string.emi_sheet_interest_paid), money(plan.interestPaid))
+                            EmiSummaryLine(stringResource(R.string.emi_sheet_interest_left), money(plan.interestLeft))
+                            EmiSummaryLine(stringResource(R.string.emi_sheet_total_interest), money(plan.totalInterest))
+                            EmiSummaryLine(stringResource(R.string.emi_sheet_amount_left), money(plan.amountLeft))
                             if (plan.events.isNotEmpty()) {
                                 if (!plan.isForeclosed) {
-                                    plan.currentEmi?.let { SummaryLine(stringResource(R.string.emi_sheet_current_emi), money(it)) }
+                                    plan.currentEmi?.let { EmiSummaryLine(stringResource(R.string.emi_sheet_current_emi), money(it)) }
                                 }
-                                SummaryLine(
+                                EmiSummaryLine(
                                     stringResource(R.string.emi_sheet_rate_now),
                                     stringResource(R.string.emi_rate_value, plan.ratePercent.stripTrailingZeros().toPlainString()),
                                 )
                                 if (plan.interestSaved.signum() != 0) {
-                                    SummaryLine(
+                                    EmiSummaryLine(
                                         stringResource(
                                             if (plan.interestSaved.signum() > 0) R.string.emi_sheet_interest_saved else R.string.emi_sheet_interest_added,
                                         ),
@@ -202,7 +202,7 @@ fun EmiScheduleSheet(
                                 }
                             }
                             plan.payoffDate?.let { payoff ->
-                                SummaryLine(
+                                EmiSummaryLine(
                                     stringResource(R.string.emi_sheet_payoff),
                                     payoff.format(AppDates.dateFormatter()),
                                 )
@@ -381,7 +381,7 @@ private fun HistoryRow(
 }
 
 @Composable
-private fun SummaryLine(label: String, value: String) {
+internal fun EmiSummaryLine(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = label,
@@ -389,8 +389,15 @@ private fun SummaryLine(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        // A row figure, as on Net worth: smaller than its own label it read as a footnote.
-        Text(text = value, style = PennyWiseText.amountRow, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        // Every value in the list in one style, money or not (#308): the amount style
+        // set the rate and the payoff date larger and wider than the figures around them.
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
     }
 }
 
