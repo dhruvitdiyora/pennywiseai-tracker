@@ -119,7 +119,6 @@
     <string name="sms_scan_saved">%1$d sauvegardé</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">~%1$s restant</string>
-    <string name="sms_scan_batch">Lot %1$d de %2$d</string>
     <string name="sms_scan_processing">Traitement en cours...</string>
     <string name="sms_scan_completed">Scan terminé avec succès !</string>
     <string name="sms_scan_failed">Échec de l\'analyse. Veuillez réessayer.</string>

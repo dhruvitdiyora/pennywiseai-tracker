@@ -118,7 +118,6 @@
     <string name="sms_scan_saved">%1$d imehifadhiwa</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">~%1$s imebaki</string>
-    <string name="sms_scan_batch">Kundi %1$d kati ya %2$d</string>
     <string name="sms_scan_processing">Inashughulikia...</string>
     <string name="sms_scan_completed">Skani imekamilika!</string>
     <string name="sms_scan_failed">Skani imeshindwa. Tafadhali jaribu tena.</string>

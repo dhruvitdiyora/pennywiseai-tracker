@@ -37,7 +37,7 @@
     <string name="teach_picker_empty">Nothing to teach right now.</string>
     <string name="teach_taught_count">Taught (%1$d)</string>
     <string name="teach_taught_title">Taught messages</string>
-    <string name="teach_taught_body">PennyWise reads these shapes and asks you before adding. Removing one keeps the transactions it added.</string>
+    <string name="teach_taught_body">PennyWise now reads messages like these and asks you before adding them. Removing one keeps the transactions it added.</string>
     <string name="teach_delete_template">Remove</string>
     <string name="notif_taught_text">From %1$s. Add it, or tap to review.</string>
 </resources>

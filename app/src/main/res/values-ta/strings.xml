@@ -286,12 +286,10 @@
     <string name="people_archive">காப்பகப்படுத்து</string>
     <string name="people_delete">நீக்கு</string>
     <string name="people_archived">காப்பகப்படுத்திய தொடர்பு</string>
-    <string name="people_active_records">%1$d செயலில் உள்ள பதிவுகள்</string>
     <string name="people_details">தொடர்பு விவரங்கள்</string>
     <string name="people_balance">நிலுவை இருப்பு</string>
     <string name="people_no_open_balance">தற்போது இரு பக்கமும் எதுவும் நிலுவையில் இல்லை.</string>
     <string name="people_records">கடன் கொடுத்த &amp; வாங்கிய வரலாறு</string>
-    <string name="people_record_count">%1$d பதிவுகள்</string>
     <string name="people_no_records">இதுவரை பதிவுகள் இல்லை</string>
     <string name="people_no_records_description">இவரின் பேரேட்டைத் தொடங்க கடன் கொடுத்த அல்லது வாங்கிய பதிவைச் சேர்க்கவும்.</string>
     <string name="people_not_found">நபர் கிடைக்கவில்லை</string>
@@ -435,7 +433,6 @@
     <string name="category_delete_checking">இந்த வகை எங்கு பயன்படுத்தப்படுகிறது எனச் சரிபார்க்கிறது…</string>
     <string name="category_delete_check_failed">வகைப் பயன்பாட்டை ஏற்ற முடியவில்லை. ரத்துசெய்து மீண்டும் முயலவும்.</string>
     <string name="category_delete_unused_body">இந்த வகை தற்போதைய எந்தப் பதிவிலும் பயன்படுத்தப்படவில்லை. நீக்கியதைச் செயல்தவிர்க்க முடியாது.</string>
-    <string name="category_delete_used_body">இந்த வகை %1$d இணைக்கப்பட்ட பதிவுகளில் பயன்படுத்தப்படுகிறது:</string>
     <string name="category_delete_replacement_requirement">அதே வகையைச் சேர்ந்த ஒரு வகையைத் தேர்ந்தெடுக்கவும். இந்த வகை நீக்கப்படும் முன் ஒவ்வொரு இணைக்கப்பட்ட பதிவும் அதற்கு நகர்த்தப்படும்.</string>
     <string name="category_delete_choose_replacement">மாற்றைத் தேர்ந்தெடு</string>
     <string name="category_delete_replacement_title">பதிவுகளை இங்கு நகர்த்து</string>
@@ -558,9 +555,7 @@
     <string name="budget_detail_missing_title">பட்ஜெட் கிடைக்கவில்லை</string>
     <string name="budget_detail_missing_description">இந்த பட்ஜெட் நீக்கப்பட்டிருக்கலாம் அல்லது இனி செயலில் இல்லை.</string>
     <string name="budget_detail_categories">வகை விவரம்</string>
-    <string name="budget_detail_categories_subtitle">%1$d கண்காணிக்கப்படும் வகைகள்</string>
     <string name="budget_detail_transactions">பொருந்தும் பரிவர்த்தனைகள்</string>
-    <string name="budget_detail_transactions_count">இந்தக் காலத்தில் %1$d பரிவர்த்தனைகள்</string>
     <string name="budget_detail_transactions_empty_subtitle">இந்தக் காலத்தில் செயல்பாடு இல்லை</string>
     <string name="budget_detail_no_transactions">தேர்ந்தெடுத்த காலத்தில் எந்தப் பரிவர்த்தனையும் இந்த பட்ஜெட்டுடன் பொருந்தவில்லை.</string>
     <string name="budget_detail_transaction_disclosure">வரிசைகள் முழுப் பரிவர்த்தனைகளைக் காட்டுகின்றன. பிரிக்கப்பட்ட பரிவர்த்தனைகளில், பொருந்தும் பகுதி மட்டுமே பட்ஜெட் மொத்தத்தில் சேரும்.</string>

@@ -101,8 +101,6 @@ private fun ProgressDetails(workInfo: WorkInfo) {
     val savedTransactions = workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_SAVED, 0)
     val timeElapsed = workInfo.progress.getLong(OptimizedSmsReaderWorker.PROGRESS_TIME_ELAPSED, 0L)
     val estimatedTimeRemaining = workInfo.progress.getLong(OptimizedSmsReaderWorker.PROGRESS_ESTIMATED_TIME_REMAINING, 0L)
-    val currentBatch = workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_CURRENT_BATCH, 0)
-    val totalBatches = workInfo.progress.getInt(OptimizedSmsReaderWorker.PROGRESS_TOTAL_BATCHES, 0)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -174,15 +172,6 @@ private fun ProgressDetails(workInfo: WorkInfo) {
                     )
                 }
             }
-        }
-
-        // Batch information (for parallel processing)
-        if (totalBatches > 1 && workInfo.state == WorkInfo.State.RUNNING) {
-            Text(
-                text = stringResource(R.string.sms_scan_batch, currentBatch, totalBatches),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         // Status based on work state

@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -326,7 +327,7 @@ private fun PersonLedger(
         item(key = "records-header") {
             SectionHeaderV2(
                 title = stringResource(R.string.people_records),
-                subtitle = stringResource(R.string.people_record_count, loans.size),
+                subtitle = pluralStringResource(R.plurals.people_records_total, loans.size, loans.size),
                 modifier = Modifier.padding(bottom = Spacing.Layout.headerToContent),
             )
         }
@@ -382,7 +383,7 @@ private fun PersonHeader(
             text = when {
                 person.isArchived -> stringResource(R.string.people_archived)
                 state.summary?.activeLoanCount == 0 -> stringResource(R.string.people_settled_up)
-                else -> stringResource(R.string.people_active_records, state.summary?.activeLoanCount ?: 0)
+                else -> (state.summary?.activeLoanCount ?: 0).let { pluralStringResource(R.plurals.people_open_loans, it, it) }
             },
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,

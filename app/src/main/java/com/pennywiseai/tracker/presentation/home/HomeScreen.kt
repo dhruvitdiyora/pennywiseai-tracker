@@ -690,7 +690,7 @@ fun HomeScreen(
                                             count = unsorted.size,
                                             onSort = {
                                                 context.startActivity(
-                                                    QuickCategoryPickerActivity.walk(context, unsorted.take(UNSORTED_WALK_SIZE), fromHome = true)
+                                                    QuickCategoryPickerActivity.walk(context, unsorted, fromHome = true)
                                                 )
                                             },
                                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content)

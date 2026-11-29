@@ -130,7 +130,6 @@
     <string name="sms_scan_saved">%1$d uloženo</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">~%1$s zbývá</string>
-    <string name="sms_scan_batch">Dávka %1$d z %2$d</string>
     <string name="sms_scan_processing">Zpracovávám...</string>
     <string name="sms_scan_completed">Skenování bylo úspěšně dokončeno!</string>
     <string name="sms_scan_failed">Skenování se nezdařilo. Zkuste to prosím znovu.</string>

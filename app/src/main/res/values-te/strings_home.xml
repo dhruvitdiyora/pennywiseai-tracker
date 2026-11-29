@@ -107,7 +107,6 @@
     </plurals>
     <string name="sms_scan_saved">%1$d సేవ్ అయ్యాయి</string>
     <string name="sms_scan_time_left">~%1$s మిగిలి ఉంది</string>
-    <string name="sms_scan_batch">బ్యాచ్ %1$d / %2$d</string>
     <string name="sms_scan_processing">ప్రాసెస్ అవుతోంది...</string>
     <string name="sms_scan_completed">స్కాన్ విజయవంతంగా పూర్తయింది!</string>
     <string name="sms_scan_failed">స్కాన్ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.</string>

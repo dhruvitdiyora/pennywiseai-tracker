@@ -113,7 +113,6 @@
     <string name="sms_scan_saved">บันทึกแล้ว %1$d</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">เหลือประมาณ ~%1$s</string>
-    <string name="sms_scan_batch">ชุดที่ %1$d จาก %2$d</string>
     <string name="sms_scan_processing">กำลังประมวลผล...</string>
     <string name="sms_scan_completed">สแกนเสร็จสมบูรณ์เรียบร้อย!</string>
     <string name="sms_scan_failed">สแกนล้มเหลว กรุณาลองอีกครั้ง</string>

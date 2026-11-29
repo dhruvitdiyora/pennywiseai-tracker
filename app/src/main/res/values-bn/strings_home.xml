@@ -107,7 +107,6 @@
     </plurals>
     <string name="sms_scan_saved">%1$dটি সংরক্ষিত</string>
     <string name="sms_scan_time_left">~%1$s বাকি</string>
-    <string name="sms_scan_batch">ব্যাচ %1$d / %2$d</string>
     <string name="sms_scan_processing">প্রক্রিয়া হচ্ছে...</string>
     <string name="sms_scan_completed">স্ক্যান সফলভাবে সম্পন্ন হয়েছে!</string>
     <string name="sms_scan_failed">স্ক্যান ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</string>

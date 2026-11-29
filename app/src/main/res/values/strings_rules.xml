@@ -9,10 +9,10 @@
     <string name="applock_subtitle">Authenticate to access your expense data</string>
     <string name="applock_unlock">Unlock</string>
     <string name="applock_no_screen_lock_notice">App Lock needs a screen lock. Add one in device settings.</string>
-    <string name="applock_protected_immediate">Your data is protected with immediate locking</string>
+    <string name="applock_protected_immediate">Locks as soon as you leave the app</string>
     <plurals name="applock_protected_timeout">
-        <item quantity="one">Your data is protected with %1$d minute timeout</item>
-        <item quantity="other">Your data is protected with %1$d minute timeout</item>
+        <item quantity="one">Locks %1$d minute after you leave the app</item>
+        <item quantity="other">Locks %1$d minutes after you leave the app</item>
     </plurals>
     <string name="applock_auth_failed">Authentication failed. Please try again.</string>
 
@@ -44,7 +44,7 @@
     <string name="unrecognized_title">Unrecognized SMS</string>
     <string name="unrecognized_back">Back</string>
     <string name="unrecognized_header_title">Unrecognized bank messages</string>
-    <string name="unrecognized_header_body">These messages from potential banks couldn\'t be automatically parsed. Help improve PennyWise by reporting them so we can add support for more banks.</string>
+    <string name="unrecognized_header_body">PennyWise couldn\'t read these messages from possible banks. Report them to help add support for more banks.</string>
     <string name="unrecognized_show_reported">Show reported</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d new</item>
@@ -57,7 +57,7 @@
     <string name="unrecognized_empty_title">All messages recognized</string>
     <string name="unrecognized_empty_body">No unrecognized bank messages found</string>
     <string name="unrecognized_delete_title">Delete message</string>
-    <string name="unrecognized_delete_body">Are you sure you want to delete this unrecognized message? This action cannot be undone.</string>
+    <string name="unrecognized_delete_body">Delete this message from the list? This can\'t be undone.</string>
     <string name="unrecognized_delete">Delete</string>
     <string name="unrecognized_cancel">Cancel</string>
     <string name="unrecognized_reported_badge">Reported</string>
@@ -75,7 +75,7 @@
     <string name="import_statement_loading_body">Reading the statement and checking for duplicates</string>
     <string name="import_statement_complete">Import complete</string>
     <string name="import_statement_result_imported">Transactions imported</string>
-    <string name="import_statement_result_enriched">Transactions enriched</string>
+    <string name="import_statement_result_enriched">Details added to existing</string>
     <string name="import_statement_result_total_parsed">Rows in the statement</string>
     <string name="import_statement_result_duplicates">Duplicates skipped: %1$d</string>
     <string name="import_statement_result_exact">Exact re-imports</string>
@@ -443,8 +443,8 @@
         <item quantity="other">%1$d already existed.</item>
     </plurals>
     <plurals name="rules_import_collapsed">
-        <item quantity="one">%1$d repeated name in the file was collapsed.</item>
-        <item quantity="other">%1$d repeated names in the file were collapsed.</item>
+        <item quantity="one">%1$d name appeared more than once in the file and was imported once.</item>
+        <item quantity="other">%1$d names appeared more than once in the file and were imported once.</item>
     </plurals>
     <string name="rules_import_failed">Import failed.</string>
 
@@ -481,7 +481,7 @@
     <string name="rules_batch_result_updated">Transactions updated: %1$d</string>
     <string name="rules_batch_result_blocked">Transactions blocked: %1$d</string>
     <string name="rules_batch_result_errors">Errors: %1$d</string>
-    <string name="rules_batch_apply_uncategorized">Uncategorized</string>
+    <string name="rules_batch_apply_uncategorized">Uncategorized only</string>
     <string name="rules_batch_apply_all">Apply all</string>
     <string name="rules_batch_preview">Preview</string>
     <!-- ══ Create / edit rule ══ -->

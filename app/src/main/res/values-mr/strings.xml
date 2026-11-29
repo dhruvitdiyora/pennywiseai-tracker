@@ -286,12 +286,10 @@
     <string name="people_archive">संग्रहित करा</string>
     <string name="people_delete">हटवा</string>
     <string name="people_archived">संग्रहित संपर्क</string>
-    <string name="people_active_records">%1$d सक्रिय नोंदी</string>
     <string name="people_details">संपर्क तपशील</string>
     <string name="people_balance">उघडी शिल्लक</string>
     <string name="people_no_open_balance">सध्या कोणत्याही बाजूने काहीही देणे नाही.</string>
     <string name="people_records">उसने दिल्या-घेतल्याचा इतिहास</string>
-    <string name="people_record_count">%1$d नोंदी</string>
     <string name="people_no_records">अद्याप नोंदी नाहीत</string>
     <string name="people_no_records_description">या व्यक्तीची खातेवही सुरू करण्यासाठी उसने देण्याची किंवा घेण्याची नोंद जोडा.</string>
     <string name="people_not_found">व्यक्ती सापडली नाही</string>
@@ -435,7 +433,6 @@
     <string name="category_delete_checking">ही श्रेणी कुठे वापरली आहे ते तपासत आहे…</string>
     <string name="category_delete_check_failed">श्रेणीचा वापर लोड करता आला नाही. रद्द करून पुन्हा प्रयत्न करा.</string>
     <string name="category_delete_unused_body">ही श्रेणी सध्याच्या कोणत्याही नोंदीत वापरलेली नाही. ती हटवणे पूर्ववत करता येणार नाही.</string>
-    <string name="category_delete_used_body">ही श्रेणी %1$d जोडलेल्या नोंदींमध्ये वापरली आहे:</string>
     <string name="category_delete_replacement_requirement">त्याच प्रकारची श्रेणी निवडा. ही श्रेणी हटवण्यापूर्वी प्रत्येक जोडलेली नोंद तिच्यात हलवली जाईल.</string>
     <string name="category_delete_choose_replacement">बदली निवडा</string>
     <string name="category_delete_replacement_title">नोंदी येथे हलवा</string>
@@ -558,9 +555,7 @@
     <string name="budget_detail_missing_title">बजेट उपलब्ध नाही</string>
     <string name="budget_detail_missing_description">हे बजेट कदाचित हटवले गेले असेल किंवा आता सक्रिय नसेल.</string>
     <string name="budget_detail_categories">श्रेणी तपशील</string>
-    <string name="budget_detail_categories_subtitle">%1$d ट्रॅक केलेल्या श्रेणी</string>
     <string name="budget_detail_transactions">जुळणारे व्यवहार</string>
-    <string name="budget_detail_transactions_count">या कालावधीत %1$d व्यवहार</string>
     <string name="budget_detail_transactions_empty_subtitle">या कालावधीत कोणतीही हालचाल नाही</string>
     <string name="budget_detail_no_transactions">निवडलेल्या कालावधीत कोणताही व्यवहार या बजेटशी जुळला नाही.</string>
     <string name="budget_detail_transaction_disclosure">ओळी संपूर्ण व्यवहार दाखवतात. विभाजित व्यवहारांमध्ये फक्त जुळणारा भाग बजेटच्या एकूण रकमेत मोजला जातो.</string>

@@ -286,12 +286,10 @@
     <string name="people_archive">ఆర్కైవ్ చేయండి</string>
     <string name="people_delete">తొలగించండి</string>
     <string name="people_archived">ఆర్కైవ్ చేసిన పరిచయం</string>
-    <string name="people_active_records">%1$d సక్రియ రికార్డులు</string>
     <string name="people_details">పరిచయ వివరాలు</string>
     <string name="people_balance">మిగిలిన బ్యాలెన్స్</string>
     <string name="people_no_open_balance">ప్రస్తుతం ఏ వైపు నుండీ బాకీ లేదు.</string>
     <string name="people_records">అప్పు ఇచ్చిన &amp; తీసుకున్న చరిత్ర</string>
-    <string name="people_record_count">%1$d రికార్డులు</string>
     <string name="people_no_records">ఇంకా రికార్డులు లేవు</string>
     <string name="people_no_records_description">ఈ వ్యక్తి లెడ్జర్‌ను ప్రారంభించడానికి అప్పు ఇచ్చిన లేదా తీసుకున్న ఎంట్రీని జోడించండి.</string>
     <string name="people_not_found">వ్యక్తి కనబడలేదు</string>
@@ -435,7 +433,6 @@
     <string name="category_delete_checking">ఈ వర్గం ఎక్కడ ఉపయోగించబడిందో తనిఖీ చేస్తోంది…</string>
     <string name="category_delete_check_failed">వర్గ వినియోగాన్ని లోడ్ చేయలేకపోయాము. రద్దు చేసి మళ్ళీ ప్రయత్నించండి.</string>
     <string name="category_delete_unused_body">ఈ వర్గం ప్రస్తుత రికార్డులలో దేనిలోనూ ఉపయోగించబడలేదు. తొలగింపును రద్దు చేయలేరు.</string>
-    <string name="category_delete_used_body">ఈ వర్గం %1$d లింక్ చేసిన రికార్డులలో ఉపయోగించబడింది:</string>
     <string name="category_delete_replacement_requirement">అదే రకమైన వర్గాన్ని ఎంచుకోండి. ఈ వర్గాన్ని తొలగించే ముందు ప్రతి లింక్ చేసిన రికార్డు దానికి తరలించబడుతుంది.</string>
     <string name="category_delete_choose_replacement">ప్రత్యామ్నాయాన్ని ఎంచుకోండి</string>
     <string name="category_delete_replacement_title">రికార్డులను ఇక్కడికి తరలించండి</string>
@@ -558,9 +555,7 @@
     <string name="budget_detail_missing_title">బడ్జెట్ అందుబాటులో లేదు</string>
     <string name="budget_detail_missing_description">ఈ బడ్జెట్ తొలగించబడి ఉండవచ్చు లేదా ఇక సక్రియంగా లేదు.</string>
     <string name="budget_detail_categories">వర్గాల వివరణ</string>
-    <string name="budget_detail_categories_subtitle">%1$d ట్రాక్ చేసిన వర్గాలు</string>
     <string name="budget_detail_transactions">సరిపోలే లావాదేవీలు</string>
-    <string name="budget_detail_transactions_count">ఈ వ్యవధిలో %1$d లావాదేవీలు</string>
     <string name="budget_detail_transactions_empty_subtitle">ఈ వ్యవధిలో కార్యాచరణ లేదు</string>
     <string name="budget_detail_no_transactions">ఎంచుకున్న వ్యవధిలో ఏ లావాదేవీ ఈ బడ్జెట్‌కు సరిపోలలేదు.</string>
     <string name="budget_detail_transaction_disclosure">వరుసలు పూర్తి లావాదేవీలను చూపిస్తాయి. విభజించిన లావాదేవీలలో సరిపోలే భాగం మాత్రమే బడ్జెట్ మొత్తానికి లెక్కించబడుతుంది.</string>

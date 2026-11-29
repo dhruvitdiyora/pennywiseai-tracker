@@ -216,7 +216,7 @@
     <string name="lend_borrow_empty_body">Track money you lend or borrow, even when it was not imported from a bank message.</string>
     <string name="lend_borrow_add">Add entry</string>
     <string name="lend_borrow_entry_title">Add lend or borrow</string>
-    <string name="lend_borrow_entry_description">This also creates a linked transaction so loan history and the transaction ledger stay in sync.</string>
+    <string name="lend_borrow_entry_description">This also adds it to your transactions.</string>
     <string name="lend_borrow_entry_person">Person</string>
     <string name="lend_borrow_entry_person_placeholder">Who is this with?</string>
     <string name="lend_borrow_entry_direction">Direction</string>
@@ -273,7 +273,7 @@
     <string name="data_privacy_records_title">Financial records</string>
     <string name="data_privacy_records_body">Transactions, accounts, categories, budgets, contacts, preferences, and receipt images remain in app-private storage.</string>
     <string name="data_privacy_messages_title">Bank message processing</string>
-    <string name="data_privacy_messages_body">Supported SMS and bank notifications are parsed on-device to create transactions.</string>
+    <string name="data_privacy_messages_body">Supported SMS and bank notifications are read on your phone to create transactions.</string>
     <string name="data_privacy_ai_title">AI assistance</string>
     <string name="data_privacy_ai_body">The optional AI model is downloaded to your device and runs locally.</string>
     <string name="data_privacy_access_section">Optional access</string>
@@ -297,12 +297,18 @@
     <string name="people_archive">Archive</string>
     <string name="people_delete">Delete</string>
     <string name="people_archived">Archived contact</string>
-    <string name="people_active_records">%1$d active records</string>
+    <plurals name="people_open_loans">
+        <item quantity="one">%1$d open loan</item>
+        <item quantity="other">%1$d open loans</item>
+    </plurals>
     <string name="people_details">Contact details</string>
     <string name="people_balance">Open balance</string>
     <string name="people_no_open_balance">Nothing is currently owed in either direction.</string>
     <string name="people_records">Lend &amp; borrow history</string>
-    <string name="people_record_count">%1$d records</string>
+    <plurals name="people_records_total">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
     <string name="people_no_records">No records yet</string>
     <string name="people_no_records_description">Add a lend or borrow entry to start this person’s ledger.</string>
     <string name="people_not_found">Person not found</string>
@@ -386,7 +392,7 @@
     <string name="manage_accounts_bank_section">Bank accounts</string>
     <string name="manage_accounts_unlinked_cards_section">Unlinked cards</string>
     <string name="manage_accounts_credit_cards_section">Credit cards</string>
-    <string name="manage_accounts_hidden_count">Hidden Accounts (%1$d)</string>
+    <string name="manage_accounts_hidden_count">Hidden accounts (%1$d)</string>
     <string name="manage_accounts_collapse">Collapse</string>
     <string name="manage_accounts_expand">Expand</string>
     <string name="manage_accounts_hidden">Hidden</string>
@@ -455,7 +461,10 @@
     <string name="category_delete_checking">Checking where this category is used…</string>
     <string name="category_delete_check_failed">Category usage could not be loaded. Cancel and try again.</string>
     <string name="category_delete_unused_body">This category is not used by any current records. Deleting it cannot be undone.</string>
-    <string name="category_delete_used_body">This category is used by %1$d linked records:</string>
+    <plurals name="category_delete_used_count">
+        <item quantity="one">This category is used by %1$d linked record:</item>
+        <item quantity="other">This category is used by %1$d linked records:</item>
+    </plurals>
     <string name="category_delete_replacement_requirement">Choose a category of the same type. Every linked record will be moved before this category is deleted.</string>
     <string name="category_delete_choose_replacement">Choose replacement</string>
     <string name="category_delete_replacement_title">Move records to</string>
@@ -531,7 +540,7 @@
     <string name="budget_use_smart_defaults">Use smart defaults</string>
     <string name="budget_create_custom">Create custom budget</string>
     <string name="budget_delete_title">Delete budget?</string>
-    <string name="budget_delete_message">Are you sure you want to delete “%1$s”? This cannot be undone.</string>
+    <string name="budget_delete_message">Delete “%1$s”? This can’t be undone.</string>
     <string name="budget_delete">Delete</string>
     <string name="budget_cancel">Cancel</string>
     <string name="budget_previous_month">Previous month</string>
@@ -578,11 +587,17 @@
     <string name="budget_detail_missing_title">Budget unavailable</string>
     <string name="budget_detail_missing_description">This budget may have been deleted or is no longer active.</string>
     <string name="budget_detail_categories">Category breakdown</string>
-    <string name="budget_detail_categories_subtitle">%1$d tracked categories</string>
+    <plurals name="budget_detail_category_count">
+        <item quantity="one">%1$d tracked category</item>
+        <item quantity="other">%1$d tracked categories</item>
+    </plurals>
     <string name="budget_detail_transactions">Matching transactions</string>
-    <string name="budget_detail_transactions_count">%1$d transactions in this window</string>
-    <string name="budget_detail_transactions_empty_subtitle">No activity in this window</string>
-    <string name="budget_detail_no_transactions">No transactions matched this budget during the selected window.</string>
+    <plurals name="budget_detail_transaction_count">
+        <item quantity="one">%1$d transaction this period</item>
+        <item quantity="other">%1$d transactions this period</item>
+    </plurals>
+    <string name="budget_detail_transactions_empty_subtitle">Nothing this period</string>
+    <string name="budget_detail_no_transactions">No transactions matched this budget in this period.</string>
     <string name="budget_detail_transaction_disclosure">Rows show whole transactions. For split transactions, only the matching portion contributes to the budget total.</string>
     <string name="budget_detail_type_limit">Spending limit</string>
     <string name="budget_detail_type_target">Target</string>
@@ -591,8 +606,8 @@
     <string name="budget_detail_period_monthly">Monthly</string>
     <string name="budget_detail_period_custom">Custom period</string>
     <string name="budget_detail_window">%1$s – %2$s</string>
-    <string name="budget_detail_live">Live window</string>
-    <string name="budget_detail_frozen">Completed window</string>
+    <string name="budget_detail_live">In progress</string>
+    <string name="budget_detail_frozen">Finished</string>
     <string name="budget_detail_spent_of">of %1$s budget</string>
     <string name="add_screen_title">Add new</string>
     <string name="add_navigate_back">Back</string>

@@ -27,14 +27,14 @@ import com.pennywiseai.tracker.data.repository.BudgetCategorySpending
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
-import java.math.BigDecimal
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.math.BigDecimal
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -107,7 +107,7 @@ class BudgetGroupsOverviewCardVisualTest {
         composeTestRule.onNodeWithText("Edit").performClick()
 
         openMenu()
-        composeTestRule.onNodeWithText("View this period history").performClick()
+        composeTestRule.onNodeWithText("View this period's history").performClick()
 
         openMenu()
         composeTestRule.onNodeWithText("Move down").performClick()

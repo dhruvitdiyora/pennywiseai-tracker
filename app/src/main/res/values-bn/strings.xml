@@ -286,12 +286,10 @@
     <string name="people_archive">আর্কাইভ করুন</string>
     <string name="people_delete">মুছুন</string>
     <string name="people_archived">আর্কাইভ করা পরিচিতি</string>
-    <string name="people_active_records">%1$dটি সক্রিয় রেকর্ড</string>
     <string name="people_details">পরিচিতির বিবরণ</string>
     <string name="people_balance">খোলা ব্যালেন্স</string>
     <string name="people_no_open_balance">বর্তমানে কোনো দিকেই কিছু দেনা নেই।</string>
     <string name="people_records">ধার দেওয়া ও নেওয়ার ইতিহাস</string>
-    <string name="people_record_count">%1$dটি রেকর্ড</string>
     <string name="people_no_records">এখনও কোনো রেকর্ড নেই</string>
     <string name="people_no_records_description">এই ব্যক্তির খাতা শুরু করতে ধার দেওয়া বা নেওয়ার এন্ট্রি যোগ করুন।</string>
     <string name="people_not_found">ব্যক্তিকে পাওয়া যায়নি</string>
@@ -435,7 +433,6 @@
     <string name="category_delete_checking">এই বিভাগটি কোথায় ব্যবহৃত হয়েছে দেখা হচ্ছে…</string>
     <string name="category_delete_check_failed">বিভাগের ব্যবহার লোড করা যায়নি। বাতিল করে আবার চেষ্টা করুন।</string>
     <string name="category_delete_unused_body">এই বিভাগটি বর্তমান কোনো রেকর্ডে ব্যবহৃত হয়নি। মুছলে তা ফেরানো যাবে না।</string>
-    <string name="category_delete_used_body">এই বিভাগটি %1$dটি সংযুক্ত রেকর্ডে ব্যবহৃত হয়েছে:</string>
     <string name="category_delete_replacement_requirement">একই ধরনের একটি বিভাগ বেছে নিন। এই বিভাগ মোছার আগে প্রতিটি সংযুক্ত রেকর্ড সেখানে সরানো হবে।</string>
     <string name="category_delete_choose_replacement">বিকল্প বেছে নিন</string>
     <string name="category_delete_replacement_title">রেকর্ড এখানে সরান</string>
@@ -558,9 +555,7 @@
     <string name="budget_detail_missing_title">বাজেট পাওয়া যাচ্ছে না</string>
     <string name="budget_detail_missing_description">এই বাজেটটি হয়তো মুছে ফেলা হয়েছে বা আর সক্রিয় নেই।</string>
     <string name="budget_detail_categories">বিভাগ অনুযায়ী বিভাজন</string>
-    <string name="budget_detail_categories_subtitle">%1$dটি ট্র্যাক করা বিভাগ</string>
     <string name="budget_detail_transactions">মিলে যাওয়া লেনদেন</string>
-    <string name="budget_detail_transactions_count">এই সময়ে %1$dটি লেনদেন</string>
     <string name="budget_detail_transactions_empty_subtitle">এই সময়ে কোনো কার্যকলাপ নেই</string>
     <string name="budget_detail_no_transactions">নির্বাচিত সময়ে কোনো লেনদেন এই বাজেটের সঙ্গে মেলেনি।</string>
     <string name="budget_detail_transaction_disclosure">সারিগুলো পুরো লেনদেন দেখায়। বিভক্ত লেনদেনে শুধু মিলে যাওয়া অংশই বাজেটের মোটে যোগ হয়।</string>
