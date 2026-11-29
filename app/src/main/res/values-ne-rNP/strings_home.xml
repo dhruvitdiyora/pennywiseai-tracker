@@ -118,7 +118,6 @@
     <string name="sms_scan_saved">%1$d सुरक्षित भयो</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">~%1$s बाँकी</string>
-    <string name="sms_scan_batch">ब्याच %2$d मध्ये %1$d</string>
     <string name="sms_scan_processing">प्रक्रिया हुँदैछ...</string>
     <string name="sms_scan_completed">स्क्यान सफलतापूर्वक सम्पन्न भयो!</string>
     <string name="sms_scan_failed">स्क्यान असफल भयो। कृपया फेरि प्रयास गर्नुहोस्।</string>

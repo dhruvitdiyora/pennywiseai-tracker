@@ -118,7 +118,6 @@
     <string name="sms_scan_saved">%1$d सहेजे गए</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">~%1$s बचे हैं</string>
-    <string name="sms_scan_batch">बॅच %2$d में से %1$d</string>
     <string name="sms_scan_processing">प्रोसेस हो रहा है...</string>
     <string name="sms_scan_completed">स्कैन सफलतापूर्वक पूरा हुआ!</string>
     <string name="sms_scan_failed">स्कैन विफल। कृपया पुनः प्रयास करें।</string>

@@ -117,7 +117,6 @@
     <string name="sms_scan_saved">%1$d guardadas</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">Faltan ~%1$s</string>
-    <string name="sms_scan_batch">Lote %1$d de %2$d</string>
     <string name="sms_scan_processing">Procesando…</string>
     <string name="sms_scan_completed">¡Escaneo completado!</string>
     <string name="sms_scan_failed">El escaneo falló. Inténtalo de nuevo.</string>

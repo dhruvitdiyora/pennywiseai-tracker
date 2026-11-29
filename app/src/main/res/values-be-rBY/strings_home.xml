@@ -128,7 +128,6 @@
     <string name="sms_scan_saved">Захавана: %1$d</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">Засталося ~%1$s</string>
-    <string name="sms_scan_batch">Партыя %1$d з %2$d</string>
     <string name="sms_scan_processing">Апрацоўка...</string>
     <string name="sms_scan_completed">Сканаванне паспяхова завершана!</string>
     <string name="sms_scan_failed">Не ўдалося прасканаваць. Паспрабуйце зноў.</string>

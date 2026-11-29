@@ -141,7 +141,6 @@
     <string name="sms_scan_saved">تم حفظ %1$d</string>
     <!-- %1$s is a duration such as "2m 5s" -->
     <string name="sms_scan_time_left">يتبقى نحو %1$s</string>
-    <string name="sms_scan_batch">الدفعة %1$d من %2$d</string>
     <string name="sms_scan_processing">جارٍ المعالجة...</string>
     <string name="sms_scan_completed">اكتمل الفحص بنجاح!</string>
     <string name="sms_scan_failed">فشل الفحص. يرجى المحاولة مرة أخرى.</string>
