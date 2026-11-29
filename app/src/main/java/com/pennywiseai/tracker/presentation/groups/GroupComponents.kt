@@ -67,6 +67,8 @@ import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
+import com.pennywiseai.tracker.ui.theme.indigo_dark
+import com.pennywiseai.tracker.ui.theme.indigo_light
 import com.pennywiseai.tracker.ui.theme.investment
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -174,10 +176,11 @@ internal fun GroupSummaryCard(
                     )
                 }
             }
+            // A tonal pastel like the Expenses / Income tiles beside it (#302).
             IconTile(
                 icon = Iconax.Folder2,
-                containerColor = scheme.surfaceContainerHighest,
-                contentColor = scheme.onSurfaceVariant,
+                containerColor = indigo_light,
+                contentColor = indigo_dark,
                 size = Dimensions.Icon.list,
                 glyphSize = Dimensions.Icon.inline,
             )

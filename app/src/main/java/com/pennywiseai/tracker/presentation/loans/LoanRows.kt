@@ -59,6 +59,8 @@ import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.neutralDiscFill
+import com.pennywiseai.tracker.ui.components.cards.neutralDiscInk
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.parseProfileColor
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
@@ -75,7 +77,6 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.format.FormatStyle
 
 /**
  * The colour a loan direction reads in everywhere on the lend & borrow
@@ -176,14 +177,14 @@ internal fun LoanAvatarStack(
                     .background(surface, CircleShape)
                     .padding(ring)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(neutralDiscFill()),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = stringResource(R.string.loans_avatar_more, extra),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = neutralDiscInk(),
                     maxLines = 1,
                 )
             }

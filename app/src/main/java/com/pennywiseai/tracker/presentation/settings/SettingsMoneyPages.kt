@@ -273,9 +273,10 @@ internal fun PlanningPage(
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
+            // A pastel pair like its neighbours, not the palette's grey container (#302).
             icon = Iconax.Folder2,
-            iconBgColor = MaterialTheme.colorScheme.secondaryContainer,
-            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+            iconBgColor = indigo_light,
+            iconTint = indigo_dark,
             title = stringResource(R.string.settings_transaction_groups_title),
             subtitle = stringResource(R.string.settings_transaction_groups_subtitle),
             onClick = { onNavigate(TransactionGroups) },

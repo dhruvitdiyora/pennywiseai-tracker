@@ -119,6 +119,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.grey_dark
+import com.pennywiseai.tracker.ui.theme.grey_light
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.loan
 import com.pennywiseai.tracker.ui.theme.spending
@@ -126,7 +128,6 @@ import com.pennywiseai.tracker.ui.theme.warning
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
-import java.time.format.FormatStyle
 
 /*
  * The read-only body of the Transaction Detail screen, Cashiro-style: one
@@ -667,14 +668,16 @@ private fun TxnReceiptSmsSection(smsBody: String) {
     }
 }
 
-/** The neutral leading tile of a row. */
+/**
+ * The neutral leading tile of a row: the fixed grey tonal pair, so it is a light disc
+ * in every light palette (a grey palette's secondaryContainer is a dark slab, #302).
+ */
 @Composable
 private fun TxnDetailIcon(icon: ImageVector) {
-    val scheme = MaterialTheme.colorScheme
     IconTile(
         icon = icon,
-        containerColor = scheme.secondaryContainer,
-        contentColor = scheme.onSecondaryContainer,
+        containerColor = grey_light,
+        contentColor = grey_dark,
         size = Dimensions.Icon.list,
         glyphSize = Dimensions.Icon.inline
     )

@@ -44,6 +44,8 @@ import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.neutralDiscFill
+import com.pennywiseai.tracker.ui.components.cards.neutralDiscInk
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Bag
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
@@ -145,14 +147,14 @@ private fun GlyphCircle(vector: ImageVector, modifier: Modifier, size: Dp, descr
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
+            .background(neutralDiscFill()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = vector,
             contentDescription = description,
             modifier = Modifier.size(Dimensions.Icon.medium),
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            tint = neutralDiscInk(),
         )
     }
 }
