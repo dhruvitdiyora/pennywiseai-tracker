@@ -273,12 +273,10 @@
     <string name="people_archive">आर्काइव करें</string>
     <string name="people_delete">हटाएँ</string>
     <string name="people_archived">आर्काइव किया गया संपर्क</string>
-    <string name="people_active_records">%1$d सक्रिय रिकॉर्ड</string>
     <string name="people_details">संपर्क विवरण</string>
     <string name="people_balance">बकाया बैलेंस</string>
     <string name="people_no_open_balance">अभी किसी भी तरफ़ कुछ बकाया नहीं है।</string>
     <string name="people_records">उधार देने-लेने का इतिहास</string>
-    <string name="people_record_count">%1$d रिकॉर्ड</string>
     <string name="people_no_records">अभी तक कोई रिकॉर्ड नहीं</string>
     <string name="people_no_records_description">इस व्यक्ति की खाता-बही शुरू करने के लिए उधार देने या लेने की एंट्री जोड़ें।</string>
     <string name="people_not_found">व्यक्ति नहीं मिला</string>
@@ -413,7 +411,6 @@
     <string name="category_delete_checking">जाँच हो रही है कि यह श्रेणी कहाँ उपयोग हुई है…</string>
     <string name="category_delete_check_failed">श्रेणी का उपयोग लोड नहीं हो सका। रद्द करके फिर से कोशिश करें।</string>
     <string name="category_delete_unused_body">यह श्रेणी किसी मौजूदा रिकॉर्ड में उपयोग नहीं हुई है। इसे हटाना पूर्ववत नहीं किया जा सकता।</string>
-    <string name="category_delete_used_body">यह श्रेणी %1$d जुड़े रिकॉर्ड में उपयोग हुई है:</string>
     <string name="category_delete_replacement_requirement">उसी प्रकार की एक श्रेणी चुनें। इस श्रेणी को हटाने से पहले हर जुड़ा रिकॉर्ड उसमें ले जाया जाएगा।</string>
     <string name="category_delete_choose_replacement">बदले में श्रेणी चुनें</string>
     <string name="category_delete_replacement_title">रिकॉर्ड यहाँ ले जाएँ</string>
@@ -536,9 +533,7 @@
     <string name="budget_detail_missing_title">बजट उपलब्ध नहीं</string>
     <string name="budget_detail_missing_description">यह बजट शायद हटा दिया गया है या अब सक्रिय नहीं है।</string>
     <string name="budget_detail_categories">श्रेणी विवरण</string>
-    <string name="budget_detail_categories_subtitle">%1$d ट्रैक की गई श्रेणियाँ</string>
     <string name="budget_detail_transactions">मेल खाते लेन-देन</string>
-    <string name="budget_detail_transactions_count">इस अवधि में %1$d लेन-देन</string>
     <string name="budget_detail_transactions_empty_subtitle">इस अवधि में कोई गतिविधि नहीं</string>
     <string name="budget_detail_no_transactions">चुनी गई अवधि में कोई लेन-देन इस बजट से मेल नहीं खाया।</string>
     <string name="budget_detail_transaction_disclosure">पंक्तियाँ पूरे लेन-देन दिखाती हैं। विभाजित लेन-देन में केवल मेल खाने वाला हिस्सा बजट के कुल में जुड़ता है।</string>

@@ -319,8 +319,9 @@ internal fun CategoryDeletionDialog(
 
                 else -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Text(
-                        stringResource(
-                            R.string.category_delete_used_body,
+                        pluralStringResource(
+                            R.plurals.category_delete_used_count,
+                            impact.totalReferences,
                             impact.totalReferences,
                         )
                     )

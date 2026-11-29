@@ -286,12 +286,10 @@
     <string name="people_archive">આર્કાઇવ કરો</string>
     <string name="people_delete">કાઢી નાખો</string>
     <string name="people_archived">આર્કાઇવ કરેલ સંપર્ક</string>
-    <string name="people_active_records">%1$d સક્રિય રેકોર્ડ</string>
     <string name="people_details">સંપર્ક વિગતો</string>
     <string name="people_balance">ખુલ્લું બેલેન્સ</string>
     <string name="people_no_open_balance">હાલ કોઈ પણ તરફથી કંઈ બાકી નથી.</string>
     <string name="people_records">ઉધાર આપવા-લેવાનો ઇતિહાસ</string>
-    <string name="people_record_count">%1$d રેકોર્ડ</string>
     <string name="people_no_records">હજી કોઈ રેકોર્ડ નથી</string>
     <string name="people_no_records_description">આ વ્યક્તિની ખાતાવહી શરૂ કરવા ઉધાર આપવા કે લેવાની એન્ટ્રી ઉમેરો.</string>
     <string name="people_not_found">વ્યક્તિ મળી નહીં</string>
@@ -435,7 +433,6 @@
     <string name="category_delete_checking">આ શ્રેણી ક્યાં વપરાઈ છે તે તપાસી રહ્યાં છીએ…</string>
     <string name="category_delete_check_failed">શ્રેણીનો ઉપયોગ લોડ થઈ શક્યો નહીં. રદ કરીને ફરી પ્રયાસ કરો.</string>
     <string name="category_delete_unused_body">આ શ્રેણી હાલના કોઈ રેકોર્ડમાં વપરાઈ નથી. તેને કાઢી નાખવું પાછું ફેરવી શકાતું નથી.</string>
-    <string name="category_delete_used_body">આ શ્રેણી %1$d જોડાયેલા રેકોર્ડમાં વપરાઈ છે:</string>
     <string name="category_delete_replacement_requirement">એ જ પ્રકારની શ્રેણી પસંદ કરો. આ શ્રેણી કાઢી નાખતા પહેલાં દરેક જોડાયેલો રેકોર્ડ તેમાં ખસેડાશે.</string>
     <string name="category_delete_choose_replacement">બદલી પસંદ કરો</string>
     <string name="category_delete_replacement_title">રેકોર્ડ અહીં ખસેડો</string>
@@ -558,9 +555,7 @@
     <string name="budget_detail_missing_title">બજેટ ઉપલબ્ધ નથી</string>
     <string name="budget_detail_missing_description">આ બજેટ કદાચ કાઢી નખાયું છે અથવા હવે સક્રિય નથી.</string>
     <string name="budget_detail_categories">શ્રેણી વિગત</string>
-    <string name="budget_detail_categories_subtitle">%1$d ટ્રૅક થતી શ્રેણીઓ</string>
     <string name="budget_detail_transactions">મેળ ખાતા વ્યવહારો</string>
-    <string name="budget_detail_transactions_count">આ સમયગાળામાં %1$d વ્યવહારો</string>
     <string name="budget_detail_transactions_empty_subtitle">આ સમયગાળામાં કોઈ પ્રવૃત્તિ નથી</string>
     <string name="budget_detail_no_transactions">પસંદ કરેલા સમયગાળામાં કોઈ વ્યવહાર આ બજેટ સાથે મેળ ખાતો નથી.</string>
     <string name="budget_detail_transaction_disclosure">હરોળો આખા વ્યવહારો બતાવે છે. વિભાજિત વ્યવહારોમાં ફક્ત મેળ ખાતો ભાગ જ બજેટના કુલમાં ગણાય છે.</string>

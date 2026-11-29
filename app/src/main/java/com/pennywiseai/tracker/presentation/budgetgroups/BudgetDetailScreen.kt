@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -221,8 +222,9 @@ internal fun BudgetDetailContent(
             item {
                 SectionHeaderV2(
                     title = stringResource(R.string.budget_detail_categories),
-                    subtitle = stringResource(
-                        R.string.budget_detail_categories_subtitle,
+                    subtitle = pluralStringResource(
+                        R.plurals.budget_detail_category_count,
+                        groupSpending.categorySpending.size,
                         groupSpending.categorySpending.size,
                     ),
                 )
@@ -241,7 +243,7 @@ internal fun BudgetDetailContent(
                 subtitle = if (transactions.isEmpty()) {
                     stringResource(R.string.budget_detail_transactions_empty_subtitle)
                 } else {
-                    stringResource(R.string.budget_detail_transactions_count, transactions.size)
+                    pluralStringResource(R.plurals.budget_detail_transaction_count, transactions.size, transactions.size)
                 },
             )
         }
