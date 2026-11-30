@@ -258,7 +258,7 @@ internal data class BarFrame(
                     isYearly -> point.timestamp.format(DateTimeFormatter.ofPattern("yyyy"))
                     isMonthly && spansMultipleYears -> point.timestamp.format(AppDates.pattern("MMM yy"))
                     isMonthly -> point.timestamp.format(AppDates.pattern("MMM"))
-                    else -> point.timestamp.format(AppDates.pattern("dd MMM"))
+                    else -> point.timestamp.format(AppDates.dayMonthFormatter())
                 }
                 Bar(key = point.timestamp, label = label, value = point.balance.toDouble())
             }

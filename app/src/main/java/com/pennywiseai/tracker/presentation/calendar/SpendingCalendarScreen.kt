@@ -262,7 +262,12 @@ private fun MonthSummary(state: SpendingCalendarUiState, currency: String, onDay
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 SummaryFigure(
-                    label = stringResource(R.string.calendar_summary_spent),
+                    // Names the calendar month shown: "this month" read as the budget
+                    // cycle that Insights and Transactions use (#410).
+                    label = stringResource(
+                        R.string.calendar_summary_spent,
+                        state.month.format(AppDates.pattern("MMMM")),
+                    ),
                     value = format(total),
                     modifier = Modifier.weight(1f),
                 )

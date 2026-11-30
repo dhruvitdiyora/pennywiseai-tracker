@@ -11,7 +11,7 @@
     </plurals>
     <string name="txn_export_total_transactions">Total transactions:</string>
     <string name="txn_export_date_range">Date range:</string>
-    <string name="txn_export_date_range_value">%1$s - %2$s</string>
+    <string name="txn_export_date_range_value">%1$s – %2$s</string>
     <plurals name="txn_export_success_message">
         <item quantity="one">Exported %1$d transaction</item>
         <item quantity="other">Exported %1$d transactions</item>

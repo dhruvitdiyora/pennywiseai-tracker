@@ -14,7 +14,8 @@
     <string name="calendar_legend_less">Spent less</string>
     <string name="calendar_legend_more">Spent more</string>
     <!-- Month summary under the grid; figures are in the currency the grid shows. -->
-    <string name="calendar_summary_spent">Spent this month</string>
+    <!-- %1$s is the month shown, e.g. "November" -->
+    <string name="calendar_summary_spent">Spent in %1$s</string>
     <string name="calendar_summary_days">Days with spending</string>
     <!-- %1$d days with spending, %2$d days in the month -->
     <string name="calendar_summary_days_value">%1$d of %2$d</string>

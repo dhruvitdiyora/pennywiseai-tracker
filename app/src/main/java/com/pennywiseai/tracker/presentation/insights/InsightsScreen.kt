@@ -422,10 +422,12 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                     )
                 }
                 Text(
-                    text = cycle.end.format(AppDates.pattern("MMM")),
+                    text = if (current) stringResource(R.string.insights_cycle_now) else cycle.end.format(AppDates.pattern("MMM")),
                     style = PennyWiseText.chartLabel,
                     color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
+                // The current cycle is "This cycle", as in the card's title: a month
+                // name for a cycle still running read as the next month (#410).
                 )
             }
         }

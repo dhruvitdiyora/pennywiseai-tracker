@@ -281,7 +281,7 @@ private fun savingsCard(reviews: List<PeriodReview>, c: CurrencyReview, details:
             points = trend.mapIndexed { i, point ->
                 ShareChartPoint(
                     label = when (review.range.kind) {
-                        ReviewKind.WEEK -> point.start.format(AppDates.pattern("d MMM"))
+                        ReviewKind.WEEK -> point.start.format(AppDates.dayMonthFormatter())
                         ReviewKind.MONTH ->
                             (if (isCalendarMonth(point.start, point.end)) point.start else point.end).format(AppDates.pattern("MMM"))
                         ReviewKind.YEAR -> point.start.year.toString()

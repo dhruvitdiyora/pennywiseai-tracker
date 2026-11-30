@@ -17,12 +17,12 @@ object DateRangeUtils {
      * @param startDate The start date of the range
      * @param endDate The end date of the range
      * @param formatter Optional custom formatter (defaults to "MMM d" pattern)
-     * @return Formatted string like "Jan 1 - Jan 31" or "Dec 25 - Jan 5"
+     * @return Formatted string like "Jan 1 – Jan 31" or "Dec 25 – Jan 5"
      *
      * Example:
      * ```
      * formatDateRange(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 31))
-     * // Returns: "Jan 1 - Jan 31"
+     * // Returns: "Jan 1 – Jan 31"
      * ```
      */
     fun formatDateRange(
@@ -30,7 +30,8 @@ object DateRangeUtils {
         endDate: LocalDate,
         formatter: DateTimeFormatter = defaultFormatter
     ): String {
-        return "${startDate.format(formatter)} - ${endDate.format(formatter)}"
+        // An en dash, as every other range in the app (Card bills, Budgets, Planning) (#410).
+        return "${startDate.format(formatter)} – ${endDate.format(formatter)}"
     }
 
     /**
