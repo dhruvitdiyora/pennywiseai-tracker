@@ -47,6 +47,8 @@ import com.pennywiseai.tracker.domain.spending.EmiSchedule
 import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.pennyWiseOnSelectedTileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseSelectedTileColor
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -394,15 +396,14 @@ private fun OptionCard(
     GlassCard(
         modifier = modifier,
         shape = RoundedCornerShape(Dimensions.CornerRadius.card),
-        tint = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-        rimColor = if (selected) MaterialTheme.colorScheme.primary else null,
+        tint = if (selected) pennyWiseSelectedTileColor() else MaterialTheme.colorScheme.surfaceContainerLow,
         onClick = onClick,
         contentPadding = Dimensions.Padding.cardCompact,
     ) {
         Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        // On the selected card's primaryContainer tint, onSurfaceVariant is
-        // pale-on-pale in dark theme; follow the container's own colour.
-        val lineColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+        // On the selected card's tonal tint, onSurfaceVariant is pale-on-pale in
+        // dark theme; follow the container's own colour.
+        val lineColor = if (selected) pennyWiseOnSelectedTileColor() else MaterialTheme.colorScheme.onSurfaceVariant
         lines.forEach { line ->
             Text(text = line, style = MaterialTheme.typography.bodySmall, color = lineColor)
         }

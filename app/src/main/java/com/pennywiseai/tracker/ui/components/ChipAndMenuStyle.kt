@@ -125,6 +125,18 @@ val pennyWiseFabContentColor: Color
     @Composable get() = MaterialTheme.colorScheme.onSecondaryContainer
 
 /**
+ * The fill of a selected tile or choice card (an account, a loan event, a currency):
+ * the selected-chip role, with no outline. A primary rim drew a hard white (or black)
+ * ring in the grey palettes, unlike the calm chips beside it (#427).
+ */
+@Composable
+fun pennyWiseSelectedTileColor(): Color = MaterialTheme.colorScheme.secondaryContainer
+
+/** Text and icons on [pennyWiseSelectedTileColor]. */
+@Composable
+fun pennyWiseOnSelectedTileColor(): Color = MaterialTheme.colorScheme.onSecondaryContainer
+
+/**
  * Colours for a full-width call to action (Share, Settle, Pay, Apply…). A solid
  * `primary` slab across the screen is pure white in dark and pure black in light
  * under a monochrome palette; the tonal fill keeps the action clear without the
