@@ -28,18 +28,37 @@ fun achievementDescription(id: AchievementId, threshold: Int): String {
     }
 }
 
-/** The tier earned, or while locked the first one: what the badge stands for. */
+/** What the tier at [threshold] asks for, said as a goal: "Reach 1 goal" (#422). */
 @Composable
-fun achievementDescription(a: Achievement): String = achievementDescription(a.id, a.threshold)
+fun achievementGoal(id: AchievementId, threshold: Int): String {
+    val n = formatCount(threshold)
+    return when (id) {
+        AchievementId.TRACKED -> pluralStringResource(R.plurals.achievement_tracked_goal, threshold, n)
+        AchievementId.STREAK -> pluralStringResource(R.plurals.achievement_streak_goal, threshold, n)
+        AchievementId.GOALS_REACHED -> pluralStringResource(R.plurals.achievement_goals_reached_goal, threshold, n)
+    }
+}
+
+/**
+ * The tier earned, said as done; while locked, the first tier said as a goal, so an
+ * unearned badge never reads as if it were earned (#422).
+ */
+@Composable
+fun achievementDescription(a: Achievement): String =
+    if (a.earned) achievementDescription(a.id, a.threshold) else achievementGoal(a.id, a.threshold)
 
 /** "Tier 2 of 4"; null for an achievement with a single tier. */
 @Composable
 fun tierLabel(a: Achievement): String? =
     if (a.maxTier > 1 && a.earned) stringResource(R.string.achievements_tier, a.tier, a.maxTier) else null
 
-/** "120 / 500". */
+/** "120 / 500", or "Next tier: 4,888 / 5,000" under a tier already earned (#422). */
 @Composable
 fun progressLabel(a: Achievement): String? {
     val next = a.nextThreshold ?: return null
-    return stringResource(R.string.achievements_progress, formatCount(a.progress.coerceAtMost(next)), formatCount(next))
+    return stringResource(
+        if (a.earned) R.string.achievements_progress_next else R.string.achievements_progress,
+        formatCount(a.progress.coerceAtMost(next)),
+        formatCount(next),
+    )
 }

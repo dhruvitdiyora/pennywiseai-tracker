@@ -28,5 +28,5 @@
     <!-- Same, for a plan with no account. %1$s = the date it was added. -->
     <string name="subscriptions_identity_added">Added %1$s</string>
     <!-- Under the cost tiles when income plans exist: what they bring in, kept out of the cost. %1$s = amount(s) per month. -->
-    <string name="subscriptions_income_note">Income plans, not in the cost: %1$s a month</string>
+    <string name="subscriptions_income_note">Income plans (not counted): %1$s a month</string>
 </resources>

@@ -145,7 +145,7 @@ class ManageAccountCardScreenshotTest {
         )
 
         composeTestRule
-            .onNodeWithText("Set a credit limit to see available credit and utilisation")
+            .onNodeWithText("Add the card's credit limit to see how much credit is left")
             .assertIsDisplayed()
         composeTestRule.onNodeWithText("Available").assertDoesNotExist()
         composeTestRule.onNodeWithText("Credit limit").assertDoesNotExist()
