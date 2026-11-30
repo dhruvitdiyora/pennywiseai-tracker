@@ -119,4 +119,12 @@ class CardStatementsTest {
         val statements = CardStatementCycles.build(card(), transactions, today)
         assertEquals(statements.past.last().periodStart, from)
     }
+
+    @Test
+    fun `a cycle with nothing charged or paid is empty`() {
+        val statements = CardStatementCycles.build(card(), transactions, today)
+        val oldest = statements.past.last()
+        assertTrue(oldest.isEmpty)
+        assertFalse(statements.current!!.isEmpty)
+    }
 }

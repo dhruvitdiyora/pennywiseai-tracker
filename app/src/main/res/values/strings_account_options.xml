@@ -50,8 +50,8 @@
     <string name="card_bills_unbilled">Unbilled</string>
     <string name="card_bills_unbilled_since">Spent since %1$s</string>
     <string name="card_bills_past">Past bills</string>
-    <string name="card_bills_pay">Pay</string>
-    <string name="card_bills_pay_hint">Opens a transfer to this card for you to check and save. Nothing is paid from here.</string>
+    <string name="card_bills_pay">Record payment</string>
+    <string name="card_bills_pay_hint">Opens a payment to this card for you to check and save. No money moves from here.</string>
     <string name="card_bills_paid_of">Paid %1$s of %2$s</string>
     <!-- A past bill not fully paid; %1$s = the amount still to pay -->
     <string name="card_bills_left">%1$s left to pay</string>
@@ -64,6 +64,7 @@
     <string name="card_bills_status_due">Closed %1$s · due %2$s</string>
     <string name="card_bills_status_overdue">Closed %1$s · overdue since %2$s</string>
     <string name="card_bills_status_paid">Closed %1$s · paid</string>
+    <string name="card_bills_status_nothing">Closed %1$s · nothing to pay</string>
     <string name="card_bills_empty_title">No card found</string>
     <string name="card_bills_empty_description">This card may have been removed or renamed.</string>
 

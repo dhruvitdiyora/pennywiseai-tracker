@@ -14,10 +14,10 @@
     <string name="account_detail_empty_description">Transactions for this account will appear here</string>
     <string name="account_detail_balance_trend">Balance trend</string>
     <string name="account_detail_available_credit">Available credit</string>
-    <string name="account_detail_outstanding">Outstanding: %1$s</string>
+    <string name="account_detail_available_credit_value">Available credit: %1$s</string>
     <string name="account_detail_billed">Billed</string>
     <string name="account_detail_unbilled">Unbilled</string>
-    <string name="account_detail_billed_note">Billed is what your last statement still asks for; unbilled is spent since. Both come from tracked transactions, so they can differ from the bank\'s outstanding.</string>
+    <string name="account_detail_billed_note">Billed is from your last statement; unbilled is what you spent after it. Both are worked out from your transactions, so they may differ from your bank\'s figure.</string>
     <string name="account_detail_current_balance">Current balance</string>
     <string name="account_detail_income">Income</string>
     <string name="account_detail_expenses">Expenses</string>

@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">ستظهر معاملات هذا الحساب هنا</string>
     <string name="account_detail_balance_trend">اتجاه الرصيد</string>
     <string name="account_detail_available_credit">الائتمان المتاح</string>
-    <string name="account_detail_outstanding">المستحق: %1$s</string>
     <string name="account_detail_billed">مفوتر</string>
     <string name="account_detail_unbilled">غير مفوتر</string>
     <string name="account_detail_current_balance">الرصيد الحالي</string>

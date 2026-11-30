@@ -429,16 +429,19 @@ private fun AccountBalanceCard(
 ) {
     // A limit left over from an account re-typed from credit card to loan is ignored (#792).
     val isCreditCard = creditLimit != null && !isLoan
+    // A card (with or without a limit) and a loan lead with what is owed, named
+    // "Outstanding" as on the Accounts card, so one figure has one name (#403).
+    val isCard = (isCreditCard || isCardAccount) && !isLoan
     val headlineLabel = when {
-        isCreditCard -> stringResource(R.string.account_detail_available_credit)
-        isLoan -> stringResource(R.string.manage_accounts_outstanding)
+        isCard || isLoan -> stringResource(R.string.manage_accounts_outstanding)
         else -> stringResource(R.string.account_detail_current_balance)
     }
-    // creditLimit is the card's TOTAL limit; the figure labelled "Available Credit"
-    // must be what's left of it after the outstanding, as on the Manage Accounts card.
-    val headlineAmount = if (isCreditCard && creditLimit != null) {
+    // creditLimit is the card's TOTAL limit; available credit is what's left of it
+    // after the outstanding, as on the Accounts card.
+    val availableCredit = if (isCreditCard && creditLimit != null) {
         com.pennywiseai.tracker.data.ledger.BalanceCalculator.availableCredit(creditLimit, balance)
-    } else balance
+    } else null
+    val headlineAmount = balance
 
     val cardColor = accountBrandTint(accountBrandName(bankName), MaterialTheme.colorScheme.surfaceContainer)
     // Wallets and cash accounts have no number to show. Only a card gets the
@@ -488,21 +491,22 @@ private fun AccountBalanceCard(
                         .padding(horizontal = Spacing.md)
                 )
 
-                // Credit cards: what is owed, and how much of it is billed.
-                if (isCreditCard && balance > BigDecimal.ZERO) {
+                // Credit cards: what is left of the limit, and how much of the
+                // outstanding is billed.
+                if (availableCredit != null) {
                     Column(
                         modifier = Modifier.padding(horizontal = Spacing.md),
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
                             text = stringResource(
-                                R.string.account_detail_outstanding,
-                                CurrencyFormatter.formatCurrency(balance, primaryCurrency)
+                                R.string.account_detail_available_credit_value,
+                                CurrencyFormatter.formatCurrency(availableCredit, primaryCurrency)
                             ),
                             style = MaterialTheme.typography.bodyMedium.tabular(),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        if (billedOutstanding != null && unbilledOutstanding != null) {
+                        if (balance > BigDecimal.ZERO && billedOutstanding != null && unbilledOutstanding != null) {
                             // Label over figure at a readable size, and a line saying where
                             // the split comes from: it's worked out from tracked rows, so it
                             // needn't add up to the bank's outstanding figure.

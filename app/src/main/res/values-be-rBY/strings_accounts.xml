@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Тут з\'явяцца транзакцыі па гэтым рахунку</string>
     <string name="account_detail_balance_trend">Дынаміка балансу</string>
     <string name="account_detail_available_credit">Даступны крэдыт</string>
-    <string name="account_detail_outstanding">Запазычанасць: %1$s</string>
     <string name="account_detail_billed">Выстаўлена</string>
     <string name="account_detail_unbilled">Не выстаўлена</string>
     <string name="account_detail_current_balance">Бягучы баланс</string>

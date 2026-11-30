@@ -11,7 +11,6 @@
     <string name="account_detail_empty_description">આ ખાતાના વ્યવહારો અહીં દેખાશે</string>
     <string name="account_detail_balance_trend">બેલેન્સનું વલણ</string>
     <string name="account_detail_available_credit">ઉપલબ્ધ ક્રેડિટ</string>
-    <string name="account_detail_outstanding">બાકી: %1$s</string>
     <string name="account_detail_billed">બિલ થયેલ</string>
     <string name="account_detail_unbilled">બિલ ન થયેલ</string>
     <string name="account_detail_current_balance">હાલનું બેલેન્સ</string>
