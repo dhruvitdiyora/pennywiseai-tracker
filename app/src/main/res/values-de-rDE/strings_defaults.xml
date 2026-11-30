@@ -8,7 +8,6 @@
     <string name="profile_default_business">Geschäftlich</string>
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
     <string name="rule_template_small_payments_name">Kleine Zahlungen zu Essen</string>
-    <string name="rule_template_small_payments_description">Kleine Ausgaben (unter 200) als Essen &amp; Gastronomie kategorisieren</string>
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Ausgaben</string>
     <string name="budget_group_default_fixed_costs">Fixkosten</string>

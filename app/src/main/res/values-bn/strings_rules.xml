@@ -269,8 +269,6 @@
     <string name="rules_group_healthcare">স্বাস্থ্যসেবা</string>
     <string name="rules_group_other">অন্যান্য</string>
     <string name="rules_footer_info">নতুন লেনদেনে নিয়ম স্বয়ংক্রিয়ভাবে প্রয়োগ হয়। বেশি অগ্রাধিকারের নিয়ম আগে চলে।</string>
-    <string name="rules_summary_small_payments">পরিমাণ &lt; 200</string>
-    <string name="rules_summary_upi_cashback">NPCI থেকে পরিমাণ &lt; 10</string>
     <string name="rules_summary_salary">বেতনের কীওয়ার্ডসহ ক্রেডিট</string>
     <string name="rules_summary_rent">ভাড়ার কীওয়ার্ডসহ পেমেন্ট</string>
     <string name="rules_summary_emi">EMI/ঋণ কীওয়ার্ড</string>

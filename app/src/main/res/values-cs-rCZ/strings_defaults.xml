@@ -8,7 +8,6 @@
     <string name="profile_default_business">Pracovní</string>
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
     <string name="rule_template_small_payments_name">Drobné platby do Jídla</string>
-    <string name="rule_template_small_payments_description">Zařadit drobné výdaje (do 200) do kategorie Jídlo a stravování</string>
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Výdaje</string>
     <string name="budget_group_default_fixed_costs">Fixní náklady</string>

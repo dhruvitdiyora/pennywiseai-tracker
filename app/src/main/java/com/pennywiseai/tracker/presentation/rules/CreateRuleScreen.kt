@@ -87,7 +87,9 @@ fun CreateRuleScreen(
     // omits this flag would overwrite its source. Callers state edit intent explicitly.
     isEditing: Boolean = false,
     allAccounts: List<RulesViewModel.AccountInfo> = emptyList(),
-    categories: List<CategoryEntity> = emptyList()
+    categories: List<CategoryEntity> = emptyList(),
+    // The main currency, for amounts in the preview sentence (#421).
+    baseCurrency: String = "INR"
 ) {
     var ruleName by remember(existingRule) { mutableStateOf(existingRule?.name ?: "") }
     var description by remember(existingRule) { mutableStateOf(existingRule?.description ?: "") }
@@ -507,7 +509,7 @@ fun CreateRuleScreen(
 
                 // Preview
                 if (canSave) {
-                    RulePreviewCard(conditions = conditions, actions = actions)
+                    RulePreviewCard(conditions = conditions, actions = actions, currency = baseCurrency)
                 }
 
                 // Room for the sticky Save bar.
@@ -589,7 +591,8 @@ internal fun RuleSuggestionChip(
 @Composable
 private fun RulePreviewCard(
     conditions: List<RuleCondition>,
-    actions: List<RuleAction>
+    actions: List<RuleAction>,
+    currency: String
 ) {
     val scheme = MaterialTheme.colorScheme
     GlassCard(
@@ -604,7 +607,7 @@ private fun RulePreviewCard(
                 color = scheme.onSurface
             )
             Text(
-                text = ruleSummarySentence(conditions, actions),
+                text = ruleSummarySentence(conditions, actions, currency),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant
             )
@@ -612,11 +615,21 @@ private fun RulePreviewCard(
     }
 }
 
-/** Callers must pass non-empty lists (a valid rule has both); an empty list cannot be reduced to a sentence. */
+/** A rule's amount with its currency ("₹200"); rule text isn't the user's money, so it never hides. */
+internal fun ruleAmountText(value: String, currency: String): String =
+    value.trim().toBigDecimalOrNull()
+        ?.let { com.pennywiseai.tracker.utils.CurrencyFormatter.formatCurrency(it, currency, maskIfHidden = false) }
+        ?: value
+
+/**
+ * Callers must pass non-empty lists (a valid rule has both); an empty list cannot be reduced to a sentence.
+ * An amount reads in [currency], the main currency (#421).
+ */
 @Composable
 internal fun ruleSummarySentence(
     conditions: List<RuleCondition>,
-    actions: List<RuleAction>
+    actions: List<RuleAction>,
+    currency: String
 ): String {
     val conditionTexts = conditions.map { condition ->
         val fieldName = stringResource(
@@ -659,6 +672,7 @@ internal fun ruleSummarySentence(
             }
         )
         val valueText = when (condition.field) {
+            TransactionField.AMOUNT -> ruleAmountText(condition.value, currency)
             TransactionField.CATEGORY -> categoryLabel(condition.value)
             TransactionField.TYPE -> ruleTransactionTypeLabel(condition.value)
             TransactionField.TRANSACTION_DAY_OF_WEEK ->

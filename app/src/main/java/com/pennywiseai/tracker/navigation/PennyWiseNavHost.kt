@@ -292,6 +292,7 @@ fun PennyWiseNavHost(
                         }
                                     val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()
                         val categories by rulesViewModel.categories.collectAsStateWithLifecycle()
+                        val baseCurrency by rulesViewModel.baseCurrency.collectAsStateWithLifecycle()
 
                         com.pennywiseai.tracker.presentation.rules.CreateRuleScreen(
                             onNavigateBack = {
@@ -309,7 +310,8 @@ fun PennyWiseNavHost(
                             existingRule = prefillRule,
                             isEditing = isEditing,
                             allAccounts = accounts,
-                            categories = categories
+                            categories = categories,
+                            baseCurrency = baseCurrency
                         )
                     }
 

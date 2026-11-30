@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.rules.RuleSharingCodec
 import com.pennywiseai.tracker.domain.model.rule.TransactionRule
@@ -36,7 +37,12 @@ class RulesViewModel @Inject constructor(
     private val applyRulesToPastTransactionsUseCase: ApplyRulesToPastTransactionsUseCase,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val getCategoriesUseCase: GetCategoriesUseCase,
+    currencyPreferences: CurrencyPreferences,
 ) : ViewModel() {
+
+    /** The main currency, so an amount in rule text reads "under ₹200", not "under 200" (#421). */
+    val baseCurrency: StateFlow<String> = currencyPreferences.baseCurrency
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "INR")
 
     private val sharedPrefs = context.getSharedPreferences("account_prefs", Context.MODE_PRIVATE)
 
