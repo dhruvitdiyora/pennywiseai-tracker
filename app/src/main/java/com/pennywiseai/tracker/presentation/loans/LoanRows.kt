@@ -194,11 +194,11 @@ internal fun LoanAvatarStack(
 
 /**
  * How far each face in an avatar stack sits from the last, as a share of its size.
- * At 0.55 the next face covered the middle of the one before, so two-letter initials
- * were cut ("C D H D"); at 0.75 each face keeps its initials clear (#426). Shared by
- * the Loans header and Home's loan cards.
+ * Two-letter initials fill a face, so any overlap cuts them ("C D H D" at 0.55, a
+ * clipped second letter at 0.75). Faces sit side by side with a small gap (#426).
+ * Shared by the Loans header and Home's loan cards.
  */
-internal const val LOAN_AVATAR_STEP = 0.75f
+internal const val LOAN_AVATAR_STEP = 1.1f
 
 /**
  * One loan as a Cashiro list row: direction-tinted initials, the person, a
