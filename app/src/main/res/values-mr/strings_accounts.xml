@@ -11,7 +11,6 @@
     <string name="account_detail_empty_description">या खात्याचे व्यवहार येथे दिसतील</string>
     <string name="account_detail_balance_trend">शिल्लक कल</string>
     <string name="account_detail_available_credit">उपलब्ध क्रेडिट</string>
-    <string name="account_detail_outstanding">थकित: %1$s</string>
     <string name="account_detail_billed">बिल केलेले</string>
     <string name="account_detail_unbilled">बिल न केलेले</string>
     <string name="account_detail_current_balance">सध्याची शिल्लक</string>

@@ -113,6 +113,7 @@ fun RulesScreen(
     viewModel: RulesViewModel = hiltViewModel()
 ) {
     val rules by viewModel.rules.collectAsStateWithLifecycle()
+    val baseCurrency by viewModel.baseCurrency.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val batchApplyProgress by viewModel.batchApplyProgress.collectAsStateWithLifecycle()
     val batchApplyResult by viewModel.batchApplyResult.collectAsStateWithLifecycle()
@@ -288,6 +289,7 @@ fun RulesScreen(
                                 groupRules.forEachIndexed { index, rule ->
                                     RuleRow(
                                         rule = rule,
+                                        baseCurrency = baseCurrency,
                                         position = ListItemPosition.from(index, groupRules.size),
                                         onToggle = { isActive ->
                                             viewModel.toggleRule(rule.id, isActive)
@@ -415,12 +417,22 @@ private fun ruleGroupTitle(rule: TransactionRule): Int {
  * built-in description (see [ruleGroupTitle]) and is summarised from its own
  * conditions instead.
  */
-@StringRes
-private fun ruleConditionSummary(rule: TransactionRule): Int? {
+@Composable
+private fun ruleConditionSummary(rule: TransactionRule, currency: String): String? {
     if (!rule.isSystemTemplate) return null
+    // Amounts carry the main currency (#421).
     return when {
-        rule.name.contains("Small Payments", ignoreCase = true) -> R.string.rules_summary_small_payments
-        rule.name.contains("UPI Cashback", ignoreCase = true) -> R.string.rules_summary_upi_cashback
+        rule.name.contains("Small Payments", ignoreCase = true) ->
+            stringResource(R.string.rules_summary_small_payments_amount, ruleAmountText("200", currency))
+        rule.name.contains("UPI Cashback", ignoreCase = true) ->
+            stringResource(R.string.rules_summary_upi_cashback_amount, ruleAmountText("10", currency))
+        else -> ruleConditionSummaryRes(rule)?.let { stringResource(it) }
+    }
+}
+
+@StringRes
+private fun ruleConditionSummaryRes(rule: TransactionRule): Int? {
+    return when {
         rule.name.contains("Salary", ignoreCase = true) -> R.string.rules_summary_salary
         rule.name.contains("Rent", ignoreCase = true) -> R.string.rules_summary_rent
         rule.name.contains("EMI", ignoreCase = true) -> R.string.rules_summary_emi
@@ -474,14 +486,15 @@ private fun com.pennywiseai.tracker.domain.model.rule.TransactionRule.displayNam
     if (isSystemTemplate && name == STARTER_RULE_NAME) stringResource(R.string.rule_template_small_payments_name) else name
 
 @Composable
-private fun com.pennywiseai.tracker.domain.model.rule.TransactionRule.displayDescription(): String? =
+private fun com.pennywiseai.tracker.domain.model.rule.TransactionRule.displayDescription(currency: String): String? =
     if (isSystemTemplate && name == STARTER_RULE_NAME && description == STARTER_RULE_DESCRIPTION)
-        stringResource(R.string.rule_template_small_payments_description)
+        stringResource(R.string.rule_template_small_payments_description_amount, ruleAmountText("200", currency))
     else description
 
 @Composable
 private fun RuleRow(
     rule: TransactionRule,
+    baseCurrency: String,
     position: ListItemPosition,
     onToggle: (Boolean) -> Unit,
     onEdit: () -> Unit,
@@ -516,7 +529,7 @@ private fun RuleRow(
                 overflow = TextOverflow.Ellipsis
             )
 
-            rule.displayDescription()?.let { description ->
+            rule.displayDescription(baseCurrency)?.let { description ->
                 Text(
                     text = description,
                     style = PennyWiseText.rowSubtitle,
@@ -527,15 +540,15 @@ private fun RuleRow(
             // Built-in rules read their shipped summary; a custom rule without a
             // description of its own reads as "When <conditions>, <actions>",
             // built from what it actually does.
-            val builtInSummary = ruleConditionSummary(rule)
+            val builtInSummary = ruleConditionSummary(rule, baseCurrency)
             if (builtInSummary != null) {
-                RuleSummaryLine(text = stringResource(builtInSummary))
+                RuleSummaryLine(text = builtInSummary)
             } else if (!rule.isSystemTemplate &&
                 rule.description.isNullOrBlank() &&
                 rule.conditions.isNotEmpty() &&
                 rule.actions.isNotEmpty()
             ) {
-                RuleSummaryLine(text = ruleSummarySentence(rule.conditions, rule.actions))
+                RuleSummaryLine(text = ruleSummarySentence(rule.conditions, rule.actions, baseCurrency))
             }
 
             // Priority tag (only shown for a non-default priority)

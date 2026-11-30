@@ -663,10 +663,10 @@ fun ReceiptPickerSection(
             // Swaps in another file; the current one stays until the new one passes its check.
             var showReplaceMenu by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(
+                ReceiptSourceButton(
+                    tonal = tonal,
                     onClick = { showReplaceMenu = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes()
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Iconax.Transfer, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                     Spacer(modifier = Modifier.width(Spacing.xs))
@@ -731,10 +731,11 @@ fun ReceiptPickerSection(
                     Text(stringResource(R.string.add_receipt_camera))
                 }
             }
-            OutlinedButton(
+            // Same weight as Gallery and Camera: three equal choices (#428).
+            ReceiptSourceButton(
+                tonal = tonal,
                 onClick = pickPdf,
-                modifier = Modifier.fillMaxWidth(),
-                shapes = ButtonDefaults.shapes()
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Iconax.DocumentText2, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                 Spacer(modifier = Modifier.width(Spacing.xs))

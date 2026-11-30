@@ -69,6 +69,9 @@
     <string name="card_tile_cap_reached">%1$s earned · cap reached</string>
     <string name="card_tile_statement">Statement %1$s</string>
     <string name="card_tile_due">Due about %1$s</string>
+    <string name="card_tile_due_exact">Due %1$s</string>
+    <string name="card_tile_bill_due">Bill due %1$s</string>
+    <string name="card_tile_next_statement">Next statement %1$s</string>
     <string name="card_tile_set_statement">Set statement date</string>
     <string name="card_tile_fee_waiver">Fee waiver</string>
     <string name="card_tile_milestone">Milestone</string>

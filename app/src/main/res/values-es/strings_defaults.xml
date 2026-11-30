@@ -7,7 +7,6 @@
     <string name="profile_default_business">Negocio</string>
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
     <string name="rule_template_small_payments_name">Pagos pequeños a Comida</string>
-    <string name="rule_template_small_payments_description">Clasifica los gastos pequeños (menos de 200) como Comida y restaurantes</string>
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Gastos</string>
     <string name="budget_group_default_fixed_costs">Gastos fijos</string>

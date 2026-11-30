@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Транзакции по этому счету будут отображаться здесь</string>
     <string name="account_detail_balance_trend">Тренд баланса</string>
     <string name="account_detail_available_credit">Доступные кредиты</string>
-    <string name="account_detail_outstanding">Прекрасное: %1$s</string>
     <string name="account_detail_billed">Оплачено</string>
     <string name="account_detail_unbilled">Не вычислено</string>
     <string name="account_detail_current_balance">Текущий баланс</string>

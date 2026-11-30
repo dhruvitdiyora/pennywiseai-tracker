@@ -31,7 +31,7 @@
     <string name="teach_settled">Not added: it\'s already there, or your settings skip it.</string>
     <string name="teach_booking_failed">Couldn\'t add it. It\'s still in Unrecognized SMS.</string>
     <string name="teach_format_changed">New format from this sender. Teach it too.</string>
-    <string name="teach_find_message">Find a message</string>
+    <string name="teach_find_message">Search</string>
     <string name="teach_picker_title">Recent money messages</string>
     <string name="teach_picker_body">From your inbox: messages that look like money but aren\'t in your transactions. Nothing leaves your phone.</string>
     <string name="teach_picker_empty">Nothing to teach right now.</string>

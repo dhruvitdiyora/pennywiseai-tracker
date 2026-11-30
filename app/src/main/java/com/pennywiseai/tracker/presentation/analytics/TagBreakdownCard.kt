@@ -134,7 +134,7 @@ private fun TagBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.analytics_percent, tag.percentage.toInt()),
+                    text = formatDonutShare(tag.percentage / 100f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -31,6 +31,10 @@ object NetWorthHistory {
     /**
      * The points a trend plots: each month end from the month [range] reaches back to
      * (or [earliest]'s month for [NetWorthRange.ALL]) that's before [today], then today.
+     *
+     * With less history than that gives two points for (balances first recorded since
+     * the last month end), it is one point a day from [earliest] instead, so the trend
+     * shows as soon as balances span two days, as Home's does (#407).
      */
     fun points(range: NetWorthRange, today: LocalDate, earliest: LocalDate?): List<LocalDate> {
         val firstMonth = when (val months = range.months) {
@@ -41,7 +45,10 @@ object NetWorthHistory {
             .map { it.atEndOfMonth() }
             .takeWhile { it.isBefore(today) }
             .toList()
-        return monthEnds + today
+        val monthly = monthEnds + today
+        if (earliest == null || !earliest.isBefore(today)) return monthly
+        if (monthly.count { !it.isBefore(earliest) } >= 2) return monthly
+        return generateSequence(earliest) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }.toList()
     }
 
     /**

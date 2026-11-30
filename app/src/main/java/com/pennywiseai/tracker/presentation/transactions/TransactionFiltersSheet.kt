@@ -74,6 +74,8 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomDateRangePickerDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseRangeSlider
+import com.pennywiseai.tracker.ui.components.pennyWiseOnSelectedTileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseSelectedTileColor
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.components.profileIcon
 import com.pennywiseai.tracker.ui.effects.edgeFades
@@ -856,7 +858,7 @@ private fun AccountFilterCard(
             .width(AccountCardWidth)
             .txnGlass(
                 shape = shape,
-                rimColor = if (selected) MaterialTheme.colorScheme.primary else null,
+                tint = if (selected) pennyWiseSelectedTileColor() else MaterialTheme.colorScheme.surfaceContainerLow,
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
@@ -922,7 +924,7 @@ private fun CurrencyTile(
         runCatching { java.util.Currency.getInstance(code).displayName }.getOrDefault(code)
     }
     val content = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        pennyWiseOnSelectedTileColor()
     } else {
         MaterialTheme.colorScheme.onSurface
     }
@@ -933,7 +935,7 @@ private fun CurrencyTile(
                 if (selected) {
                     Modifier
                         .clip(shape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .background(pennyWiseSelectedTileColor())
                 } else {
                     Modifier.txnGlass(shape)
                 }

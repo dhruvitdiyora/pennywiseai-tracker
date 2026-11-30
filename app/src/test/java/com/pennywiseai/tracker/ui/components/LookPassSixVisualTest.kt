@@ -111,7 +111,7 @@ class LookPassSixVisualTest {
     private fun Controls() {
         AddModeSwitcher(selectedTabIndex = 0, onSelectedTabChange = {})
         PennyWiseSegmentedSwitcher(
-            options = listOf("All", "You get", "You owe", "Settled"),
+            options = listOf("All", "Owed to you", "You owe", "Settled"),
             selectedIndex = 1,
             onIndexChange = {},
             modifier = Modifier.fillMaxWidth(),

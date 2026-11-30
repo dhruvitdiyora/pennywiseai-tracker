@@ -1,13 +1,11 @@
 package com.pennywiseai.tracker.presentation.analytics
 
-import com.pennywiseai.tracker.utils.AppDates
-
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,16 +17,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.components.BalancePoint
-import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
+import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.abs
@@ -258,7 +256,7 @@ internal data class BarFrame(
                     isYearly -> point.timestamp.format(DateTimeFormatter.ofPattern("yyyy"))
                     isMonthly && spansMultipleYears -> point.timestamp.format(AppDates.pattern("MMM yy"))
                     isMonthly -> point.timestamp.format(AppDates.pattern("MMM"))
-                    else -> point.timestamp.format(AppDates.pattern("dd MMM"))
+                    else -> point.timestamp.format(AppDates.dayMonthFormatter())
                 }
                 Bar(key = point.timestamp, label = label, value = point.balance.toDouble())
             }

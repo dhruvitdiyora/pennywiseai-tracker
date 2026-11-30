@@ -48,7 +48,6 @@
     </plurals>
     <string name="analytics_summary_average">சராசரி</string>
     <string name="analytics_summary_per_day">" /நாள்"</string>
-    <string name="analytics_summary_percent_of_total">மொத்தத்தில் %1$d%%</string>
     <string name="analytics_pie_unknown">தெரியாதது</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>

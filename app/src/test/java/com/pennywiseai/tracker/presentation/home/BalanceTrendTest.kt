@@ -2,14 +2,14 @@ package com.pennywiseai.tracker.presentation.home
 
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class BalanceTrendTest {
     private val start = LocalDate.of(2026, 9, 1)
@@ -154,6 +154,23 @@ class BalanceTrendTest {
     }
 
     @Test
+    fun `net worth mode leaves out an account no longer counted`() = runTest {
+        // The newest row says "Not counted", so the account is out of every point and
+        // the trend ends on the same figure as the Net worth screen (#408).
+        val result = trend(
+            rows = listOf(
+                row("Primary", "1111", "1000", start),
+                row("Primary", "1111", "1100", start.plusDays(1)),
+                row("Pension", "5555", "500", start),
+                row("Pension", "5555", "600", start.plusDays(2), includeInNetWorth = false),
+            ),
+            creditCardsAsLiabilities = true,
+        )
+
+        assertEquals(listOf("1000", "1100", "1100"), result.values.map(BigDecimal::toPlainString))
+    }
+
+    @Test
     fun `value on a date indexes back from the series end`() {
         val values = listOf("10", "20", "30").map(::BigDecimal)
 
@@ -192,6 +209,7 @@ class BalanceTrendTest {
         currency: String = "INR",
         profileId: Long = ProfileEntity.PERSONAL_ID,
         isCreditCard: Boolean = false,
+        includeInNetWorth: Boolean = true,
     ) = AccountBalanceEntity(
         bankName = bankName,
         accountLast4 = last4,
@@ -200,5 +218,6 @@ class BalanceTrendTest {
         currency = currency,
         profileId = profileId,
         isCreditCard = isCreditCard,
+        includeInNetWorth = includeInNetWorth,
     )
 }

@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Miamala ya akaunti hii itaonekana hapa</string>
     <string name="account_detail_balance_trend">Mwenendo wa Salio</string>
     <string name="account_detail_available_credit">Mkopo Unaopatikana</string>
-    <string name="account_detail_outstanding">Deni: %1$s</string>
     <string name="account_detail_billed">Imetozwa bili</string>
     <string name="account_detail_unbilled">Haijatozwa bili</string>
     <string name="account_detail_current_balance">Salio la Sasa</string>

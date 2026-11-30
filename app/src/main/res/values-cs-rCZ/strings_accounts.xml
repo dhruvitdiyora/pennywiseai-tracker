@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Transakce pro tento účet se zobrazí zde</string>
     <string name="account_detail_balance_trend">Vývoj zůstatku</string>
     <string name="account_detail_available_credit">Dostupný kredit</string>
-    <string name="account_detail_outstanding">Nevyřešené: %1$s</string>
     <string name="account_detail_billed">Vyúčtováno</string>
     <string name="account_detail_unbilled">Nevyúčtováno</string>
     <string name="account_detail_current_balance">Aktuální zůstatek</string>

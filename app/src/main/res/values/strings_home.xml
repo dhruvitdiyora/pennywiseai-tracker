@@ -163,15 +163,15 @@
     <string name="account_card_balance">Balance</string>
 
     <!-- Balance / spending card -->
-    <string name="balance_card_change_more_same_point">%1$d%% more than this time last month</string>
-    <string name="balance_card_change_less_same_point">%1$d%% less than this time last month</string>
+    <string name="balance_card_change_more_same_point">%1$d%% more than by this day last month</string>
+    <string name="balance_card_change_less_same_point">%1$d%% less than by this day last month</string>
     <!-- %1$s is a formatted (or masked) amount -->
     <string name="balance_card_balance">Balance: %1$s</string>
     <plurals name="balance_card_account_count">
         <item quantity="one">" · %1$d account"</item>
         <item quantity="other">" · %1$d accounts"</item>
     </plurals>
-    <string name="balance_card_last_month_amount">Last month: %1$s</string>
+    <string name="balance_card_last_month_amount">All of last month: %1$s</string>
     <string name="balance_card_this_month">This month</string>
     <string name="balance_card_last_month">Last month</string>
     <string name="balance_card_accounts">Accounts</string>
@@ -194,9 +194,9 @@
     <!-- %1$s is a currency code -->
     <string name="net_worth_no_accounts">No accounts in %1$s yet</string>
     <string name="net_worth_approximate_note">* Some currencies have no exchange rate yet and are not included.</string>
-    <string name="net_worth_this_month">This month</string>
-    <string name="net_worth_this_year">This year</string>
-    <string name="net_worth_balance">Balance</string>
+    <string name="net_worth_this_month">Saved this month</string>
+    <string name="net_worth_this_year">Saved this year</string>
+    <string name="net_worth_balance">In accounts</string>
     <!-- %1$s is a formatted (or masked) amount: the highest value on the trend chart -->
     <string name="net_worth_trend_high">High %1$s</string>
     <!-- %1$s is a formatted (or masked) amount: the lowest value on the trend chart -->

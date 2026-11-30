@@ -18,6 +18,8 @@
     <string name="achievements_earned_on">Earned %1$s</string>
     <!-- Progress toward a tier. %1$s = where you are, %2$s = what it takes, e.g. "120 / 500" -->
     <string name="achievements_progress">%1$s / %2$s</string>
+    <!-- Progress toward the next tier of an achievement already earned. %1$s = where you are, %2$s = what it takes -->
+    <string name="achievements_progress_next">Next tier: %1$s / %2$s</string>
 
     <!-- Each achievement: a name, and what its tier asks for, said as done -->
     <string name="achievement_tracked_name">Bookkeeper</string>
@@ -37,5 +39,19 @@
     <plurals name="achievement_goals_reached_desc">
         <item quantity="one">Reached %1$s goal</item>
         <item quantity="other">Reached %1$s goals</item>
+    </plurals>
+
+    <!-- The same, said as a goal while it isn't earned yet. %1$s = the number asked for -->
+    <plurals name="achievement_tracked_goal">
+        <item quantity="one">Track %1$s transaction</item>
+        <item quantity="other">Track %1$s transactions</item>
+    </plurals>
+    <plurals name="achievement_streak_goal">
+        <item quantity="one">Track %1$s month</item>
+        <item quantity="other">Track %1$s months in a row</item>
+    </plurals>
+    <plurals name="achievement_goals_reached_goal">
+        <item quantity="one">Reach %1$s goal</item>
+        <item quantity="other">Reach %1$s goals</item>
     </plurals>
 </resources>

@@ -48,7 +48,6 @@
     </plurals>
     <string name="analytics_summary_average">सरासरी</string>
     <string name="analytics_summary_per_day">" /दिवस"</string>
-    <string name="analytics_summary_percent_of_total">एकूणच्या %1$d%%</string>
     <string name="analytics_pie_unknown">अज्ञात</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>

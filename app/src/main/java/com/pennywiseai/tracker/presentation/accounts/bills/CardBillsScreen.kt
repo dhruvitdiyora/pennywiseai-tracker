@@ -193,7 +193,10 @@ fun CardBillsScreen(
                 }
             }
 
-            if (statements.past.isNotEmpty()) {
+            // Past cycles where the card wasn't used are left out (#423): a column
+            // of "Nothing billed" rows only hides the bills that mattered.
+            val pastBills = statements.past.filterNot { it.isEmpty }
+            if (pastBills.isNotEmpty()) {
                 item(key = "past-header") {
                     SectionHeaderV2(
                         title = stringResource(R.string.card_bills_past),
@@ -201,8 +204,8 @@ fun CardBillsScreen(
                         modifier = Modifier.padding(horizontal = Spacing.sm).padding(bottom = Spacing.sm),
                     )
                 }
-                itemsIndexed(statements.past, key = { _, bill -> "past-${bill.statementDate}" }) { index, bill ->
-                    PastBillRow(bill, uiState.today, ListItemPosition.from(index, statements.past.size))
+                itemsIndexed(pastBills, key = { _, bill -> "past-${bill.statementDate}" }) { index, bill ->
+                    PastBillRow(bill, uiState.today, ListItemPosition.from(index, pastBills.size))
                 }
             }
         }
@@ -347,6 +350,8 @@ private fun statusLine(bill: CardStatement, today: LocalDate): String {
     val closed = bill.statementDate.format(SHORT_DATE)
     val due = bill.dueDate
     return when {
+        // A zero bill was never paid; saying "paid" reads as if money went out (#423).
+        bill.amount.signum() == 0 -> stringResource(R.string.card_bills_status_nothing, closed)
         bill.isPaid -> stringResource(R.string.card_bills_status_paid, closed)
         due == null -> stringResource(R.string.card_bills_status_closed, closed)
         bill.isOverdue(today) -> stringResource(R.string.card_bills_status_overdue, closed, due.format(SHORT_DATE))

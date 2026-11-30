@@ -18,7 +18,6 @@ import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.Money
 import com.pennywiseai.tracker.utils.bidiIsolate
 import java.math.BigDecimal
-import java.text.NumberFormat
 import java.time.LocalDate
 
 /**
@@ -158,36 +157,56 @@ internal fun percent(value: Int): String =
     if (AmountPrivacy.hidden) AmountPrivacy.MASK else stringResource(R.string.insights_percent, value)
 
 /**
- * "2.4 months", "1 month", "under a month". Months say how two amounts relate, so
- * they hide with them.
+ * A runway in plain years and months (#413): a decimal of months ("85.6 months") read
+ * oddly. Under a year it's whole months; a year or two keeps the months ("1 year and 4
+ * months"); longer is whole years. [approximate] when that rounded anything off.
  */
-@Composable
-internal fun months(value: BigDecimal): String {
-    if (AmountPrivacy.hidden) return AmountPrivacy.MASK
-    if (value < BigDecimal.ONE) return stringResource(R.string.insights_months_under_one)
-    val number = NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
-        .apply { maximumFractionDigits = 1 }
-        .format(value)
-    val whole = value.stripTrailingZeros().scale() <= 0
-    return if (whole) pluralStringResource(R.plurals.insights_months, value.toInt(), number)
-    else stringResource(R.string.insights_months_decimal, number)
+internal data class RunwaySpan(val years: Int, val months: Int, val approximate: Boolean)
+
+internal fun runwaySpan(value: BigDecimal): RunwaySpan {
+    val totalMonths = value.setScale(0, java.math.RoundingMode.HALF_UP).toInt().coerceAtLeast(1)
+    val exact = value.compareTo(BigDecimal(totalMonths)) == 0
+    return when {
+        totalMonths < 12 -> RunwaySpan(0, totalMonths, !exact)
+        totalMonths < 24 -> RunwaySpan(totalMonths / 12, totalMonths % 12, !exact)
+        else -> {
+            val years = (totalMonths + 6) / 12
+            RunwaySpan(years, 0, !exact || totalMonths != years * 12)
+        }
+    }
 }
 
 /**
- * [months], qualified when some balances were left out of it ([lowConfidence]): "about
- * 6.5 months", or "under a month, from the balances known", since unknown accounts may hold more.
+ * "7 years", "1 year and 4 months", "3 months", "under a month". The length says how two
+ * amounts relate, so it hides with them. [approximate] is set when it was rounded.
+ */
+@Composable
+private fun runwayText(value: BigDecimal): Pair<String, Boolean> {
+    if (value < BigDecimal.ONE) return stringResource(R.string.insights_months_under_one) to false
+    val span = runwaySpan(value)
+    val years = span.years.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.insights_years, it, it) }
+    val months = span.months.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.insights_months, it, it.toString()) }
+    val text = when {
+        years != null && months != null -> stringResource(R.string.insights_years_and_months, years, months)
+        years != null -> years
+        else -> months.orEmpty()
+    }
+    return text to span.approximate
+}
+
+/**
+ * The runway's length, "about" when rounded or when some balances were left out of it
+ * ([lowConfidence]), or "under a month, from the balances known", since unknown accounts
+ * may hold more.
  */
 @Composable
 internal fun runwayLength(value: BigDecimal, lowConfidence: Boolean): String {
-    if (lowConfidence && !AmountPrivacy.hidden && value < BigDecimal.ONE) {
+    if (AmountPrivacy.hidden) return AmountPrivacy.MASK
+    if (lowConfidence && value < BigDecimal.ONE) {
         return stringResource(R.string.insights_months_under_one_partial)
     }
-    val lasts = months(value)
-    return if (lowConfidence && !AmountPrivacy.hidden) {
-        stringResource(R.string.insights_runway_about, lasts)
-    } else {
-        lasts
-    }
+    val (lasts, approximate) = runwayText(value)
+    return if (lowConfidence || approximate) stringResource(R.string.insights_runway_about, lasts) else lasts
 }
 
 /**

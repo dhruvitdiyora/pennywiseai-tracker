@@ -54,7 +54,6 @@
     </plurals>
     <string name="analytics_summary_average">WASTANI</string>
     <string name="analytics_summary_per_day">" /siku"</string>
-    <string name="analytics_summary_percent_of_total">%1$d%% ya jumla</string>
     <!-- Pie charts -->
     <string name="analytics_pie_unknown">Haijulikani</string>
     <!-- Breakdown cards -->

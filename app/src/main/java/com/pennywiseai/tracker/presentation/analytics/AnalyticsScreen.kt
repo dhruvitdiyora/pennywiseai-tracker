@@ -1156,7 +1156,7 @@ private fun CategoryListItem(
         amount = CurrencyFormatter.formatCurrency(category.amount, currency),
         trailingContent = {
             Text(
-                text = stringResource(R.string.analytics_percent, category.percentage.toInt()),
+                text = formatDonutShare(category.percentage / 100f),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1233,7 +1233,7 @@ private fun AccountBreakdownListItem(
         ),
         amount = CurrencyFormatter.formatCurrency(account.amount, currency),
         amountColor = amountColor,
-        supporting = stringResource(R.string.analytics_percent, account.percentage.toInt()),
+        supporting = formatDonutShare(account.percentage / 100f),
         onClick = onClick
     )
 }

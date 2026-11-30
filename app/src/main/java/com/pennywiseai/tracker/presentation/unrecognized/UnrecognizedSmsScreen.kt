@@ -225,7 +225,8 @@ fun UnrecognizedSmsScreen(
                                     TextButton(onClick = viewModel::openInboxPicker, shapes = ButtonDefaults.shapes()) {
                                         Icon(Iconax.Search, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
                                         Spacer(modifier = Modifier.width(Spacing.xs))
-                                        Text(stringResource(R.string.teach_find_message))
+                                        // One line beside the chips (#417).
+                                        Text(stringResource(R.string.teach_find_message), maxLines = 1)
                                     }
                                 }
                                 if (taughtTemplates.isNotEmpty()) {

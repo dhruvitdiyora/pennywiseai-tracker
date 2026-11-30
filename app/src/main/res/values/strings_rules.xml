@@ -44,7 +44,7 @@
     <string name="unrecognized_title">Unrecognized SMS</string>
     <string name="unrecognized_back">Back</string>
     <string name="unrecognized_header_title">Unrecognized bank messages</string>
-    <string name="unrecognized_header_body">PennyWise couldn\'t read these messages from possible banks. Report them to help add support for more banks.</string>
+    <string name="unrecognized_header_body">PennyWise couldn\'t read these messages. If they\'re from your bank, report them to help add support for it.</string>
     <string name="unrecognized_show_reported">Show reported</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d new</item>
@@ -408,8 +408,10 @@
     <string name="rules_group_healthcare">Healthcare</string>
     <string name="rules_group_other">Other</string>
     <string name="rules_footer_info">Rules are applied automatically to new transactions. Higher priority rules run first.</string>
-    <string name="rules_summary_small_payments">Amount &lt; 200</string>
-    <string name="rules_summary_upi_cashback">Amount &lt; 10 from NPCI</string>
+    <!-- %1$s = an amount with its currency, e.g. ₹200 -->
+    <string name="rules_summary_small_payments_amount">Amount under %1$s</string>
+    <!-- %1$s = an amount with its currency, e.g. ₹10 -->
+    <string name="rules_summary_upi_cashback_amount">Amount under %1$s from NPCI</string>
     <string name="rules_summary_salary">Credits with salary keywords</string>
     <string name="rules_summary_rent">Payments with rent keywords</string>
     <string name="rules_summary_emi">EMI/loan keywords</string>

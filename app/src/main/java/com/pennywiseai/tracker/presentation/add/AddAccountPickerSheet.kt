@@ -42,6 +42,8 @@ import com.pennywiseai.tracker.presentation.transactions.TxnGlassSheet
 import com.pennywiseai.tracker.presentation.transactions.bankBrandColor
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
 import com.pennywiseai.tracker.ui.components.BrandIcon
+import com.pennywiseai.tracker.ui.components.pennyWiseOnSelectedTileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseSelectedTileColor
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Home
@@ -165,19 +167,18 @@ internal fun AddAccountPickerSheet(
 private fun ManualEntryCard(selected: Boolean, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.extraLarge
     // Selected fill is primaryContainer, so text must use its on-role.
-    val titleColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-    val supportingColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val titleColor = if (selected) pennyWiseOnSelectedTileColor() else MaterialTheme.colorScheme.onSurface
+    val supportingColor = if (selected) pennyWiseOnSelectedTileColor() else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .txnGlass(
                 shape = shape,
                 tint = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    pennyWiseSelectedTileColor()
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerLow
                 },
-                rimColor = if (selected) MaterialTheme.colorScheme.primary else null,
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = Dimensions.Component.listItemMinHeightTwoLine)
@@ -221,7 +222,7 @@ private fun AccountBrandCard(
             .fillMaxWidth()
             .txnGlass(
                 shape = shape,
-                rimColor = if (selected) MaterialTheme.colorScheme.primary else null,
+                tint = if (selected) pennyWiseSelectedTileColor() else MaterialTheme.colorScheme.surfaceContainerLow,
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {

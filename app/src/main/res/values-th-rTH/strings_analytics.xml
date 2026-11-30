@@ -51,7 +51,6 @@
     </plurals>
     <string name="analytics_summary_average">ค่าเฉลี่ย</string>
     <string name="analytics_summary_per_day">" /วัน"</string>
-    <string name="analytics_summary_percent_of_total">%1$d%% ของทั้งหมด</string>
     <!-- Pie charts -->
     <string name="analytics_pie_unknown">ไม่ทราบ</string>
     <!-- Breakdown cards -->

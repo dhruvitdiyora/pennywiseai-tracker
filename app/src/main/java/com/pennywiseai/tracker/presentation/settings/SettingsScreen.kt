@@ -662,15 +662,8 @@ internal fun SettingsBackupSections(
                     else -> pluralStringResource(R.plurals.settings_sms_scan_subtitle_months, smsScanMonths, smsScanMonths)
                 },
                 onClick = onSmsScanPeriod,
+                // No trailing badge: the subtitle already says the period (#431).
                 position = ListItemPosition.Middle,
-                trailingText = when {
-                    smsScanAllTime -> stringResource(R.string.settings_sms_scan_all_time)
-                    smsScanUseCustomDate -> {
-                        smsScanCustomDate?.let { formatSmsScanCustomDateShort(it) }
-                            ?: stringResource(R.string.settings_sms_scan_custom_short)
-                    }
-                    else -> pluralStringResource(R.plurals.settings_sms_scan_months_short, smsScanMonths, smsScanMonths)
-                },
             )
             SettingsNavItem(
                 icon = Iconax.Trash,
@@ -1139,13 +1132,6 @@ internal fun formatSmsScanCustomDate(dateMillis: Long): String {
         .atZone(java.time.ZoneId.systemDefault())
         .toLocalDate()
         .format(AppDates.dateFormatter())
-}
-
-internal fun formatSmsScanCustomDateShort(dateMillis: Long): String {
-    return java.time.Instant.ofEpochMilli(dateMillis)
-        .atZone(java.time.ZoneId.systemDefault())
-        .toLocalDate()
-        .format(AppDates.dayMonthFormatter())
 }
 
 // ── Upstream page frame and choice sheet (used by its explained settings pages) ──

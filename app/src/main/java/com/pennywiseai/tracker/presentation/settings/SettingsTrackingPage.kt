@@ -119,13 +119,8 @@ internal fun TrackingPage(
                 else -> pluralStringResource(R.plurals.settings_sms_scan_subtitle_months, smsScanMonths, smsScanMonths)
             },
             onClick = { showSmsScanSheet = true },
+            // No trailing badge: the subtitle already says the period (#431).
             position = ListItemPosition.Top,
-            trailingText = when {
-                smsScanAllTime -> stringResource(R.string.settings_sms_scan_all_time)
-                smsScanUseCustomDate -> smsScanCustomDate?.let { formatSmsScanCustomDateShort(it) }
-                    ?: stringResource(R.string.settings_sms_scan_custom_short)
-                else -> pluralStringResource(R.plurals.settings_sms_scan_months_short, smsScanMonths, smsScanMonths)
-            }
         )
         SettingsNavItem(
             icon = Iconax.Messages,

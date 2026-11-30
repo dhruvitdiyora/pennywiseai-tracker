@@ -66,7 +66,7 @@
     </plurals>
     <string name="analytics_summary_average">AVERAGE</string>
     <string name="analytics_summary_per_day">" /day"</string>
-    <string name="analytics_summary_percent_of_total">%1$d%% of total</string>
+    <string name="analytics_summary_share_of_total">%1$s of total</string>
 
     <!-- Pie charts -->
     <string name="analytics_pie_unknown">Unknown</string>
@@ -327,7 +327,7 @@
     <string name="subscriptions_payments_progress_emi">%1$d of %2$d paid · %3$s principal owed</string>
     <string name="subscriptions_menu_emi_schedule">EMI schedule</string>
     <string name="emi_sheet_eyebrow">EMI SCHEDULE</string>
-    <string name="emi_sheet_terms">%1$s at %2$s%% p.a. · %3$s each</string>
+    <string name="emi_sheet_terms">Started as %1$s at %2$s%% p.a. · %3$s each</string>
     <string name="emi_sheet_outstanding">Principal still owed</string>
     <plurals name="emi_sheet_paid_of">
         <item quantity="one">%1$d of %2$d instalment paid</item>

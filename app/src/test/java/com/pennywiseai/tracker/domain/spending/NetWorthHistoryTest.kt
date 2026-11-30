@@ -49,6 +49,17 @@ class NetWorthHistoryTest {
     }
 
     @Test
+    fun `history since the last month end is plotted day by day`() {
+        // Balances first recorded a week ago: month ends alone would leave just today.
+        val since = today.minusDays(6)
+        val daily = points(NetWorthRange.ALL, earliest = since)
+        assertEquals(7, daily.size)
+        assertEquals(since, daily.first())
+        assertEquals(today, daily.last())
+        assertEquals(daily, points(NetWorthRange.SIX_MONTHS, earliest = since))
+    }
+
+    @Test
     fun `a balance carries forward until the next snapshot`() {
         val latest = row("1111", "300", on(11, 5))
         val history = listOf(row("1111", "100", on(6, 10)), row("1111", "200", on(8, 15)), latest)

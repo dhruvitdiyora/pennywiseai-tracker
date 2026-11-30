@@ -11,7 +11,6 @@
     <string name="account_detail_empty_description">இந்தக் கணக்கின் பரிவர்த்தனைகள் இங்கே தோன்றும்</string>
     <string name="account_detail_balance_trend">இருப்புப் போக்கு</string>
     <string name="account_detail_available_credit">கிடைக்கும் கிரெடிட்</string>
-    <string name="account_detail_outstanding">நிலுவை: %1$s</string>
     <string name="account_detail_billed">பில் செய்யப்பட்டது</string>
     <string name="account_detail_unbilled">பில் செய்யப்படாதது</string>
     <string name="account_detail_current_balance">தற்போதைய இருப்பு</string>

@@ -48,7 +48,6 @@
     </plurals>
     <string name="analytics_summary_average">સરેરાશ</string>
     <string name="analytics_summary_per_day">" /દિવસ"</string>
-    <string name="analytics_summary_percent_of_total">કુલના %1$d%%</string>
     <string name="analytics_pie_unknown">અજ્ઞાત</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>

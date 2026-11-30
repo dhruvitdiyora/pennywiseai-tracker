@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.SavedStateViewModelFactory
@@ -41,6 +40,7 @@ import com.pennywiseai.tracker.ui.animations.LocalNavEntrance
 import com.pennywiseai.tracker.ui.animations.pwPop
 import com.pennywiseai.tracker.ui.animations.pwPredictivePop
 import com.pennywiseai.tracker.ui.animations.pwPush
+import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
 import kotlinx.serialization.serializer
 
 /** navigate(key) { launchSingleTop = true }: the same kind of screen on top is replaced, not stacked. */
@@ -290,8 +290,9 @@ fun PennyWiseNavHost(
                                 }
                             else -> null
                         }
-                                    val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()
+                        val accounts by rulesViewModel.accounts.collectAsStateWithLifecycle()
                         val categories by rulesViewModel.categories.collectAsStateWithLifecycle()
+                        val baseCurrency by rulesViewModel.baseCurrency.collectAsStateWithLifecycle()
 
                         com.pennywiseai.tracker.presentation.rules.CreateRuleScreen(
                             onNavigateBack = {
@@ -309,7 +310,8 @@ fun PennyWiseNavHost(
                             existingRule = prefillRule,
                             isEditing = isEditing,
                             allAccounts = accounts,
-                            categories = categories
+                            categories = categories,
+                            baseCurrency = baseCurrency
                         )
                     }
 

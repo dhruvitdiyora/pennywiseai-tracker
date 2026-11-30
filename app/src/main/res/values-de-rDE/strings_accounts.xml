@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Transaktionen für dieses Konto werden hier erscheinen</string>
     <string name="account_detail_balance_trend">Saldo-Trend</string>
     <string name="account_detail_available_credit">Verfügbares Guthaben</string>
-    <string name="account_detail_outstanding">Ausgezeichnet: %1$s</string>
     <string name="account_detail_billed">Abgerechnet</string>
     <string name="account_detail_unbilled">Unverrechnet</string>
     <string name="account_detail_current_balance">Aktueller Kontostand</string>

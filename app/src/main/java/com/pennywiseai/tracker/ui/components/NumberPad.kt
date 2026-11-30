@@ -218,9 +218,12 @@ private fun NumberPadButton(
             shape = CircleShape,
             contentPadding = ButtonDefaults.ContentPadding
         ) { Text(key.token, style = MaterialTheme.typography.titleMedium) }
+        // Tonal, not primary: in the grey palettes primary is a solid white (or black)
+        // slab, the glare 211/220/303 calmed elsewhere (#405).
         NumberPadKey.EQUALS -> Button(
             onClick = onClick,
             modifier = buttonModifier,
+            colors = pennyWiseWideButtonColors(),
             shape = CircleShape,
             contentPadding = ButtonDefaults.ContentPadding
         ) { Text(key.token, style = MaterialTheme.typography.titleMedium) }

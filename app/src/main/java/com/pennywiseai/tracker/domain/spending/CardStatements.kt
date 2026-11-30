@@ -31,6 +31,9 @@ data class CardStatement(
 
     val isPaid: Boolean get() = remaining.signum() == 0
 
+    /** A cycle with nothing charged, billed or paid: a card that wasn't used. */
+    val isEmpty: Boolean get() = amount.signum() == 0 && spent.signum() == 0 && paid.signum() == 0
+
     fun isOverdue(today: LocalDate): Boolean = !isPaid && dueDate != null && dueDate.isBefore(today)
 }
 

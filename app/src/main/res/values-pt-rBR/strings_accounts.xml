@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">As transações para esta conta aparecerão aqui</string>
     <string name="account_detail_balance_trend">Tendência de saldo</string>
     <string name="account_detail_available_credit">Crédito disponível</string>
-    <string name="account_detail_outstanding">Outono: %1$s</string>
     <string name="account_detail_billed">Faturado</string>
     <string name="account_detail_unbilled">Não faturado</string>
     <string name="account_detail_current_balance">Saldo atual</string>

@@ -81,6 +81,7 @@ import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.domain.review.ReviewKind
+import com.pennywiseai.tracker.presentation.loans.LOAN_AVATAR_STEP
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
 import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
@@ -1606,7 +1607,8 @@ internal fun LendBorrowCard(
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         LendBorrowTile(
-            label = stringResource(R.string.loans_direction_lent),
+            // The same names as the Loans header, not the per-loan "Lent" (#406).
+            label = stringResource(R.string.home_loans_label_owed_to_you),
             amount = summary.totalLentRemaining,
             people = summary.lentPeople,
             currency = currency,
@@ -1620,7 +1622,7 @@ internal fun LendBorrowCard(
             modifier = Modifier.weight(1f),
         )
         LendBorrowTile(
-            label = stringResource(R.string.loans_direction_borrowed),
+            label = stringResource(R.string.home_loans_label_you_owe),
             amount = summary.totalBorrowedRemaining,
             people = summary.borrowedPeople,
             currency = currency,
@@ -1723,7 +1725,7 @@ private fun LoanPeopleStack(
     val shown = people.take(LOAN_PEOPLE_MAX)
     val remaining = people.size - shown.size
     val circles = shown.size + if (remaining > 0) 1 else 0
-    val step = LOAN_PERSON_SIZE * LOAN_PERSON_OVERLAP
+    val step = LOAN_PERSON_SIZE * LOAN_AVATAR_STEP
     val outer = LOAN_PERSON_SIZE + Spacing.xs
     Box(modifier = modifier.width(step * (circles - 1) + outer)) {
         // Each avatar sits in a ring of the card's surface, so overlaps read as
@@ -1786,7 +1788,6 @@ private val LEND_BORROW_BADGE_RADIUS = 6.dp
 private const val LEND_BORROW_TILE_ALPHA = 0.2f
 private val LEND_BORROW_AMOUNT_SIZE = 22.sp
 private val LOAN_PERSON_SIZE = 24.dp
-private const val LOAN_PERSON_OVERLAP = 0.55f
 private const val LOAN_PEOPLE_MAX = 4
 
 /**

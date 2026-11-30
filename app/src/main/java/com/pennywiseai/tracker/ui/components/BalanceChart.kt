@@ -108,7 +108,7 @@ fun BalanceChart(
                 isYearly -> date.format(DateTimeFormatter.ofPattern("yyyy"))
                 isMonthly && spansMultipleYears -> date.format(AppDates.pattern("MMM yy"))
                 isMonthly -> date.format(AppDates.pattern("MMM"))
-                else -> date.format(AppDates.pattern("dd MMM"))
+                else -> date.format(AppDates.dayMonthFormatter())
             }
         }.let(::thinAxisLabels)
     }

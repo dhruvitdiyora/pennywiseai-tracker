@@ -8,7 +8,6 @@
     <string name="profile_default_business">Trabalho</string>
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
     <string name="rule_template_small_payments_name">Pagamentos pequenos em Alimentação</string>
-    <string name="rule_template_small_payments_description">Classifica pequenos pagamentos de despesa (abaixo de 200) na categoria Food &amp; Dining</string>
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Gastos</string>
     <string name="budget_group_default_fixed_costs">Custos fixos</string>

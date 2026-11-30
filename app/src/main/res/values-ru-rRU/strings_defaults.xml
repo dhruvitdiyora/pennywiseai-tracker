@@ -8,7 +8,6 @@
     <string name="profile_default_business">Бизнес</string>
     <!-- ══ Starter rule (stored in the app's language when seeded) ══ -->
     <string name="rule_template_small_payments_name">Мелкие платежи в Еду</string>
-    <string name="rule_template_small_payments_description">Относить мелкие расходы (до 200) к категории «Еда и рестораны»</string>
     <!-- ══ Budget group defaults (stored in the app's language when created) ══ -->
     <string name="budget_group_default_spending">Расходы</string>
     <string name="budget_group_default_fixed_costs">Постоянные расходы</string>

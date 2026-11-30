@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">यस खाताको लेनदेनहरू यहाँ देखिनेछन्</string>
     <string name="account_detail_balance_trend">सन्तुलन प्रवृत्ति</string>
     <string name="account_detail_available_credit">उपलब्ध क्रेडिट</string>
-    <string name="account_detail_outstanding">बाँकी: %1$s</string>
     <string name="account_detail_billed">बिल भएको</string>
     <string name="account_detail_unbilled">बिल नभएको</string>
     <string name="account_detail_current_balance">हालको ब्यालेन्स</string>

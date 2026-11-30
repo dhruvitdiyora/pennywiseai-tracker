@@ -866,6 +866,7 @@ internal fun CreditCardItem(
             CardTileRewardsArea(
                 statementDay = card.statementDay,
                 onSetStatementDay = { showStatementDayDialog = true },
+                dueDay = card.cardDueDay,
                 rewards = rewards,
                 onSetUp = onPickRewardsCard,
             )
@@ -882,7 +883,7 @@ internal fun CreditCardItem(
                         if (isManualAccount) {
                             R.string.manage_accounts_action_edit
                         } else {
-                            R.string.manage_accounts_action_update
+                            R.string.manage_accounts_update_balance
                         }
                     )
                 )

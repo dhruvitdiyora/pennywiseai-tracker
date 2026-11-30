@@ -588,7 +588,8 @@ fun PrivacySecuritySettingsScreen(
             }
         }
 
-        SettingsSection(title = stringResource(R.string.data_privacy_title)) {
+        // Not "Data & privacy" over a row of the same name (#419).
+        SettingsSection(title = stringResource(R.string.settings_section_your_data)) {
             SettingsGroup {
                 SettingsNavItem(
                     icon = Iconax.SecuritySafe,

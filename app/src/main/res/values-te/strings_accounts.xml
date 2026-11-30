@@ -11,7 +11,6 @@
     <string name="account_detail_empty_description">ఈ ఖాతా లావాదేవీలు ఇక్కడ కనిపిస్తాయి</string>
     <string name="account_detail_balance_trend">బ్యాలెన్స్ ధోరణి</string>
     <string name="account_detail_available_credit">అందుబాటులో ఉన్న క్రెడిట్</string>
-    <string name="account_detail_outstanding">బకాయి: %1$s</string>
     <string name="account_detail_billed">బిల్ చేయబడింది</string>
     <string name="account_detail_unbilled">బిల్ చేయబడలేదు</string>
     <string name="account_detail_current_balance">ప్రస్తుత బ్యాలెన్స్</string>

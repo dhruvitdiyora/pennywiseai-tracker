@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">ธุรกรรมสำหรับบัญชีนี้จะแสดงที่นี่</string>
     <string name="account_detail_balance_trend">แนวโน้มยอดเงิน</string>
     <string name="account_detail_available_credit">วงเงินคงเหลือ</string>
-    <string name="account_detail_outstanding">ยอดคงค้าง: %1$s</string>
     <string name="account_detail_billed">เรียกเก็บแล้ว</string>
     <string name="account_detail_unbilled">ยังไม่เรียกเก็บ</string>
     <string name="account_detail_current_balance">ยอดเงินปัจจุบัน</string>

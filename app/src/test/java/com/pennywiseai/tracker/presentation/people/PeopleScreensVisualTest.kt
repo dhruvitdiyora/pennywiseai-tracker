@@ -59,7 +59,7 @@ class PeopleScreensVisualTest {
             )
         }
 
-        composeTestRule.onNodeWithText("You get ${money("250", "INR")}").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Owed to you ${money("250", "INR")}").assertIsDisplayed()
         composeTestRule.onNodeWithText("You owe ${money("15", "USD")}").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
 

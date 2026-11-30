@@ -33,6 +33,7 @@ import com.pennywiseai.tracker.domain.rewards.CapUnit
 import com.pennywiseai.tracker.domain.rewards.GoalProgress
 import com.pennywiseai.tracker.domain.rewards.RewardPeriods
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
+import com.pennywiseai.tracker.domain.spending.CardBills
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.chromaticOr
@@ -109,9 +110,43 @@ internal fun TilePill(icon: ImageVector, text: String, onClick: () -> Unit, modi
     }
 }
 
-/** "Statement 5 Dec · Due about 23 Dec" with a calendar glyph, or a pill to set the statement day. */
+/**
+ * The dates the card tile shows. While the last closed bill is not yet due, that bill
+ * comes first ([billDue], the same date Card bills shows) with the next close after
+ * it; otherwise the next close and its due date. [dueIsEstimate] is true when the
+ * card has no due day and the date is a typical gap after the close (#424).
+ */
+internal data class CardTileDates(
+    val nextClose: LocalDate,
+    val due: LocalDate,
+    val dueIsEstimate: Boolean,
+    val billDue: Boolean,
+)
+
+internal fun cardTileDates(statementDay: Int, dueDay: Int?, today: LocalDate): CardTileDates {
+    fun dueAfter(close: LocalDate): LocalDate =
+        dueDay?.let { CardBills.dueDate(close, it) } ?: close.plusDays(ESTIMATED_DUE_DAYS)
+    val nextClose = RewardPeriods.statementCycle(today, statementDay).end
+    val lastClose = CardBills.statementDate(statementDay, today)
+    val lastDue = dueAfter(lastClose)
+    return if (lastClose != nextClose && !lastDue.isBefore(today)) {
+        CardTileDates(nextClose = nextClose, due = lastDue, dueIsEstimate = dueDay == null, billDue = true)
+    } else {
+        CardTileDates(nextClose = nextClose, due = dueAfter(nextClose), dueIsEstimate = dueDay == null, billDue = false)
+    }
+}
+
+/**
+ * "Bill due Dec 13 · Next statement Dec 24" (or "Statement Dec 24 · Due Jan 13") with a
+ * calendar glyph, or a pill to set the statement day.
+ */
 @Composable
-internal fun StatementDatesLine(statementDay: Int?, onSetStatementDay: () -> Unit, today: LocalDate = LocalDate.now()) {
+internal fun StatementDatesLine(
+    statementDay: Int?,
+    onSetStatementDay: () -> Unit,
+    dueDay: Int? = null,
+    today: LocalDate = LocalDate.now(),
+) {
     val scheme = MaterialTheme.colorScheme
     if (statementDay == null) {
         TilePill(
@@ -121,8 +156,20 @@ internal fun StatementDatesLine(statementDay: Int?, onSetStatementDay: () -> Uni
         )
         return
     }
-    val close = RewardPeriods.statementCycle(today, statementDay).end
-    val due = close.plusDays(ESTIMATED_DUE_DAYS)
+    val dates = cardTileDates(statementDay, dueDay, today)
+    val dueText = stringResource(
+        when {
+            dates.billDue -> R.string.card_tile_bill_due
+            dates.dueIsEstimate -> R.string.card_tile_due
+            else -> R.string.card_tile_due_exact
+        },
+        shortDate(dates.due),
+    )
+    val line = if (dates.billDue) {
+        dueText + " · " + stringResource(R.string.card_tile_next_statement, shortDate(dates.nextClose))
+    } else {
+        stringResource(R.string.card_tile_statement, shortDate(dates.nextClose)) + " · " + dueText
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Iconax.Calendar,
@@ -132,8 +179,7 @@ internal fun StatementDatesLine(statementDay: Int?, onSetStatementDay: () -> Uni
         )
         Spacer(Modifier.width(Spacing.sm))
         Text(
-            text = stringResource(R.string.card_tile_statement, shortDate(close)) +
-                " · " + stringResource(R.string.card_tile_due, shortDate(due)),
+            text = line,
             style = MaterialTheme.typography.bodySmall,
             color = scheme.onSurfaceVariant,
             maxLines = 1,
@@ -152,6 +198,7 @@ internal fun StatementDatesLine(statementDay: Int?, onSetStatementDay: () -> Uni
 internal fun CardTileRewardsArea(
     statementDay: Int?,
     onSetStatementDay: () -> Unit,
+    dueDay: Int? = null,
     rewards: CardRewards?,
     onSetUp: () -> Unit,
 ) {
@@ -168,7 +215,7 @@ internal fun CardTileRewardsArea(
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
-        StatementDatesLine(statementDay = statementDay, onSetStatementDay = onSetStatementDay)
+        StatementDatesLine(statementDay = statementDay, onSetStatementDay = onSetStatementDay, dueDay = dueDay)
         CardRewardsTileSection(rewards = rewards, onSetUp = onSetUp)
     }
 }

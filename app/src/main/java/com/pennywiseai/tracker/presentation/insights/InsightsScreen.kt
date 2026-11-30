@@ -326,7 +326,12 @@ private fun PeriodSummaryCard(state: InsightsUiState) {
                     add(stringResource(R.string.insights_savings_rate) to percent(InsightRules.savingsPercent(saved, income)))
                 }
                 subscriptions?.let { add(stringResource(R.string.insights_subscriptions_monthly) to it.format()) }
-                runway?.let { add(stringResource(R.string.insights_runway) to runwayLength(it.months, it.lowConfidence)) }
+                // Once on the page (#413): when "Doing well" has its own card for it,
+                // the summary leaves it out.
+                val runwayCard = state.insights.any { it.fact is InsightFact.MoneyLasts }
+                runway?.takeUnless { runwayCard }?.let {
+                    add(stringResource(R.string.insights_runway) to runwayLength(it.months, it.lowConfidence))
+                }
             }
             // A two-column grid, so every figure starts on the same column line
             // (a flow row let each wrap wherever its width ran out).
@@ -421,8 +426,10 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                             ),
                     )
                 }
+                // The current cycle is "This cycle", as in the card's title: a month
+                // name for a cycle still running read as the next month (#410).
                 Text(
-                    text = cycle.end.format(AppDates.pattern("MMM")),
+                    text = if (current) stringResource(R.string.insights_cycle_now) else cycle.end.format(AppDates.pattern("MMM")),
                     style = PennyWiseText.chartLabel,
                     color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

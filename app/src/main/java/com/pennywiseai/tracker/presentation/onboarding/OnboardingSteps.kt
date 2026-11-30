@@ -68,6 +68,8 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.pennyWiseOnSelectedTileColor
+import com.pennywiseai.tracker.ui.components.pennyWiseSelectedTileColor
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -504,17 +506,17 @@ private fun AccountOption(
     onClick: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
-    val container = if (selected) scheme.primaryContainer else scheme.surfaceContainerLow
-    val content = if (selected) scheme.onPrimaryContainer else scheme.onSurface
+    val container = if (selected) pennyWiseSelectedTileColor() else scheme.surfaceContainerLow
+    val content = if (selected) pennyWiseOnSelectedTileColor() else scheme.onSurface
     val muted = if (selected) {
-        scheme.onPrimaryContainer.copy(alpha = Dimensions.Alpha.subtitle)
+        pennyWiseOnSelectedTileColor().copy(alpha = Dimensions.Alpha.subtitle)
     } else {
         scheme.onSurfaceVariant
     }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .glassRow(position, tint = container, rimColor = if (selected) scheme.primary else null),
+            .glassRow(position, tint = container),
         color = Color.Transparent,
         contentColor = content,
         shape = position.toShape()
@@ -578,11 +580,11 @@ private fun AccountLeading(account: AccountBalanceEntity, selected: Boolean) {
         IconTile(
             icon = Iconax.Wallet3,
             containerColor = if (selected) {
-                scheme.onPrimaryContainer.copy(alpha = Dimensions.Alpha.tonalIconContainer)
+                scheme.onSecondaryContainer.copy(alpha = Dimensions.Alpha.tonalIconContainer)
             } else {
                 scheme.secondaryContainer
             },
-            contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSecondaryContainer
+            contentColor = scheme.onSecondaryContainer
         )
     }
 }

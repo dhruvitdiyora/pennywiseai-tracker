@@ -233,12 +233,11 @@ private fun Key(
     FilledTonalButton(
         onClick = onClick,
         shapes = ButtonDefaults.shapes(),
-        // Calm keys like a phone calculator: neutral digits, tonal operators, only "=" in primary.
+        // Calm keys like a phone calculator: neutral digits, tonal operators, and "="
+        // one tonal step up. Not primary, which is a solid white (or black) slab in the
+        // grey palettes (#405).
         colors = when {
-            primary -> ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
+            primary -> pennyWiseWideButtonColors()
             operator -> ButtonDefaults.filledTonalButtonColors()
             else -> digitColors()
         },

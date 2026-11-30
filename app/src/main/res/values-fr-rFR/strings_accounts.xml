@@ -13,7 +13,6 @@
     <string name="account_detail_empty_description">Les transactions pour ce compte apparaîtront ici</string>
     <string name="account_detail_balance_trend">Tendance du solde</string>
     <string name="account_detail_available_credit">Crédit disponible</string>
-    <string name="account_detail_outstanding">En attente : %1$s</string>
     <string name="account_detail_billed">Facturé</string>
     <string name="account_detail_unbilled">Non facturé</string>
     <string name="account_detail_current_balance">Solde Actuel</string>

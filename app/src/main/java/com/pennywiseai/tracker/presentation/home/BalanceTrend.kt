@@ -32,9 +32,23 @@ internal suspend fun buildBalanceTrend(
 ): BalanceTrendResult {
     if (endDate < startDate) return BalanceTrendResult(emptyList(), false)
 
+    // As a net-worth trend, each account counts the way the Net worth screen counts it
+    // today (#408): its newest row decides. An account set to "Not counted", or
+    // archived, is left out of every point, so the last point is the headline figure.
+    val countedNow: Set<Pair<String, String>>? = if (creditCardsAsLiabilities) {
+        balances
+            .groupBy { it.bankName to it.accountLast4 }
+            .mapValues { (_, rows) -> rows.maxWith(compareBy({ it.timestamp }, { it.id })) }
+            .filterValues { it.countsInNetWorth }
+            .keys
+    } else {
+        null
+    }
+
     val eligible = balances
         .asSequence()
         .filter { creditCardsAsLiabilities || !it.isLiability }
+        .filter { countedNow == null || (it.bankName to it.accountLast4) in countedNow }
         .filter { it.timestamp.toLocalDate() <= endDate }
         .filter { selectedProfileId == null || it.profileId == selectedProfileId }
         .filterNot { "${it.bankName}_${it.accountLast4}" in hiddenAccounts }

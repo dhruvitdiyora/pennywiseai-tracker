@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -428,7 +430,9 @@ fun PennyWiseSegmentedSwitcher(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (selected) {
+                    // Four or more segments are narrow: the pill alone marks the choice,
+                    // and the label keeps the room the check would take (#406).
+                    if (selected && options.size < 4) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
@@ -436,6 +440,8 @@ fun PennyWiseSegmentedSwitcher(
                             modifier = Modifier.padding(end = Spacing.xs).size(Dimensions.Icon.small),
                         )
                     }
+                    // A long label in a narrow segment ("Owed to you" of four) steps its
+                    // size down to fit rather than being cut to "Owed …" (#406).
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
@@ -443,6 +449,10 @@ fun PennyWiseSegmentedSwitcher(
                         color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = PennyWiseText.autoSizeFloor,
+                            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                        ),
                     )
                 }
             }
