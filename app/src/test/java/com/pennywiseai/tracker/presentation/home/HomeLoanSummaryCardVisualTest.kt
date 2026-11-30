@@ -39,8 +39,8 @@ class HomeLoanSummaryCardVisualTest {
     fun dual_summary_light() {
         setContent(darkTheme = false)
 
-        composeTestRule.onNodeWithText("Lent").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Borrowed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Owed to you").assertIsDisplayed()
+        composeTestRule.onNodeWithText("You owe").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -49,7 +49,7 @@ class HomeLoanSummaryCardVisualTest {
     fun dual_summary_dark() {
         setContent(darkTheme = true)
 
-        composeTestRule.onNodeWithText("Lent").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Owed to you").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 

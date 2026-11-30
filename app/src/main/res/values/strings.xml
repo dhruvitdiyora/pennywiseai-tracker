@@ -257,7 +257,7 @@
     <string name="people_no_results">No matching people</string>
     <string name="people_no_results_description">Try another name or relationship.</string>
     <string name="people_settled_up">Settled up</string>
-    <string name="people_owed_to_you_amount">You get %1$s</string>
+    <string name="people_owed_to_you_amount">Owed to you %1$s</string>
     <string name="people_you_owe_amount">You owe %1$s</string>
     <string name="receipt">Receipt</string>
     <string name="receipt_tap_to_view">Tap to view</string>

@@ -8,8 +8,8 @@
     <string name="net_worth_not_counted_hint">Shown, but left out of net worth</string>
     <string name="net_worth_count_lent_borrowed">Count lent and borrowed</string>
     <string name="net_worth_count_lent_borrowed_hint">Adds what people owe you, takes off what you owe them</string>
-    <string name="net_worth_lent">Lent</string>
-    <string name="net_worth_borrowed">Borrowed</string>
+    <string name="net_worth_lent">Owed to you</string>
+    <string name="net_worth_borrowed">You owe</string>
     <string name="net_worth_trend_accounts_only">The trend shows accounts only; money lent and borrowed has no history.</string>
     <!-- Account options: Manage Accounts -->
     <string name="account_options_menu_card_bills">Card bills</string>

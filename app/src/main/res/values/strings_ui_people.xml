@@ -5,7 +5,7 @@
     <!-- Title of the summary card on the Lend & Borrow screen. -->
     <string name="loans_hero_net_title">Net balance</string>
     <!-- Status pill beside the net balance: the net total is in the user's favour. -->
-    <string name="loans_hero_status_get">You get</string>
+    <string name="loans_hero_status_get">Owed to you</string>
     <!-- Status pill beside the net balance: the user owes more than they are owed. -->
     <string name="loans_hero_status_owe">You owe</string>
     <!-- Heading above the per-currency breakdown shown when loans span several currencies. -->

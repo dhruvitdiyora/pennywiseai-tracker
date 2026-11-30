@@ -145,7 +145,7 @@ internal fun LoanAvatarStack(
     val extra = faces.size - shown.size
     val ring = Spacing.xxs
     val outer = faceSize + ring * 2
-    val step = faceSize * AVATAR_OVERLAP
+    val step = faceSize * LOAN_AVATAR_STEP
     val circles = shown.size + if (extra > 0) 1 else 0
     val surface = MaterialTheme.colorScheme.surface
 
@@ -192,7 +192,13 @@ internal fun LoanAvatarStack(
     }
 }
 
-private const val AVATAR_OVERLAP = 0.55f
+/**
+ * How far each face in an avatar stack sits from the last, as a share of its size.
+ * At 0.55 the next face covered the middle of the one before, so two-letter initials
+ * were cut ("C D H D"); at 0.75 each face keeps its initials clear (#426). Shared by
+ * the Loans header and Home's loan cards.
+ */
+internal const val LOAN_AVATAR_STEP = 0.75f
 
 /**
  * One loan as a Cashiro list row: direction-tinted initials, the person, a

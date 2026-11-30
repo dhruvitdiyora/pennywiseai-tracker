@@ -10,14 +10,14 @@
     <string name="loans_person_collapsed">Collapsed</string>
     <!-- Tag on a person row: how many of their loans are still open. -->
     <plurals name="loans_person_open_count">
-        <item quantity="one">%1$d open</item>
-        <item quantity="other">%1$d open</item>
+        <item quantity="one">%1$d open loan</item>
+        <item quantity="other">%1$d open loans</item>
     </plurals>
 
     <!-- Segmented filter on the Lend & Borrow list: everyone. -->
     <string name="loans_filter_all">All</string>
     <!-- Segmented filter: people who owe the user money. -->
-    <string name="loans_filter_you_get">You get</string>
+    <string name="loans_filter_you_get">Owed to you</string>
     <!-- Segmented filter: people the user owes money to. -->
     <string name="loans_filter_you_owe">You owe</string>
     <!-- Segmented filter: people with nothing open. -->
