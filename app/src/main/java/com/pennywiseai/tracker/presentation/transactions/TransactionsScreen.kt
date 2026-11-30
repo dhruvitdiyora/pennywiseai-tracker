@@ -15,7 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -58,7 +57,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -84,7 +85,9 @@ import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.scrimAtTop
+import com.pennywiseai.tracker.ui.components.scrimBelow
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
+import com.pennywiseai.tracker.ui.components.stickyHeaderOverlapFraction
 import com.pennywiseai.tracker.ui.components.topEdgeCutFraction
 import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -659,25 +662,10 @@ fun TransactionsScreen(
                     )
                 }
                 else -> {
-                    val pageBackground = MaterialTheme.colorScheme.background
-                    val scrimEasePx = with(LocalDensity.current) { Spacing.md.toPx() }
-                    LazyColumn(
-                        state = listState,
-                        // Rows cut by the fixed search field above dissolve into the
-                        // page rather than being sliced at its edge (#301).
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .scrimAtTop(pageBackground) { listState.topEdgeCutFraction(scrimEasePx) }
-                            .overScrollVertical(),
-                        contentPadding = PaddingValues(
-                            start = Dimensions.Padding.content,
-                            end = Dimensions.Padding.content,
-                            top = Spacing.md,
-                            bottom = paddingValues.calculateBottomPadding() + bottomBarClearance +
-                                fabStackClearance
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
-                        flingBehavior = rememberOverscrollFlingBehavior { listState }
+                    TransactionListColumn(
+                        listState = listState,
+                        bottomPadding = paddingValues.calculateBottomPadding() + bottomBarClearance +
+                            fabStackClearance
                     ) {
                         stickyHeader {
                             Surface(
@@ -734,10 +722,7 @@ fun TransactionsScreen(
                         ).forEach { dateGroup ->
                             uiState.groupedTransactions[dateGroup]?.let { transactions ->
                                 // Date group header
-                                val headerContent: @Composable LazyItemScope.(Int) -> Unit = { _ ->
-                                    TransactionDateHeader(title = stringResource(dateGroup.labelRes))
-                                }
-                                stickyHeader(content = headerContent)
+                                transactionDateHeader(dateGroup, listState)
                                 // Under "Today" / "Yesterday" the header already names the
                                 // day, so the row's chip shows the time instead of repeating it.
                                 val showRowDate = dateGroup != DateGroup.TODAY && dateGroup != DateGroup.YESTERDAY
@@ -1166,16 +1151,68 @@ private fun SwipeToEditCategory(
     )
 }
 
+/**
+ * The Transactions list: rows cut by the fixed search field above dissolve into the
+ * page rather than being sliced at its edge (#301). Shared with the visual test so the
+ * proof renders the same list.
+ */
+@Composable
+internal fun TransactionListColumn(
+    listState: LazyListState,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    content: LazyListScope.() -> Unit
+) {
+    val pageBackground = MaterialTheme.colorScheme.background
+    val scrimEasePx = with(LocalDensity.current) { Spacing.md.toPx() }
+    LazyColumn(
+        state = listState,
+        modifier = modifier
+            .fillMaxSize()
+            .scrimAtTop(pageBackground) { listState.topEdgeCutFraction(scrimEasePx) }
+            .overScrollVertical(),
+        contentPadding = PaddingValues(
+            start = Dimensions.Padding.content,
+            end = Dimensions.Padding.content,
+            top = Spacing.md,
+            bottom = bottomPadding
+        ),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+        flingBehavior = rememberOverscrollFlingBehavior { listState },
+        content = content
+    )
+}
+
+/**
+ * A sticky date header ("Yesterday", "This week"). While it is pinned over the rows
+ * of its group it sits on a solid page-colour band, drawn above the rows, and the
+ * rows passing under its bottom edge fade into the page the same way they do under
+ * the search field (#401).
+ */
+internal fun LazyListScope.transactionDateHeader(dateGroup: DateGroup, listState: LazyListState) {
+    val key = "date_header_${dateGroup.name}"
+    stickyHeader(key = key) {
+        val pageBg = MaterialTheme.colorScheme.background
+        val easePx = with(LocalDensity.current) { Spacing.md.toPx() }
+        TransactionDateHeader(
+            title = stringResource(dateGroup.labelRes),
+            modifier = Modifier
+                // Rows are laid out after the header; without this they draw over it.
+                .zIndex(1f)
+                .scrimBelow(pageBg) { listState.stickyHeaderOverlapFraction(key, easePx) }
+        )
+    }
+}
+
 @Composable
 private fun TransactionDateHeader(
     title: String,
     modifier: Modifier = Modifier
 ) {
-    // Fade the sticky date header into a transparent base so scrolling content
-    // looks like it's passing under the label. Use `background` (the Scaffold
-    // surface) instead of `surface`, otherwise an AMOLED-style theme — where
-    // `background` is true-black but `surface` is tinted — paints a visible
-    // dark slab behind every date header.
+    // A solid band of the page colour, so a row passing under the pinned header
+    // never shows through its label. Use `background` (the Scaffold surface)
+    // instead of `surface`, otherwise an AMOLED-style theme — where `background`
+    // is true-black but `surface` is tinted — paints a visible slab behind it.
     val pageBg = MaterialTheme.colorScheme.background
     // Cashiro-style group header: a short rounded accent bar in the primary
     // colour, then the label. The bar carries the accent, so the label uses the
@@ -1185,16 +1222,7 @@ private fun TransactionDateHeader(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        pageBg,
-                        pageBg,
-                        pageBg.copy(alpha = 0.92f),
-                        pageBg.copy(alpha = 0f)
-                    )
-                )
-            )
+            .background(pageBg)
             .padding(start = Spacing.md, top = Spacing.md, bottom = Spacing.sm)
             .semantics(mergeDescendants = true) { heading() }
     ) {

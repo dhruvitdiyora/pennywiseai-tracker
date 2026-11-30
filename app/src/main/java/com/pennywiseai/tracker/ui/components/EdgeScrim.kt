@@ -89,3 +89,16 @@ fun LazyListState.topEdgeCutFraction(easePx: Float): Float {
     val cut = (start - atEdge.offset).toFloat()
     return if (easePx <= 0f) (if (cut > 0f) 1f else 0f) else (cut / easePx).coerceIn(0f, 1f)
 }
+
+/**
+ * For a sticky header (#401): 1 while rows that follow the header with [key] are
+ * scrolling under it, 0 while they sit at or below its bottom edge (the header at
+ * rest, or not visible), easing in over the first [easePx] pixels of overlap.
+ */
+fun LazyListState.stickyHeaderOverlapFraction(key: Any, easePx: Float): Float {
+    val items = layoutInfo.visibleItemsInfo
+    val header = items.firstOrNull { it.key == key } ?: return 0f
+    val nextTop = items.filter { it.index > header.index }.minOfOrNull { it.offset } ?: return 0f
+    val overlap = (header.offset + header.size - nextTop).toFloat()
+    return if (easePx <= 0f) (if (overlap > 0f) 1f else 0f) else (overlap / easePx).coerceIn(0f, 1f)
+}
