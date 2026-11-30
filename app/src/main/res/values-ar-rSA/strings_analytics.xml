@@ -67,7 +67,6 @@
     </plurals>
     <string name="analytics_summary_average">المتوسط</string>
     <string name="analytics_summary_per_day">" يوميًا"</string>
-    <string name="analytics_summary_percent_of_total">%1$d%% من الإجمالي</string>
     <!-- Pie charts -->
     <string name="analytics_pie_unknown">غير معروف</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>

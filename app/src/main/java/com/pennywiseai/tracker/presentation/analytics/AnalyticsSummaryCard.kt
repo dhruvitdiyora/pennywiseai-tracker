@@ -212,9 +212,10 @@ fun AnalyticsSummaryCard(
                         // Under the category, so it reads as that category's share;
                         // above it, it looked like a heading for the average.
                         Text(
+                            // Same rounding as the donut and its chips (99.9%, not 99%) (#411).
                             text = stringResource(
-                                R.string.analytics_summary_percent_of_total,
-                                topCategoryPercentage.toInt()
+                                R.string.analytics_summary_share_of_total,
+                                formatDonutShare(topCategoryPercentage / 100f)
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -121,7 +121,7 @@ private fun CategoryBar(
                     text = if (category.amount.signum() > 0 && category.percentage < 1f) {
                         stringResource(R.string.analytics_percent_below_one)
                     } else {
-                        stringResource(R.string.analytics_percent, category.percentage.toInt())
+                        formatDonutShare(category.percentage / 100f)
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
