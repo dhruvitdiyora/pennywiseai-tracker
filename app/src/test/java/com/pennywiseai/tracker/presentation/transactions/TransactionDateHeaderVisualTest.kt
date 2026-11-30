@@ -140,9 +140,11 @@ class TransactionDateHeaderVisualTest {
         val bottom = (label.bottom + 4).toInt().coerceAtMost(pixels.height - 1)
         val left = (label.right + 24).toInt()
         var worst = 0f
-        for (y in top..bottom) for (x in left until pixels.width - 8) {
-            val p = pixels[x, y]
-            worst = max(worst, max(abs(p.red - background.red), max(abs(p.green - background.green), abs(p.blue - background.blue))))
+        for (y in top..bottom) {
+            for (x in left until pixels.width - 8) {
+                val p = pixels[x, y]
+                worst = max(worst, max(abs(p.red - background.red), max(abs(p.green - background.green), abs(p.blue - background.blue))))
+            }
         }
         return worst
     }

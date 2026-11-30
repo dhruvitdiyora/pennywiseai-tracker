@@ -2,14 +2,14 @@ package com.pennywiseai.tracker.presentation.home
 
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 class BalanceTrendTest {
     private val start = LocalDate.of(2026, 9, 1)
