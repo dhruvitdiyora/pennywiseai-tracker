@@ -347,8 +347,9 @@ fun BalanceCard(
                         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
                         Spacer(modifier = Modifier.height(Spacing.md))
 
-                        // Cashiro's This month / This year / Balance trio. As there, the
-                        // period labels are set in caps and "Balance" is not.
+                        // Cashiro's trio, each label naming its figure (#409): saved this
+                        // month, saved this year, and what the counted accounts hold (the
+                        // Net worth screen's "Accounts").
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -356,13 +357,13 @@ fun BalanceCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             TrioItem(
-                                label = stringResource(R.string.net_worth_this_month).uppercase(),
+                                label = stringResource(R.string.net_worth_this_month),
                                 value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(currentMonthTotal, currency),
                                 modifier = Modifier.weight(1f)
                             )
                             TrioDivider()
                             TrioItem(
-                                label = stringResource(R.string.net_worth_this_year).uppercase(),
+                                label = stringResource(R.string.net_worth_this_year),
                                 value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(currentYearTotal, currency),
                                 modifier = Modifier.weight(1f)
                             )
@@ -755,6 +756,7 @@ private fun AccountsSection(
     )
     Spacer(modifier = Modifier.height(Spacing.sm))
 
+    val notCounted = stringResource(R.string.account_options_not_counted_badge)
     accountBalances.forEach { account ->
         AccountRow(
             // Alias, else "Bank ••1234"; wallets and placeholder codes show just the name.
@@ -762,6 +764,8 @@ private fun AccountsSection(
             // The account's own (pre-converted) currency, so an unconvertible
             // balance shows honestly as "$400" rather than "MZN400".
             value = if (isBalanceHidden) MASK else account.formatBalance(),
+            // Left out of net worth by the user: said here, and not in the total (#408).
+            note = notCounted.takeUnless { account.countsInNetWorth },
             onClick = { onAccountClick(account.bankName, account.accountLast4) }
         )
     }
@@ -787,8 +791,10 @@ private fun AccountsSection(
                 text = if (isBalanceHidden) {
                     MASK
                 } else {
+                    // Only what net worth counts, so it matches "In accounts" above
+                    // and the Net worth screen's Accounts (#408).
                     CurrencyFormatter.formatByCurrency(
-                        accountBalances.sumByCurrency({ it.currency }, { it.balance }),
+                        accountBalances.filter { it.countsInNetWorth }.sumByCurrency({ it.currency }, { it.balance }),
                         fallbackCurrency = fallbackCurrency
                     )
                 },
@@ -812,8 +818,9 @@ private fun AccountsSection(
         creditCards.forEach { card ->
             AccountRow(
                 label = card.shownName,
-                // Outstanding (what's owed), in the card's own currency (#684).
-                value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(card.balance, card.currency),
+                // Outstanding (what's owed), in the card's own currency (#684), with a
+                // minus as on the Net worth screen; a card in credit shows plus (#408).
+                value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(card.balance.negate(), card.currency),
                 onClick = { onAccountClick(card.bankName, card.accountLast4) }
             )
         }
@@ -833,7 +840,7 @@ private fun AccountsSection(
         loanAccounts.forEach { loan ->
             AccountRow(
                 label = loan.shownName,
-                value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(loan.balance, loan.currency),
+                value = if (isBalanceHidden) MASK else CurrencyFormatter.formatCurrency(loan.balance.negate(), loan.currency),
                 onClick = { onAccountClick(loan.bankName, loan.accountLast4) }
             )
         }
@@ -848,7 +855,7 @@ private fun AccountsSection(
 private val BREAKDOWN_GROUP_GAP = Spacing.md
 
 @Composable
-private fun AccountRow(label: String, value: String, onClick: () -> Unit) {
+private fun AccountRow(label: String, value: String, onClick: () -> Unit, note: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -857,11 +864,24 @@ private fun AccountRow(label: String, value: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Row(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Text(
             text = value,
             style = MaterialTheme.typography.titleSmall,

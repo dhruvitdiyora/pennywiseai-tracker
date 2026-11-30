@@ -356,5 +356,5 @@
     <string name="net_worth_trend_range_all">All</string>
     <!-- %1$s: signed amount, e.g. +₹12,000; %2$s: month and year the trend starts, e.g. Jun 2026 -->
     <string name="net_worth_trend_change_since">%1$s since %2$s</string>
-    <string name="net_worth_trend_empty">Not enough balance history yet. The trend appears once your balances span two points in time.</string>
+    <string name="net_worth_trend_empty">Not enough balance history yet. The trend shows once your balances have been updated on two different days.</string>
 </resources>

@@ -37,7 +37,7 @@ class BalanceCardTrendScreenshotTest {
 
         composeTestRule.onNodeWithText("Balance trend").assertIsDisplayed()
         composeTestRule.onNodeWithText("Last 5 days").assertIsDisplayed()
-        composeTestRule.onNodeWithText("THIS YEAR").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Saved this year").assertIsDisplayed()
         composeTestRule.onNodeWithText("User • Net worth").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
