@@ -127,4 +127,45 @@ class CardStatementsTest {
         assertTrue(oldest.isEmpty)
         assertFalse(statements.current!!.isEmpty)
     }
+
+    @Test
+    fun `an unpaid earlier bill is due with the current one and the bills add up to outstanding`() {
+        // The February bill is unpaid, nothing was charged in March; 1000 outstanding, 300 of it unbilled.
+        val rows = listOf(
+            tx("2026-01-20", "700", TransactionType.CREDIT),
+            tx("2026-03-18", "300", TransactionType.CREDIT),
+        )
+        val statements = CardStatementCycles.build(card().copy(balance = d("1000")), rows, today)
+
+        assertAmount("0", statements.current!!.remaining)
+        assertAmount("700", statements.carried)
+        assertAmount("700", statements.billed)
+        assertAmount("1000", statements.billed + statements.unbilled)
+        assertEquals(date("2026-03-02"), statements.overdueSince(today))
+    }
+
+    @Test
+    fun `bills never ask for more than the card owes, the newest keeping its share first`() {
+        // No payment recorded for any of them, but only 500 is still owed.
+        val rows = listOf(
+            tx("2025-12-20", "400", TransactionType.CREDIT),
+            tx("2026-01-20", "700", TransactionType.CREDIT),
+            tx("2026-02-20", "450", TransactionType.CREDIT),
+        )
+        val statements = CardStatementCycles.build(card().copy(balance = d("500")), rows, today)
+
+        assertAmount("450", statements.current!!.remaining)
+        assertAmount("50", statements.past[0].remaining)
+        assertTrue(statements.past[1].isPaid)
+        assertAmount("500", statements.billed)
+    }
+
+    @Test
+    fun `a card owing nothing has no bill to pay`() {
+        val rows = listOf(tx("2026-02-20", "450", TransactionType.CREDIT))
+        val statements = CardStatementCycles.build(card().copy(balance = d("0")), rows, today)
+
+        assertAmount("0", statements.billed)
+        assertEquals(null, statements.overdueSince(today))
+    }
 }

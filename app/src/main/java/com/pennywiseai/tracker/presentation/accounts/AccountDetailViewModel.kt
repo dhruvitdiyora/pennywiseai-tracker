@@ -60,7 +60,7 @@ class AccountDetailViewModel @Inject constructor(
     }
 
     /**
-     * A card's billed (what's left of the latest statement) and unbilled (spent
+     * A card's billed (what's left of its closed statements) and unbilled (spent
      * since it closed) amounts, from the same [CardStatementCycles] as the Card
      * bills screen, so the two screens always agree. Only for a card with a
      * statement day; null otherwise. In the card's own currency.
@@ -72,15 +72,15 @@ class AccountDetailViewModel @Inject constructor(
                     if (card?.isCreditCard != true || card.statementDay == null) {
                         flowOf(null)
                     } else {
-                        val from = CardStatementCycles.earliestNeeded(card, day, cycles = 1)
+                        val from = CardStatementCycles.earliestNeeded(card, day)
                         transactionRepository.getTransactionsBetweenDates(from, day)
-                            .map { CardStatementCycles.build(card, it, day, cycles = 1) }
+                            .map { CardStatementCycles.build(card, it, day) }
                     }
                 }
                 .collect { statements ->
                     _uiState.update {
                         it.copy(
-                            billedOutstanding = statements?.let { s -> s.current?.remaining ?: BigDecimal.ZERO },
+                            billedOutstanding = statements?.billed,
                             unbilledOutstanding = statements?.unbilled,
                             billedCurrency = statements?.currency,
                         )

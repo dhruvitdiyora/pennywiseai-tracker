@@ -72,10 +72,10 @@ class CardBillsViewModel @Inject constructor(
         today.value = LocalDate.now()
     }
 
-    /** The transfer Pay prefills for the current bill: what's left of it, in the card's currency. */
+    /** The transfer Pay prefills: everything billed and not paid yet, in the card's currency. */
     fun paymentFor(state: CardBillsUiState): CardBillPayment? {
         val card = state.card ?: return null
-        val bill = state.statements?.current ?: return null
-        return CardBillPayment(card.bankName, card.accountLast4, bill.remaining, bill.currency)
+        val statements = state.statements ?: return null
+        return CardBillPayment(card.bankName, card.accountLast4, statements.billed, statements.currency)
     }
 }

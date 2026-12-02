@@ -25,9 +25,19 @@ data class CardStatement(
     val isEntered: Boolean,
     /** Payments to the card after this statement closed, up to the next close (or today). */
     val paid: BigDecimal,
+    /**
+     * The most of this bill the card can still owe, from its outstanding balance; null
+     * when the bill is the user's own figure. A payment that fell in another cycle, or
+     * was never recorded, leaves [paid] short of a bill the balance shows as settled.
+     */
+    val owedAtMost: BigDecimal? = null,
 ) {
-    /** What's still to pay; never below zero. */
-    val remaining: BigDecimal get() = (amount - paid).max(BigDecimal.ZERO)
+    /** What's still to pay; never below zero, nor above what the card owes. */
+    val remaining: BigDecimal
+        get() = (amount - paid).max(BigDecimal.ZERO).let { left -> owedAtMost?.let(left::min) ?: left }
+
+    /** The part of the bill that's settled, by recorded payments or by the card's balance. */
+    val settled: BigDecimal get() = amount - remaining
 
     val isPaid: Boolean get() = remaining.signum() == 0
 
@@ -51,7 +61,17 @@ data class CardStatements(
     val past: List<CardStatement>,
     /** False when the card has no statement day: cycles then follow calendar months. */
     val hasStatementDay: Boolean,
-)
+) {
+    /** Left on the statements before [current], which is owed with it. */
+    val carried: BigDecimal get() = past.fold(BigDecimal.ZERO) { sum, bill -> sum + bill.remaining }
+
+    /** Everything billed and still to pay: [current]'s remainder and what was [carried] into it. */
+    val billed: BigDecimal get() = (current?.remaining ?: BigDecimal.ZERO) + carried
+
+    /** The due date of the oldest bill past due; null when none is. */
+    fun overdueSince(today: LocalDate): LocalDate? =
+        (past + listOfNotNull(current)).filter { it.isOverdue(today) }.minOfOrNull { it.dueDate!! }
+}
 
 /** Pure rules that split a card's transactions into statement cycles. */
 object CardStatementCycles {
@@ -109,14 +129,31 @@ object CardStatementCycles {
             )
         }
         val openFrom = closes.first().plusDays(1)
+        val unbilled = if (openFrom.isAfter(today)) BigDecimal.ZERO else spentBetween(card, live, openFrom, today)
+        val owed = limitToOwed(statements, card.balance - unbilled)
         return CardStatements(
             currency = card.currency,
-            current = statements.firstOrNull(),
-            unbilled = if (openFrom.isAfter(today)) BigDecimal.ZERO else spentBetween(card, live, openFrom, today),
+            current = owed.firstOrNull(),
+            unbilled = unbilled,
             unbilledFrom = openFrom,
-            past = statements.drop(1),
+            past = owed.drop(1),
             hasStatementDay = card.statementDay != null,
         )
+    }
+
+    /**
+     * Shares what the card owes on closed bills ([owedOnBills]: its outstanding less the
+     * open cycle) over [statements], newest first, because payments settle the oldest
+     * bill first. Each bill keeps at most its share, so the bills never ask for more
+     * than Outstanding (#505). The current bill the user entered is left as entered.
+     */
+    private fun limitToOwed(statements: List<CardStatement>, owedOnBills: BigDecimal): List<CardStatement> {
+        var left = owedOnBills.max(BigDecimal.ZERO)
+        return statements.mapIndexed { index, statement ->
+            val limited = if (index == 0 && statement.isEntered) statement else statement.copy(owedAtMost = left)
+            left = (left - limited.remaining).max(BigDecimal.ZERO)
+            limited
+        }
     }
 
     /** The card's statement day; without one, cycles close at each month's end. */
