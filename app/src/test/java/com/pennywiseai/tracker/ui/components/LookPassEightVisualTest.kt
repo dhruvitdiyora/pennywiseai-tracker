@@ -28,6 +28,7 @@ import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.data.repository.PersonLoanSummary
 import com.pennywiseai.tracker.data.repository.PersonWithSummary
 import com.pennywiseai.tracker.domain.review.CycleTotal
+import com.pennywiseai.tracker.domain.spending.CardDueStatus
 import com.pennywiseai.tracker.domain.spending.CardStatementCycles
 import com.pennywiseai.tracker.presentation.accounts.balanceTrend
 import com.pennywiseai.tracker.presentation.accounts.bills.CurrentBillCard
@@ -190,8 +191,8 @@ class LookPassEightVisualTest {
             statementDay = 12,
             cardDueDay = 2,
         )
-        listOf(false, true).forEach { hasBill ->
-            StatementDatesLine(statementDay = 12, onSetStatementDay = {}, dueDay = 2, hasBill = hasBill, today = today)
+        listOf(CardDueStatus.NothingToPay, CardDueStatus.Due(LocalDate.of(2026, 4, 2))).forEach { status ->
+            StatementDatesLine(statementDay = 12, onSetStatementDay = {}, dueDay = 2, dueStatus = status, today = today)
         }
         // 505: the earlier bill is due with the current one.
         val rows = listOf("2026-01-20" to "700", "2026-03-18" to "300").mapIndexed { i, (on, amount) ->

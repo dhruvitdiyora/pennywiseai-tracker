@@ -16,21 +16,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -44,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +61,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.theme.Dimensions
-import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.ui.theme.income
@@ -379,35 +373,6 @@ private fun PersonBalancePills(row: PersonWithSummary) {
         BalancePill(
             text = stringResource(R.string.people_more_balances, hidden),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** A balance on a coloured tile: a near-opaque surface pill, so it reads on any contact colour. */
-@Composable
-private fun BalancePill(text: String, color: Color) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = Dimensions.Alpha.high),
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier
-                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
-                .heightIn(min = with(LocalDensity.current) { PennyWiseText.amountSmall.lineHeight.toDp() })
-                .wrapContentHeight(),
-            style = PennyWiseText.amountSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            textAlign = TextAlign.Center,
-            // One line, so every tile keeps its height and the faces line up (#506).
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = PennyWiseText.autoSizeFloor,
-                maxFontSize = PennyWiseText.amountSmall.fontSize,
-            ),
         )
     }
 }

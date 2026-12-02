@@ -34,6 +34,7 @@ import com.pennywiseai.tracker.domain.rewards.GoalProgress
 import com.pennywiseai.tracker.domain.rewards.RewardPeriods
 import com.pennywiseai.tracker.domain.rewards.SpendGoalKind
 import com.pennywiseai.tracker.domain.spending.CardBills
+import com.pennywiseai.tracker.domain.spending.CardDueStatus
 import com.pennywiseai.tracker.ui.components.cards.BudgetCardCaption
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.chromaticOr
@@ -110,35 +111,46 @@ internal fun TilePill(icon: ImageVector, text: String, onClick: () -> Unit, modi
     }
 }
 
+/** What the card tile says about its bill: one to pay by [CardTileDates.due], one past due, or the next one. */
+internal enum class CardTileBill { DUE, OVERDUE, NEXT }
+
 /**
- * The dates the card tile shows. While the last closed bill is not yet due, that bill
- * comes first ([billDue], the same date Card bills shows) with the next close after
- * it; otherwise the next close and its due date. [dueIsEstimate] is true when the
- * card has no due day and the date is a typical gap after the close (#424). With
- * nothing to pay ([hasBill] false, the rule Card bills uses) no bill is due (#504).
+ * The dates the card tile shows. A bill still to pay comes first, due or overdue by
+ * Card bills' own rule ([CardDueStatus]), with the next close after it; otherwise the
+ * next close and its due date. [dueIsEstimate] is true when the card has no due day
+ * and the date is a typical gap after the close (#424): a bill is never called
+ * overdue on an estimate, so once that passes the next close leads.
  */
 internal data class CardTileDates(
     val nextClose: LocalDate,
     val due: LocalDate,
     val dueIsEstimate: Boolean,
-    val billDue: Boolean,
+    val bill: CardTileBill,
 )
 
-internal fun cardTileDates(statementDay: Int, dueDay: Int?, today: LocalDate, hasBill: Boolean = true): CardTileDates {
+internal fun cardTileDates(statementDay: Int, dueDay: Int?, today: LocalDate, status: CardDueStatus): CardTileDates {
     fun dueAfter(close: LocalDate): LocalDate =
         dueDay?.let { CardBills.dueDate(close, it) } ?: close.plusDays(ESTIMATED_DUE_DAYS)
-    val nextClose = RewardPeriods.statementCycle(today, statementDay).end
     val lastClose = CardBills.statementDate(statementDay, today)
-    val lastDue = dueAfter(lastClose)
-    return if (hasBill && lastClose != nextClose && !lastDue.isBefore(today)) {
-        CardTileDates(nextClose = nextClose, due = lastDue, dueIsEstimate = dueDay == null, billDue = true)
-    } else {
-        CardTileDates(nextClose = nextClose, due = dueAfter(nextClose), dueIsEstimate = dueDay == null, billDue = false)
+    val lastDue = (status as? CardDueStatus.Due)?.date ?: dueAfter(lastClose)
+    val bill = when {
+        status is CardDueStatus.Overdue -> CardTileBill.OVERDUE
+        status is CardDueStatus.Due && !lastDue.isBefore(today) -> CardTileBill.DUE
+        else -> CardTileBill.NEXT
     }
+    // On the day a statement closes its own bill is the one to pay; the next close is a month on.
+    val from = if (bill != CardTileBill.NEXT && lastClose == today) today.plusDays(1) else today
+    val nextClose = RewardPeriods.statementCycle(from, statementDay).end
+    return CardTileDates(
+        nextClose = nextClose,
+        due = if (bill == CardTileBill.NEXT) dueAfter(nextClose) else lastDue,
+        dueIsEstimate = dueDay == null,
+        bill = bill,
+    )
 }
 
 /**
- * "Bill due Dec 13 · Next statement Dec 24" (or "Statement Dec 24 · Due Jan 13") with a
+ * "Bill due Dec 13 · Next statement Dec 24" ("Bill overdue" once it is, or "Statement Dec 24 · Due Jan 13") with a
  * calendar glyph, or a pill to set the statement day.
  */
 @Composable
@@ -146,7 +158,7 @@ internal fun StatementDatesLine(
     statementDay: Int?,
     onSetStatementDay: () -> Unit,
     dueDay: Int? = null,
-    hasBill: Boolean = true,
+    dueStatus: CardDueStatus = CardDueStatus.NothingToPay,
     today: LocalDate = LocalDate.now(),
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -158,32 +170,32 @@ internal fun StatementDatesLine(
         )
         return
     }
-    val dates = cardTileDates(statementDay, dueDay, today, hasBill)
-    val dueText = stringResource(
-        when {
-            dates.billDue -> R.string.card_tile_bill_due
-            dates.dueIsEstimate -> R.string.card_tile_due
-            else -> R.string.card_tile_due_exact
-        },
-        shortDate(dates.due),
-    )
-    val line = if (dates.billDue) {
-        dueText + " · " + stringResource(R.string.card_tile_next_statement, shortDate(dates.nextClose))
-    } else {
+    val dates = cardTileDates(statementDay, dueDay, today, dueStatus)
+    val overdue = dates.bill == CardTileBill.OVERDUE
+    val color = if (overdue) scheme.error else scheme.onSurfaceVariant
+    val dueText = when {
+        overdue -> stringResource(R.string.card_tile_bill_overdue)
+        dates.bill == CardTileBill.DUE -> stringResource(R.string.card_tile_bill_due, shortDate(dates.due))
+        dates.dueIsEstimate -> stringResource(R.string.card_tile_due, shortDate(dates.due))
+        else -> stringResource(R.string.card_tile_due_exact, shortDate(dates.due))
+    }
+    val line = if (dates.bill == CardTileBill.NEXT) {
         stringResource(R.string.card_tile_statement, shortDate(dates.nextClose)) + " · " + dueText
+    } else {
+        dueText + " · " + stringResource(R.string.card_tile_next_statement, shortDate(dates.nextClose))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Iconax.Calendar,
             contentDescription = null,
-            tint = scheme.onSurfaceVariant,
+            tint = color,
             modifier = Modifier.size(Dimensions.Icon.small),
         )
         Spacer(Modifier.width(Spacing.sm))
         Text(
             text = line,
             style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
+            color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -201,8 +213,8 @@ internal fun CardTileRewardsArea(
     statementDay: Int?,
     onSetStatementDay: () -> Unit,
     dueDay: Int? = null,
-    /** Whether the card has a closed bill still to pay. */
-    hasBill: Boolean = true,
+    /** Where the card's bill stands, as Card bills works it out. */
+    dueStatus: CardDueStatus = CardDueStatus.NothingToPay,
     rewards: CardRewards?,
     onSetUp: () -> Unit,
 ) {
@@ -219,7 +231,7 @@ internal fun CardTileRewardsArea(
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
-        StatementDatesLine(statementDay = statementDay, onSetStatementDay = onSetStatementDay, dueDay = dueDay, hasBill = hasBill)
+        StatementDatesLine(statementDay = statementDay, onSetStatementDay = onSetStatementDay, dueDay = dueDay, dueStatus = dueStatus)
         CardRewardsTileSection(rewards = rewards, onSetUp = onSetUp)
     }
 }

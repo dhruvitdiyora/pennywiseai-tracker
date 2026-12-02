@@ -10,9 +10,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.animations.rememberAnimationsEnabled
@@ -27,7 +31,6 @@ import ir.ehsannarmani.compose_charts.models.DotProperties
 import ir.ehsannarmani.compose_charts.models.DrawStyle
 import ir.ehsannarmani.compose_charts.models.GridProperties
 import ir.ehsannarmani.compose_charts.models.HorizontalIndicatorProperties
-import ir.ehsannarmani.compose_charts.models.IndicatorCount
 import ir.ehsannarmani.compose_charts.models.LabelHelperProperties
 import ir.ehsannarmani.compose_charts.models.LabelProperties
 import ir.ehsannarmani.compose_charts.models.Line
@@ -152,112 +155,161 @@ fun BalanceChart(
     )
 
     val animationsEnabled = rememberAnimationsEnabled()
-    LineChart(
+    val axisStyle = chartLabel.copy(color = themeColors.onSurfaceVariant)
+    val lastLabelWidth = rememberTextMeasurer().measure(labels.last(), axisStyle, maxLines = 1).size.width
+    // Room for the half of the last date that lies past its point.
+    val endInset = with(LocalDensity.current) { (lastLabelWidth / 2).toDp() }
+    val dateRowHeight = with(LocalDensity.current) { axisStyle.lineHeight.toDp() }
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .height(height.dp)
-            .padding(horizontal = Spacing.sm, vertical = Spacing.md),
-        data = listOf(
-            Line(
-                label = resolvedSeriesLabel,
-                values = chartValues,
-                color = SolidColor(themeColors.primary),
-                firstGradientFillColor = themeColors.primary.copy(alpha = 0.3f),
-                secondGradientFillColor = Color.Transparent,
-                strokeAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                gradientAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                gradientAnimationDelay = 750,
-                drawStyle = DrawStyle.Stroke(width = 2.dp),
-                curvedEdges = curved,
-                dotProperties = DotProperties(
-                    enabled = showDots,
-                    color = SolidColor(themeColors.primary),
-                    strokeWidth = 3.dp,
-                    radius = 4.dp,
-                    strokeColor = SolidColor(themeColors.surface)
+            .padding(horizontal = Spacing.sm, vertical = Spacing.md)
+            .padding(end = endInset),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(bottom = dateRowHeight + Spacing.smd),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            repeat(valueLabels) { tick ->
+                Text(
+                    text = compact(axisMax - (axisMax - axisMin) * tick / (valueLabels - 1)),
+                    style = axisStyle,
+                    maxLines = 1
                 )
-            )
-        ),
-        dividerProperties = DividerProperties(
-            enabled = true,
-            xAxisProperties = LineProperties(
-                color = SolidColor(themeColors.onSurface.copy(alpha = 0f)),
-                thickness = 0.dp
-            ),
-            yAxisProperties = LineProperties(
-                color = SolidColor(themeColors.onSurface.copy(alpha = 0f)),
-                thickness = 0.dp
-            )
-        ),
-        indicatorProperties = HorizontalIndicatorProperties(
-            enabled = true,
-            count = IndicatorCount.CountBased(valueLabels),
-            textStyle = chartLabel.copy(
-                color = themeColors.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            ),
-            contentBuilder = compact
-        ),
-        // No legend: the one series is already named by the card or section
-        // title above the chart ("Balance trend", "Trends").
-        labelHelperProperties = LabelHelperProperties(
-            enabled = false,
-            textStyle = chartLabel.copy(
-                color = themeColors.onSurface,
-                textAlign = TextAlign.End
-            ),
-        ),
-        labelProperties = LabelProperties(
-            enabled = true,
-            textStyle = chartLabel.copy(
-                color = themeColors.onSurfaceVariant,
-                textAlign = TextAlign.End
-            ),
-            labels = labels,
-            padding = 16.dp,
-            // Labels are thinned to fit flat (see [thinAxisLabels]), so they
-            // stay level instead of being forced into a crowded 45° slant.
-            rotation = LabelProperties.Rotation(
-                mode = LabelProperties.Rotation.Mode.Force,
-                degree = 0f
-            )
-        ),
-        // The library's default popup prints the raw double ("1641.1") at any
-        // interpolated touch point. Snap it to real data points and tag it with
-        // the chart's currency, on an inverse-surface bubble for contrast.
-        popupProperties = PopupProperties(
-            enabled = true,
-            mode = PopupProperties.Mode.PointMode(),
-            textStyle = chartLabel.copy(color = themeColors.inverseOnSurface),
-            containerColor = themeColors.inverseSurface,
-            contentBuilder = { popup ->
-                CurrencyFormatter.formatCurrency(popup.value, primaryCurrency)
             }
-        ),
-        zeroLineProperties = ZeroLineProperties(
-            enabled = axisMin <= 0.0,
-            style = StrokeStyle.Dashed(),
-            color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f)),
-        ),
-        gridProperties = GridProperties(
-            enabled = true,
-            xAxisProperties = GridProperties.AxisProperties(
-                enabled = true,
-                style = StrokeStyle.Dashed(),
-                color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f))
-            ),
-            yAxisProperties = GridProperties.AxisProperties(
-                enabled = true,
-                style = StrokeStyle.Dashed(),
-                color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f))
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.smd)
+        ) {
+            LineChart(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                data = listOf(
+                    Line(
+                        label = resolvedSeriesLabel,
+                        values = chartValues,
+                        color = SolidColor(themeColors.primary),
+                        firstGradientFillColor = themeColors.primary.copy(alpha = 0.3f),
+                        secondGradientFillColor = Color.Transparent,
+                        strokeAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                        gradientAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                        gradientAnimationDelay = 750,
+                        drawStyle = DrawStyle.Stroke(width = 2.dp),
+                        curvedEdges = curved,
+                        dotProperties = DotProperties(
+                            enabled = showDots,
+                            color = SolidColor(themeColors.primary),
+                            strokeWidth = 3.dp,
+                            radius = 4.dp,
+                            strokeColor = SolidColor(themeColors.surface)
+                        )
+                    )
+                ),
+                dividerProperties = DividerProperties(
+                    enabled = true,
+                    xAxisProperties = LineProperties(
+                        color = SolidColor(themeColors.onSurface.copy(alpha = 0f)),
+                        thickness = 0.dp
+                    ),
+                    yAxisProperties = LineProperties(
+                        color = SolidColor(themeColors.onSurface.copy(alpha = 0f)),
+                        thickness = 0.dp
+                    )
+                ),
+                // Both axes are drawn around the plot: the library spreads its date labels by
+                // their own widths, away from the points they name (#603).
+                indicatorProperties = HorizontalIndicatorProperties(enabled = false),
+                // No legend: the one series is already named by the card or section
+                // title above the chart ("Balance trend", "Trends").
+                labelHelperProperties = LabelHelperProperties(
+                    enabled = false,
+                    textStyle = chartLabel.copy(
+                        color = themeColors.onSurface,
+                        textAlign = TextAlign.End
+                    ),
+                ),
+                labelProperties = LabelProperties(enabled = false),
+                // The library's default popup prints the raw double ("1641.1") at any
+                // interpolated touch point. Snap it to real data points and tag it with
+                // the chart's currency, on an inverse-surface bubble for contrast.
+                popupProperties = PopupProperties(
+                    enabled = true,
+                    mode = PopupProperties.Mode.PointMode(),
+                    textStyle = chartLabel.copy(color = themeColors.inverseOnSurface),
+                    containerColor = themeColors.inverseSurface,
+                    contentBuilder = { popup ->
+                        CurrencyFormatter.formatCurrency(popup.value, primaryCurrency)
+                    }
+                ),
+                zeroLineProperties = ZeroLineProperties(
+                    enabled = axisMin <= 0.0,
+                    style = StrokeStyle.Dashed(),
+                    color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f)),
+                ),
+                gridProperties = GridProperties(
+                    enabled = true,
+                    xAxisProperties = GridProperties.AxisProperties(
+                        enabled = true,
+                        style = StrokeStyle.Dashed(),
+                        color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f))
+                    ),
+                    yAxisProperties = GridProperties.AxisProperties(
+                        enabled = true,
+                        style = StrokeStyle.Dashed(),
+                        color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f))
+                    )
+                ),
+                // The library's coroutine delays ignore Remove animations; None draws it at once.
+                minValue = axisMin,
+                maxValue = axisMax,
+                animationMode = if (animationsEnabled) AnimationMode.Together(delayBuilder = { it * 200L }) else AnimationMode.None,
             )
-        ),
-        // The library's coroutine delays ignore Remove animations; None draws it at once.
-        minValue = axisMin,
-        maxValue = axisMax,
-        animationMode = if (animationsEnabled) AnimationMode.Together(delayBuilder = { it * 200L }) else AnimationMode.None,
-    )
+            PointLabels(labels = labels, style = axisStyle)
+        }
+    }
 }
+
+/**
+ * [labels], one per point of the plot above, each centred under its point. Blank ones
+ * take no room, and one that would touch the label after it is left out, so the newest
+ * date always shows.
+ */
+@Composable
+private fun PointLabels(labels: List<String>, style: TextStyle) {
+    val gap = with(LocalDensity.current) { Spacing.xs.roundToPx() }
+    Layout(
+        content = {
+            labels.forEach { Text(text = it, style = style, maxLines = 1, softWrap = false) }
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val width = constraints.maxWidth
+        layout(width, placeables.maxOf { it.height }) {
+            var nextStart = Int.MAX_VALUE
+            for (index in placeables.indices.reversed()) {
+                if (labels[index].isEmpty()) continue
+                val placeable = placeables[index]
+                val x = pointLabelStart(index, labels.size, width, placeable.width)
+                if (x + placeable.width + gap > nextStart) continue
+                placeable.place(x, 0)
+                nextStart = x
+            }
+        }
+    }
+}
+
+/** Where label [index] of [count] starts so it is centred under its point, the points spread evenly over [plotWidth]. */
+internal fun pointLabelStart(index: Int, count: Int, plotWidth: Int, labelWidth: Int): Int =
+    plotWidth * index / (count - 1) - labelWidth / 2
 
 /** False when every value is zero, which the line chart can't scale. */
 internal fun hasValuesToPlot(values: List<Double>): Boolean = values.any { it != 0.0 }

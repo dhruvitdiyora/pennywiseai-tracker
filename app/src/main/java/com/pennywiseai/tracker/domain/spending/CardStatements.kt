@@ -68,9 +68,26 @@ data class CardStatements(
     /** Everything billed and still to pay: [current]'s remainder and what was [carried] into it. */
     val billed: BigDecimal get() = (current?.remaining ?: BigDecimal.ZERO) + carried
 
-    /** The due date of the oldest bill past due; null when none is. */
-    fun overdueSince(today: LocalDate): LocalDate? =
-        (past + listOfNotNull(current)).filter { it.isOverdue(today) }.minOfOrNull { it.dueDate!! }
+    /** Whether a statement before [current] is still unpaid past its due date. */
+    fun hasCarriedOverdue(today: LocalDate): Boolean = past.any { it.isOverdue(today) }
+
+    /** Whether a bill is due or overdue on [today]: the one rule for Card bills and the Accounts tile (#602). */
+    fun dueStatus(today: LocalDate): CardDueStatus = when {
+        billed.signum() == 0 -> CardDueStatus.NothingToPay
+        current?.isOverdue(today) == true || hasCarriedOverdue(today) -> CardDueStatus.Overdue
+        else -> CardDueStatus.Due(current?.dueDate)
+    }
+}
+
+/** Where a card's closed bills stand. */
+sealed interface CardDueStatus {
+    data object NothingToPay : CardDueStatus
+
+    /** To pay by [date]; null when the card has no due day. */
+    data class Due(val date: LocalDate?) : CardDueStatus
+
+    /** The current bill, or one before it, is past its due date. */
+    data object Overdue : CardDueStatus
 }
 
 /** Pure rules that split a card's transactions into statement cycles. */

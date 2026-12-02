@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.domain.spending.CardDueStatus
 import com.pennywiseai.tracker.domain.spending.CardStatement
 import com.pennywiseai.tracker.domain.spending.CardStatements
 import com.pennywiseai.tracker.ui.components.AmountText
@@ -223,7 +224,8 @@ internal fun CurrentBillCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val overdue = statements.overdueSince(today) != null
+    val overdue = statements.dueStatus(today) == CardDueStatus.Overdue
+    val carriedOverdue = statements.hasCarriedOverdue(today)
     GlassCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
@@ -240,17 +242,17 @@ internal fun CurrentBillCard(
             Text(
                 text = statusLine(statements, bill, today),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (overdue) scheme.error else scheme.onSurfaceVariant,
+                color = if (bill.isOverdue(today)) scheme.error else scheme.onSurfaceVariant,
             )
             // An unpaid earlier bill is due with this one: say where the amount comes from (#505).
             if (statements.carried.signum() > 0) {
                 Text(
                     text = stringResource(
-                        R.string.card_bills_carried,
+                        if (carriedOverdue) R.string.card_bills_carried_overdue else R.string.card_bills_carried,
                         CurrencyFormatter.formatCurrency(statements.carried, bill.currency),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
+                    color = if (carriedOverdue) scheme.error else scheme.onSurfaceVariant,
                 )
             }
             if (bill.amount.signum() > 0) {
@@ -363,10 +365,10 @@ private fun PastBillRow(bill: CardStatement, today: LocalDate, position: ListIte
 private fun statusLine(statements: CardStatements, bill: CardStatement, today: LocalDate): String {
     val closed = bill.statementDate.format(SHORT_DATE)
     val due = bill.dueDate
-    val overdueSince = statements.overdueSince(today)
     return when {
-        overdueSince != null -> stringResource(R.string.card_bills_status_overdue, closed, overdueSince.format(SHORT_DATE))
-        // Nothing on this one, but an earlier bill with no due date is still to pay.
+        // This bill's own due date: an earlier one's falls before this one closed (#602).
+        due != null && bill.isOverdue(today) -> stringResource(R.string.card_bills_status_overdue, closed, due.format(SHORT_DATE))
+        // Nothing on this one, but an earlier bill is still to pay.
         bill.isPaid && statements.carried.signum() > 0 -> stringResource(R.string.card_bills_status_closed, closed)
         // A zero bill was never paid; saying "paid" reads as if money went out (#423).
         bill.amount.signum() == 0 -> stringResource(R.string.card_bills_status_nothing, closed)

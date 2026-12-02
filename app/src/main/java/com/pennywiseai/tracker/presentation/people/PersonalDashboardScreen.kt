@@ -20,14 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -58,7 +56,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -130,8 +127,8 @@ private val HeroAvatarSize = Dimensions.Icon.extraLarge
  */
 private val HeroMinHeight = HeroAvatarSize + Spacing.xxxl + Spacing.lg
 
-/** Contact tile size as multiples of a two-line row (about Cashiro's 120 x 160 card). */
-private const val CONTACT_TILE_WIDTH_MULTIPLIER = 1.75f
+/** Contact tile size as multiples of a two-line row: as wide as a Contacts tile, so its amounts fit (#601). */
+private const val CONTACT_TILE_WIDTH_MULTIPLIER = 2.4f
 private const val CONTACT_TILE_HEIGHT_MULTIPLIER = 2.5f
 
 /** Open currencies a contact tile spells out before counting the rest. */
@@ -933,7 +930,7 @@ private fun ContactTileBalance(row: PersonWithSummary) {
     val entries = row.summary.netByCurrency.entries.sortedBy { it.key }
     val first = entries.firstOrNull()
     if (first == null) {
-        TileBalancePill(
+        BalancePill(
             text = stringResource(R.string.people_settled_up),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -943,7 +940,7 @@ private fun ContactTileBalance(row: PersonWithSummary) {
     // to two; any further ones are counted, never silently dropped.
     entries.take(TILE_MAX_CURRENCY_PILLS).forEach { (currency, net) ->
         val positive = net.signum() > 0
-        TileBalancePill(
+        BalancePill(
             text = stringResource(
                 if (positive) R.string.people_owed_to_you_amount else R.string.people_you_owe_amount,
                 CurrencyFormatter.formatCurrency(net.abs(), currency),
@@ -954,38 +951,9 @@ private fun ContactTileBalance(row: PersonWithSummary) {
     }
     val hidden = entries.size - TILE_MAX_CURRENCY_PILLS
     if (hidden > 0) {
-        TileBalancePill(
+        BalancePill(
             text = stringResource(R.string.people_more_balances, hidden),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** A balance on a coloured tile: a near-opaque surface pill, so it reads on any contact colour. */
-@Composable
-private fun TileBalancePill(text: String, color: Color) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = Dimensions.Alpha.high),
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier
-                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
-                .heightIn(min = with(LocalDensity.current) { PennyWiseText.amountSmall.lineHeight.toDp() })
-                .wrapContentHeight(),
-            style = PennyWiseText.amountSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            textAlign = TextAlign.Center,
-            // One line, as on Contacts: a wrapped pill put the tiles out of line (#506).
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = PennyWiseText.autoSizeFloor,
-                maxFontSize = PennyWiseText.amountSmall.fontSize,
-            ),
         )
     }
 }

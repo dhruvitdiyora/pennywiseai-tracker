@@ -15,6 +15,7 @@ import com.pennywiseai.tracker.data.repository.CardRepository
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.domain.model.toDatabaseString
+import com.pennywiseai.tracker.domain.spending.CardDueStatus
 import com.pennywiseai.tracker.domain.spending.CardStatementCycles
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -39,8 +40,8 @@ data class ManageAccountsUiState(
     // (bankName, last4) of accounts whose balance was never set from a real figure (#982).
     val unanchoredAccounts: Set<Pair<String, String>> = emptySet(),
     val orphanedCards: List<CardEntity> = emptyList(),
-    // (bankName, last4) of credit cards with a closed bill still to pay, as Card bills shows it.
-    val cardsWithBill: Set<Pair<String, String>> = emptySet(),
+    // Where each credit card's bill stands, by (bankName, last4), as Card bills shows it.
+    val cardDueStatuses: Map<Pair<String, String>, CardDueStatus> = emptyMap(),
     val isLoading: Boolean = false,
     val errorMessage: UiText? = null,
     val successMessage: UiText? = null,
@@ -132,7 +133,7 @@ class ManageAccountsViewModel @Inject constructor(
         }
     }
 
-    /** Which cards have a bill to pay, by the same statements as Card bills (#504). */
+    /** Where each card's bill stands, by the same statements and rule as Card bills (#504, #602). */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeCardBills() {
         viewModelScope.launch {
@@ -140,16 +141,18 @@ class ManageAccountsViewModel @Inject constructor(
                 .map { accounts -> accounts.filter { it.isCreditCard && it.statementDay != null } }
                 .distinctUntilChanged()
                 .flatMapLatest { cards ->
-                    if (cards.isEmpty()) return@flatMapLatest flowOf(emptySet())
+                    if (cards.isEmpty()) return@flatMapLatest flowOf(emptyMap())
                     val today = LocalDate.now()
                     val from = cards.minOf { CardStatementCycles.earliestNeeded(it, today) }
                     transactionRepository.getTransactionsBetweenDates(from, today).map { transactions ->
-                        cards.filter { CardStatementCycles.build(it, transactions, today).billed.signum() > 0 }
-                            .mapTo(mutableSetOf()) { it.bankName to it.accountLast4 }
+                        cards.associate {
+                            (it.bankName to it.accountLast4) to
+                                CardStatementCycles.build(it, transactions, today).dueStatus(today)
+                        }
                     }
                 }
                 .flowOn(Dispatchers.Default)
-                .collect { keys -> _uiState.update { it.copy(cardsWithBill = keys) } }
+                .collect { statuses -> _uiState.update { it.copy(cardDueStatuses = statuses) } }
         }
     }
 
