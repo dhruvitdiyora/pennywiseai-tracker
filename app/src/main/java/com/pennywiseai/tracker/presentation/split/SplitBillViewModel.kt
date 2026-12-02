@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.LoanRepository
+import com.pennywiseai.tracker.data.repository.PeopleGroup
 import com.pennywiseai.tracker.domain.loan.SplitError
 import com.pennywiseai.tracker.domain.loan.SplitPerson
 import com.pennywiseai.tracker.domain.loan.SplitRules
@@ -43,6 +44,10 @@ data class SplitForm(
     val failure: String? = null,
     /** Set when a save tried to change the share of someone whose loan is settled. */
     val settledPerson: String? = null,
+    /** The people group this bill is split with, for the group page. */
+    val groupId: Long? = null,
+    /** Who paid, when it wasn't you (a draft only). One of [people]. */
+    val payer: String? = null,
 )
 
 /** The sheet's figures: each person's share, your part, what's unassigned, and why it can't save yet. */
@@ -77,6 +82,7 @@ fun SplitForm.preview(total: BigDecimal, currency: String): SplitPreview {
 class SplitBillViewModel @Inject constructor(
     private val loanRepository: LoanRepository,
     private val preferences: UserPreferencesRepository,
+    private val peopleGroups: com.pennywiseai.tracker.data.repository.PeopleGroupRepository,
 ) : ViewModel() {
 
     private val transaction = MutableStateFlow<TransactionEntity?>(null)
@@ -90,6 +96,16 @@ class SplitBillViewModel @Inject constructor(
     /** Names you've already lent to or borrowed from (open loans, like "Mark as loan"). */
     val suggestions: StateFlow<List<String>> = loanRepository.getRecentPersonNames()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Saved people groups with at least one member. */
+    val groups: StateFlow<List<PeopleGroup>> = peopleGroups.groups.map { all -> all.filter { it.members.isNotEmpty() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _draft = MutableStateFlow<SplitDraft?>(null)
+    /** A split chosen for a transaction that isn't saved yet (id 0). */
+    val draft: StateFlow<SplitDraft?> = _draft.asStateFlow()
+
+    fun clearDraft() { _draft.value = null }
 
     val upiId: StateFlow<String?> = preferences.upiId
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -109,6 +125,10 @@ class SplitBillViewModel @Inject constructor(
     /** Opens the sheet, filled in with the saved split when there is one. */
     fun openSheet() {
         val txn = transaction.value ?: return
+        if (txn.id == 0L) {
+            _form.value = _draft.value?.form ?: SplitForm()
+            return
+        }
         val saved = split.value.mapNotNull { p -> p.loan?.let { FormPerson(it.personName, p.share.amount.toPlainString()) to p.share.amount } }
         val equal = SplitRules.equalShares(txn.amount, saved.size, txn.currency)
         val isEqual = saved.map { it.second }.zip(equal).all { (a, b) -> a.compareTo(b) == 0 }
@@ -117,7 +137,24 @@ class SplitBillViewModel @Inject constructor(
             mode = if (isEqual) SplitMode.EQUAL else SplitMode.CUSTOM,
             yourPart = SplitRules.yourPart(txn.amount, saved.map { it.second }).toPlainString(),
         )
+        viewModelScope.launch {
+            val groupId = peopleGroups.groupIdOf(txn.id)
+            _form.update { f -> f?.copy(groupId = f.groupId ?: groupId) }
+        }
     }
+
+    /** Adds the group's members (as many as fit) and files the bill under it; again to unfile. */
+    fun toggleGroup(group: PeopleGroup) {
+        val form = _form.value ?: return
+        if (form.groupId == group.id) {
+            _form.value = form.copy(groupId = null)
+            return
+        }
+        group.members.forEach { addPerson(it.name) }
+        _form.update { it?.copy(groupId = group.id) }
+    }
+
+    fun setPayer(name: String?) = _form.update { it?.copy(payer = name, failure = null) }
 
     fun closeSheet() { _form.value = null }
 
@@ -132,7 +169,7 @@ class SplitBillViewModel @Inject constructor(
         return true
     }
 
-    fun removePerson(index: Int) = _form.update { f -> f?.copy(people = f.people.filterIndexed { i, _ -> i != index }, failure = null, settledPerson = null) }
+    fun removePerson(index: Int) = _form.update { f -> f?.copy(payer = f.payer?.takeIf { it != f.people.getOrNull(index)?.name }, people = f.people.filterIndexed { i, _ -> i != index }, failure = null, settledPerson = null) }
 
     /** Switching to custom amounts starts from the equal split, so only the changes need typing. */
     fun setMode(mode: SplitMode) {
@@ -162,10 +199,16 @@ class SplitBillViewModel @Inject constructor(
         if (form.saving) return
         val preview = form.preview(txn.amount, txn.currency)
         if (preview.error != null) return
+        if (txn.id == 0L) {
+            _draft.value = SplitDraft(form)
+            _form.value = null
+            return
+        }
         _form.value = form.copy(saving = true, failure = null, settledPerson = null)
         viewModelScope.launch {
             runCatching {
                 loanRepository.saveSplit(txn.id, form.people.zip(preview.shares) { p, a -> SplitShare(p.name, a) })
+                peopleGroups.setBillGroup(txn.id, form.groupId)
             }.onSuccess {
                 _form.value = null
                 _changed.tryEmit(Unit)
@@ -185,7 +228,10 @@ class SplitBillViewModel @Inject constructor(
         if (form.saving) return
         _form.value = form.copy(saving = true, failure = null, settledPerson = null)
         viewModelScope.launch {
-            runCatching { loanRepository.saveSplit(txn.id, emptyList()) }
+            runCatching {
+                loanRepository.saveSplit(txn.id, emptyList())
+                peopleGroups.setBillGroup(txn.id, null)
+            }
                 .onSuccess {
                     _form.value = null
                     _changed.tryEmit(Unit)

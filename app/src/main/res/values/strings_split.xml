@@ -48,4 +48,54 @@
     <string name="settings_upi_title">Your UPI ID</string>
     <string name="settings_upi_subtitle">Used to ask people to pay their share of a split bill</string>
     <string name="settings_upi_not_set">Not set</string>
+
+    <!-- People groups -->
+    <string name="split_sheet_hint_other_paid">Only your part is added as spending, and you owe it to %1$s.</string>
+    <string name="split_groups_label">Groups</string>
+    <string name="split_paid_by">Paid by</string>
+    <string name="people_groups_title">Split groups</string>
+    <string name="people_groups_subtitle">Split bills with the same people</string>
+    <string name="people_groups_empty_title">No groups yet</string>
+    <string name="people_groups_empty_message">Save people you often split with, like flatmates or a trip.</string>
+    <string name="people_group_new">New group</string>
+    <string name="people_group_edit">Edit group</string>
+    <string name="people_group_name">Group name</string>
+    <string name="people_group_members">Members</string>
+    <string name="people_group_save">Save</string>
+    <string name="people_group_delete">Delete group</string>
+    <string name="people_group_delete_title">Delete group?</string>
+    <string name="people_group_delete_message">Its bills, splits and loans stay. Only the group is removed.</string>
+    <plurals name="people_group_member_count">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <string name="people_group_balances">Open balances</string>
+    <string name="people_group_balances_note">Includes everything between you, not only this group.</string>
+    <string name="people_group_owes_you">Owes you %1$s</string>
+    <string name="people_group_you_owe">You owe %1$s</string>
+    <string name="people_group_settled">Settled up</string>
+    <string name="people_group_bills">Bills</string>
+    <string name="people_group_no_bills">Bills you split with this group show up here.</string>
+    <string name="people_group_share_lent">%1$s lent</string>
+    <string name="people_group_share_borrowed">%1$s borrowed</string>
+    <string name="add_split_title">Split</string>
+    <string name="add_split_none">Not split</string>
+    <string name="add_split_summary">You pay %1$s of %2$s</string>
+    <string name="add_split_invalid">The split no longer fits this amount. Edit it.</string>
+    <string name="add_split_failed">Saved, but the split could not be added.</string>
+    <string name="bulk_split_title">Split with people</string>
+    <string name="bulk_split_message">Each selected expense is split equally. Transfers, loans and bills already split are skipped.</string>
+    <plurals name="bulk_split_done">
+        <item quantity="one">Split %1$d transaction</item>
+        <item quantity="other">Split %1$d transactions</item>
+    </plurals>
+    <string name="bulk_split_skipped">%1$d skipped</string>
+    <string name="borrowed_paid_by">Paid by %1$s</string>
+    <string name="borrowed_of_total">You owe %1$s of %2$s</string>
+    <string name="borrowed_update">Update to %1$s</string>
+    <string name="borrowed_remove">Remove debt</string>
+    <string name="payback_title">Did %1$s pay you back?</string>
+    <string name="payback_message">%1$s owes you %2$s. If this is the pay back, it won\'t count as income.</string>
+    <string name="payback_confirm">Yes, pay back</string>
+    <string name="payback_dismiss">No</string>
 </resources>
