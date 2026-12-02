@@ -371,26 +371,42 @@ object CurrencyFormatter {
     fun getSupportedCurrencies(): List<String> = CURRENCY_SYMBOLS.keys.toList()
 
     /**
-     * Formats large currency values in abbreviated form for chart axes.
-     * Uses Indian notation (L/Cr) or Western notation (K/M) per the user's
-     * [numberFormatStyle] (AUTO = L/Cr for INR/NPR/PKR, K/M otherwise).
+     * The compact form for one chart's labels, e.g. "₹0.92L" / "₹1.36L". Every label
+     * of a chart shares one unit, the one its largest value takes, so neighbours never
+     * mix K and L. Pass every value the chart labels; for an axis, pass its ends in
+     * [values] and the gap between its ticks as [step], so ticks stay apart.
+     * L/Cr or K/M follow the user's [numberFormatStyle] (AUTO = L/Cr for INR/NPR/PKR).
      */
-    fun formatAbbreviated(value: Double, currencyCode: String): String {
-        if (AmountPrivacy.hidden) return AmountPrivacy.MASK
+    fun chartFormatter(currencyCode: String, values: Iterable<Double>, step: Double? = null): (Double) -> String {
+        val sizes = values.map { kotlin.math.abs(it) }.filter { it > 0 }
+        val largest = sizes.maxOrNull() ?: 0.0
+        val indian = useIndianAbbreviation(currencyCode)
+        val (unit, suffix) = when {
+            indian && largest >= 1_00_00_000 -> 1_00_00_000.0 to "Cr"
+            indian && largest >= 1_00_000 -> 1_00_000.0 to "L"
+            !indian && largest >= 1_000_000 -> 1_000_000.0 to "M"
+            largest >= 1_000 -> 1_000.0 to "K"
+            else -> 1.0 to ""
+        }
+        val finest = (step?.let { kotlin.math.abs(it) } ?: sizes.minOrNull() ?: largest) / unit
+        val decimals = when {
+            unit == 1.0 -> if (step != null && finest < 1 && finest > 0) 2 else 0
+            finest >= 1 || finest == 0.0 -> 1
+            step != null && finest < 0.01 -> 3
+            else -> 2
+        }
         val symbol = getCurrencySymbol(currencyCode)
-        val absValue = kotlin.math.abs(value)
-        val useIndianNotation = useIndianAbbreviation(currencyCode)
-        return when {
-            useIndianNotation && absValue >= 1_00_00_000 ->
-                "${symbol}${String.format(Locale.US, "%.1f", absValue / 1_00_00_000)}Cr"
-            useIndianNotation && absValue >= 1_00_000 ->
-                "${symbol}${String.format(Locale.US, "%.1f", absValue / 1_00_000)}L"
-            absValue >= 10_000_000 ->
-                "${symbol}${String.format(Locale.US, "%.1f", absValue / 1_000_000)}M"
-            absValue >= 1_000 ->
-                "${symbol}${String.format(Locale.US, "%.1f", absValue / 1_000)}K"
-            absValue > 0 -> "${symbol}${kotlin.math.round(absValue).toLong()}"
-            else -> "${symbol}0"
+        val smallestShown = Math.pow(10.0, -decimals.toDouble())
+        fun label(amount: Double) = "$symbol${String.format(Locale.US, "%.${decimals}f", amount)}$suffix"
+        return { value ->
+            val shown = kotlin.math.abs(value) / unit
+            when {
+                AmountPrivacy.hidden -> AmountPrivacy.MASK
+                // An axis tick that rounds to nothing is the zero line; a bar that small is still something.
+                shown < smallestShown / 2 -> if (value == 0.0 || step != null) "${symbol}0" else "<${label(smallestShown)}"
+                value < 0 -> signed("-", label(shown))
+                else -> label(shown)
+            }
         }
     }
 

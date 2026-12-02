@@ -59,8 +59,8 @@
 
     <!-- Contacts -->
     <string name="settings_contacts_section">Contacts</string>
-    <string name="settings_contacts_vpa_title">Contact names for UPI IDs</string>
-    <string name="settings_contacts_vpa_subtitle">Show a contact\'s name instead of their UPI ID. Needs access to contacts.</string>
+    <string name="settings_contacts_vpa_title">Names for UPI IDs</string>
+    <string name="settings_contacts_vpa_subtitle">Show the contact\'s name, not the UPI ID. Uses your contacts.</string>
 
     <!-- Security -->
     <string name="settings_security_section">Security</string>

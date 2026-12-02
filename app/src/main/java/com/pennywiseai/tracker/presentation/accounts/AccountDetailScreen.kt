@@ -388,7 +388,8 @@ private fun ExpandableBalanceChart(
                 BalanceChart(
                     primaryCurrency = primaryCurrency,
                     balanceHistory = balanceHistory,
-                    height = 180
+                    height = 180,
+                    scaleToData = true
                 )
             }
         }

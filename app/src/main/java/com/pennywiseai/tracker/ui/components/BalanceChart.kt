@@ -52,7 +52,9 @@ fun BalanceChart(
     balanceHistory: List<BalancePoint>,
     modifier: Modifier = Modifier,
     height: Int = 200,
-    seriesLabel: String? = null
+    seriesLabel: String? = null,
+    /** Fits the axis to the data, for a balance whose moves are small beside its size; spending starts at zero. */
+    scaleToData: Boolean = false
 ) {
     if (balanceHistory.isEmpty()) return
 
@@ -142,6 +144,13 @@ fun BalanceChart(
     // A short chart (a card's balance trend) has room for three value labels, not five.
     val valueLabels = if (height < TALL_CHART_HEIGHT) SHORT_CHART_VALUE_LABELS else TALL_CHART_VALUE_LABELS
 
+    val (axisMin, axisMax) = if (scaleToData) dataAxis(chartValues) else zeroAxis(chartValues)
+    val compact = CurrencyFormatter.chartFormatter(
+        primaryCurrency,
+        listOf(axisMin, axisMax),
+        step = (axisMax - axisMin) / (valueLabels - 1)
+    )
+
     val animationsEnabled = rememberAnimationsEnabled()
     LineChart(
         modifier = modifier
@@ -187,9 +196,7 @@ fun BalanceChart(
                 color = themeColors.onSurfaceVariant,
                 textAlign = TextAlign.Center
             ),
-            contentBuilder = { value ->
-                CurrencyFormatter.formatAbbreviated(abs(value), primaryCurrency)
-            }
+            contentBuilder = compact
         ),
         // No legend: the one series is already named by the card or section
         // title above the chart ("Balance trend", "Trends").
@@ -228,7 +235,7 @@ fun BalanceChart(
             }
         ),
         zeroLineProperties = ZeroLineProperties(
-            enabled = true,
+            enabled = axisMin <= 0.0,
             style = StrokeStyle.Dashed(),
             color = SolidColor(themeColors.onSurface.copy(alpha = 0.1f)),
         ),
@@ -246,12 +253,26 @@ fun BalanceChart(
             )
         ),
         // The library's coroutine delays ignore Remove animations; None draws it at once.
+        minValue = axisMin,
+        maxValue = axisMax,
         animationMode = if (animationsEnabled) AnimationMode.Together(delayBuilder = { it * 200L }) else AnimationMode.None,
     )
 }
 
 /** False when every value is zero, which the line chart can't scale. */
 internal fun hasValuesToPlot(values: List<Double>): Boolean = values.any { it != 0.0 }
+
+/** The data's own low and high with 10% headroom, as Home's balance trend; never below zero unless the data is. */
+internal fun dataAxis(values: List<Double>): Pair<Double, Double> {
+    val low = values.min()
+    val high = values.max()
+    val pad = (high - low).takeIf { it > 0 }?.times(0.1) ?: maxOf(abs(high) * 0.05, 1.0)
+    return (if (low >= 0) maxOf(low - pad, 0.0) else low - pad) to high + pad
+}
+
+/** An axis that always includes zero: spending is read against it. */
+internal fun zeroAxis(values: List<Double>): Pair<Double, Double> =
+    minOf(values.min(), 0.0) to maxOf(values.max(), 0.0)
 
 /** Longest series that still gets a dot on every point. */
 private const val MAX_DOTTED_POINTS = 12
@@ -299,7 +320,9 @@ private fun smoothBalanceData(
         dayIndex
     }
 
-    return groupedData.map { (_, group) ->
+    // The newest point is never averaged or moved: the line ends at the latest figure (#502).
+    return groupedData.values.mapIndexed { index, group ->
+        if (index == groupedData.size - 1) return@mapIndexed group.last()
         val avgBalance = group.map { it.balance }.reduce { acc, balance -> acc + balance } /
             BigDecimal(group.size.toLong())
         val middleIndex = group.size / 2

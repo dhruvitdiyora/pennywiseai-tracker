@@ -81,13 +81,13 @@ import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.domain.review.ReviewKind
-import com.pennywiseai.tracker.presentation.loans.LOAN_AVATAR_STEP
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
 import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
 import com.pennywiseai.tracker.presentation.subscriptions.withoutLeadingSymbols
 import com.pennywiseai.tracker.receiver.QuickCategoryPickerActivity
 import com.pennywiseai.tracker.ui.animations.StaggeredEntrance
+import com.pennywiseai.tracker.ui.components.AVATAR_STACK_STEP
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CoverGradientBanner
 import com.pennywiseai.tracker.ui.components.HomeBannerImage
@@ -1457,7 +1457,7 @@ private fun String.shortenedTo(max: Int): String =
  * converted figure, native mode lists one figure per currency.
  */
 @Composable
-private fun UpcomingSubscriptionsCard(
+internal fun UpcomingSubscriptionsCard(
     subscriptions: List<SubscriptionEntity>,
     totalAmount: BigDecimal,
     totalByCurrency: Map<String, com.pennywiseai.tracker.utils.Money> = emptyMap(),
@@ -1564,9 +1564,6 @@ private fun UpcomingSubscriptionsCard(
                     iconSize = SUBSCRIPTION_ICON_SIZE,
                     maxIcons = SUBSCRIPTION_STACK_MAX,
                     modifier = Modifier.padding(start = Spacing.sm, end = Spacing.sm),
-                    // Ring each logo in the surface it sits on so the overlap
-                    // reads as a cut-out (the card is translucent over a blur,
-                    // so use the opaque base tone).
                     borderColor = baseColor
                 )
             } else {
@@ -1725,7 +1722,7 @@ private fun LoanPeopleStack(
     val shown = people.take(LOAN_PEOPLE_MAX)
     val remaining = people.size - shown.size
     val circles = shown.size + if (remaining > 0) 1 else 0
-    val step = LOAN_PERSON_SIZE * LOAN_AVATAR_STEP
+    val step = LOAN_PERSON_SIZE * AVATAR_STACK_STEP
     val outer = LOAN_PERSON_SIZE + Spacing.xs
     Box(modifier = modifier.width(step * (circles - 1) + outer)) {
         // Each avatar sits in a ring of the card's surface, so overlaps read as
@@ -1778,8 +1775,8 @@ private fun LoanPeopleStack(
     }
 }
 
-/** Cashiro's subscription-logo size on the Home card. */
-private val SUBSCRIPTION_ICON_SIZE = 38.dp
+/** Logo size on the Home subscriptions card: four side by side still leave the text its room (#507). */
+private val SUBSCRIPTION_ICON_SIZE = 26.dp
 
 /** Marks shown before the "+N" bubble: three leaves the next-due line room to read. */
 private const val SUBSCRIPTION_STACK_MAX = 3

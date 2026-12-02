@@ -53,6 +53,8 @@
     <string name="card_bills_pay">Record payment</string>
     <string name="card_bills_pay_hint">Opens a payment to this card for you to check and save. No money moves from here.</string>
     <string name="card_bills_paid_of">Paid %1$s of %2$s</string>
+    <!-- On the current bill; %1$s = the part left over from earlier bills -->
+    <string name="card_bills_carried">Includes %1$s left from earlier bills</string>
     <!-- A past bill not fully paid; %1$s = the amount still to pay -->
     <string name="card_bills_left">%1$s left to pay</string>
     <string name="card_bills_paid_in_full">Paid in full</string>

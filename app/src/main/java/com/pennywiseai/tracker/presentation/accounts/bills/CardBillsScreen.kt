@@ -32,6 +32,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.spending.CardStatement
+import com.pennywiseai.tracker.domain.spending.CardStatements
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
@@ -138,6 +139,7 @@ fun CardBillsScreen(
             statements.current?.let { bill ->
                 item(key = "current") {
                     CurrentBillCard(
+                        statements = statements,
                         bill = bill,
                         today = uiState.today,
                         onPay = viewModel.paymentFor(uiState)
@@ -213,14 +215,15 @@ fun CardBillsScreen(
 }
 
 @Composable
-private fun CurrentBillCard(
+internal fun CurrentBillCard(
+    statements: CardStatements,
     bill: CardStatement,
     today: LocalDate,
     onPay: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val overdue = bill.isOverdue(today)
+    val overdue = statements.overdueSince(today) != null
     GlassCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
@@ -229,16 +232,27 @@ private fun CurrentBillCard(
                 color = scheme.onSurfaceVariant,
             )
             AmountText(
-                text = CurrencyFormatter.formatCurrency(bill.remaining, bill.currency),
+                text = CurrencyFormatter.formatCurrency(statements.billed, bill.currency),
                 style = PennyWiseText.heroAmount,
                 color = if (overdue) scheme.error else scheme.onSurface,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = statusLine(bill, today),
+                text = statusLine(statements, bill, today),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (overdue) scheme.error else scheme.onSurfaceVariant,
             )
+            // An unpaid earlier bill is due with this one: say where the amount comes from (#505).
+            if (statements.carried.signum() > 0) {
+                Text(
+                    text = stringResource(
+                        R.string.card_bills_carried,
+                        CurrencyFormatter.formatCurrency(statements.carried, bill.currency),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
             if (bill.amount.signum() > 0) {
                 BudgetProgressTrack(
                     progress = paidShare(bill),
@@ -252,7 +266,7 @@ private fun CurrentBillCard(
                 Text(
                     text = stringResource(
                         R.string.card_bills_paid_of,
-                        CurrencyFormatter.formatCurrency(bill.paid, bill.currency),
+                        CurrencyFormatter.formatCurrency(bill.settled, bill.currency),
                         CurrencyFormatter.formatCurrency(bill.amount, bill.currency),
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -346,19 +360,22 @@ private fun PastBillRow(bill: CardStatement, today: LocalDate, position: ListIte
 }
 
 @Composable
-private fun statusLine(bill: CardStatement, today: LocalDate): String {
+private fun statusLine(statements: CardStatements, bill: CardStatement, today: LocalDate): String {
     val closed = bill.statementDate.format(SHORT_DATE)
     val due = bill.dueDate
+    val overdueSince = statements.overdueSince(today)
     return when {
+        overdueSince != null -> stringResource(R.string.card_bills_status_overdue, closed, overdueSince.format(SHORT_DATE))
+        // Nothing on this one, but an earlier bill with no due date is still to pay.
+        bill.isPaid && statements.carried.signum() > 0 -> stringResource(R.string.card_bills_status_closed, closed)
         // A zero bill was never paid; saying "paid" reads as if money went out (#423).
         bill.amount.signum() == 0 -> stringResource(R.string.card_bills_status_nothing, closed)
         bill.isPaid -> stringResource(R.string.card_bills_status_paid, closed)
         due == null -> stringResource(R.string.card_bills_status_closed, closed)
-        bill.isOverdue(today) -> stringResource(R.string.card_bills_status_overdue, closed, due.format(SHORT_DATE))
         else -> stringResource(R.string.card_bills_status_due, closed, due.format(SHORT_DATE))
     }
 }
 
 private fun paidShare(bill: CardStatement): Float =
     if (bill.amount.signum() <= 0) 1f
-    else bill.paid.min(bill.amount).divide(bill.amount, 4, RoundingMode.HALF_UP).toFloat()
+    else bill.settled.divide(bill.amount, 4, RoundingMode.HALF_UP).toFloat()

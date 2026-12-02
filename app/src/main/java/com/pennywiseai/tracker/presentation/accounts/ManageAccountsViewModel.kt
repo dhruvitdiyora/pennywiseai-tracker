@@ -15,15 +15,19 @@ import com.pennywiseai.tracker.data.repository.CardRepository
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.domain.model.toDatabaseString
+import com.pennywiseai.tracker.domain.spending.CardStatementCycles
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 
@@ -35,6 +39,8 @@ data class ManageAccountsUiState(
     // (bankName, last4) of accounts whose balance was never set from a real figure (#982).
     val unanchoredAccounts: Set<Pair<String, String>> = emptySet(),
     val orphanedCards: List<CardEntity> = emptyList(),
+    // (bankName, last4) of credit cards with a closed bill still to pay, as Card bills shows it.
+    val cardsWithBill: Set<Pair<String, String>> = emptySet(),
     val isLoading: Boolean = false,
     val errorMessage: UiText? = null,
     val successMessage: UiText? = null,
@@ -105,6 +111,7 @@ class ManageAccountsViewModel @Inject constructor(
         loadAccounts()
         loadHiddenAccounts()
         loadCards()
+        observeCardBills()
         viewModelScope.launch {
             baseCurrency = userPreferencesRepository.baseCurrency.first()
             // Seed the (still-empty) add form with the base currency.
@@ -122,6 +129,27 @@ class ManageAccountsViewModel @Inject constructor(
                 .collect { accounts ->
                     _uiState.update { it.copy(accounts = accounts) }
                 }
+        }
+    }
+
+    /** Which cards have a bill to pay, by the same statements as Card bills (#504). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeCardBills() {
+        viewModelScope.launch {
+            accountBalanceRepository.getAllLatestBalances()
+                .map { accounts -> accounts.filter { it.isCreditCard && it.statementDay != null } }
+                .distinctUntilChanged()
+                .flatMapLatest { cards ->
+                    if (cards.isEmpty()) return@flatMapLatest flowOf(emptySet())
+                    val today = LocalDate.now()
+                    val from = cards.minOf { CardStatementCycles.earliestNeeded(it, today) }
+                    transactionRepository.getTransactionsBetweenDates(from, today).map { transactions ->
+                        cards.filter { CardStatementCycles.build(it, transactions, today).billed.signum() > 0 }
+                            .mapTo(mutableSetOf()) { it.bankName to it.accountLast4 }
+                    }
+                }
+                .flowOn(Dispatchers.Default)
+                .collect { keys -> _uiState.update { it.copy(cardsWithBill = keys) } }
         }
     }
 
@@ -210,7 +238,7 @@ class ManageAccountsViewModel @Inject constructor(
             balance.isNotBlank() &&
             balance.toDoubleOrNull() != null
     }
-    
+
     /** [onAdded] runs once the account is saved (not when it turns out to be a duplicate). */
     fun addAccount(onAdded: (bankName: String, accountLast4: String) -> Unit = { _, _ -> }) {
         val state = _formState.value

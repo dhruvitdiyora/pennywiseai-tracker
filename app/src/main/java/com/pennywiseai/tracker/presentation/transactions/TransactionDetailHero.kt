@@ -136,7 +136,7 @@ private const val MERCHANT_PILL_MAX_FRACTION = 0.8f
 private const val RECEIPT_CHIP_MAX_FRACTION = 0.62f
 
 /** The date pill's share of the row: room for "Sat, Nov 28, 2026 · 12:40 PM" on one line. */
-private const val RECEIPT_DATE_CHIP_MAX_FRACTION = 0.8f
+internal const val RECEIPT_DATE_CHIP_MAX_FRACTION = 0.8f
 
 /** Radius of the half-circle bumps along the top and bottom edges. */
 private val ScallopRadius: Dp = Spacing.xs

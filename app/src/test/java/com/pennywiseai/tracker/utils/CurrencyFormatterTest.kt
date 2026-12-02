@@ -220,12 +220,12 @@ class CurrencyFormatterTest {
         CurrencyFormatter.numberFormatStyle = NumberFormatStyle.INTERNATIONAL
         assertTrue(
             "INR under INTERNATIONAL abbreviates with M, not Cr",
-            CurrencyFormatter.formatAbbreviated(10_000_000.0, "INR").endsWith("M")
+            CurrencyFormatter.chartFormatter("INR", listOf(10_000_000.0))(10_000_000.0).endsWith("M")
         )
         CurrencyFormatter.numberFormatStyle = NumberFormatStyle.INDIAN
         assertTrue(
             "TZS under INDIAN abbreviates with Cr",
-            CurrencyFormatter.formatAbbreviated(10_000_000.0, "TZS").endsWith("Cr")
+            CurrencyFormatter.chartFormatter("TZS", listOf(10_000_000.0))(10_000_000.0).endsWith("Cr")
         )
     }
 
@@ -235,15 +235,15 @@ class CurrencyFormatterTest {
         // INR/NPR/PKR keep Indian L/Cr; everything else uses western K/M.
         assertTrue(
             "INR under AUTO abbreviates with Cr",
-            CurrencyFormatter.formatAbbreviated(10_000_000.0, "INR").endsWith("Cr")
+            CurrencyFormatter.chartFormatter("INR", listOf(10_000_000.0))(10_000_000.0).endsWith("Cr")
         )
         assertTrue(
             "NPR under AUTO abbreviates with Cr",
-            CurrencyFormatter.formatAbbreviated(10_000_000.0, "NPR").endsWith("Cr")
+            CurrencyFormatter.chartFormatter("NPR", listOf(10_000_000.0))(10_000_000.0).endsWith("Cr")
         )
         assertTrue(
             "TZS under AUTO abbreviates with M, not Cr",
-            CurrencyFormatter.formatAbbreviated(10_000_000.0, "TZS").endsWith("M")
+            CurrencyFormatter.chartFormatter("TZS", listOf(10_000_000.0))(10_000_000.0).endsWith("M")
         )
     }
 
@@ -331,13 +331,13 @@ class CurrencyFormatterTest {
     @Test
     fun `chart axis amounts keep Latin digits under Arabic`() {
         // String.format without a locale gave "₹٣٫٠K" next to "₹750" on one axis.
-        assertEquals("₹3.0K", withLocale("ar-SA") { CurrencyFormatter.formatAbbreviated(3000.0, "INR") })
+        assertEquals("₹3.0K", withLocale("ar-SA") { CurrencyFormatter.chartFormatter("INR", listOf(3000.0))(3000.0) })
     }
 
     @Test
     fun `small abbreviated amounts round rather than truncate`() {
-        assertEquals("$10", CurrencyFormatter.formatAbbreviated(9.99, "USD"))
-        assertEquals("$1", CurrencyFormatter.formatAbbreviated(0.99, "USD"))
+        assertEquals("$10", CurrencyFormatter.chartFormatter("USD", listOf(9.99))(9.99))
+        assertEquals("$1", CurrencyFormatter.chartFormatter("USD", listOf(0.99))(0.99))
     }
 
     @Test
@@ -364,7 +364,7 @@ class CurrencyFormatterTest {
         try {
             val amount = BigDecimal("1200")
             assertEquals(AmountPrivacy.MASK, CurrencyFormatter.formatCurrency(amount, "USD"))
-            assertEquals(AmountPrivacy.MASK, CurrencyFormatter.formatAbbreviated(1200.0, "USD"))
+            assertEquals(AmountPrivacy.MASK, CurrencyFormatter.chartFormatter("USD", listOf(1200.0))(1200.0))
             assertEquals(AmountPrivacy.MASK, Money(amount, "USD").format("-"))
             // One mask for a mixed set: a mask per currency would still say how many.
             val mixed = mapOf("USD" to Money(amount, "USD"), "INR" to Money(amount, "INR"))
@@ -393,5 +393,28 @@ class CurrencyFormatterTest {
         } finally {
             AmountPrivacy.hidden = false
         }
+    }
+
+    @Test
+    fun `chart labels share one unit`() {
+        val rupees = CurrencyFormatter.chartFormatter("INR", listOf(64_000.0, 98_000.0, 140_000.0))
+        assertEquals(listOf("₹0.64L", "₹0.98L", "₹1.40L"), listOf(64_000.0, 98_000.0, 140_000.0).map(rupees))
+        val dollars = CurrencyFormatter.chartFormatter("USD", listOf(900_000.0, 1_500_000.0))
+        assertEquals(listOf("$0.90M", "$1.50M"), listOf(900_000.0, 1_500_000.0).map(dollars))
+        // Both ends above the unit keep one decimal, as before.
+        assertEquals("₹92.4K", CurrencyFormatter.chartFormatter("INR", listOf(92_400.0, 98_000.0))(92_400.0))
+    }
+
+    @Test
+    fun `axis labels keep close ticks apart, their sign and zero`() {
+        val axis = CurrencyFormatter.chartFormatter("INR", listOf(3_000_000.0, 3_020_000.0), step = 5_000.0)
+        assertEquals(listOf("₹30.00L", "₹30.05L", "₹30.20L"), listOf(3_000_000.0, 3_005_000.0, 3_020_000.0).map(axis))
+        val negative = CurrencyFormatter.chartFormatter("INR", listOf(-20_000.0, 0.0), step = 5_000.0)
+        assertEquals(listOf("-₹20.0K", "₹0"), listOf(-20_000.0, 0.0).map(negative))
+    }
+
+    @Test
+    fun `a value too small for the chart's unit is not called zero`() {
+        assertEquals("<₹0.01L", CurrencyFormatter.chartFormatter("INR", listOf(50.0, 200_000.0))(50.0))
     }
 }

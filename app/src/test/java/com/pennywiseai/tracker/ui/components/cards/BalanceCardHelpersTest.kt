@@ -1,10 +1,10 @@
 package com.pennywiseai.tracker.ui.components.cards
 
-import java.math.BigDecimal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
 
 class BalanceCardHelpersTest {
 
@@ -39,6 +39,8 @@ class BalanceCardHelpersTest {
         // Runs of three consecutive days: 1, 2, 3 average to 2 at the middle day.
         assertEquals(1, points.first().first)
         assertEquals(0, BigDecimal("2").compareTo(points.first().second))
+        // The newest value is never averaged away.
+        assertEquals(179 to BigDecimal("180"), points.last())
     }
 
     @Test

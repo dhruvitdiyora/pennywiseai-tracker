@@ -382,8 +382,9 @@ private fun Figure(label: String, value: String) {
  * under a monochrome palette. Each bar reads its figure to a screen reader.
  */
 @Composable
-private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
+internal fun CycleBars(cycles: List<CycleTotal>, currency: String) {
     val highest = cycles.maxOf { it.spent }
+    val compact = CurrencyFormatter.chartFormatter(currency, cycles.map { it.spent.toDouble() })
     val barHue = chromaticOr(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.warning)
     Text(
         text = stringResource(R.string.insights_last_cycles),
@@ -406,7 +407,7 @@ private fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = CurrencyFormatter.formatAbbreviated(cycle.spent.toDouble(), currency),
+                    text = compact(cycle.spent.toDouble()),
                     style = PennyWiseText.chartLabel,
                     color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

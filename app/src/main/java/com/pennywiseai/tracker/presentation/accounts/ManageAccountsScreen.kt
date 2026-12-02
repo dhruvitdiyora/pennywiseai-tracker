@@ -1017,7 +1017,9 @@ private fun ManageCreditCardRow(
     modifier: Modifier = Modifier,
     options: AccountMenuOptions? = null,
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     CreditCardItem(
+        hasBill = (card.bankName to card.accountLast4) in uiState.cardsWithBill,
         card = card,
         isHidden = isHidden,
         onToggleVisibility = onToggleVisibility,

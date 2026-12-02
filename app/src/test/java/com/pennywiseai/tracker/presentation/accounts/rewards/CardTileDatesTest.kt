@@ -35,4 +35,12 @@ class CardTileDatesTest {
         assertEquals(LocalDate.of(2026, 11, 10), dates.nextClose)
         assertEquals(LocalDate.of(2026, 11, 28), dates.due)
     }
+
+    @Test
+    fun nothingToPay_neverSaysBillDue() {
+        val dates = cardTileDates(statementDay = 24, dueDay = 13, today = LocalDate.of(2026, 11, 30), hasBill = false)
+        assertFalse(dates.billDue)
+        assertEquals(LocalDate.of(2026, 12, 24), dates.nextClose)
+        assertEquals(LocalDate.of(2027, 1, 13), dates.due)
+    }
 }
