@@ -404,7 +404,8 @@ fun TransactionsScreen(
             .nestedScroll(
                 (if (selectionMode) scrollBehavior else scrollBehaviorLarge).nestedScrollConnection
             ),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        // The bottom bar is drawn over this screen; keep messages and their Undo above it.
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = bottomBarClearance)) },
         topBar = {
             if (selectionMode) {
                 // Contextual top bar for bulk-edit (#369), Cashiro-style: back on the
