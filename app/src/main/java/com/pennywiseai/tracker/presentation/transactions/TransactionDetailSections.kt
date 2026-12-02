@@ -522,10 +522,15 @@ private fun TxnDetailReceiptRows(
 
     // Reference number, and the sender id the SMS came from.
     if (reference != null) {
-        TxnReceiptRow(label = stringResource(R.string.txn_detail_label_reference)) {
+        // One line, as the date: wrapped, the last digit sat alone on a second line (#509).
+        TxnReceiptRow(
+            label = stringResource(R.string.txn_detail_label_reference),
+            chipMaxFraction = RECEIPT_DATE_CHIP_MAX_FRACTION,
+        ) {
             TxnReceiptChip(
                 text = reference,
-                leading = { TxnReceiptChipIcon(Iconax.ReceiptItem) }
+                leading = { TxnReceiptChipIcon(Iconax.ReceiptItem) },
+                singleLine = true,
             )
         }
     }
