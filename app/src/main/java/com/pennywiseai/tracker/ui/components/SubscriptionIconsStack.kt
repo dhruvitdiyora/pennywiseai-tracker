@@ -28,14 +28,18 @@ import com.pennywiseai.tracker.ui.icons.IconResource
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
-/** How far each mark steps right of the previous one, as a fraction of its diameter. */
-private const val STACK_STEP_FRACTION = 0.55f
+/**
+ * How far each mark in an avatar stack sits from the last, as a share of its size.
+ * Two-letter initials fill a mark, so any overlap cuts them ("C D H D" at 0.55, a
+ * clipped second letter at 0.75). Marks sit side by side with a small gap (#426, #507).
+ * Shared by Home's subscription and loan cards and the Loans header.
+ */
+internal const val AVATAR_STACK_STEP = 1.1f
 
 /**
- * Overlapping brand marks for a set of subscriptions — the "logo stack" on
- * Cashiro's subscriptions card. Later marks sit on top of earlier ones, each
- * ringed in [borderColor] (pass the colour of the surface it sits on) so the
- * overlap reads as a clean cut-out.
+ * Brand marks side by side for a set of subscriptions — the "logo stack" on
+ * Cashiro's subscriptions card, each ringed in [borderColor] (pass the colour
+ * of the surface it sits on).
  *
  * Up to [maxIcons] brands are shown; anything beyond is folded into a "+N"
  * bubble at the end of the stack. Renders nothing for an empty list.
@@ -60,7 +64,7 @@ fun SubscriptionIconsStack(
     // Each mark gets a ring of surface colour, so its outer circle is a little
     // larger than the brand mark itself.
     val outerSize = iconSize + Spacing.xs
-    val step = iconSize * STACK_STEP_FRACTION
+    val step = iconSize * AVATAR_STACK_STEP
     val totalWidth = outerSize + step * (slots - 1)
 
     Box(modifier = modifier.width(totalWidth)) {
@@ -105,9 +109,7 @@ fun SubscriptionIconsStack(
 
 /**
  * One round mark in the stack. A known brand shows its logo on its brand colour (or a
- * neutral disc); anything else gets an [IdentityAvatar] circle. Every mark is a circle
- * the size of the ring's hole, so overlaps read as clean cut-outs — a cookie-shaped
- * category glyph clipped by the next mark used to leave dark, chopped rectangles.
+ * neutral disc); anything else gets an [IdentityAvatar] circle.
  */
 @Composable
 private fun SubscriptionMark(merchantName: String, size: Dp) {

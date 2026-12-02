@@ -54,6 +54,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
+import com.pennywiseai.tracker.ui.components.AVATAR_STACK_STEP
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
@@ -145,7 +146,7 @@ internal fun LoanAvatarStack(
     val extra = faces.size - shown.size
     val ring = Spacing.xxs
     val outer = faceSize + ring * 2
-    val step = faceSize * LOAN_AVATAR_STEP
+    val step = faceSize * AVATAR_STACK_STEP
     val circles = shown.size + if (extra > 0) 1 else 0
     val surface = MaterialTheme.colorScheme.surface
 
@@ -191,14 +192,6 @@ internal fun LoanAvatarStack(
         }
     }
 }
-
-/**
- * How far each face in an avatar stack sits from the last, as a share of its size.
- * Two-letter initials fill a face, so any overlap cuts them ("C D H D" at 0.55, a
- * clipped second letter at 0.75). Faces sit side by side with a small gap (#426).
- * Shared by the Loans header and Home's loan cards.
- */
-internal const val LOAN_AVATAR_STEP = 1.1f
 
 /**
  * One loan as a Cashiro list row: direction-tinted initials, the person, a
