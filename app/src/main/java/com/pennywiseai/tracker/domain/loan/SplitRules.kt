@@ -25,7 +25,7 @@ enum class SplitError { NO_PEOPLE, TOO_MANY_PEOPLE, BLANK_NAME, DUPLICATE_PERSON
  * shares plus your part always add up to exactly the bill.
  */
 object SplitRules {
-    const val MAX_PEOPLE = 5
+    const val MAX_PEOPLE = 20
 
     /** The currency's smallest unit as decimal places (2 for INR, 0 for JPY). */
     fun fractionDigits(currency: String): Int =

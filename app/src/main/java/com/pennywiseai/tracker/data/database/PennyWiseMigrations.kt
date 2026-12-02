@@ -842,6 +842,57 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Fork, third step (73 is on a real install): people groups to split bills
+     * with, and bills somebody else paid. New tables only, safe to run twice.
+     */
+    val MIGRATION_73_74 = object : Migration(73, 74) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            forkSplitGroups(db)
+        }
+    }
+
+    internal suspend fun forkSplitGroups(db: SQLiteConnection) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `people_groups` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`uid` TEXT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`created_at` TEXT NOT NULL, " +
+                "`updated_at` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_people_groups_uid` ON `people_groups` (`uid`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `people_group_members` (" +
+                "`group_id` INTEGER NOT NULL, " +
+                "`person_id` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`group_id`, `person_id`), " +
+                "FOREIGN KEY(`group_id`) REFERENCES `people_groups`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                "FOREIGN KEY(`person_id`) REFERENCES `people`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_group_members_person_id` ON `people_group_members` (`person_id`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `people_group_bills` (" +
+                "`transaction_id` INTEGER NOT NULL, " +
+                "`group_id` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`transaction_id`), " +
+                "FOREIGN KEY(`group_id`) REFERENCES `people_groups`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                "FOREIGN KEY(`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_people_group_bills_group_id` ON `people_group_bills` (`group_id`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `borrowed_bills` (" +
+                "`transaction_id` INTEGER NOT NULL, " +
+                "`loan_id` INTEGER NOT NULL, " +
+                "`amount` TEXT NOT NULL, " +
+                "`bill_total` TEXT NOT NULL, " +
+                "PRIMARY KEY(`transaction_id`), " +
+                "FOREIGN KEY(`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                "FOREIGN KEY(`loan_id`) REFERENCES `loans`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_borrowed_bills_loan_id` ON `borrowed_bills` (`loan_id`)")
+    }
+
+    /**
      * Single source of truth for the migration list. Both the Hilt-built
      * database (DatabaseModule.providePennyWiseDatabase) and the
      * BroadcastReceiver fallback path (PennyWiseDatabase.getInstance) reference this
@@ -882,6 +933,7 @@ object PennyWiseMigrations {
         MIGRATION_70_71,
         MIGRATION_71_72,
         MIGRATION_72_73,
+        MIGRATION_73_74,
     )
 }
 

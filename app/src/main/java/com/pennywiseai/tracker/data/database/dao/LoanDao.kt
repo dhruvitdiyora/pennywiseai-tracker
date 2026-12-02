@@ -186,6 +186,9 @@ interface LoanDao {
     @Query("DELETE FROM loans")
     suspend fun deleteAllLoans()
 
+    @Query("SELECT amount FROM borrowed_bills WHERE loan_id = :loanId")
+    suspend fun borrowedBillAmounts(loanId: Long): List<BigDecimal>
+
     // ── Split-bill shares (#346) ──
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
