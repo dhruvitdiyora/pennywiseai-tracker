@@ -639,7 +639,7 @@
     <string name="add_no_budget_categories">No budget categories found</string>
     <string name="add_open_calculator">Open calculator</string>
     <string name="add_calculator_title">Amount calculator</string>
-    <string name="add_calculator_description">Calculate an exact amount without replacing keyboard or paste entry.</string>
+    <string name="add_calculator_description">Work out an amount, then use it here.</string>
     <string name="add_close_calculator">Close calculator</string>
     <string name="add_use_amount">Use amount</string>
     <string name="add_subscription_income_info">Track recurring income such as wallet top-ups or an allowance. A transaction is created automatically on each scheduled date.</string>
