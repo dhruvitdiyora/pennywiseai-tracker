@@ -257,16 +257,9 @@ class AccountDetailViewModel @Inject constructor(
                     chartStartDate,
                     endDate
                 )
-            }.collect { balanceHistory ->
-                // Convert to BalancePoint for chart
-                val chartData = balanceHistory.map { entity ->
-                    BalancePoint(
-                        timestamp = entity.timestamp,
-                        balance = entity.balance,
-                        currency = entity.currency
-                    )
-                }
-
+            }.combine(accountBalanceRepository.getLatestBalanceFlow(bankName, accountLast4)) { history, latest ->
+                balanceTrend(history, latest, LocalDate.now())
+            }.collect { chartData ->
                 _uiState.update { state ->
                     state.copy(balanceChartData = chartData)
                 }
@@ -300,6 +293,25 @@ class AccountDetailViewModel @Inject constructor(
             bankName = bankName
         )
     }
+}
+
+/**
+ * One point a day, each the day's closing balance, ending today at [latest] (the balance
+ * the screen shows): two rows on one day repeated its date, and a line that stopped at an
+ * older row didn't end at the current balance (#502).
+ */
+internal fun balanceTrend(
+    history: List<AccountBalanceEntity>,
+    latest: AccountBalanceEntity?,
+    today: LocalDate,
+): List<BalancePoint> {
+    val closing = history.groupBy { it.timestamp.toLocalDate() }
+        .mapValues { (_, rows) -> rows.maxBy { it.timestamp } }
+        .toSortedMap()
+    val points = closing.filterKeys { it.isBefore(today) }.values
+        .map { BalancePoint(it.timestamp, it.balance, it.currency) }
+    val end = latest ?: closing[today] ?: return points
+    return points + BalancePoint(today.atStartOfDay(), end.balance, end.currency)
 }
 
 data class AccountDetailUiState(
