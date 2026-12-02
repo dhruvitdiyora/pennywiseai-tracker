@@ -888,6 +888,9 @@ private fun SpendingPaceChart(
     val actualLabel = stringResource(R.string.budgets_chart_actual)
     val budgetPaceLabel = stringResource(R.string.budgets_chart_pace)
     var showPaceInfo by rememberSaveable { mutableStateOf(false) }
+    // The library's axis: five ticks from zero to the highest value.
+    val top = (cumulativeSpending + budgetPace).maxOrNull() ?: 0.0
+    val compact = CurrencyFormatter.chartFormatter(currency, listOf(top), step = top / 4)
 
     Column(modifier = modifier.fillMaxWidth()) {
         LineChart(
@@ -925,9 +928,7 @@ private fun SpendingPaceChart(
                 textStyle = PennyWiseText.chartLabel.copy(
                     color = themeColors.onSurfaceVariant
                 ),
-                contentBuilder = { value ->
-                    CurrencyFormatter.formatAbbreviated(value, currency)
-                }
+                contentBuilder = compact
             ),
             labelHelperProperties = LabelHelperProperties(enabled = false),
             labelProperties = LabelProperties(enabled = false),

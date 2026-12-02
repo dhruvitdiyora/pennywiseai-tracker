@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.drawText
@@ -29,7 +30,6 @@ import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import kotlin.math.abs
 import kotlin.math.ceil
 
 @Composable
@@ -74,6 +74,12 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
     val labelColor = themeColors.onSurface.copy(alpha = 0.7f)
     val valueLabelColor = themeColors.onSurface.copy(alpha = 0.7f)
     val indicatorColor = themeColors.onSurfaceVariant
+    // One unit for the axis and the bars (#501).
+    val compact = CurrencyFormatter.chartFormatter(
+        primaryCurrency,
+        chartData.map { it.value } + maxValue,
+        step = maxValue / GRID_LINES
+    )
 
     val chartLabel = PennyWiseText.chartLabel
     val labelStyle = chartLabel.copy(color = labelColor, textAlign = TextAlign.Center)
@@ -128,10 +134,9 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
         fun mx(x: Float, w: Float = 0f) = if (rtl) size.width - x - w else x
 
         // Draw horizontal grid lines and Y-axis indicators
-        val gridLineCount = 4
         val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 4f), 0f)
-        for (i in 0..gridLineCount) {
-            val fraction = i.toFloat() / gridLineCount
+        for (i in 0..GRID_LINES) {
+            val fraction = i.toFloat() / GRID_LINES
             val y = chartBottom - fraction * chartHeight
             drawLine(
                 color = gridColor,
@@ -141,7 +146,7 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
                 strokeWidth = 1f
             )
             val indicatorValue = axisMax * fraction
-            val indicatorText = CurrencyFormatter.formatAbbreviated(abs(indicatorValue), primaryCurrency)
+            val indicatorText = compact(indicatorValue)
             val measured = textMeasurer.measure(indicatorText, indicatorStyle)
             drawText(
                 textLayoutResult = measured,
@@ -156,20 +161,22 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
         val barCount = chartData.size
         val totalSpacing = 8.dp.toPx() * (barCount - 1)
         val barThickness = ((chartWidth - totalSpacing) / barCount).coerceAtMost(12.dp.toPx())
-        val actualTotalWidth = barThickness * barCount + totalSpacing
-        val startOffset = chartLeft + (chartWidth - actualTotalWidth) / 2f
+        // Few bars spread out so each one's figure fits beside its neighbour's.
+        val pitch = (chartWidth / barCount).coerceAtMost(56.dp.toPx())
+        val startOffset = chartLeft + (chartWidth - (barThickness + pitch * (barCount - 1))) / 2f
+        // Figures already drawn: one that would run into another is left out.
+        val placed = mutableListOf<Rect>()
 
         // X-axis label thinning: measure a representative label to calculate step
         val sampleLabelMeasured = textMeasurer.measure(chartData.first().label, labelStyle)
         val typicalLabelWidth = sampleLabelMeasured.size.width.toFloat()
         val minGap = 8.dp.toPx()
-        val maxLabels = (chartWidth / (typicalLabelWidth + minGap)).toInt().coerceAtLeast(2)
-        val labelStep = if (barCount > maxLabels) ceil(barCount.toFloat() / maxLabels).toInt() else 1
+        val labelStep = ceil((typicalLabelWidth + minGap) / pitch).toInt().coerceAtLeast(1)
 
         chartData.forEachIndexed { index, bar ->
             val shownValue = heights[bar.key]?.value ?: bar.value.toFloat()
             val barHeight = (shownValue / axisMax).toFloat().coerceIn(0f, 1f) * chartHeight
-            val x = startOffset + index * (barThickness + 8.dp.toPx())
+            val x = startOffset + index * pitch
             val barTop = chartBottom - barHeight
 
             // Draw bar
@@ -184,14 +191,16 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
 
             // Draw value label above bar (clamped to avoid Y-axis and right-edge overlap)
             if (bar.value > 0 && barHeight > 4.dp.toPx() && shownValue >= bar.value / 2) {
-                val valueText = formatCompactValue(bar.value, primaryCurrency)
+                val valueText = compact(bar.value)
                 val valueMeasured = textMeasurer.measure(valueText, valueLabelStyle)
                 val rawLabelX = x + barThickness / 2f - valueMeasured.size.width / 2f
                 val minLabelX = yAxisWidth + 4.dp.toPx()
                 val maxLabelX = size.width - 4.dp.toPx() - valueMeasured.size.width
                 val labelX = rawLabelX.coerceIn(minLabelX, maxLabelX)
                 val labelY = barTop - 4.dp.toPx() - valueMeasured.size.height
-                if (labelY >= 0f) {
+                val bounds = Rect(Offset(labelX, labelY), Size(valueMeasured.size.width.toFloat(), valueMeasured.size.height.toFloat()))
+                if (labelY >= 0f && placed.none(bounds::overlaps)) {
+                    placed += bounds
                     drawText(
                         textLayoutResult = valueMeasured,
                         topLeft = Offset(mx(labelX, valueMeasured.size.width.toFloat()), labelY)
@@ -216,6 +225,9 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
         }
     }
 }
+
+/** Gaps between the axis ticks. */
+private const val GRID_LINES = 4
 
 internal enum class BarGranularity { DAY, MONTH, YEAR }
 
@@ -285,23 +297,5 @@ internal class BarEpochs {
         }
         last = next
         return next
-    }
-}
-
-private fun formatCompactValue(value: Double, currencyCode: String): String {
-    if (com.pennywiseai.tracker.utils.AmountPrivacy.hidden) return com.pennywiseai.tracker.utils.AmountPrivacy.MASK
-    val absValue = abs(value)
-    val useIndianNotation = currencyCode in setOf("INR", "NPR", "PKR")
-    return when {
-        useIndianNotation && absValue >= 1_00_00_000 ->
-            "${String.format(java.util.Locale.US, "%.1f", absValue / 1_00_00_000)}Cr"
-        useIndianNotation && absValue >= 1_00_000 ->
-            "${String.format(java.util.Locale.US, "%.1f", absValue / 1_00_000)}L"
-        absValue >= 10_000_000 ->
-            "${String.format(java.util.Locale.US, "%.1f", absValue / 1_000_000)}M"
-        absValue >= 1_000 ->
-            "${String.format(java.util.Locale.US, "%.1f", absValue / 1_000)}K"
-        absValue > 0 -> absValue.toInt().toString()
-        else -> "0"
     }
 }

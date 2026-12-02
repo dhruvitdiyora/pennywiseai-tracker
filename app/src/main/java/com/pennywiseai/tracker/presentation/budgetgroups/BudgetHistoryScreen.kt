@@ -519,6 +519,9 @@ internal fun SpendingTrendChart(
         thinAxisLabels(chronologicalWindows.map { it.window.start.format(formatter) })
     }
     val gridColor = SolidColor(colors.onSurface.copy(alpha = 0.1f))
+    // The library's axis: five ticks from zero to the highest value.
+    val top = values.max()
+    val compact = CurrencyFormatter.chartFormatter(currency, listOf(top), step = top / 4)
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -565,7 +568,7 @@ internal fun SpendingTrendChart(
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 ),
-                contentBuilder = { value -> CurrencyFormatter.formatAbbreviated(value, currency) },
+                contentBuilder = compact,
             ),
             labelHelperProperties = LabelHelperProperties(
                 enabled = true,

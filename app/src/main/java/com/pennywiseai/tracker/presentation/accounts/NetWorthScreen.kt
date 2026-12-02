@@ -452,6 +452,7 @@ private fun TrendCard(
             primaryCurrency = currency,
             balanceHistory = trend.points.map { BalancePoint(it.date.atStartOfDay(), it.net, currency) },
             seriesLabel = stringResource(R.string.net_worth_title),
+            scaleToData = true,
         )
         if (accountsOnly) {
             // Loans to people have no history to plot: the trend is the accounts'.

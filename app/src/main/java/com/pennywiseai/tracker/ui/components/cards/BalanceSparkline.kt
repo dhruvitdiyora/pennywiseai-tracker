@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
 @Composable
@@ -43,8 +44,11 @@ fun BalanceSparkline(
     val labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
     val labelStyle = PennyWiseText.chartLabel.copy(color = labelColor)
 
-    val startLabel = if (isBalanceHidden) AmountPrivacy.MASK else formatCompactBalance(data.first(), currency)
-    val endLabel = if (isBalanceHidden) AmountPrivacy.MASK else formatCompactBalance(data.last(), currency)
+    val first = data.first().toDouble()
+    val last = data.last().toDouble()
+    val compact = CurrencyFormatter.chartFormatter(currency, listOf(first, last))
+    val startLabel = if (isBalanceHidden) AmountPrivacy.MASK else compact(first)
+    val endLabel = if (isBalanceHidden) AmountPrivacy.MASK else compact(last)
 
     val startResult = textMeasurer.measure(startLabel, labelStyle)
     val endResult = textMeasurer.measure(endLabel, labelStyle)
@@ -149,13 +153,4 @@ fun BalanceSparkline(
             )
         )
     }
-}
-
-private fun formatCompactBalance(value: BigDecimal, currency: String): String {
-    // Symbol and K/M vs L/Cr follow the currency and the number-format setting.
-    val prefix = if (value < BigDecimal.ZERO) "-" else ""
-    return com.pennywiseai.tracker.utils.CurrencyFormatter.signed(
-        prefix,
-        com.pennywiseai.tracker.utils.CurrencyFormatter.formatAbbreviated(value.toDouble(), currency)
-    )
 }
