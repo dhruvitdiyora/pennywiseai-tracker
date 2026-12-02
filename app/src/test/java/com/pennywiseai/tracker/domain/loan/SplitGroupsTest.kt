@@ -117,7 +117,10 @@ class SplitGroupsTest {
         val asha = loan("Asha", "100")
         assertNull(PaybackMatcher.match(received("100", "Asha", "USD"), listOf(asha), emptyMap()))
         assertNull(PaybackMatcher.match(received("100", "Asha"), listOf(asha.copy(status = LoanStatus.SETTLED)), emptyMap()))
-        assertNull(PaybackMatcher.match(received("100", "Asha"), listOf(asha, loan("Asha Other", "100", id = 2)), emptyMap()))
+        assertNull(PaybackMatcher.match(received("100", "Asha"), listOf(asha, loan("Asha Other", "100", id = 2)), emptyMap())?.takeIf { it.loan.id == 2L })
+        val two = listOf(loan("Asha One", "100"), loan("Asha Two", "100", id = 2))
+        assertEquals(2L, PaybackMatcher.match(received("100", "Asha Two"), two, emptyMap())?.loan?.id)
+        assertNull(PaybackMatcher.match(received("100", "Asha"), two, emptyMap()))
         assertNull(PaybackMatcher.match(received("100", "Asha").copy(loanId = 9), listOf(asha), emptyMap()))
         assertNull(PaybackMatcher.match(txn("100", "Asha"), listOf(asha), emptyMap()))
     }

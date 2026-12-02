@@ -15,7 +15,8 @@ data class PaybackMatch(val transaction: TransactionEntity, val loan: LoanEntity
  * Finds money received that looks like a pay back: the payer's name is in the
  * transaction, the currency is the loan's, the money came after the loan began,
  * and the amount is all that's owed or exactly one of the person's shares.
- * Both name and amount must match; when two people fit, nothing is suggested.
+ * Both name and amount must match; when two people fit, only a
+ * full name decides, else nothing is suggested.
  */
 object PaybackMatcher {
     private const val MIN_NAME_LENGTH = 3
@@ -37,7 +38,9 @@ object PaybackMatcher {
                 nameIn(loan.personName, words) &&
                 amountFits(transaction.amount, loan, sharesByLoan[loan.id].orEmpty())
         }
-        return fits.singleOrNull()?.let { PaybackMatch(transaction, it) }
+        // Two people with the same first name: only a full name tells them apart.
+        val one = fits.singleOrNull() ?: fits.singleOrNull { words.containsAll(words(it.personName)) }
+        return one?.let { PaybackMatch(transaction, it) }
     }
 
     private fun amountFits(amount: BigDecimal, loan: LoanEntity, shares: List<BigDecimal>): Boolean =
