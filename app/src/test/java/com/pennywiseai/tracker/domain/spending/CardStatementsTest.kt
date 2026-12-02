@@ -141,7 +141,10 @@ class CardStatementsTest {
         assertAmount("700", statements.carried)
         assertAmount("700", statements.billed)
         assertAmount("1000", statements.billed + statements.unbilled)
-        assertEquals(date("2026-03-02"), statements.overdueSince(today))
+        // Nothing left on the current bill, but the one carried into it was due on 2 March (#602).
+        assertFalse(statements.current!!.isOverdue(today))
+        assertTrue(statements.hasCarriedOverdue(today))
+        assertEquals(CardDueStatus.Overdue, statements.dueStatus(today))
     }
 
     @Test
@@ -166,6 +169,26 @@ class CardStatementsTest {
         val statements = CardStatementCycles.build(card().copy(balance = d("0")), rows, today)
 
         assertAmount("0", statements.billed)
-        assertEquals(null, statements.overdueSince(today))
+        assertEquals(CardDueStatus.NothingToPay, statements.dueStatus(today))
+    }
+
+    @Test
+    fun `an unpaid current bill is due on its own date, then overdue`() {
+        val rows = listOf(tx("2026-02-20", "450", TransactionType.CREDIT))
+        val statements = CardStatementCycles.build(card().copy(balance = d("450")), rows, today)
+
+        assertEquals(CardDueStatus.Due(date("2026-04-02")), statements.dueStatus(today))
+        assertEquals(CardDueStatus.Due(date("2026-04-02")), statements.dueStatus(date("2026-04-02")))
+        assertEquals(CardDueStatus.Overdue, statements.dueStatus(date("2026-04-03")))
+        assertFalse(statements.hasCarriedOverdue(date("2026-04-03")))
+    }
+
+    @Test
+    fun `without a due day an unpaid bill is never overdue`() {
+        val rows = listOf(tx("2026-01-20", "700", TransactionType.CREDIT))
+        val statements = CardStatementCycles.build(card().copy(balance = d("700"), cardDueDay = null), rows, today)
+
+        assertAmount("700", statements.billed)
+        assertEquals(CardDueStatus.Due(null), statements.dueStatus(today))
     }
 }

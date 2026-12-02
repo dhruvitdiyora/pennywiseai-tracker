@@ -73,6 +73,7 @@ import com.pennywiseai.tracker.data.repository.CardRewards
 import com.pennywiseai.tracker.data.repository.CardRewardsRepository
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
+import com.pennywiseai.tracker.domain.spending.CardDueStatus
 import com.pennywiseai.tracker.presentation.accounts.rewards.AnnualFeeDialogHost
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHost
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
@@ -1019,7 +1020,7 @@ private fun ManageCreditCardRow(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     CreditCardItem(
-        hasBill = (card.bankName to card.accountLast4) in uiState.cardsWithBill,
+        dueStatus = uiState.cardDueStatuses[card.bankName to card.accountLast4] ?: CardDueStatus.NothingToPay,
         card = card,
         isHidden = isHidden,
         onToggleVisibility = onToggleVisibility,

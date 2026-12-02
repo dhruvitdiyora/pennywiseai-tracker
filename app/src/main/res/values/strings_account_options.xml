@@ -55,6 +55,8 @@
     <string name="card_bills_paid_of">Paid %1$s of %2$s</string>
     <!-- On the current bill; %1$s = the part left over from earlier bills -->
     <string name="card_bills_carried">Includes %1$s left from earlier bills</string>
+    <!-- On the current bill; %1$s = the part left over from earlier bills, past its due date -->
+    <string name="card_bills_carried_overdue">Includes %1$s overdue from earlier bills</string>
     <!-- A past bill not fully paid; %1$s = the amount still to pay -->
     <string name="card_bills_left">%1$s left to pay</string>
     <string name="card_bills_paid_in_full">Paid in full</string>
