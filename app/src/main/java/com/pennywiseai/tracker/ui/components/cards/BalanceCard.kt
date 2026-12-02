@@ -892,16 +892,17 @@ private fun AccountRow(label: String, value: String, onClick: () -> Unit, note: 
 }
 
 /**
- * Cashiro's balance-trend chart: the high value top-left with "Balance trend"
- * opposite, a dashed grid with the line, its gradient fill and point dots
- * (revealed left to right), the first and last dates beneath, then the low
- * value and a "Last N days" caption.
+ * Cashiro's balance-trend chart: "Balance trend" at the top, a dashed grid with
+ * the line, its gradient fill and point dots (revealed left to right), the high
+ * and low on the value axis beside the points they belong to (under the start
+ * date, the low read as that day's value, #508), the first and last dates
+ * beneath, and a "Last N days" caption.
  *
  * Unlike Cashiro, the high / low labels are the series' real extremes, not the
  * chart's padded axis bounds, so they never show a figure the user never had.
  */
 @Composable
-private fun NetWorthTrendChart(
+internal fun NetWorthTrendChart(
     values: List<BigDecimal>,
     endDate: LocalDate,
     currency: String,
@@ -927,15 +928,9 @@ private fun NetWorthTrendChart(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = Spacing.xs),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = if (hasChart) money(high) else "",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { contentDescription = highDescription }
-            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
@@ -977,95 +972,111 @@ private fun NetWorthTrendChart(
                     animationSpec = tween(durationMillis = TREND_REVEAL_MILLIS, easing = TrendRevealEasing)
                 )
             }
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(TREND_CANVAS_HEIGHT)
-                    .padding(horizontal = Spacing.xs)
-            ) {
-                val w = size.width
-                val h = size.height
-                val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
-                for (i in 0..TREND_GRID_ROWS) {
-                    val y = h * i / TREND_GRID_ROWS
-                    drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1.dp.toPx(), pathEffect = dash)
-                }
-                for (i in 0..TREND_GRID_COLUMNS) {
-                    val x = w * i / TREND_GRID_COLUMNS
-                    drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1.dp.toPx(), pathEffect = dash)
-                }
-
-                val max = points.maxOf { it.second }.toFloat()
-                val min = points.minOf { it.second }.toFloat()
-                val range = (max - min).takeIf { it > 0f } ?: 1f
-                // 10% headroom above and below, as in Cashiro.
-                val paddedMin = min - range * 0.1f
-                val paddedRange = range * 1.2f
-                val lastIndex = values.lastIndex.coerceAtLeast(1)
-                val offsets = points.map { (index, value) ->
-                    Offset(
-                        x = w * index / lastIndex,
-                        y = h * (1f - (value.toFloat() - paddedMin) / paddedRange)
-                    )
-                }
-                val line = Path().apply {
-                    offsets.forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }
-                }
-                clipRect(right = w * reveal.value) {
-                    val fill = Path().apply {
-                        addPath(line)
-                        lineTo(offsets.last().x, h)
-                        lineTo(offsets.first().x, h)
-                        close()
-                    }
-                    drawPath(
-                        path = fill,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(lineColor.copy(alpha = 0.3f), lineColor.copy(alpha = 0.05f)),
-                            startY = 0f,
-                            endY = h
-                        )
-                    )
-                    drawPath(
-                        path = line,
-                        color = lineColor,
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    )
-                }
-                offsets.forEachIndexed { i, o ->
-                    val progress = (reveal.value * offsets.size - i).coerceIn(0f, 1f)
-                    if (progress > 0f) {
-                        val radius = TREND_POINT_RADIUS.toPx() * progress
-                        drawCircle(color = lineColor, radius = radius, center = o)
-                        drawCircle(color = pointRingColor, radius = radius, center = o, style = Stroke(width = 2.dp.toPx()))
-                    }
-                }
-            }
-
-            val dateFormat = AppDates.dayMonthFormatter()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.xs),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = endDate.minusDays(values.lastIndex.toLong()).format(dateFormat),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = endDate.format(dateFormat),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Text(
-                text = money(low),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.semantics { contentDescription = lowDescription }
+            val axis = CurrencyFormatter.chartFormatter(
+                currency,
+                listOf(high, low).map { it?.toDouble() ?: 0.0 },
+                step = ((high ?: BigDecimal.ZERO) - (low ?: BigDecimal.ZERO)).toDouble(),
             )
+            fun axisLabel(value: BigDecimal?) = if (isBalanceHidden) AmountPrivacy.MASK else axis(value?.toDouble() ?: 0.0)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                Column(
+                    modifier = Modifier.height(TREND_CANVAS_HEIGHT),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    AxisValue(axisLabel(high), highDescription)
+                    if (high != low) AxisValue(axisLabel(low), lowDescription)
+                }
+                // The dates start where the plot does, not under the axis figures.
+                Column(modifier = Modifier.weight(1f)) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(TREND_CANVAS_HEIGHT)
+                            .padding(horizontal = Spacing.xs)
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                        for (i in 0..TREND_GRID_ROWS) {
+                            val y = h * i / TREND_GRID_ROWS
+                            drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+                        }
+                        for (i in 0..TREND_GRID_COLUMNS) {
+                            val x = w * i / TREND_GRID_COLUMNS
+                            drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+                        }
+
+                        val max = points.maxOf { it.second }.toFloat()
+                        val min = points.minOf { it.second }.toFloat()
+                        val range = (max - min).takeIf { it > 0f } ?: 1f
+                        // 10% headroom above and below, as in Cashiro.
+                        val paddedMin = min - range * 0.1f
+                        val paddedRange = range * 1.2f
+                        val lastIndex = values.lastIndex.coerceAtLeast(1)
+                        val offsets = points.map { (index, value) ->
+                            Offset(
+                                x = w * index / lastIndex,
+                                y = h * (1f - (value.toFloat() - paddedMin) / paddedRange)
+                            )
+                        }
+                        val line = Path().apply {
+                            offsets.forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }
+                        }
+                        clipRect(right = w * reveal.value) {
+                            val fill = Path().apply {
+                                addPath(line)
+                                lineTo(offsets.last().x, h)
+                                lineTo(offsets.first().x, h)
+                                close()
+                            }
+                            drawPath(
+                                path = fill,
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(lineColor.copy(alpha = 0.3f), lineColor.copy(alpha = 0.05f)),
+                                    startY = 0f,
+                                    endY = h
+                                )
+                            )
+                            drawPath(
+                                path = line,
+                                color = lineColor,
+                                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            )
+                        }
+                        offsets.forEachIndexed { i, o ->
+                            val progress = (reveal.value * offsets.size - i).coerceIn(0f, 1f)
+                            if (progress > 0f) {
+                                val radius = TREND_POINT_RADIUS.toPx() * progress
+                                drawCircle(color = lineColor, radius = radius, center = o)
+                                drawCircle(color = pointRingColor, radius = radius, center = o, style = Stroke(width = 2.dp.toPx()))
+                            }
+                        }
+                    }
+
+                    val dateFormat = AppDates.dayMonthFormatter()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = Spacing.xs),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = endDate.minusDays(values.lastIndex.toLong()).format(dateFormat),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = endDate.format(dateFormat),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(Spacing.xs))
             val days = values.size - 1
             Text(
@@ -1088,6 +1099,18 @@ private fun NetWorthTrendChart(
     }
 }
 
+/** A high or low figure on the balance trend's value axis. */
+@Composable
+private fun AxisValue(text: String, description: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = Modifier.semantics { contentDescription = description }
+    )
+}
+
 /**
  * Cashiro's chart smoothing: at most [maxPoints] points, each the average of a
  * run of consecutive days, placed at the run's middle day. Returns
@@ -1104,6 +1127,8 @@ internal fun downsampleTrend(
         .groupBy { it / interval }
         .values
         .map { run ->
+            // The newest value is never averaged away: the line ends at today's figure.
+            if (run.last() == values.lastIndex) return@map run.last() to values.last()
             val average = run.fold(BigDecimal.ZERO) { acc, i -> acc + values[i] }
                 .divide(BigDecimal(run.size), MathContext.DECIMAL64)
             run[run.size / 2] to average
