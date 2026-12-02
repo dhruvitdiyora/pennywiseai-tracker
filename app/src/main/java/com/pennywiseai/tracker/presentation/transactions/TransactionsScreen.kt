@@ -100,6 +100,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.Search
@@ -184,6 +185,7 @@ fun TransactionsScreen(
     val selectionMode = selectedIds.isNotEmpty()
     var showBulkCategorySheet by remember { mutableStateOf(false) }
     var showBulkGroupSheet by remember { mutableStateOf(false) }
+    var showBulkSplitSheet by remember { mutableStateOf(false) }
     var showBatchEditSheet by remember { mutableStateOf(false) }
     val allTagNames by viewModel.allTagNames.collectAsState()
     val groups by viewModel.groups.collectAsState()
@@ -521,6 +523,11 @@ fun TransactionsScreen(
                             text = { Text(stringResource(R.string.txn_list_add_to_group)) },
                             leadingIcon = { Icon(Iconax.Folder2, contentDescription = null) },
                             onClick = { editMenuOpen = false; showBulkGroupSheet = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bulk_split_title)) },
+                            leadingIcon = { Icon(Iconax.Profile2User, contentDescription = null) },
+                            onClick = { editMenuOpen = false; showBulkSplitSheet = true },
                         )
                         // Link exactly two selected rows as a transfer (#614).
                         if (selectedIds.size == 2) {
@@ -950,6 +957,17 @@ fun TransactionsScreen(
                 showBulkGroupSheet = false
             },
             onDismiss = { showBulkGroupSheet = false }
+        )
+    }
+
+    if (showBulkSplitSheet && selectedIds.isNotEmpty()) {
+        com.pennywiseai.tracker.presentation.split.BulkSplitSheet(
+            ids = selectedIds,
+            onDismiss = { showBulkSplitSheet = false },
+            onDone = { done, skipped, undo ->
+                showBulkSplitSheet = false
+                viewModel.bulkSplitDone(done, skipped, undo)
+            },
         )
     }
 

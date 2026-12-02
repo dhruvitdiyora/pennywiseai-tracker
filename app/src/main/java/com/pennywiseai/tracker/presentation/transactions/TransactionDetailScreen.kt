@@ -176,6 +176,7 @@ fun TransactionDetailScreen(
     // Split a bill (#346): reload after a save so lent_shares_total is fresh.
     LaunchedEffect(transaction) { splitViewModel.setTransaction(transaction) }
     LaunchedEffect(Unit) { splitViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
+    val borrowedBill by splitViewModel.borrowed.collectAsStateWithLifecycle()
     fun closeAddToGoal() { showAddToGoal = false; goalsViewModel.closeSheet() }
     // Bumped by each confirmed user action that settles the receipt: Save, Add to goal.
     var settleRequests by remember { mutableIntStateOf(0) }
@@ -292,7 +293,7 @@ fun TransactionDetailScreen(
                             onAddToGroup = { viewModel.showGroupSheet() },
                             onAddToGoal = { showAddToGoal = true },
                             // Split a bill (#346): only an expense that isn't a loan.
-                            splitLabel = transaction?.takeIf(::canSplit)?.let {
+                            splitLabel = transaction?.takeIf { canSplit(it) && borrowedBill == null }?.let {
                                 if (it.lentSharesTotal != null) R.string.split_menu_edit else R.string.split_menu_split
                             },
                             onSplit = { splitViewModel.openSheet() },
@@ -347,7 +348,16 @@ fun TransactionDetailScreen(
                         }
                     },
                     splitWith = {
-                        transaction?.let { SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail) }
+                        transaction?.let {
+                            SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail)
+                            com.pennywiseai.tracker.presentation.split.BorrowedBillSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail)
+                            if (it.transactionType == com.pennywiseai.tracker.data.database.entity.TransactionType.INCOME && it.loanId == null) {
+                                com.pennywiseai.tracker.presentation.split.PaybackSuggestions(
+                                    transactionId = it.id,
+                                    onConfirmed = { viewModel.loadTransaction(transactionId) },
+                                )
+                            }
+                        }
                     }
                 )
             }

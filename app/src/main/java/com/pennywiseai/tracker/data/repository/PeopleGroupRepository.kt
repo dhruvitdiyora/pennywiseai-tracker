@@ -11,6 +11,7 @@ import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.database.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,6 +28,9 @@ class PeopleGroupRepository @Inject constructor(
         val byGroup = members.groupBy({ it.groupId }, { it.person })
         groups.map { PeopleGroup(it.id, it.name, byGroup[it.id].orEmpty()) }
     }
+
+    /** Everyone in People, to pick members from. */
+    val knownNames: Flow<List<String>> = database.personDao().getActivePeople().map { all -> all.map { it.name } }
 
     fun observeShares(groupId: Long): Flow<List<GroupShare>> = dao.observeShares(groupId)
 

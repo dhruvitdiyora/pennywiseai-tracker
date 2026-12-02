@@ -54,7 +54,6 @@
     <string name="split_groups_label">Groups</string>
     <string name="split_paid_by">Paid by</string>
     <string name="people_groups_title">Split groups</string>
-    <string name="people_groups_subtitle">Split bills with the same people</string>
     <string name="people_groups_empty_title">No groups yet</string>
     <string name="people_groups_empty_message">Save people you often split with, like flatmates or a trip.</string>
     <string name="people_group_new">New group</string>
@@ -89,13 +88,16 @@
         <item quantity="one">Split %1$d transaction</item>
         <item quantity="other">Split %1$d transactions</item>
     </plurals>
-    <string name="bulk_split_skipped">%1$d skipped</string>
+    <plurals name="bulk_split_done_skipped">
+        <item quantity="one">Split %1$d transaction, %2$d skipped</item>
+        <item quantity="other">Split %1$d transactions, %2$d skipped</item>
+    </plurals>
     <string name="borrowed_paid_by">Paid by %1$s</string>
     <string name="borrowed_of_total">You owe %1$s of %2$s</string>
     <string name="borrowed_update">Update to %1$s</string>
     <string name="borrowed_remove">Remove debt</string>
     <string name="payback_title">Did %1$s pay you back?</string>
-    <string name="payback_message">%1$s owes you %2$s. If this is the pay back, it won\'t count as income.</string>
+    <string name="payback_message">%1$s came in from %2$s, and %3$s is still owed. If this is the pay back, it won\'t count as income.</string>
     <string name="payback_confirm">Yes, pay back</string>
     <string name="payback_dismiss">No</string>
 </resources>

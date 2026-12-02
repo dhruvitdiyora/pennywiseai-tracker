@@ -529,7 +529,7 @@ class AddViewModel @Inject constructor(
         _transactionUiState.update { it.copy(budgetCategory = category) }
     }
 
-    fun saveTransaction(onSuccess: () -> Unit) {
+    fun saveTransaction(split: com.pennywiseai.tracker.presentation.split.AddSplit? = null, onSuccess: () -> Unit) {
         val state = _transactionUiState.value
         if (state.checkingReceipt) return
         val isTransfer = state.transactionType == TransactionType.TRANSFER
@@ -569,8 +569,9 @@ class AddViewModel @Inject constructor(
             try {
                 _transactionUiState.update { it.copy(isLoading = true) }
 
-                val amount = BigDecimal(state.amount)
-                val selectedAccount = state.selectedAccount
+                val amount = split?.amount ?: BigDecimal(state.amount)
+                // Somebody else paid: no account of yours moved.
+                val selectedAccount = state.selectedAccount.takeIf { split == null || split.keepAccount }
 
                 val receiptPath = state.receiptUri?.let { uri ->
                     receiptManager.saveReceipt(uri) ?: run {
@@ -582,7 +583,7 @@ class AddViewModel @Inject constructor(
                     }
                 }
 
-                addTransactionUseCase.execute(
+                val transactionId = addTransactionUseCase.execute(
                     amount = amount,
                     merchant = state.merchant.trim(),
                     category = state.category,
@@ -599,6 +600,7 @@ class AddViewModel @Inject constructor(
                     budgetCategory = state.budgetCategory,
                     budgetImpactType = state.budgetImpactType
                 )
+                if (transactionId != -1L) split?.apply?.invoke(transactionId)
 
                 com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(appContext)
                 com.pennywiseai.tracker.worker.MoneyAlertWorker.enqueue(appContext)

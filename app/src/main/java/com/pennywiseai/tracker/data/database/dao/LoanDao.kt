@@ -175,6 +175,7 @@ interface LoanDao {
         SELECT * FROM transactions
         WHERE loan_id IS NULL AND is_deleted = 0
         AND id NOT IN (SELECT transaction_id FROM loan_shares)
+        AND id NOT IN (SELECT transaction_id FROM borrowed_bills)
         AND (transaction_type = 'INCOME') = :moneyIn
         AND currency = :currency
         ORDER BY date_time DESC
@@ -185,6 +186,9 @@ interface LoanDao {
     // Used by BackupImporter.replaceAllData to clear loans before re-import.
     @Query("DELETE FROM loans")
     suspend fun deleteAllLoans()
+
+    @Query("SELECT EXISTS(SELECT 1 FROM borrowed_bills WHERE transaction_id = :transactionId)")
+    suspend fun hasBorrowedBill(transactionId: Long): Boolean
 
     @Query("SELECT amount FROM borrowed_bills WHERE loan_id = :loanId")
     suspend fun borrowedBillAmounts(loanId: Long): List<BigDecimal>

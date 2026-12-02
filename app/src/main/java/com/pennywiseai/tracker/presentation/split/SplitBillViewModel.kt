@@ -105,6 +105,37 @@ class SplitBillViewModel @Inject constructor(
     /** A split chosen for a transaction that isn't saved yet (id 0). */
     val draft: StateFlow<SplitDraft?> = _draft.asStateFlow()
 
+    /** Attaches [draft] to the saved transaction [id]; false when it couldn't. */
+    suspend fun applyDraft(draft: SplitDraft, id: Long, billTotal: BigDecimal, currency: String): Boolean = try {
+        draft.applyTo(id, billTotal, currency, loanRepository, peopleGroups)
+        _draft.value = null
+        true
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
+    /** This transaction's bill somebody else paid, with the payer's name. */
+    val borrowed: StateFlow<Pair<com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity, String>?> =
+        transaction.map { it?.id }.distinctUntilChanged()
+            .flatMapLatest { id ->
+                if (id == null) flowOf(null)
+                else peopleGroups.observeBorrowedBill(id).map { bill ->
+                    bill?.let { b -> loanRepository.getLoanById(b.loanId)?.let { b to it.personName } }
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun syncBorrowed() = changeBorrowed { loanRepository.syncBorrowedBill(it) }
+
+    fun removeBorrowed() = changeBorrowed { loanRepository.removeBorrowedBill(it) }
+
+    private fun changeBorrowed(change: suspend (Long) -> Unit) {
+        val id = transaction.value?.id ?: return
+        viewModelScope.launch { runCatching { change(id) }.onSuccess { _changed.tryEmit(Unit) } }
+    }
+
     fun clearDraft() { _draft.value = null }
 
     val upiId: StateFlow<String?> = preferences.upiId

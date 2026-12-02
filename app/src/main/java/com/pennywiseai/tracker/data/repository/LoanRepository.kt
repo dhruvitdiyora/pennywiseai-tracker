@@ -319,6 +319,9 @@ class LoanRepository @Inject constructor(
         return loanId
     }
 
+    /** The person called [name], added (or brought back) if needed. */
+    suspend fun ensurePerson(name: String): PersonEntity = database.withTransaction { resolvePerson(name, null) }
+
     private suspend fun resolvePerson(personName: String, personId: Long?): com.pennywiseai.tracker.data.database.entity.PersonEntity {
         if (personId != null) {
             val person = personDao.getPersonById(personId) ?: error("Person not found")
@@ -349,6 +352,7 @@ class LoanRepository @Inject constructor(
     /** A split bill's shares are already its loans (#346); it can't also be marked as one. */
     private suspend fun requireNotSplit(transactionId: Long) {
         check(loanDao.getSharesForTransaction(transactionId).isEmpty()) { "Transaction $transactionId is split; remove the split first" }
+        check(!loanDao.hasBorrowedBill(transactionId)) { "Somebody else paid transaction $transactionId; remove that debt first" }
     }
 
     /**
@@ -639,6 +643,8 @@ class LoanRepository @Inject constructor(
 
     // ========== Split a bill (#346) ==========
 
+    suspend fun shareAmounts(loanId: Long): List<BigDecimal> = loanDao.getSharesForLoan(loanId).map { it.amount }
+
     /** Each person's share of [transactionId], with their loan (null if it's gone). */
     fun observeSplit(transactionId: Long): Flow<List<SplitPerson>> = combine(
         loanDao.observeSharesForTransaction(transactionId),
@@ -662,7 +668,7 @@ class LoanRepository @Inject constructor(
         if (shares.isNotEmpty()) {
             require(txn.transactionType == TransactionType.EXPENSE) { "Only an expense can be split" }
             require(txn.loanId == null) { "Unmark the loan before splitting" }
-            require(database.peopleGroupDao().borrowed(transactionId) == null) { "Somebody else paid this bill" }
+            require(!loanDao.hasBorrowedBill(transactionId)) { "Somebody else paid this bill" }
             val error = SplitRules.validate(txn.amount, shares)
             require(error == null) { "Invalid split: $error" }
         }
@@ -726,7 +732,7 @@ class LoanRepository @Inject constructor(
         val txn = requireNotNull(transactionDao.getTransactionById(transactionId)) { "Transaction $transactionId not found" }
         require(txn.transactionType == TransactionType.EXPENSE && txn.loanId == null) { "Only an unlinked expense can be owed" }
         require(loanDao.getSharesForTransaction(transactionId).isEmpty()) { "This bill is split" }
-        require(database.peopleGroupDao().borrowed(transactionId) == null) { "Already recorded" }
+        require(!loanDao.hasBorrowedBill(transactionId)) { "Already recorded" }
         val person = resolvePerson(payerName, null)
         val currency = normalizeCurrency(txn.currency)
         val existing = loanDao.getActiveLoanByPersonIdAndDirectionAndCurrency(person.id, LoanDirection.BORROWED.name, currency)
