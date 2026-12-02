@@ -20,12 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -56,6 +58,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -967,12 +970,22 @@ private fun TileBalancePill(text: String, color: Color) {
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+            modifier = Modifier
+                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
+                .heightIn(min = with(LocalDensity.current) { PennyWiseText.amountSmall.lineHeight.toDp() })
+                .wrapContentHeight(),
             style = PennyWiseText.amountSmall,
             fontWeight = FontWeight.SemiBold,
             color = color,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            // One line, as on Contacts: a wrapped pill put the tiles out of line (#506).
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = PennyWiseText.autoSizeFloor,
+                maxFontSize = PennyWiseText.amountSmall.fontSize,
+            ),
         )
     }
 }
