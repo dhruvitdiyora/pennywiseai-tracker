@@ -681,6 +681,8 @@ internal fun CreditCardItem(
     /** The card's reward figures, or null when it isn't linked to a rewards program. */
     rewards: CardRewards? = null,
     options: AccountMenuOptions? = null,
+    /** Whether a closed bill is still to pay, as Card bills works it out. */
+    hasBill: Boolean = true,
 ) {
     var showStatementDayDialog by remember { mutableStateOf(false) }
     val catalogCard = rewards?.catalogCard
@@ -867,6 +869,7 @@ internal fun CreditCardItem(
                 statementDay = card.statementDay,
                 onSetStatementDay = { showStatementDayDialog = true },
                 dueDay = card.cardDueDay,
+                hasBill = hasBill,
                 rewards = rewards,
                 onSetUp = onPickRewardsCard,
             )
