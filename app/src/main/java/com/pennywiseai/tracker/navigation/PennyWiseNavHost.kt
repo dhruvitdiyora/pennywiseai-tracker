@@ -11,8 +11,10 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.DEFAULT_ARGS_KEY
@@ -60,6 +62,29 @@ fun NavBackStack<NavKey>.navigate(key: NavKey) {
 fun NavBackStack<NavKey>.pop(key: NavKey) {
     if (size > 1 && lastOrNull() == key) removeAt(lastIndex)
 }
+
+/**
+ * Opens [key] from the screen [from]: back to it when it's the entry right under [from], so a
+ * link from a row a list showed doesn't stack that list again; otherwise on top of [from]. Only the
+ * direct parent counts, so no other screen deeper in the stack is ever dropped.
+ */
+fun NavBackStack<NavKey>.openFrom(from: NavKey, key: NavKey) {
+    val under = getOrNull(lastIndex - 1)
+    when {
+        lastOrNull() != from -> navigate(key)
+        under != null && sameScreen(under, key) -> removeAt(lastIndex)
+        // Stacks even when [key] is the same kind of screen (a payment's detail over its
+        // expense's), where [navigate] would replace [from] and back would skip it.
+        else -> add(key)
+    }
+}
+
+/**
+ * Whether [a] and [b] open the same screen. A related list's row profile doesn't count: the
+ * list under a detail already shows that row, whichever row's link opened the list.
+ */
+private fun sameScreen(a: NavKey, b: NavKey) = a == b ||
+    (a is TransactionsWithFilter && b is TransactionsWithFilter && a.copy(rowProfileId = null) == b.copy(rowProfileId = null))
 
 /** popUpTo(the last screen matching [match]) { inclusive = true }, then [key] in its place. */
 fun NavBackStack<NavKey>.replaceLast(key: NavKey, match: (NavKey) -> Boolean) {
@@ -235,6 +260,16 @@ fun PennyWiseNavHost(
                                 },
                                 onCreateGoal = {
                                     backStack.navigate(GoalEdit())
+                                },
+                                // A linked payment or expense stacks on top, so back returns here.
+                                onNavigateToTransaction = { id ->
+                                    backStack.openFrom(key, TransactionDetail(id))
+                                },
+                                onNavigateToReimbursements = {
+                                    backStack.navigate(Reimbursements)
+                                },
+                                onOpenRelated = { merchant, category, currency, profileId ->
+                                    backStack.openFrom(key, relatedTransactions(merchant, category, currency, profileId))
                                 }
                             )
                         }
@@ -421,6 +456,13 @@ fun PennyWiseNavHost(
                         )
                     }
 
+                    entry<Reimbursements> { key ->
+                        com.pennywiseai.tracker.presentation.reimbursements.ReimbursementsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenTransaction = { id -> backStack.navigate(TransactionDetail(id)) }
+                        )
+                    }
+
                     entry<RecurringTransactions> { key ->
                         com.pennywiseai.tracker.presentation.recurring.RecurringTransactionsScreen(
                             onNavigateBack = {
@@ -519,6 +561,45 @@ fun PennyWiseNavHost(
                     }
 
                     // Also a tab screen; here for an insight's "Open subscriptions" and a calendar bill's link.
+                    entry<Plan> { key ->
+                        // The switch is screen state, not navigation: flipping sections doesn't stack up Back.
+                        var section by rememberSaveable(key) { mutableStateOf(key.section) }
+                        val host = com.pennywiseai.tracker.presentation.plan.PlanHost(section) { section = it }
+                        when (section) {
+                            PlanSection.BUDGETS -> com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsScreen(
+                                planHost = host,
+                                onNavigateBack = { backStack.pop(key) },
+                                onNavigateToGroupEdit = { groupId -> backStack.navigate(BudgetGroupEdit(groupId)) },
+                                onNavigateToHistory = { groupId, year, month ->
+                                    backStack.navigate(BudgetHistory(groupId, year, month))
+                                },
+                                onNavigateToExchangeRates = { backStack.navigate(ExchangeRates) },
+                                onNavigateToDetail = { groupId, year, month ->
+                                    backStack.navigate(BudgetDetail(groupId, year, month))
+                                },
+                                onNavigateToCategory = { rows -> backStack.navigate(transactionsFor(rows)) },
+                            )
+                            PlanSection.BILLS -> com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen(
+                                planHost = host,
+                                onNavigateBack = { backStack.pop(key) },
+                                onAddSubscriptionClick = { backStack.navigate(AddTransaction(form = AddForm.SUBSCRIPTION)) },
+                                showBack = true,
+                            )
+                            PlanSection.GOALS -> com.pennywiseai.tracker.presentation.plan.PlanGoalsScreen(
+                                host = host,
+                                onNavigateBack = { backStack.pop(key) },
+                                onOpenGoal = { goalId -> backStack.navigate(GoalDetail(goalId)) },
+                                onCreateGoal = { backStack.navigate(GoalEdit()) },
+                            )
+                            PlanSection.CHALLENGES -> com.pennywiseai.tracker.presentation.plan.PlanChallengesScreen(
+                                host = host,
+                                onNavigateBack = { backStack.pop(key) },
+                                onOpenTransaction = { id -> backStack.navigate(TransactionDetail(id)) },
+                                onOpenBackgroundAccess = { backStack.navigate(BackgroundAccess) },
+                            )
+                        }
+                    }
+
                     entry<Subscriptions> { key ->
                         com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen(
                             onNavigateBack = { backStack.pop(key) },
@@ -584,12 +665,15 @@ fun PennyWiseNavHost(
                     entry<TransactionsWithFilter> { args ->
                         com.pennywiseai.tracker.presentation.transactions.TransactionsScreen(
                             initialCategory = args.category,
+                            initialMerchant = args.merchant,
                             initialPeriod = args.period,
                             initialCurrency = args.currency,
                             initialCustomStartEpochDay = args.startDate,
                             initialCustomEndEpochDay = args.endDate,
                             currencyOnly = args.currencyOnly,
                             profilePinned = args.allProfiles,
+                            rowProfileId = args.rowProfileId,
+                            excludedCategories = args.withoutCategories,
                             onNavigateBack = { backStack.pop(args) },
                             onTransactionClick = { transactionId ->
                                 backStack.navigate(TransactionDetail(transactionId))
@@ -829,6 +913,20 @@ fun PennyWiseNavHost(
         }
     }
 }
+
+/**
+ * A transaction's "More from" (its [merchant]) or "More in" (its [category]): all time, pinned to
+ * its [currency] so the list neither follows the default currency nor converts in unified mode,
+ * and kept to its [profileId] when one profile is selected, so the row itself is listed.
+ */
+internal fun relatedTransactions(merchant: String?, category: String?, currency: String, profileId: Long) = TransactionsWithFilter(
+    category = category,
+    merchant = merchant,
+    period = com.pennywiseai.tracker.presentation.common.TimePeriod.ALL.name,
+    currency = currency,
+    currencyOnly = true,
+    rowProfileId = profileId,
+)
 
 /** Where an insight's button leads; the domain names the target, the app picks the screen. */
 private fun insightDestination(action: InsightAction): NavKey = when (action) {

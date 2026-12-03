@@ -132,6 +132,7 @@ internal fun transactionsFor(rows: com.pennywiseai.tracker.presentation.budgetgr
     endDate = rows.end.toEpochDay(),
     currencyOnly = rows.currencyOnly,
     allProfiles = true,
+    withoutCategories = rows.without,
 )
 
 /** Pops this stack back to its first screen, which becomes [root]. */
@@ -238,8 +239,8 @@ fun MainScreen(
 
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
-        Rules, Loans, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, BackgroundAccess, SmsCheckup, LearnedCategories,
-        is BudgetGroups -> openRoot(key)
+        Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, BackgroundAccess, SmsCheckup, LearnedCategories,
+        is BudgetGroups, is Plan -> openRoot(key)
         else -> open(tab, key)
     }
 
@@ -338,6 +339,13 @@ fun MainScreen(
                 onNavigateToTransactionsWithSearch = {
                     open(tab, Transactions(focusSearch = true))
                 },
+                onNavigateToWeekReview = { weekStart ->
+                    openRoot(
+                        com.pennywiseai.tracker.navigation.Review(
+                            com.pennywiseai.tracker.domain.review.ReviewKind.WEEK.name, weekStart.toString()
+                        )
+                    )
+                },
                 onNavigateToReview = { kind ->
                     openRoot(com.pennywiseai.tracker.navigation.Review(kind.name))
                 },
@@ -380,9 +388,9 @@ fun MainScreen(
                 onNavigateToRecurring = {
                     openRoot(RecurringTransactions)
                 },
-                // Goals live on the Budgets screen in this fork (no Plan tab).
+                // Goals are a section of Plan, a screen of its own in this fork (no tab).
                 onNavigateToGoals = {
-                    openRoot(BudgetGroups())
+                    openRoot(Plan(PlanSection.GOALS))
                 },
                 onNavigateToAddScreen = {
                     openRoot(AddTransaction())
@@ -578,6 +586,10 @@ fun MainScreen(
                     onNavigate = { openFromSettings(tab, it) }
                 )
             }
+        }
+
+        entry<Conscience> { key ->
+            com.pennywiseai.tracker.presentation.settings.ConscienceScreen(onNavigateBack = { backFrom(tab, key) })
         }
 
         entry<MascotPlayground> { key ->

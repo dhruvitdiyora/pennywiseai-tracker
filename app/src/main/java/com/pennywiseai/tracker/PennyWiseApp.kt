@@ -172,9 +172,9 @@ fun PennyWiseApp(
         refreshLock = actualAppLockViewModel::refreshLockState,
         showLockScreen = showLockScreen,
     ) { destination ->
-        // No Plan tab in this fork: a widget's Plan link (budgets or goals) opens the
-        // Budgets screen, which holds Goals too. Over an editor, the editor stays below.
-        val target = if (destination is Plan) BudgetGroups() else destination
+        // Plan is a screen of its own in this fork (no tab), so a widget's Plan link opens it
+        // like any other. Over an editor, the editor stays below.
+        val target = destination
         // Replace the same kind of screen only when it's on top, so a repeated "+"
         // starts New goal again; anything under it (an unsaved edit) stays.
         val top = backStack.lastOrNull()

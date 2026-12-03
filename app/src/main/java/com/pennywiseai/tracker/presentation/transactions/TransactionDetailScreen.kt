@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
+import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
+import com.pennywiseai.tracker.ui.icons.iconax.Category2
+import com.pennywiseai.tracker.ui.icons.iconax.Shop
+import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.components.cards.isUnsortedCategory
+import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
@@ -122,9 +131,14 @@ fun TransactionDetailScreen(
     onDuplicateTransaction: (Long) -> Unit = {},
     onNavigateToGoal: (Long) -> Unit = {},
     onCreateGoal: () -> Unit = {},
+    onNavigateToTransaction: (Long) -> Unit = {},
+    onNavigateToReimbursements: () -> Unit = {},
+    /** The list of this raw merchant's or this category's transactions (the other one null), in [currency], from [profileId]. */
+    onOpenRelated: (merchant: String?, category: String?, currency: String, profileId: Long) -> Unit = { _, _, _, _ -> },
     viewModel: TransactionDetailViewModel = hiltViewModel(),
     goalsViewModel: TransactionGoalsViewModel = hiltViewModel(),
-    splitViewModel: SplitBillViewModel = hiltViewModel()
+    splitViewModel: SplitBillViewModel = hiltViewModel(),
+    reimbursementViewModel: TransactionReimbursementViewModel = hiltViewModel()
 ) {
     val transaction by viewModel.transaction.collectAsStateWithLifecycle()
     val isEditMode by viewModel.isEditMode.collectAsStateWithLifecycle()
@@ -176,6 +190,13 @@ fun TransactionDetailScreen(
     LaunchedEffect(transaction) { goalsViewModel.setTransaction(transaction) }
     // Split a bill (#346): reload after a save so lent_shares_total is fresh.
     LaunchedEffect(transaction) { splitViewModel.setTransaction(transaction) }
+    // Reimbursable (#1389): same reload after a change.
+    LaunchedEffect(transaction) { reimbursementViewModel.setTransaction(transaction) }
+    LaunchedEffect(Unit) { reimbursementViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
+    var showPaidBackBy by rememberSaveable { mutableStateOf(false) }
+    // "More from" names the merchant as the header does (alias first); the list searches the raw name.
+    val merchantDisplay = LocalMerchantDisplay.current
+    val merchantAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { splitViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
     fun closeAddToGoal() { showAddToGoal = false; goalsViewModel.closeSheet() }
     // Bumped by each confirmed user action that settles the receipt: Save, Add to goal.
@@ -309,6 +330,39 @@ fun TransactionDetailScreen(
                                 if (it.lentSharesTotal != null) R.string.split_menu_edit else R.string.split_menu_split
                             },
                             onSplit = { splitViewModel.openSheet() },
+                            onMarkReimbursable = transaction?.takeIf(::canMarkReimbursable)?.let {
+                                { reimbursementViewModel.markPending() }
+                            },
+                            related = { dismiss ->
+                                transaction?.let { txn ->
+                                    val merchant = txn.merchantName.takeIf { it.isNotBlank() }
+                                    // A split row's categories are its parts, and Unsorted is several names.
+                                    val category = txn.category.takeIf { hasSplits == false && !isUnsortedCategory(it) }
+                                    // The profile the lists filter this row by (explicit, else its account's, else Personal).
+                                    val profileId = txn.profileId ?: accountProfileId ?: ProfileEntity.PERSONAL_ID
+                                    merchant?.let {
+                                        RelatedMenuItem(
+                                            text = stringResource(R.string.txn_detail_menu_more_from, merchantAlias ?: merchantDisplay(it) ?: it),
+                                            icon = Iconax.Shop,
+                                            onClick = {
+                                                dismiss()
+                                                onOpenRelated(it, null, txn.currency, profileId)
+                                            }
+                                        )
+                                    }
+                                    category?.let {
+                                        RelatedMenuItem(
+                                            text = stringResource(R.string.txn_detail_menu_more_in, categoryLabel(it)),
+                                            icon = Iconax.Category2,
+                                            onClick = {
+                                                dismiss()
+                                                onOpenRelated(null, it, txn.currency, profileId)
+                                            }
+                                        )
+                                    }
+                                    if (merchant != null || category != null) HorizontalDivider()
+                                }
+                            },
                             onDuplicate = { transaction?.let { onDuplicateTransaction(it.id) } },
                             onReportIssue = {
                                 val reportUrl = viewModel.getReportUrl()
@@ -367,7 +421,16 @@ fun TransactionDetailScreen(
                         null -> null
                     },
                     splitWith = {
-                        transaction?.let { SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail) }
+                        transaction?.let {
+                            SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail)
+                            ReimbursementSection(
+                                viewModel = reimbursementViewModel,
+                                transaction = it,
+                                onOpenTransaction = onNavigateToTransaction,
+                                onOpenAll = onNavigateToReimbursements,
+                                onPickPayment = { showPaidBackBy = true }
+                            )
+                        }
                     }
                 )
             }
@@ -385,6 +448,10 @@ fun TransactionDetailScreen(
 
     transaction?.let { SplitBillSheet(splitViewModel, it) }
 
+    if (showPaidBackBy) {
+        transaction?.let { PaidBackBySheet(reimbursementViewModel, it, onDismiss = { showPaidBackBy = false }) }
+    }
+
     if (showCategoryPicker) {
         val categories by viewModel.categories.collectAsStateWithLifecycle()
         val mostUsed by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
@@ -397,7 +464,11 @@ fun TransactionDetailScreen(
                     viewModel.quickUpdateCategory(name)
                 },
                 onDismiss = { showCategoryPicker = false },
-                mostUsed = mostUsed
+                mostUsed = mostUsed,
+                onWhatWasThis = {
+                    showCategoryPicker = false
+                    showWhatWasThis = true
+                }.takeIf { whatWasThisOptions(txn, loan != null).isNotEmpty() }
             )
         }
     }
@@ -631,6 +702,8 @@ private fun TransactionOverflowMenu(
     onAddToGoal: () -> Unit,
     @androidx.annotation.StringRes splitLabel: Int?,
     onSplit: () -> Unit,
+    onMarkReimbursable: (() -> Unit)?,
+    related: @Composable (dismiss: () -> Unit) -> Unit,
     onDuplicate: () -> Unit,
     onReportIssue: () -> Unit,
     onDelete: () -> Unit,
@@ -646,6 +719,7 @@ private fun TransactionOverflowMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
+            related { expanded = false }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.txn_detail_menu_add_to_group)) },
                 leadingIcon = { Icon(Iconax.Folder2, contentDescription = null) },
@@ -669,6 +743,16 @@ private fun TransactionOverflowMenu(
                     onClick = {
                         expanded = false
                         onSplit()
+                    }
+                )
+            }
+            if (onMarkReimbursable != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.reimburse_menu_mark)) },
+                    leadingIcon = { Icon(Iconax.ReceiptItem, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onMarkReimbursable()
                     }
                 )
             }
@@ -710,6 +794,16 @@ private fun TransactionOverflowMenu(
             )
         }
     }
+}
+
+/** A "More from"/"More in" link: one line, since a merchant's name can be long. */
+@Composable
+private fun RelatedMenuItem(text: String, icon: ImageVector, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        onClick = onClick
+    )
 }
 
 @Composable

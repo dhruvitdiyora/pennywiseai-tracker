@@ -81,6 +81,7 @@ class LoanDetailViewModelRecordPaymentTest {
             repository,
             PersonRepository(database.personDao(), database.loanDao(), database),
             ApplicationProvider.getApplicationContext(),
+            io.mockk.mockk(relaxed = true),
             SavedStateHandle(mapOf("loanId" to loanId)),
         )
         settle(3_000) { viewModel.uiState.value.loan != null }

@@ -2,6 +2,16 @@
 <resources>
     <!-- ══ Settings screen ══ -->
     <string name="settings_title">Settings</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_empty">No settings match “%1$s”</string>
+    <plurals name="settings_search_results">
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
+    </plurals>
+    <!-- Other words people type for these settings; search only, never shown. -->
+    <string name="settings_search_keywords_dark">dark mode, dark theme, night mode, theme</string>
+    <string name="settings_search_keywords_light">light mode, light theme, day mode, theme</string>
+    <string name="settings_search_keywords_app_lock">password, PIN, fingerprint, face unlock, biometric</string>
     <string name="settings_back">Back</string>
 
     <!-- Shared dialog actions -->
@@ -91,6 +101,8 @@
     <string name="settings_categories_subtitle">Expense and income categories</string>
     <string name="settings_smart_rules_title">Smart rules</string>
     <string name="settings_smart_rules_subtitle">Auto-categorize transactions</string>
+    <!-- Settings → Planning: opens the Plan screen -->
+    <string name="settings_plan_subtitle">Budgets, bills, goals and challenges</string>
     <string name="settings_budgets_title">Budgets</string>
     <string name="settings_budgets_subtitle">Track spending limits by category</string>
     <string name="settings_loans_title">Loans</string>
@@ -102,6 +114,9 @@
     <string name="settings_export_data_title">Back up data</string>
     <string name="settings_export_data_subtitle">Save all your data to a backup file</string>
     <string name="settings_folder_backup_title">Automatic folder backup</string>
+    <!-- Settings > Data: exports every transaction as a CSV file -->
+    <string name="settings_export_csv_title">Export transactions (CSV)</string>
+    <string name="settings_export_csv_subtitle">A spreadsheet file of every transaction</string>
     <string name="settings_folder_backup_subtitle_enabled">Daily backup at 2:00 AM to your chosen folder</string>
     <string name="settings_folder_backup_subtitle_disabled">Save a backup to a folder every day at 2:00 AM</string>
     <string name="settings_export_include_receipts_title">Include receipts</string>
@@ -305,6 +320,7 @@
     <string name="settings_hub_privacy_data">Privacy &amp; data</string>
     <string name="settings_hub_advanced">Advanced</string>
 
+    <string name="settings_profile_photo_failed">Couldn\'t use that photo</string>
 
     <!-- Settings hub: what each page holds. Keep to one line. -->
     <string name="settings_tracking_title">Automatic tracking</string>

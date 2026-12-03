@@ -88,14 +88,21 @@ ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -P
 
 ## Fork: versions above upstream
 
-This fork's schema sits above upstream's (today upstream is 71). The fork's
-first step, `MIGRATION_71_72`, holds every fork table and column up to the
-squash; a real install has taken 72, so that step is **frozen**. The next fork
-schema (account options and a card's annual fee) is its own step,
-`MIGRATION_72_73` (`forkAccountOptions()`), and 73 is the fork's current
-version. New fork tables and columns are added to the newest fork step as
-another `fork…()` helper instead of a new version, for as long as no real
-install has taken that version. Rules:
+This fork's schema sits above upstream's (today upstream is 72).
+
+> **Not final, December 2026 merge.** While upstream's 73 and 74 are still to be
+> merged, the fork sits on an interim version, `FORK_INTERIM_VERSION` = 1072, which
+> must never reach an install. A database at 72 or 73 may be upstream's or this
+> fork's old one, so `72→1072` and `73→1072` run the same guarded body: heal what
+> an old fork database lacks (`healForkReimbursements`), then every fork helper
+> (`forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`,
+> `forkAccountOptions`). Stage 4 of the merge removes 1072 and makes the fork one
+> step, 74→75. `ForkUpgradeTest` covers both origins; the old fork schemas are test
+> fixtures in `app/src/test/resources/fork-schemas`.
+
+New fork tables and columns are added to the newest fork step as another
+`fork…()` helper instead of a new version, for as long as no real install has
+taken that version. Rules:
 
 - Every statement in the step is idempotent: `CREATE … IF NOT EXISTS` and
   `ADD COLUMN` behind `hasColumn`. A device that already has part of the fork

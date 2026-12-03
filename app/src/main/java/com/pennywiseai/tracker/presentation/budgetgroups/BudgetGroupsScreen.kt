@@ -1,5 +1,11 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
+import com.pennywiseai.tracker.widget.WidgetPinning
+import com.pennywiseai.tracker.ui.icons.iconax.Grid2
+import com.pennywiseai.tracker.ui.components.celebration.Celebration
+import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -58,6 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.presentation.plan.PlanHost
+import com.pennywiseai.tracker.presentation.plan.PlanSwitcher
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
 import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.ui.components.CategoryIcon
@@ -120,16 +128,25 @@ fun BudgetGroupsScreen(
     onNavigateToGoal: (Long) -> Unit = {},
     onNavigateToGoalEdit: (Long) -> Unit = {},
     onNavigateToExchangeRates: () -> Unit = {},
-    createGoalOnOpen: Boolean = false
+    createGoalOnOpen: Boolean = false,
+    /** Set when this is Plan's Budgets section: Plan's title and switch, and Goals are a section of their own. */
+    planHost: PlanHost? = null,
 ) {
-    val goalsSection: @Composable () -> Unit = {
-        com.pennywiseai.tracker.presentation.goals.GoalsSection(
-            onOpenGoal = onNavigateToGoal,
-            onCreateGoal = { onNavigateToGoalEdit(-1L) },
-            createOnOpen = createGoalOnOpen
-        )
+    // What heads the budgets: Plan's switch, or the goals (#914) on the standalone screen.
+    val header: @Composable () -> Unit = {
+        if (planHost != null) {
+            PlanSwitcher(planHost)
+        } else {
+            com.pennywiseai.tracker.presentation.goals.GoalsSection(
+                onOpenGoal = onNavigateToGoal,
+                onCreateGoal = { onNavigateToGoalEdit(-1L) },
+                createOnOpen = createGoalOnOpen
+            )
+        }
     }
     val uiState by viewModel.uiState.collectAsState()
+    val underBudgetState by viewModel.underBudget.collectAsState()
+    val celebrate by viewModel.celebrate.collectAsState()
     // A new day moves days left on, as Home does.
     LifecycleResumeEffect(Unit) {
         viewModel.refreshDate()
@@ -151,7 +168,7 @@ fun BudgetGroupsScreen(
             CustomTitleTopAppBar(
                 scrollBehaviorSmall = scrollBehaviorSmall,
                 scrollBehaviorLarge = scrollBehaviorLarge,
-                title = stringResource(R.string.budgets_title),
+                title = stringResource(if (planHost != null) R.string.nav_plan else R.string.budgets_title),
                 hasBackButton = true,
                 navigationContent = {
                     TonalNavigationButton(
@@ -159,6 +176,7 @@ fun BudgetGroupsScreen(
                         contentDescription = stringResource(R.string.budgets_back)
                     )
                 },
+                actionContent = { if (uiState.hasGroups) PinBudgetWidgetMenu() },
                 hazeState = hazeState
             )
         },
@@ -219,8 +237,8 @@ fun BudgetGroupsScreen(
                         end = Dimensions.Padding.content,
                         bottom = Dimensions.Padding.content
                     )
-                ) { goalsSection() }
-                BudgetsHeader(Modifier.padding(horizontal = Dimensions.Padding.content))
+                ) { header() }
+                if (planHost == null) BudgetsHeader(Modifier.padding(horizontal = Dimensions.Padding.content))
                 MonthSelector(
                     year = uiState.selectedYear,
                     month = uiState.selectedMonth,
@@ -244,7 +262,11 @@ fun BudgetGroupsScreen(
                 topPadding = paddingValues.calculateTopPadding(),
                 listState = groupsListState,
                 uiState = uiState,
-                goalsSection = goalsSection,
+                header = header,
+                underBudget = underBudgetState.win,
+                onUnderBudgetShown = viewModel::onUnderBudgetShown,
+                onDismissUnderBudget = viewModel::dismissUnderBudget,
+                inPlan = planHost != null,
                 onPreviousMonth = { viewModel.selectPreviousMonth() },
                 onNextMonth = { viewModel.selectNextMonth() },
                 onGroupClick = { groupId -> onNavigateToGroupEdit(groupId) },
@@ -263,6 +285,30 @@ fun BudgetGroupsScreen(
                     )
                 },
                 onAddRate = onNavigateToExchangeRates
+            )
+        }
+        // Scaffold content stacks like a Box: this draws over the list.
+        Celebration(play = celebrate, onFinished = viewModel::onCelebrated)
+    }
+}
+
+/** "Add to home screen" for the Budget overview widget, where the launcher can pin one. */
+@Composable
+private fun PinBudgetWidgetMenu() {
+    val context = LocalContext.current
+    if (!remember { WidgetPinning.isSupported(context) }) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        PeopleTonalActionButton(
+            onClick = { open = true },
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.budgets_more_options),
+        )
+        PennyWiseDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.widget_add_to_home_screen)) },
+                leadingIcon = { Icon(Iconax.Grid2, contentDescription = null) },
+                onClick = { open = false; WidgetPinning.pinBudgetWidget(context) },
             )
         }
     }
@@ -380,7 +426,11 @@ private fun BudgetGroupsContent(
     topPadding: Dp = Spacing.none,
     listState: LazyListState = rememberLazyListState(),
     uiState: BudgetGroupsUiState,
-    goalsSection: @Composable () -> Unit = {},
+    header: @Composable () -> Unit = {},
+    inPlan: Boolean = false,
+    underBudget: MonthUnderBudget? = null,
+    onUnderBudgetShown: (MonthUnderBudget) -> Unit = {},
+    onDismissUnderBudget: (MonthUnderBudget) -> Unit = {},
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onGroupClick: (Long) -> Unit,
@@ -423,12 +473,21 @@ private fun BudgetGroupsContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
         flingBehavior = rememberOverscrollFlingBehavior { lazyListState }
     ) {
-        // Goals (#914) sit above the spending budgets; they aren't month-based.
-        item(key = "goals") { goalsSection() }
+        // Goals (#914) sit above the spending budgets; they aren't month-based. In Plan,
+        // its switch sits there instead.
+        item(key = "header") { header() }
 
         // Names the month switcher as the budgets' own, so the goals above don't
         // read as scoped to the month.
-        item(key = "budgets_header") { BudgetsHeader() }
+        if (!inPlan) item(key = "budgets_header") { BudgetsHeader() }
+
+        // Last month's win belongs to this month's page only.
+        underBudget?.takeIf { isCurrentMonth }?.let { w ->
+            item(key = "under-budget") {
+                LaunchedEffect(w.key) { onUnderBudgetShown(w) }
+                MonthUnderBudgetCard(win = w, onDismiss = { onDismissUnderBudget(w) }, modifier = Modifier.animateItem())
+            }
+        }
 
         // Month Selector
         item {
@@ -1078,6 +1137,8 @@ data class BudgetCategoryRows(
     val end: LocalDate,
     val currency: String,
     val currencyOnly: Boolean,
+    /** The budget's other lines, left out of [category]'s sub-categories (#1425). */
+    val without: List<String> = emptyList(),
 )
 
 /**
@@ -1090,4 +1151,5 @@ internal fun BudgetGroupSpending.categoryRows(category: String, currency: String
     end = minOf(windowEnd, displayedCapDate).coerceAtLeast(windowStart),
     currency = currency,
     currencyOnly = !unified,
+    without = group.categories.filter { it.matchType == null && it.categoryName != category }.map { it.categoryName },
 )

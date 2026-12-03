@@ -9,6 +9,8 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.events.MascotMoment
+import com.pennywiseai.tracker.data.events.MascotMoments
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.rules.RuleSharingCodec
 import com.pennywiseai.tracker.domain.model.rule.TransactionRule
@@ -38,6 +40,7 @@ class RulesViewModel @Inject constructor(
     private val accountBalanceRepository: AccountBalanceRepository,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     currencyPreferences: CurrencyPreferences,
+    private val mascotMoments: MascotMoments,
 ) : ViewModel() {
 
     /** The main currency, so an amount in rule text reads "under ₹200", not "under 200" (#421). */
@@ -319,6 +322,7 @@ class RulesViewModel @Inject constructor(
                     )
                 }
                 _batchApplyResult.value = result
+                rulesAppliedMoment(result)?.let(mascotMoments::announce)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _batchApplyResult.value = BatchApplyResult(
@@ -346,6 +350,7 @@ class RulesViewModel @Inject constructor(
                     }
                 )
                 _batchApplyResult.value = result
+                rulesAppliedMoment(result)?.let(mascotMoments::announce)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _batchApplyResult.value = BatchApplyResult(
@@ -390,3 +395,11 @@ class RulesViewModel @Inject constructor(
         val accountType: String?
     )
 }
+
+/**
+ * The Chat tab's moment for rules the user applied to past transactions: how many rows they
+ * changed, or null when they changed none or any row failed. Rows a blocking rule removed
+ * aren't counted, as the chip says "updated".
+ */
+internal fun rulesAppliedMoment(result: BatchApplyResult): MascotMoment.RulesApplied? =
+    if (result.errors.isEmpty() && result.totalUpdated > 0) MascotMoment.RulesApplied(result.totalUpdated) else null

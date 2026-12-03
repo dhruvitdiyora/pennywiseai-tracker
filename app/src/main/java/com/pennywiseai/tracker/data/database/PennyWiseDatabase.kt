@@ -72,13 +72,21 @@ import com.pennywiseai.tracker.data.database.entity.WebhookLogEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
 
 /**
+ * NOT FINAL: the fork's version while the December 2026 upstream merge is under way; it
+ * becomes 75 (upstream's 74 plus one fork step) when upstream's 74 is in. See
+ * PennyWiseMigrations.MIGRATION_72_INTERIM.
+ */
+const val FORK_INTERIM_VERSION = 1072
+
+/**
  * Current Room schema version for [PennyWiseDatabase]. Lives at top-level so
  * it is usable both in the `@Database(version = ...)` annotation below and in
  * non-Room code (e.g. [com.pennywiseai.tracker.data.backup.BackupExporter])
  * that needs to record the version it was exported against. Bump this in lock-
  * step with any schema change.
  */
-const val SCHEMA_VERSION = 73
+const val SCHEMA_VERSION = FORK_INTERIM_VERSION
+
 
 /**
  * The PennyWise Room database.
@@ -154,10 +162,10 @@ const val SCHEMA_VERSION = 73
         // 68→69 adds the card bill columns to account_balances: manual.
         // 69→70 adds the rollover setting to budgets: manual.
         // 70→71 adds subscriptions.total_payments and payments_made: manual.
-        // This fork: one manual 71→72 step adds every fork table and column
-        // (people, card rewards, loan terms, loan events). It is guarded, so it
-        // also heals devices that ran this fork's old 68/69. See the squash
-        // policy in docs/database-migrations.md.
+        // 71→72 adds transactions.reimbursement_status and reimbursed_by_id: manual.
+        // 72/73→1072 (not final, see FORK_INTERIM_VERSION): every fork table and column
+        // (people, card rewards, loan terms, loan events, account options), guarded, and
+        // upstream's 72 for a database on the fork's own 72 or 73: manual.
     ]
 )
 @ColumnTypeConverters(Converters::class)

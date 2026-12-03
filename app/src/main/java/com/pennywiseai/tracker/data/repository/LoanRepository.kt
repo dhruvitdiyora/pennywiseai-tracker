@@ -33,6 +33,9 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** A repayment typed in, saved as transaction [transactionId]; [paidOff] when it cleared the loan. */
+data class ManualRepayment(val transactionId: Long, val paidOff: Boolean)
+
 @Singleton
 class LoanRepository @Inject constructor(
     private val loanDao: LoanDao,
@@ -379,6 +382,9 @@ class LoanRepository @Inject constructor(
      * With [overflow] [LoanOverflow.FLIP_DEBT] that extra is instead money the
      * other side now owes, when the loan can take it ([flippableOverflow]): the
      * payment links in full and the loan turns around for the extra.
+     *
+     * Returns true when this payment paid the loan off ([LoanMath.paidOff]),
+     * decided under the repayment lock, so two queued links can't both claim it.
      */
     suspend fun recordRepayment(
         loanId: Long,
@@ -386,9 +392,9 @@ class LoanRepository @Inject constructor(
         contribution: BigDecimal? = null,
         note: String? = null,
         overflow: LoanOverflow = LoanOverflow.COUNT_AS_OWN
-    ) {
+    ): Boolean {
         contribution?.let { require(it > BigDecimal.ZERO) { "Repayment contribution must be positive" } }
-        repaymentLock.withLock {
+        return repaymentLock.withLock {
             database.withTransaction { recordRepaymentLocked(loanId, transactionId, contribution, note, overflow) }
         }
     }
@@ -399,7 +405,7 @@ class LoanRepository @Inject constructor(
         contribution: BigDecimal?,
         note: String?,
         overflow: LoanOverflow,
-    ) {
+    ): Boolean {
         requireNotSplit(transactionId)
         val loan = loanDao.getLoanById(loanId) ?: error("Loan not found")
         val txn = transactionDao.getTransactionById(transactionId)
@@ -410,7 +416,10 @@ class LoanRepository @Inject constructor(
         val wanted = contribution ?: txn.amount
         // A row already linked here is already counted as repaid, so add it back to what is owed.
         val alreadyRepaid = if (txn.loanId == loanId) txn.loanContribution ?: txn.amount else BigDecimal.ZERO
-        val owed = owedNow(loan) + alreadyRepaid
+        // The loan as this payment finds it, owed recomputed: a stale stored remainder
+        // can't make a payment that repays nothing look like it paid the loan off.
+        val before = loan.copy(remainingAmount = owedNow(loan))
+        val owed = before.remainingAmount + alreadyRepaid
         val extra = wanted - owed
         if (overflow == LoanOverflow.FLIP_DEBT && extra.signum() > 0 && canFlip(loan)) {
             // Linked in full and turned in the same transaction: a payment linked in
@@ -420,7 +429,8 @@ class LoanRepository @Inject constructor(
             persistContributionOverride(transactionId, wanted)
             keepNote(transactionId, note)
             flipDirection(loan, extra)
-            return
+            // Turned around: a debt the other way is left, so nothing is paid off.
+            return false
         }
         // Capped even at zero (a reopened, fully repaid loan): the payment then
         // counts in full as ordinary income/spend rather than vanishing.
@@ -430,7 +440,8 @@ class LoanRepository @Inject constructor(
             persistContributionOverride(transactionId, capped)
         }
         keepNote(transactionId, note)
-        recalculateRemaining(loanId)
+        // Judged from the loan this payment's own recalculation wrote, not a later read.
+        return LoanMath.paidOff(before, recalculateRemaining(loanId))
     }
 
     /**
@@ -483,46 +494,65 @@ class LoanRepository @Inject constructor(
         )
     }
 
+    /**
+     * Records [amount] paid on [loanId] as a new transaction, capped like
+     * [recordRepayment]. Null when the loan is gone; otherwise the new row and
+     * whether this payment paid the loan off, decided under the repayment lock.
+     */
     suspend fun recordManualRepayment(
         loanId: Long,
         amount: BigDecimal,
         personName: String,
         currency: String,
         overflow: LoanOverflow = LoanOverflow.COUNT_AS_OWN
-    ): Long {
+    ): ManualRepayment? {
         require(amount > BigDecimal.ZERO) { "Repayment amount must be positive" }
+        // One transaction, as in [recordRepayment]: a principal edit can't slip in between.
         return repaymentLock.withLock {
-            database.withTransaction {
-                val loan = loanDao.getLoanById(loanId) ?: return@withTransaction -1L
-                require(normalizeCurrency(currency) == normalizeCurrency(loan.currency)) {
-                    "Repayment and loan currencies must match"
-                }
-                val owed = owedNow(loan)
-                val flip = overflow == LoanOverflow.FLIP_DEBT && amount > owed && canFlip(loan)
-                // The loan's own name is the person's canonical display name.
-                val name = loan.personName.ifBlank { personName }
-                val txType = if (loan.direction == LoanDirection.LENT)
-                    TransactionType.INCOME else TransactionType.EXPENSE
-                val transaction = TransactionEntity(
-                    amount = amount,
-                    merchantName = name,
-                    category = if (txType == TransactionType.INCOME) "Income" else "Others",
-                    transactionType = txType,
-                    dateTime = LocalDateTime.now(),
-                    description = "Loan repayment – $name",
-                    transactionHash = "loan_repayment_${loanId}_${System.currentTimeMillis()}",
-                    currency = normalizeCurrency(currency),
-                    loanId = loanId,
-                    // Same cap as [recordRepayment]: anything beyond what's owed counts
-                    // as ordinary income/spend instead of vanishing (#831), unless it
-                    // turns the loan around.
-                    loanContribution = if (flip) null else owed.takeIf { amount > it }
-                )
-                val txId = transactionDao.insertTransaction(transaction)
-                if (flip) flipDirection(loan, amount - owed) else recalculateRemaining(loanId)
-                txId
-            }
+            database.withTransaction { recordManualRepaymentLocked(loanId, amount, personName, currency, overflow) }
         }
+    }
+
+    private suspend fun recordManualRepaymentLocked(
+        loanId: Long,
+        amount: BigDecimal,
+        personName: String,
+        currency: String,
+        overflow: LoanOverflow,
+    ): ManualRepayment? {
+        val loan = loanDao.getLoanById(loanId) ?: return null
+        require(normalizeCurrency(currency) == normalizeCurrency(loan.currency)) {
+            "Repayment and loan currencies must match"
+        }
+        val owed = owedNow(loan)
+        val flip = overflow == LoanOverflow.FLIP_DEBT && amount > owed && canFlip(loan)
+        // The loan's own name is the person's canonical display name.
+        val name = loan.personName.ifBlank { personName }
+        val txType = if (loan.direction == LoanDirection.LENT)
+            TransactionType.INCOME else TransactionType.EXPENSE
+        val transaction = TransactionEntity(
+            amount = amount,
+            merchantName = name,
+            category = if (txType == TransactionType.INCOME) "Income" else "Others",
+            transactionType = txType,
+            dateTime = LocalDateTime.now(),
+            description = "Loan repayment – $name",
+            transactionHash = "loan_repayment_${loanId}_${System.currentTimeMillis()}",
+            currency = normalizeCurrency(currency),
+            loanId = loanId,
+            // Same cap as [recordRepayment]: anything beyond what's owed counts
+            // as ordinary income/spend instead of vanishing (#831), unless it
+            // turns the loan around.
+            loanContribution = if (flip) null else owed.takeIf { amount > it }
+        )
+        val txId = transactionDao.insertTransaction(transaction)
+        if (flip) {
+            flipDirection(loan, amount - owed)
+            // Turned around: a debt the other way is left, so nothing is paid off.
+            return ManualRepayment(txId, paidOff = false)
+        }
+        val after = recalculateRemaining(loanId)
+        return ManualRepayment(txId, paidOff = LoanMath.paidOff(loan.copy(remainingAmount = owed), after))
     }
 
     /**
@@ -783,18 +813,19 @@ class LoanRepository @Inject constructor(
         }
     }
 
-    private suspend fun recalculateRemaining(loanId: Long) {
-        val loan = loanDao.getLoanById(loanId) ?: return
+    /** Re-derives [loanId]'s remainder and status; returns the loan as written, null when gone. */
+    private suspend fun recalculateRemaining(loanId: Long): LoanEntity? {
+        val loan = loanDao.getLoanById(loanId) ?: return null
         val remaining = remainingFor(loan)
         val newStatus = if (remaining <= BigDecimal.ZERO) LoanStatus.SETTLED else LoanStatus.ACTIVE
-        loanDao.updateLoan(
-            loan.copy(
-                remainingAmount = remaining,
-                status = newStatus,
-                settledAt = if (newStatus == LoanStatus.SETTLED) LocalDateTime.now() else null,
-                updatedAt = LocalDateTime.now()
-            )
+        val updated = loan.copy(
+            remainingAmount = remaining,
+            status = newStatus,
+            settledAt = if (newStatus == LoanStatus.SETTLED) LocalDateTime.now() else null,
+            updatedAt = LocalDateTime.now()
         )
+        loanDao.updateLoan(updated)
+        return updated
     }
 }
 

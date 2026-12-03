@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.achievements
 
+import androidx.compose.runtime.LaunchedEffect
+import com.pennywiseai.tracker.ui.components.celebration.Celebration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,68 +69,73 @@ fun AchievementsScreen(
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
     val result = achievements
     val list = result?.getOrNull()
+    val celebrate by viewModel.celebrate.collectAsStateWithLifecycle()
+    LaunchedEffect(list) { list?.let(viewModel::onShown) }
     val earned = list.orEmpty().filter { it.earned }
     val locked = list.orEmpty().filterNot { it.earned }
 
-    PennyWiseScaffold(
-        revealAmountsAction = false, // shows no amounts
-        title = stringResource(R.string.achievements_title),
-        onNavigateBack = onNavigateBack,
-        backContentDescription = stringResource(R.string.achievements_back),
-        bottomBar = {
-            if (earned.isNotEmpty()) {
-                Surface(color = MaterialTheme.colorScheme.surface) {
-                    Button(
-                        colors = pennyWiseWideButtonColors(),
-                        onClick = { onShare(null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.smd),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Icon(Iconax.Share, contentDescription = null)
-                        Text(stringResource(R.string.achievements_share_all), modifier = Modifier.padding(start = Spacing.sm))
+    Box(Modifier.fillMaxSize()) {
+        PennyWiseScaffold(
+            revealAmountsAction = false, // shows no amounts
+            title = stringResource(R.string.achievements_title),
+            onNavigateBack = onNavigateBack,
+            backContentDescription = stringResource(R.string.achievements_back),
+            bottomBar = {
+                if (earned.isNotEmpty()) {
+                    Surface(color = MaterialTheme.colorScheme.surface) {
+                        Button(
+                            colors = pennyWiseWideButtonColors(),
+                            onClick = { onShare(null) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.smd),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(Iconax.Share, contentDescription = null)
+                            Text(stringResource(R.string.achievements_share_all), modifier = Modifier.padding(start = Spacing.sm))
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            if (result?.isFailure == true) {
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                    ErrorState(message = stringResource(R.string.achievements_load_failed), onRetry = viewModel::retry)
+                }
+                return@PennyWiseScaffold
+            }
+            if (list == null) {
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { LoadingIndicator() }
+                return@PennyWiseScaffold
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(
+                    start = Dimensions.Padding.content,
+                    end = Dimensions.Padding.content,
+                    bottom = Spacing.Layout.scrollBottomPadding,
+                ),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent),
+            ) {
+                item { Summary(list) }
+                if (earned.isNotEmpty()) {
+                    item { SectionHeaderV2(title = stringResource(R.string.achievements_section_earned)) }
+                    // Badges are tall: each gets its own card with a real gap, not a
+                    // grouped list whose seams read as cards touching.
+                    items(earned, key = { it.id.key }) { a ->
+                        AchievementRow(a, ListItemPosition.Single, onShare = { onShare(a.id.key) })
+                    }
+                }
+                if (locked.isNotEmpty()) {
+                    item { SectionHeaderV2(title = stringResource(R.string.achievements_section_locked)) }
+                    items(locked, key = { it.id.key }) { a ->
+                        AchievementRow(a, ListItemPosition.Single, onShare = null)
                     }
                 }
             }
-        },
-    ) { padding ->
-        if (result?.isFailure == true) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                ErrorState(message = stringResource(R.string.achievements_load_failed), onRetry = viewModel::retry)
-            }
-            return@PennyWiseScaffold
         }
-        if (list == null) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { LoadingIndicator() }
-            return@PennyWiseScaffold
-        }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(
-                start = Dimensions.Padding.content,
-                end = Dimensions.Padding.content,
-                bottom = Spacing.Layout.scrollBottomPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent),
-        ) {
-            item { Summary(list) }
-            if (earned.isNotEmpty()) {
-                item { SectionHeaderV2(title = stringResource(R.string.achievements_section_earned)) }
-                // Badges are tall: each gets its own card with a real gap, not a
-                // grouped list whose seams read as cards touching.
-                items(earned, key = { it.id.key }) { a ->
-                    AchievementRow(a, ListItemPosition.Single, onShare = { onShare(a.id.key) })
-                }
-            }
-            if (locked.isNotEmpty()) {
-                item { SectionHeaderV2(title = stringResource(R.string.achievements_section_locked)) }
-                items(locked, key = { it.id.key }) { a ->
-                    AchievementRow(a, ListItemPosition.Single, onShare = null)
-                }
-            }
-        }
+        Celebration(play = celebrate, onFinished = viewModel::onCelebrated)
     }
 }
 

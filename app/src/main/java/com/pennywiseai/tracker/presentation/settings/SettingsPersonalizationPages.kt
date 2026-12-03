@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import com.pennywiseai.tracker.navigation.Conscience
+import androidx.navigation3.runtime.NavKey
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -123,7 +125,10 @@ internal fun FormatsPage(settingsViewModel: SettingsViewModel = hiltViewModel())
 // ── Notifications ──
 
 @Composable
-internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewModel()) {
+internal fun NotificationsPage(
+    onNavigate: (NavKey) -> Unit,
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
     val dailySummaryEnabled by settingsViewModel.dailySummaryEnabled.collectAsStateWithLifecycle(initialValue = DAILY_SUMMARY_DEFAULT)
     val weeklySummaryEnabled by settingsViewModel.weeklySummaryEnabled.collectAsStateWithLifecycle(initialValue = false)
@@ -159,15 +164,6 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
         }
     }
     val conscienceAvailable = remember(context) { ConscienceText(context).speaksAppLanguage }
-    val consciencePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            settingsViewModel.setConscienceEnabled(true)
-        } else {
-            Toast.makeText(context, R.string.conscience_needs_permission, Toast.LENGTH_LONG).show()
-        }
-    }
     fun needsNotificationPermission() =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             androidx.core.content.ContextCompat.checkSelfPermission(
@@ -225,20 +221,16 @@ internal fun NotificationsPage(settingsViewModel: SettingsViewModel = hiltViewMo
             position = ListItemPosition.Middle
         )
         if (conscienceAvailable) {
-            SettingsSwitchRow(
+            // Its own screen, with the switch at the top.
+            SettingsNavItem(
                 icon = Iconax.Magicpen,
                 iconBgColor = pink_light,
                 iconTint = pink_dark,
                 title = stringResource(R.string.conscience_title),
-                subtitle = stringResource(R.string.conscience_settings_subtitle),
-                checked = conscienceEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled && needsNotificationPermission()) {
-                        consciencePermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        settingsViewModel.setConscienceEnabled(enabled)
-                    }
-                },
+                subtitle = stringResource(
+                    if (conscienceEnabled) R.string.conscience_nav_subtitle_on else R.string.conscience_nav_subtitle_off
+                ),
+                onClick = { onNavigate(Conscience) },
                 position = ListItemPosition.Middle
             )
         }

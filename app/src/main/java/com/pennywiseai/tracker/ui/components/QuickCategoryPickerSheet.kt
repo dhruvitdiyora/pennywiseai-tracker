@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.ui.components
 
+import com.pennywiseai.tracker.ui.icons.iconax.MessageQuestion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -105,7 +106,10 @@ fun QuickCategoryPickerSheet(
     mostUsed: List<String> = emptyList(),
     // When set, an "Add category" row leads the list and, while searching, a
     // "Create '<query>'" row follows the matches. Gets the name to pre-fill (#1058).
-    onAddCategory: ((name: String) -> Unit)? = null
+    onAddCategory: ((name: String) -> Unit)? = null,
+    // In-app picker: a "Not a category?" row for a loan, transfer or split, which no
+    // category fits. Shown while searching too, so typing "loan" still finds it.
+    onWhatWasThis: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var searchQuery by remember { mutableStateOf("") }
@@ -196,6 +200,17 @@ fun QuickCategoryPickerSheet(
             if (onExclude != null && excludeLabel != null) {
                 item(key = "exclude") {
                     ActionRow(Iconax.EyeSlash, excludeLabel, MaterialTheme.colorScheme.onSurfaceVariant, onExclude)
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = Dimensions.Padding.content))
+                }
+            }
+            if (onWhatWasThis != null) {
+                item(key = "not-a-category") {
+                    ActionRow(
+                        Iconax.MessageQuestion,
+                        stringResource(R.string.category_picker_not_a_category),
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        onWhatWasThis,
+                    )
                     HorizontalDivider(modifier = Modifier.padding(horizontal = Dimensions.Padding.content))
                 }
             }
@@ -356,13 +371,15 @@ fun QuickCategoryPickerSheet(
     categories: List<CategoryEntity>,
     onCategorySelected: (String) -> Unit,
     onDismiss: () -> Unit,
-    mostUsed: List<String> = emptyList()
+    mostUsed: List<String> = emptyList(),
+    onWhatWasThis: (() -> Unit)? = null,
 ) = QuickCategoryPickerSheet(
     currentCategory = transaction.category,
     categories = categories,
     onCategorySelected = onCategorySelected,
     onDismiss = onDismiss,
-    mostUsed = mostUsed
+    mostUsed = mostUsed,
+    onWhatWasThis = onWhatWasThis
 )
 
 /** The categories whose shown (maybe translated) name or stored name contains [query] (#1058). */

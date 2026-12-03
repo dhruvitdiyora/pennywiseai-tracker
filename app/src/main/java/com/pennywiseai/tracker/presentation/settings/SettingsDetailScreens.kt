@@ -1,5 +1,9 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import kotlinx.coroutines.launch
+import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import androidx.compose.runtime.rememberCoroutineScope
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -706,6 +710,11 @@ fun BackupImportSettingsScreen(
     var showExportOptionsDialog by remember { mutableStateOf(false) }
 
     // File picker for import
+    // CSV export of every transaction, through the same dialog the Transactions list uses.
+    val csvScope = rememberCoroutineScope()
+    var csvExportRows by remember { mutableStateOf<List<TransactionEntity>?>(null) }
+    csvExportRows?.let { ExportTransactionsDialog(transactions = it, onDismiss = { csvExportRows = null }) }
+
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
@@ -773,6 +782,7 @@ fun BackupImportSettingsScreen(
             onCloudBackup = onNavigateToCloudBackup,
             cloudBackupDriveAvailable = !com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD,
             onImportCsv = { csvImportLauncher.launch("*/*") },
+            onExportCsv = { csvScope.launch { csvExportRows = settingsViewModel.loadAllTransactionsForCsv() } },
             onNavigateToImportStatement = onNavigateToImportStatement,
             onNavigateToUnrecognizedSms = onNavigateToUnrecognizedSms,
             onSmsScanPeriod = { showSmsScanDialog = true },

@@ -13,8 +13,9 @@ import com.pennywiseai.tracker.utils.TrackingProblem
 fun TrackingProblemCard(
     problem: TrackingProblem,
     onFix: () -> Unit,
-    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null where the card can't be put off (a challenge waits on it). */
+    onDismiss: (() -> Unit)? = null,
     /** Opens the SMS check-up, a second action: Fix stays the one tap to the fix itself. */
     onCheckup: (() -> Unit)? = null,
 ) {

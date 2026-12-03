@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.ui.components
 
+import com.pennywiseai.tracker.ui.theme.bestInk
+import com.pennywiseai.tracker.domain.goals.GOAL_MILESTONES
+import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -42,6 +45,9 @@ import java.math.BigDecimal
  * gap, the older part dimmed) and then settles into the ring, after which
  * [onAddedSettled] fires. Leave it null for loads, refreshes and withdrawals:
  * those just move the ring.
+ *
+ * [milestones] dots the ring at 25, 50 and 75%: in contrasting ink once the
+ * sweep on screen has passed one, on the track while it's still ahead.
  */
 @Composable
 fun GoalRing(
@@ -51,6 +57,7 @@ fun GoalRing(
     modifier: Modifier = Modifier,
     addedFrom: BigDecimal? = null,
     onAddedSettled: () -> Unit = {},
+    milestones: Boolean = false,
     content: @Composable (percent: Int) -> Unit,
 ) {
     // Effects specs throughout: a progress arc never bounces past its value.
@@ -111,9 +118,32 @@ fun GoalRing(
                 if (sweep > 0f) arc(color, 360f * start + gap, sweep)
             }
         }
+        if (milestones) {
+            val reachedInk = color.bestInk()
+            val aheadInk = MaterialTheme.colorScheme.onSurfaceVariant
+            Canvas(Modifier.size(size)) {
+                // Clockwise from the top like the sweep (not mirrored in RTL either), on its centre line.
+                val radius = (this.size.minDimension - stroke.toPx()) / 2
+                val dot = MILESTONE_DOT.toPx() / 2
+                GOAL_MILESTONES.forEach { milestone ->
+                    val at = milestone / 100f
+                    val angle = Math.toRadians(360.0 * at - 90.0)
+                    drawCircle(
+                        color = if (animated >= at) reachedInk else aheadInk,
+                        radius = dot,
+                        center = center + androidx.compose.ui.geometry.Offset(
+                            (radius * kotlin.math.cos(angle)).toFloat(),
+                            (radius * kotlin.math.sin(angle)).toFloat(),
+                        ),
+                    )
+                }
+            }
+        }
         content(percent)
     }
 }
+
+private val MILESTONE_DOT = 4.dp
 
 /**
  * The ring's centre label while its sweep animates toward [target] (a [ratioOf]):

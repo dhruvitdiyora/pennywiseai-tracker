@@ -1,5 +1,15 @@
 package com.pennywiseai.tracker.presentation.goals
 
+import com.pennywiseai.tracker.ui.icons.iconax.Grid2
+import com.pennywiseai.tracker.widget.WidgetPinning
+import androidx.compose.ui.platform.LocalContext
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.domain.goals.crossedMilestone
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.annotation.StringRes
+import com.pennywiseai.tracker.ui.components.celebration.Celebration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -122,6 +132,7 @@ fun GoalDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val merchants by viewModel.merchants.collectAsStateWithLifecycle()
     val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+    val celebrate by viewModel.celebrate.collectAsStateWithLifecycle()
     var mode by remember { mutableStateOf<MoneySheetMode?>(null) }
     var showDelete by rememberSaveable { mutableStateOf(false) }
 
@@ -136,53 +147,79 @@ fun GoalDetailScreen(
     val progress = detail?.progress
     fun open(m: MoneySheetMode) { viewModel.resetSheet(); mode = m }
 
+    // Reached by Add money, or in the background since this device last saw it: the first
+    // sight cheers. Goals already reached when this device first opened one never do.
+    LaunchedEffect(progress?.status) { if (progress?.status == GoalStatus.REACHED) viewModel.onShownReached(progress.goal.uid) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    // The 25 / 50 / 75% mark an Add just crossed, said once as the sweep lands. Keyed on the
+    // privacy switch too: hiding amounts takes a message already on screen away with the ring.
+    var milestone by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(milestone, AmountPrivacy.hidden) {
+        val m = milestone ?: return@LaunchedEffect
+        if (!AmountPrivacy.hidden) snackbarHostState.showSnackbar(resources.getString(milestoneMessage(m)))
+        milestone = null
+    }
+
     val hazeState = remember { HazeState() }
 
-    PennyWiseScaffold(
-        containerColor = Color.Transparent,
-        title = progress?.goal?.name.orEmpty(),
-        onNavigateBack = onNavigateBack,
-        backContentDescription = stringResource(R.string.goal_back),
-        actions = {
-            if (progress != null) {
-                PeopleTonalActionButton(
-                    onClick = { onShare(progress.goal.id) },
-                    icon = Iconax.Share,
-                    contentDescription = stringResource(R.string.goal_share),
-                )
-                GoalOverflowMenu(
-                    progress = progress,
-                    onEdit = { onEdit(progress.goal.id) },
-                    onRepeat = { viewModel.repeatForNextYear(onCreated = onOpenGoal) },
-                    onArchive = { viewModel.setArchived(progress.status != GoalStatus.ARCHIVED) },
-                    onDelete = { showDelete = true },
-                )
-            }
-        },
-        hazeState = hazeState,
-    ) { padding ->
-        if (detail == null || progress == null) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) { LoadingIndicator() }
-            return@PennyWiseScaffold
-        }
-        GoalDetailContent(
-            detail = detail,
-            padding = padding,
+    Box(Modifier.fillMaxSize()) {
+        PennyWiseScaffold(
+            containerColor = Color.Transparent,
+            title = progress?.goal?.name.orEmpty(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            onNavigateBack = onNavigateBack,
+            backContentDescription = stringResource(R.string.goal_back),
+            actions = {
+                if (progress != null) {
+                    PeopleTonalActionButton(
+                        onClick = { onShare(progress.goal.id) },
+                        icon = Iconax.Share,
+                        contentDescription = stringResource(R.string.goal_share),
+                    )
+                    GoalOverflowMenu(
+                        progress = progress,
+                        onEdit = { onEdit(progress.goal.id) },
+                        onRepeat = { viewModel.repeatForNextYear(onCreated = onOpenGoal) },
+                        onArchive = { viewModel.setArchived(progress.status != GoalStatus.ARCHIVED) },
+                        onDelete = { showDelete = true },
+                    )
+                }
+            },
             hazeState = hazeState,
-            onAdd = { open(MoneySheetMode.Add) },
-            onTakeOut = { open(MoneySheetMode.TakeOut) },
-            addedFrom = addedFrom,
-            onAddedSettled = { addedFrom = null },
-            merchants = merchants,
-            // A row taken from a transaction opens it; the rest open the edit sheet.
-            onContribution = { c -> c.transactionId?.let(onOpenTransaction) ?: open(MoneySheetMode.Edit(c)) },
-        )
+        ) { padding ->
+            if (detail == null || progress == null) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(padding),
+                    contentAlignment = Alignment.Center,
+                ) { LoadingIndicator() }
+                return@PennyWiseScaffold
+            }
+            GoalDetailContent(
+                detail = detail,
+                padding = padding,
+                hazeState = hazeState,
+                onAdd = { open(MoneySheetMode.Add) },
+                onTakeOut = { open(MoneySheetMode.TakeOut) },
+                addedFrom = addedFrom,
+                onAddedSettled = {
+                    val from = addedFrom
+                    addedFrom = null
+                    // Not while amounts are hidden: the ring, and with it how far along the goal is,
+                    // is hidden then too.
+                    if (from != null && !AmountPrivacy.hidden) {
+                        crossedMilestone(from, progress.saved, progress.goal.targetAmount)?.let { milestone = it }
+                    }
+                },
+                merchants = merchants,
+                // A row taken from a transaction opens it; the rest open the edit sheet.
+                onContribution = { c -> c.transactionId?.let(onOpenTransaction) ?: open(MoneySheetMode.Edit(c)) },
+            )
+        }
+        Celebration(play = celebrate, onFinished = viewModel::onCelebrated)
     }
 
     val goal = progress?.goal
@@ -228,6 +265,8 @@ private fun GoalOverflowMenu(
     onDelete: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val canPin = remember { WidgetPinning.isSupported(context) }
     val archived = progress.status == GoalStatus.ARCHIVED
     // Repeat fits a goal that has run its course: Reached, or Missed.
     val canRepeat = progress.status == GoalStatus.REACHED || progress.status == GoalStatus.MISSED
@@ -255,6 +294,14 @@ private fun GoalOverflowMenu(
                 icon = Iconax.ArchiveBook,
                 onClick = { open = false; onArchive() },
             )
+            // The widget shows only goals that aren't archived; an archived one would read "Goal removed".
+            if (canPin && !archived) {
+                AccountMenuItem(
+                    text = stringResource(R.string.widget_add_to_home_screen),
+                    icon = Iconax.Grid2,
+                    onClick = { open = false; WidgetPinning.pinGoalWidget(context, progress.goal.id) },
+                )
+            }
             AccountMenuItem(
                 text = stringResource(R.string.goal_menu_delete),
                 icon = Iconax.Trash,
@@ -307,6 +354,7 @@ private fun GoalDetailContent(
                         Dimensions.Component.goalRingLargeStroke,
                         addedFrom = addedFrom,
                         onAddedSettled = onAddedSettled,
+                        milestones = true,
                     ) { percent ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(R.string.budgets_percent, percent), style = MaterialTheme.typography.headlineMedium.tabular())
@@ -648,4 +696,12 @@ private fun MoneySheet(
             dismissButton = { TextButton(onClick = { showDatePicker = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.goal_action_cancel)) } },
         ) { DatePicker(state = pickerState) }
     }
+}
+
+/** What the goal screen says when an Add crosses [milestone] (25, 50 or 75). */
+@StringRes
+private fun milestoneMessage(milestone: Int): Int = when (milestone) {
+    25 -> R.string.goal_milestone_quarter
+    50 -> R.string.goal_milestone_half
+    else -> R.string.goal_milestone_three_quarters
 }

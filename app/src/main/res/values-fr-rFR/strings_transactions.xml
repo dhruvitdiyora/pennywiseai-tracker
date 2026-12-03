@@ -65,6 +65,8 @@
     <string name="txn_detail_more_actions">Plus d\'actions</string>
     <string name="txn_detail_menu_add_to_group">Ajouter au groupe</string>
     <string name="txn_detail_menu_duplicate">Dupliquer</string>
+    <!-- Opens the transactions list for this merchant; %1$s is its name -->
+    <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_menu_report_issue">Signaler un problème</string>
     <string name="txn_detail_delete_title">Supprimer la transaction</string>
     <string name="txn_detail_delete_message">Êtes-vous sûr de vouloir supprimer cette opération ? Cette action ne peut pas être annulée.</string>
@@ -380,6 +382,7 @@
     <string name="share_banner_dismiss">Refuser</string>
     <!-- Shared transaction components -->
     <string name="quick_category_title">Changer de catégorie</string>
+    <!-- Category picker row for money no category fits; opens "What was this?" -->
     <string name="quick_category_not_expense">Pas une dépense</string>
     <string name="quick_category_not_income">Pas un revenu</string>
     <!-- Walking the recap's unsorted rows: "2 of 3" -->

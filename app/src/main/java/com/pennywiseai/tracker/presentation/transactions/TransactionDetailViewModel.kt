@@ -18,6 +18,8 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionSplitEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.events.MascotMoment
+import com.pennywiseai.tracker.data.events.MascotMoments
 import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
 import com.pennywiseai.tracker.data.mapper.withTransferAccount
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
@@ -32,6 +34,7 @@ import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
 import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.data.repository.keepReimbursement
 import com.pennywiseai.tracker.data.repository.mappingFits
 import com.pennywiseai.tracker.domain.loan.LoanCurrencyRules
 import com.pennywiseai.tracker.domain.loan.LoanOverflow
@@ -79,7 +82,8 @@ class TransactionDetailViewModel @Inject constructor(
     private val ruleRepository: com.pennywiseai.tracker.domain.repository.RuleRepository,
     private val detectBalanceDiscrepancy: com.pennywiseai.tracker.domain.usecase.DetectBalanceDiscrepancyUseCase,
     private val goalRepository: com.pennywiseai.tracker.data.repository.GoalRepository,
-    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val mascotMoments: MascotMoments,
 ) : ViewModel() {
 
     private val _transaction = MutableStateFlow<TransactionEntity?>(null)
@@ -1216,7 +1220,8 @@ class TransactionDetailViewModel @Inject constructor(
                 // Only now: a step above that failed leaves the edit open on the old
                 // receipt, and a cancel would show a deleted file.
                 discardReplacedReceipt(toSave.receiptPath, newReceiptPath, receiptManager::deleteReceipt)
-                _transaction.value = normalizedTransaction
+                // The repository kept or dropped the reimbursement columns (#1389); show what it wrote.
+                _transaction.value = keepReimbursement(persisted, normalizedTransaction)
                 loadReceiptUri(normalizedTransaction)
                 _pendingReceiptUri.value = null
                 _receiptRemoved.value = false
@@ -1527,7 +1532,9 @@ class TransactionDetailViewModel @Inject constructor(
     }
 
     private suspend fun recordRepaymentOn(loanId: Long, transactionId: Long, contribution: BigDecimal, note: String?, overflow: LoanOverflow) {
-        loanRepository.recordRepayment(loanId, transactionId, contribution, note, overflow)
+        val paidOff = loanRepository.recordRepayment(loanId, transactionId, contribution, note, overflow)
+        // Before the reloads: leaving the screen cancels them, and the payment is already saved.
+        if (paidOff) mascotMoments.announce(MascotMoment.DebtPaidOff)
         _transaction.value = transactionRepository.getTransactionById(transactionId)
         _loan.value = loanRepository.getLoanById(loanId)
     }

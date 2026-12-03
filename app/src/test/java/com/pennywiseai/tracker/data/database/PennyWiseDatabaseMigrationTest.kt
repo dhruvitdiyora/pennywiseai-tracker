@@ -133,11 +133,11 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     /**
-     * The fork's single step must be safe to run twice: a phone that already
-     * holds some fork tables from before the squash takes it again.
+     * The fork's step must be safe to run twice: a phone that already holds some or all
+     * of the fork schema (its own 72 or 73) takes it again.
      */
     @Test
-    fun squashedForkStep71To72_runsTwiceAndAddsEveryForkTableAndColumn() = runBlocking {
+    fun forkStep_runsTwiceAndAddsEveryForkTableAndColumn() = runBlocking {
         db.execSQL(
             "CREATE TABLE `subscriptions` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -150,8 +150,10 @@ class PennyWiseDatabaseMigrationTest {
         db.execSQL("INSERT INTO `loans` (`person_name`) VALUES ('Example')")
         db.execSQL("INSERT INTO `subscriptions` (`merchant_name`, `amount`) VALUES ('Synthetic EMI', '1500.00')")
 
-        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
-        PennyWiseMigrations.MIGRATION_71_72.migrate(db)
+        db.execSQL("CREATE TABLE `account_balances` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL)")
+
+        PennyWiseMigrations.MIGRATION_72_INTERIM.migrate(db)
+        PennyWiseMigrations.MIGRATION_73_INTERIM.migrate(db)
 
         for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles")) {
             db.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?").use { stmt ->
@@ -163,7 +165,11 @@ class PennyWiseDatabaseMigrationTest {
         val expected = mapOf(
             "subscriptions" to listOf("loan_principal", "interest_rate", "emi_base_amount", "emi_base_total_payments"),
             "cards" to listOf("catalog_card_id", "anniversary_date", "cap_period_override", "custom_reward_program"),
-            "transactions" to listOf("reward_tier_id", "reward_channel", "reward_excluded"),
+            "transactions" to listOf(
+                "reward_tier_id", "reward_channel", "reward_excluded",
+                "reimbursement_status", "reimbursed_by_id",
+            ),
+            "account_balances" to listOf("include_in_net_worth", "is_hidden", "is_archived", "account_group"),
             "loans" to listOf("person_id"),
         )
         for ((table, columns) in expected) {
@@ -177,12 +183,12 @@ class PennyWiseDatabaseMigrationTest {
     }
 
     /**
-     * 72→73 adds the account options and a card's annual fee. Existing accounts
+     * The account options step adds the options and a card's annual fee. Existing accounts
      * keep today's behaviour (counted, listed, not archived), and the step runs
      * twice without a duplicate column.
      */
     @Test
-    fun forkAccountOptions72To73_addsColumnsWithDefaultsOnceAndKeepsRows() = runBlocking {
+    fun forkAccountOptions_addsColumnsWithDefaultsOnceAndKeepsRows() = runBlocking {
         db.execSQL(
             "CREATE TABLE `account_balances` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL, " +
@@ -195,8 +201,8 @@ class PennyWiseDatabaseMigrationTest {
         )
         db.execSQL("INSERT INTO `cards` (`card_last4`) VALUES ('0000')")
 
-        PennyWiseMigrations.MIGRATION_72_73.migrate(db)
-        PennyWiseMigrations.MIGRATION_72_73.migrate(db)
+        PennyWiseMigrations.forkAccountOptions(db)
+        PennyWiseMigrations.forkAccountOptions(db)
 
         val accountColumns = listOf("include_in_net_worth", "is_hidden", "is_archived", "account_group", "account_icon", "account_note")
         val names = columnNames("account_balances")

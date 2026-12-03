@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
+import com.pennywiseai.tracker.navigation.Reimbursements
+import com.pennywiseai.tracker.navigation.Plan
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -19,7 +22,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.loan.UpiRequest
 import com.pennywiseai.tracker.domain.model.BudgetCycle
-import com.pennywiseai.tracker.navigation.BudgetGroups
 import com.pennywiseai.tracker.navigation.Categories
 import com.pennywiseai.tracker.navigation.ExchangeRates
 import com.pennywiseai.tracker.navigation.LearnedCategories
@@ -27,7 +29,6 @@ import com.pennywiseai.tracker.navigation.Loans
 import com.pennywiseai.tracker.navigation.ManageAccounts
 import com.pennywiseai.tracker.navigation.RecurringTransactions
 import com.pennywiseai.tracker.navigation.Rules
-import com.pennywiseai.tracker.navigation.Subscriptions
 import com.pennywiseai.tracker.navigation.TransactionGroups
 import com.pennywiseai.tracker.presentation.split.UpiIdDialog
 import com.pennywiseai.tracker.ui.animations.pwCollapse
@@ -35,7 +36,6 @@ import com.pennywiseai.tracker.ui.animations.pwExpand
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
-import com.pennywiseai.tracker.ui.icons.iconax.AddSubscription
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
@@ -238,20 +238,11 @@ internal fun PlanningPage(
         )
         SettingsNavItem(
             icon = Iconax.Wallet3,
-            iconBgColor = green_light,
-            iconTint = green_dark,
-            title = stringResource(R.string.settings_budgets_title),
-            subtitle = stringResource(R.string.settings_budgets_subtitle),
-            onClick = { onNavigate(BudgetGroups()) },
-            position = ListItemPosition.Middle
-        )
-        SettingsNavItem(
-            icon = Iconax.AddSubscription,
-            iconBgColor = pink_light,
-            iconTint = pink_dark,
-            title = stringResource(R.string.subscriptions_title),
-            subtitle = stringResource(R.string.settings_subscriptions_subtitle),
-            onClick = { onNavigate(Subscriptions()) },
+            iconBgColor = purple_light,
+            iconTint = purple_dark,
+            title = stringResource(R.string.nav_plan),
+            subtitle = stringResource(R.string.settings_plan_subtitle),
+            onClick = { onNavigate(Plan()) },
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
@@ -270,6 +261,15 @@ internal fun PlanningPage(
             title = stringResource(R.string.settings_loans_title),
             subtitle = stringResource(R.string.settings_loans_subtitle),
             onClick = { onNavigate(Loans) },
+            position = ListItemPosition.Middle
+        )
+        SettingsNavItem(
+            icon = Iconax.ReceiptItem,
+            iconBgColor = pink_light,
+            iconTint = pink_dark,
+            title = stringResource(R.string.reimburse_screen_title),
+            subtitle = stringResource(R.string.settings_reimbursements_subtitle),
+            onClick = { onNavigate(Reimbursements) },
             position = ListItemPosition.Middle
         )
         SettingsNavItem(

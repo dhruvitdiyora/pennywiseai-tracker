@@ -1881,3 +1881,13 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Preferences:** `show_home_banner` travels in a settings backup. `home_banner_uri` stays on the device, because it points to a photo file on this phone. The Home layout golden pins Cashiro's default order.
 - **Tests on Windows:** DataStore tests that write twice fail with "Unable to rename" (Windows won't replace an open file), and `RootDestinationsTest` fails on CRLF checkouts. Both pass on Linux CI. Run the unit tests with a 3 GB test heap; the default 512 MB runs out of memory and hangs.
 - **Formatting:** the merge is not reformatted. `spotlessCheck` against upstream flags about 250 fork files whose imports aren't in ktlint order, as it did before the merge.
+
+## Upstream merge, December 2026, stage 3 (b0a2ce43, 49 commits)
+
+- **Database:** upstream 72 (reimbursements) only; the fork is on an interim version until stage 4. See `docs/database-migrations.md`.
+- **Plan:** a screen of its own, opened from Settings, Planning, the Home goals shortcut and the widgets. Budgets and Bills are our existing screens with Plan's title and switch; Goals and Challenges are new. The bottom bar is unchanged. Settings, Planning shows one Plan row where the Budgets and Subscriptions rows were.
+- **Challenges and celebrations:** the rules, strings and confetti are upstream's; cards use our glass, Iconsax icons and category illustrations. No owl. The under-budget card and the weekly guess use `NoticeCard`.
+- **Reimbursements:** upstream's behaviour in our receipt, rows and Planning page. The overlap with split pay-back is settled when split lands.
+- **Settings:** our list stays, with a search action in its bar. Search shows our icons and covers our pages. CSV export sits with the CSV import.
+- **Conscience:** its own page, opened from Notifications.
+- **Left out:** owl reactions and widget owl, odometer amounts, theme reveal, Google Sans Flex axes, quick add sheet (stage 5).

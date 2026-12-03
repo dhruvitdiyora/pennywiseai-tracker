@@ -218,6 +218,26 @@ backups lack the keys and decode to null / empty; older apps ignore them.
   a plan that matched a local one keeps its own history, so a repeat merge is
   a no-op. Dedup on `uid`.
 - No foreign key: deleting a plan deletes its events in code.
+## Reimbursable expenses (#1389)
+
+Two nullable columns on each transaction, no new table. Older backups lack
+the keys and restore as not reimbursable; older apps ignore them.
+
+```json
+"transactions": [ { "id": 3, "reimbursementStatus": "REIMBURSED", "reimbursedById": 9, … } ]
+```
+
+- `reimbursementStatus` is `PENDING`, `REIMBURSED` or absent (not
+  reimbursable). An unknown name decodes to absent rather than failing the file.
+- `reimbursedById` is the id of the incoming payment that paid it back, or
+  absent when the user marked it reimbursed without one. Several expenses can
+  point at one payment.
+- **Import (both strategies):** every transaction is inserted without the
+  link, then each row this import inserted is pointed at its payment through
+  the old→local id map once all rows are in (`reimbursementLinks`). A payment
+  that didn't restore leaves the row reimbursed, unlinked. In a MERGE the
+  payment may be a local hash duplicate; a matched local expense keeps its own
+  state.
 
 ## Resilience
 

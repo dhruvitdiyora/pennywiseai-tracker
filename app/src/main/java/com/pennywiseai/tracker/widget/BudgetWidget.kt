@@ -34,6 +34,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.pennywiseai.tracker.MainActivity
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.components.mascot.MascotMood
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.Typography
 import kotlinx.coroutines.flow.first
@@ -89,7 +90,9 @@ class BudgetWidget : GlanceAppWidget() {
                     onButton = if (roomy) openBudgets(context) else null
                 )
             } else {
-                Overview(data, compact = size.height < REGULAR.height, large = size.width >= LARGE.width)
+                val compact = size.height < REGULAR.height
+                val large = size.width >= LARGE.width
+                Overview(data, compact, large)
             }
         }
     }
@@ -194,6 +197,19 @@ internal fun budgetMeta(data: BudgetWidgetData): String {
     val limit = context.getString(R.string.widget_budget_of_limit, totalText(data.totalLimit, data.currency))
     if (data.dailyAllowance <= BigDecimal.ZERO) return limit
     return limit + " · " + context.getString(R.string.widget_budget_per_day, totalText(data.dailyAllowance, data.currency))
+}
+
+/**
+ * The read of the budget (this fork's widget doesn't draw the owl): over the limit (as the figure says it) is Worried, a
+ * running limit more than a day's budget past an even spend Thinking, otherwise Happy.
+ * Calm with no budget or no running limit.
+ */
+internal fun budgetMood(data: BudgetWidgetData): MascotMood = when {
+    !data.hasLimit -> MascotMood.Calm
+    wholeUnits(data.remaining) < BigDecimal.ZERO -> MascotMood.Worried
+    data.overPace == true -> MascotMood.Thinking
+    data.overPace == false -> MascotMood.Happy
+    else -> MascotMood.Calm
 }
 
 /** The app's Budgets screen. The data URI keeps this PendingIntent apart from the goal widgets'. */

@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.home
 
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import android.content.Intent
 import android.net.Uri
 import android.view.HapticFeedbackConstants
@@ -172,6 +173,8 @@ fun HomeScreen(
     onNavigateToTransactionsWithSearch: () -> Unit = {},
     onNavigateToSubscriptions: () -> Unit = {},
     onNavigateToReview: (ReviewKind) -> Unit = {},
+    /** Opens the Week review on the week starting that day. */
+    onNavigateToWeekReview: (java.time.LocalDate) -> Unit = {},
     onNavigateToInsights: () -> Unit = {},
     onNavigateToNetWorth: (currency: String) -> Unit = {},
     onNavigateToShareStudio: () -> Unit = {},
@@ -206,6 +209,8 @@ fun HomeScreen(
     val paydaySuggestion by viewModel.paydaySuggestion.collectAsStateWithLifecycle()
     val recurringSuggestions by viewModel.recurringSuggestions.collectAsStateWithLifecycle()
     val safeToSpend by viewModel.safeToSpend.collectAsStateWithLifecycle()
+    val weeklyGuess by viewModel.weeklyGuess.collectAsStateWithLifecycle()
+    val guessSheet by viewModel.guessSheet.collectAsStateWithLifecycle()
     var showSafeToSpendSheet by rememberSaveable { mutableStateOf(false) }
     val activity = LocalActivity.current
 
@@ -531,7 +536,8 @@ fun HomeScreen(
                             animationSpec = motion.defaultSpatialSpec()
                         )
                     ) {
-                        if (!uiState.isBalanceReady) {
+                        // The month's totals too: until they load, their zeros aren't real (upstream #1448).
+                        if (!uiState.isBalanceReady || !uiState.isMonthReady) {
                             BalanceCardSkeleton(
                                 modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
                             )
@@ -612,6 +618,7 @@ fun HomeScreen(
                 val payday = paydaySuggestion
                 val recurring = recurringSuggestions
                 val prompt = reviewPrompt
+                val guess = weeklyGuess
                 if (prompt != null) {
                     item {
                         ReviewPromptBanner(
@@ -644,6 +651,19 @@ fun HomeScreen(
                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                             blurEffects = blurEffects,
                             hazeState = hazeStateBanner,
+                        )
+                    }
+                } else if (guess != null && !uiState.isScanning && !AmountPrivacy.hidden) {
+                    // Last week's guess comes back every week, so it waits behind the
+                    // one-time cards above, and for a running import (the figure would
+                    // move under it). Hidden amounts hide it.
+                    item {
+                        WeeklyGuessCard(
+                            question = guess,
+                            onOpen = viewModel::openWeeklyGuess,
+                            onDismiss = viewModel::dismissWeeklyGuess,
+                            onStop = viewModel::stopWeeklyGuess,
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                         )
                     }
                 }
@@ -1330,6 +1350,21 @@ fun HomeScreen(
                 showCurrencySheet = false
             },
             onDismiss = { showCurrencySheet = false },
+        )
+    }
+
+    // Hiding amounts closes the guess: its gap and grading would still give the figure away.
+    LaunchedEffect(AmountPrivacy.hidden) { if (AmountPrivacy.hidden) viewModel.closeWeeklyGuess() }
+    guessSheet?.takeUnless { AmountPrivacy.hidden }?.let { sheet ->
+        WeeklyGuessSheet(
+            sheet = sheet,
+            onLockIn = viewModel::lockInWeeklyGuess,
+            onSeeWeek = {
+                viewModel.closeWeeklyGuess()
+                onNavigateToWeekReview(sheet.question.weekStart)
+            },
+            onCelebrated = viewModel::onWeeklyGuessCelebrated,
+            onDismiss = viewModel::closeWeeklyGuess,
         )
     }
 

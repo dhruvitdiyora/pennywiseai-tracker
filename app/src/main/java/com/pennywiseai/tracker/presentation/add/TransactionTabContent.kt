@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.add
 
+import androidx.compose.runtime.getValue
 import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -221,6 +222,8 @@ fun TransactionTabContent(
                         isError = uiState.merchantError != null,
                         colors = addGlassFieldColors()
                     )
+                    val merchantSuggestions by viewModel.merchantSuggestions.collectAsStateWithLifecycle()
+                    MerchantSuggestionRow(merchantSuggestions, onPick = viewModel::pickMerchantSuggestion)
                 }
 
                 val notesShape = if (isTransfer) topShape else ListItemPosition.Middle.toShape()

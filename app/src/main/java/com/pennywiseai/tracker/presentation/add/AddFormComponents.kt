@@ -1,5 +1,13 @@
 package com.pennywiseai.tracker.presentation.add
 
+import com.pennywiseai.tracker.ui.icons.iconax.History
+import com.pennywiseai.tracker.data.model.MerchantSuggestion
+import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -308,6 +316,41 @@ internal fun addChipColors() = AssistChipDefaults.assistChipColors(
     leadingIconContentColor = MaterialTheme.colorScheme.primary,
     trailingIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
 )
+
+/**
+ * Past merchants for what's typed in the merchant field (#1392): one scrolling row under
+ * it, best match first, each under its alias when it has one. Nothing when there are none.
+ */
+@Composable
+internal fun MerchantSuggestionRow(suggestions: List<MerchantSuggestion>, onPick: (MerchantSuggestion) -> Unit) {
+    if (suggestions.isEmpty()) return
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+    ) {
+        suggestions.forEach { suggestion ->
+            key(suggestion.merchantName) {
+                AssistChip(
+                    onClick = { onPick(suggestion) },
+                    label = { Text(suggestion.alias ?: suggestion.merchantName, maxLines = 1) },
+                    modifier = Modifier.addGlassField(CircleShape),
+                    leadingIcon = {
+                        Icon(
+                            Iconax.History,
+                            contentDescription = null,
+                            modifier = Modifier.size(AssistChipDefaults.IconSize)
+                        )
+                    },
+                    shape = CircleShape,
+                    colors = addChipColors(),
+                    border = null
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun AddCurrencyChip(

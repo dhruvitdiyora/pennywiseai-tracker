@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.goals
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -274,6 +275,8 @@ fun GoalsSection(
     modifier: Modifier = Modifier,
     createOnOpen: Boolean = false,
     mascot: Boolean = true,
+    // Off under Plan, whose switch already says Goals.
+    showTitle: Boolean = true,
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val goals by viewModel.activeGoals.collectAsStateWithLifecycle()
@@ -287,19 +290,24 @@ fun GoalsSection(
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Layout.headerToContent)) {
-        SectionHeaderV2(
-            title = stringResource(R.string.goals_section_title),
-            topSpacing = Spacing.none,
-            action = if (active.isNotEmpty()) {
-                {
-                    TextButton(onClick = create, shapes = ButtonDefaults.shapes()) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
-                        Spacer(Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.goals_new))
-                    }
+        val newGoal: (@Composable () -> Unit)? = if (active.isNotEmpty()) {
+            {
+                TextButton(onClick = create, shapes = ButtonDefaults.shapes()) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Spacer(Modifier.width(Spacing.xs))
+                    Text(stringResource(R.string.goals_new))
                 }
-            } else null,
-        )
+            }
+        } else null
+        if (showTitle) {
+            SectionHeaderV2(
+                title = stringResource(R.string.goals_section_title),
+                topSpacing = Spacing.none,
+                action = newGoal,
+            )
+        } else if (newGoal != null) {
+            Box(Modifier.align(Alignment.End)) { newGoal() }
+        }
         if (active.isEmpty()) {
             GoalsEmptyCard(onCreate = create, mascot = mascot)
         } else {

@@ -221,6 +221,8 @@ fun SubscriptionsScreen(
     onAddSubscriptionClick: () -> Unit = {},
     // A tab root has no back arrow; opened over another screen (an insight's or a calendar bill's link), it needs one.
     showBack: Boolean = false,
+    /** Set when this is Plan's Bills section: Plan's title and switch. */
+    planHost: com.pennywiseai.tracker.presentation.plan.PlanHost? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
@@ -319,7 +321,7 @@ fun SubscriptionsScreen(
     PennyWiseScaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        title = stringResource(R.string.subscriptions_title),
+        title = stringResource(if (planHost != null) R.string.nav_plan else R.string.subscriptions_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.subscriptions_back),
         hazeState = hazeState,
@@ -363,6 +365,10 @@ fun SubscriptionsScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
             flingBehavior = rememberOverscrollFlingBehavior { lazyListState }
         ) {
+            if (planHost != null) {
+                item(key = "plan_switch") { com.pennywiseai.tracker.presentation.plan.PlanSwitcher(planHost) }
+            }
+
             // Total Monthly Subscriptions Summary (0ms delay)
             item {
                 StaggeredEntrance(delayMs = 0L, skip = hasAnimated) {

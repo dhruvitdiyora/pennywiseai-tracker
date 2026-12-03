@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.ui.components.cards
 
+import com.pennywiseai.tracker.data.ledger.countedAmount
+import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
 import android.content.res.Resources
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
@@ -165,7 +167,7 @@ fun TransactionItem(
     val resources = LocalContext.current.resources
     // A row still needing a category says so (upstream #1370), Others included: it's
     // the set Home's "Needs a category" count walks.
-    val unsorted = isUnsortedCategory(transaction.category)
+    val unsorted = transaction.needsCategory()
     val categoryText = if (unsorted) {
         resources.getString(R.string.home_section_unsorted)
     } else {
@@ -184,6 +186,11 @@ fun TransactionItem(
     // Mark rows the user excluded from analytics so it's visible in the
     // list which ones are skipped by spending stats (#451).
     val excludedLabel = stringResource(R.string.txn_item_tag_excluded)
+    val reimbursementLabel = when (transaction.reimbursementStatus) {
+        ReimbursementStatus.PENDING -> stringResource(R.string.txn_item_tag_reimbursable)
+        ReimbursementStatus.REIMBURSED -> stringResource(R.string.txn_item_tag_reimbursed)
+        null -> null
+    }
     val typeLabel = if (showTypeLabel) {
         when (transaction.transactionType) {
             TransactionType.CREDIT -> creditLabel
@@ -211,6 +218,7 @@ fun TransactionItem(
         if (transaction.isRecurring) add(recurringLabel)
         if (isEffectivelyBusiness) add(businessLabel)
         if (transaction.excludedFromAnalytics) add(excludedLabel)
+        reimbursementLabel?.let(::add)
         balanceAfterText?.let(::add)
         description?.let(::add)
     }.joinToString(" · ")
@@ -353,6 +361,9 @@ fun TransactionItem(
                         color = colors.onSurfaceVariant,
                         textColor = chipText(colors.onSurfaceVariant),
                     )
+                }
+                reimbursementLabel?.let {
+                    SubtitleTag(text = it, color = colors.tertiary, textColor = chipText(colors.tertiary))
                 }
                 balanceAfterText?.let {
                     SubtitleTag(text = it, color = colors.secondary, textColor = chipText(colors.secondary))
@@ -546,6 +557,12 @@ private fun transferTitleOverride(
 
 /** Cashiro's Home row insets (`ListItem`: 16dp horizontal, 12dp vertical). */
 private val DenseRowPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.smd)
+
+/**
+ * [isUnsortedCategory] for a whole row. One that counts for nothing (kept out of totals,
+ * or lent or borrowed in full) isn't asked about, as on Home's "Needs a category" card.
+ */
+fun TransactionEntity.needsCategory(): Boolean = isUnsortedCategory(category) && countedAmount().signum() > 0
 
 /**
  * Whether the row still needs a category: blank, the legacy "Uncategorized" sentinel

@@ -1,5 +1,11 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import com.pennywiseai.tracker.ui.icons.iconax.Search
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.activity.compose.BackHandler
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.*
@@ -61,6 +67,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.AiCommentary
@@ -160,6 +167,18 @@ fun SettingsScreen(
     val isFdroidBuild = com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD
     val context = LocalContext.current
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
+    // Search takes over the bar and the page; Back closes it before it leaves Settings.
+    var searching by rememberSaveable { mutableStateOf(false) }
+    // Saved so rotation requests focus again when the field was focused. Set when search
+    // opens, cleared on the way into a result, and updated from the field's own focus.
+    var focusSearch by rememberSaveable { mutableStateOf(false) }
+    val searchQuery = rememberTextFieldState()
+    val searchFocus = remember { FocusRequester() }
+    val closeSearch = {
+        searching = false
+        searchQuery.clearText()
+    }
+    BackHandler(enabled = searching, onBack = closeSearch)
 
     // Scroll behaviors for collapsible TopAppBar
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
@@ -171,23 +190,61 @@ fun SettingsScreen(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
         topBar = {
-            CustomTitleTopAppBar(
-                scrollBehaviorSmall = scrollBehaviorSmall,
-                scrollBehaviorLarge = scrollBehaviorLarge,
-                title = stringResource(R.string.settings_title),
-                hasBackButton = true,
-                navigationContent = {
-                    SettingsBackButton(
-                        onClick = onNavigateBack,
-                        contentDescription = stringResource(R.string.settings_back),
-                    )
-                },
-                hazeState = hazeState,
-                revealAmountsAction = false, // shows no amounts
-            )
+            if (searching) {
+                SettingsSearchBar(
+                    state = searchQuery,
+                    focus = focusSearch,
+                    onFocusChange = { focusSearch = it },
+                    focusRequester = searchFocus,
+                    onClose = closeSearch,
+                )
+            } else {
+                CustomTitleTopAppBar(
+                    scrollBehaviorSmall = scrollBehaviorSmall,
+                    scrollBehaviorLarge = scrollBehaviorLarge,
+                    title = stringResource(R.string.settings_title),
+                    hasBackButton = true,
+                    navigationContent = {
+                        SettingsBackButton(
+                            onClick = onNavigateBack,
+                            contentDescription = stringResource(R.string.settings_back),
+                        )
+                    },
+                    actionContent = {
+                        TonalNavigationButton(
+                            onClick = {
+                                searching = true
+                                focusSearch = true
+                            },
+                            contentDescription = stringResource(R.string.settings_search),
+                            icon = Iconax.Search,
+                            mirrorInRtl = false,
+                        )
+                    },
+                    hazeState = hazeState,
+                    revealAmountsAction = false, // shows no amounts
+                )
+            }
         }
     ) { paddingValues ->
         val layoutDirection = LocalLayoutDirection.current
+        // Until something is typed the list stays under the field.
+        if (searching && searchQuery.text.isNotBlank()) {
+            SettingsSearchResults(
+                query = searchQuery.text.toString(),
+                contentPadding = PaddingValues(
+                    start = paddingValues.calculateStartPadding(layoutDirection) + Dimensions.Padding.content,
+                    top = paddingValues.calculateTopPadding() + Spacing.md,
+                    end = paddingValues.calculateEndPadding(layoutDirection) + Dimensions.Padding.content,
+                    bottom = paddingValues.calculateBottomPadding() + Spacing.Layout.scrollBottomPadding,
+                ),
+                onNavigate = {
+                    focusSearch = false
+                    if (it == LanguageChoice) showLanguageSheet = true else onNavigate(it)
+                },
+            )
+            return@Scaffold
+        }
         // Cashiro-style root: the profile card, then short groups of
         // destinations separated by space alone. Every toggle and picker
         // lives one level down in a named sub-screen, so the root stays a
@@ -510,6 +567,7 @@ internal fun SettingsBackupSections(
     onChangeBackupFolder: () -> Unit,
     onImportBackup: () -> Unit,
     onImportCsv: () -> Unit,
+    onExportCsv: () -> Unit = {},
     // Null hides the row (screenshot tests and callers without cloud backup).
     onCloudBackup: (() -> Unit)? = null,
     cloudBackupDriveAvailable: Boolean = true,
@@ -626,6 +684,15 @@ internal fun SettingsBackupSections(
                 subtitle = stringResource(R.string.settings_import_csv_subtitle),
                 onClick = onImportCsv,
                 position = ListItemPosition.Top,
+            )
+            SettingsNavItem(
+                icon = Iconax.ExportArrow01,
+                iconBgColor = green_light,
+                iconTint = green_dark,
+                title = stringResource(R.string.settings_export_csv_title),
+                subtitle = stringResource(R.string.settings_export_csv_subtitle),
+                onClick = onExportCsv,
+                position = ListItemPosition.Middle,
             )
             SettingsNavItem(
                 icon = Iconax.DocumentText2,
@@ -812,9 +879,10 @@ internal fun SettingsNavItem(
     onClick: () -> Unit,
     position: ListItemPosition,
     trailingText: String? = null,
-    trailingIcon: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight
+    trailingIcon: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+    modifier: Modifier = Modifier,
 ) {
-    GlassGroupedRow(position = position, onClick = onClick) {
+    GlassGroupedRow(position = position, modifier = modifier, onClick = onClick) {
         IconTile(icon = icon, containerColor = iconBgColor, contentColor = iconTint)
         RowLabels(title = title, subtitle = subtitle)
         if (trailingText != null) {

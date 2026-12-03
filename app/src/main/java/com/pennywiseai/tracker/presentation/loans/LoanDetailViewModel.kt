@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.events.MascotMoment
+import com.pennywiseai.tracker.data.events.MascotMoments
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.PersonRepository
 import com.pennywiseai.tracker.domain.loan.LoanOverflow
@@ -46,6 +48,7 @@ class LoanDetailViewModel @Inject constructor(
     private val loanRepository: LoanRepository,
     private val personRepository: PersonRepository,
     @ApplicationContext private val context: Context,
+    private val mascotMoments: MascotMoments,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -151,17 +154,21 @@ class LoanDetailViewModel @Inject constructor(
         // Refused for a split bill (#346), a currency mismatch or a bad amount; the
         // picker already hides those, so a refusal here is surfaced, not swallowed.
         val result = runCatching {
+            // Whether it paid the loan off is decided under the repository's repayment lock.
             when (payment) {
                 is PendingPayment.Linked ->
                     loanRepository.recordRepayment(loanId, payment.transactionId, overflow = overflow)
                 is PendingPayment.Manual ->
                     loanRepository.recordManualRepayment(loanId, payment.amount, loan.personName, loan.currency, overflow)
+                        ?.paidOff == true
             }
         }
         result.exceptionOrNull()?.let {
             if (it is kotlinx.coroutines.CancellationException) throw it
             Log.w(TAG, "Recording a repayment failed", it)
         }
+        // Before the refresh: leaving the screen cancels it, and the payment is already saved.
+        if (result.getOrDefault(false)) mascotMoments.announce(MascotMoment.DebtPaidOff)
         _uiState.value = _uiState.value.copy(
             showRecordPaymentSheet = false,
             repaymentFailed = result.isFailure,
@@ -188,6 +195,8 @@ class LoanDetailViewModel @Inject constructor(
         }
     }
 
+    // Settling forgives what's left without a payment (#938 counts it as spent), so the
+    // Chat tab doesn't celebrate it: only a repayment that clears the debt is paid off.
     fun settleLoan() {
         viewModelScope.launch {
             loanRepository.settleLoan(loanId)

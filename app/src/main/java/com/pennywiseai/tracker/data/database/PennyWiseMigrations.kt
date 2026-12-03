@@ -638,6 +638,21 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Reimbursable expenses (#1389). Plain ADD COLUMNs that SQLite 3.18 runs;
+     * existing rows aren't reimbursable and link to nothing.
+     */
+    val MIGRATION_71_72 = object : Migration(71, 72) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            if (!db.hasColumn("transactions", "reimbursement_status")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN reimbursement_status TEXT DEFAULT NULL")
+            }
+            if (!db.hasColumn("transactions", "reimbursed_by_id")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN reimbursed_by_id INTEGER DEFAULT NULL")
+            }
+        }
+    }
+
+    /**
      * This fork (Cashiro port) shipped its own schema 68 (people) and 69 (card
      * rewards) before upstream used those numbers for other changes. Such a
      * database lacks upstream's `transactions.transfer_pair_id`, so Room's
@@ -651,21 +666,43 @@ object PennyWiseMigrations {
     }
 
     /**
-     * This fork's whole schema on top of upstream, in one step: 71 is upstream's
-     * latest, 72 is the fork. Every part is idempotent (IF NOT EXISTS, guarded
-     * ADD COLUMN), so it is safe on a database that already has some of it. A
-     * real install has taken 72, so it is frozen: later fork schema goes in its
-     * own step ([MIGRATION_72_73]). At an upstream merge the fork steps are
-     * renumbered to sit on top of upstream's latest version. See
-     * docs/database-migrations.md.
+     * The fork's 72 and 73 were its own schema, not upstream's: such a database never ran
+     * upstream's 71→72 (reimbursable expenses), and its version number alone can't tell the
+     * two apart. Upstream's body is guarded column by column, so it simply runs again.
      */
-    val MIGRATION_71_72 = object : Migration(71, 72) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            forkPeople(db)
-            forkCardRewards(db)
-            forkLoanTerms(db)
-            forkLoanEvents(db)
-        }
+    internal suspend fun healForkReimbursements(db: SQLiteConnection) {
+        MIGRATION_71_72.migrate(db)
+    }
+
+    /**
+     * This fork's whole schema on top of upstream, plus upstream's 72 where a fork 72 or 73
+     * never got it. Every part is idempotent (IF NOT EXISTS, guarded ADD COLUMN), so it is
+     * safe on a database that already has some or all of it. Valid on SQLite 3.18.
+     */
+    private suspend fun forkSchema(db: SQLiteConnection) {
+        healForkReimbursements(db)
+        forkPeople(db)
+        forkCardRewards(db)
+        forkLoanTerms(db)
+        forkLoanEvents(db)
+        forkAccountOptions(db)
+    }
+
+    /**
+     * NOT FINAL. The December 2026 upstream merge runs in stages and only upstream's 72 is in
+     * so far. Until upstream's 73 and 74 arrive the fork sits at [FORK_INTERIM_VERSION], a
+     * number no release uses: an interim build can't be mistaken for upstream's 73/74 or for
+     * the fork's final 75, and installing the final build over one fails loudly (a downgrade)
+     * instead of migrating wrongly. The final step is one guarded 74→75 running [forkSchema],
+     * with [healForkReimbursements] before upstream's 73→74 body.
+     */
+    val MIGRATION_72_INTERIM = object : Migration(72, FORK_INTERIM_VERSION) {
+        override suspend fun migrate(db: SQLiteConnection) = forkSchema(db)
+    }
+
+    /** As [MIGRATION_72_INTERIM], for a database on the fork's old 73. Not final either. */
+    val MIGRATION_73_INTERIM = object : Migration(73, FORK_INTERIM_VERSION) {
+        override suspend fun migrate(db: SQLiteConnection) = forkSchema(db)
     }
 
     /**
@@ -809,19 +846,11 @@ object PennyWiseMigrations {
     }
 
     /**
-     * Fork, second step: a real install already holds the fork's 72, so this is
-     * its own version (docs/database-migrations.md, "Fork"). Sprouts-style account
-     * options on every balance row (counted in net worth, hidden, archived, group,
-     * icon, note) and a credit card's annual fee. Plain ADD COLUMN with constant
-     * defaults, each behind `hasColumn`, so it runs on SQLite 3.18 and twice.
+     * Fork: Sprouts-style account options on every balance row (counted in net worth,
+     * hidden, archived, group, icon, note) and a credit card's annual fee. Plain ADD COLUMN
+     * with constant defaults, each behind `hasColumn`, so it runs on SQLite 3.18 and twice.
      * Existing accounts keep today's behaviour: counted, listed, not archived.
      */
-    val MIGRATION_72_73 = object : Migration(72, 73) {
-        override suspend fun migrate(db: SQLiteConnection) {
-            forkAccountOptions(db)
-        }
-    }
-
     internal suspend fun forkAccountOptions(db: SQLiteConnection) {
         val accountColumns = listOf(
             "include_in_net_worth" to "INTEGER NOT NULL DEFAULT 1",
@@ -881,7 +910,8 @@ object PennyWiseMigrations {
         MIGRATION_69_70,
         MIGRATION_70_71,
         MIGRATION_71_72,
-        MIGRATION_72_73,
+        MIGRATION_72_INTERIM,
+        MIGRATION_73_INTERIM,
     )
 }
 

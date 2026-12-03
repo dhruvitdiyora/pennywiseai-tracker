@@ -1,4 +1,4 @@
-package com.pennywiseai.tracker.presentation.transactions
+package com.pennywiseai.tracker.presentation.common
 
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import androidx.lifecycle.ViewModel
