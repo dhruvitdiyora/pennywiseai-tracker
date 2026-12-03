@@ -32,6 +32,7 @@ class BackupSchemaGuardTest {
 
     private val backupModelDescriptors: List<SerialDescriptor> = listOf(
         serializer<PennyWiseBackup>().descriptor,
+        serializer<BackupFile>().descriptor,
         serializer<BackupMetadata>().descriptor,
         serializer<BackupStatistics>().descriptor,
         serializer<DateRange>().descriptor,

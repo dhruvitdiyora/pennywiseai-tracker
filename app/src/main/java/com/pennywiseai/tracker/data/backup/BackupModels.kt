@@ -60,6 +60,56 @@ data class PennyWiseBackup(
 }
 
 /**
+ * What a backup file may hold at its top level, decoded in one pass. Either the keys of
+ * [PennyWiseBackup] itself, or a backup inside "first": cloud snapshots from some builds were
+ * written as {"first": backup, "second": skipped receipts}. Nullable fields tell an absent key
+ * from a default, so a file with none of them is refused rather than restored as empty.
+ */
+@Serializable
+internal data class BackupFile(
+    @SerialName("_format")
+    val format: String? = null,
+
+    @SerialName("_warning")
+    val warning: String? = null,
+
+    @SerialName("_created")
+    val created: String? = null,
+
+    @SerialName("metadata")
+    val metadata: BackupMetadata? = null,
+
+    @SerialName("database")
+    val database: DatabaseSnapshot? = null,
+
+    @SerialName("preferences")
+    val preferences: PreferencesSnapshot? = null,
+
+    @SerialName("receipts")
+    val receipts: List<BackupReceipt>? = null,
+
+    @SerialName("first")
+    val first: BackupFile? = null
+) {
+    /** The backup in this file, or null when nothing in it is one. */
+    fun toBackup(): PennyWiseBackup? {
+        if (listOf(format, warning, created, metadata, database, preferences, receipts).all { it == null }) {
+            return first?.toBackup()
+        }
+        val default = PennyWiseBackup()
+        return PennyWiseBackup(
+            format = format ?: default.format,
+            warning = warning ?: default.warning,
+            created = created ?: default.created,
+            metadata = metadata ?: default.metadata,
+            database = database ?: default.database,
+            preferences = preferences ?: default.preferences,
+            receipts = receipts ?: default.receipts
+        )
+    }
+}
+
+/**
  * One receipt photo. [path] is the transaction's `receiptPath` (relative to
  * `filesDir`, e.g. `receipts/receipt_123.jpg`); [dataBase64] is the file's
  * bytes, standard Base64. Untrusted on import — see [BackupReceipts].

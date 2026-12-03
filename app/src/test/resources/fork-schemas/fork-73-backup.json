@@ -1,0 +1,53 @@
+{
+  "_format": "PennyWise Backup v1.3",
+  "_warning": "Contains sensitive financial data. Keep this file secure.",
+  "_created": "2026-06-01T10:00:00",
+  "metadata": { "export_id": "synthetic", "app_version": "test", "database_version": 73 },
+  "database": {
+    "transactions": [{
+      "id": 9, "amount": "450.00", "merchantName": "Example Shop", "category": "Shopping",
+      "transactionType": "EXPENSE", "dateTime": "2026-06-01T10:00:00", "transactionHash": "synthetic-1",
+      "createdAt": "2026-06-01T10:00:00", "updatedAt": "2026-06-01T10:00:00", "currency": "INR",
+      "rewardTierId": "online-spend", "rewardChannel": "ONLINE", "rewardExcluded": false
+    }],
+    "cards": [{
+      "id": 3, "cardLast4": "0000", "cardType": "CREDIT", "bankName": "Example Bank",
+      "createdAt": "2026-06-01T10:00:00", "updatedAt": "2026-06-01T10:00:00", "currency": "INR",
+      "catalogCardId": "sample-card", "anniversaryDate": "2025-02-14", "capPeriodOverride": "STATEMENT_CYCLE",
+      "customRewardProgram": "{\"tiers\":[]}", "annualFee": "999"
+    }],
+    "account_balances": [{
+      "id": 4, "bankName": "Example Bank", "accountLast4": "0000", "balance": "2500.00",
+      "timestamp": "2026-06-01T10:00:00", "createdAt": "2026-06-01T10:00:00", "currency": "INR",
+      "includeInNetWorth": false, "isHidden": true, "isArchived": true,
+      "accountGroup": "Savings", "accountIcon": "bank", "accountNote": "Example note"
+    }],
+    "subscriptions": [{
+      "id": 5, "merchantName": "Example EMI", "amount": "9000", "nextPaymentDate": "2026-07-01",
+      "createdAt": "2026-06-01T10:00:00", "updatedAt": "2026-06-01T10:00:00", "currency": "INR",
+      "totalPayments": 12, "paymentsMade": 2,
+      "loanPrincipal": "100000", "interestRate": "9.5", "emiBaseAmount": "9000", "emiBaseTotalPayments": 12
+    }],
+    "people": [{
+      "id": 6, "name": "Example", "normalizedName": "example",
+      "createdAt": "2026-06-01T10:00:00", "updatedAt": "2026-06-01T10:00:00"
+    }],
+    "loans": [{
+      "id": 7, "personName": "Example", "personId": 6, "direction": "LENT", "originalAmount": "500",
+      "remainingAmount": "500", "currency": "INR",
+      "createdAt": "2026-06-01T10:00:00", "updatedAt": "2026-06-01T10:00:00"
+    }],
+    "card_spend_goals": [{
+      "id": 1, "cardId": 3, "goalKey": "fee-waiver", "kind": "FEE_WAIVER", "target": "200000", "currency": "INR",
+      "period": "CARD_YEAR", "repeatable": true, "fromCatalog": true, "createdAt": "2026-06-01T10:00:00"
+    }],
+    "reward_hints": [{
+      "id": 2, "cardId": 3, "merchant": "example shop", "tierId": "online-spend", "channel": "ONLINE",
+      "excluded": false, "timesConfirmed": 2, "updatedAt": "2026-06-01T10:00:00"
+    }],
+    "loan_events": [{
+      "id": 8, "uid": "u-1", "subscriptionId": 5, "date": "2026-06-01", "type": "PREPAYMENT", "amount": "10000",
+      "transactionId": 9, "createdAt": "2026-06-01T10:00:00"
+    }]
+  }
+}

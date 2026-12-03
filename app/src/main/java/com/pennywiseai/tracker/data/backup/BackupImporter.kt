@@ -81,7 +81,7 @@ class BackupImporter @Inject constructor(
         strategy: ImportStrategy = ImportStrategy.MERGE
     ): ImportResult = withContext(Dispatchers.IO) {
         try {
-            val backup = backupJson.decodeFromString<PennyWiseBackup>(String(bytes, Charsets.UTF_8))
+            val backup = parse(bytes.inputStream())
             importParsed(backup, strategy)
         } catch (e: Exception) {
             // No exception details: the message could quote backup content.
@@ -168,19 +168,24 @@ class BackupImporter @Inject constructor(
             if (passphrase != null) {
                 throw BackupReadException(R.string.settings_backup_restore_not_encrypted, "Expected an encrypted backup")
             }
-            return backupJson.decodeFromStream<PennyWiseBackup>(stream)
+            return parse(stream)
         }
         if (passphrase == null) throw BackupCrypto.PassphraseRequiredException()
         return DecryptedBackupFiles.withTempFile(cacheDir) { plain ->
             plain.outputStream().buffered().use { BackupCrypto.decrypt(stream, it, passphrase) }
             try {
-                plain.inputStream().buffered().use { backupJson.decodeFromStream<PennyWiseBackup>(it) }
+                plain.inputStream().buffered().use { parse(it) }
             } catch (e: Exception) {
                 // Parser messages quote the input, here the decrypted backup: keep them out of logs and dialogs.
                 throw BackupReadException(R.string.settings_backup_restore_unreadable, "Decrypted backup couldn't be parsed")
             }
         }
     }
+
+    /** Every restore parses here: a backup, or one wrapped as [BackupFile] describes. */
+    private fun parse(stream: InputStream): PennyWiseBackup =
+        backupJson.decodeFromStream<BackupFile>(stream).toBackup()
+            ?: throw BackupReadException(R.string.settings_backup_restore_unreadable, "The file holds no backup")
 
     /** A failure whose [messageRes] and message carry no backup content, so both are safe to show and log. */
     internal class BackupReadException(@StringRes val messageRes: Int, reason: String) : IOException(reason)
