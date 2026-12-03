@@ -320,9 +320,9 @@ internal fun TransactionFiltersSheet(
                                 )
                             }
                         }
-                        // Every category starts ticked; untick to exclude it (#786).
-                        // With nothing filtered the "All" tile carries the check, so
-                        // the row doesn't read as a wall of badges.
+                        // Nothing picked means every category; a tap picks one to narrow
+                        // the list (#786, upstream #1370). With nothing picked the "All"
+                        // tile carries the check, so the row doesn't read as a wall of badges.
                         items(availableCategories, key = { it }) { category ->
                             CategoryTile(
                                 name = categoryLabel(category),

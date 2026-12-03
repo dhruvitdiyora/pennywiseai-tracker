@@ -86,23 +86,30 @@ class TransactionFilterDraftTest {
     }
 
     @Test
-    fun `unticking categories excludes them and ticking all back clears the filter`() {
+    fun `picking categories narrows to them and unpicking the last clears the filter`() {
         val available = listOf("Food", "Travel", "Bills")
 
-        val withoutTravel = TransactionFilterDraft().toggleCategory("Travel", available)
-        assertEquals(listOf("Food", "Bills"), withoutTravel.navigationCategories)
-        assertNull(withoutTravel.category)
-        assertEquals(setOf("Food", "Bills"), withoutTravel.selectedCategories(available))
+        // Nothing picked is every category; the first pick narrows to it.
+        assertEquals(available.toSet(), TransactionFilterDraft().selectedCategories(available))
+        val onlyTravel = TransactionFilterDraft().toggleCategory("Travel", available)
+        assertEquals("Travel", onlyTravel.category)
+        assertNull(onlyTravel.navigationCategories)
+        assertEquals(setOf("Travel"), onlyTravel.selectedCategories(available))
 
-        val onlyFood = withoutTravel.toggleCategory("Bills", available)
-        assertEquals("Food", onlyFood.category)
-        assertNull(onlyFood.navigationCategories)
+        // Later picks add to it, in the list's order.
+        val travelAndFood = onlyTravel.toggleCategory("Food", available)
+        assertEquals(listOf("Food", "Travel"), travelAndFood.navigationCategories)
+        assertNull(travelAndFood.category)
 
-        val none = onlyFood.toggleCategory("Food", available)
+        // Picking every one is still a pick list, not "all".
+        val everyOne = travelAndFood.toggleCategory("Bills", available)
+        assertEquals(available, everyOne.navigationCategories)
+
+        val backToFood = travelAndFood.toggleCategory("Travel", available)
+        assertEquals("Food", backToFood.category)
+
+        val none = backToFood.toggleCategory("Food", available)
         assertEquals(TransactionFilterDraft(), none)
-
-        val restored = withoutTravel.toggleCategory("Travel", available)
-        assertEquals(TransactionFilterDraft(), restored)
     }
 
     @Test
@@ -115,7 +122,8 @@ class TransactionFilterDraftTest {
 
         val edited = fromBudget.toggleCategory("Bills", available)
 
-        assertEquals(TransactionFilterDraft(), edited)
+        // Every category picked stays a pick list (upstream #1370), now the user's own.
+        assertEquals(TransactionFilterDraft(navigationCategories = available), edited)
         val narrowed = fromBudget.toggleCategory("Travel", available)
         assertEquals("Food", narrowed.category)
         assertEquals(false, narrowed.categoriesFromBudget)

@@ -71,15 +71,16 @@ data class TransactionFilterDraft(
             ?: available.toSet()
 
     /**
-     * Include or exclude one category (#786). Unticking narrows the selection;
-     * ticking the last one back, or emptying it, returns to no category filter.
+     * Picks or unpicks one category (#786, upstream #1370). Nothing picked means every
+     * category; the first pick narrows the list to it, later picks add to it, and
+     * unpicking the last returns to no category filter.
      */
     fun toggleCategory(category: String, available: List<String>): TransactionFilterDraft {
-        val current = selectedCategories(available)
+        val current = navigationCategories?.toSet() ?: this.category?.let { setOf(it) } ?: emptySet()
         val next = if (category in current) current - category else current + category
         val kept = available.filter { it in next }
         return when {
-            kept.isEmpty() || kept.size == available.size ->
+            kept.isEmpty() ->
                 copy(category = null, navigationCategories = null, categoriesFromBudget = false)
             kept.size == 1 ->
                 copy(category = kept.single(), navigationCategories = null, categoriesFromBudget = false)

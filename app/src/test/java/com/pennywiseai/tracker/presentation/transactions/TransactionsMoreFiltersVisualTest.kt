@@ -119,8 +119,8 @@ class TransactionsMoreFiltersVisualTest {
         }
 
         composeTestRule.onNodeWithText("Expense").performClick()
-        // Every category starts ticked (#786); unticking Travel leaves only Food.
-        composeTestRule.onNodeWithText("Travel").performClick()
+        // Nothing picked means every category; picking Food narrows to it (#786, upstream #1370).
+        composeTestRule.onNodeWithText("Food").performClick()
         // The tag chips sit in a LazyRow at the end of the sheet's scrolling
         // column; performScrollTo only scrolls the closest scrollable (the row),
         // so scroll the column itself to its end.
