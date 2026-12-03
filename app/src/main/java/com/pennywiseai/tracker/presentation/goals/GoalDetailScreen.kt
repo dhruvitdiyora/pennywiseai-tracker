@@ -1,6 +1,8 @@
 package com.pennywiseai.tracker.presentation.goals
 
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
+import com.pennywiseai.tracker.utils.toUtcDate
+import com.pennywiseai.tracker.utils.toUtcMillis
 import com.pennywiseai.tracker.widget.WidgetPinning
 import androidx.compose.ui.platform.LocalContext
 import com.pennywiseai.tracker.utils.AmountPrivacy
@@ -110,7 +112,6 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** Which money sheet is open. */
 private sealed interface MoneySheetMode {
@@ -684,7 +685,7 @@ private fun MoneySheet(
     }
 
     if (showDatePicker) {
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = date.toUtcMillis())
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {

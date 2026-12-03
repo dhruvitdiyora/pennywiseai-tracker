@@ -44,7 +44,7 @@ class BatchEditTransactionsUseCaseTest {
             .allowMainThreadQueries()
             .build()
         tags = TagRepository(database, database.tagDao())
-        balances = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database, io.mockk.mockk(relaxed = true))
+        balances = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database, io.mockk.mockk(relaxed = true), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         useCase = newUseCase()
     }
 

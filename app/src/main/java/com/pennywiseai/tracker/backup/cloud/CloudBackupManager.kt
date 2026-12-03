@@ -213,7 +213,9 @@ class CloudBackupManager internal constructor(
         }
         when (val result = importer.importBackupBytes(plaintext, strategy)) {
             is ImportResult.Success -> result
-            is ImportResult.Error -> throw CloudBackupException(CloudBackupError.IMPORT_FAILED)
+            // The passphrase results belong to encrypted backup files; a snapshot is already opened here.
+            is ImportResult.Error, ImportResult.PassphraseRequired, ImportResult.WrongPassphrase ->
+                throw CloudBackupException(CloudBackupError.IMPORT_FAILED)
         }
     }
 

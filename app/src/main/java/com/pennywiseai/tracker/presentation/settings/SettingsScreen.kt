@@ -560,6 +560,10 @@ internal fun SettingsBackupSections(
     smsScanCustomDate: Long?,
     smsScanMonths: Int,
     onExportData: () -> Unit,
+    // Null hides the encrypted backup row.
+    onExportEncrypted: (() -> Unit)? = null,
+    isExportingBackup: Boolean = false,
+    isRestoringBackup: Boolean = false,
     onExportIncludeReceiptsChange: (Boolean) -> Unit = {},
     onFolderBackupIncludeReceiptsChange: (Boolean) -> Unit = {},
     onScheduledFolderBackupChange: (Boolean) -> Unit,
@@ -583,10 +587,32 @@ internal fun SettingsBackupSections(
                 iconBgColor = blue_light,
                 iconTint = blue_dark,
                 title = stringResource(R.string.settings_export_data_title),
-                subtitle = stringResource(R.string.settings_export_data_subtitle),
+                subtitle = if (isExportingBackup) {
+                    stringResource(R.string.settings_export_running_subtitle)
+                } else {
+                    stringResource(R.string.settings_export_data_subtitle)
+                },
                 onClick = onExportData,
                 position = ListItemPosition.Top,
+                // One export at a time, plain or encrypted: a second would replace the file the first offers.
+                enabled = !isExportingBackup,
             )
+            if (onExportEncrypted != null) {
+                SettingsNavItem(
+                    icon = Iconax.Padlock,
+                    iconBgColor = red_light,
+                    iconTint = red_dark,
+                    title = stringResource(R.string.settings_export_encrypted_title),
+                    subtitle = if (isExportingBackup) {
+                        stringResource(R.string.settings_export_running_subtitle)
+                    } else {
+                        stringResource(R.string.settings_export_encrypted_subtitle)
+                    },
+                    onClick = onExportEncrypted,
+                    position = ListItemPosition.Middle,
+                    enabled = !isExportingBackup,
+                )
+            }
             SettingsSwitchRow(
                 icon = Iconax.Receipt1,
                 iconBgColor = blue_light,
@@ -651,8 +677,14 @@ internal fun SettingsBackupSections(
                 iconBgColor = cyan_light,
                 iconTint = cyan_dark,
                 title = stringResource(R.string.settings_import_data_title),
-                subtitle = stringResource(R.string.settings_import_data_subtitle),
+                subtitle = if (isRestoringBackup) {
+                    stringResource(R.string.settings_import_running_subtitle)
+                } else {
+                    stringResource(R.string.settings_import_data_subtitle)
+                },
                 onClick = onImportBackup,
+                // One restore at a time: an older one finishing late would replace a newer pick's prompt.
+                enabled = !isRestoringBackup,
                 position = if (onCloudBackup != null) ListItemPosition.Middle else ListItemPosition.Bottom,
             )
             // In the same group as export / import: as a group of its own it sat
@@ -881,8 +913,9 @@ internal fun SettingsNavItem(
     trailingText: String? = null,
     trailingIcon: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
-    GlassGroupedRow(position = position, modifier = modifier, onClick = onClick) {
+    GlassGroupedRow(position = position, modifier = modifier, onClick = onClick, enabled = enabled) {
         IconTile(icon = icon, containerColor = iconBgColor, contentColor = iconTint)
         RowLabels(title = title, subtitle = subtitle)
         if (trailingText != null) {

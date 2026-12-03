@@ -50,7 +50,7 @@ class BackupExporter @Inject constructor(
         includeReceipts: Boolean = false
     ): ExportBytesResult {
         return try {
-            val backup = createBackup(privacy, includeReceipts)
+            val (backup, _) = createBackup(privacy, includeReceipts)
             // Off the main thread: "Back up now" calls this from viewModelScope.
             val bytes = withContext(Dispatchers.Default) { backupJson.encodeToString(backup).toByteArray(Charsets.UTF_8) }
             ExportBytesResult.Success(bytes)
@@ -62,18 +62,31 @@ class BackupExporter @Inject constructor(
     }
 
     /**
-     * Export complete app data to a backup file
+     * Export complete app data to a backup file. With a [passphrase] the file is
+     * encrypted ([BackupCrypto]); the caller clears the array afterwards.
      */
     suspend fun exportBackup(
         privacy: ExportPrivacy = ExportPrivacy.FULL,
-        includeReceipts: Boolean = false
+        includeReceipts: Boolean = false,
+        passphrase: CharArray? = null
     ): ExportResult {
         return try {
             val (backup, skippedReceipts) = createBackup(privacy, includeReceipts)
             val file = createBackupFile()
             try {
-                // Streamed so the photos aren't held twice more as one big JSON string.
-                withContext(Dispatchers.IO) { file.outputStream().buffered().use { backupJson.encodeToStream(backup, it) } }
+                withContext(Dispatchers.IO) {
+                    // Plaintext a restore left behind when the app died mid-restore.
+                    DecryptedBackupFiles.sweep(context.cacheDir)
+                    // Streamed so the photos aren't held twice more as one big JSON string,
+                    // and an encrypted backup's JSON is never written out in plain.
+                    file.outputStream().buffered().use { out ->
+                        if (passphrase == null) {
+                            backupJson.encodeToStream(backup, out)
+                        } else {
+                            BackupCrypto.encrypt(out, passphrase) { backupJson.encodeToStream(backup, it) }
+                        }
+                    }
+                }
             } catch (e: Throwable) {
                 file.delete() // don't leave a partial backup in cache
                 throw e
@@ -107,6 +120,7 @@ class BackupExporter @Inject constructor(
         val bankNotifications = database.bankNotificationDao().getAllNotifications().first()
         val loans = database.loanDao().getAllLoans().first()
         val transactionGroups = database.transactionGroupDao().getAllGroups().first()
+        val tripExclusions = database.transactionGroupDao().getAllTripExclusions()
         val profiles = database.profileDao().getAllProfiles()
         val people = database.personDao().getAllPeople().first()
         val budgetMonthSnapshots = database.budgetSnapshotDao().getAllGroupSnapshots()
@@ -179,6 +193,7 @@ class BackupExporter @Inject constructor(
         // not useful.
         val exportedLoans = if (privacy == ExportPrivacy.FULL) loans else emptyList()
         val exportedTransactionGroups = if (privacy == ExportPrivacy.FULL) transactionGroups else emptyList()
+        val exportedTripExclusions = if (privacy == ExportPrivacy.FULL) tripExclusions else emptyList()
         val exportedProfiles = if (privacy == ExportPrivacy.FULL) profiles else emptyList()
         val exportedPeople = if (privacy == ExportPrivacy.FULL) people else emptyList()
         val exportedBudgetMonthSnapshots = if (privacy == ExportPrivacy.FULL) budgetMonthSnapshots else emptyList()
@@ -244,6 +259,7 @@ class BackupExporter @Inject constructor(
                     totalBankNotifications = exportedBankNotifications.size,
                     totalLoans = exportedLoans.size,
                     totalTransactionGroups = exportedTransactionGroups.size,
+                    totalTripExclusions = exportedTripExclusions.size,
                     totalProfiles = exportedProfiles.size,
                     totalPeople = exportedPeople.size,
                     totalBudgetMonthSnapshots = exportedBudgetMonthSnapshots.size,
@@ -281,6 +297,7 @@ class BackupExporter @Inject constructor(
                 bankNotifications = exportedBankNotifications,
                 loans = exportedLoans,
                 transactionGroups = exportedTransactionGroups,
+                tripExclusions = exportedTripExclusions,
                 profiles = exportedProfiles,
                 people = exportedPeople,
                 budgetMonthSnapshots = exportedBudgetMonthSnapshots,

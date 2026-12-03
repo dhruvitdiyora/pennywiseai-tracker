@@ -101,6 +101,9 @@ data class TransactionsDrillDown(
     val account: String? = null,
     val tag: String? = null,
     /** A [TransactionTypeFilter] name; null (all types) for Spending, which Transactions can't show. */
+    /** A second tag the rows must carry as well (see [drillDownTags]). */
+    val alsoTag: String? = null,
+    /** A [TransactionTypeFilter] name; null for all types. */
     val type: String? = null,
     val period: String? = null,
     val currency: String? = null,
@@ -132,6 +135,8 @@ fun AnalyticsScreen(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val accountFilter by viewModel.accountFilter.collectAsStateWithLifecycle()
     val accountOptions by viewModel.accountOptions.collectAsStateWithLifecycle()
+    val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
+    val tagOptions by viewModel.tagOptions.collectAsStateWithLifecycle()
     val groupBy by viewModel.groupBy.collectAsStateWithLifecycle()
     var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
     var categoryViewType by rememberSaveable { mutableStateOf(CategoryViewType.CHART) }
@@ -145,6 +150,7 @@ fun AnalyticsScreen(
     var showCategoryMenu by remember { mutableStateOf(false) }
     var showProfileMenu by remember { mutableStateOf(false) }
     var showAccountMenu by remember { mutableStateOf(false) }
+    var showTagMenu by remember { mutableStateOf(false) }
     var showGroupByMenu by remember { mutableStateOf(false) }
 
     // Remember scroll position across navigation
@@ -161,11 +167,15 @@ fun AnalyticsScreen(
     val navStartEpochDay = if (selectedPeriod == TimePeriod.CUSTOM) customDateRange?.first?.toEpochDay() else null
     val navEndEpochDay = if (selectedPeriod == TimePeriod.CUSTOM) customDateRange?.second?.toEpochDay() else null
     // Drill into Transactions for one group, keeping this view's period, currency,
-    // type and category filter so the list matches the figure that was tapped.
+    // type, category, account and tag filter so the list matches the figure that was tapped.
     val drillDown: (TransactionsDrillDown) -> Unit = { group ->
+        val (tag, alsoTag) = drillDownTags(group.tag, tagFilter)
         onNavigateToTransactions(
             group.copy(
                 category = group.category ?: categoryFilter,
+                account = group.account ?: accountFilter,
+                tag = tag,
+                alsoTag = alsoTag,
                 type = transactionTypeFilter.name,
                 period = selectedPeriod.name,
                 currency = selectedCurrency,
@@ -184,6 +194,7 @@ fun AnalyticsScreen(
         transactionTypeFilter != defaultTypeFilter ||
         categoryFilter != null ||
         accountFilter != null ||
+        tagFilter != null ||
         hasCurrencyFilter
     // What the "More Filters" row counts: everything except the period, which
     // has its own always-visible chips.
@@ -193,6 +204,7 @@ fun AnalyticsScreen(
         hasCurrencyFilter,
         categoryFilter != null,
         accountFilter != null,
+        tagFilter != null,
     ).count { it }
 
     // Scroll behaviors for collapsible TopAppBar
@@ -304,11 +316,14 @@ fun AnalyticsScreen(
                             selectedProfileId = selectedProfileId,
                             accountOptions = accountOptions,
                             accountFilter = accountFilter,
+                            tagOptions = tagOptions,
+                            tagFilter = tagFilter,
                             showTypeMenu = showTypeMenu,
                             showCurrencyMenu = showCurrencyMenu,
                             showCategoryMenu = showCategoryMenu,
                             showProfileMenu = showProfileMenu,
                             showAccountMenu = showAccountMenu,
+                            showTagMenu = showTagMenu,
                             hasActiveFilter = hasActiveAnalyticsFilter,
                             onTypeClick = { showTypeMenu = true },
                             onTypeDismiss = { showTypeMenu = false },
@@ -344,12 +359,19 @@ fun AnalyticsScreen(
                                 viewModel.setAccountFilter(accountKey)
                                 showAccountMenu = false
                             },
+                            onTagClick = { showTagMenu = true },
+                            onTagDismiss = { showTagMenu = false },
+                            onTagSelected = { tag ->
+                                viewModel.setTagFilter(tag)
+                                showTagMenu = false
+                            },
                             onResetFilters = {
                                 viewModel.selectPeriod(TimePeriod.THIS_MONTH)
                                 if (customDateRange != null) viewModel.clearCustomDateRange()
                                 viewModel.resetTransactionTypeFilter()
                                 viewModel.clearCategoryFilter()
                                 viewModel.setAccountFilter(null)
+                                viewModel.setTagFilter(null)
                                 if (!isUnifiedMode && primaryVisibleCurrency.isNotBlank()) {
                                     viewModel.selectCurrency(primaryVisibleCurrency)
                                 }
@@ -357,6 +379,7 @@ fun AnalyticsScreen(
                                 showCurrencyMenu = false
                                 showCategoryMenu = false
                                 showAccountMenu = false
+                                showTagMenu = false
                             }
                         )
                     }
@@ -849,7 +872,7 @@ private fun AnalyticsDonutCard(content: @Composable () -> Unit) {
 }
 
 /**
- * The profile / type / currency / category / account chips (plus "Clear"),
+ * The profile / type / currency / category / account / tag chips (plus "Clear"),
  * shown when "More Filters" is expanded. The period has its own chip row above.
  */
 @Composable
@@ -865,11 +888,14 @@ private fun AnalyticsFilterBar(
     selectedProfileId: Long?,
     accountOptions: List<com.pennywiseai.tracker.presentation.common.AccountOption>,
     accountFilter: String?,
+    tagOptions: List<String>,
+    tagFilter: String?,
     showTypeMenu: Boolean,
     showCurrencyMenu: Boolean,
     showCategoryMenu: Boolean,
     showProfileMenu: Boolean,
     showAccountMenu: Boolean,
+    showTagMenu: Boolean,
     hasActiveFilter: Boolean,
     onTypeClick: () -> Unit,
     onTypeDismiss: () -> Unit,
@@ -886,6 +912,9 @@ private fun AnalyticsFilterBar(
     onAccountClick: () -> Unit,
     onAccountDismiss: () -> Unit,
     onAccountSelected: (String?) -> Unit,
+    onTagClick: () -> Unit,
+    onTagDismiss: () -> Unit,
+    onTagSelected: (String?) -> Unit,
     onResetFilters: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1103,6 +1132,48 @@ private fun AnalyticsFilterBar(
                                 leadingIcon = { Icon(Iconax.Wallet3, contentDescription = null) },
                                 selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                                 onClick = { onAccountSelected(option.key) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hidden while the user has no tags.
+        if (tagOptions.isNotEmpty()) {
+            item {
+                Box {
+                    ExpressiveFilterChip(
+                        colors = analyticsFilterChipColors(),
+                        border = analyticsFilterChipBorder(selected = tagFilter != null),
+                        selected = tagFilter != null,
+                        text = tagFilter ?: stringResource(R.string.analytics_filter_tag),
+                        icon = Iconax.Tag,
+                        onClick = onTagClick
+                    )
+
+                    PennyWiseDropdownMenu(
+                        expanded = showTagMenu,
+                        onDismissRequest = onTagDismiss
+                    ) {
+                        SelectableDropdownMenuItem(
+                            selected = tagFilter == null,
+                            text = { Text(stringResource(R.string.analytics_filter_all_tags)) },
+                            shapes = MenuDefaults.itemShape(0, tagOptions.size + 1),
+                            colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
+                            leadingIcon = { Icon(Iconax.Tag, contentDescription = null) },
+                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
+                            onClick = { onTagSelected(null) }
+                        )
+                        tagOptions.forEachIndexed { index, tag ->
+                            SelectableDropdownMenuItem(
+                                selected = tagFilter == tag,
+                                text = { Text(tag, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                shapes = MenuDefaults.itemShape(index + 1, tagOptions.size + 1),
+                                colors = MenuDefaults.selectableItemColors(containerColor = Color.Transparent),
+                                leadingIcon = { Icon(Iconax.Tag, contentDescription = null) },
+                                selectedLeadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
+                                onClick = { onTagSelected(tag) }
                             )
                         }
                     }

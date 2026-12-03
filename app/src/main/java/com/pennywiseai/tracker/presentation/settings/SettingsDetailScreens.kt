@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import androidx.compose.material.icons.rounded.Widgets
 import kotlinx.coroutines.launch
 import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -484,6 +485,7 @@ fun PrivacySecuritySettingsScreen(
     shakeToHideViewModel: com.pennywiseai.tracker.ui.ShakeToHideViewModel = hiltViewModel(),
 ) {
     val appLockUiState by appLockViewModel.uiState.collectAsStateWithLifecycle()
+    val hideWidgetAmounts by appLockViewModel.hideWidgetAmounts.collectAsStateWithLifecycle()
     val shakeToHideEnabled by shakeToHideViewModel.enabled.collectAsStateWithLifecycle()
     val useContactsForVpa by settingsViewModel.useContactsForVpa.collectAsStateWithLifecycle(initialValue = false)
     val upiId by settingsViewModel.upiId.collectAsStateWithLifecycle(initialValue = null)
@@ -532,22 +534,34 @@ fun PrivacySecuritySettingsScreen(
                     position = if (appLockUiState.isLockEnabled) ListItemPosition.Middle else ListItemPosition.Bottom
                 )
                 AnimatedVisibility(visible = appLockUiState.isLockEnabled) {
-                    SettingsNavItem(
-                        icon = Iconax.Clock,
-                        iconBgColor = pink_light,
-                        iconTint = pink_dark,
-                        title = stringResource(R.string.settings_lock_timeout_title),
-                        subtitle = when (appLockUiState.timeoutMinutes) {
-                            0 -> stringResource(R.string.settings_lock_timeout_immediately_subtitle)
-                            else -> pluralStringResource(
-                                R.plurals.settings_lock_timeout_after_minutes,
-                                appLockUiState.timeoutMinutes,
-                                appLockUiState.timeoutMinutes
-                            )
-                        },
-                        onClick = { showTimeoutDialog = true },
-                        position = ListItemPosition.Bottom
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+                        SettingsNavItem(
+                            icon = Iconax.Clock,
+                            iconBgColor = pink_light,
+                            iconTint = pink_dark,
+                            title = stringResource(R.string.settings_lock_timeout_title),
+                            subtitle = when (appLockUiState.timeoutMinutes) {
+                                0 -> stringResource(R.string.settings_lock_timeout_immediately_subtitle)
+                                else -> pluralStringResource(
+                                    R.plurals.settings_lock_timeout_after_minutes,
+                                    appLockUiState.timeoutMinutes,
+                                    appLockUiState.timeoutMinutes
+                                )
+                            },
+                            onClick = { showTimeoutDialog = true },
+                            position = ListItemPosition.Middle
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.Widgets,
+                            iconBgColor = indigo_light,
+                            iconTint = indigo_dark,
+                            title = stringResource(R.string.settings_hide_widget_amounts_title),
+                            subtitle = stringResource(R.string.settings_hide_widget_amounts_subtitle),
+                            checked = hideWidgetAmounts,
+                            onCheckedChange = { appLockViewModel.setHideWidgetAmounts(it) },
+                            position = ListItemPosition.Bottom
+                        )
+                    }
                 }
             }
         }
@@ -707,7 +721,13 @@ fun BackupImportSettingsScreen(
     val requestFolderPicker by settingsViewModel.requestFolderPicker.collectAsStateWithLifecycle()
     var showSmsScanDialog by remember { mutableStateOf(false) }
     var showSmsScanDatePicker by remember { mutableStateOf(false) }
-    var showExportOptionsDialog by remember { mutableStateOf(false) }
+    val exportChoicePending by settingsViewModel.exportChoicePending.collectAsStateWithLifecycle()
+    val exportSkippedReceipts by settingsViewModel.exportSkippedReceipts.collectAsStateWithLifecycle()
+    val exportedBackupEncrypted by settingsViewModel.exportedBackupEncrypted.collectAsStateWithLifecycle()
+    val isExportingBackup by settingsViewModel.isExportingBackup.collectAsStateWithLifecycle()
+    val isRestoringBackup by settingsViewModel.isRestoringBackup.collectAsStateWithLifecycle()
+    val backupPassphrasePrompt by settingsViewModel.backupPassphrasePrompt.collectAsStateWithLifecycle()
+    var showEncryptedExportDialog by remember { mutableStateOf(false) }
 
     // File picker for import
     // CSV export of every transaction, through the same dialog the Transactions list uses.
@@ -734,13 +754,15 @@ fun BackupImportSettingsScreen(
         }
     )
 
-    // File saver for export
+    // File saver for export. Saves the export whose dialog the user picked "Save" in.
+    var saveExportPath by rememberSaveable { mutableStateOf<String?>(null) }
     val exportSaveLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
         onResult = { uri ->
             uri?.let {
-                settingsViewModel.saveBackupToFile(it)
+                settingsViewModel.saveBackupToFile(it, saveExportPath)
             }
+            saveExportPath = null
         }
     )
 
@@ -773,6 +795,9 @@ fun BackupImportSettingsScreen(
             smsScanCustomDate = smsScanCustomDate,
             smsScanMonths = smsScanMonths,
             onExportData = { settingsViewModel.exportBackup() },
+            onExportEncrypted = { showEncryptedExportDialog = true },
+            isExportingBackup = isExportingBackup,
+            isRestoringBackup = isRestoringBackup,
             onExportIncludeReceiptsChange = { settingsViewModel.setExportIncludeReceipts(it) },
             onFolderBackupIncludeReceiptsChange = { settingsViewModel.setFolderBackupIncludeReceipts(it) },
             onScheduledFolderBackupChange = { enabled -> settingsViewModel.setScheduledFolderBackupEnabled(enabled) },
@@ -1013,31 +1038,43 @@ fun BackupImportSettingsScreen(
         )
     }
 
-    // Show import/export message
-    importExportMessage?.let { message ->
-        if (exportedBackupFile != null && message == UiText.Res(R.string.settings_backup_created_choose)) {
-            showExportOptionsDialog = true
-        } else {
-            LaunchedEffect(message) {
-                kotlinx.coroutines.delay(5000)
-                settingsViewModel.clearImportExportMessage()
-            }
-
-            PennyWiseAlertDialog(
-                onDismissRequest = { settingsViewModel.clearImportExportMessage() },
-                title = { Text(stringResource(R.string.settings_backup_status_title)) },
-                text = { Text(message.asString()) },
-                confirmButton = {
-                    TextButton(onClick = { settingsViewModel.clearImportExportMessage() }) {
-                        Text(stringResource(R.string.settings_action_ok))
-                    }
+    // A restore's progress stays up until it's done (decrypting can take a while), whatever
+    // other status shows meanwhile. OK only hides it; the restore's result still shows.
+    var restoreProgressHidden by remember(isRestoringBackup) { mutableStateOf(false) }
+    if (isRestoringBackup && !restoreProgressHidden) {
+        PennyWiseAlertDialog(
+            onDismissRequest = { restoreProgressHidden = true },
+            title = { Text(stringResource(R.string.settings_backup_status_title)) },
+            text = { Text(stringResource(R.string.settings_importing_backup)) },
+            confirmButton = {
+                TextButton(onClick = { restoreProgressHidden = true }) {
+                    Text(stringResource(R.string.settings_action_ok))
                 }
-            )
-        }
+            }
+        )
     }
 
-    // Export options dialog
-    if (showExportOptionsDialog && exportedBackupFile != null) {
+    // Show import/export message
+    importExportMessage?.let { message ->
+        LaunchedEffect(message) {
+            kotlinx.coroutines.delay(5000)
+            settingsViewModel.clearImportExportMessage()
+        }
+
+        PennyWiseAlertDialog(
+            onDismissRequest = { settingsViewModel.clearImportExportMessage() },
+            title = { Text(stringResource(R.string.settings_backup_status_title)) },
+            text = { Text(message.asString()) },
+            confirmButton = {
+                TextButton(onClick = { settingsViewModel.clearImportExportMessage() }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.settings_action_ok))
+                }
+            }
+        )
+    }
+
+    // Export options dialog: stays pending until Save, Share or Cancel, whatever status shows meanwhile.
+    if (exportChoicePending && exportedBackupFile != null) {
         val timestamp = java.time.LocalDateTime.now().format(
             java.time.format.DateTimeFormatter.ofPattern("yyyy_MM_dd_HHmmss")
         )
@@ -1045,13 +1082,30 @@ fun BackupImportSettingsScreen(
 
         PennyWiseAlertDialog(
             onDismissRequest = {
-                showExportOptionsDialog = false
-                settingsViewModel.clearImportExportMessage()
+                settingsViewModel.dismissExportChoice()
             },
-            title = { Text(stringResource(R.string.settings_save_backup_title)) },
+            title = {
+                Text(
+                    if (exportedBackupEncrypted) {
+                        stringResource(R.string.settings_save_backup_title_encrypted)
+                    } else {
+                        stringResource(R.string.settings_save_backup_title)
+                    }
+                )
+            },
             text = {
                 Column {
-                    Text(stringResource(R.string.settings_save_backup_created))
+                    Text(
+                        if (exportSkippedReceipts > 0) {
+                            pluralStringResource(
+                                R.plurals.settings_backup_created_skipped_receipts,
+                                exportSkippedReceipts,
+                                exportSkippedReceipts
+                            )
+                        } else {
+                            stringResource(R.string.settings_save_backup_created)
+                        }
+                    )
                     Spacer(modifier = Modifier.height(Spacing.sm))
                     Text(stringResource(R.string.settings_save_backup_choose), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -1060,10 +1114,11 @@ fun BackupImportSettingsScreen(
                 Row {
                     TextButton(
                         onClick = {
+                            saveExportPath = exportedBackupFile?.path
                             exportSaveLauncher.launch(fileName)
-                            showExportOptionsDialog = false
-                            settingsViewModel.clearImportExportMessage()
-                        }
+                            settingsViewModel.dismissExportChoice()
+                        },
+                        shapes = ButtonDefaults.shapes()
                     ) {
                         Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
@@ -1072,10 +1127,10 @@ fun BackupImportSettingsScreen(
 
                     TextButton(
                         onClick = {
-                            settingsViewModel.shareBackup()
-                            showExportOptionsDialog = false
-                            settingsViewModel.clearImportExportMessage()
-                        }
+                            settingsViewModel.shareBackup(exportedBackupFile?.path)
+                            settingsViewModel.dismissExportChoice()
+                        },
+                        shapes = ButtonDefaults.shapes()
                     ) {
                         Icon(Iconax.Share, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
@@ -1086,14 +1141,35 @@ fun BackupImportSettingsScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        showExportOptionsDialog = false
-                        settingsViewModel.clearImportExportMessage()
-                    }
+                        settingsViewModel.dismissExportChoice()
+                    },
+                    shapes = ButtonDefaults.shapes()
                 ) {
                     Text(stringResource(R.string.settings_action_cancel))
                 }
             }
         )
+    }
+
+    if (showEncryptedExportDialog) {
+        EncryptedExportDialog(
+            onExport = { passphrase ->
+                showEncryptedExportDialog = false
+                settingsViewModel.exportBackup(passphrase)
+            },
+            onDismiss = { showEncryptedExportDialog = false }
+        )
+    }
+
+    backupPassphrasePrompt?.let { prompt ->
+        // A fresh dialog per attempt: a second wrong passphrase shows its error again.
+        key(prompt.attempt) {
+            BackupPassphraseDialog(
+                wrongPassphrase = prompt.wrongPassphrase,
+                onRestore = { passphrase -> settingsViewModel.importBackup(prompt.uri, passphrase) },
+                onDismiss = { settingsViewModel.cancelBackupPassphrase() }
+            )
+        }
     }
 }
 

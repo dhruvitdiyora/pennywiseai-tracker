@@ -44,6 +44,7 @@ import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
+import com.pennywiseai.tracker.presentation.transactions.isRefund
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.LocalAccountAliases
@@ -191,6 +192,8 @@ fun TransactionItem(
         ReimbursementStatus.REIMBURSED -> stringResource(R.string.txn_item_tag_reimbursed)
         null -> null
     }
+    // A refund listed among a category's spending says why an income row is there.
+    val refundLabel = if (transaction.isRefund()) stringResource(R.string.txn_detail_budget_impact_refund) else null
     val typeLabel = if (showTypeLabel) {
         when (transaction.transactionType) {
             TransactionType.CREDIT -> creditLabel
@@ -215,6 +218,7 @@ fun TransactionItem(
         add(dateTimeText)
         add(categoryText)
         typeLabel?.let(::add)
+        refundLabel?.let(::add)
         if (transaction.isRecurring) add(recurringLabel)
         if (isEffectivelyBusiness) add(businessLabel)
         if (transaction.excludedFromAnalytics) add(excludedLabel)
@@ -348,6 +352,7 @@ fun TransactionItem(
                 typeLabel
                     ?.takeIf { transaction.transactionType != TransactionType.CREDIT }
                     ?.let { SubtitleTag(text = it, color = amountColor, textColor = chipText(amountColor)) }
+                refundLabel?.let { SubtitleTag(text = it, color = amountColor, textColor = chipText(amountColor)) }
                 if (isEffectivelyBusiness) {
                     SubtitleTag(
                         text = businessLabel,

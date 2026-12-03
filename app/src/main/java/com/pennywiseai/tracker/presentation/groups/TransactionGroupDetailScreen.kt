@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.repository.GroupTotals
+import com.pennywiseai.tracker.data.trip.isTrip
 import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleSearchField
@@ -114,6 +115,7 @@ fun TransactionGroupDetailScreen(
     }
 
     val group = uiState.group
+    val tripNow = rememberTripNow(listOfNotNull(group))
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -231,6 +233,17 @@ fun TransactionGroupDetailScreen(
                     transactionCount = uiState.linkedTransactions.size,
                     modifier = Modifier.padding(bottom = Spacing.sm)
                 )
+            }
+
+            if (group.isTrip) {
+                item(key = "trip") {
+                    TripRow(
+                        group = group,
+                        now = tripNow,
+                        onStop = { viewModel.stopTrip() },
+                        modifier = Modifier.padding(bottom = Spacing.sm)
+                    )
+                }
             }
 
             // Each account's part of the totals above, with the same figures and colours.
@@ -357,8 +370,12 @@ fun TransactionGroupDetailScreen(
             confirmLabel = stringResource(R.string.group_save),
             initialName = group.name,
             initialNote = group.note,
+            initialTrip = TripDraft.of(group),
+            tripOverlap = uiState.tripOverlap,
+            isSaving = uiState.isSaving,
+            onTripDatesChanged = { viewModel.clearTripOverlap() },
             onDismiss = { viewModel.hideEditDialog() },
-            onConfirm = { name, note -> viewModel.updateGroupName(name, note) }
+            onConfirm = { name, note, trip -> viewModel.updateGroupName(name, note, trip) }
         )
     }
 

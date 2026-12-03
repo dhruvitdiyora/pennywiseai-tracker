@@ -45,7 +45,7 @@ class CardRewardsSettingsTest {
             .allowMainThreadQueries()
             .build()
         catalog = CardCatalogRepository(context)
-        val accounts = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database, io.mockk.mockk(relaxed = true))
+        val accounts = AccountBalanceRepository(database.accountBalanceDao(), database.transactionDao(), database, io.mockk.mockk(relaxed = true), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         repository = CardRewardsRepository(
             database = database,
             cardDao = database.cardDao(),

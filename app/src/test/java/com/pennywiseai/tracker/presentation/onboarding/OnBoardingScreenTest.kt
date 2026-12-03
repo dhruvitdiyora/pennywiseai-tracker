@@ -79,7 +79,9 @@ class OnBoardingScreenTest {
                 transactionDao = database.transactionDao(),
                 database = database,
                 userPreferencesRepository = io.mockk.mockk(relaxed = true),
+                scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
             ),
+            transactionRepository = io.mockk.mockk(relaxed = true),
             context = context,
         )
     }

@@ -675,12 +675,31 @@ object PennyWiseMigrations {
     }
 
     /**
-     * This fork's whole schema on top of upstream, plus upstream's 72 where a fork 72 or 73
+     * Upstream's 72→73 (trips, an auto-migration there), for a fork database whose own 72 or 73
+     * never had it. Columns in upstream's order, guarded.
+     */
+    internal suspend fun healForkTrips(db: SQLiteConnection) {
+        for (column in listOf("trip_start", "trip_end")) {
+            if (!db.hasColumn("transaction_groups", column)) {
+                db.execSQL("ALTER TABLE `transaction_groups` ADD COLUMN `$column` TEXT DEFAULT NULL")
+            }
+        }
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `trip_exclusions` (`group_id` INTEGER NOT NULL, " +
+                "`transaction_hash` TEXT NOT NULL, PRIMARY KEY(`group_id`, `transaction_hash`), " +
+                "FOREIGN KEY(`group_id`) REFERENCES `transaction_groups`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+
+    /**
+     * This fork's whole schema on top of upstream, plus upstream's 72 and 73 where a fork 72 or 73
      * never got it. Every part is idempotent (IF NOT EXISTS, guarded ADD COLUMN), so it is
      * safe on a database that already has some or all of it. Valid on SQLite 3.18.
      */
     private suspend fun forkSchema(db: SQLiteConnection) {
         healForkReimbursements(db)
+        healForkTrips(db)
         forkPeople(db)
         forkCardRewards(db)
         forkLoanTerms(db)
@@ -689,12 +708,12 @@ object PennyWiseMigrations {
     }
 
     /**
-     * NOT FINAL. The December 2026 upstream merge runs in stages and only upstream's 72 is in
-     * so far. Until upstream's 73 and 74 arrive the fork sits at [FORK_INTERIM_VERSION], a
+     * NOT FINAL. The December 2026 upstream merge runs in stages and only upstream's 72 and 73
+     * are in so far. Until upstream's 74 arrives the fork sits at [FORK_INTERIM_VERSION], a
      * number no release uses: an interim build can't be mistaken for upstream's 73/74 or for
      * the fork's final 75, and installing the final build over one fails loudly (a downgrade)
      * instead of migrating wrongly. The final step is one guarded 74→75 running [forkSchema],
-     * with [healForkReimbursements] before upstream's 73→74 body.
+     * with [healForkReimbursements] and [healForkTrips] before upstream's 73→74 body.
      */
     val MIGRATION_72_INTERIM = object : Migration(72, FORK_INTERIM_VERSION) {
         override suspend fun migrate(db: SQLiteConnection) = forkSchema(db)

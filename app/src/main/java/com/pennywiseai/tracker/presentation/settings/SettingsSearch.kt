@@ -251,7 +251,11 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
         R.string.settings_privacy_security_title, R.string.settings_privacy_security_subtitle, SettingsTile(Iconax.Padlock, red_light, red_dark), SettingsSection.SECURITY,
         SearchRow(
             R.string.settings_app_lock_title,
-            keywords = listOf(R.string.settings_lock_timeout_title, R.string.settings_search_keywords_app_lock),
+            keywords = listOf(
+                R.string.settings_lock_timeout_title,
+                R.string.settings_hide_widget_amounts_title,
+                R.string.settings_search_keywords_app_lock,
+            ),
         ),
         SearchRow(R.string.settings_shake_to_hide_title, R.string.settings_shake_to_hide_subtitle),
         SearchRow(R.string.settings_contacts_vpa_title, R.string.settings_contacts_vpa_subtitle),
@@ -261,6 +265,7 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
     section(
         R.string.settings_backup_import_title, R.string.settings_backup_import_subtitle, SettingsTile(Iconax.DriverRefresh, blue_light, blue_dark), SettingsSection.DATA,
         SearchRow(R.string.settings_export_data_title, R.string.settings_export_data_subtitle),
+        SearchRow(R.string.settings_export_encrypted_title, R.string.settings_export_encrypted_subtitle),
         SearchRow(R.string.settings_export_include_receipts_title, R.string.settings_export_include_receipts_subtitle),
         SearchRow(R.string.settings_export_csv_title, R.string.settings_export_csv_subtitle),
         SearchRow(R.string.settings_import_data_title, R.string.settings_import_data_subtitle),

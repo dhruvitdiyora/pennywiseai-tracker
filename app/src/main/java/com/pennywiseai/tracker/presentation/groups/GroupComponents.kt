@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -383,10 +384,18 @@ internal fun GroupEditorSheet(
     initialName: String,
     initialNote: String?,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, note: String?) -> Unit,
+    onConfirm: (name: String, note: String?, trip: TripDraft) -> Unit,
+    initialTrip: TripDraft,
+    tripOverlap: String?,
+    isSaving: Boolean,
+    onTripDatesChanged: () -> Unit,
 ) {
     var name by remember { mutableStateOf(initialName) }
     var note by remember { mutableStateOf(initialNote.orEmpty()) }
+    // Keyed on the stored window: a Stop (or any change) behind the sheet resets the draft to it.
+    var trip by rememberSaveable(initialTrip.storedStart, initialTrip.storedEnd, stateSaver = TripDraft.Saver) {
+        mutableStateOf(initialTrip)
+    }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scheme = MaterialTheme.colorScheme
 
@@ -434,13 +443,20 @@ internal fun GroupEditorSheet(
                 )
             }
 
+            TripFields(
+                draft = trip,
+                onChange = { trip = it },
+                error = tripOverlap?.let { stringResource(R.string.trip_overlap_error, it) },
+                onDatesChanged = onTripDatesChanged,
+            )
+
             Button(
                 colors = pennyWiseWideButtonColors(),
-                onClick = { onConfirm(name, note.ifBlank { null }) },
+                onClick = { onConfirm(name, note.ifBlank { null }, trip) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = Dimensions.Component.fab),
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && !isSaving,
             ) {
                 Text(
                     text = confirmLabel,

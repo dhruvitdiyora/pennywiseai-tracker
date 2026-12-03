@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.presentation.transactions
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Clear
@@ -39,6 +42,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -421,13 +425,19 @@ private fun TxnEditAmount(
     viewModel: TransactionDetailViewModel,
 ) {
     val primaryCurrency by viewModel.primaryCurrency.collectAsStateWithLifecycle()
-    TxnEditAmountField(
-        transactionId = transaction.id,
-        initialAmount = transaction.amount,
-        currency = transaction.currency.ifEmpty { primaryCurrency },
-        onAmountTextChange = { viewModel.updateAmount(it) },
-        onCurrencyChange = { viewModel.updateCurrency(it) }
-    )
+    // A refused Save: the field already shows its error, so it is scrolled into view each time.
+    val refusals by viewModel.amountRefusals.collectAsStateWithLifecycle()
+    val amountInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(refusals) { if (refusals > 0) amountInView.bringIntoView() }
+    Box(modifier = Modifier.bringIntoViewRequester(amountInView)) {
+        TxnEditAmountField(
+            transactionId = transaction.id,
+            initialAmount = transaction.amount,
+            currency = transaction.currency.ifEmpty { primaryCurrency },
+            onAmountTextChange = { viewModel.updateAmount(it) },
+            onCurrencyChange = { viewModel.updateCurrency(it) }
+        )
+    }
 }
 
 /**

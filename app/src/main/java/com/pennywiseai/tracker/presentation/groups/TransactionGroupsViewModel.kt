@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.data.repository.GroupSummary
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
+import com.pennywiseai.tracker.data.trip.TripOverlapException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,10 @@ import javax.inject.Inject
 data class TransactionGroupsUiState(
     val groups: List<GroupSummary> = emptyList(),
     val isLoading: Boolean = true,
-    val showCreateDialog: Boolean = false
+    val showCreateDialog: Boolean = false,
+    // Name of the trip a new trip's dates overlap, shown in the dialog (#1463).
+    val tripOverlap: String? = null,
+    val isSaving: Boolean = false
 )
 
 @HiltViewModel
@@ -38,13 +42,24 @@ class TransactionGroupsViewModel @Inject constructor(
     }
 
     fun showCreateDialog() { _uiState.value = _uiState.value.copy(showCreateDialog = true) }
-    fun hideCreateDialog() { _uiState.value = _uiState.value.copy(showCreateDialog = false) }
+    fun clearTripOverlap() { _uiState.value = _uiState.value.copy(tripOverlap = null) }
 
-    fun createGroup(name: String, note: String?) {
+    fun hideCreateDialog() { _uiState.value = _uiState.value.copy(showCreateDialog = false, tripOverlap = null) }
+
+    fun createGroup(name: String, note: String?, trip: TripDraft = TripDraft()) {
         if (name.isBlank()) return
+        if (_uiState.value.isSaving) return
+        _uiState.value = _uiState.value.copy(isSaving = true)
         viewModelScope.launch {
-            repository.createGroup(name, note)
-            _uiState.value = _uiState.value.copy(showCreateDialog = false)
+            val (start, end) = trip.window
+            try {
+                repository.createGroup(name, note, start, end)
+                _uiState.value = _uiState.value.copy(showCreateDialog = false, tripOverlap = null)
+            } catch (e: TripOverlapException) {
+                _uiState.value = _uiState.value.copy(tripOverlap = e.other)
+            } finally {
+                _uiState.value = _uiState.value.copy(isSaving = false)
+            }
         }
     }
 

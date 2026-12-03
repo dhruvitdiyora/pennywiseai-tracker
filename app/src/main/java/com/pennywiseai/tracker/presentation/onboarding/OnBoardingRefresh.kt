@@ -101,7 +101,11 @@ fun OnboardingRefreshLayout(
 
     // Onboarding is a single back-stack entry, so without this system Back on any step
     // finished the activity instead of returning to the previous step.
-    BackHandler(enabled = uiState.canGoBack) { viewModel.goToPreviousStep() }
+    // A running scan is a WorkManager job that Start would REPLACE if the user came back to it,
+    // so Back is swallowed (not forwarded) until it finishes.
+    BackHandler(enabled = uiState.canGoBack || uiState.isScanning) {
+        if (uiState.canGoBack) viewModel.goToPreviousStep()
+    }
     PennyWiseScaffold(
         customTopBar = {
             OnboardingProgressBar(current = uiState.currentStep, reducedMotion = reducedMotion)

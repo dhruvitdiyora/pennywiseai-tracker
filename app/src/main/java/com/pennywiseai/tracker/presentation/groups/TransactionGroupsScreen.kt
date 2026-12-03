@@ -37,6 +37,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.GroupSummary
+import com.pennywiseai.tracker.data.trip.TripStatus
+import com.pennywiseai.tracker.data.trip.isTrip
+import com.pennywiseai.tracker.data.trip.tripStatus
 import com.pennywiseai.tracker.presentation.accounts.glassRowColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
@@ -60,6 +63,7 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.sumByCurrency
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -142,6 +146,7 @@ fun TransactionGroupsScreen(
 
             else -> {
                 val groups = uiState.groups
+                val now = rememberTripNow(groups.map { it.group })
                 // Totals across all groups, kept per currency: a rupee group and a
                 // dollar group are never added into one figure.
                 val expenseTotals = remember(groups) {
@@ -196,6 +201,7 @@ fun TransactionGroupsScreen(
                     itemsIndexed(groups, key = { _, summary -> summary.group.id }) { index, summary ->
                         GroupRow(
                             summary = summary,
+                            now = now,
                             position = ListItemPosition.from(index, groups.size),
                             onClick = { onNavigateToGroupDetail(summary.group.id) },
                             modifier = Modifier.animateItem()
@@ -212,8 +218,12 @@ fun TransactionGroupsScreen(
             confirmLabel = stringResource(R.string.groups_create_confirm),
             initialName = "",
             initialNote = null,
+            initialTrip = TripDraft(),
+            tripOverlap = uiState.tripOverlap,
+            isSaving = uiState.isSaving,
+            onTripDatesChanged = { viewModel.clearTripOverlap() },
             onDismiss = { viewModel.hideCreateDialog() },
-            onConfirm = { name, note -> viewModel.createGroup(name, note) }
+            onConfirm = { name, note, trip -> viewModel.createGroup(name, note, trip) }
         )
     }
 }
@@ -228,7 +238,8 @@ internal fun GroupRow(
     summary: GroupSummary,
     position: ListItemPosition,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    now: LocalDateTime = LocalDateTime.now()
 ) {
     val scheme = MaterialTheme.colorScheme
 
@@ -275,6 +286,22 @@ internal fun GroupRow(
                 style = PennyWiseText.metadata,
                 color = scheme.onSurfaceVariant
             )
+            if (summary.group.isTrip) {
+                val running = summary.group.tripStatus(now) == TripStatus.RUNNING
+                Text(
+                    text = if (running) {
+                        stringResource(
+                            R.string.group_card_subtitle,
+                            tripWindowText(summary.group),
+                            stringResource(R.string.trip_status_running)
+                        )
+                    } else {
+                        tripWindowText(summary.group)
+                    },
+                    style = PennyWiseText.metadata,
+                    color = if (running) scheme.primary else scheme.onSurfaceVariant
+                )
+            }
         }
 
         Column(

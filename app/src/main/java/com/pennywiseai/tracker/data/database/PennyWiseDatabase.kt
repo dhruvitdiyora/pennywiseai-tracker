@@ -65,6 +65,7 @@ import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
 import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.dao.LoanEventDao
 import com.pennywiseai.tracker.data.database.entity.TransactionTagCrossRef
+import com.pennywiseai.tracker.data.database.entity.TripExclusionEntity
 import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookCursorEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookDeliveredTransactionEntity
@@ -76,7 +77,7 @@ import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
  * becomes 75 (upstream's 74 plus one fork step) when upstream's 74 is in. See
  * PennyWiseMigrations.MIGRATION_72_INTERIM.
  */
-const val FORK_INTERIM_VERSION = 1072
+const val FORK_INTERIM_VERSION = 1073
 
 /**
  * Current Room schema version for [PennyWiseDatabase]. Lives at top-level so
@@ -86,7 +87,6 @@ const val FORK_INTERIM_VERSION = 1072
  * step with any schema change.
  */
 const val SCHEMA_VERSION = FORK_INTERIM_VERSION
-
 
 /**
  * The PennyWise Room database.
@@ -99,7 +99,7 @@ const val SCHEMA_VERSION = FORK_INTERIM_VERSION
  * @property autoMigrations List of automatic migrations between versions.
  */
 @Database(
-    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class],
+    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class, TripExclusionEntity::class],
     version = SCHEMA_VERSION,
     exportSchema = true,
     autoMigrations = [
@@ -157,15 +157,18 @@ const val SCHEMA_VERSION = FORK_INTERIM_VERSION
         AutoMigration(from = 65, to = 66),
         // 66→67 adds the loan_shares table and transactions.lent_shares_total
         // for split bills (#346) — purely additive.
-        AutoMigration(from = 66, to = 67)
+        AutoMigration(from = 66, to = 67),
+        // 72→73 adds transaction_groups.trip_start / trip_end and the trip_exclusions
+        // table (#1463) — purely additive (ADD COLUMN + CREATE TABLE).
+        AutoMigration(from = 72, to = 73)
         // 67→68 adds transactions.transfer_pair_id and links existing pairs: manual.
         // 68→69 adds the card bill columns to account_balances: manual.
         // 69→70 adds the rollover setting to budgets: manual.
         // 70→71 adds subscriptions.total_payments and payments_made: manual.
         // 71→72 adds transactions.reimbursement_status and reimbursed_by_id: manual.
-        // 72/73→1072 (not final, see FORK_INTERIM_VERSION): every fork table and column
+        // 72/73→1073 (not final, see FORK_INTERIM_VERSION): every fork table and column
         // (people, card rewards, loan terms, loan events, account options), guarded, and
-        // upstream's 72 for a database on the fork's own 72 or 73: manual.
+        // upstream's 72 and 73 (trips) for a database on the fork's own 72 or 73: manual.
     ]
 )
 @ColumnTypeConverters(Converters::class)

@@ -1,8 +1,8 @@
 {
   "formatVersion": 1,
   "database": {
-    "version": 1072,
-    "identityHash": "3cd4bd92ca6ae9812e2fefcf4a9ee207",
+    "version": 1073,
+    "identityHash": "33cdc57f657a4e21117a1595a3d449a3",
     "entities": [
       {
         "tableName": "transactions",
@@ -1948,7 +1948,7 @@
       },
       {
         "tableName": "transaction_groups",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `note` TEXT DEFAULT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `note` TEXT DEFAULT NULL, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `trip_start` TEXT DEFAULT NULL, `trip_end` TEXT DEFAULT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1979,6 +1979,18 @@
             "columnName": "updated_at",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "tripStart",
+            "columnName": "trip_start",
+            "affinity": "TEXT",
+            "defaultValue": "NULL"
+          },
+          {
+            "fieldPath": "tripEnd",
+            "columnName": "trip_end",
+            "affinity": "TEXT",
+            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -3243,11 +3255,49 @@
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_loan_events_uid` ON `${TABLE_NAME}` (`uid`)"
           }
         ]
+      },
+      {
+        "tableName": "trip_exclusions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`group_id` INTEGER NOT NULL, `transaction_hash` TEXT NOT NULL, PRIMARY KEY(`group_id`, `transaction_hash`), FOREIGN KEY(`group_id`) REFERENCES `transaction_groups`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "groupId",
+            "columnName": "group_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transactionHash",
+            "columnName": "transaction_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "group_id",
+            "transaction_hash"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "transaction_groups",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "group_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3cd4bd92ca6ae9812e2fefcf4a9ee207')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33cdc57f657a4e21117a1595a3d449a3')"
     ]
   }
 }
