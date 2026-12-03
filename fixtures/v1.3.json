@@ -1,0 +1,137 @@
+{
+ "_format": "PennyWise Backup v1.3",
+ "_created": "2026-03-31T21:05:07.123456789",
+ "metadata": {
+  "app_version": "2.0.0",
+  "database_version": 40
+ },
+ "database": {
+  "transactions": [
+   {
+    "id": 1,
+    "amount": "123456789012345678.123456789",
+    "merchantName": "Shop 1",
+    "category": "Groceries",
+    "transactionType": "EXPENSE",
+    "dateTime": "2026-03-31T23:59:59.999999999",
+    "transactionHash": "hash-1",
+    "updatedAt": null,
+    "isDeleted": null,
+    "budgetImpactType": "SOMETHING_NEW",
+    "futureField": {
+     "a": 1
+    }
+   },
+   {
+    "id": 2,
+    "amount": "250.00",
+    "merchantName": "Shop 2",
+    "category": "Groceries",
+    "transactionType": "INCOME",
+    "dateTime": "2026-03-10T09:30:00",
+    "transactionHash": "hash-2",
+    "budgetImpactType": "DEDUCT_SPENT",
+    "transferPairId": "pair-1",
+    "lentSharesTotal": "50.00"
+   },
+   {
+    "id": 3,
+    "amount": "250.00",
+    "merchantName": "Shop 3",
+    "category": "Groceries",
+    "transactionType": "NEW_TYPE",
+    "dateTime": "2026-03-10T09:30:00",
+    "transactionHash": "hash-3"
+   },
+   {
+    "id": 4,
+    "amount": "lots",
+    "merchantName": "Shop 4",
+    "category": "Groceries",
+    "transactionType": "EXPENSE",
+    "dateTime": "2026-03-10T09:30:00",
+    "transactionHash": "hash-4"
+   },
+   {
+    "id": 5,
+    "amount": "250.00",
+    "merchantName": "Shop 5",
+    "category": "Groceries",
+    "transactionType": "EXPENSE",
+    "dateTime": "2026-02-31T00:00:00",
+    "transactionHash": "hash-5"
+   },
+   {
+    "id": 2,
+    "amount": "250.00",
+    "merchantName": "Shop 2",
+    "category": "Groceries",
+    "transactionType": "EXPENSE",
+    "dateTime": "2026-03-10T09:30:00",
+    "transactionHash": "hash-2"
+   },
+   "not a row"
+  ],
+  "cards": [
+   {
+    "id": 1,
+    "cardLast4": "4321",
+    "cardType": "CREDIT",
+    "bankName": "Example Bank"
+   }
+  ],
+  "merchant_aliases": [
+   {
+    "merchantName": "SHOP 1",
+    "alias": "Shop"
+   }
+  ],
+  "exchange_rates": [
+   {
+    "id": 1,
+    "fromCurrency": "USD",
+    "toCurrency": "INR",
+    "rate": "83.1234567",
+    "provider": "x",
+    "updatedAt": "2026-03-30T00:00:00",
+    "expiresAt": "2026-03-31T00:00:00"
+   }
+  ],
+  "transaction_groups": [
+   {
+    "id": 1,
+    "name": "Trip",
+    "note": null
+   }
+  ],
+  "future_table": [
+   {
+    "id": 1
+   }
+  ]
+ },
+ "preferences": {
+  "app": {
+   "ignored_accounts": [
+    "Example Bank_9999"
+   ]
+  },
+  "settings": {
+   "booleans": {
+    "count_credit_as_expense": true,
+    "dark_theme_enabled": null,
+    "other": true
+   },
+   "ints": {
+    "budget_cycle_start_day": 25
+   },
+   "longs": {
+    "selected_profile_id": 1
+   },
+   "strings": {
+    "display_currency": "INR",
+    "base_currency": 5
+   }
+  }
+ }
+}

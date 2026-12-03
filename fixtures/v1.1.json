@@ -1,0 +1,31 @@
+{
+ "_format": "PennyWise Backup v1.1",
+ "_created": "2026-03-31T21:05:07.123456789",
+ "metadata": {
+  "app_version": "2.0.0",
+  "database_version": 40
+ },
+ "database": {
+  "transactions": [
+   {
+    "id": 1,
+    "amount": "12.34",
+    "merchantName": "Shop 1",
+    "category": "Groceries",
+    "transactionType": "EXPENSE",
+    "dateTime": "2026-03-10T09:30:00",
+    "transactionHash": "hash-1",
+    "currency": "USD"
+   }
+  ],
+  "account_balances": [
+   {
+    "id": 1,
+    "bankName": "Example Bank",
+    "accountLast4": "1234",
+    "balance": "1000.50",
+    "timestamp": "2026-03-10T09:30"
+   }
+  ]
+ }
+}

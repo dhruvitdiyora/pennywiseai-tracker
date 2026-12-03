@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  devIndicators: false, // its badge covers the navigation
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   // Migrations are read from disk at boot, so the standalone build must carry them.
   outputFileTracingIncludes: { "/*": ["./drizzle/**/*"] },

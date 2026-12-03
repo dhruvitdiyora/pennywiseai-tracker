@@ -14,3 +14,7 @@ owner account with `SETUP_TOKEN`; sign-up closes after that. Production needs `D
 (Postgres) and an `https://` `BETTER_AUTH_URL`.
 
 Licence: AGPL-3.0, like PennyWise.
+
+Deploying (later slice): `next build` copies `.env` into `.next/standalone`, so build the image
+with `.env` in `.dockerignore`. Serve it behind a proxy that sets `X-Forwarded-For`; the sign-in
+limit counts per address. Import tests run on PGlite, not yet on a real Postgres server.
