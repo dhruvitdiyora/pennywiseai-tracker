@@ -88,17 +88,27 @@ ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -P
 
 ## Fork: versions above upstream
 
-This fork's schema sits above upstream's (today upstream is 72).
+This fork's schema sits above upstream's (today upstream is 73 here).
 
-> **Not final, December 2026 merge.** While upstream's 73 and 74 are still to be
-> merged, the fork sits on an interim version, `FORK_INTERIM_VERSION` = 1072, which
-> must never reach an install. A database at 72 or 73 may be upstream's or this
-> fork's old one, so `72→1072` and `73→1072` run the same guarded body: heal what
-> an old fork database lacks (`healForkReimbursements`), then every fork helper
-> (`forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`,
-> `forkAccountOptions`). Stage 4 of the merge removes 1072 and makes the fork one
-> step, 74→75. `ForkUpgradeTest` covers both origins; the old fork schemas are test
-> fixtures in `app/src/test/resources/fork-schemas`.
+> **Not final, December 2026 merge.** Upstream's 74 is still to be merged (it comes
+> with `94d77c4d`, #1488), so the fork sits on an interim version,
+> `FORK_INTERIM_VERSION` = 1073, which must never reach an install. A database at 72
+> or 73 may be upstream's or this fork's old one, so `72→1073` and `73→1073` run the
+> same guarded body: `healForkUpstreamSteps` (reimbursements from upstream's 72, trips
+> from its 73), then every fork helper (`forkPeople`, `forkCardRewards`,
+> `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions`). `ForkUpgradeTest` covers
+> both origins and compares the result with the exported schema; the old fork schemas
+> are test fixtures in `app/src/test/resources/fork-schemas`.
+>
+> When upstream's 74 is merged:
+>
+> 1. Run `healForkUpstreamSteps` at the start of `MIGRATION_73_74`, before upstream's
+>    body. A fork 72 arrives there through upstream's 72→73 auto-migration (it lacks
+>    the trip columns, so the plain ADD COLUMNs run); a fork 73 arrives directly.
+> 2. Replace the two interim migrations with one 74→75 running `forkSchema`; remove
+>    `FORK_INTERIM_VERSION` and `1073.json`, export `75.json`.
+> 3. `ForkUpgradeTest`: add upstream 74, and an opening balance for the 73→74 body on
+>    each path. `MigrationRegistryTest`: back to `1 until SCHEMA_VERSION`.
 
 New fork tables and columns are added to the newest fork step as another
 `fork…()` helper instead of a new version, for as long as no real install has

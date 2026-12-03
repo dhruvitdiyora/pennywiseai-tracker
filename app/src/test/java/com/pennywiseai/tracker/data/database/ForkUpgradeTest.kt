@@ -45,6 +45,7 @@ class ForkUpgradeTest {
     @After
     fun tearDown() {
         context.deleteDatabase(NAME)
+        context.deleteDatabase(EXPORTED)
     }
 
     @Test
@@ -55,6 +56,20 @@ class ForkUpgradeTest {
         File(schemas, "72.json"),
         seed = { execSQL("UPDATE transactions SET reimbursement_status = 'PENDING', reimbursed_by_id = 2 WHERE id = 1") },
         reimbursement = ReimbursementStatus.PENDING to 2L,
+    )
+
+    @Test
+    fun `upstream 73 upgrades and keeps a trip with its exclusion`() = upgrades(
+        File(schemas, "73.json"),
+        seed = {
+            execSQL("UPDATE transactions SET reimbursement_status = 'PENDING', reimbursed_by_id = 2 WHERE id = 1")
+            execSQL(
+                "UPDATE transaction_groups SET trip_start = '2026-01-01T00:00:00', trip_end = '2026-01-09T00:00:00'",
+            )
+            execSQL("INSERT INTO trip_exclusions (group_id, transaction_hash) VALUES (1, 'h2')")
+        },
+        reimbursement = ReimbursementStatus.PENDING to 2L,
+        trip = true,
     )
 
     @Test
@@ -89,6 +104,7 @@ class ForkUpgradeTest {
         reimbursement: Pair<ReimbursementStatus, Long>? = null,
         fork72: Boolean = false,
         hidden: Boolean = false,
+        trip: Boolean = false,
     ) = runBlocking {
         create(schema) {
             execSQL(
@@ -108,6 +124,10 @@ class ForkUpgradeTest {
                     "created_at, updated_at) VALUES (1, 'Example', 'LENT', '500', '500', 'INR', 'ACTIVE', " +
                     "'2026-01-02T10:15:30', '2026-01-02T10:15:30')",
             )
+            execSQL(
+                "INSERT INTO transaction_groups (id, name, created_at, updated_at) " +
+                    "VALUES (1, 'Example group', '2026-01-02T10:15:30', '2026-01-02T10:15:30')",
+            )
             seed()
         }
         val room = open()
@@ -124,11 +144,20 @@ class ForkUpgradeTest {
             assertEquals(listOf("2500.00", "1", if (hidden) "1" else "0", if (hidden) "Savings" else null), db.row(
                 "SELECT balance, include_in_net_worth, is_hidden, account_group FROM account_balances",
             ))
+            val dates = if (trip) listOf("2026-01-01T00:00:00", "2026-01-09T00:00:00") else listOf(null, null)
+            assertEquals(listOf("Example group") + dates, db.row("SELECT name, trip_start, trip_end FROM transaction_groups"))
+            assertEquals(listOf(if (trip) "h2" else null), db.row("SELECT MAX(transaction_hash) FROM trip_exclusions"))
             // The people step links the loan; a fork database keeps the person it already had.
             assertEquals(listOf("Example", "1", "1"), db.row(
                 "SELECT l.person_name, l.person_id, (SELECT COUNT(*) FROM people) FROM loans l",
             ))
             if (fork72) assertEquals(listOf("u-1"), db.row("SELECT uid FROM loan_events"))
+            val migrated = db.structure()
+            create(File(schemas, "$SCHEMA_VERSION.json"), EXPORTED) {
+                val exported = structure()
+                // Every table but Room's and SQLite's own, whichever side has it.
+                for (table in exported.keys + migrated.keys) assertEquals(table, exported[table], migrated[table])
+            }
         } finally {
             db.close()
         }
@@ -155,9 +184,9 @@ class ForkUpgradeTest {
             .build()
 
     /** A database file as [schema] describes it: its tables, indices, identity and version. */
-    private fun create(schema: File, rows: SQLiteConnection.() -> Unit) {
+    private fun create(schema: File, name: String = NAME, rows: SQLiteConnection.() -> Unit) {
         val database = Json.parseToJsonElement(schema.readText()).jsonObject.getValue("database").jsonObject
-        val db = AndroidSQLiteDriver().open(context.getDatabasePath(NAME).path)
+        val db = AndroidSQLiteDriver().open(context.getDatabasePath(name).path)
         try {
             for (entity in database.getValue("entities").jsonArray.map { it.jsonObject }) {
                 val table = entity.getValue("tableName").jsonPrimitive.content
@@ -186,6 +215,26 @@ class ForkUpgradeTest {
         }
     }
 
+    /** Each table's columns, indices and foreign keys; ADD COLUMN may differ in order only. */
+    private fun SQLiteConnection.structure(): Map<String, Set<List<String?>>> =
+        rows(
+            "SELECT name FROM sqlite_master WHERE type = 'table' " +
+                "AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata', 'room_master_table')",
+        ).associate { (name) ->
+            val table = name!!
+            val columns = rows("PRAGMA table_info(`$table`)").map { listOf("column") + it.drop(1) }
+            val indices = rows("PRAGMA index_list(`$table`)").map { index ->
+                val on = rows("PRAGMA index_xinfo(`${index[1]}`)").map { it.drop(2).joinToString() }
+                listOf("index", index[1], index[2]) + on
+            }
+            val keys = rows("PRAGMA foreign_key_list(`$table`)").map { listOf("foreign key") + it.drop(1) }
+            table to (columns + indices + keys).toSet()
+        }
+
+    private fun SQLiteConnection.rows(sql: String): List<List<String?>> = prepare(sql).use { stmt ->
+        buildList { while (stmt.step()) add(List(stmt.getColumnCount()) { if (stmt.isNull(it)) null else stmt.getText(it) }) }
+    }
+
     private fun SQLiteConnection.row(sql: String): List<String?> = prepare(sql).use { stmt ->
         check(stmt.step()) { "no row: $sql" }
         List(stmt.getColumnCount()) { if (stmt.isNull(it)) null else stmt.getText(it) }
@@ -193,5 +242,6 @@ class ForkUpgradeTest {
 
     private companion object {
         const val NAME = "fork-upgrade-test.db"
+        const val EXPORTED = "fork-upgrade-test-exported.db"
     }
 }

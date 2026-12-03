@@ -693,13 +693,22 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Every upstream step a fork 72 or 73 may lack. One call, so the step that brings
+     * upstream's 73→74 can run it before that body (which reads and writes upstream tables).
+     * Safe on an upstream 73 and when run again.
+     */
+    internal suspend fun healForkUpstreamSteps(db: SQLiteConnection) {
+        healForkReimbursements(db)
+        healForkTrips(db)
+    }
+
+    /**
      * This fork's whole schema on top of upstream, plus upstream's 72 and 73 where a fork 72 or 73
      * never got it. Every part is idempotent (IF NOT EXISTS, guarded ADD COLUMN), so it is
      * safe on a database that already has some or all of it. Valid on SQLite 3.18.
      */
     private suspend fun forkSchema(db: SQLiteConnection) {
-        healForkReimbursements(db)
-        healForkTrips(db)
+        healForkUpstreamSteps(db)
         forkPeople(db)
         forkCardRewards(db)
         forkLoanTerms(db)
@@ -713,7 +722,7 @@ object PennyWiseMigrations {
      * number no release uses: an interim build can't be mistaken for upstream's 73/74 or for
      * the fork's final 75, and installing the final build over one fails loudly (a downgrade)
      * instead of migrating wrongly. The final step is one guarded 74→75 running [forkSchema],
-     * with [healForkReimbursements] and [healForkTrips] before upstream's 73→74 body.
+     * with [healForkUpstreamSteps] before upstream's 73→74 body.
      */
     val MIGRATION_72_INTERIM = object : Migration(72, FORK_INTERIM_VERSION) {
         override suspend fun migrate(db: SQLiteConnection) = forkSchema(db)
