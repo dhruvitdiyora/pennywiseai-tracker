@@ -39,7 +39,8 @@ class HomeSectionLayoutTest {
     fun `missing sections are added at their default position and visibility`() {
         val decoded = HomeSectionLayout.decode("!ACTIVITY,ACCOUNTS")
         assertEquals(
-            "SAFE_TO_SPEND,SHORTCUTS,UNSORTED,!INSIGHTS,RECENT_TRANSACTIONS,SUBSCRIPTIONS,BUDGETS,GOALS,!ACTIVITY,LOANS,GROUPS,MONEY_IN_MOTION,ACCOUNTS",
+            // Each missing section at its declaration position (this fork's enum order).
+            "SAFE_TO_SPEND,SHORTCUTS,BUDGETS,UNSORTED,!INSIGHTS,RECENT_TRANSACTIONS,!ACTIVITY,SUBSCRIPTIONS,LOANS,GOALS,GROUPS,MONEY_IN_MOTION,ACCOUNTS",
             HomeSectionLayout.encode(decoded),
         )
     }
@@ -70,9 +71,11 @@ class HomeSectionLayoutTest {
     }
 
     @Test
-    fun `a layout never reordered moves to the new default order and keeps what's hidden`() {
+    fun `a layout in upstream's old default order keeps it, gaining shortcuts and insights, and keeps what's hidden`() {
+        // Upstream moves a never-reordered layout to its regrouped order; this fork keeps
+        // the user's (Cashiro) order and only slots the new sections in.
         val old = "SAFE_TO_SPEND,BUDGETS,UNSORTED,RECENT_TRANSACTIONS,ACCOUNTS,!SUBSCRIPTIONS,LOANS,GOALS,GROUPS,MONEY_IN_MOTION,!ACTIVITY"
-        val updated = "SAFE_TO_SPEND,SHORTCUTS,UNSORTED,!INSIGHTS,RECENT_TRANSACTIONS,!SUBSCRIPTIONS,BUDGETS,GOALS,ACCOUNTS,LOANS,GROUPS,MONEY_IN_MOTION,!ACTIVITY"
+        val updated = "SAFE_TO_SPEND,SHORTCUTS,BUDGETS,UNSORTED,!INSIGHTS,RECENT_TRANSACTIONS,ACCOUNTS,!SUBSCRIPTIONS,LOANS,GOALS,GROUPS,MONEY_IN_MOTION,!ACTIVITY"
         assertEquals(updated, HomeSectionLayout.encode(HomeSectionLayout.decode(old)))
         assertEquals(updated, HomeSectionLayout.encode(HomeSectionLayout.decode(old.replace("UNSORTED,", "UNSORTED,!INSIGHTS,"))))
         assertEquals(
@@ -92,20 +95,23 @@ class HomeSectionLayoutTest {
     @Test
     fun `insights join a saved layout after unsorted, hidden until turned on`() {
         val decoded = HomeSectionLayout.decode("SAFE_TO_SPEND,BUDGETS,UNSORTED,RECENT_TRANSACTIONS")
-        assertEquals(HomeSection.INSIGHTS to false, decoded[3])
+        // Shortcuts slot in under the summary card, so Insights is the fifth row, right after Unsorted.
+        assertEquals(HomeSection.UNSORTED to true, decoded[3])
+        assertEquals(HomeSection.INSIGHTS to false, decoded[4])
         // Turned on, it stays on.
         val shown = HomeSectionLayout.encode(HomeSectionLayout.withVisibility(decoded, HomeSection.INSIGHTS, true))
-        assertEquals(HomeSection.INSIGHTS to true, HomeSectionLayout.decode(shown)[3])
+        assertEquals(HomeSection.INSIGHTS to true, HomeSectionLayout.decode(shown)[4])
     }
 
     @Test
     fun `blank or absent pref yields the default layout`() {
         assertEquals(HomeSectionLayout.DEFAULT, HomeSectionLayout.decode(null))
         assertEquals(HomeSectionLayout.DEFAULT, HomeSectionLayout.decode("  "))
-        // This fork's (Cashiro's) default order; every section exactly once.
+        // This fork's (Cashiro's) default order, with upstream's shortcut row under the
+        // summary card; every section exactly once.
         assertEquals(
             listOf(
-                HomeSection.SAFE_TO_SPEND, HomeSection.UNSORTED, HomeSection.RECENT_TRANSACTIONS, HomeSection.GOALS,
+                HomeSection.SAFE_TO_SPEND, HomeSection.SHORTCUTS, HomeSection.UNSORTED, HomeSection.RECENT_TRANSACTIONS, HomeSection.GOALS,
                 HomeSection.ACCOUNTS, HomeSection.SUBSCRIPTIONS, HomeSection.BUDGETS, HomeSection.INSIGHTS,
                 HomeSection.LOANS, HomeSection.GROUPS, HomeSection.MONEY_IN_MOTION, HomeSection.ACTIVITY,
             ).map { it to (it != HomeSection.INSIGHTS) },
@@ -171,7 +177,8 @@ class HomeSectionLayoutTest {
         val seeded = HomeSectionLayout.seedForFreshInstall(null)
         val decoded = HomeSectionLayout.decode(seeded)
         assertEquals(HomeSection.ACTIVITY to false, decoded.single { it.first == HomeSection.ACTIVITY })
-        assertEquals(HomeSection.entries.toList(), decoded.map { it.first })
+        // In the default order (this fork's), every section once.
+        assertEquals(HomeSectionLayout.DEFAULT.map { it.first }, decoded.map { it.first })
         assertEquals(listOf(HomeSection.INSIGHTS, HomeSection.ACTIVITY), decoded.filterNot { it.second }.map { it.first })
     }
 
