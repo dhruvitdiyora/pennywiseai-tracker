@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -153,8 +154,11 @@ internal fun TxnDetailReadOnlyBody(
     towardGoals: @Composable () -> Unit = {},
     splitWith: @Composable () -> Unit = {},
     whatWasThis: @Composable () -> Unit = {},
+    /** The category chip: the picker, or the editor for a split row; null while unknown. */
+    onCategoryClick: (() -> Unit)? = null,
 ) {
     val currentAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
+    val ruleSuggestion by viewModel.ruleSuggestion.collectAsStateWithLifecycle()
     val receiptMissing by viewModel.receiptMissing.collectAsStateWithLifecycle()
     // The reported balance is in the account's currency, which can differ from the
     // transaction's (e.g. a USD card purchase on an INR account).
@@ -184,12 +188,24 @@ internal fun TxnDetailReadOnlyBody(
                 splitCount = if (isSplit) splits.size else 0,
                 tags = detailTags,
                 accountProfileId = accountProfileId,
-                balanceCurrency = accountCurrency ?: transaction.currency
+                balanceCurrency = accountCurrency ?: transaction.currency,
+                onCategoryClick = onCategoryClick
             )
         }
 
-        // "What was this?" (upstream): asks an unclassified row what it was.
-        whatWasThis()
+        // After a category pick, the offer to remember it for the merchant takes the
+        // slot (upstream #1370); otherwise "What was this?" asks an unclassified row.
+        val suggested = ruleSuggestion
+        if (suggested != null) {
+            RememberCategoryRow(
+                // The raw merchant: that is what the saved category is keyed on.
+                text = stringResource(R.string.txn_detail_remember_prompt, transaction.merchantName, categoryLabel(suggested)),
+                onRemember = viewModel::acceptRuleSuggestion,
+                onNotNow = viewModel::dismissRuleSuggestion
+            )
+        } else {
+            whatWasThis()
+        }
 
         // Goals this transaction counts toward (#914) and who it's split with (#346).
         towardGoals()
@@ -366,9 +382,11 @@ private fun TxnDetailReceiptRows(
     tags: List<String>,
     accountProfileId: Long?,
     balanceCurrency: String = primaryCurrency,
+    onCategoryClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val bankName = transaction.bankName
+    val changeCategoryLabel = stringResource(R.string.txn_list_change_category)
     val fromAccount = transaction.fromAccount
     val toAccount = transaction.toAccount
     val accountNumber = transaction.accountNumber
@@ -401,14 +419,18 @@ private fun TxnDetailReceiptRows(
         if (splitCount > 0) {
             TxnReceiptChip(
                 text = pluralStringResource(R.plurals.txn_detail_split_categories, splitCount, splitCount),
-                leading = { TxnReceiptChipIcon(Iconax.Category2) }
+                leading = { TxnReceiptChipIcon(Iconax.Category2) },
+                onClick = onCategoryClick,
+                onClickLabel = changeCategoryLabel
             )
         } else {
             TxnReceiptChip(
                 text = categoryLabel(transaction.category),
                 container = CategoryMapping.colorFor(transaction.category)
                     .copy(alpha = Dimensions.Alpha.tonalIconContainer),
-                leading = { CategoryIcon(category = transaction.category, size = Dimensions.Icon.small) }
+                leading = { CategoryIcon(category = transaction.category, size = Dimensions.Icon.small) },
+                onClick = onCategoryClick,
+                onClickLabel = changeCategoryLabel
             )
         }
     }
@@ -1076,6 +1098,39 @@ private fun TxnDetailSplitBreakdown(splits: List<SplitItem>, currency: String) {
                         style = PennyWiseText.amountRow,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * "Always put X in Y?" after a category pick on the receipt (upstream #1370):
+ * Remember saves a merchant mapping, Not now drops the offer. Styled as the
+ * screen's other action rows ([WhatWasThisRow]).
+ */
+@Composable
+private fun RememberCategoryRow(text: String, onRemember: () -> Unit, onNotNow: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    GroupedRow(position = ListItemPosition.Single) {
+        IconTile(
+            icon = Iconax.Category2,
+            containerColor = scheme.primaryContainer,
+            contentColor = scheme.onPrimaryContainer,
+            size = Dimensions.Icon.list,
+            glyphSize = Dimensions.Icon.inline
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        ) {
+            Text(text = text, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                FilledTonalButton(onClick = onRemember, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.txn_detail_remember))
+                }
+                TextButton(onClick = onNotNow, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.txn_detail_remember_not_now))
                 }
             }
         }

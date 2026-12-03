@@ -3,6 +3,7 @@ package com.pennywiseai.tracker.presentation.transactions
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -399,10 +401,20 @@ internal fun TxnReceiptChip(
     content: Color = MaterialTheme.colorScheme.onSurface,
     leading: (@Composable RowScope.() -> Unit)? = null,
     singleLine: Boolean = false,
+    /** Makes the chip a button (the category chip opens the picker). */
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
 ) {
     Row(
         modifier = modifier
             .clip(CircleShape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
             .background(container)
             .padding(horizontal = Spacing.smd, vertical = Spacing.xs + Spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,

@@ -81,6 +81,7 @@ import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
 import com.pennywiseai.tracker.ui.components.SETTLED_HOLD_MILLIS
 import com.pennywiseai.tracker.ui.components.SplitItem
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
@@ -212,6 +213,18 @@ fun TransactionDetailScreen(
             try { delay(SETTLED_HOLD_MILLIS) } finally { settled = false }
         }
     }
+
+    // A one-off confirmation from the view model ("Got it, I'll remember").
+    val noticeText = viewModel.notice.collectAsStateWithLifecycle().value?.asString()
+    LaunchedEffect(noticeText) {
+        noticeText?.let {
+            // Launched apart: clearing the notice restarts this effect.
+            scope.launch { snackbarHostState.showSnackbar(it) }
+            viewModel.clearNotice()
+        }
+    }
+    // The receipt's category chip sets the category in place (upstream #1370).
+    var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
 
     // Show error snackbar
     val errorText = errorMessage?.asString()
@@ -346,6 +359,13 @@ fun TransactionDetailScreen(
                             WhatWasThisRow(onClick = { showWhatWasThis = true })
                         }
                     },
+                    // A split row's categories live in the editor's split section.
+                    // Unknown yet (still loading): no action rather than a guess.
+                    onCategoryClick = when (hasSplits) {
+                        true -> ({ viewModel.enterEditMode() })
+                        false -> ({ showCategoryPicker = true })
+                        null -> null
+                    },
                     splitWith = {
                         transaction?.let { SplitSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail) }
                     }
@@ -364,6 +384,23 @@ fun TransactionDetailScreen(
     }
 
     transaction?.let { SplitBillSheet(splitViewModel, it) }
+
+    if (showCategoryPicker) {
+        val categories by viewModel.categories.collectAsStateWithLifecycle()
+        val mostUsed by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
+        transaction?.let { txn ->
+            QuickCategoryPickerSheet(
+                transaction = txn,
+                categories = categories,
+                onCategorySelected = { name ->
+                    showCategoryPicker = false
+                    viewModel.quickUpdateCategory(name)
+                },
+                onDismiss = { showCategoryPicker = false },
+                mostUsed = mostUsed
+            )
+        }
+    }
 
     if (showWhatWasThis) {
         transaction?.let { txn ->
@@ -698,6 +735,7 @@ private fun TransactionDetailContent(
     towardGoals: @Composable () -> Unit = {},
     splitWith: @Composable () -> Unit = {},
     whatWasThis: @Composable () -> Unit = {},
+    onCategoryClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -752,7 +790,8 @@ private fun TransactionDetailContent(
                 accountProfileId = accountProfileId,
                 towardGoals = towardGoals,
                 splitWith = splitWith,
-                whatWasThis = whatWasThis
+                whatWasThis = whatWasThis,
+                onCategoryClick = onCategoryClick
             )
         }
     }
