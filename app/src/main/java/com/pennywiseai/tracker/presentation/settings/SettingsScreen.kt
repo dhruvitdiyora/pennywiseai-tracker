@@ -182,7 +182,8 @@ fun SettingsScreen(
                         contentDescription = stringResource(R.string.settings_back),
                     )
                 },
-                hazeState = hazeState
+                hazeState = hazeState,
+                revealAmountsAction = false, // shows no amounts
             )
         }
     ) { paddingValues ->

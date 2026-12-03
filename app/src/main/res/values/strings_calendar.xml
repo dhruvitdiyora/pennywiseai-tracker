@@ -24,6 +24,8 @@
     <string name="calendar_summary_biggest_value">%1$s · %2$s</string>
     <string name="calendar_summary_none">None</string>
     <string name="calendar_summary_due">Payments due</string>
+    <!-- Under the calendar while the user has hidden amounts: why the days have no shading -->
+    <string name="calendar_amounts_hidden">Amounts hidden</string>
     <!-- %1$s = a month, e.g. "November 2026" -->
     <string name="calendar_empty_headline">Nothing spent or due in %1$s</string>
     <string name="calendar_empty_body">Spending from your bank texts, and the subscriptions, recurring payments and card bills you track, show up here.</string>

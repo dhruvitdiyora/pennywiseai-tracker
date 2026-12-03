@@ -66,6 +66,8 @@ fun PennyWiseScaffold(
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = contentColorFor(containerColor),
+    /** [RevealAmountsAction] first in the bar's actions, while amounts are hidden. */
+    revealAmountsAction: Boolean = true,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val navigation: (@Composable () -> Unit)? = when {
@@ -102,6 +104,7 @@ fun PennyWiseScaffold(
                         Row(verticalAlignment = Alignment.CenterVertically, content = actions)
                     },
                     hazeState = haze,
+                    revealAmountsAction = revealAmountsAction,
                 )
             },
             bottomBar = bottomBar,
@@ -126,7 +129,10 @@ fun PennyWiseScaffold(
             TopAppBar(
                 title = { if (title.isNotEmpty()) Text(title) },
                 navigationIcon = navigation ?: {},
-                actions = actions,
+                actions = {
+                    if (revealAmountsAction) RevealAmountsAction()
+                    actions()
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = if (transparentTopBar) Color.Transparent else MaterialTheme.colorScheme.surface,
                 ),

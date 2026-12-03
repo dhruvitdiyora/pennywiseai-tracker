@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
@@ -103,6 +104,7 @@ import ir.ehsannarmani.compose_charts.LineChart
 import ir.ehsannarmani.compose_charts.models.*
 import kotlinx.coroutines.delay
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.YearMonth
 import com.pennywiseai.tracker.ui.icons.iconax.History as IconaxHistory
 
@@ -114,7 +116,7 @@ fun BudgetGroupsScreen(
     onNavigateToGroupEdit: (Long) -> Unit = {},
     onNavigateToHistory: (Long, Int, Int) -> Unit = { _, _, _ -> },
     onNavigateToDetail: (Long, Int, Int) -> Unit = { _, _, _ -> },
-    onNavigateToCategory: (category: String, yearMonth: String, currency: String) -> Unit = { _, _, _ -> },
+    onNavigateToCategory: (BudgetCategoryRows) -> Unit = {},
     onNavigateToGoal: (Long) -> Unit = {},
     onNavigateToGoalEdit: (Long) -> Unit = {},
     onNavigateToExchangeRates: () -> Unit = {},
@@ -128,6 +130,11 @@ fun BudgetGroupsScreen(
         )
     }
     val uiState by viewModel.uiState.collectAsState()
+    // A new day moves days left on, as Home does.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshDate()
+        onPauseOrDispose { }
+    }
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -250,9 +257,10 @@ fun BudgetGroupsScreen(
                 onNavigateToDetail = { groupId ->
                     onNavigateToDetail(groupId, uiState.selectedYear, uiState.selectedMonth)
                 },
-                onCategoryClick = { category ->
-                    val yearMonth = "%04d-%02d".format(uiState.selectedYear, uiState.selectedMonth)
-                    onNavigateToCategory(category, yearMonth, uiState.currency)
+                onCategoryClick = { spending, category ->
+                    onNavigateToCategory(
+                        spending.categoryRows(category, uiState.summary?.currency ?: uiState.currency, uiState.isUnifiedMode)
+                    )
                 },
                 onAddRate = onNavigateToExchangeRates
             )
@@ -381,7 +389,7 @@ private fun BudgetGroupsContent(
     onMoveGroupDown: (Long) -> Unit,
     onNavigateToHistory: (Long) -> Unit,
     onNavigateToDetail: (Long) -> Unit,
-    onCategoryClick: (String) -> Unit,
+    onCategoryClick: (BudgetGroupSpending, String) -> Unit,
     onAddRate: () -> Unit = {}
 ) {
     val summary = uiState.summary ?: return
@@ -475,7 +483,7 @@ private fun BudgetGroupsContent(
                     onMoveDown = { onMoveGroupDown(groupSpending.group.budget.id) },
                     onViewHistory = { onNavigateToHistory(groupSpending.group.budget.id) },
                     onViewDetails = { onNavigateToDetail(groupSpending.group.budget.id) },
-                    onCategoryClick = onCategoryClick,
+                    onCategoryClick = { onCategoryClick(groupSpending, it) },
                     onAddRate = onAddRate,
                     modifier = Modifier.animateItem()
                 )
@@ -896,6 +904,8 @@ private fun SpendingPaceChart(
         LineChart(
             modifier = Modifier
                 .fillMaxWidth()
+                // Room for a tapped point's popup, which hangs below the point, above the caption.
+                .padding(bottom = Spacing.md)
                 .height(Dimensions.Component.chartCompactHeight),
             data = listOf(
                 Line(
@@ -929,6 +939,11 @@ private fun SpendingPaceChart(
                     color = themeColors.onSurfaceVariant
                 ),
                 contentBuilder = compact
+            ),
+            popupProperties = PopupProperties(
+                textStyle = PennyWiseText.chartLabel.copy(color = themeColors.inverseOnSurface),
+                containerColor = themeColors.inverseSurface,
+                contentBuilder = { CurrencyFormatter.formatCurrency(it.value, currency) }
             ),
             labelHelperProperties = LabelHelperProperties(enabled = false),
             labelProperties = LabelProperties(enabled = false),
@@ -1051,3 +1066,28 @@ private fun BudgetOverflowMenu(
         )
     }
 }
+
+/**
+ * The rows behind a budget's category line: [category] over the days its spend was counted, in
+ * every profile, as a budget isn't kept per profile. With [currencyOnly] only rows written in
+ * [currency], as a budget counts outside unified mode; without it every currency, converted.
+ */
+data class BudgetCategoryRows(
+    val category: String,
+    val start: LocalDate,
+    val end: LocalDate,
+    val currency: String,
+    val currencyOnly: Boolean,
+)
+
+/**
+ * [category]'s line on this card as [BudgetCategoryRows]: the budget's own window, not the list's
+ * This Month, up to the day its spend runs to.
+ */
+internal fun BudgetGroupSpending.categoryRows(category: String, currency: String, unified: Boolean) = BudgetCategoryRows(
+    category = category,
+    start = windowStart,
+    end = minOf(windowEnd, displayedCapDate).coerceAtLeast(windowStart),
+    currency = currency,
+    currencyOnly = !unified,
+)

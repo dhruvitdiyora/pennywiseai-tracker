@@ -116,6 +116,7 @@ fun AiAccessScreen(onNavigateBack: () -> Unit, viewModel: AiAccessViewModel = hi
     fun mmss(seconds: Long) = (seconds / 60).toInt() to (seconds % 60).toInt()
 
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.ai_access_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.ai_access_back),

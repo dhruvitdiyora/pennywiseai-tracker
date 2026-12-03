@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -513,7 +514,7 @@ fun HomeScreen(
                     // Lets the last card scroll fully clear of the floating Add + Sync
                     // stack (which sits above the nav bar), so nothing has to rest
                     // underneath the FABs.
-                    bottom = HomeFabStackClearance
+                    bottom = homeListBottomPadding(paddingValues.calculateBottomPadding())
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
@@ -1136,7 +1137,7 @@ fun HomeScreen(
             // the large primary Add FAB. Home's Recent rows end in an amount, so the
             // stack follows the other lists' strict rule: it shows only where nothing
             // sits under it - at the end, where the list's bottom padding
-            // (HomeFabStackClearance) leaves the band empty, or on a short list -
+            // (homeListBottomPadding) leaves the band empty, or on a short list -
             // never resting on a row's trailing figure, not even at the top.
             val showFabStack by rememberFabStackVisible(lazyListState, overRows = false)
             AnimatedVisibility(
@@ -1145,7 +1146,7 @@ fun HomeScreen(
                     .align(Alignment.BottomEnd)
                     .padding(
                         end = Dimensions.Padding.content,
-                        bottom = Dimensions.Component.fabBottomInset
+                        bottom = homeFabStackBottomPadding(paddingValues.calculateBottomPadding())
                     ),
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut()
@@ -2182,13 +2183,22 @@ private val HomeFabStackGap = Spacing.smd
 private const val BANNER_FADE_FRACTION = 0.5f
 
 /**
+ * How far the FAB stack stands above the bottom edge: clear of the system bar and the
+ * nav bar over it.
+ */
+internal fun homeFabStackBottomPadding(systemBarBottom: Dp): Dp = systemBarBottom + Dimensions.Component.fabBottomInset
+
+/** Height of the FAB stack: the Add FAB, the gap and the Sync FAB above it. */
+internal val HomeFabStackHeight = Dimensions.Component.fab + HomeFabStackGap + Dimensions.Component.iconButton
+
+/**
  * Bottom content padding for Home's list: the whole floating FAB stack (its
  * inset above the nav bar, the Add FAB, the gap and the Sync FAB) plus a
  * breathing gap, so the last card can scroll fully clear of both FABs.
+ * [systemBarBottom] is the Scaffold's bottom inset (the system nav bar).
  * Derived from the same tokens the stack is laid out with, so the two can't
  * drift apart again (the generic fabScrollClearance assumed a single FAB and
  * left the Goals card's figure under the Sync button).
  */
-private val HomeFabStackClearance = Dimensions.Component.fabBottomInset +
-    Dimensions.Component.fab + HomeFabStackGap + Dimensions.Component.iconButton +
-    Spacing.Layout.scrollBottomPadding
+internal fun homeListBottomPadding(systemBarBottom: Dp): Dp =
+    homeFabStackBottomPadding(systemBarBottom) + HomeFabStackHeight + Spacing.Layout.scrollBottomPadding

@@ -12,6 +12,7 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.TransactionWithSplits
 import com.pennywiseai.tracker.data.preferences.BudgetPreferences
+import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.presentation.budgetgroups.historyBudgetTotal
 import com.pennywiseai.tracker.presentation.budgetgroups.historyHeaderWindows
 import io.mockk.coEvery
@@ -68,7 +69,7 @@ class BudgetHistoryCycleTest {
             coEvery { getBudgetCycleStartDay() } returns 1
         }
         val categories = mockk<CategoryDao> { coEvery { getAllCategoriesList() } returns emptyList() }
-        BudgetGroupRepository(budgetDao, splitDao, prefs, categories)
+        BudgetGroupRepository(budgetDao, splitDao, prefs, categories, mockk<IgnoredAccountsStore> { every { keysFlow } returns flowOf(emptySet()) }, mockk(), mockk())
     }
 
     private fun history(month: Int, today: LocalDate) =
@@ -99,6 +100,14 @@ class BudgetHistoryCycleTest {
         val header = historyHeaderWindows(group.budget, november)
         assertEquals(0, BigDecimal("30").compareTo(header.sumOf { it.spent }))
         assertEquals(0, BigDecimal("100").compareTo(historyBudgetTotal(group.budget, header)))
+    }
+
+    @Test
+    fun `an ended cycle is frozen as of its own end, not the month end`() {
+        val today = LocalDate.of(2026, 11, 20)
+
+        assertEquals(LocalDate.of(2026, 11, 4), history(11, today)[0].capDate)
+        assertEquals(LocalDate.of(2026, 10, 4), history(10, today).single().capDate)
     }
 
     @Test

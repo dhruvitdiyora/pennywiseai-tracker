@@ -101,8 +101,10 @@ class BudgetHistoryViewModel @Inject constructor(
         val yearMonth = _uiState.value.yearMonth
         val startDay = userPreferencesRepository.getBudgetCycleStartDay()
         val baseCurrency = userPreferencesRepository.baseCurrency.first()
-        val displayCurrency = baseCurrency
-        convert = if (userPreferencesRepository.unifiedCurrencyMode.first()) {
+        val unified = userPreferencesRepository.unifiedCurrencyMode.first()
+        // Unified mode shows the display currency, as the Budgets card does.
+        val displayCurrency = if (unified) userPreferencesRepository.displayCurrency.first() else baseCurrency
+        convert = if (unified) {
             { fromCurrency, amount -> currencyConversionService.convertAmountOrNull(amount, fromCurrency, displayCurrency) }
         } else null
         // The active group carries the effective limit, which includes
@@ -113,13 +115,16 @@ class BudgetHistoryViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoading = false)
             return
         }
-        val windowBudgetAmount = groupWithCategories?.totalBudgetAmount ?: budget.limitAmount
+        // The limit is stored in the base currency; no rate counts as 0, as on the card.
+        val storedLimit = groupWithCategories?.totalBudgetAmount ?: budget.limitAmount
+        val windowBudgetAmount = convert?.let { it(baseCurrency, storedLimit) ?: BigDecimal.ZERO } ?: storedLimit
         val history = budgetGroupRepository.getBudgetHistoryForMonth(
             budget = budget,
             year = yearMonth.year,
             month = yearMonth.monthValue,
             currency = displayCurrency,
-            convert = convert
+            convert = convert,
+            baseCurrency = baseCurrency
         )
         val headerHistory = historyHeaderWindows(budget, history)
         val totalSpent = headerHistory.fold(BigDecimal.ZERO) { acc, w -> acc + w.spent }
@@ -138,7 +143,7 @@ class BudgetHistoryViewModel @Inject constructor(
         val monthEnd = yearMonth.atEndOfMonth()
         val displayedCap = if (isCurrentMonth &&
             !today.isBefore(displayedWindow.start) && !today.isAfter(displayedWindow.end)
-        ) today else monthEnd
+        ) today else minOf(monthEnd, displayedWindow.end)
         val displayedIsLive = isCurrentMonth &&
             !today.isBefore(displayedWindow.start) && !today.isAfter(displayedWindow.end)
 
@@ -181,7 +186,8 @@ class BudgetHistoryViewModel @Inject constructor(
                 budget = budget,
                 window = window,
                 currency = currency,
-                convert = convert
+                convert = convert,
+                baseCurrency = _uiState.value.baseCurrency
             )
             ensureActive()
             _uiState.value = _uiState.value.copy(
@@ -219,7 +225,7 @@ internal fun historyHeaderWindows(budget: BudgetEntity, history: List<PastWindow
 
 /**
  * The month's budget on the Budget History header: the base limit for each window
- * ([windowBudgetAmount], which includes category-funded budgets), plus what the
+ * ([windowBudgetAmount], in the history's currency; includes category-funded budgets), plus what the
  * month's first window carried in from before the month. A later window's carry is
  * an earlier window's leftover (or overspend) of this same month, already counted
  * in that window's limit, so adding it again would count it twice.

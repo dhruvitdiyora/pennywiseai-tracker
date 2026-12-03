@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +53,7 @@ import com.pennywiseai.tracker.ui.effects.LocalBlurEffects
 import com.pennywiseai.tracker.ui.effects.frostedBlur
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 
@@ -78,8 +81,24 @@ fun CustomTitleTopAppBar(
      * switcher): the scrim would fade that header, so the screen fades its own list.
      */
     contentScrim: Boolean = true,
+    /** [RevealAmountsAction] first in the actions. Home has its own eye. */
+    revealAmountsAction: Boolean = !isHomeScreen,
 ) {
     val collapsedFraction = scrollBehaviorLarge.state.collapsedFraction
+    val actions: @Composable () -> Unit = {
+        if (revealAmountsAction && AmountPrivacy.hidden) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RevealAmountsAction()
+                // With no action of its own, the eye still ends on the screen gutter.
+                Row(
+                    modifier = Modifier.widthIn(min = Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) { actionContent() }
+            }
+        } else {
+            actionContent()
+        }
+    }
 
     // LargeTopAppBar — only when we have a separate large behavior
     if (scrollBehaviorLarge != scrollBehaviorSmall) {
@@ -90,7 +109,7 @@ fun CustomTitleTopAppBar(
             isHomeScreen = isHomeScreen,
             hasBackButton = hasBackButton,
             collapsedFraction = collapsedFraction,
-            actionContent = actionContent,
+            actionContent = actions,
             navigationContent = navigationContent,
             extraInfoCard = extraInfoCard,
             hazeState = hazeState,
@@ -106,7 +125,7 @@ fun CustomTitleTopAppBar(
         subtitle = subtitle,
         isHomeScreen = isHomeScreen,
         hasBackButton = hasBackButton,
-        actionContent = actionContent,
+        actionContent = actions,
         navigationContent = navigationContent,
         userName = userName,
         profileImageUri = profileImageUri,
@@ -224,7 +243,7 @@ private fun LargerTopAppBar(
             .windowInsetsPadding(WindowInsets.statusBars)
             // Gone by half-collapse so the large title never lingers over the
             // first row while the compact bar fades in.
-            .alpha((1f - collapsedFraction * 2f).coerceIn(0f, 1f))
+            .alpha(CollapsingTitleFade.expanded(collapsedFraction))
     )
 }
 
@@ -333,6 +352,8 @@ private fun RegularTopAppBar(
                 // One line with a gap either side. A long title between two actions
                 // ("Transaction Details" beside Edit and ⋯) first shrinks a step or two
                 // to fit, and only ellipsizes past that.
+                // Shows only once the large title has faded out, so the two never overlap.
+                val titleModifier = Modifier.graphicsLayer { alpha = CollapsingTitleFade.collapsed(collapsedFraction) }
                 val barTitle: @Composable () -> Unit = {
                     Text(
                         text = title,
@@ -344,7 +365,7 @@ private fun RegularTopAppBar(
                             minFontSize = MaterialTheme.typography.titleSmall.fontSize,
                             maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
                         ),
-                        modifier = Modifier.padding(horizontal = Spacing.sm),
+                        modifier = titleModifier.padding(horizontal = Spacing.sm),
                     )
                 }
                 if (subtitle == null) {
@@ -363,7 +384,7 @@ private fun RegularTopAppBar(
                     TopAppBar(
                         title = barTitle,
                         subtitle = {
-                            Text(text = subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(text = subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = titleModifier)
                         },
                         titleHorizontalAlignment = Alignment.CenterHorizontally,
                         colors = barColors,
@@ -377,6 +398,22 @@ private fun RegularTopAppBar(
             }
         }
     }
+}
+
+/**
+ * How the large and the collapsed title hand over while the bar collapses. The two bars are
+ * stacked: the large one is gone by [HANDOFF] and the compact one's title starts there, a
+ * fade-through, so at most one title is ever visible. The compact bar's chrome (back arrow,
+ * actions) keeps its own fade.
+ */
+internal object CollapsingTitleFade {
+    const val HANDOFF = 0.5f
+
+    /** Alpha for the large bar at [collapsedFraction]: 1 when expanded, 0 from [HANDOFF]. */
+    fun expanded(collapsedFraction: Float): Float = (1f - collapsedFraction / HANDOFF).coerceIn(0f, 1f)
+
+    /** Extra alpha for the collapsed bar's title: 0 up to [HANDOFF], 1 when collapsed. */
+    fun collapsed(collapsedFraction: Float): Float = ((collapsedFraction - HANDOFF) / (1f - HANDOFF)).coerceIn(0f, 1f)
 }
 
 /** Home's start-aligned title: avatar plus the user's name. */

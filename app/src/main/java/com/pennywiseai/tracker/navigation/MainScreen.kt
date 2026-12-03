@@ -123,6 +123,17 @@ internal fun transactionsFor(rows: com.pennywiseai.tracker.presentation.home.Hom
     profileId = rows.profileId,
 )
 
+/** The list behind a budget's category line: its category, its days, its currency, every profile. */
+internal fun transactionsFor(rows: com.pennywiseai.tracker.presentation.budgetgroups.BudgetCategoryRows) = TransactionsWithFilter(
+    category = rows.category,
+    period = TimePeriod.CUSTOM.name,
+    currency = rows.currency,
+    startDate = rows.start.toEpochDay(),
+    endDate = rows.end.toEpochDay(),
+    currencyOnly = rows.currencyOnly,
+    allProfiles = true,
+)
+
 /** Pops this stack back to its first screen, which becomes [root]. */
 private fun NavBackStack<NavKey>.resetTo(root: NavKey) {
     subList(1, size).clear()

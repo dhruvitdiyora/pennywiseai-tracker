@@ -91,7 +91,7 @@ class BudgetMatchingTransactionsTest {
     }
 
     @Test
-    fun nativeTrackingAllMirrorsExistingCreditLoanAndRefundBehavior() = runTest {
+    fun trackingAllCountsCreditAndRefundButNotLoans() = runTest {
         val rows = listOf(
             transaction(id = 9, type = TransactionType.CREDIT),
             transaction(id = 10, type = TransactionType.EXPENSE, loanId = 2),
@@ -105,11 +105,11 @@ class BudgetMatchingTransactionsTest {
 
         val result = matchingTransactionsForBudget(allExpensesGroup(), rows)
 
-        assertEquals(listOf(9L, 10L, 11L), result.map { it.transaction.id })
+        assertEquals(listOf(9L, 11L), result.map { it.transaction.id })
     }
 
     @Test
-    fun unifiedTrackingAllMirrorsExistingExpenseInvestmentOnlyBehavior() = runTest {
+    fun trackingAllCountsCardSpendButNotInvestments() = runTest {
         val rows = listOf(
             transaction(id = 12, type = TransactionType.EXPENSE),
             transaction(id = 13, type = TransactionType.INVESTMENT),
@@ -120,10 +120,9 @@ class BudgetMatchingTransactionsTest {
         val result = matchingTransactionsForBudget(
             group = allExpensesGroup(),
             transactions = rows,
-            nativeTrackingAllSemantics = false,
         )
 
-        assertEquals(listOf(12L, 13L), result.map { it.transaction.id })
+        assertEquals(listOf(12L, 14L), result.map { it.transaction.id })
     }
 
     @Test
@@ -134,7 +133,6 @@ class BudgetMatchingTransactionsTest {
             group = categoryGroup("Food"),
             transactions = listOf(row),
             canRepresentAmount = { currency, _ -> currency != "USD" },
-            nativeTrackingAllSemantics = false,
         )
 
         assertEquals(emptyList<Long>(), result.map { it.transaction.id })

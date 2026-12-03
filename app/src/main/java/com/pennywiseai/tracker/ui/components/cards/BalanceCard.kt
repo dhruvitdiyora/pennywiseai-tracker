@@ -232,7 +232,8 @@ fun BalanceCard(
                                 modifier = Modifier.padding(start = Spacing.xs),
                             )
                             AnimatedCurrencyText(
-                                text = if (isBalanceHidden) nameAbbreviation else netWorthText,
+                                // The app-wide switch can land a frame first: no mask before the name.
+                                text = if (isBalanceHidden || AmountPrivacy.hidden) nameAbbreviation else netWorthText,
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -1360,7 +1361,9 @@ private fun SummaryItem(
 }
 
 /** Masked stand-in for any amount while balances are hidden. */
-private const val MASK = "••••••"
+// The formatter's own mask: the app-wide switch can land a frame before Home's
+// isBalanceHidden, and a second, longer mask would flash in between.
+private const val MASK = AmountPrivacy.MASK
 
 /** Cashiro's 180dp chart block minus its label rows: the plotted area. */
 private val TREND_CANVAS_HEIGHT = 120.dp

@@ -93,6 +93,7 @@ fun SmsCheckupScreen(
     ) { permissionViewModel.refreshNotificationAccess() }
 
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.sms_checkup_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.settings_back)

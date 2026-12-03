@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -98,6 +99,9 @@ fun OnboardingRefreshLayout(
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
         PackageManager.PERMISSION_GRANTED
 
+    // Onboarding is a single back-stack entry, so without this system Back on any step
+    // finished the activity instead of returning to the previous step.
+    BackHandler(enabled = uiState.canGoBack) { viewModel.goToPreviousStep() }
     PennyWiseScaffold(
         customTopBar = {
             OnboardingProgressBar(current = uiState.currentStep, reducedMotion = reducedMotion)
@@ -296,7 +300,6 @@ private fun OnboardingBottomBar(
     onRequestPermissions: () -> Unit,
     smsBlocked: Boolean = false,
 ) {
-    val canGoBack = uiState.currentStep != OnBoardingStep.WELCOME && !uiState.isScanning
     val primary = primaryActionFor(uiState, onNext, onStartScan, onRequestPermissions, smsBlocked)
     Column(
         modifier = Modifier
@@ -312,7 +315,7 @@ private fun OnboardingBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.smd)
             ) {
-                if (canGoBack) {
+                if (uiState.canGoBack) {
                     OnboardingBackButton(onClick = onBack)
                 }
                 FirstRunPrimaryButton(

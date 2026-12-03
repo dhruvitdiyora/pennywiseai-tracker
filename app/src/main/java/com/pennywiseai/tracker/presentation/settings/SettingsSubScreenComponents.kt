@@ -99,6 +99,8 @@ internal fun SettingsSubScreen(
                     )
                 },
                 hazeState = hazeState,
+                // Settings pages show no amounts.
+                revealAmountsAction = false,
             )
         },
     ) { paddingValues ->

@@ -83,6 +83,7 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.CurrencyUtils
@@ -366,8 +367,10 @@ private fun DayCell(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val fill = dayFill(level)
-    val ink = if (level == 0) colors.onSurface else calendarDayInk(fill.compositeOver(colors.surfaceContainerLow))
+    // Amounts hidden: a shade would still tell which day cost the most.
+    val shade = if (AmountPrivacy.hidden) 0 else level
+    val fill = dayFill(shade)
+    val ink = if (shade == 0) colors.onSurface else calendarDayInk(fill.compositeOver(colors.surfaceContainerLow))
     val hasDue = day?.planned?.isNotEmpty() == true
     val description = dayDescription(date, day)
     val todayLabel = stringResource(R.string.calendar_day_today)
@@ -493,6 +496,14 @@ private fun Legend() {
             }
             Text(
                 stringResource(R.string.calendar_legend_more),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // The days go unshaded while amounts are hidden; say so, or the grid looks broken.
+        if (AmountPrivacy.hidden) {
+            Text(
+                stringResource(R.string.calendar_amounts_hidden),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

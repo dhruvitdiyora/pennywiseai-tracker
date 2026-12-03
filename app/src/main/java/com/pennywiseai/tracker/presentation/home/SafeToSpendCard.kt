@@ -80,6 +80,9 @@ fun SafeToSpendCard(
     hazeState: HazeState? = null,
 ) {
     val primary = state.primary
+    // The app-wide switch can land a frame before Home's: mask the whole card then too,
+    // not each amount inside its lines.
+    val hidden = isBalanceHidden || AmountPrivacy.hidden
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -96,7 +99,7 @@ fun SafeToSpendCard(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
-            if (isBalanceHidden) {
+            if (hidden) {
                 Text(
                     text = stringResource(R.string.safe_to_spend_tap_to_show),
                     style = MaterialTheme.typography.labelLarge,
@@ -114,13 +117,13 @@ fun SafeToSpendCard(
         Spacer(Modifier.height(Spacing.xs))
         // Shrinks to fit a long figure instead of wrapping it.
         AmountText(
-            text = if (isBalanceHidden) AmountPrivacy.MASK else primary.formatAmount(),
+            text = if (hidden) AmountPrivacy.MASK else primary.formatAmount(),
             style = PennyWiseText.amountLarge,
             fontWeight = FontWeight.Bold,
-            color = if (!isBalanceHidden && primary.amount.signum() < 0) MaterialTheme.colorScheme.error
+            color = if (!hidden && primary.amount.signum() < 0) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurface
         )
-        if (isBalanceHidden) return@GlassCard
+        if (hidden) return@GlassCard
 
         val dueBefore = state.periodEnd.plusDays(1).format(SHORT_DATE)
         Spacer(Modifier.height(Spacing.xs))

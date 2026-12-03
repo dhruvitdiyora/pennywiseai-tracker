@@ -71,6 +71,7 @@ fun AchievementsScreen(
     val locked = list.orEmpty().filterNot { it.earned }
 
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.achievements_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.achievements_back),

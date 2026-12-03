@@ -49,6 +49,7 @@ import com.pennywiseai.tracker.utils.startFirstAvailable
 @Composable
 fun BackgroundAccessScreen(onNavigateBack: () -> Unit) {
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.background_access_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.settings_back)

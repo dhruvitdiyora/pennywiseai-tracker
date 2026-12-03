@@ -86,6 +86,7 @@ fun WebhooksScreen(onNavigateBack: () -> Unit, viewModel: WebhooksViewModel = hi
         else -> stringResource(R.string.webhooks_title)
     }
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = title,
         onNavigateBack = back,
         backContentDescription = stringResource(R.string.webhooks_back),

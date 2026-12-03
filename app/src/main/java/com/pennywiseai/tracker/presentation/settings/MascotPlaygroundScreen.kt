@@ -100,6 +100,7 @@ fun MascotPlaygroundScreen(
     if (range != null) lastRange[0] = range
 
     PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.mascot_playground_title),
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.mascot_playground_back),
