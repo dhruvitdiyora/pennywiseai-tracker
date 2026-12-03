@@ -28,6 +28,7 @@ import com.pennywiseai.tracker.domain.goals.percent
 import com.pennywiseai.tracker.domain.goals.ratioOf
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 
@@ -73,6 +74,13 @@ fun GoalRing(
         snapshotFlow { currentSaved > from && animated == currentTarget }.first { it }
         emphasis.animateTo(0f, settleSpec)
         currentOnSettled()
+    }
+
+    // Hidden amounts hide the ring too: its fill gives the saved share away (upstream #1370).
+    // The space stays, so the card around it doesn't jump.
+    if (AmountPrivacy.hidden) {
+        Box(modifier.size(size))
+        return
     }
 
     val track = MaterialTheme.colorScheme.surfaceContainerHighest

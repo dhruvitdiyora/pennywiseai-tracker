@@ -626,6 +626,8 @@ fun HomeScreen(
                 for ((index, section) in visibleSections.withIndex()) {
                     val delayMs = 50L * (index + 1)
                     when (section) {
+                        // Upstream's shortcut row; drawn in the follow-up commit.
+                        HomeSection.SHORTCUTS -> Unit
                         HomeSection.SAFE_TO_SPEND -> {
                             // Only once there's a spendable account with a balance.
                             safeToSpend?.let { state ->

@@ -166,7 +166,7 @@ fun AnalyticsScreen(
         onNavigateToTransactions(
             group.copy(
                 category = group.category ?: categoryFilter,
-                type = transactionTypeFilter.takeIf { it.inTransactionsList }?.name,
+                type = transactionTypeFilter.name,
                 period = selectedPeriod.name,
                 currency = selectedCurrency,
                 startDateEpochDay = navStartEpochDay,

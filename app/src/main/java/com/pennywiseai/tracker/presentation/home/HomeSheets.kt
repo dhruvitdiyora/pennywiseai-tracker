@@ -197,6 +197,7 @@ internal fun EditHomeSectionsSheet(
 @StringRes
 private fun HomeSection.titleRes(): Int = when (this) {
     HomeSection.SAFE_TO_SPEND -> R.string.home_section_safe_to_spend
+    HomeSection.SHORTCUTS -> R.string.home_section_shortcuts
     HomeSection.BUDGETS -> R.string.home_section_budgets
     HomeSection.UNSORTED -> R.string.home_section_unsorted
     HomeSection.INSIGHTS -> R.string.home_section_insights

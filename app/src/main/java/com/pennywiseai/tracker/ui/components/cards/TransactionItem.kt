@@ -64,6 +64,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.*
+import com.pennywiseai.tracker.ui.icons.isValidCategoryOverride
 import com.pennywiseai.tracker.ui.theme.spending
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -161,15 +162,20 @@ fun TransactionItem(
     }
 
     val description = transaction.description?.takeIf { it.isNotBlank() }?.let(CurrencyFormatter::maskAmountsIn)
-    val categoryText = categoryLabel(transaction.category)
     val resources = LocalContext.current.resources
+    // A row still needing a category says so (upstream #1370), Others included: it's
+    // the set Home's "Needs a category" count walks.
+    val unsorted = isUnsortedCategory(transaction.category)
+    val categoryText = if (unsorted) {
+        resources.getString(R.string.home_section_unsorted)
+    } else {
+        categoryLabel(transaction.category)
+    }
     val transferTitle = remember(transaction, accountAliases) {
         transferTitleOverride(transaction, resources, accountAliases)
     }
     // The part of a split row shown in a category-filtered list (#1192), named first.
     val splitLabel = splitShare?.let { stringResource(R.string.txn_item_tag_split_of, transaction.formatAmount()) }
-    val hasCategory = transaction.category.isNotBlank() &&
-        !transaction.category.equals("Uncategorized", ignoreCase = true)
     val creditLabel = stringResource(R.string.txn_item_tag_credit)
     val transferLabel = stringResource(R.string.txn_item_tag_transfer)
     val investmentLabel = stringResource(R.string.txn_item_tag_investment)
@@ -200,7 +206,7 @@ fun TransactionItem(
     val subtitle = buildList {
         splitLabel?.let(::add)
         add(dateTimeText)
-        if (hasCategory) add(categoryText)
+        add(categoryText)
         typeLabel?.let(::add)
         if (transaction.isRecurring) add(recurringLabel)
         if (isEffectivelyBusiness) add(businessLabel)
@@ -306,7 +312,7 @@ fun TransactionItem(
                         textColor = dateChipTextColor,
                         icon = if (showDate) Iconax.Calendar else Iconax.Clock,
                     )
-                    if (hasCategory) {
+                    run {
                         Text(
                             text = "•",
                             style = MaterialTheme.typography.labelSmall,
@@ -316,7 +322,7 @@ fun TransactionItem(
                         )
                         // A grey category colour ("Others") only dulled the text: such a
                         // chip takes the date chip's neutral look, which reads clearly.
-                        val neutralCategory = maxOf(categoryColor.red, categoryColor.green, categoryColor.blue) -
+                        val neutralCategory = unsorted || maxOf(categoryColor.red, categoryColor.green, categoryColor.blue) -
                             minOf(categoryColor.red, categoryColor.green, categoryColor.blue) < GREY_CHROMA
                         SubtitleTag(
                             text = categoryText,
@@ -540,3 +546,14 @@ private fun transferTitleOverride(
 
 /** Cashiro's Home row insets (`ListItem`: 16dp horizontal, 12dp vertical). */
 private val DenseRowPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.smd)
+
+/**
+ * Whether the row still needs a category: blank, the legacy "Uncategorized" sentinel
+ * ([isValidCategoryOverride]), or Others, where SMS rows land when nothing matched.
+ * Others is the set Home's "Needs a category" count walks, so the row says the same
+ * (upstream #1370).
+ * ponytail: matches Others by its built-in name; a user who renamed Others keeps the
+ * count on Home but not this label.
+ */
+fun isUnsortedCategory(category: String): Boolean =
+    !category.isValidCategoryOverride() || category.equals("Others", ignoreCase = true)

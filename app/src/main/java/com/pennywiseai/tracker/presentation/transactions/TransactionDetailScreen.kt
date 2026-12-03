@@ -328,7 +328,7 @@ fun TransactionDetailScreen(
                     convertedAmount = convertedAmount,
                     splits = splits,
                     showSplitEditor = showSplitEditor,
-                    hasSplits = hasSplits,
+                    hasSplits = hasSplits == true,
                     loan = loan,
                     onNavigateToLoanDetail = onNavigateToLoanDetail,
                     onUnmarkLoanClick = {

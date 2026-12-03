@@ -111,6 +111,18 @@ internal fun transactionsFor(link: ChatLink) = Transactions(
     profileId = link.profileId,
 )
 
+/** The list behind a Home figure: its type, its days, its profile, and its currency. */
+internal fun transactionsFor(rows: com.pennywiseai.tracker.presentation.home.HomeFigureRows) = Transactions(
+    type = rows.type.takeIf { it != com.pennywiseai.tracker.domain.model.TransactionTypeFilter.ALL }?.name,
+    period = TimePeriod.CUSTOM.name,
+    currency = rows.currency,
+    startDate = rows.start.toEpochDay(),
+    endDate = rows.end.toEpochDay(),
+    currencyOnly = rows.currencyOnly,
+    profilePinned = true,
+    profileId = rows.profileId,
+)
+
 /** Pops this stack back to its first screen, which becomes [root]. */
 private fun NavBackStack<NavKey>.resetTo(root: NavKey) {
     subList(1, size).clear()
@@ -331,7 +343,7 @@ fun MainScreen(
                     openRoot(Achievements)
                 },
                 onNavigateToSubscriptions = {
-                    open(tab, Subscriptions)
+                    open(tab, Subscriptions())
                 },
                 onNavigateToBudgets = {
                     openRoot(BudgetGroups())
@@ -466,7 +478,7 @@ fun MainScreen(
                             is ChatLink -> open(tab, transactionsFor(link))
                             is PlanLink -> when (link.plan) {
                                 PlanLink.Plan.BUDGETS -> openRoot(BudgetGroups())
-                                PlanLink.Plan.BILLS -> open(tab, Subscriptions)
+                                PlanLink.Plan.BILLS -> open(tab, Subscriptions())
                             }
                         }
                     }

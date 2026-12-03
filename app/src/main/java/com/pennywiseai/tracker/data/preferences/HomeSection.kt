@@ -2,15 +2,15 @@ package com.pennywiseai.tracker.data.preferences
 
 /**
  * The toggleable / reorderable sections of the Home screen (#770). Declaration
- * order is the default display order: decisions first (what can I spend, am I
- * over budget, what still needs a category, did the app catch my spending),
- * reference detail last. The fixed header (balance card) is deliberately not here.
- *
- * [visibleByDefault] false: a new user and an existing layout both get the section
- * hidden, for the user to turn on in Home's section settings.
+ * order is where a section new to a saved layout is inserted; the default display
+ * order for a blank layout is [HomeSectionLayout.DEFAULT]. The fixed header (balance
+ * card) is deliberately not here. Shortcuts sit right under it, so upgraders get the
+ * row there too.
+ * Sections with [visibleByDefault] set to false start hidden until enabled in Edit home.
  */
 enum class HomeSection(val label: String, val visibleByDefault: Boolean = true) {
     SAFE_TO_SPEND("Safe to spend"),
+    SHORTCUTS("Shortcuts"),
     BUDGETS("Budgets"),
     UNSORTED("Needs a category"),
     INSIGHTS("Insights", visibleByDefault = false),
@@ -33,13 +33,14 @@ enum class HomeSection(val label: String, val visibleByDefault: Boolean = true) 
 object HomeSectionLayout {
     /**
      * Order for installs with no saved layout (Cashiro's, this fork): recent
-     * transactions right after the summary card, then goals, accounts and
+     * transactions right after the summary card and upstream's shortcut row, then goals, accounts and
      * subscriptions, then the rest. Upstream's "needs a category" card stays near
      * the top. Only affects a blank preference: a stored layout decodes as saved,
      * and a section new to it is inserted at its declaration position.
      */
     val DEFAULT: List<Pair<HomeSection, Boolean>> = listOf(
         HomeSection.SAFE_TO_SPEND,
+        HomeSection.SHORTCUTS,
         HomeSection.UNSORTED,
         HomeSection.RECENT_TRANSACTIONS,
         HomeSection.GOALS,
@@ -55,13 +56,29 @@ object HomeSectionLayout {
         check(order.size == HomeSection.entries.size) { "HomeSectionLayout.DEFAULT must list every section" }
     }
 
+    /**
+     * What a brand-new install starts with: [DEFAULT] minus the Activity heatmap, which
+     * Insights already draws. Only ever written by [seedForFreshInstall]; an existing,
+     * restored or absent-on-upgrade layout keeps decoding to [DEFAULT].
+     */
+    val FRESH_INSTALL: List<Pair<HomeSection, Boolean>> = withVisibility(DEFAULT, HomeSection.ACTIVITY, false)
+
+    /**
+     * The value to store when onboarding finishes on a fresh install, or null to leave
+     * [stored] alone. Only an absent value is seeded: anything stored (even blank) is the
+     * user's or a restore's, and is never overwritten.
+     */
+    fun seedForFreshInstall(stored: String?): String? = if (stored == null) encode(FRESH_INSTALL) else null
+
     fun encode(layout: List<Pair<HomeSection, Boolean>>): String =
         layout.joinToString(",") { (section, visible) -> (if (visible) "" else "!") + section.name }
 
     /**
      * Unknown names are dropped; enum values absent from the string are inserted
-     * at their default position (clamped to the end) and visibility, so a section
-     * added in a later version shows up where, and as, a new user would see it.
+     * at their default position (clamped to the end) and visibility, so a section added
+     * in a later version shows up where a new user would see it. Upstream's move of a
+     * never-reordered layout to its regrouped order is left out: this fork keeps
+     * Cashiro's order.
      */
     fun decode(raw: String?): List<Pair<HomeSection, Boolean>> {
         if (raw.isNullOrBlank()) return DEFAULT

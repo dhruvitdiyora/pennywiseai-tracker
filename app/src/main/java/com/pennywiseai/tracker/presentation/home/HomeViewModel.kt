@@ -3,6 +3,8 @@ package com.pennywiseai.tracker.presentation.home
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.data.preferences.HomeSectionLayout
+import com.pennywiseai.tracker.data.preferences.HomeShortcut
+import com.pennywiseai.tracker.data.preferences.HomeShortcutLayout
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
@@ -166,6 +168,21 @@ class HomeViewModel @Inject constructor(
     // SMS scanning work progress tracking
     private val _smsScanWorkInfo = MutableStateFlow<WorkInfo?>(null)
     val smsScanWorkInfo: StateFlow<WorkInfo?> = _smsScanWorkInfo.asStateFlow()
+
+    /** When SMS were last read (epoch ms), for Home's status line; null if never. */
+    val lastScanAt: StateFlow<Long?> = userPreferencesRepository.getLastScanTimestamp()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Home's shortcut row, in order (upstream #1370). */
+    val homeShortcuts: StateFlow<List<HomeShortcut>> =
+        userPreferencesRepository.homeShortcuts
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeShortcutLayout.DEFAULT)
+
+    fun toggleHomeShortcut(shortcut: HomeShortcut) {
+        viewModelScope.launch {
+            userPreferencesRepository.updateHomeShortcuts { HomeShortcutLayout.toggle(it, shortcut) }
+        }
+    }
 
     /**
      * Groups for the Home "Groups" section (#664). Groups were only reachable

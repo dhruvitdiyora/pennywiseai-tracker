@@ -25,9 +25,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddScreen(
     viewModel: AddViewModel = hiltViewModel(),
+    // Bills' "+" opens the Subscription form directly (upstream #1370).
+    initialForm: com.pennywiseai.tracker.navigation.AddForm = com.pennywiseai.tracker.navigation.AddForm.TRANSACTION,
     onNavigateBack: () -> Unit = {}
 ) {
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pagerState = rememberPagerState(
+        initialPage = if (initialForm == com.pennywiseai.tracker.navigation.AddForm.SUBSCRIPTION) 1 else 0,
+        pageCount = { 2 }
+    )
     val coroutineScope = rememberCoroutineScope()
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()

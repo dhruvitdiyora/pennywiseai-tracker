@@ -251,7 +251,7 @@ internal fun PlanningPage(
             iconTint = pink_dark,
             title = stringResource(R.string.subscriptions_title),
             subtitle = stringResource(R.string.settings_subscriptions_subtitle),
-            onClick = { onNavigate(Subscriptions) },
+            onClick = { onNavigate(Subscriptions()) },
             position = ListItemPosition.Middle
         )
         SettingsNavItem(
