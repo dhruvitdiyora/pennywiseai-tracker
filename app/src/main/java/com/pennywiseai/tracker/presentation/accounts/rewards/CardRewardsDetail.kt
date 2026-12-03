@@ -257,6 +257,8 @@ private fun SettingsPill(onClick: () -> Unit) {
         onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = Dimensions.Alpha.divider),
+        // A see-through fill has no matching content colour, so it must be named.
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.xs + Spacing.xxs),
