@@ -375,7 +375,9 @@ fun AnalyticsScreen(
                         currency = uiState.currency,
                         isLoading = uiState.isLoading,
                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
-                        forecast = uiState.forecast
+                        forecast = uiState.forecast,
+                        history = uiState.periodHistory,
+                        typeFilter = uiState.typeFilter
                     )
                 }
             }

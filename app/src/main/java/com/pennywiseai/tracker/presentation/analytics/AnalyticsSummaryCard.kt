@@ -53,7 +53,11 @@ fun AnalyticsSummaryCard(
     currency: String,
     isLoading: Boolean = false,
     forecast: SpendForecast? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // The selected period and the five before it (upstream #1370); null for All time and custom.
+    history: PeriodHistory? = null,
+    typeFilter: com.pennywiseai.tracker.domain.model.TransactionTypeFilter =
+        com.pennywiseai.tracker.domain.model.TransactionTypeFilter.EXPENSE,
 ) {
     // Animate alpha on load: 0 → 1
     var visible by remember { mutableStateOf(false) }
@@ -131,6 +135,14 @@ fun AnalyticsSummaryCard(
                         maxLines = 1
                     )
                 }
+            }
+
+            history?.let {
+                PeriodHistorySection(
+                    history = it,
+                    typeFilter = typeFilter,
+                    modifier = Modifier.padding(top = Spacing.md)
+                )
             }
 
             Spacer(modifier = Modifier.height(Spacing.lg))
