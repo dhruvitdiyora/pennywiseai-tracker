@@ -161,7 +161,7 @@ class SettingsSearchTest {
         assertEquals(listOf("Cloud backup"), searchIndex("cloud"))
         val arabic = searchIndex("الاسم", "ar-rSA")
         assertTrue("\"الاسم\" found $arabic", arabic.isEmpty())
-        assertEquals("Automatic folder backup", searchIndex("bakup").first())
+        assertEquals("Backup & import", searchIndex("bakup").first())
         assertTrue("Restore data" in searchIndex("restroe"))
         assertEquals("Currency & formats", searchIndex("curency").first())
         assertEquals("الإشعارات", searchIndex("الاشعرات", "ar-rSA").first())
