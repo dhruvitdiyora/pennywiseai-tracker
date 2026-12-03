@@ -33,11 +33,6 @@
     <string name="home_fab_sync">Check SMS for new transactions. Hold to read all messages again.</string>
     <string name="home_fab_sync_hint">Hold to read all messages again</string>
     <string name="home_resync_title">Read messages again</string>
-    <string name="home_status_reading">Reading your SMS…</string>
-    <string name="home_status_never">Read your SMS now</string>
-    <string name="home_status_just_now">Updated just now</string>
-    <string name="home_status_updated">Updated %1$s</string>
-    <string name="home_status_read_now">Read SMS now</string>
     <string name="home_shortcut_unsorted">Unsorted</string>
     <!-- Home shortcut labels sit under a 64dp shape: keep them to about 10 characters -->
     <string name="home_shortcut_calendar">Calendar</string>
@@ -51,10 +46,6 @@
     <string name="home_edit_shortcuts_title">Shortcuts</string>
     <!-- %1$d is the most shortcuts the row holds (4) -->
     <string name="home_edit_shortcuts_description">Pick up to %1$d. Unsorted shows only while something needs a category.</string>
-    <plurals name="home_status_new">
-        <item quantity="one">%d new from SMS</item>
-        <item quantity="other">%d new from SMS</item>
-    </plurals>
     <string name="home_resync_scan_again">Scan all messages again</string>
     <string name="home_resync_scan_again_desc">Adds anything that was missed. Your edits and all existing transactions stay as they are.</string>
     <string name="home_resync_rebuild">Rebuild from scratch</string>
@@ -110,7 +101,6 @@
     <!-- ══ Bottom navigation ══ -->
     <string name="nav_home">Home</string>
     <string name="nav_transactions">Transactions</string>
-    <string name="nav_plan">Plan</string>
     <string name="plan_bills">Bills</string>
     <string name="nav_analytics">Analytics</string>
     <string name="nav_chat">Chat</string>
@@ -201,8 +191,6 @@
     <string name="balance_card_summary_expenses">Expenses</string>
     <string name="balance_card_summary_lent">Lent</string>
     <string name="balance_card_summary_saved">Saved</string>
-    <!-- TalkBack: what tapping a figure does ("double tap to see its transactions") -->
-    <string name="home_figure_open_rows">see its transactions</string>
 
     <!-- Net worth hero (Cashiro-style). Net worth = accounts minus credit-card outstanding. -->
     <string name="net_worth_label">Net worth</string>
@@ -430,42 +418,8 @@
     <string name="home_payday_card_action">Start on day %1$d</string>
     <string name="home_payday_card_dismiss">Dismiss</string>
 
-    <!-- Home hero card. %1$s is a month name ("November") -->
-    <string name="home_hero_left_in_month">Left to spend in %1$s</string>
-    <!-- %1$s is the user's own budget name -->
-    <string name="home_hero_left_in_budget">Left in %1$s</string>
-    <!-- %1$s is a month name ("November") -->
-    <string name="home_hero_over_in_month">Over budget in %1$s</string>
-    <!-- %1$s is the user's own budget name -->
-    <string name="home_hero_over_in_budget">Over in %1$s</string>
-    <!-- %1$s is a formatted amount -->
-    <string name="home_hero_spent">%1$s spent</string>
-    <!-- The budget limit under the progress bar; %1$s is a formatted amount -->
-    <string name="home_hero_of_total">of %1$s</string>
-    <plurals name="home_hero_days_left">
-        <item quantity="one">%d day left</item>
-        <item quantity="other">%d days left</item>
-    </plurals>
-    <string name="home_hero_last_day">Last day</string>
-    <!-- What can still be spent each day; %1$s is a formatted amount -->
-    <string name="home_hero_per_day">~%1$s a day</string>
-    <string name="home_hero_open_budgets">Open budgets</string>
-    <string name="home_hero_open_activity">Open this month\'s transactions</string>
 
-    <!-- Home nudge under the hero: the mascot's one line. %1$s is a formatted amount -->
-    <string name="home_nudge_under_budget">You\'re on pace to finish about %1$s under budget.</string>
-    <string name="home_nudge_over_budget">At this pace you\'ll go about %1$s over budget.</string>
-    <string name="home_nudge_ask">Ask me anything</string>
 
-    <!-- Home sections -->
-    <string name="home_section_coming_up">Coming up</string>
-    <string name="home_section_recent">Recent</string>
-    <string name="home_see_all">See all</string>
-    <!-- Subtitle of a recent transaction still in Others -->
-    <string name="home_needs_category">Needs a category</string>
-    <string name="home_due_today">Today</string>
-    <string name="home_due_tomorrow">Tomorrow</string>
-    <string name="home_due_overdue">Overdue</string>
 
     <!-- Month-end forecast on the "Spent this month" card -->
     <string name="forecast_on_track">On track for %1$s by %2$s</string>
@@ -480,8 +434,6 @@
     <string name="safe_to_spend_none_left">Nothing left after bills due before %1$s</string>
     <string name="safe_to_spend_breakdown">Bank balance %1$s − %2$s in bills due before %3$s</string>
     <string name="safe_to_spend_capped">Capped by your budget: %1$s left</string>
-    <string name="safe_to_spend_per_day_headline">%1$s a day</string>
-    <string name="safe_to_spend_line">%1$s · %2$s a day</string>
     <string name="safe_to_spend_other_currencies">Plus %1$s, kept separate</string>
     <string name="safe_to_spend_until">Safe to spend until %1$s</string>
     <string name="safe_to_spend_accounts">Bank balance</string>
