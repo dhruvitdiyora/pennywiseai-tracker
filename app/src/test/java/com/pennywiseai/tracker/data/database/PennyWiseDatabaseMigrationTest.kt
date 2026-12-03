@@ -152,10 +152,12 @@ class PennyWiseDatabaseMigrationTest {
 
         db.execSQL("CREATE TABLE `account_balances` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL)")
 
+        db.execSQL("CREATE TABLE `transaction_groups` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+
         PennyWiseMigrations.MIGRATION_72_INTERIM.migrate(db)
         PennyWiseMigrations.MIGRATION_73_INTERIM.migrate(db)
 
-        for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles")) {
+        for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles", "trip_exclusions")) {
             db.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?").use { stmt ->
                 stmt.bindText(1, table)
                 assertTrue(stmt.step())
@@ -163,6 +165,7 @@ class PennyWiseDatabaseMigrationTest {
             }
         }
         val expected = mapOf(
+            "transaction_groups" to listOf("trip_start", "trip_end"),
             "subscriptions" to listOf("loan_principal", "interest_rate", "emi_base_amount", "emi_base_total_payments"),
             "cards" to listOf("catalog_card_id", "anniversary_date", "cap_period_override", "custom_reward_program"),
             "transactions" to listOf(

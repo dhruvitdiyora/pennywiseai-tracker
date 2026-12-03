@@ -38,13 +38,13 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
+import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.formatAmount
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
-import com.pennywiseai.tracker.presentation.transactions.isRefund
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.LocalAccountAliases
@@ -193,7 +193,14 @@ fun TransactionItem(
         null -> null
     }
     // A refund listed among a category's spending says why an income row is there.
-    val refundLabel = if (transaction.isRefund()) stringResource(R.string.txn_detail_budget_impact_refund) else null
+    val refundLabel = if (
+        transaction.transactionType == TransactionType.INCOME &&
+        transaction.budgetImpactType == BudgetImpactType.DEDUCT_SPENT
+    ) {
+        stringResource(R.string.txn_detail_budget_impact_refund)
+    } else {
+        null
+    }
     val typeLabel = if (showTypeLabel) {
         when (transaction.transactionType) {
             TransactionType.CREDIT -> creditLabel
