@@ -363,6 +363,16 @@ fun MainScreen(
                 onNavigateToSmsCheckup = {
                     openRoot(SmsCheckup)
                 },
+                onNavigateToCalendar = {
+                    openRoot(SpendCalendar)
+                },
+                onNavigateToRecurring = {
+                    openRoot(RecurringTransactions)
+                },
+                // Goals live on the Budgets screen in this fork (no Plan tab).
+                onNavigateToGoals = {
+                    openRoot(BudgetGroups())
+                },
                 onNavigateToAddScreen = {
                     openRoot(AddTransaction())
                 },

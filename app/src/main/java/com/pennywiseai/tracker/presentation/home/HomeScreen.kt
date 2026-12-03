@@ -79,6 +79,7 @@ import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.preferences.HomeSection
+import com.pennywiseai.tracker.data.preferences.HomeShortcut
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.domain.review.ReviewKind
 import com.pennywiseai.tracker.presentation.people.initialsOf
@@ -186,6 +187,9 @@ fun HomeScreen(
     onGroupClick: (Long) -> Unit = {},
     onGoalClick: (Long) -> Unit = {},
     onTransactionTypeClick: (String?) -> Unit = {},
+    onNavigateToCalendar: () -> Unit = {},
+    onNavigateToRecurring: () -> Unit = {},
+    onNavigateToGoals: () -> Unit = {},
     onFabPositioned: (Rect) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -197,6 +201,7 @@ fun HomeScreen(
     val homeSectionLayout by viewModel.homeSectionLayout.collectAsStateWithLifecycle()
     val reviewPrompt by viewModel.reviewPrompt.collectAsStateWithLifecycle()
     val unsorted by viewModel.unsorted.collectAsStateWithLifecycle()
+    val homeShortcuts by viewModel.homeShortcuts.collectAsStateWithLifecycle()
     val paydaySuggestion by viewModel.paydaySuggestion.collectAsStateWithLifecycle()
     val recurringSuggestions by viewModel.recurringSuggestions.collectAsStateWithLifecycle()
     val safeToSpend by viewModel.safeToSpend.collectAsStateWithLifecycle()
@@ -222,6 +227,29 @@ fun HomeScreen(
 
     // Haptic feedback
     val view = LocalView.current
+
+    // Home's shortcut row (upstream #1370). Unsorted is a queue: with nothing to sort
+    // it steps out of the row, and while it's shown the "Needs a category" card
+    // steps aside so the count isn't on Home twice.
+    val shownShortcuts = homeShortcuts.filter { it != HomeShortcut.UNSORTED || unsorted.isNotEmpty() }
+    val unsortedInShortcuts = HomeShortcut.UNSORTED in homeShortcuts &&
+        homeSectionLayout.any { it.first == HomeSection.SHORTCUTS && it.second }
+    val openShortcut: (HomeShortcut) -> Unit = { shortcut ->
+        when (shortcut) {
+            HomeShortcut.UNSORTED -> if (unsorted.isNotEmpty()) {
+                context.startActivity(QuickCategoryPickerActivity.walk(context, unsorted, fromHome = true))
+            }
+            HomeShortcut.SEARCH -> onNavigateToTransactionsWithSearch()
+            HomeShortcut.BILLS -> onNavigateToSubscriptions()
+            HomeShortcut.CALENDAR -> onNavigateToCalendar()
+            HomeShortcut.ACCOUNTS -> onNavigateToManageAccounts()
+            HomeShortcut.BUDGETS -> onNavigateToBudgets()
+            HomeShortcut.GOALS -> onNavigateToGoals()
+            HomeShortcut.REVIEW -> onNavigateToReview(ReviewKind.MONTH)
+            HomeShortcut.RECURRING -> onNavigateToRecurring()
+            HomeShortcut.CHECKUP -> onNavigateToSmsCheckup()
+        }
+    }
 
     // Set while the floating nav bar is up: Sync docks beside it, and Add
     // moves to the header so no FAB stack floats over the content.
@@ -626,8 +654,24 @@ fun HomeScreen(
                 for ((index, section) in visibleSections.withIndex()) {
                     val delayMs = 50L * (index + 1)
                     when (section) {
-                        // Upstream's shortcut row; drawn in the follow-up commit.
-                        HomeSection.SHORTCUTS -> Unit
+                        HomeSection.SHORTCUTS -> {
+                            if (shownShortcuts.isNotEmpty()) {
+                                item(key = section.name) {
+                                    StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
+                                        HomeShortcuts(
+                                            shortcuts = shownShortcuts,
+                                            unsortedCount = unsorted.size,
+                                            onOpen = openShortcut,
+                                            onEdit = {
+                                                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                                showEditWidgetsSheet = true
+                                            },
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         HomeSection.SAFE_TO_SPEND -> {
                             // Only once there's a spendable account with a balance.
                             safeToSpend?.let { state ->
@@ -686,7 +730,8 @@ fun HomeScreen(
                         }
                         HomeSection.UNSORTED -> {
                             // This cycle's rows still in Others (#1049), walked in the recap's picker.
-                            if (unsorted.isNotEmpty()) {
+                            // Steps aside while the Unsorted shortcut carries the same count.
+                            if (unsorted.isNotEmpty() && !unsortedInShortcuts) {
                                 item(key = section.name) {
                                     StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
                                         HomeUnsortedCard(
@@ -1306,7 +1351,9 @@ fun HomeScreen(
             onDismiss = { showEditWidgetsSheet = false },
             onMoveSection = viewModel::moveHomeSection,
             onReorderSections = viewModel::reorderHomeSections,
-            onSetSectionVisible = viewModel::setHomeSectionVisible
+            onSetSectionVisible = viewModel::setHomeSectionVisible,
+            shortcuts = homeShortcuts,
+            onToggleShortcut = viewModel::toggleHomeShortcut
         )
     }
 }
