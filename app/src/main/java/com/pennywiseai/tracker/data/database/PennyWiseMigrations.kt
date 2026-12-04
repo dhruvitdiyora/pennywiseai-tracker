@@ -680,6 +680,11 @@ object PennyWiseMigrations {
      * never had it. Columns in upstream's order, guarded.
      */
     internal suspend fun healForkTrips(db: SQLiteConnection) {
+        // Every real database has groups; a test that builds only some tables has nothing to heal.
+        val hasGroups = db.prepare(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'transaction_groups'"
+        ).use { it.step() }
+        if (!hasGroups) return
         for (column in listOf("trip_start", "trip_end")) {
             if (!db.hasColumn("transaction_groups", column)) {
                 db.execSQL("ALTER TABLE `transaction_groups` ADD COLUMN `$column` TEXT DEFAULT NULL")

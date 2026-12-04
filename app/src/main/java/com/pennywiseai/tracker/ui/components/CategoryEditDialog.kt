@@ -18,8 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.builtinKey
-import com.pennywiseai.tracker.presentation.categories.CategoryIconPickerSheet
-import com.pennywiseai.tracker.presentation.categories.iconLabel
 import com.pennywiseai.tracker.ui.components.CategoryAvatar
 import com.pennywiseai.tracker.ui.components.CategoryChip
 import com.pennywiseai.tracker.ui.components.ColorSwatchRow

@@ -1,4 +1,4 @@
-package com.pennywiseai.tracker.presentation.categories
+package com.pennywiseai.tracker.ui.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,11 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.ui.components.CATEGORY_ILLUSTRATION_FRACTION
-import com.pennywiseai.tracker.ui.components.CategorySearchField
-import com.pennywiseai.tracker.ui.components.CategoryTile
-import com.pennywiseai.tracker.ui.components.IllustratedIcon
-import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.icons.CategoryIcons
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing

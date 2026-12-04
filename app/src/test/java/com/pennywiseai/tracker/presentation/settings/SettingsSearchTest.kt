@@ -251,6 +251,8 @@ class SettingsSearchTest {
             "mascot_playground_title", "settings_notifications_permission_title",
             // Only while the automatic backup passphrase couldn't be unlocked.
             "settings_folder_backup_passphrase_locked_title",
+            // The confirm dialog's title for turning folder encryption off (our PennyWiseConfirmDialog), not a row.
+            "settings_folder_backup_encryption_off_title",
             // On the hub itself, above the search results' starting point; differs by flavor.
             "support_title",
             // Help links leave the app.
