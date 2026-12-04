@@ -180,7 +180,6 @@
     <string name="settings_ai_chat_title">AI அரட்டை உதவியாளர்</string>
     <string name="settings_ai_status_not_downloaded">AI மாடலைப் பதிவிறக்கு (%1$d MB)</string>
     <string name="settings_ai_status_downloading">AI மாடல் பதிவிறக்கப்படுகிறது...</string>
-    <string name="settings_ai_status_paused">பதிவிறக்கம் தடைபட்டது</string>
     <string name="settings_ai_status_completed">AI மாடல் அரட்டைக்குத் தயார்</string>
     <string name="settings_ai_status_failed">பதிவிறக்கம் தோல்வி</string>
     <string name="settings_ai_status_insufficient_space">போதுமான சேமிப்பிடம் இல்லை</string>

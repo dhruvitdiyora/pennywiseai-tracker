@@ -11,10 +11,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.domain.spending.CardTotals
+import com.pennywiseai.tracker.ui.components.AmountByCurrency
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.theme.*
@@ -45,6 +49,65 @@ internal fun HomeUnsortedCard(
         onClick = onSort,
         modifier = modifier,
     )
+}
+
+/**
+ * The cards' unused limit (#1393), per currency, over the cards with a limit set: one glass
+ * row under Home's account cards, opening Accounts where the cards' totals are. Each card
+ * shows what it owes on its own card; only the total lives here. Nothing when no card has
+ * a limit. Hidden amounts follow Home's eye (the formatter masks them).
+ */
+@Composable
+internal fun HomeUnusedCardLimitRow(
+    creditCards: List<AccountBalanceEntity>,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    blurEffects: Boolean = com.pennywiseai.tracker.ui.effects.LocalBlurEffects.current,
+    hazeState: dev.chrisbanes.haze.HazeState? = null,
+) {
+    val cardsWithLimit = creditCards.count(CardTotals::hasLimit)
+    if (cardsWithLimit == 0) return
+    GlassCard(
+        onClick = onOpen,
+        shape = MaterialTheme.shapes.large,
+        blurEffects = blurEffects,
+        hazeState = hazeState,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+        ) {
+            Icon(
+                imageVector = Iconax.Card,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimensions.Icon.inline),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_accounts_unused_limit),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+                Text(
+                    text = pluralStringResource(R.plurals.home_accounts_unused_limit_cards, cardsWithLimit, cardsWithLimit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            // One currency per line: on one line, three currencies left the title no room.
+            AmountByCurrency(
+                totals = CardTotals.unusedLimit(creditCards),
+                style = PennyWiseText.amountRow,
+                color = MaterialTheme.colorScheme.onSurface,
+                horizontalAlignment = Alignment.End,
+            )
+        }
+    }
 }
 
 /**

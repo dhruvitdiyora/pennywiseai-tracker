@@ -57,7 +57,7 @@ class AiToolsUpdateTransactionsTest {
         val access = mockk<AiWriteAccess> { every { allowed } returns writeAllowed }
         tools = AiTools(
             transactions, mockk(relaxed = true), mockk(relaxed = true), categories, mockk(relaxed = true),
-            mockk(relaxed = true), tags, mockk(relaxed = true), mockk(relaxed = true), database, access, widgets,
+            mockk(relaxed = true), tags, mockk(relaxed = true), mockk(relaxed = true), database, access, widgets, mockk(relaxed = true),
         )
     }
 

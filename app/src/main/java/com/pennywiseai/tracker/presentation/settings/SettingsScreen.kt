@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import com.pennywiseai.tracker.data.backup.FolderBackupPassphrase
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -569,6 +570,11 @@ internal fun SettingsBackupSections(
     onScheduledFolderBackupChange: (Boolean) -> Unit,
     onBackupNow: () -> Unit,
     onChangeBackupFolder: () -> Unit,
+    // Folder backup encryption; a null handler hides its rows (screenshot tests).
+    folderBackupEncryption: FolderBackupPassphrase.Status? = null,
+    savingFolderBackupPassphrase: Boolean = false,
+    onFolderBackupEncryptionChange: ((Boolean) -> Unit)? = null,
+    onReenterFolderBackupPassphrase: () -> Unit = {},
     onImportBackup: () -> Unit,
     onImportCsv: () -> Unit,
     onExportCsv: () -> Unit = {},
@@ -636,6 +642,9 @@ internal fun SettingsBackupSections(
                 checked = scheduledFolderBackupEnabled,
                 onCheckedChange = onScheduledFolderBackupChange,
                 position = ListItemPosition.Middle,
+                // A passphrase being saved comes first, so the first backup isn't written plain.
+                enabled = !savingFolderBackupPassphrase,
+                disabledIsProblem = false,
             )
             if (scheduledFolderBackupEnabled) {
                 SettingsNavItem(
@@ -651,6 +660,7 @@ internal fun SettingsBackupSections(
                     } ?: stringResource(R.string.settings_backup_now_subtitle),
                     onClick = onBackupNow,
                     position = ListItemPosition.Middle,
+                    enabled = !savingFolderBackupPassphrase,
                 )
                 SettingsSwitchRow(
                     icon = Iconax.Receipt1,
@@ -662,6 +672,45 @@ internal fun SettingsBackupSections(
                     onCheckedChange = onFolderBackupIncludeReceiptsChange,
                     position = ListItemPosition.Middle,
                 )
+            }
+            // Encryption can be chosen before backups are turned on, so the first one isn't written plain.
+            if (onFolderBackupEncryptionChange != null) {
+                SettingsSwitchRow(
+                    icon = Iconax.Padlock,
+                    iconBgColor = red_light,
+                    iconTint = red_dark,
+                    title = stringResource(R.string.settings_folder_backup_encrypt_title),
+                    subtitle = stringResource(
+                        when {
+                            savingFolderBackupPassphrase -> R.string.settings_folder_backup_encryption_saving
+                            folderBackupEncryption == FolderBackupPassphrase.Status.ON -> R.string.settings_folder_backup_encrypt_subtitle_on
+                            folderBackupEncryption == FolderBackupPassphrase.Status.LOCKED -> R.string.settings_folder_backup_encrypt_subtitle_locked
+                            else -> R.string.settings_folder_backup_encrypt_subtitle_off
+                        }
+                    ),
+                    checked = folderBackupEncryption.let { it != null && it != FolderBackupPassphrase.Status.OFF },
+                    onCheckedChange = onFolderBackupEncryptionChange,
+                    position = ListItemPosition.Middle,
+                    // Not before the stored setting is read (the switch would show a guess), nor mid-save.
+                    enabled = folderBackupEncryption != null && !savingFolderBackupPassphrase,
+                    disabledIsProblem = false,
+                )
+                // Backups stop rather than go out plain: say so until the passphrase is entered again.
+                if (folderBackupEncryption == FolderBackupPassphrase.Status.LOCKED) {
+                    SettingsNavItem(
+                        icon = Iconax.Danger,
+                        iconBgColor = red_light,
+                        iconTint = red_dark,
+                        title = stringResource(R.string.settings_folder_backup_passphrase_locked_title),
+                        subtitle = stringResource(R.string.settings_folder_backup_passphrase_locked_subtitle),
+                        onClick = onReenterFolderBackupPassphrase,
+                        position = ListItemPosition.Middle,
+                        problem = true,
+                        enabled = !savingFolderBackupPassphrase,
+                    )
+                }
+            }
+            if (scheduledFolderBackupEnabled) {
                 SettingsNavItem(
                     icon = Iconax.Folder2,
                     iconBgColor = amber_light,
@@ -670,6 +719,7 @@ internal fun SettingsBackupSections(
                     subtitle = stringResource(R.string.settings_change_backup_folder_subtitle),
                     onClick = onChangeBackupFolder,
                     position = ListItemPosition.Middle,
+                    enabled = !savingFolderBackupPassphrase,
                 )
             }
             SettingsNavItem(
@@ -914,9 +964,15 @@ internal fun SettingsNavItem(
     trailingIcon: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    // Something has stopped working and needs the user (paired with a warning icon and copy).
+    problem: Boolean = false,
 ) {
     GlassGroupedRow(position = position, modifier = modifier, onClick = onClick, enabled = enabled) {
-        IconTile(icon = icon, containerColor = iconBgColor, contentColor = iconTint)
+        IconTile(
+            icon = icon,
+            containerColor = if (problem) MaterialTheme.colorScheme.errorContainer else iconBgColor,
+            contentColor = if (problem) MaterialTheme.colorScheme.onErrorContainer else iconTint
+        )
         RowLabels(title = title, subtitle = subtitle)
         if (trailingText != null) {
             Text(
@@ -946,7 +1002,9 @@ internal fun SettingsSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     position: ListItemPosition,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    // False when the row is only busy (loading, saving): its subtitle stays neutral, not red.
+    disabledIsProblem: Boolean = true
 ) {
     GlassGroupedRow(
         position = position,
@@ -957,7 +1015,7 @@ internal fun SettingsSwitchRow(
         RowLabels(
             title = title,
             subtitle = subtitle,
-            subtitleColor = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
+            subtitleColor = if (enabled || !disabledIsProblem) MaterialTheme.colorScheme.onSurfaceVariant
             else MaterialTheme.colorScheme.error
         )
         Switch(
@@ -1058,7 +1116,6 @@ internal fun AiChatSettingsItem(
                 subtitle = when (downloadState) {
                     DownloadState.NOT_DOWNLOADED -> stringResource(R.string.settings_ai_status_not_downloaded, Constants.ModelDownload.MODEL_SIZE_MB)
                     DownloadState.DOWNLOADING -> stringResource(R.string.settings_ai_status_downloading)
-                    DownloadState.PAUSED -> stringResource(R.string.settings_ai_status_paused)
                     DownloadState.COMPLETED -> stringResource(R.string.settings_ai_status_completed)
                     DownloadState.FAILED -> stringResource(R.string.settings_ai_status_failed)
                     DownloadState.ERROR_INSUFFICIENT_SPACE -> stringResource(R.string.settings_ai_status_insufficient_space)
@@ -1080,13 +1137,6 @@ internal fun AiChatSettingsItem(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                }
-                DownloadState.PAUSED -> {
-                    Button(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
-                        Icon(Iconax.ImportArrow01, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.settings_ai_retry))
-                    }
                 }
                 DownloadState.COMPLETED -> {
                     Row(

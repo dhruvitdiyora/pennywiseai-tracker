@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.presentation.settings
 
 import androidx.compose.material.icons.rounded.Widgets
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import kotlinx.coroutines.launch
 import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -728,6 +729,10 @@ fun BackupImportSettingsScreen(
     val isRestoringBackup by settingsViewModel.isRestoringBackup.collectAsStateWithLifecycle()
     val backupPassphrasePrompt by settingsViewModel.backupPassphrasePrompt.collectAsStateWithLifecycle()
     var showEncryptedExportDialog by remember { mutableStateOf(false) }
+    val folderBackupEncryption by settingsViewModel.folderBackupEncryption.collectAsStateWithLifecycle()
+    val savingFolderBackupPassphrase by settingsViewModel.savingFolderBackupPassphrase.collectAsStateWithLifecycle()
+    var showFolderPassphraseDialog by remember { mutableStateOf(false) }
+    var showFolderEncryptionOffDialog by remember { mutableStateOf(false) }
 
     // File picker for import
     // CSV export of every transaction, through the same dialog the Transactions list uses.
@@ -803,6 +808,12 @@ fun BackupImportSettingsScreen(
             onScheduledFolderBackupChange = { enabled -> settingsViewModel.setScheduledFolderBackupEnabled(enabled) },
             onBackupNow = { settingsViewModel.backupToFolderNow() },
             onChangeBackupFolder = { settingsViewModel.requestChangeBackupFolder() },
+            folderBackupEncryption = folderBackupEncryption,
+            savingFolderBackupPassphrase = savingFolderBackupPassphrase,
+            onFolderBackupEncryptionChange = { encrypt ->
+                if (encrypt) showFolderPassphraseDialog = true else showFolderEncryptionOffDialog = true
+            },
+            onReenterFolderBackupPassphrase = { showFolderPassphraseDialog = true },
             onImportBackup = { importLauncher.launch("*/*") },
             onCloudBackup = onNavigateToCloudBackup,
             cloudBackupDriveAvailable = !com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD,
@@ -1152,12 +1163,44 @@ fun BackupImportSettingsScreen(
     }
 
     if (showEncryptedExportDialog) {
-        EncryptedExportDialog(
-            onExport = { passphrase ->
+        NewPassphraseDialog(
+            heading = stringResource(R.string.settings_backup_passphrase_export_title),
+            body = stringResource(R.string.settings_backup_passphrase_export_body),
+            action = stringResource(R.string.settings_backup_passphrase_export_action),
+            onConfirm = { passphrase ->
                 showEncryptedExportDialog = false
                 settingsViewModel.exportBackup(passphrase)
             },
             onDismiss = { showEncryptedExportDialog = false }
+        )
+    }
+
+    if (showFolderPassphraseDialog) {
+        NewPassphraseDialog(
+            heading = stringResource(R.string.settings_folder_backup_passphrase_title),
+            body = stringResource(R.string.settings_folder_backup_passphrase_body),
+            action = stringResource(R.string.settings_folder_backup_passphrase_action),
+            onConfirm = { passphrase ->
+                showFolderPassphraseDialog = false
+                settingsViewModel.setFolderBackupPassphrase(passphrase)
+            },
+            onDismiss = { showFolderPassphraseDialog = false }
+        )
+    }
+
+    // The next backup replaces the encrypted file, maybe in a synced folder: ask first.
+    if (showFolderEncryptionOffDialog) {
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.settings_folder_backup_encryption_off_title),
+            message = stringResource(R.string.settings_folder_backup_encryption_off_body),
+            confirmLabel = stringResource(R.string.settings_folder_backup_encryption_off_action),
+            onConfirm = {
+                showFolderEncryptionOffDialog = false
+                settingsViewModel.turnOffFolderBackupEncryption()
+            },
+            dismissLabel = stringResource(R.string.settings_action_cancel),
+            onDismiss = { showFolderEncryptionOffDialog = false },
+            icon = Iconax.Padlock
         )
     }
 

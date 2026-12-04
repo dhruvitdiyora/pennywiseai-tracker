@@ -10,6 +10,7 @@ import com.pennywiseai.tracker.data.database.entity.*
 import com.pennywiseai.tracker.data.database.entity.builtinKey
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.findUnlinkedTransferPairs
+import com.pennywiseai.tracker.data.ledger.signedAccountSum
 import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
@@ -91,19 +92,26 @@ class BackupImporter @Inject constructor(
     }
 
     private suspend fun importParsed(
-        backup: PennyWiseBackup,
+        parsed: PennyWiseBackup,
         strategy: ImportStrategy
     ): ImportResult {
+        val backup = parsed.withCurrencyRebasedOpenings()
         // Validate backup version
         if (!isCompatibleVersion(backup)) {
             return ImportResult.Error("Incompatible backup version")
         }
 
         // Import based on strategy
-        var result = when (strategy) {
-            ImportStrategy.REPLACE_ALL -> replaceAllData(backup)
-            ImportStrategy.MERGE -> mergeData(backup)
-            ImportStrategy.SELECTIVE -> mergeData(backup) // For now, same as merge
+        var result = try {
+            when (strategy) {
+                ImportStrategy.REPLACE_ALL -> replaceAllData(backup)
+                ImportStrategy.MERGE -> mergeData(backup)
+            }
+        } catch (e: android.database.SQLException) {
+            // Only here is "nothing was changed" true: the import transaction rolled back.
+            // Raw SQLite text ("... code 1811") means nothing to the user; the log keeps it.
+            Log.e("BackupImporter", "Import failed", e)
+            return ImportResult.Error("${e.message}", R.string.settings_import_failed_database)
         }
         // A backup from before transfer_pair_id can hold pairs marked back then.
         if (result is ImportResult.Success) {
@@ -122,8 +130,7 @@ class BackupImporter @Inject constructor(
         // a transaction now in the DB points at, so a merge restores the
         // photos of the rows it kept (row ids get remapped; paths don't).
         if (result is ImportResult.Success && backup.receipts.isNotEmpty()) {
-            val referenced = database.transactionDao().getAllTransactions().first()
-                .mapNotNullTo(HashSet()) { it.receiptPath }
+            val referenced = database.transactionDao().getReceiptPaths().toHashSet()
             val restored = BackupReceipts.restore(context.filesDir, backup.receipts, referenced)
             Log.i("BackupImporter", "Restored ${restored.written} of ${backup.receipts.size} receipts")
             if (restored.skipped > 0) result = result.copy(skippedReceipts = restored.skipped)
@@ -1196,8 +1203,8 @@ class BackupImporter @Inject constructor(
         val existingBudgetNames = database.budgetDao().getAllBudgets().first().map { it.name }.toSet()
 
         budgets.insertEachCounting(onSkip) { budget ->
-            // One savepoint per budget: a failing category rolls back the whole
-            // budget instead of committing it with only some of its categories.
+            // Nested transaction, not an isolated savepoint: a failing category marks the
+            // outer one rollback-only, so it must propagate (rethrowIfSql), never be caught.
             if (!existingBudgetNames.contains(budget.name)) database.withTransaction {
                 // Use the return value from insertBudget to get the new ID directly
                 // instead of querying (which would miss inactive budgets)
@@ -1210,6 +1217,9 @@ class BackupImporter @Inject constructor(
                 }
             }
         }
+        // A category whose budget isn't in the backup is never reached above: count it.
+        val backupBudgetIds = budgets.mapTo(HashSet()) { it.id }
+        budgetCategories.forEach { if (it.budgetId !in backupBudgetIds) onSkip() }
     }
 
     /**
@@ -1488,3 +1498,35 @@ internal fun reimbursementLinks(
     val payment = idMap[paymentId] ?: return@mapNotNull null
     (id to payment).takeIf { id != payment }
 }
+
+/**
+ * A backup from before schema 74 holds manual openings back-solved with rows in other
+ * currencies counted. MIGRATION_73_74 moved the live ones once; this moves the restored
+ * ones the same way, in memory before anything is written, so the balance the backup
+ * showed is the one shown after the restore. Same rows, same sum: each account's first
+ * opening, shifted by its live rows (and transfers naming it) in another currency.
+ */
+internal fun PennyWiseBackup.withCurrencyRebasedOpenings(): PennyWiseBackup {
+    if (metadata.databaseVersion >= CURRENCY_FILTERED_SCHEMA) return this
+    val live = database.transactions.filterNot { it.isDeleted }
+    val transfers = live.filter { it.transactionType == TransactionType.TRANSFER }
+    val firstOpenings = database.accountBalances
+        .filter { it.sourceType == "OPENING" }
+        .groupBy { it.bankName to it.accountLast4 }
+        .values.map { rows -> rows.minBy { it.timestamp } }
+    if (firstOpenings.isEmpty()) return this
+    val balances = database.accountBalances.map { row ->
+        if (firstOpenings.none { it === row }) return@map row
+        val foreign = signedAccountSum(
+            row.bankName,
+            row.accountLast4,
+            direct = live.filter { it.bankName == row.bankName && it.accountNumber == row.accountLast4 },
+            transfers = transfers.filter { it.fromAccount == row.accountLast4 || it.toAccount == row.accountLast4 }
+        ) { it.currency != row.currency }
+        if (foreign.signum() == 0) row else row.copy(balance = row.balance + foreign)
+    }
+    return copy(database = database.copy(accountBalances = balances))
+}
+
+/** The schema whose manual balances count only rows in the account's currency (MIGRATION_73_74). */
+private const val CURRENCY_FILTERED_SCHEMA = 74

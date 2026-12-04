@@ -65,7 +65,6 @@ class BackupExportSessionTest {
             context = context,
             modelRepository = mockk(relaxed = true),
             userPreferencesRepository = preferences,
-            unrecognizedSmsRepository = mockk(relaxed = true),
             transactionRepository = mockk(relaxed = true),
             deleteAllTransactionsUseCase = mockk(relaxed = true),
             accountBalanceRepository = mockk(relaxed = true),
@@ -73,6 +72,8 @@ class BackupExportSessionTest {
             backupImporter = importer,
             importCsvUseCase = mockk(relaxed = true),
             folderBackupWriter = mockk(relaxed = true),
+            folderBackupRunner = mockk(relaxed = true),
+            folderBackupPassphrase = mockk(relaxed = true),
             scheduledFolderBackupScheduler = mockk(relaxed = true),
             contactsResolver = mockk(relaxed = true),
             modelDownloader = mockk(relaxed = true),
@@ -80,6 +81,7 @@ class BackupExportSessionTest {
             budgetGroupRepository = mockk(relaxed = true),
             currencyConversionService = mockk(relaxed = true),
             mascotMoments = MascotMoments(AppForegroundState { true }),
+            applicationScope = mockk(relaxed = true),
         )
     }
 

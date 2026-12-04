@@ -256,6 +256,10 @@ object CategoryIcons {
         "Income" to "finance_dollar_banknote",
         "Travel" to "travel_transport_airplane",
         "Subscriptions" to "tool_electronic_television",
+        "Rent" to "event_and_place_house",
+        "Gifts" to "stationary_wrapped_gift",
+        "Charity" to "health_mending_heart",
+        "Freelance" to "tool_electronic_laptop",
         "Others" to "stationary_card_file_box",
     )
 

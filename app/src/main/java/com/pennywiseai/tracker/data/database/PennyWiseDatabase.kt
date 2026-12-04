@@ -4,7 +4,6 @@ import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
-import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.pennywiseai.tracker.data.database.converter.Converters
 import com.pennywiseai.tracker.data.database.dao.AccountBalanceDao
 import com.pennywiseai.tracker.data.database.dao.BankNotificationDao
@@ -73,20 +72,13 @@ import com.pennywiseai.tracker.data.database.entity.WebhookLogEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
 
 /**
- * NOT FINAL: the fork's version while the December 2026 upstream merge is under way; it
- * becomes 75 (upstream's 74 plus one fork step) when upstream's 74 is in. See
- * PennyWiseMigrations.MIGRATION_72_INTERIM.
- */
-const val FORK_INTERIM_VERSION = 1073
-
-/**
  * Current Room schema version for [PennyWiseDatabase]. Lives at top-level so
  * it is usable both in the `@Database(version = ...)` annotation below and in
  * non-Room code (e.g. [com.pennywiseai.tracker.data.backup.BackupExporter])
  * that needs to record the version it was exported against. Bump this in lock-
  * step with any schema change.
  */
-const val SCHEMA_VERSION = FORK_INTERIM_VERSION
+const val SCHEMA_VERSION = 75
 
 /**
  * The PennyWise Room database.
@@ -166,9 +158,10 @@ const val SCHEMA_VERSION = FORK_INTERIM_VERSION
         // 69→70 adds the rollover setting to budgets: manual.
         // 70→71 adds subscriptions.total_payments and payments_made: manual.
         // 71→72 adds transactions.reimbursement_status and reimbursed_by_id: manual.
-        // 72/73→1073 (not final, see FORK_INTERIM_VERSION): every fork table and column
-        // (people, card rewards, loan terms, loan events, account options), guarded, and
-        // upstream's 72 and 73 (trips) for a database on the fork's own 72 or 73: manual.
+        // 73→74 re-bases manual openings for the one-currency balance sum (#1488): manual.
+        // It first heals a database on the fork's own old 72/73 (reimbursements, trips).
+        // 74→75 (fork): every fork table and column (people, card rewards, loan terms,
+        // loan events, account options), guarded and idempotent: manual.
     ]
 )
 @ColumnTypeConverters(Converters::class)
@@ -205,39 +198,5 @@ abstract class PennyWiseDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "pennywise_database"
-
-        @Volatile
-        private var INSTANCE: PennyWiseDatabase? = null
-
-        /**
-         * Returns a singleton instance of the database.
-         * This is used by components that don't have access to Hilt injection
-         * (like BroadcastReceivers).
-         */
-        fun getInstance(context: android.content.Context): PennyWiseDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = androidx.room3.Room.databaseBuilder(
-                    context.applicationContext,
-                    PennyWiseDatabase::class.java,
-                    DATABASE_NAME
-                )
-                    .addMigrations(*PennyWiseMigrations.ALL_MIGRATIONS)
-                    // System SQLite, the engine Room 2 used on this file. Keeps
-                    // migrations on the phone's own SQLite (docs/database-migrations.md)
-                    // rather than switching existing users' databases to a bundled build.
-                    .setDriver(AndroidSQLiteDriver())
-                    .build()
-                INSTANCE = instance
-                instance
-            }
-        }
-
-        /**
-         * Sets the singleton instance. Called by Hilt module to ensure
-         * the same instance is used throughout the app.
-         */
-        fun setInstance(database: PennyWiseDatabase) {
-            INSTANCE = database
-        }
     }
 }

@@ -88,7 +88,6 @@
     <string name="txn_detail_unmark_loan_keep_owes_you">Keep: %1$s owes you %2$s</string>
     <string name="txn_detail_unmark_loan_only">Just unmark</string>
     <string name="txn_detail_unmark_loan">Unmark as loan</string>
-    <string name="txn_detail_mark_as_loan">Mark as loan</string>
     <string name="txn_detail_loan_lent_to">Lent to %1$s</string>
     <string name="txn_detail_loan_borrowed_from">Borrowed from %1$s</string>
     <!-- A repayment row on a loan. %1$s = person name -->
@@ -105,14 +104,11 @@
     <string name="txn_detail_close">Close</string>
     <string name="txn_detail_exclude_analytics_title">Exclude from analytics</string>
     <string name="txn_detail_exclude_analytics_subtitle">Kept in history &amp; balance, ignored in spending stats</string>
-    <string name="txn_detail_label_date_time">Date &amp; Time</string>
     <plurals name="txn_detail_split_categories">
         <item quantity="one">Split (%1$d category)</item>
         <item quantity="other">Split (%1$d categories)</item>
     </plurals>
     <string name="txn_detail_label_category">Category</string>
-    <string name="txn_detail_label_bank">Bank</string>
-    <string name="txn_detail_label_description">Description</string>
     <plurals name="txn_detail_label_tags">
         <item quantity="one">Tag</item>
         <item quantity="other">Tags</item>
@@ -209,7 +205,6 @@
     <string name="txn_totals_select_currency">Select currency</string>
 
     <!-- Transactions list -->
-    <string name="txn_list_title">Transactions</string>
     <string name="txn_list_back">Back</string>
     <string name="txn_list_deleted">Transaction deleted</string>
     <string name="txn_list_undo">Undo</string>
@@ -240,7 +235,6 @@
     <string name="txn_list_group_name">Group name</string>
     <string name="txn_list_group_create">Create</string>
     <string name="txn_list_group_create_new">Create new group</string>
-    <string name="txn_list_more_options">More options</string>
     <string name="txn_list_clear_filters">Clear filters</string>
     <string name="txn_list_all_categories">All categories</string>
     <string name="txn_list_all_profiles">All profiles</string>
@@ -259,6 +253,11 @@
     <string name="txn_list_search">Search</string>
     <string name="txn_list_search_in_category">Search in %1$s...</string>
     <string name="txn_list_search_placeholder">Search transactions...</string>
+    <string name="txn_list_search_hint">Search merchant, category, amount</string>
+    <string name="txn_list_chip_transfers">Transfers</string>
+    <string name="txn_list_spent">Spent</string>
+    <string name="txn_list_spent_in">Spent in %1$s</string>
+    <string name="txn_list_money_in">Money in</string>
     <string name="txn_list_clear_search">Clear search</string>
     <string name="txn_list_empty_no_results">No results for \"%1$s\"</string>
     <string name="txn_list_empty_period">Nothing for %1$s</string>
@@ -292,7 +291,6 @@
     <string name="add_field_notes">Notes (optional)</string>
     <string name="add_field_reference">Reference number (optional)</string>
     <string name="add_field_category">Category</string>
-    <string name="add_clear">Clear</string>
     <string name="add_save">Save</string>
     <string name="add_ok">OK</string>
     <string name="add_cancel">Cancel</string>
@@ -351,7 +349,6 @@
     <string name="add_error_amount_required">Amount is required</string>
     <string name="add_error_amount_invalid">Invalid amount</string>
     <string name="add_error_amount_positive">Amount must be greater than 0</string>
-    <string name="add_error_merchant_required">Merchant/Description is required</string>
     <string name="add_error_merchant_too_short">Too short</string>
     <string name="add_error_category_required">Category is required</string>
 
@@ -379,6 +376,59 @@
     <string name="trip_window_open">From %1$s</string>
     <string name="trip_overlap_error">These dates overlap “%1$s”. Only one trip can run at a time.</string>
     <string name="trip_picker_ok">OK</string>
+    <string name="trip_chip_no_spend">Nothing spent yet</string>
+    <string name="trip_stop_confirm_title">Stop “%1$s”?</string>
+    <string name="trip_stop_confirm_message">The trip ends now. Spending after this moment won’t join it.</string>
+    <string name="trip_summary_title_running">Trip so far</string>
+    <string name="trip_summary_title_ended">Trip summary</string>
+    <string name="trip_summary_total">Spent</string>
+    <string name="trip_summary_days">Days</string>
+    <string name="trip_summary_days_of">%1$d of %2$d</string>
+    <string name="trip_summary_average">Average per day</string>
+    <string name="trip_summary_categories">Top categories</string>
+    <string name="trip_backfill_title">Add earlier spending?</string>
+    <plurals name="trip_backfill_message">
+        <item quantity="one">%1$d transaction already in the app falls inside these dates.</item>
+        <item quantity="other">%1$d transactions already in the app fall inside these dates.</item>
+    </plurals>
+    <plurals name="trip_backfill_capped">
+        <item quantity="one">More transactions than this fall inside these dates. Showing only the most recent %1$d.</item>
+        <item quantity="other">More transactions than this fall inside these dates. Showing only the most recent %1$d.</item>
+    </plurals>
+    <string name="trip_backfill_select_all">Select all</string>
+    <string name="trip_backfill_select_none">Select none</string>
+    <plurals name="trip_backfill_add">
+        <item quantity="one">Add %1$d to trip</item>
+        <item quantity="other">Add %1$d to trip</item>
+    </plurals>
+    <string name="trip_backfill_skip">Skip</string>
+    <string name="group_mark_reimbursable">Mark all as reimbursable</string>
+    <plurals name="group_mark_reimbursable_title">
+        <item quantity="one">Mark %1$d transaction as reimbursable?</item>
+        <item quantity="other">Mark %1$d transactions as reimbursable?</item>
+    </plurals>
+    <string name="group_mark_reimbursable_message">Spending that isn\'t reimbursable yet is marked, so you can track what\'s owed back. Income, transfers and anything already marked stay as they are. Totals don\'t change.</string>
+    <string name="group_mark_reimbursable_confirm">Mark</string>
+    <string name="group_mark_reimbursable_failed">Couldn\'t mark these transactions. Nothing was changed.</string>
+    <string name="group_mark_reimbursable_undo_failed">Couldn\'t undo. The transactions are still marked.</string>
+    <plurals name="group_mark_reimbursable_done">
+        <item quantity="one">%1$d transaction marked reimbursable</item>
+        <item quantity="other">%1$d transactions marked reimbursable</item>
+    </plurals>
+    <!-- Notification channel + the 14-day question for a trip with no end date -->
+    <string name="trip_nudge_channel_name">Trip reminders</string>
+    <string name="trip_nudge_channel_description">Asks whether a trip with no end date is still on</string>
+    <!-- %1$s: the trip\'s name -->
+    <string name="trip_nudge_title">Still on “%1$s”?</string>
+    <plurals name="trip_nudge_text">
+        <item quantity="one">It has run for %1$d day with no end date. Stop it, or keep going.</item>
+        <item quantity="other">It has run for %1$d days with no end date. Stop it, or keep going.</item>
+    </plurals>
+    <string name="trip_nudge_keep_going">Keep going</string>
+    <!-- The new-transaction alert when the row joined a running trip. %1$s: the trip\'s name -->
+    <string name="notif_txn_added_to_trip">Added to %1$s</string>
+    <string name="notif_txn_action_remove_from_trip">Remove from trip</string>
+    <string name="notif_txn_removed_from_trip">Removed from %1$s</string>
     <string name="group_back">Back</string>
     <string name="group_name">Group name</string>
     <string name="group_note">Note (optional)</string>
@@ -464,19 +514,10 @@
     <string name="quick_category_progress">%1$d of %2$d</string>
     <string name="quick_category_save_failed">Couldn\'t save. Try again.</string>
     <!-- Quick cash add sheet (the widgets' + and the evening recap) -->
-    <string name="quick_add_title">Cash spend</string>
     <string name="quick_add_more_details">More details</string>
     <string name="quick_add_where_hint">Where? (optional)</string>
-    <!-- %1$s the cash account the spend comes out of -->
-    <string name="quick_add_from">From: %1$s</string>
     <!-- %1$s amount with currency, %2$s category -->
     <string name="quick_add_saved">Saved %1$s · %2$s</string>
-    <!-- The sheet filled from the voice mic (Home, the cash widget) -->
-    <string name="quick_add_title_income">Cash received</string>
-    <string name="quick_add_spent">Spent</string>
-    <string name="quick_add_received">Received</string>
-    <!-- Clears a day said out loud ("yesterday") back to today -->
-    <string name="quick_add_date_today">Use today</string>
     <string name="quick_add_voice_title">Add by voice</string>
     <string name="quick_add_voice_hint">Say a cash spend like “200 lunch”, or ask a question.</string>
     <string name="quick_add_voice_unclear">Couldn\'t find one amount in that. Try again, or type it.</string>
@@ -543,4 +584,18 @@
     <string name="calculator_apply">Use amount</string>
     <string name="calculator_too_long">That sum is too long. Shorten it or press =</string>
     <string name="calculator_clear">Clear</string>
+    <!-- Clears a day said out loud ("yesterday") back to today -->
+    <string name="quick_add_date_today">Use today</string>
+    <string name="quick_add_received">Received</string>
+    <string name="quick_add_spent">Spent</string>
+    <!-- Quick cash add sheet (the widgets' + and the evening recap) -->
+    <string name="quick_add_title">Cash spend</string>
+    <!-- The sheet filled from the voice mic (Home, the cash widget) -->
+    <string name="quick_add_title_income">Cash received</string>
+    <string name="txn_detail_label_bank">Bank</string>
+    <string name="txn_detail_label_description">Description</string>
+    <string name="txn_detail_mark_as_loan">Mark as loan</string>
+    <string name="txn_list_more_options">More options</string>
+    <!-- Transactions list -->
+    <string name="txn_list_title">Transactions</string>
 </resources>

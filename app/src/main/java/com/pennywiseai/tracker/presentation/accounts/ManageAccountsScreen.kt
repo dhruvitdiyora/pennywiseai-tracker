@@ -11,11 +11,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -63,7 +69,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
@@ -79,6 +87,9 @@ import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsSheetHos
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsViewModel
 import com.pennywiseai.tracker.presentation.accounts.rewards.RewardsSheetTarget
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
+import com.pennywiseai.tracker.domain.spending.CardBillStatus
+import com.pennywiseai.tracker.domain.spending.CardTotals
+import com.pennywiseai.tracker.ui.components.AmountByCurrency
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
@@ -87,10 +98,12 @@ import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
+import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.glassFill
@@ -99,6 +112,7 @@ import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.ArchiveBook
+import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
@@ -111,6 +125,8 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
+import com.pennywiseai.tracker.utils.sumByCurrency
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
@@ -135,6 +151,11 @@ fun ManageAccountsScreen(
     // The picker for a card that isn't set up yet, its settings once it is.
     val openRewardsPicker: (AccountBalanceEntity) -> Unit = { account ->
         rewardsSheet = RewardsSheetTarget(account.bankName, account.accountLast4, account.currency)
+    }
+    // A new day can close a statement on a card's bill, with nothing else changing.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshDate()
+        onPauseOrDispose { }
     }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var selectedAccount by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -413,6 +434,22 @@ fun ManageAccountsScreen(
                     }
                 }
 
+                // What the counted accounts hold and what the counted cards owe, each
+                // per currency (#1393): listed (grouped too) and counted in net worth.
+                val counted = (buckets.ungrouped + buckets.groups.flatMap { it.second })
+                    .filter { !it.isLoan && it.includeInNetWorth }
+                val countedAccounts = counted.filter { !it.isCreditCard }
+                val countedCards = counted.filter { it.isCreditCard }
+                if (countedAccounts.isNotEmpty() || countedCards.isNotEmpty()) {
+                    item(key = "summary") {
+                        AccountsSummaryCards(
+                            accounts = countedAccounts,
+                            creditCards = countedCards,
+                            modifier = Modifier.padding(bottom = Spacing.md),
+                        )
+                    }
+                }
+
                 item(key = "net_worth") {
                     // Its own bottom gap, like the cards below, so the first
                     // section header sits closer to its cards than to this row.
@@ -474,6 +511,16 @@ fun ManageAccountsScreen(
                                 ?.snapshot?.needsInputCount ?: 0
                         },
                     )
+                    // Totals across cards (#1393); with one card its own row already says it all.
+                    if (visibleCreditCards.size > 1) {
+                        item(key = "card_totals") {
+                            CardTotalsCard(
+                                cards = visibleCreditCards,
+                                bills = uiState.cardBills,
+                                modifier = Modifier.padding(bottom = Spacing.md),
+                            )
+                        }
+                    }
                     items(visibleCreditCards, key = { "credit-${it.bankName}-${it.accountLast4}" }) { card ->
                         ManageCreditCardRow(
                             modifier = Modifier.animateItem(),
@@ -1163,6 +1210,149 @@ private fun RestorableAccountsList(
                     Text(stringResource(R.string.account_options_restore))
                 }
             }
+        }
+    }
+}
+
+/**
+ * What the counted accounts hold and what the counted cards owe (#1393), each summed per
+ * currency, never across currencies. Upstream's two tiles on our glass. Only accounts
+ * that are listed and counted in net worth: hidden, archived and ignored ones stay out.
+ */
+@Composable
+private fun AccountsSummaryCards(
+    accounts: List<AccountBalanceEntity>,
+    creditCards: List<AccountBalanceEntity>,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        if (accounts.isNotEmpty()) {
+            AccountsSummaryCard(
+                icon = Iconax.Wallet3,
+                label = stringResource(R.string.manage_accounts_summary_held),
+                totals = accounts.sumByCurrency(currencySelector = ::accountCurrency, amountSelector = { it.balance }),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+        if (creditCards.isNotEmpty()) {
+            AccountsSummaryCard(
+                icon = Iconax.Card,
+                label = stringResource(R.string.manage_accounts_summary_owed),
+                totals = creditCards.sumByCurrency(currencySelector = ::accountCurrency, amountSelector = { it.balance }),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    }
+}
+
+/** The currency an account's totals on this screen are kept in. */
+private fun accountCurrency(account: AccountBalanceEntity): String =
+    CurrencyFormatter.resolveAccountCurrency(
+        sourceType = account.sourceType,
+        storedCurrency = account.currency,
+        bankName = account.bankName
+    )
+
+/**
+ * Totals across the visible credit cards: the limit they leave unused and what's
+ * still to pay on their bills, each per currency. What they owe is "Owed on cards"
+ * above. Cards a figure can't count (no limit set, or owing with no current bill)
+ * are named under it. Nothing to total, no card.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CardTotalsCard(
+    cards: List<AccountBalanceEntity>,
+    bills: List<CardBillStatus>,
+    modifier: Modifier = Modifier,
+) {
+    val keys = cards.map { it.bankName to it.accountLast4 }.toSet()
+    val cardBills = bills.filter { (it.card.bankName to it.card.accountLast4) in keys }
+    val withLimit = cards.count(CardTotals::hasLimit)
+    val knownBills = cardBills.count { it.isKnown }
+    if (withLimit == 0 && knownBills == 0) return
+    val withoutLimit = cards.size - withLimit
+    val withoutBill = cardBills.count { !it.isKnown && it.card.balance.signum() > 0 }
+
+    GlassCard(modifier = modifier.fillMaxWidth()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            if (withLimit > 0) {
+                CardTotalFigure(
+                    label = stringResource(R.string.manage_accounts_cards_unused_limit),
+                    totals = CardTotals.unusedLimit(cards, ::accountCurrency)
+                )
+            }
+            if (knownBills > 0) {
+                CardTotalFigure(
+                    label = stringResource(R.string.manage_accounts_cards_unpaid_bills),
+                    totals = CardTotals.unpaidBills(cardBills, ::accountCurrency)
+                )
+            }
+        }
+        val notes = listOfNotNull(
+            if (withLimit > 0 && withoutLimit > 0) {
+                pluralStringResource(R.plurals.manage_accounts_cards_no_limit, withoutLimit, withoutLimit)
+            } else null,
+            if (knownBills > 0 && withoutBill > 0) {
+                pluralStringResource(R.plurals.manage_accounts_cards_no_bill, withoutBill, withoutBill)
+            } else null,
+        )
+        notes.forEach { note ->
+            Text(
+                text = note,
+                style = PennyWiseText.metadata,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.sm)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardTotalFigure(label: String, totals: Map<String, Money>) {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AmountByCurrency(totals = totals, style = PennyWiseText.amountRow)
+    }
+}
+
+@Composable
+private fun AccountsSummaryCard(
+    icon: ImageVector,
+    label: String,
+    totals: Map<String, Money>,
+    modifier: Modifier = Modifier,
+) {
+    GlassCard(modifier = modifier) {
+        Column(
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimensions.Icon.medium)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            AmountByCurrency(totals = totals, style = PennyWiseText.amountLarge)
         }
     }
 }

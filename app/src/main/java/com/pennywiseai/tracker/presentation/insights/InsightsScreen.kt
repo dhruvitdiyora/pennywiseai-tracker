@@ -275,6 +275,11 @@ private fun InsightsContent(
             }
         }
 
+        // Upstream's "Until payday" figure (#1453), one currency, before the coverage note.
+        state.paydayProjection?.let { projection ->
+            item(key = "payday") { PaydayProjectionCard(projection, Modifier.animateItem()) }
+        }
+
         item(key = "coverage") {
             Text(
                 text = stringResource(R.string.insights_coverage),

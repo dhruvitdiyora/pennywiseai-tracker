@@ -35,6 +35,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -48,6 +50,7 @@ import com.pennywiseai.tracker.receiver.SmsBroadcastReceiver
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.Typography
+import com.pennywiseai.tracker.ui.theme.bestInk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -143,12 +146,20 @@ class RecentTransactionsWidget : GlanceAppWidget() {
             }
             item { Spacer(GlanceModifier.width(Spacing.sm)) }
             item {
+                val hidden = everyAmountHidden()
                 val amount = exactText(item.amount, item.currency)
+                // No "+" or income/expense color on the mask: either would still say which way money went.
+                val shown = if (item.transactionType == TransactionType.INCOME && !hidden) withPlus(amount) else amount
                 Text(
-                    text = if (item.transactionType == TransactionType.INCOME) withPlus(amount) else amount,
+                    text = shown,
                     maxLines = 1,
+                    // TalkBack reads the mask as words. Set on both sides: Glance never clears a
+                    // description, so a revealed row would otherwise still read "Amount hidden".
+                    modifier = GlanceModifier.semantics {
+                        contentDescription = if (hidden) context.getString(R.string.widget_recent_amount_hidden) else shown
+                    },
                     style = TextStyle(
-                        color = PennyWiseWidgetTheme.transactionAmountColor(item.transactionType),
+                        color = if (hidden) GlanceTheme.colors.onSurface else PennyWiseWidgetTheme.transactionAmountColor(item.transactionType),
                         fontSize = Typography.titleSmall.fontSize,
                         fontWeight = FontWeight.Bold
                     )
@@ -159,7 +170,7 @@ class RecentTransactionsWidget : GlanceAppWidget() {
 
     /**
      * The category at a glance, as the app's list draws it: a solid circle in
-     * its color with a white glyph, which stays legible for a near-black
+     * its color with a black or white glyph, which stays legible for a near-black
      * category on the dark theme where a tint of it vanished.
      */
     @Composable
@@ -167,8 +178,8 @@ class RecentTransactionsWidget : GlanceAppWidget() {
         val color = item.colorArgb.takeIf { it != 0L }?.let { Color(it) }
         Box(
             modifier = GlanceModifier
-                .size(Dimensions.Icon.large)
-                .cornerRadius(Dimensions.Icon.large / 2)
+                .size(Dimensions.Icon.list)
+                .cornerRadius(Dimensions.Icon.list / 2)
                 .background(color?.let { ColorProvider(it) } ?: GlanceTheme.colors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
@@ -176,9 +187,9 @@ class RecentTransactionsWidget : GlanceAppWidget() {
                 text = item.badge,
                 maxLines = 1,
                 style = TextStyle(
-                    color = if (color != null) ColorProvider(Color.White) else GlanceTheme.colors.onSurfaceVariant,
+                    color = if (color != null) ColorProvider(color.bestInk()) else GlanceTheme.colors.onSurfaceVariant,
                     fontSize = Typography.titleMedium.fontSize,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Bold
                 )
             )
         }

@@ -41,11 +41,6 @@ class SubscriptionRepository @Inject constructor(
     fun getEndedSubscriptions(): Flow<List<SubscriptionEntity>> =
         subscriptionDao.getSubscriptionsByState(SubscriptionState.ENDED)
 
-    fun getUpcomingSubscriptions(daysAhead: Int = 7): Flow<List<SubscriptionEntity>> {
-        val futureDate = LocalDate.now().plusDays(daysAhead.toLong())
-        return subscriptionDao.getUpcomingSubscriptions(futureDate)
-    }
-
     suspend fun getSubscriptionById(id: Long): SubscriptionEntity? =
         subscriptionDao.getSubscriptionById(id)
 
@@ -144,7 +139,8 @@ class SubscriptionRepository @Inject constructor(
      * Cycle-aware date advance. Months/years use real calendar arithmetic
      * (so "Monthly" lands on the same day-of-month next month, not strictly
      * +30 days). Unknown cycles fall back to monthly so a stale or hand-
-     * inserted row never silently advances by 0 days.
+     * inserted row never silently advances by 0 days. One cycle on, or back
+     * with [reverse]; the table is [RecurringCharge.advance].
      */
     fun advance(date: LocalDate, billingCycle: String, reverse: Boolean = false): LocalDate {
         return SubscriptionBillingCycle.advance(date, billingCycle, reverse)

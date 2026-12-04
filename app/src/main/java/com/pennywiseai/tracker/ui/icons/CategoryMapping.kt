@@ -13,6 +13,11 @@ import androidx.compose.material.icons.filled.AirplanemodeActive
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Commute
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -103,10 +108,7 @@ object CategoryMapping {
     /** [isBuiltin] null = no category row by that name (e.g. the non-seeded "Tax"). */
     @StringRes
     private fun labelRes(name: String, isBuiltin: Boolean?): Int? =
-        if (isBuiltin == false) null else builtins[name]?.label ?: labelOnly[name]
-
-    /** Names the app assigns by default but that have no built-in icon or colour of their own. */
-    private val labelOnly = mapOf("Subscriptions" to R.string.category_subscriptions)
+        if (isBuiltin == false) null else builtins[name]?.label
 
     /** [labelRes] for non-Compose callers (widgets, workers, notifications). */
     fun label(context: Context, name: String): String =
@@ -340,6 +342,32 @@ object CategoryMapping {
             // Teal, so it doesn't share Salary's green.
             color = Color(0xFF00695C),
             fallbackIcon = Icons.AutoMirrored.Filled.TrendingUp
+        ),
+        "Rent" to CategoryInfo(
+            label = R.string.category_rent,
+            icon = Icons.Default.Home,
+            color = Color(0xFF7E57C2)
+        ),
+        "Subscriptions" to CategoryInfo(
+            label = R.string.category_subscriptions,
+            icon = Icons.Default.Autorenew,
+            // Not upstream's #5C6BC0, which Transportation already uses here.
+            color = Color(0xFF3949AB)
+        ),
+        "Gifts" to CategoryInfo(
+            label = R.string.category_gifts,
+            icon = Icons.Default.CardGiftcard,
+            color = Color(0xFFF9A825)
+        ),
+        "Charity" to CategoryInfo(
+            label = R.string.category_charity,
+            icon = Icons.Default.VolunteerActivism,
+            color = Color(0xFFE57373)
+        ),
+        "Freelance" to CategoryInfo(
+            label = R.string.category_freelance,
+            icon = Icons.Default.Work,
+            color = Color(0xFF1E88E5)
         ),
         "Travel" to CategoryInfo(
             label = R.string.category_travel,

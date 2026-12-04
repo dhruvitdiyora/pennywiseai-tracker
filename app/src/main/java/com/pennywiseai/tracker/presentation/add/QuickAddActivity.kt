@@ -25,6 +25,8 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +70,7 @@ import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.VoiceEntry
+import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.AppLockRepository
@@ -102,6 +106,8 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.withLatinDigits
 import com.pennywiseai.tracker.widget.WidgetRefresher
 import dagger.hilt.android.AndroidEntryPoint
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -138,6 +144,7 @@ class QuickAddActivity : FragmentActivity() {
     @Inject lateinit var categoryRepository: CategoryRepository
     @Inject lateinit var transactionRepository: TransactionRepository
     @Inject lateinit var accountBalanceRepository: AccountBalanceRepository
+    @Inject lateinit var ignoredAccounts: IgnoredAccountsStore
     @Inject lateinit var userPreferencesRepository: UserPreferencesRepository
     @Inject lateinit var appLockRepository: AppLockRepository
     @Inject lateinit var modelRepository: ModelRepository
@@ -237,12 +244,12 @@ class QuickAddActivity : FragmentActivity() {
             setup = Setup(
                 baseCurrency = userPreferencesRepository.baseCurrency.first(),
                 expenseCategories = rankCategories(categoryRepository.getVisibleExpenseCategories().first(), usage, others),
-                incomeCategories = if (voiceMode) {
-                    rankCategories(categoryRepository.getVisibleIncomeCategories().first(), usage, others)
-                } else {
-                    emptyList()
+                incomeCategories = rankCategories(categoryRepository.getVisibleIncomeCategories().first(), usage, others),
+                // An ignored account is left out of every list, and a row saved to it would vanish from the totals.
+                balances = ignoredAccounts.keys().let { ignored ->
+                    accountBalanceRepository.getAllLatestBalances().first()
+                        .filter { IgnoredAccountsStore.keyFor(it.bankName, it.accountLast4) !in ignored }
                 },
-                balances = accountBalanceRepository.getAllLatestBalances().first(),
                 profileId = userPreferencesRepository.selectedProfileId.first(),
                 chatOpen = BottomNavItem.Chat.route !in userPreferencesRepository.userPreferences.first().hiddenNavTabs,
                 modelReady = withContext(Dispatchers.IO) { modelRepository.isModelDownloaded() }
@@ -375,6 +382,7 @@ class QuickAddActivity : FragmentActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun Sheet(setup: Setup, heard: VoiceEntry?) {
         // Saveable: a rotation, the dark theme or a font size change recreates the sheet.
@@ -385,10 +393,11 @@ class QuickAddActivity : FragmentActivity() {
         val currency by rememberSaveable { mutableStateOf(heard?.currency ?: setup.baseCurrency) }
         // A day said out loud ("yesterday"); null is now.
         var day by rememberSaveable { mutableStateOf(heard?.date?.takeIf { it != LocalDate.now() }) }
-        // Only accounts in the entry's currency: a balance moves by the raw amount.
-        val cashAccounts = remember(currency) { cashAccounts(setup.balances, currency, setup.profileId) }
-        var accountKey by rememberSaveable { mutableStateOf(cashAccounts.firstOrNull()?.let(::keyOf)) }
-        val account = cashAccounts.firstOrNull { keyOf(it) == accountKey }
+        // In the entry's currency: a balance moves by the raw amount. Cash is the default; a bank account only when picked.
+        val accountChoices = remember(currency) { accounts(setup.balances, currency, setup.profileId) }
+        var accountKey by rememberSaveable { mutableStateOf(defaultAccount(accountChoices)?.let(::keyOf)) }
+        val account = accountChoices.firstOrNull { keyOf(it) == accountKey }
+        var showDatePicker by rememberSaveable { mutableStateOf(false) }
         // The category the words picked leads the row, so the pick is in view, not off to the side.
         val heardCategory by rememberSaveable { mutableStateOf(heard?.category) }
         val categories = remember(income, heardCategory) {
@@ -431,64 +440,90 @@ class QuickAddActivity : FragmentActivity() {
                     Text(stringResource(R.string.quick_add_more_details))
                 }
             }
-            // What the words were read as, to correct: the plain sheet adds spends only.
-            if (voiceMode) {
-                ConnectedChoiceRow(
-                    options = listOf(false, true),
-                    selected = income,
-                    onSelect = { isIncome ->
-                        if (income != isIncome) {
-                            income = isIncome
-                            // Categories are per type.
-                            category = null
-                        }
-                    },
-                    label = { stringResource(if (it) R.string.quick_add_received else R.string.quick_add_spent) }
+            // Spent or received; what the words were read as, to correct.
+            ConnectedChoiceRow(
+                options = listOf(false, true),
+                selected = income,
+                onSelect = { isIncome ->
+                    if (income != isIncome) {
+                        income = isIncome
+                        // Categories are per type.
+                        category = null
+                    }
+                },
+                label = { stringResource(if (it) R.string.quick_add_received else R.string.quick_add_spent) }
+            )
+            // Today, yesterday or another day, always in view.
+            val yesterday = LocalDate.now().minusDays(1)
+            val otherDay = day?.takeIf { it != yesterday }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                modifier = Modifier.horizontalScroll(rememberScrollState())
+            ) {
+                FilterChip(
+                    selected = day == null,
+                    shapes = FilterChipDefaults.shapes(),
+                    colors = pennyWiseChipColors(),
+                    onClick = { day = null },
+                    label = { Text(stringResource(R.string.quick_add_today)) }
                 )
-                day?.let { d ->
-                    // The Add screen's glass pill; tapping it goes back to today.
-                    AssistChip(
-                        onClick = { day = null },
-                        label = { Text(d.format(AppDates.dateFormatter())) },
-                        modifier = Modifier.addGlassField(CircleShape),
-                        leadingIcon = {
-                            Icon(
-                                Iconax.Calendar,
-                                contentDescription = null,
-                                modifier = Modifier.size(AssistChipDefaults.IconSize)
-                            )
-                        },
-                        trailingIcon = {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.quick_add_date_today),
-                                modifier = Modifier.size(AssistChipDefaults.IconSize)
-                            )
-                        },
-                        shape = CircleShape,
-                        colors = addChipColors(),
-                        border = null
-                    )
-                }
+                FilterChip(
+                    selected = day == yesterday,
+                    shapes = FilterChipDefaults.shapes(),
+                    colors = pennyWiseChipColors(),
+                    onClick = { day = yesterday },
+                    label = { Text(stringResource(R.string.quick_add_yesterday)) }
+                )
+                FilterChip(
+                    selected = otherDay != null,
+                    shapes = FilterChipDefaults.shapes(),
+                    colors = pennyWiseChipColors(),
+                    onClick = { showDatePicker = true },
+                    label = { Text(otherDay?.format(AppDates.dateFormatter()) ?: stringResource(R.string.quick_add_other_date)) },
+                    leadingIcon = {
+                        Icon(Iconax.Calendar, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+                    }
+                )
+            }
+            if (showDatePicker) {
+                val pickerState = rememberDatePickerState(
+                    initialSelectedDateMillis = (day ?: LocalDate.now()).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                )
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            // The picker's millis are UTC midnight of the chosen day.
+                            pickerState.selectedDateMillis?.let { millis ->
+                                val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                                day = picked.takeIf { it != LocalDate.now() }
+                            }
+                            showDatePicker = false
+                        }) { Text(stringResource(android.R.string.ok)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDatePicker = false }) { Text(stringResource(android.R.string.cancel)) }
+                    }
+                ) { DatePicker(state = pickerState) }
             }
             // Only with a choice to make; one account or none needs no line.
-            if (account != null && cashAccounts.size > 1) {
+            if (accountChoices.isNotEmpty()) {
                 AddAccountSelectorCard(
                     account = account,
-                    placeholder = account.displayLabel,
+                    placeholder = account?.displayLabel ?: stringResource(R.string.subscriptions_edit_no_account),
                     shape = MaterialTheme.shapes.large,
                     onClick = { showAccountPicker = true },
-                    // The spend comes out of a cash account: there's no "none" to clear to.
-                    onClear = null
+                    // No account: the entry moves no balance.
+                    onClear = if (account != null) ({ accountKey = null }) else null
                 )
             }
             if (showAccountPicker) {
                 AddAccountPickerSheet(
-                    accounts = cashAccounts,
+                    accounts = accountChoices,
                     selectedAccount = account,
                     allowManualEntry = false,
                     onAccountSelected = { picked ->
-                        picked?.let { accountKey = keyOf(it) }
+                        accountKey = picked?.let(::keyOf)
                         showAccountPicker = false
                     },
                     onDismissRequest = { showAccountPicker = false }
@@ -600,7 +635,7 @@ class QuickAddActivity : FragmentActivity() {
         saving = true
         val app = applicationContext
         appScope.launch {
-            val saved = runCatching {
+            val id = runCatching {
                 addTransaction.execute(
                     amount = amount,
                     merchant = where.trim().ifEmpty { category },
@@ -611,7 +646,9 @@ class QuickAddActivity : FragmentActivity() {
                     accountLast4 = account?.accountLast4,
                     currency = currency
                 )
-            }.onFailure { Log.e(TAG, "Quick add failed", it) }.isSuccess
+            }.onFailure { Log.e(TAG, "Quick add failed", it) }.getOrNull()
+            // -1: the same entry is already there (a duplicate), so nothing was added.
+            val saved = id != null && id != -1L
             // Apart from the save: a refresh that fails mustn't report a saved
             // expense as failed and have it entered twice.
             if (saved) runCatching {
@@ -620,6 +657,8 @@ class QuickAddActivity : FragmentActivity() {
             }.onFailure { Log.w(TAG, "Widget refresh failed", it) }
             val message = if (saved) {
                 app.getString(R.string.quick_add_saved, CurrencyFormatter.formatCurrency(amount, currency), CategoryMapping.label(app, category))
+            } else if (id == -1L) {
+                app.getString(R.string.add_error_duplicate)
             } else {
                 app.getString(R.string.add_error_save_transaction)
             }
@@ -728,21 +767,32 @@ class QuickAddActivity : FragmentActivity() {
             }
 
         /**
-         * The cash accounts the sheet can charge, last used first: the
-         * selected profile's (null: all profiles) in the entry currency.
-         * Last used is the latest balance move; every save moves its
-         * account's, so a changed pick is the default next time.
+         * The accounts the sheet can charge: the selected profile's (null: all profiles) in
+         * the entry currency, cash first, each kind last used first. Not a loan: a quick
+         * spend charged to one would raise what's owed. Last used is the latest
+         * balance move; every save moves its account's, so a changed pick leads next time.
          */
-        internal fun cashAccounts(
+        internal fun accounts(
             accounts: List<AccountBalanceEntity>,
             currency: String,
             profileId: Long?
         ): List<AccountBalanceEntity> = accounts
             .filter {
-                it.accountType == CASH && it.isListed && it.currency == currency &&
+                !it.isLoan && it.isListed &&
+                    CurrencyFormatter.resolveAccountCurrency(it.sourceType, it.currency, it.bankName) == currency &&
                     (profileId == null || it.profileId == profileId)
             }
-            .sortedByDescending { it.timestamp }
+            .sortedWith(compareBy<AccountBalanceEntity> { !isCash(it) }.thenByDescending { it.timestamp })
+
+        /**
+         * The account a new entry goes to unless the user picks one: the last used cash
+         * account, what no SMS reports. Never a bank account by default: its SMS would
+         * record the same spend again.
+         */
+        internal fun defaultAccount(accounts: List<AccountBalanceEntity>): AccountBalanceEntity? =
+            accounts.firstOrNull(::isCash)
+
+        private fun isCash(account: AccountBalanceEntity) = account.accountType.equals(CASH, ignoreCase = true)
 
         private fun keyOf(account: AccountBalanceEntity) = "${account.bankName}_${account.accountLast4}"
 

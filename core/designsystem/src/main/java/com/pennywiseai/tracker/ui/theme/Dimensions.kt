@@ -81,6 +81,12 @@ object Dimensions {
 
         /** A category colour washed behind its own glyph (transaction rows, detail badge). */
         const val categoryTint = 0.14f
+
+        /**
+         * A meter's track moved off its token, as a wash of ink on the card: visible on the card,
+         * yet near enough to its tone to keep the meter's colour readable (MeterContrastTest).
+         */
+        const val meterTrack = 0.3f
     }
 
     // ── Icon sizes ────────────────────────────────────────────────────────
@@ -176,6 +182,9 @@ object Dimensions {
 
         /** Height of a status pill such as Home's "Updated 5 min ago". */
         val statusChipHeight = 32.dp
+
+        /** Outline of an upcoming step dot in onboarding's progress row. */
+        val stepDotRingWidth = 1.5.dp
 
         /** Height of the floating nav pill, and the side of the action docked beside it. */
         val floatingNavHeight = 64.dp
@@ -281,7 +290,7 @@ object Dimensions {
         val goalRingSmall = 40.dp
         val goalRingSmallStroke = 4.dp
 
-        /** The big goal ring on the goal's own screen, and its stroke. */
+        /** The big goal ring on a roomy goal widget, and its stroke. */
         val goalRingLarge = 168.dp
         val goalRingLargeStroke = 12.dp
 
@@ -289,9 +298,6 @@ object Dimensions {
         val insightsChartHeight = 160.dp
         val insightsBarMaxWidth = 32.dp
         val insightsBarMinHeight = 12.dp
-
-        /** The gauge owl on the Plan tab's budget hero card. */
-        val planHeroMascot = 64.dp
 
         /** One column of a spreadsheet preview (statement import's column mapping, #13). */
         val tableCellWidth = 112.dp

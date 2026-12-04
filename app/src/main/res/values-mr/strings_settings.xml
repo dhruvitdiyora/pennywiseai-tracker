@@ -180,7 +180,6 @@
     <string name="settings_ai_chat_title">AI चॅट सहाय्यक</string>
     <string name="settings_ai_status_not_downloaded">AI मॉडेल डाउनलोड करा (%1$d MB)</string>
     <string name="settings_ai_status_downloading">AI मॉडेल डाउनलोड होत आहे...</string>
-    <string name="settings_ai_status_paused">डाउनलोड खंडित झाले</string>
     <string name="settings_ai_status_completed">AI मॉडेल चॅटसाठी तयार</string>
     <string name="settings_ai_status_failed">डाउनलोड अयशस्वी</string>
     <string name="settings_ai_status_insufficient_space">पुरेशी जागा नाही</string>

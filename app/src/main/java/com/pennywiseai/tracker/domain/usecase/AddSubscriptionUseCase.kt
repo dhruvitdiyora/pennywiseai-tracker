@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.domain.usecase
 
-import android.util.Log
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
@@ -19,8 +18,6 @@ class AddSubscriptionUseCase @Inject constructor(
         nextPaymentDate: LocalDate,
         billingCycle: String,
         category: String,
-        autoRenewal: Boolean = true,
-        paymentReminder: Boolean = true,
         notes: String? = null,
         currency: String = "INR",
         direction: SubscriptionDirection = SubscriptionDirection.EXPENSE,
@@ -31,8 +28,6 @@ class AddSubscriptionUseCase @Inject constructor(
         loanPrincipal: BigDecimal? = null,
         interestRate: BigDecimal? = null
     ): Long {
-        Log.d("AddSubscriptionUseCase", "Creating subscription entity...")
-
         val subscription = SubscriptionEntity(
             merchantName = merchantName,
             amount = amount,
@@ -57,12 +52,6 @@ class AddSubscriptionUseCase @Inject constructor(
             interestRate = interestRate?.takeIf { totalPayments != null }
         )
 
-        Log.d("AddSubscriptionUseCase", "Subscription entity created: $subscription")
-        Log.d("AddSubscriptionUseCase", "Calling repository.insertSubscription...")
-
-        val id = subscriptionRepository.insertSubscription(subscription)
-        Log.d("AddSubscriptionUseCase", "Subscription inserted with ID: $id")
-
-        return id
+        return subscriptionRepository.insertSubscription(subscription)
     }
 }

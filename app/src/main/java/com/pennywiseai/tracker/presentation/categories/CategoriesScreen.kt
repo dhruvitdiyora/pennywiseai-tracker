@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.repository.CategoryDeletionImpact
 import com.pennywiseai.tracker.ui.components.CategoryAvatar
+import com.pennywiseai.tracker.ui.components.CategoryEditDialog
 import com.pennywiseai.tracker.ui.components.CategoryGlyph
 import com.pennywiseai.tracker.ui.components.CategorySearchField
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
@@ -61,8 +63,10 @@ import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.readableOn
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
@@ -549,7 +553,7 @@ private fun CategoryGroupCard(
                     verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
                 ) {
                     Text(
-                        text = category.name,
+                        text = categoryLabel(category.name),
                         style = MaterialTheme.typography.titleMedium,
                         // A hidden category steps back (still AA) beside the visible ones.
                         color = if (category.isHidden) {
@@ -661,7 +665,7 @@ private fun SubCategoryChip(
                     CategoryGlyph(category = category, size = Dimensions.Icon.small, tint = tint.glyph)
                 }
                 Text(
-                    text = category.name,
+                    text = categoryLabel(category.name),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -701,3 +705,11 @@ private fun SubCategoryChip(
 
 /** A hidden category's avatar: clearly dimmer than the medium alpha it had. */
 private const val HIDDEN_AVATAR_ALPHA = 0.38f
+
+/**
+ * A hidden category's name: [ink] faded toward the [card], but never under 4.5:1 there.
+ * A flat 55% fade fell to 2.5:1 in Rosé Pine light; this keeps the dimming wherever the
+ * ink has contrast to spare and stops at the text floor.
+ */
+internal fun hiddenCategoryInk(ink: Color, card: Color): Color =
+    ink.copy(alpha = Dimensions.Alpha.medium).compositeOver(card).readableOn(listOf(card))

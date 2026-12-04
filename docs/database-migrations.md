@@ -14,7 +14,7 @@ val ALL_MIGRATIONS: Array<Migration> = arrayOf(
 )
 ```
 
-Two builders consume that array: the Hilt provider in `di/DatabaseModule.kt`, and the `getInstance(context)` fallback builder kept for non-Hilt callers. Register a migration once and both paths get it. The rule exists because of a real crash: the Hilt builder once carried its own list, missed `MIGRATION_47_48`, and v47 installs crashed on boot after updating to v48. Never pass a hand-picked list to `.addMigrations()` anywhere else.
+The Hilt provider in `di/DatabaseModule.kt` builds the app's database from that array, so registering a migration there is enough. The rule exists because of a real crash: the Hilt builder once carried its own list, missed `MIGRATION_47_48`, and v47 installs crashed on boot after updating to v48. Never pass a hand-picked list to `.addMigrations()` anywhere else.
 
 ## How a version bump ships here
 
@@ -88,27 +88,28 @@ ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -P
 
 ## Fork: versions above upstream
 
-This fork's schema sits above upstream's (today upstream is 73 here).
+This fork's schema sits above upstream's: upstream is 74 here, the fork is 75.
 
-> **Not final, December 2026 merge.** Upstream's 74 is still to be merged (it comes
-> with `94d77c4d`, #1488), so the fork sits on an interim version,
-> `FORK_INTERIM_VERSION` = 1073, which must never reach an install. A database at 72
-> or 73 may be upstream's or this fork's old one, so `72→1073` and `73→1073` run the
-> same guarded body: `healForkUpstreamSteps` (reimbursements from upstream's 72, trips
-> from its 73), then every fork helper (`forkPeople`, `forkCardRewards`,
-> `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions`). `ForkUpgradeTest` covers
-> both origins and compares the result with the exported schema; the old fork schemas
-> are test fixtures in `app/src/test/resources/fork-schemas`.
->
-> When upstream's 74 is merged:
->
-> 1. Run `healForkUpstreamSteps` at the start of `MIGRATION_73_74`, before upstream's
->    body. A fork 72 arrives there through upstream's 72→73 auto-migration (it lacks
->    the trip columns, so the plain ADD COLUMNs run); a fork 73 arrives directly.
-> 2. Replace the two interim migrations with one 74→75 running `forkSchema`; remove
->    `FORK_INTERIM_VERSION` and `1073.json`, export `75.json`.
-> 3. `ForkUpgradeTest`: add upstream 74, and an opening balance for the 73→74 body on
->    each path. `MigrationRegistryTest`: back to `1 until SCHEMA_VERSION`.
+| From | Step |
+|---|---|
+| 71→72, 72→73, 73→74 | upstream's, with upstream's exported 72/73/74.json |
+| 74→75 | `forkSchema`: `forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions` |
+
+The fork's old 72 and 73 used the same numbers as upstream's for other tables, so a
+database at 72 or 73 may be either. `MIGRATION_73_74` runs `healForkUpstreamSteps`
+before upstream's body: it adds what a fork database lacks (reimbursement columns,
+trip columns, `trip_exclusions` and its indices), each step guarded. A fork 72 arrives
+there through upstream's 72→73 auto-migration; a fork 73 arrives directly. Upstream's
+73→74 body then rebases manual openings with the same balance sum the fork uses, so
+shown balances don't move. 74→75 is guarded throughout (`IF NOT EXISTS`, `hasColumn`),
+so a fork 73 that already holds the fork tables takes it safely.
+
+`ForkUpgradeTest` opens upstream 71, 72, 73 and 74, fork 72 and 73 and a fresh install
+with the real migrations, checks the rows are kept, and compares the result with
+`75.json` and its identity hash. The old fork schemas are test fixtures only, in
+`app/src/test/resources/fork-schemas`. Version 75 is not frozen until a real install
+takes it; at the next collision (upstream reaches 75), heal again and move the fork
+step up one.
 
 New fork tables and columns are added to the newest fork step as another
 `fork…()` helper instead of a new version, for as long as no real install has

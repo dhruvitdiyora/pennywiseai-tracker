@@ -154,6 +154,8 @@ fun TransactionsScreen(
     onNavigateToSettings: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // A split row's category is its parts: it doesn't need one of its own (#1544).
+    val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
     val mostUsedCategories by viewModel.mostUsedCategories.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedPeriod by viewModel.selectedPeriod.collectAsState()
@@ -769,6 +771,7 @@ fun TransactionsScreen(
                                             transaction = transaction,
                                             listItemPosition = ListItemPosition.from(index, transactions.size),
                                             convertedAmount = convertedAmounts[transaction.id],
+                                            splitCount = splitCounts[transaction.id] ?: 0,
                                             displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                             profileAccountKeys = profileAccountKeys,
                                             accountAliases = accountAliases,
@@ -790,6 +793,7 @@ fun TransactionsScreen(
                                                     transaction = transaction,
                                                     listItemPosition = ListItemPosition.from(index, transactions.size),
                                                     convertedAmount = convertedAmounts[transaction.id],
+                                                    splitCount = splitCounts[transaction.id] ?: 0,
                                                     displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                                     profileAccountKeys = profileAccountKeys,
                                                     accountAliases = accountAliases,

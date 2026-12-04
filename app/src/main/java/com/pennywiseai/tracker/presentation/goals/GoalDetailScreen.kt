@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.goals
 
+import com.pennywiseai.tracker.domain.goals.toAmountIn
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.utils.toUtcDate
 import com.pennywiseai.tracker.utils.toUtcMillis

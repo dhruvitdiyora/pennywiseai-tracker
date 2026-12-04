@@ -19,6 +19,9 @@
     <string name="goals_archived">Archived</string>
     <string name="goals_due_on">Due %1$s</string>
     <string name="goals_ring_description">%1$d%% saved</string>
+    <!-- Goal card in the Plan tab -->
+    <!-- %1$s = amount -->
+    <string name="goals_card_saved">%1$s saved</string>
     <plurals name="goals_months_left">
         <item quantity="one">%d month left</item>
         <item quantity="other">%d months left</item>
@@ -50,9 +53,6 @@
     <string name="goal_action_cancel">Cancel</string>
 
     <!-- Detail -->
-    <string name="goal_detail_left">Left</string>
-    <string name="goal_detail_per_month">Per month</string>
-    <string name="goal_detail_over">%1$s over</string>
     <string name="goal_detail_history">Money in and out</string>
     <string name="goal_detail_history_empty">Nothing added yet. Use Add money when you set some aside.</string>
     <string name="goal_add_money">Add money</string>
@@ -123,4 +123,8 @@
     <string name="widget_goal_preview_name_2" translatable="false">Trip</string>
     <string name="widget_goal_preview_percent_2" translatable="false" formatted="false">25%</string>
     <string name="widget_goal_preview_line_2" translatable="false">4,500/mo · 8 months left</string>
+    <!-- Detail -->
+    <string name="goal_detail_left">Left</string>
+    <string name="goal_detail_over">%1$s over</string>
+    <string name="goal_detail_per_month">Per month</string>
 </resources>

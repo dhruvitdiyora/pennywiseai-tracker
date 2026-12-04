@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -24,8 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.ui.components.BalancePoint
+import com.pennywiseai.tracker.ui.components.palestMark
+import com.pennywiseai.tracker.ui.theme.GRAPHIC_CONTRAST
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.contrastRatio
+import com.pennywiseai.tracker.ui.theme.readableOn
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
@@ -298,4 +303,21 @@ internal class BarEpochs {
         last = next
         return next
     }
+}
+
+private const val DISTINCT_BARS = 1.5f
+
+/**
+ * Upstream's readable bar colours (#1375): older bars in primaryContainer's tone nudged to 3:1
+ * on [cards], the latest in primary, kept [DISTINCT_BARS] apart. Our bars keep their own look
+ * for now; this is the rule the contrast test checks, for when they take it.
+ */
+internal fun tonalBarColors(primary: Color, container: Color, cards: List<Color>): Pair<Color, Color> {
+    val latest = primary.readableOn(cards, GRAPHIC_CONTRAST)
+    val older = container.readableOn(cards, GRAPHIC_CONTRAST)
+    if (contrastRatio(older, latest) >= DISTINCT_BARS) return older to latest
+    val paler = latest.palestMark(cards.first(), cards)
+    // The palest mark stops at 3:1 on the hardest surface, which can leave it a hair under
+    // the gap; the latest bar then moves further from it, and from the cards too.
+    return paler to latest.readableOn(listOf(paler) + cards, DISTINCT_BARS)
 }

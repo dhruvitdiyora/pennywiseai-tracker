@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,8 +40,6 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.toUtcDate
 import com.pennywiseai.tracker.utils.toUtcMillis
-import kotlinx.coroutines.delay
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -192,27 +189,6 @@ fun TripFields(
             }
         ) { DatePicker(state = pickerState) }
     }
-}
-
-/**
- * The current time for trip status, refreshed when the app resumes and when the next start or
- * end of any of [groups] passes, so a Scheduled/Running/Ended label never goes stale on screen.
- */
-@Composable
-fun rememberTripNow(groups: List<TransactionGroupEntity>): LocalDateTime {
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LifecycleResumeEffect(Unit) {
-        now = LocalDateTime.now()
-        onPauseOrDispose {}
-    }
-    val next = nextTripBoundary(groups, now)
-    LaunchedEffect(next, now) {
-        if (next != null) {
-            delay(Duration.between(LocalDateTime.now(), next).toMillis().coerceAtLeast(0) + 50)
-            now = LocalDateTime.now()
-        }
-    }
-    return now
 }
 
 /** "3 Dec – 9 Dec", or "From 3 Dec" for a trip with no end yet. */

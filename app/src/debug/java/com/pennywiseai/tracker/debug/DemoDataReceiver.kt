@@ -18,6 +18,10 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.Locale
+import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.InstallIn
+import dagger.hilt.EntryPoint
 
 /**
  * Debug-only demo data seeder (never in release builds), so UI work can be
@@ -27,13 +31,23 @@ import java.util.Locale
  * Every row is fictional. Seeding twice adds a second copy; clear the app's
  * data to start over.
  */
+/** The app's Hilt database, for this receiver (it isn't injected). */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface DemoDataEntryPoint {
+    fun database(): PennyWiseDatabase
+}
+
 class DemoDataReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                seed(PennyWiseDatabase.getInstance(context.applicationContext))
+                seed(
+                    EntryPointAccessors.fromApplication(context.applicationContext, DemoDataEntryPoint::class.java)
+                        .database()
+                )
                 Log.i(TAG, "Seeded demo data")
             } catch (e: Exception) {
                 Log.e(TAG, "Seeding demo data failed", e)

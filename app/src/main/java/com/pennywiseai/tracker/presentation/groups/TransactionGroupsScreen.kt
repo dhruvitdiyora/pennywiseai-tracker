@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,9 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
@@ -49,6 +53,9 @@ import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.components.cards.hidesGroupCardTotals
+import com.pennywiseai.tracker.ui.components.cards.shownGroupCardTotals
+import com.pennywiseai.tracker.ui.components.rememberTripNow
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
@@ -59,7 +66,9 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.expense
 import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.ui.theme.investment
+import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
 import com.pennywiseai.tracker.utils.sumByCurrency
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -226,6 +235,18 @@ fun TransactionGroupsScreen(
             onConfirm = { name, note, trip -> viewModel.createGroup(name, note, trip) }
         )
     }
+    uiState.backfill?.let { offer ->
+        TripBackfillSheet(offer = offer, onAdd = viewModel::addBackfill, onSkip = viewModel::skipBackfill)
+    }
+}
+
+private const val TOTALS_MAX_SHARE = 0.42f
+
+/** The two largest currencies and an ellipsis for the rest, so the name column keeps its width; no ellipsis while amounts are hidden. */
+private fun rowTotals(totals: Map<String, Money>, signPrefix: String = ""): String {
+    val shown = shownGroupCardTotals(totals)
+    return CurrencyFormatter.formatByCurrency(shown, signPrefix = signPrefix) +
+        if (hidesGroupCardTotals(totals) && !AmountPrivacy.hidden) " · …" else ""
 }
 
 /**
@@ -304,14 +325,18 @@ internal fun GroupRow(
             }
         }
 
+        // A bounded share of the screen, wrapping: long per-currency totals must not squeeze the name,
+        // and short ones leave the rest to it (#1520).
         Column(
             horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
+            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+            modifier = Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp * TOTALS_MAX_SHARE).dp)
         ) {
             if (summary.hasExpense) {
                 Text(
-                    text = CurrencyFormatter.formatByCurrency(summary.expenseByCurrency, signPrefix = "-"),
+                    text = rowTotals(summary.expenseByCurrency, signPrefix = "-"),
                     style = PennyWiseText.amountRow,
+                    textAlign = TextAlign.End,
                     color = scheme.expense
                 )
             }
@@ -319,16 +344,18 @@ internal fun GroupRow(
                 Text(
                     text = stringResource(
                         R.string.group_card_invested,
-                        CurrencyFormatter.formatByCurrency(summary.investedByCurrency)
+                        rowTotals(summary.investedByCurrency)
                     ),
                     style = PennyWiseText.amountSmall,
+                    textAlign = TextAlign.End,
                     color = scheme.investment
                 )
             }
             if (summary.hasIncome) {
                 Text(
-                    text = CurrencyFormatter.formatByCurrency(summary.incomeByCurrency, signPrefix = "+"),
+                    text = rowTotals(summary.incomeByCurrency, signPrefix = "+"),
                     style = PennyWiseText.amountSmall,
+                    textAlign = TextAlign.End,
                     color = scheme.income
                 )
             }

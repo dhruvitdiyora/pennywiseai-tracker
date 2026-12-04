@@ -35,6 +35,11 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
@@ -49,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -60,11 +66,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.repository.GroupTotals
+import com.pennywiseai.tracker.data.trip.TripStatus
 import com.pennywiseai.tracker.data.trip.isTrip
 import com.pennywiseai.tracker.presentation.accounts.AccountMenuItem
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleSearchField
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
+import com.pennywiseai.tracker.data.trip.tripStatus
+import com.pennywiseai.tracker.data.trip.tripSummaryOf
 import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
@@ -76,11 +85,13 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
+import com.pennywiseai.tracker.ui.components.rememberTripNow
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
@@ -116,10 +127,32 @@ fun TransactionGroupDetailScreen(
 
     val group = uiState.group
     val tripNow = rememberTripNow(listOfNotNull(group))
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // "Marked N as reimbursable" with Undo. Leaving the screen drops the Undo, not the marks.
+    uiState.marked?.let { batch ->
+        val message = pluralStringResource(R.plurals.group_mark_reimbursable_done, batch.ids.size, batch.ids.size)
+        val undoLabel = stringResource(R.string.home_undo)
+        LaunchedEffect(batch) {
+            val result = snackbarHostState.showSnackbar(message = message, actionLabel = undoLabel, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) viewModel.undoMarkAll(batch) else viewModel.clearMarked(batch)
+        }
+    }
+
+    uiState.markError?.let { error ->
+        val message = stringResource(
+            if (error == MarkError.UNDO) R.string.group_mark_reimbursable_undo_failed else R.string.group_mark_reimbursable_failed
+        )
+        LaunchedEffect(error) {
+            snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Long)
+            viewModel.clearMarkError()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) { data -> Snackbar(data, shape = MaterialTheme.shapes.large) } },
         topBar = {
             CustomTitleTopAppBar(
                 scrollBehaviorSmall = scrollBehaviorSmall,
@@ -153,6 +186,13 @@ fun TransactionGroupDetailScreen(
                                     icon = Iconax.Edit2,
                                     onClick = { showMenu = false; viewModel.showEditDialog() }
                                 )
+                                if (reimbursementMarkIds(uiState.linkedTransactions).isNotEmpty()) {
+                                    AccountMenuItem(
+                                        text = stringResource(R.string.group_mark_reimbursable),
+                                        icon = Iconax.Receipt1,
+                                        onClick = { showMenu = false; viewModel.requestMarkAll() }
+                                    )
+                                }
                                 if (uiState.linkedTransactions.isNotEmpty()) {
                                     AccountMenuItem(
                                         text = stringResource(R.string.group_detail_export_csv),
@@ -243,6 +283,15 @@ fun TransactionGroupDetailScreen(
                         onStop = { viewModel.stopTrip() },
                         modifier = Modifier.padding(bottom = Spacing.sm)
                     )
+                }
+            }
+
+            // A running or ended trip with spending: its totals, days, average and top categories.
+            val tripStatus = group.tripStatus(tripNow)
+            if (tripStatus == TripStatus.RUNNING || tripStatus == TripStatus.ENDED) {
+                val figures = tripSummaryOf(group, uiState.linkedTransactions, tripNow)
+                if (figures.totalByCurrency.isNotEmpty()) {
+                    item(key = "trip_summary") { TripSummaryCard(figures, tripStatus) }
                 }
             }
 
@@ -378,12 +427,27 @@ fun TransactionGroupDetailScreen(
             onConfirm = { name, note, trip -> viewModel.updateGroupName(name, note, trip) }
         )
     }
+    uiState.backfill?.let { offer ->
+        TripBackfillSheet(offer = offer, onAdd = viewModel::addBackfill, onSkip = viewModel::skipBackfill)
+    }
 
     // Export dialog — reuses the transactions CSV exporter.
     if (showExportDialog) {
         ExportTransactionsDialog(
             transactions = uiState.linkedTransactions,
             onDismiss = { showExportDialog = false }
+        )
+    }
+
+    uiState.markAllIds?.size?.let { count ->
+        PennyWiseConfirmDialog(
+            title = pluralStringResource(R.plurals.group_mark_reimbursable_title, count, count),
+            message = stringResource(R.string.group_mark_reimbursable_message),
+            confirmLabel = stringResource(R.string.group_mark_reimbursable_confirm),
+            onConfirm = { viewModel.confirmMarkAll() },
+            dismissLabel = stringResource(R.string.group_cancel),
+            onDismiss = { viewModel.dismissMarkAll() },
+            icon = Iconax.Receipt1
         )
     }
 

@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -76,6 +77,7 @@ internal fun PlanListScreen(
     onNavigateBack: () -> Unit,
     // Challenges show no amounts, so they offer no "reveal".
     revealAmountsAction: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     val hazeState = remember { HazeState() }
@@ -86,6 +88,7 @@ internal fun PlanListScreen(
         backContentDescription = stringResource(R.string.budgets_back),
         hazeState = hazeState,
         revealAmountsAction = revealAmountsAction,
+        actions = actions,
     ) { padding ->
         LazyColumn(
             state = listState,

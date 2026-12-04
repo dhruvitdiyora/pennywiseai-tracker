@@ -11,9 +11,9 @@ import com.pennywiseai.shared.domain.money.MinorUnits
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
-import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.events.MascotMoments
+import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.MerchantSuggestion
 import com.pennywiseai.tracker.data.model.MerchantSuggestions
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
@@ -21,6 +21,7 @@ import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.receipt.ReceiptManager
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.AddForPick
 import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
@@ -29,7 +30,6 @@ import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
 import com.pennywiseai.tracker.domain.usecase.AddSubscriptionUseCase
 import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
-import com.pennywiseai.tracker.domain.usecase.GetCategoriesUseCase
 import com.pennywiseai.tracker.domain.model.SubscriptionBillingCycle
 import com.pennywiseai.tracker.domain.model.SubscriptionCycleUnit
 import com.pennywiseai.tracker.domain.spending.EmiSchedule
@@ -58,7 +58,6 @@ class AddViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val addTransactionUseCase: AddTransactionUseCase,
     private val addSubscriptionUseCase: AddSubscriptionUseCase,
-    private val getCategoriesUseCase: GetCategoriesUseCase,
     private val categoryRepository: CategoryRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val budgetGroupRepository: BudgetGroupRepository,
@@ -104,10 +103,6 @@ class AddViewModel @Inject constructor(
     private val draftToBankName: String? = savedStateHandle.get<String>("toBankName")
     private val draftToAccountLast4: String? = savedStateHandle.get<String>("toAccountLast4")
     private val draftNote: String? = savedStateHandle.get<String>("note")
-
-    // General UI State
-    private val _uiState = MutableStateFlow(AddUiState())
-    val uiState: StateFlow<AddUiState> = _uiState.asStateFlow()
 
     // Transaction Tab State
     private val _transactionUiState = MutableStateFlow(TransactionUiState())
@@ -231,7 +226,7 @@ class AddViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Categories for dropdowns
-    val categories = getCategoriesUseCase.execute()
+    val categories = categoryRepository.getAllCategories()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -460,32 +455,26 @@ class AddViewModel @Inject constructor(
         val isIncome = _transactionUiState.value.transactionType == TransactionType.INCOME
         viewModelScope.launch {
             try {
-                val existing = categoryRepository.getCategoryByName(trimmed)
-                if (existing != null && existing.isIncome != isIncome) {
-                    _transactionUiState.update {
-                        it.copy(
-                            categoryError = UiText.Res(
-                                if (existing.isIncome) R.string.txn_detail_error_category_exists_income
-                                else R.string.txn_detail_error_category_exists_expense,
-                                listOf(trimmed)
+                when (val added = categoryRepository.addForPick(trimmed, color, isIncome, icon, parentId)) {
+                    is AddForPick.OtherType -> {
+                        _transactionUiState.update {
+                            it.copy(
+                                categoryError = UiText.Res(
+                                    if (added.isIncome) R.string.txn_detail_error_category_exists_income
+                                    else R.string.txn_detail_error_category_exists_expense,
+                                    listOf(trimmed)
+                                )
                             )
-                        )
+                        }
+                        return@launch
                     }
-                    return@launch
-                }
-                if (existing != null && parentId != null && existing.parentId != parentId) {
-                    // Reusing it would silently drop the parent the user picked.
-                    _transactionUiState.update {
-                        it.copy(categoryError = UiText.Res(R.string.txn_detail_error_category_exists_other_parent, listOf(trimmed)))
+                    AddForPick.OtherParent -> {
+                        _transactionUiState.update {
+                            it.copy(categoryError = UiText.Res(R.string.txn_detail_error_category_exists_other_parent, listOf(trimmed)))
+                        }
+                        return@launch
                     }
-                    return@launch
-                }
-                when {
-                    existing == null -> categoryRepository.createCategory(trimmed, color, isIncome, icon, parentId)
-                    // Re-adding a hidden category brings it back, so the selection
-                    // is one the picker actually offers. The cascading toggle also
-                    // restores its sub-categories / parent, like Settings does (#374).
-                    existing.isHidden -> categoryRepository.toggleCategoryHidden(existing.id)
+                    AddForPick.Ready -> Unit
                 }
                 updateTransactionCategory(trimmed)
             } catch (e: Exception) {
@@ -540,12 +529,6 @@ class AddViewModel @Inject constructor(
     fun removeTransactionTag(tag: String) {
         _transactionUiState.update { currentState ->
             currentState.copy(tags = currentState.tags.filterNot { it.equals(tag, ignoreCase = true) })
-        }
-    }
-
-    fun updateTransactionRecurring(isRecurring: Boolean) {
-        _transactionUiState.update { currentState ->
-            currentState.copy(isRecurring = isRecurring)
         }
     }
 
@@ -953,8 +936,6 @@ class AddViewModel @Inject constructor(
                     nextPaymentDate = state.nextPaymentDate,
                     billingCycle = billingCycleToSave,
                     category = state.category,
-                    autoRenewal = false, // Not implemented yet
-                    paymentReminder = false, // Not implemented yet
                     notes = state.notes.takeIf { it.isNotBlank() },
                     currency = state.currency,
                     direction = state.direction,
@@ -1026,10 +1007,6 @@ private fun SaveOutcome.message(failed: Int): UiText = when (this) {
 }
 
 // UI State Classes
-data class AddUiState(
-    val currentTab: Int = 0
-)
-
 data class TransactionUiState(
     val amount: String = "",
     val amountError: UiText? = null,
@@ -1099,7 +1076,8 @@ data class SubscriptionUiState(
     val customCycleCountInput: String = "1",
     val customCycleUnit: SubscriptionCycleUnit = SubscriptionCycleUnit.MONTH,
     val nextPaymentDate: LocalDate = LocalDate.now().plusMonths(1),
-    val category: String = "Subscriptions",
+    // The built-in by its current name, should the user have renamed it (#823).
+    val category: String = BuiltinCategoryNames.current("Subscriptions"),
     val categoryError: UiText? = null,
     val notes: String = "",
     val isLoading: Boolean = false,

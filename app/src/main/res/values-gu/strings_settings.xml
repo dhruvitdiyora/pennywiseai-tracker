@@ -180,7 +180,6 @@
     <string name="settings_ai_chat_title">AI ચેટ સહાયક</string>
     <string name="settings_ai_status_not_downloaded">AI મોડેલ ડાઉનલોડ કરો (%1$d MB)</string>
     <string name="settings_ai_status_downloading">AI મોડેલ ડાઉનલોડ થઈ રહ્યું છે...</string>
-    <string name="settings_ai_status_paused">ડાઉનલોડ અટક્યું</string>
     <string name="settings_ai_status_completed">AI મોડેલ ચેટ માટે તૈયાર</string>
     <string name="settings_ai_status_failed">ડાઉનલોડ નિષ્ફળ</string>
     <string name="settings_ai_status_insufficient_space">પૂરતી જગ્યા નથી</string>

@@ -85,6 +85,7 @@ import com.pennywiseai.tracker.ui.effects.frostedBlur
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import dev.chrisbanes.haze.HazeState
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.delay
 
 @OptIn(
@@ -334,6 +335,16 @@ fun PennyWiseBottomNavigation(
             }
         }
     }
+}
+
+/**
+ * How much of a tab's icon, centred at [iconCenter], the indicator centred at
+ * [indicatorCenter] covers: 1 under it, 0 clear of it, linear while an edge crosses the icon.
+ */
+private fun indicatorCoverage(indicatorCenter: Dp, iconCenter: Dp, indicatorWidth: Dp): Float {
+    val icon = Dimensions.Icon.medium
+    val distance = (indicatorCenter - iconCenter).value.absoluteValue
+    return (((indicatorWidth + icon) / 2).value - distance).div(icon.value).coerceIn(0f, 1f)
 }
 
 /**

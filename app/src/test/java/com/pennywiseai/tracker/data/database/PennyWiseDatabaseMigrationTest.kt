@@ -154,8 +154,11 @@ class PennyWiseDatabaseMigrationTest {
 
         db.execSQL("CREATE TABLE `transaction_groups` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
 
-        PennyWiseMigrations.MIGRATION_72_INTERIM.migrate(db)
-        PennyWiseMigrations.MIGRATION_73_INTERIM.migrate(db)
+        // The heal a fork 72/73 takes before upstream's 73→74 body, then the fork step, each twice.
+        repeat(2) {
+            PennyWiseMigrations.healForkUpstreamSteps(db)
+            PennyWiseMigrations.MIGRATION_74_75.migrate(db)
+        }
 
         for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles", "trip_exclusions")) {
             db.prepare("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?").use { stmt ->

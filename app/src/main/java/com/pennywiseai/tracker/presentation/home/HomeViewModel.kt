@@ -30,7 +30,6 @@ import com.pennywiseai.tracker.data.ledger.breakdownByCurrency
 import com.pennywiseai.tracker.data.ledger.convertedSpent
 import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.data.manager.InAppReviewManager
-import com.pennywiseai.tracker.data.manager.InAppUpdateManager
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
@@ -89,6 +88,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.first
@@ -149,7 +149,6 @@ class HomeViewModel @Inject constructor(
     private val currencyConversionService: CurrencyConversionService,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val profileRepository: ProfileRepository,
-    private val inAppUpdateManager: InAppUpdateManager,
     private val inAppReviewManager: InAppReviewManager,
     private val deleteTransactionUseCase: DeleteTransactionUseCase,
     private val restoreTransactionUseCase: RestoreTransactionUseCase,
@@ -213,6 +212,11 @@ class HomeViewModel @Inject constructor(
     val groupSummaries: StateFlow<List<com.pennywiseai.tracker.data.repository.GroupSummary>> =
         transactionGroupRepository.observeGroupSummaries()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** "Stop" on the running-trip chip: the same conditional write the trip's own screen uses. */
+    fun stopTrip(groupId: Long) {
+        viewModelScope.launch { transactionGroupRepository.stopTrip(groupId) }
+    }
 
     /** Active goals for the Home "Goals" card (#914): soonest due first, Reached last; empty hides the card. */
     val goals: StateFlow<List<com.pennywiseai.tracker.data.repository.GoalProgress>> =
@@ -317,6 +321,11 @@ class HomeViewModel @Inject constructor(
 
     // Today's date as a flow, so day-based figures move on when Home is resumed on a new day.
     private val today = MutableStateFlow(LocalDate.now())
+
+    /** Split counts by transaction id, so a split row in Others isn't labelled "Needs a category". */
+    val splitCounts: StateFlow<Map<Long, Int>> = flow { emitAll(transactionRepository.observeSplitCounts()) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** This cycle's rows still to sort, oldest first ([unsortedIds]): the "Needs a category" card, hidden when empty. */
     val unsorted: StateFlow<List<Long>> = combine(
@@ -710,7 +719,7 @@ class HomeViewModel @Inject constructor(
             // Load account balances — combined with unified mode preferences so that
             // individual account entities are pre-converted when unified mode is on.
             combine(
-                accountBalanceRepository.getAllLatestBalances(),
+                accountBalanceRepository.getAllLatestBalances().map(::withResolvedCurrency),
                 userPreferencesRepository.unifiedCurrencyMode,
                 userPreferencesRepository.displayCurrency,
                 // Re-run conversion whenever exchange rates change, so a balance that
@@ -724,7 +733,7 @@ class HomeViewModel @Inject constructor(
                 _cachedAccountBalances.value = allBalances
 
                 // Get hidden accounts from SharedPreferences
-                val hiddenAccounts = sharedPrefs.getStringSet("hidden_accounts", emptySet()) ?: emptySet()
+                val hiddenAccounts = ignoredAccountsStore.keys()
 
                 // Filter out hidden accounts and apply business filter
                 val balances = filterVisibleBalances(allBalances, hiddenAccounts)
@@ -1298,7 +1307,7 @@ class HomeViewModel @Inject constructor(
 
     fun refreshHiddenAccounts() {
         viewModelScope.launch {
-            val hiddenAccounts = sharedPrefs.getStringSet("hidden_accounts", emptySet()) ?: emptySet()
+            val hiddenAccounts = ignoredAccountsStore.keys()
             hiddenAccountKeysForTrend.value = hiddenAccounts.toSet()
 
             // Use cached balances instead of re-fetching from the repository
@@ -1475,7 +1484,7 @@ class HomeViewModel @Inject constructor(
 
     fun refreshAccountBalances() {
         viewModelScope.launch {
-            val hiddenAccounts = sharedPrefs.getStringSet("hidden_accounts", emptySet()) ?: emptySet()
+            val hiddenAccounts = ignoredAccountsStore.keys()
             hiddenAccountKeysForTrend.value = hiddenAccounts.toSet()
 
             // Use cached balances instead of starting a new .collect — this prevents
@@ -1543,21 +1552,6 @@ class HomeViewModel @Inject constructor(
 
     fun hideBreakdownDialog() {
         _uiState.value = _uiState.value.copy(showBreakdownDialog = false)
-    }
-
-    /**
-     * Checks for app updates using Google Play In-App Updates.
-     * Should be called with the current activity context.
-     * @param activity The activity context
-     * @param snackbarHostState Optional SnackbarHostState for showing restart prompt
-     * @param scope Optional CoroutineScope for launching the snackbar
-     */
-    fun checkForAppUpdate(
-        activity: ComponentActivity,
-        snackbarHostState: androidx.compose.material3.SnackbarHostState? = null,
-        scope: kotlinx.coroutines.CoroutineScope? = null
-    ) {
-        inAppUpdateManager.checkForUpdate(activity, snackbarHostState, scope)
     }
 
     fun deleteTransaction(transaction: TransactionEntity) {
@@ -2061,11 +2055,6 @@ class HomeViewModel @Inject constructor(
         isUnifiedMode: Boolean
     ): List<AccountBalanceEntity> = convertAccounts(entities, targetCurrency, isUnifiedMode) { from, to ->
         currencyConversionService.getExchangeRate(from, to)
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        inAppUpdateManager.cleanup()
     }
 
     private companion object {

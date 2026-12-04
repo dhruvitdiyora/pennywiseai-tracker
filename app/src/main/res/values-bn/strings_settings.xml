@@ -180,7 +180,6 @@
     <string name="settings_ai_chat_title">AI চ্যাট সহকারী</string>
     <string name="settings_ai_status_not_downloaded">AI মডেল ডাউনলোড করুন (%1$d MB)</string>
     <string name="settings_ai_status_downloading">AI মডেল ডাউনলোড হচ্ছে...</string>
-    <string name="settings_ai_status_paused">ডাউনলোড বাধাপ্রাপ্ত</string>
     <string name="settings_ai_status_completed">AI মডেল চ্যাটের জন্য প্রস্তুত</string>
     <string name="settings_ai_status_failed">ডাউনলোড ব্যর্থ</string>
     <string name="settings_ai_status_insufficient_space">যথেষ্ট জায়গা নেই</string>

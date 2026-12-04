@@ -158,6 +158,24 @@
     <string name="manage_accounts_credit_limit">Credit limit</string>
     <!-- %1$d = utilization percentage -->
     <string name="manage_accounts_utilization_used">(%1$d%% used)</string>
+    <!-- %1$d = utilization percentage, %2$s = formatted credit limit -->
+    <string name="manage_accounts_limit_used">%1$d%% of %2$s limit used</string>
+    <!-- %1$s = formatted available credit -->
+    <string name="manage_accounts_available_amount">%1$s available</string>
+    <!-- Summary cards at the top of Manage Accounts -->
+    <string name="manage_accounts_summary_held">In your accounts</string>
+    <string name="manage_accounts_summary_owed">Owed on cards</string>
+    <!-- Totals across the credit cards, heading the Credit cards section -->
+    <string name="manage_accounts_cards_unused_limit">Unused limit</string>
+    <string name="manage_accounts_cards_unpaid_bills">Unpaid bills</string>
+    <plurals name="manage_accounts_cards_no_limit">
+        <item quantity="one">%1$d card has no limit set, so it isn\'t in Unused limit.</item>
+        <item quantity="other">%1$d cards have no limit set, so they aren\'t in Unused limit.</item>
+    </plurals>
+    <plurals name="manage_accounts_cards_no_bill">
+        <item quantity="one">%1$d card owes money with no current bill entered, so it isn\'t in Unpaid bills.</item>
+        <item quantity="other">%1$d cards owe money with no current bill entered, so they aren\'t in Unpaid bills.</item>
+    </plurals>
     <string name="manage_accounts_more_options">More options</string>
     <string name="manage_accounts_action_edit">Edit</string>
     <string name="manage_accounts_action_update">Update</string>
@@ -269,8 +287,6 @@
     <string name="loan_detail_record_payment_failed">Could not record that payment</string>
     <!-- %1$s = formatted original loan amount -->
     <string name="loan_detail_remaining_of">remaining of %1$s</string>
-    <!-- %1$d = percentage repaid -->
-    <string name="loan_detail_percent_repaid">%1$d%% repaid</string>
     <string name="loan_detail_history">History</string>
     <string name="loan_detail_settle_title">Settle loan</string>
     <string name="loan_detail_settle_message">Mark this loan as settled? Any remaining balance will be forgiven.</string>
@@ -357,4 +373,6 @@
     <!-- %1$s: signed amount, e.g. +₹12,000; %2$s: month and year the trend starts, e.g. Jun 2026 -->
     <string name="net_worth_trend_change_since">%1$s since %2$s</string>
     <string name="net_worth_trend_empty">Not enough balance history yet. The trend shows once your balances have been updated on two different days.</string>
+    <!-- %1$d = percentage repaid -->
+    <string name="loan_detail_percent_repaid">%1$d%% repaid</string>
 </resources>

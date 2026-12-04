@@ -73,6 +73,20 @@ class ForkUpgradeTest {
     )
 
     @Test
+    fun `upstream 74 upgrades and keeps a trip with its exclusion`() = upgrades(
+        File(schemas, "74.json"),
+        seed = {
+            execSQL("UPDATE transactions SET reimbursement_status = 'PENDING', reimbursed_by_id = 2 WHERE id = 1")
+            execSQL(
+                "UPDATE transaction_groups SET trip_start = '2026-01-01T00:00:00', trip_end = '2026-01-09T00:00:00'",
+            )
+            execSQL("INSERT INTO trip_exclusions (group_id, transaction_hash) VALUES (1, 'h2')")
+        },
+        reimbursement = ReimbursementStatus.PENDING to 2L,
+        trip = true,
+    )
+
+    @Test
     fun `fork 72 upgrades`() = upgrades(
         File(forkSchemas, "fork-72.json"),
         seed = { seedFork72() },

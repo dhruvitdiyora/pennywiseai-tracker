@@ -35,6 +35,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.encodeToSavedState
+import com.pennywiseai.tracker.core.QuickAddIntent
 import com.pennywiseai.tracker.domain.insights.InsightAction
 import com.pennywiseai.tracker.ui.LocalNavAnimatedVisibilityScope
 import com.pennywiseai.tracker.ui.LocalSharedTransitionScope
@@ -156,7 +157,8 @@ fun PennyWiseNavHost(
     backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
     themeViewModel: ThemeViewModel = hiltViewModel(),
-    onEditComplete: () -> Unit = {}
+    onEditComplete: () -> Unit = {},
+    onHomeOnTopChange: (Boolean) -> Unit = {}
 ) {
     val motion = MaterialTheme.motionScheme
     val fadeOnly = remember(motion) { fadeOnly(motion) }
@@ -196,7 +198,8 @@ fun PennyWiseNavHost(
                         CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides LocalNavAnimatedContentScope.current) {
                             MainScreen(
                                 rootBackStack = backStack,
-                                themeViewModel = themeViewModel
+                                themeViewModel = themeViewModel,
+                                onHomeOnTopChange = onHomeOnTopChange
                             )
                         }
                     }
@@ -663,6 +666,7 @@ fun PennyWiseNavHost(
                     }
 
                     entry<TransactionsWithFilter> { args ->
+                        val context = androidx.compose.ui.platform.LocalContext.current
                         com.pennywiseai.tracker.presentation.transactions.TransactionsScreen(
                             initialCategory = args.category,
                             initialMerchant = args.merchant,
@@ -672,6 +676,7 @@ fun PennyWiseNavHost(
                             initialCustomEndEpochDay = args.endDate,
                             currencyOnly = args.currencyOnly,
                             profilePinned = args.allProfiles,
+                            initialTransactionType = args.type,
                             rowProfileId = args.rowProfileId,
                             excludedCategories = args.withoutCategories,
                             onNavigateBack = { backStack.pop(args) },
@@ -679,7 +684,7 @@ fun PennyWiseNavHost(
                                 backStack.navigate(TransactionDetail(transactionId))
                             },
                             onAddTransactionClick = {
-                                backStack.navigate(AddTransaction())
+                                context.startActivity(QuickAddIntent.create(context))
                             },
                             onNavigateToSettings = {
                                 backStack.navigate(Settings)

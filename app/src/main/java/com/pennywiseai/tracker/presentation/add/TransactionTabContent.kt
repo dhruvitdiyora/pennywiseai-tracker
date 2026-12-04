@@ -40,6 +40,7 @@ import com.pennywiseai.tracker.presentation.common.ReceiptPreview
 import com.pennywiseai.tracker.presentation.transactions.transactionTypeLabel
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
+import com.pennywiseai.tracker.ui.components.CategoryEditDialog
 import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
@@ -358,7 +359,7 @@ fun TransactionTabContent(
     }
 
     addCategoryName?.let { initialName ->
-        com.pennywiseai.tracker.presentation.categories.CategoryEditDialog(
+        CategoryEditDialog(
             initialName = initialName,
             defaultIsIncome = uiState.transactionType == TransactionType.INCOME,
             lockType = true,

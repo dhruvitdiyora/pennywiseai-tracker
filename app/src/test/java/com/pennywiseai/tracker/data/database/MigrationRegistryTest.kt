@@ -24,9 +24,7 @@ class MigrationRegistryTest {
 
     @Test
     fun `every version from 1 upgrades to SCHEMA_VERSION`() {
-        // 74 and up to the interim number were never released or built by this fork (see
-        // FORK_INTERIM_VERSION). Back to 1 until SCHEMA_VERSION once the fork is at 75.
-        val released = (1..73).filter { it < SCHEMA_VERSION }
+        val released = (1 until SCHEMA_VERSION).toList()
         val stranded = released.filter { container.findMigrationPath(it, SCHEMA_VERSION) == null }
 
         assertEquals("versions with no path to $SCHEMA_VERSION", emptyList<Int>(), stranded)

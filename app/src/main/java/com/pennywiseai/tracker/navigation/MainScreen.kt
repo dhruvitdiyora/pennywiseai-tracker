@@ -23,9 +23,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +40,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.core.QuickAddIntent
 import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.contacts.displayMerchantName
 import com.pennywiseai.tracker.data.model.ChatLink
@@ -174,7 +177,8 @@ fun MainScreen(
     rootBackStack: NavBackStack<NavKey>? = null,
     themeViewModel: ThemeViewModel? = null,
     spotlightViewModel: SpotlightViewModel? = null,
-    mainViewModel: MainViewModel? = null
+    mainViewModel: MainViewModel? = null,
+    onHomeOnTopChange: (Boolean) -> Unit = {},
 ) {
     val themeViewModel = themeViewModel ?: hiltViewModel()
     val spotlightViewModel = spotlightViewModel ?: hiltViewModel()
@@ -182,6 +186,9 @@ fun MainScreen(
     val chatTabViewModel: ChatTabViewModel = hiltViewModel()
     // Root-level screens (details, editors) open above the tabs.
     val openRoot: (NavKey) -> Unit = { rootBackStack?.navigate(it) }
+    // "+" opens the quick add sheet; its "More details" hands over to the full form.
+    val context = LocalContext.current
+    val openQuickAdd = { context.startActivity(QuickAddIntent.create(context)) }
 
     // One back stack per bottom tab, each keeping its own screens and state while
     // another tab shows. Home's stays underneath the others, so Back from another
@@ -308,6 +315,16 @@ fun MainScreen(
         selectTab(BottomNavItem.Chat)
     }
 
+    // Home's own first screen with nothing over it: no other tab, editor, sheet or dialog
+    // that a restart for an app update would lose. Quick add is its own activity, so a
+    // resume re-checks (PennyWiseApp).
+    var homeOverlay by remember { mutableStateOf(false) }
+    val homeOnTop = currentTab == BottomNavItem.Home && stack.size == 1 && !homeOverlay
+    DisposableEffect(homeOnTop) {
+        onHomeOnTopChange(homeOnTop)
+        onDispose { onHomeOnTopChange(false) }
+    }
+
     // Home's scan, for the Spotlight tutorial drawn over the bar (set by Home's entry).
     var scanSms by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -322,6 +339,7 @@ fun MainScreen(
             }
             HomeScreen(
                 viewModel = homeViewModel,
+                onOverlayChange = { homeOverlay = it },
                 onAccountClick = { bankName, accountLast4 ->
                     openRoot(AccountDetail(bankName = bankName, accountLast4 = accountLast4))
                 },
@@ -392,9 +410,7 @@ fun MainScreen(
                 onNavigateToGoals = {
                     openRoot(Plan(PlanSection.GOALS))
                 },
-                onNavigateToAddScreen = {
-                    openRoot(AddTransaction())
-                },
+                onNavigateToAddScreen = openQuickAdd,
                 onTransactionClick = { transactionId ->
                     openRoot(TransactionDetail(transactionId))
                 },
@@ -444,9 +460,7 @@ fun MainScreen(
                 onTransactionClick = { transactionId ->
                     openRoot(TransactionDetail(transactionId))
                 },
-                onAddTransactionClick = {
-                    openRoot(AddTransaction())
-                }
+                onAddTransactionClick = openQuickAdd
             )
         }
 

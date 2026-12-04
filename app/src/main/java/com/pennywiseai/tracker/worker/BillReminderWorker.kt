@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
@@ -45,7 +46,8 @@ import java.util.concurrent.TimeUnit
  * schedule stays right without opening the app. A bill the bank reports paying
  * (one created from a mandate SMS, or one an SMS charge already paid) gets the heads-up without
  * them: its SMS marks it paid, and a manual payment on top would count it twice. Users silence it from the system's
- * notification settings (channel "Bill reminders").
+ * notification settings (channel "Bill reminders"). It is also the daily run that asks about a
+ * trip with no end date ([TripNudgeChecker]).
  *
  * Credit card bills get a heads-up too, three days and one day before they fall
  * due ([cardBillsDueSoon]), with no actions: a card payment is read from the
@@ -59,6 +61,7 @@ class BillReminderWorker @AssistedInject constructor(
     private val transactionDao: TransactionDao,
     private val categoryDao: CategoryDao,
     private val upcomingPaymentsLoader: UpcomingPaymentsLoader,
+    private val tripNudgeChecker: TripNudgeChecker
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -74,6 +77,8 @@ class BillReminderWorker @AssistedInject constructor(
 
         val context = applicationContext
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return Result.success()
+        // The same morning run also asks whether a trip with no end date is still on.
+        runCatching { tripNudgeChecker.check() }.onFailure { Log.e(TAG, "Trip nudge check failed", it) }
         // Recurring income added by hand is stored as EXPENSE today; its category
         // still says income, so it isn't reminded (or booked) as a bill.
         val today = LocalDate.now()
@@ -185,6 +190,7 @@ class BillReminderWorker @AssistedInject constructor(
     }
 
     companion object {
+        private const val TAG = "BillReminderWorker"
         private const val WORK_NAME = "bill_reminders"
         private const val CHANNEL_ID = "bill_reminders"
         private const val REMINDER_HOUR = 9

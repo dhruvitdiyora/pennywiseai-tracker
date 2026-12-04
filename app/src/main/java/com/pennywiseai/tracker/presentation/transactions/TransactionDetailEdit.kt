@@ -69,9 +69,9 @@ import com.pennywiseai.tracker.presentation.add.AddSectionLabel
 import com.pennywiseai.tracker.presentation.add.AddTimeCard
 import com.pennywiseai.tracker.presentation.add.AmountCalculatorSheet
 import com.pennywiseai.tracker.presentation.add.ReceiptPickerSection
-import com.pennywiseai.tracker.presentation.categories.CategoryEditDialog
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CategoryChip
+import com.pennywiseai.tracker.ui.components.CategoryEditDialog
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PreferenceSwitch

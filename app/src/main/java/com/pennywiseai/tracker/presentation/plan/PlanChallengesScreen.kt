@@ -55,6 +55,7 @@ import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CategoryTile
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PinWidgetMenu
 import com.pennywiseai.tracker.ui.components.TrackingProblemCard
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
@@ -84,6 +85,7 @@ import com.pennywiseai.tracker.ui.theme.yellow_dark
 import com.pennywiseai.tracker.ui.theme.yellow_light
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.TrackingProblem
+import com.pennywiseai.tracker.widget.WidgetPinning
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -134,7 +136,13 @@ internal fun PlanChallengesContent(
     onOpenTransaction: (Long) -> Unit = {},
 ) {
     var confirmGiveUp by rememberSaveable { mutableStateOf(false) }
-    PlanListScreen(host, onNavigateBack, revealAmountsAction = false) {
+    PlanListScreen(
+        host,
+        onNavigateBack,
+        revealAmountsAction = false,
+        // The Challenge widget (#1458): "Add to home screen" where the launcher can pin it.
+        actions = { PinWidgetMenu(WidgetPinning::isSupported, WidgetPinning::pinChallengeWidget) },
+    ) {
         val shown = state ?: return@PlanListScreen
         val problem = shown.trackingProblem
         // Nothing can be checked while messages aren't read, so a run waits and none starts.

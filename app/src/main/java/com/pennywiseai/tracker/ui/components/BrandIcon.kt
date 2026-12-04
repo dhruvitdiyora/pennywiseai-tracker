@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -27,6 +29,12 @@ import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.icons.IconProvider
 import com.pennywiseai.tracker.ui.icons.IconResource
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.isValidCategoryOverride
+import com.pennywiseai.tracker.ui.theme.GRAPHIC_CONTRAST
+import com.pennywiseai.tracker.ui.theme.bestInk
+import com.pennywiseai.tracker.ui.theme.inkOnWash
+import com.pennywiseai.tracker.ui.theme.neutralSurfaces
+import com.pennywiseai.tracker.ui.theme.readableOn
 
 /**
  * A merchant's avatar. A recognised brand shows its logo on the brand-coloured
@@ -153,27 +161,40 @@ fun CategoryIcon(
     category: String,
     modifier: Modifier = Modifier,
     size: Dp = 24.dp,
-    @Suppress("UNUSED_PARAMETER") tint: Color? = null
+    @Suppress("UNUSED_PARAMETER") tint: Color? = null,
+    // Kept for callers placing the icon on a wash of its colour; the illustrated icon carries its own ink.
+    @Suppress("UNUSED_PARAMETER") washAlpha: Float? = null,
+    // True beside a label that already names the category, so TalkBack says it once.
+    decorative: Boolean = false
 ) {
     CategoryMapping.emojiFor(category)?.let { emoji ->
-        Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        // TalkBack says the category's name, like the icon below, not the emoji's.
+        val label = if (decorative) null else categoryLabel(category)
+        Box(
+            modifier = modifier.size(size).clearAndSetSemantics { label?.let { contentDescription = it } },
+            contentAlignment = Alignment.Center
+        ) {
             EmojiGlyph(emoji, size * 0.8f)
         }
         return
     }
     Image(
         painter = painterResource(CategoryMapping.iconResFor(category)),
-        contentDescription = categoryLabel(category),
+        contentDescription = if (decorative) null else categoryLabel(category),
         modifier = modifier.size(size)
     )
 }
 
-/** An emoji drawn at a font size that fills [box] like a glyph would (#760). */
+/**
+ * An emoji drawn at a font size that fills [box] like a glyph would (#760).
+ * [decorative]: silent for TalkBack, beside a label that already names it.
+ */
 @Composable
-fun EmojiGlyph(emoji: String, box: Dp) {
+fun EmojiGlyph(emoji: String, box: Dp, decorative: Boolean = false) {
     val fontSize = with(LocalDensity.current) { box.toSp() }
     Text(
         text = emoji,
+        modifier = if (decorative) Modifier.clearAndSetSemantics {} else Modifier,
         fontSize = fontSize,
         lineHeight = fontSize,
         maxLines = 1,

@@ -1,5 +1,7 @@
 package com.pennywiseai.tracker.presentation.home
 
+import androidx.compose.runtime.DisposableEffect
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import android.content.Intent
 import android.net.Uri
@@ -83,6 +85,8 @@ import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.data.preferences.HomeShortcut
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
+import com.pennywiseai.tracker.data.trip.runningTripOf
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.domain.review.ReviewKind
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
@@ -125,6 +129,7 @@ import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
 import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
+import com.pennywiseai.tracker.ui.components.rememberTripNow
 import com.pennywiseai.tracker.ui.components.skeleton.BalanceCardSkeleton
 import com.pennywiseai.tracker.ui.components.skeleton.TransactionItemSkeleton
 import com.pennywiseai.tracker.ui.components.spotlightTarget
@@ -194,13 +199,21 @@ fun HomeScreen(
     onNavigateToCalendar: () -> Unit = {},
     onNavigateToRecurring: () -> Unit = {},
     onNavigateToGoals: () -> Unit = {},
-    onFabPositioned: (Rect) -> Unit = {}
+    onFabPositioned: (Rect) -> Unit = {},
+    /** Whether a sheet or dialog is open over Home: an app update's sheet and restart wait for it. */
+    onOverlayChange: (Boolean) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val currentCycleWindow by viewModel.currentCycleWindow.collectAsState()
     val deletedTransaction by viewModel.deletedTransaction.collectAsState()
     val smsScanWorkInfo by viewModel.smsScanWorkInfo.collectAsState()
     val groupSummaries by viewModel.groupSummaries.collectAsState()
+    // A split row's category is its parts: it doesn't need one of its own (#1544).
+    val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
+    // Moves on its own when a trip starts or ends by time, not only when the data changes.
+    val tripNow = rememberTripNow(groupSummaries.map { it.group })
+    val runningTrip = runningTripOf(groupSummaries, tripNow)
+    var stopTripId by rememberSaveable { mutableStateOf<Long?>(null) }
     val goals by viewModel.goals.collectAsStateWithLifecycle()
     val homeSectionLayout by viewModel.homeSectionLayout.collectAsStateWithLifecycle()
     val reviewPrompt by viewModel.reviewPrompt.collectAsStateWithLifecycle()
@@ -219,6 +232,8 @@ fun HomeScreen(
 
     // State for full resync confirmation dialog
     var showFullResyncDialog by remember { mutableStateOf(false) }
+    // A rebuild from scratch asks a second time (#1555).
+    var confirmRebuild by rememberSaveable { mutableStateOf(false) }
 
     // Bottom sheet menu state
     var showMenuSheet by remember { mutableStateOf(false) }
@@ -342,24 +357,12 @@ fun HomeScreen(
         }
     }
 
-    // Check for app updates and reviews when the screen is first displayed
+    // Check for in-app reviews when the screen is first displayed (updates: MainActivity)
     LaunchedEffect(Unit) {
         // Refresh account balances to ensure proper currency conversion
         viewModel.refreshAccountBalances()
 
-        activity?.let {
-            val componentActivity = it as ComponentActivity
-
-            // Check for app updates
-            viewModel.checkForAppUpdate(
-                activity = componentActivity,
-                snackbarHostState = snackbarHostState,
-                scope = scope
-            )
-
-            // Check for in-app review eligibility
-            viewModel.checkForInAppReview(componentActivity)
-        }
+        (activity as? ComponentActivity)?.let { viewModel.checkForInAppReview(it) }
     }
 
     // A new day moves the forecast and Safe to spend on, even with no data change.
@@ -608,6 +611,21 @@ fun HomeScreen(
                             },
                             onCheckup = onNavigateToSmsCheckup,
                             onDismiss = { viewModel.snoozeTrackingCard() },
+                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                        )
+                    }
+                }
+
+                // A running trip (#1520): one compact row under the balance card. Not a hideable
+                // section: it only exists while a trip runs and ends with it.
+                runningTrip?.let { trip ->
+                    item(key = "running_trip") {
+                        HomeTripChip(
+                            summary = trip,
+                            onOpen = { onGroupClick(trip.group.id) },
+                            onStop = { stopTripId = trip.group.id },
+                            blurEffects = blurEffects,
+                            hazeState = hazeStateBanner,
                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
                         )
                     }
@@ -977,6 +995,7 @@ fun HomeScreen(
                                                             is HomeRecentItem.SingleTransaction -> TransactionItem(
                                                                 transaction = item.transaction,
                                                                 convertedAmount = item.convertedAmount,
+                                                                splitCount = splitCounts[item.transaction.id] ?: 0,
                                                                 displayCurrency = if (uiState.isUnifiedMode) uiState.selectedCurrency else null,
                                                                 showTypeLabel = false,
                                                                 listItemPosition = position,
@@ -1039,6 +1058,16 @@ fun HomeScreen(
                                             onToggleAmountsHidden = { viewModel.toggleBalanceVisibility() }
                                         )
                                     }
+                                }
+                                // The cards' unused limit, per currency (#1393), under the cards.
+                                item(key = "unused_card_limit") {
+                                    HomeUnusedCardLimitRow(
+                                        creditCards = uiState.creditCards,
+                                        onOpen = onNavigateToManageAccounts,
+                                        blurEffects = blurEffects,
+                                        hazeState = hazeStateBanner,
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
+                                    )
                                 }
                             }
                         }
@@ -1236,6 +1265,22 @@ fun HomeScreen(
                 }
             }
 
+            if (confirmRebuild) {
+                PennyWiseConfirmDialog(
+                    title = stringResource(R.string.home_resync_rebuild_confirm_title),
+                    message = stringResource(R.string.home_resync_rebuild_confirm_body),
+                    confirmLabel = stringResource(R.string.home_resync_rebuild_confirm_action),
+                    onConfirm = {
+                        confirmRebuild = false
+                        viewModel.scanSmsMessages(forceResync = true)
+                    },
+                    dismissLabel = stringResource(R.string.home_cancel),
+                    onDismiss = { confirmRebuild = false },
+                    icon = Iconax.Sync,
+                    destructive = true,
+                )
+            }
+
             // Full Resync Confirmation Dialog
             if (showFullResyncDialog) {
                 PennyWiseAlertDialog(
@@ -1261,9 +1306,10 @@ fun HomeScreen(
                                 title = stringResource(R.string.home_resync_rebuild),
                                 description = stringResource(R.string.home_resync_rebuild_desc),
                                 position = ListItemPosition.Bottom,
+                                // A rebuild resets edits and can't be undone, so it asks again (#1555).
                                 onClick = {
                                     showFullResyncDialog = false
-                                    viewModel.scanSmsMessages(forceResync = true)
+                                    confirmRebuild = true
                                 }
                             )
                         }
@@ -1378,6 +1424,27 @@ fun HomeScreen(
             },
             onDismiss = { showSafeToSpendSheet = false }
         )
+    }
+
+    // Stopping ends the trip now and can't be undone, so it asks first. A trip that ended by time
+    // behind the dialog has no chip any more and the dialog goes with it.
+    groupSummaries.firstOrNull { it.group.id == stopTripId && it.group.id == runningTrip?.group?.id }?.let { trip ->
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.trip_stop_confirm_title, trip.group.name),
+            message = stringResource(R.string.trip_stop_confirm_message),
+            confirmLabel = stringResource(R.string.trip_stop),
+            onConfirm = { viewModel.stopTrip(trip.group.id); stopTripId = null },
+            dismissLabel = stringResource(R.string.group_cancel),
+            onDismiss = { stopTripId = null },
+        )
+    }
+
+    // An app update's sheet and restart wait while one of these is open (Restart would drop it).
+    val overlayOpen = showMenuSheet || showEditWidgetsSheet || showFullResyncDialog || confirmRebuild || showCurrencySheet ||
+        showSafeToSpendSheet || guessSheet != null || stopTripId != null || uiState.isScanning
+    DisposableEffect(overlayOpen) {
+        onOverlayChange(overlayOpen)
+        onDispose { onOverlayChange(false) }
     }
 
     // Edit home screen sheet (#770). Every change persists immediately — no Save.
