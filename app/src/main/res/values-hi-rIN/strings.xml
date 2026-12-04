@@ -116,14 +116,11 @@
     <string name="licenses_kotlin_name">Kotlin</string>
     <string name="licenses_kotlin_purpose">प्रोग्रामिंग भाषा और स्टैंडर्ड लाइब्रेरी</string>
     <string name="lend_borrow_title">उधार दें और लें</string>
-    <string name="lend_borrow_empty_title">अभी तक उधार देने या लेने की कोई एंट्री नहीं</string>
-    <string name="lend_borrow_empty_body">आप जो पैसा उधार देते या लेते हैं उसे ट्रैक करें, भले ही वह बैंक संदेश से इम्पोर्ट न हुआ हो।</string>
     <string name="lend_borrow_add">एंट्री जोड़ें</string>
     <string name="lend_borrow_entry_title">उधार देना या लेना जोड़ें</string>
     <string name="lend_borrow_entry_description">इससे एक जुड़ा हुआ लेन-देन भी बनता है, ताकि ऋण इतिहास और लेन-देन खाता-बही एक जैसे रहें।</string>
     <string name="lend_borrow_entry_person">व्यक्ति</string>
     <string name="lend_borrow_entry_person_placeholder">यह किसके साथ है?</string>
-    <string name="lend_borrow_entry_direction">दिशा</string>
     <string name="lend_borrow_entry_lent">मैंने उधार दिया</string>
     <string name="lend_borrow_entry_borrowed">मैंने उधार लिया</string>
     <string name="lend_borrow_entry_amount">राशि</string>
@@ -133,7 +130,6 @@
     <string name="lend_borrow_entry_person_required">व्यक्ति का नाम दर्ज करें।</string>
     <string name="people_contacts_title">संपर्क</string>
     <string name="people_person_title">व्यक्ति</string>
-    <string name="people_contact">संपर्क</string>
     <string name="people_back">वापस</string>
     <string name="people_open_contacts">संपर्क खोलें</string>
     <string name="people_add_person">व्यक्ति जोड़ें</string>
@@ -201,7 +197,6 @@
     <string name="people_archive">आर्काइव करें</string>
     <string name="people_delete">हटाएँ</string>
     <string name="people_archived">आर्काइव किया गया संपर्क</string>
-    <string name="people_details">संपर्क विवरण</string>
     <string name="people_balance">बकाया बैलेंस</string>
     <string name="people_no_open_balance">अभी किसी भी तरफ़ कुछ बकाया नहीं है।</string>
     <string name="people_records">उधार देने-लेने का इतिहास</string>
@@ -210,8 +205,6 @@
     <string name="people_not_found">व्यक्ति नहीं मिला</string>
     <string name="people_not_found_description">यह संपर्क शायद हटा दिया गया है।</string>
     <string name="personal_dashboard_title">निजी डैशबोर्ड</string>
-    <string name="personal_dashboard_settings_subtitle">आपकी पहचान, संपर्क और उधार देने-लेने का अवलोकन</string>
-    <string name="personal_dashboard_hero_subtitle">आपके लोगों और पैसे का निजी अवलोकन</string>
     <string name="personal_dashboard_overview">उधार देने-लेने का अवलोकन</string>
     <string name="personal_dashboard_shortcuts">शॉर्टकट</string>
     <string name="personal_dashboard_people">लोग</string>
@@ -220,8 +213,6 @@
     <string name="lend_borrow_entry_amount_required">शून्य से बड़ी राशि दर्ज करें।</string>
     <string name="lend_borrow_entry_currency_required">मुद्रा चुनें।</string>
     <string name="lend_borrow_entry_save_failed">एंट्री सहेजी नहीं जा सकी। फिर से कोशिश करें।</string>
-    <string name="transactions_filter_more_title">और फ़िल्टर</string>
-    <string name="transactions_filter_amount_and_currency">राशि और मूल मुद्रा</string>
     <string name="transactions_filter_amount_section">राशि सीमा</string>
     <string name="transactions_filter_minimum_amount">न्यूनतम</string>
     <string name="transactions_filter_maximum_amount">अधिकतम</string>
@@ -271,7 +262,6 @@
     <string name="manage_accounts_unavailable_value">—</string>
     <string name="manage_accounts_amount_placeholder">0.00</string>
     <string name="manage_accounts_credit_limit_placeholder">50000.00</string>
-    <string name="category_picker_change_title">श्रेणी बदलें</string>
     <string name="category_picker_select_title">श्रेणी चुनें</string>
     <string name="category_picker_search_placeholder">श्रेणियाँ खोजें</string>
     <string name="category_picker_search_action">श्रेणियाँ खोजें</string>
@@ -387,9 +377,6 @@
     <string name="add_close_calculator">कैलकुलेटर बंद करें</string>
     <string name="add_use_amount">राशि उपयोग करें</string>
     <string name="add_subscription_expense_info">आवर्ती खर्च ट्रैक करें। भुगतान होने पर मिलता-जुलता लेन-देन जोड़ें।</string>
-    <string name="appearance_style_branded">डिफ़ॉल्ट</string>
-    <string name="appearance_style_branded_subtitle">Rose Pine रंग</string>
-    <string name="appearance_selected">चुना गया</string>
     <string name="appearance_accent_rose">Rose एक्सेंट</string>
     <string name="appearance_accent_iris">Iris एक्सेंट</string>
     <string name="appearance_accent_pine">Pine एक्सेंट</string>
@@ -402,7 +389,6 @@
     <string name="appearance_accent_highlight">Highlight एक्सेंट</string>
     <string name="appearance_accent_surface">Surface एक्सेंट</string>
     <string name="appearance_accent_overlay">Overlay एक्सेंट</string>
-    <string name="balance_trend_period">पिछले 180 दिन</string>
     <string name="balance_trend_empty">एक से ज़्यादा दिन बैलेंस दर्ज होने के बाद आपका रुझान दिखेगा।</string>
     <string name="balance_trend_approximate">अनुमानित</string>
     <string name="balance_trend_approximate_note">कुछ पुराने बैलेंस बदले नहीं जा सके और शामिल नहीं हैं।</string>
@@ -422,10 +408,7 @@
     <string name="transactions_filters_budget_categories">बजट श्रेणियाँ (%1$d)</string>
     <string name="transactions_filters_clear_budget_categories">बजट श्रेणी फ़िल्टर साफ़ करें</string>
     <string name="transactions_filters_custom_date_required">कस्टम अवधि के लिए शुरू और अंत की तारीख चुनें।</string>
-    <string name="transactions_filters_summary">फ़िल्टर</string>
-    <string name="transactions_filters_summary_count">फ़िल्टर (%1$d)</string>
     <string name="transactions_more_options">और विकल्प</string>
-    <string name="transactions_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="home_loans_label_owed_to_you">आपको मिलना है</string>
     <string name="home_loans_label_you_owe">आपको देना है</string>
     <string name="batch_edit_menu">विवरण संपादित करें</string>
@@ -620,4 +603,39 @@
     <!-- rd:lead -->
     <!-- Settings → Security, shown while App Lock is on -->
     <!-- Goal widgets: what TalkBack reads for a goal's ring while amounts are hidden -->
+    <string name="add_txn_select_account">खाता चुनें</string>
+    <string name="appearance_cover_none">कोई नहीं</string>
+    <string name="appearance_cover_section">कवर स्टाइल</string>
+    <string name="appearance_cover_selected">चयनित</string>
+    <string name="filter_row_collapse">संकुचित करें</string>
+    <string name="filter_row_expand">विस्तार करें</string>
+    <string name="filter_row_more">अधिक फ़िल्टर</string>
+    <plurals name="filter_row_more_active">
+        <item quantity="one">अधिक फ़िल्टर (%1$d सक्रिय)</item>
+        <item quantity="other">अधिक फ़िल्टर (%1$d सक्रिय)</item>
+    </plurals>
+    <string name="manage_accounts_available">उपलब्ध</string>
+    <string name="manage_accounts_balance">बाकी राशि</string>
+    <string name="manage_accounts_utilization_used">(%1$d%% उपयोग किया)</string>
+    <string name="settings_ai_download_notification_description">PennyWise के लिए AI चैट सहायक डाउनलोड हो रहा है</string>
+    <string name="settings_ai_download_notification_title">AI चैट मॉडल</string>
+    <string name="settings_categories_subtitle">व्यय और आय श्रेणियों का प्रबंधन करें</string>
+    <string name="settings_categories_title">श्रेणियाँ</string>
+    <string name="settings_date_format_subtitle">तारीखें कैसे दिखें</string>
+    <string name="settings_import_statement_subtitle">बैंक स्टेटमेंट (Excel, CSV) या UPI ऐप की PDF</string>
+    <string name="settings_import_statement_title">स्टेटमेंट आयात करें</string>
+    <string name="settings_manage_accounts_subtitle">अपने बैंक खाते देखें और मैनेज करें</string>
+    <string name="settings_manage_accounts_title">खाते मैनेज करें</string>
+    <string name="settings_number_format_subtitle">बड़ी राशियों को कैसे ग्रुप किया जाए</string>
+    <string name="settings_smart_rules_subtitle">स्वचालित लेनदेन श्रेणीकरण</string>
+    <string name="settings_smart_rules_title">स्मार्ट नियम</string>
+    <string name="settings_support_section">सहायता और कम्युनिटी</string>
+    <string name="txn_detail_menu_report_issue">समस्या बताएँ</string>
+    <string name="txn_detail_title">लेन-देन विवरण</string>
+    <string name="txn_list_group_earlier">पहले</string>
+    <string name="txn_list_group_this_week">इस सप्ताह</string>
+    <string name="txn_list_search_placeholder">लेन-देन खोजें...</string>
+    <string name="txn_totals_expense">व्यय</string>
+    <string name="txn_totals_expenses">खर्च</string>
+    <string name="txn_totals_income">आय</string>
 </resources>

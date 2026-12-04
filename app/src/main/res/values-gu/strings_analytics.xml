@@ -50,7 +50,6 @@
     <string name="analytics_summary_per_day">" /દિવસ"</string>
     <string name="analytics_pie_unknown">અજ્ઞાત</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
-    <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>
     <string name="analytics_spending_by_category">શ્રેણી મુજબ ખર્ચ</string>
     <string name="analytics_spending_by_tag">ટૅગ મુજબ ખર્ચ</string>
     <string name="budgets_title">બજેટ</string>

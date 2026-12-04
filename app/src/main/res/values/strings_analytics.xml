@@ -73,7 +73,6 @@
     <!-- Pie charts -->
     <string name="analytics_pie_unknown">Unknown</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
-    <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>
 
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Spending by category</string>

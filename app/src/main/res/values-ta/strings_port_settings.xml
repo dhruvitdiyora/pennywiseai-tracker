@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_data_manage_section">தரவை நிர்வகி</string>
     <string name="settings_data_backup_section">காப்புப்பிரதி &amp; மீட்டமைப்பு</string>
     <string name="settings_data_imports_section">இறக்குமதிகள் &amp; SMS</string>
     <string name="settings_currency_formats_title">நாணயம் &amp; வடிவங்கள்</string>

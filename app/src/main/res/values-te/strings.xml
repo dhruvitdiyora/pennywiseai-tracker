@@ -129,14 +129,11 @@
     <string name="licenses_kotlin_name">Kotlin</string>
     <string name="licenses_kotlin_purpose">ప్రోగ్రామింగ్ భాష మరియు స్టాండర్డ్ లైబ్రరీ</string>
     <string name="lend_borrow_title">అప్పు ఇవ్వడం &amp; తీసుకోవడం</string>
-    <string name="lend_borrow_empty_title">ఇంకా అప్పు ఇచ్చిన లేదా తీసుకున్న ఎంట్రీలు లేవు</string>
-    <string name="lend_borrow_empty_body">మీరు అప్పుగా ఇచ్చే లేదా తీసుకునే డబ్బును ట్రాక్ చేయండి, అది బ్యాంక్ సందేశం నుండి దిగుమతి కాకపోయినా.</string>
     <string name="lend_borrow_add">ఎంట్రీని జోడించండి</string>
     <string name="lend_borrow_entry_title">అప్పు ఇవ్వడం లేదా తీసుకోవడం జోడించండి</string>
     <string name="lend_borrow_entry_description">ఇది లింక్ చేసిన లావాదేవీని కూడా సృష్టిస్తుంది, తద్వారా రుణ చరిత్ర మరియు లావాదేవీ లెడ్జర్ సమకాలీకరణలో ఉంటాయి.</string>
     <string name="lend_borrow_entry_person">వ్యక్తి</string>
     <string name="lend_borrow_entry_person_placeholder">ఇది ఎవరితో?</string>
-    <string name="lend_borrow_entry_direction">దిశ</string>
     <string name="lend_borrow_entry_lent">నేను అప్పు ఇచ్చాను</string>
     <string name="lend_borrow_entry_borrowed">నేను అప్పు తీసుకున్నాను</string>
     <string name="lend_borrow_entry_amount">మొత్తం</string>
@@ -146,7 +143,6 @@
     <string name="lend_borrow_entry_person_required">వ్యక్తి పేరును నమోదు చేయండి.</string>
     <string name="people_contacts_title">పరిచయాలు</string>
     <string name="people_person_title">వ్యక్తి</string>
-    <string name="people_contact">పరిచయం</string>
     <string name="people_back">వెనుకకు</string>
     <string name="people_open_contacts">పరిచయాలను తెరవండి</string>
     <string name="people_add_person">వ్యక్తిని జోడించండి</string>
@@ -214,7 +210,6 @@
     <string name="people_archive">ఆర్కైవ్ చేయండి</string>
     <string name="people_delete">తొలగించండి</string>
     <string name="people_archived">ఆర్కైవ్ చేసిన పరిచయం</string>
-    <string name="people_details">పరిచయ వివరాలు</string>
     <string name="people_balance">మిగిలిన బ్యాలెన్స్</string>
     <string name="people_no_open_balance">ప్రస్తుతం ఏ వైపు నుండీ బాకీ లేదు.</string>
     <string name="people_records">అప్పు ఇచ్చిన &amp; తీసుకున్న చరిత్ర</string>
@@ -223,8 +218,6 @@
     <string name="people_not_found">వ్యక్తి కనబడలేదు</string>
     <string name="people_not_found_description">ఈ పరిచయం తొలగించబడి ఉండవచ్చు.</string>
     <string name="personal_dashboard_title">వ్యక్తిగత డ్యాష్‌బోర్డ్</string>
-    <string name="personal_dashboard_settings_subtitle">మీ గుర్తింపు, పరిచయాలు మరియు అప్పుల అవలోకనం</string>
-    <string name="personal_dashboard_hero_subtitle">మీ వ్యక్తులు మరియు డబ్బు యొక్క ప్రైవేట్ అవలోకనం</string>
     <string name="personal_dashboard_overview">అప్పు ఇచ్చిన &amp; తీసుకున్న అవలోకనం</string>
     <string name="personal_dashboard_shortcuts">షార్ట్‌కట్‌లు</string>
     <string name="personal_dashboard_people">వ్యక్తులు</string>
@@ -233,8 +226,6 @@
     <string name="lend_borrow_entry_amount_required">సున్నా కంటే ఎక్కువ మొత్తాన్ని నమోదు చేయండి.</string>
     <string name="lend_borrow_entry_currency_required">కరెన్సీని ఎంచుకోండి.</string>
     <string name="lend_borrow_entry_save_failed">ఎంట్రీని సేవ్ చేయలేకపోయాము. మళ్ళీ ప్రయత్నించండి.</string>
-    <string name="transactions_filter_more_title">మరిన్ని ఫిల్టర్‌లు</string>
-    <string name="transactions_filter_amount_and_currency">మొత్తం &amp; అసలు కరెన్సీ</string>
     <string name="transactions_filter_amount_section">మొత్తం పరిధి</string>
     <string name="transactions_filter_minimum_amount">కనిష్ఠం</string>
     <string name="transactions_filter_maximum_amount">గరిష్ఠం</string>
@@ -293,7 +284,6 @@
     <string name="manage_accounts_unavailable_value">—</string>
     <string name="manage_accounts_amount_placeholder">0.00</string>
     <string name="manage_accounts_credit_limit_placeholder">50000.00</string>
-    <string name="category_picker_change_title">వర్గాన్ని మార్చండి</string>
     <string name="category_picker_select_title">వర్గాన్ని ఎంచుకోండి</string>
     <string name="category_picker_search_placeholder">వర్గాలను శోధించండి</string>
     <string name="category_picker_search_action">వర్గాలను శోధించండి</string>
@@ -409,9 +399,6 @@
     <string name="add_close_calculator">కాలిక్యులేటర్‌ను మూసివేయండి</string>
     <string name="add_use_amount">మొత్తాన్ని ఉపయోగించండి</string>
     <string name="add_subscription_expense_info">పునరావృత ఖర్చులను ట్రాక్ చేయండి. చెల్లింపు జరిగినప్పుడు సరిపోలే లావాదేవీని జోడించండి.</string>
-    <string name="appearance_style_branded">డిఫాల్ట్</string>
-    <string name="appearance_style_branded_subtitle">Rose Pine రంగులు</string>
-    <string name="appearance_selected">ఎంచుకోబడింది</string>
     <string name="appearance_font_system_subtitle">సిస్టమ్</string>
     <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose యాక్సెంట్</string>
@@ -426,7 +413,6 @@
     <string name="appearance_accent_highlight">Highlight యాక్సెంట్</string>
     <string name="appearance_accent_surface">Surface యాక్సెంట్</string>
     <string name="appearance_accent_overlay">Overlay యాక్సెంట్</string>
-    <string name="balance_trend_period">గత 180 రోజులు</string>
     <string name="balance_trend_empty">ఒకటి కంటే ఎక్కువ రోజుల్లో బ్యాలెన్స్‌లు నమోదైన తర్వాత మీ ధోరణి కనిపిస్తుంది.</string>
     <string name="balance_trend_approximate">సుమారు</string>
     <string name="balance_trend_approximate_note">కొన్ని పాత బ్యాలెన్స్‌లను మార్చలేకపోయాము, అవి చేర్చబడలేదు.</string>
@@ -446,10 +432,7 @@
     <string name="transactions_filters_budget_categories">బడ్జెట్ వర్గాలు (%1$d)</string>
     <string name="transactions_filters_clear_budget_categories">బడ్జెట్ వర్గ ఫిల్టర్‌ను క్లియర్ చేయండి</string>
     <string name="transactions_filters_custom_date_required">అనుకూల వ్యవధి కోసం ప్రారంభ మరియు ముగింపు తేదీని ఎంచుకోండి.</string>
-    <string name="transactions_filters_summary">ఫిల్టర్‌లు</string>
-    <string name="transactions_filters_summary_count">ఫిల్టర్‌లు (%1$d)</string>
     <string name="transactions_more_options">మరిన్ని ఎంపికలు</string>
-    <string name="transactions_clear_filters">ఫిల్టర్‌లను క్లియర్ చేయండి</string>
     <string name="home_loans_label_owed_to_you">మీకు రావలసినది</string>
     <string name="home_loans_label_you_owe">మీరు ఇవ్వవలసినది</string>
     <string name="duplicate_accounts_title">సాధ్యమైన నకిలీ ఖాతాలు</string>

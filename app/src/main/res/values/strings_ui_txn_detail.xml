@@ -3,7 +3,6 @@
     <!-- Transaction detail: strings added by the Cashiro-style restyle. The rest live in strings_transactions.xml. -->
 
     <!-- Supporting line on the "linked loan" row; tapping it opens that loan. -->
-    <string name="txn_detail_ui_loan_view">View loan details</string>
     <!-- Supporting line on the "Mark as loan" row. -->
     <string name="txn_detail_ui_loan_mark_hint">Track this as money lent or borrowed</string>
     <!-- Label of the row showing the sender id the bank SMS came from. -->

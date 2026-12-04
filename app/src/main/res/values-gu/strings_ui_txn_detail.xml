@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="txn_detail_ui_loan_view">લોનની વિગતો જુઓ</string>
     <string name="txn_detail_ui_loan_mark_hint">આને ઉધાર આપેલા કે લીધેલા પૈસા તરીકે ટ્રૅક કરો</string>
     <string name="txn_detail_ui_label_sms_sender">SMS મોકલનાર</string>
     <string name="txn_detail_ui_recurring_subtitle">આને પુનરાવર્તિત ચુકવણી તરીકે ચિહ્નિત કરે છે</string>

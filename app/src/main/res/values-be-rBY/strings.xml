@@ -54,4 +54,56 @@
     <!-- rd:lead -->
     <!-- Settings → Security, shown while App Lock is on -->
     <!-- Goal widgets: what TalkBack reads for a goal's ring while amounts are hidden -->
+    <string name="accounts_overview_available_credit">Даступны крэдыт</string>
+    <string name="accounts_overview_available_credit_count">Даступны крэдыт • %1$d</string>
+    <string name="accounts_overview_available_limit">Даступны ліміт</string>
+    <string name="accounts_overview_balance">Баланс</string>
+    <string name="accounts_overview_bank_balance">Баланс у банку</string>
+    <string name="accounts_overview_bank_balance_count">Баланс у банку • %1$d</string>
+    <string name="accounts_overview_show_less">Паказаць менш</string>
+    <string name="accounts_overview_title">Агляд рахункаў</string>
+    <string name="accounts_overview_used">Выкарыстана: %1$s (%2$d%%)</string>
+    <plurals name="accounts_overview_view_all">
+        <item quantity="one">Усе рахункі (%1$d)</item>
+        <item quantity="few">Усе рахункі (%1$d)</item>
+        <item quantity="many">Усе рахункі (%1$d)</item>
+        <item quantity="other">Усе рахункі (%1$d)</item>
+    </plurals>
+    <string name="add_txn_select_account">Выберыце рахунак</string>
+    <string name="appearance_cover_none">Няма</string>
+    <string name="appearance_cover_section">Стыль вокладкі</string>
+    <string name="appearance_cover_selected">Абрана</string>
+    <string name="filter_row_collapse">Згарнуць</string>
+    <string name="filter_row_expand">Разгарнуць</string>
+    <string name="filter_row_more">Яшчэ фільтры</string>
+    <plurals name="filter_row_more_active">
+        <item quantity="one">Яшчэ фільтры (актыўна: %1$d)</item>
+        <item quantity="few">Яшчэ фільтры (актыўна: %1$d)</item>
+        <item quantity="many">Яшчэ фільтры (актыўна: %1$d)</item>
+        <item quantity="other">Яшчэ фільтры (актыўна: %1$d)</item>
+    </plurals>
+    <string name="manage_accounts_available">Даступна</string>
+    <string name="manage_accounts_balance">Баланс</string>
+    <string name="manage_accounts_utilization_used">(выкарыстана %1$d%%)</string>
+    <string name="settings_ai_download_notification_description">Спампоўваецца AI-памочнік для PennyWise</string>
+    <string name="settings_ai_download_notification_title">Мадэль AI-чата</string>
+    <string name="settings_categories_subtitle">Кіраванне катэгорыямі выдаткаў і даходаў</string>
+    <string name="settings_categories_title">Катэгорыі</string>
+    <string name="settings_date_format_subtitle">Як паказваюцца даты</string>
+    <string name="settings_import_statement_subtitle">Банкаўскія выпіскі (Excel, CSV) або PDF з UPI-праграм</string>
+    <string name="settings_import_statement_title">Імпарт выпіскі</string>
+    <string name="settings_manage_accounts_subtitle">Прагляд і кіраванне банкаўскімі рахункамі</string>
+    <string name="settings_manage_accounts_title">Кіраванне рахункамі</string>
+    <string name="settings_number_format_subtitle">Як групуюцца разрады ў вялікіх сумах</string>
+    <string name="settings_smart_rules_subtitle">Аўтаматычная катэгарызацыя транзакцый</string>
+    <string name="settings_smart_rules_title">Разумныя правілы</string>
+    <string name="settings_support_section">Падтрымка і супольнасць</string>
+    <string name="txn_detail_menu_report_issue">Паведаміць пра праблему</string>
+    <string name="txn_detail_title">Падрабязнасці транзакцыі</string>
+    <string name="txn_list_group_earlier">Раней</string>
+    <string name="txn_list_group_this_week">На гэтым тыдні</string>
+    <string name="txn_list_search_placeholder">Пошук транзакцый...</string>
+    <string name="txn_totals_expense">Выдатак</string>
+    <string name="txn_totals_expenses">Выдаткі</string>
+    <string name="txn_totals_income">Даход</string>
 </resources>

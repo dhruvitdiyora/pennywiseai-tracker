@@ -54,4 +54,52 @@
     <!-- rd:lead -->
     <!-- Settings → Security, shown while App Lock is on -->
     <!-- Goal widgets: what TalkBack reads for a goal's ring while amounts are hidden -->
+    <string name="accounts_overview_available_credit">Mkopo Unaopatikana</string>
+    <string name="accounts_overview_available_credit_count">Mkopo Unaopatikana • %1$d</string>
+    <string name="accounts_overview_available_limit">Kikomo Kinachopatikana</string>
+    <string name="accounts_overview_balance">Salio</string>
+    <string name="accounts_overview_bank_balance">Salio la Benki</string>
+    <string name="accounts_overview_bank_balance_count">Salio la Benki • %1$d</string>
+    <string name="accounts_overview_show_less">Onyesha Chache</string>
+    <string name="accounts_overview_title">Muhtasari wa Akaunti</string>
+    <string name="accounts_overview_used">Imetumika: %1$s (%2$d%%)</string>
+    <plurals name="accounts_overview_view_all">
+        <item quantity="one">Ona Akaunti %1$d</item>
+        <item quantity="other">Ona Akaunti Zote %1$d</item>
+    </plurals>
+    <string name="add_txn_select_account">Chagua Akaunti</string>
+    <string name="appearance_cover_none">Hakuna</string>
+    <string name="appearance_cover_section">Mtindo wa Jalada</string>
+    <string name="appearance_cover_selected">Imechaguliwa</string>
+    <string name="filter_row_collapse">Kunja</string>
+    <string name="filter_row_expand">Panua</string>
+    <string name="filter_row_more">Vichujio Zaidi</string>
+    <plurals name="filter_row_more_active">
+        <item quantity="one">Vichujio Zaidi (%1$d kinatumika)</item>
+        <item quantity="other">Vichujio Zaidi (%1$d vinatumika)</item>
+    </plurals>
+    <string name="manage_accounts_available">Inapatikana</string>
+    <string name="manage_accounts_balance">Salio</string>
+    <string name="manage_accounts_utilization_used">(%1$d%% imetumika)</string>
+    <string name="settings_ai_download_notification_description">Inapakua msaidizi wa gumzo wa AI wa PennyWise</string>
+    <string name="settings_ai_download_notification_title">Modeli ya Gumzo ya AI</string>
+    <string name="settings_categories_subtitle">Simamia kategoria za matumizi na mapato</string>
+    <string name="settings_categories_title">Kategoria</string>
+    <string name="settings_date_format_subtitle">Jinsi tarehe zinavyoonyeshwa</string>
+    <string name="settings_import_statement_subtitle">Taarifa za benki (Excel, CSV) au PDF za app za UPI</string>
+    <string name="settings_import_statement_title">Ingiza Taarifa ya Benki</string>
+    <string name="settings_manage_accounts_subtitle">Ona na usimamie akaunti zako za benki</string>
+    <string name="settings_manage_accounts_title">Simamia Akaunti</string>
+    <string name="settings_number_format_subtitle">Jinsi kiasi kikubwa kinavyopangwa</string>
+    <string name="settings_smart_rules_subtitle">Kupanga miamala kwenye kategoria kiotomatiki</string>
+    <string name="settings_smart_rules_title">Kanuni Mahiri</string>
+    <string name="settings_support_section">Msaada &amp; Jumuiya</string>
+    <string name="txn_detail_menu_report_issue">Ripoti tatizo</string>
+    <string name="txn_detail_title">Maelezo ya Muamala</string>
+    <string name="txn_list_group_earlier">Awali</string>
+    <string name="txn_list_group_this_week">Wiki Hii</string>
+    <string name="txn_list_search_placeholder">Tafuta miamala...</string>
+    <string name="txn_totals_expense">Matumizi</string>
+    <string name="txn_totals_expenses">Matumizi</string>
+    <string name="txn_totals_income">Mapato</string>
 </resources>

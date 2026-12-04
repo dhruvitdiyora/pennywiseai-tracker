@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_data_manage_section">డేటాను నిర్వహించండి</string>
     <string name="settings_data_backup_section">బ్యాకప్ &amp; పునరుద్ధరణ</string>
     <string name="settings_data_imports_section">దిగుమతులు &amp; SMS</string>
     <string name="settings_currency_formats_title">కరెన్సీ &amp; ఫార్మాట్‌లు</string>

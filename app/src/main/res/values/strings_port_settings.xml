@@ -3,7 +3,6 @@
     <!-- New strings introduced while porting the Cashiro UI refresh onto
          upstream Settings i18n; kept separate so upstream's own
          strings_settings.xml stays untouched. -->
-    <string name="settings_data_manage_section">Manage data</string>
     <string name="settings_data_backup_section">Backup &amp; restore</string>
     <string name="settings_data_imports_section">Imports &amp; SMS</string>
 

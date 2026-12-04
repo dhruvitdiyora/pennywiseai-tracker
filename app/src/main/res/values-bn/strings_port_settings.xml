@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_data_manage_section">ডেটা পরিচালনা করুন</string>
     <string name="settings_data_backup_section">ব্যাকআপ ও রিস্টোর</string>
     <string name="settings_data_imports_section">ইমপোর্ট ও SMS</string>
     <string name="settings_currency_formats_title">মুদ্রা ও ফরম্যাট</string>

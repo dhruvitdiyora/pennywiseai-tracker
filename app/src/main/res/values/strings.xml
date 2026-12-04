@@ -170,14 +170,11 @@
     <string name="licenses_kotlin_purpose">Programming language and standard library</string>
 
     <string name="lend_borrow_title">Loans</string>
-    <string name="lend_borrow_empty_title">No lend or borrow entries yet</string>
-    <string name="lend_borrow_empty_body">Track money you lend or borrow, even when it was not imported from a bank message.</string>
     <string name="lend_borrow_add">Add entry</string>
     <string name="lend_borrow_entry_title">Add lend or borrow</string>
     <string name="lend_borrow_entry_description">This also adds it to your transactions.</string>
     <string name="lend_borrow_entry_person">Person</string>
     <string name="lend_borrow_entry_person_placeholder">Who is this with?</string>
-    <string name="lend_borrow_entry_direction">Direction</string>
     <string name="lend_borrow_entry_lent">I lent</string>
     <string name="lend_borrow_entry_borrowed">I borrowed</string>
     <string name="lend_borrow_entry_amount">Amount</string>
@@ -187,7 +184,6 @@
     <string name="lend_borrow_entry_person_required">Enter a person name.</string>
     <string name="people_contacts_title">Contacts</string>
     <string name="people_person_title">Person</string>
-    <string name="people_contact">Contact</string>
     <string name="people_back">Back</string>
     <string name="people_open_contacts">Open contacts</string>
     <string name="people_add_person">Add person</string>
@@ -261,7 +257,6 @@
         <item quantity="one">%1$d open loan</item>
         <item quantity="other">%1$d open loans</item>
     </plurals>
-    <string name="people_details">Contact details</string>
     <string name="people_balance">Open balance</string>
     <string name="people_no_open_balance">Nothing is currently owed in either direction.</string>
     <string name="people_records">Lend &amp; borrow history</string>
@@ -274,8 +269,6 @@
     <string name="people_not_found">Person not found</string>
     <string name="people_not_found_description">This contact may have been removed.</string>
     <string name="personal_dashboard_title">Personal dashboard</string>
-    <string name="personal_dashboard_settings_subtitle">Your identity, contacts, and lend &amp; borrow overview</string>
-    <string name="personal_dashboard_hero_subtitle">Your private people and money overview</string>
     <string name="personal_dashboard_overview">Lend &amp; borrow overview</string>
     <string name="personal_dashboard_shortcuts">Shortcuts</string>
     <string name="personal_dashboard_people">People</string>
@@ -285,8 +278,6 @@
     <string name="lend_borrow_entry_currency_required">Choose a currency.</string>
     <string name="lend_borrow_entry_save_failed">Entry could not be saved. Try again.</string>
 
-    <string name="transactions_filter_more_title">More filters</string>
-    <string name="transactions_filter_amount_and_currency">Amount &amp; original currency</string>
     <string name="transactions_filter_amount_section">Amount range</string>
     <string name="transactions_filter_minimum_amount">Minimum</string>
     <string name="transactions_filter_maximum_amount">Maximum</string>
@@ -353,7 +344,6 @@
     <string name="manage_accounts_unavailable_value">—</string>
     <string name="manage_accounts_amount_placeholder">0.00</string>
     <string name="manage_accounts_credit_limit_placeholder">50000.00</string>
-    <string name="category_picker_change_title">Change category</string>
     <string name="category_picker_select_title">Select category</string>
     <string name="category_picker_search_placeholder">Search categories</string>
     <string name="category_picker_search_action">Search categories</string>
@@ -481,9 +471,6 @@
     <string name="add_close_calculator">Close calculator</string>
     <string name="add_use_amount">Use amount</string>
     <string name="add_subscription_expense_info">Track recurring expenses. Add the matching transaction when the payment occurs.</string>
-    <string name="appearance_style_branded">Default</string>
-    <string name="appearance_style_branded_subtitle">Rose Pine colors</string>
-    <string name="appearance_selected">Selected</string>
     <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose accent</string>
     <string name="appearance_accent_iris">Iris accent</string>
@@ -497,7 +484,6 @@
     <string name="appearance_accent_highlight">Highlight accent</string>
     <string name="appearance_accent_surface">Surface accent</string>
     <string name="appearance_accent_overlay">Overlay accent</string>
-    <string name="balance_trend_period">Last 180 days</string>
     <string name="balance_trend_empty">Your trend will appear after balances are recorded on more than one day.</string>
     <string name="balance_trend_approximate">Approximate</string>
     <string name="balance_trend_approximate_note">Some historical balances could not be converted and are not included.</string>
@@ -517,10 +503,7 @@
     <string name="transactions_filters_budget_categories">Budget categories (%1$d)</string>
     <string name="transactions_filters_clear_budget_categories">Clear budget category filter</string>
     <string name="transactions_filters_custom_date_required">Choose a start and end date for the custom period.</string>
-    <string name="transactions_filters_summary">Filters</string>
-    <string name="transactions_filters_summary_count">Filters (%1$d)</string>
     <string name="transactions_more_options">More options</string>
-    <string name="transactions_clear_filters">Clear filters</string>
     <!-- Home loans summary: labels above each per-direction amount -->
     <string name="home_loans_label_owed_to_you">Owed to you</string>
     <string name="home_loans_label_you_owe">You owe</string>
@@ -702,8 +685,6 @@
     </plurals>
 
     <!-- rd:insights -->
-    <string name="insights_filters_default">Filters · %1$s</string>
-    <string name="insights_filters_active">Filters (%1$d) · %2$s</string>
     <string name="insights_filter_type">Transaction type</string>
     <string name="insights_filter_all_profiles">All profiles</string>
     <string name="insights_forecast_amount">%1$s · %2$s</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_data_manage_section">डेटा प्रबंधित करें</string>
     <string name="settings_data_backup_section">बैकअप और रीस्टोर</string>
     <string name="settings_data_imports_section">इम्पोर्ट और SMS</string>
     <string name="settings_currency_formats_title">मुद्रा और प्रारूप</string>

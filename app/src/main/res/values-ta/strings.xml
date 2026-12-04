@@ -129,14 +129,11 @@
     <string name="licenses_kotlin_name">Kotlin</string>
     <string name="licenses_kotlin_purpose">நிரலாக்க மொழி மற்றும் நிலையான லைப்ரரி</string>
     <string name="lend_borrow_title">கடன் கொடு &amp; வாங்கு</string>
-    <string name="lend_borrow_empty_title">இதுவரை கடன் கொடுத்த அல்லது வாங்கிய பதிவுகள் இல்லை</string>
-    <string name="lend_borrow_empty_body">நீங்கள் கடன் கொடுக்கும் அல்லது வாங்கும் பணத்தைக் கண்காணியுங்கள், அது வங்கிச் செய்தியிலிருந்து இறக்குமதி செய்யப்படாவிட்டாலும்.</string>
     <string name="lend_borrow_add">பதிவைச் சேர்</string>
     <string name="lend_borrow_entry_title">கடன் கொடுத்தல் அல்லது வாங்குதலைச் சேர்</string>
     <string name="lend_borrow_entry_description">இது இணைக்கப்பட்ட பரிவர்த்தனையையும் உருவாக்கும், இதனால் கடன் வரலாறும் பரிவர்த்தனைப் பேரேடும் ஒத்திசைவில் இருக்கும்.</string>
     <string name="lend_borrow_entry_person">நபர்</string>
     <string name="lend_borrow_entry_person_placeholder">இது யாருடன்?</string>
-    <string name="lend_borrow_entry_direction">திசை</string>
     <string name="lend_borrow_entry_lent">நான் கடன் கொடுத்தேன்</string>
     <string name="lend_borrow_entry_borrowed">நான் கடன் வாங்கினேன்</string>
     <string name="lend_borrow_entry_amount">தொகை</string>
@@ -146,7 +143,6 @@
     <string name="lend_borrow_entry_person_required">நபரின் பெயரை உள்ளிடவும்.</string>
     <string name="people_contacts_title">தொடர்புகள்</string>
     <string name="people_person_title">நபர்</string>
-    <string name="people_contact">தொடர்பு</string>
     <string name="people_back">பின்செல்</string>
     <string name="people_open_contacts">தொடர்புகளைத் திற</string>
     <string name="people_add_person">நபரைச் சேர்</string>
@@ -214,7 +210,6 @@
     <string name="people_archive">காப்பகப்படுத்து</string>
     <string name="people_delete">நீக்கு</string>
     <string name="people_archived">காப்பகப்படுத்திய தொடர்பு</string>
-    <string name="people_details">தொடர்பு விவரங்கள்</string>
     <string name="people_balance">நிலுவை இருப்பு</string>
     <string name="people_no_open_balance">தற்போது இரு பக்கமும் எதுவும் நிலுவையில் இல்லை.</string>
     <string name="people_records">கடன் கொடுத்த &amp; வாங்கிய வரலாறு</string>
@@ -223,8 +218,6 @@
     <string name="people_not_found">நபர் கிடைக்கவில்லை</string>
     <string name="people_not_found_description">இந்தத் தொடர்பு நீக்கப்பட்டிருக்கலாம்.</string>
     <string name="personal_dashboard_title">தனிப்பட்ட டாஷ்போர்டு</string>
-    <string name="personal_dashboard_settings_subtitle">உங்கள் அடையாளம், தொடர்புகள் மற்றும் கடன் கண்ணோட்டம்</string>
-    <string name="personal_dashboard_hero_subtitle">உங்கள் நபர்கள் மற்றும் பணத்தின் தனிப்பட்ட கண்ணோட்டம்</string>
     <string name="personal_dashboard_overview">கடன் கொடுத்த &amp; வாங்கிய கண்ணோட்டம்</string>
     <string name="personal_dashboard_shortcuts">குறுக்குவழிகள்</string>
     <string name="personal_dashboard_people">நபர்கள்</string>
@@ -233,8 +226,6 @@
     <string name="lend_borrow_entry_amount_required">பூஜ்ஜியத்தை விட அதிகமான தொகையை உள்ளிடவும்.</string>
     <string name="lend_borrow_entry_currency_required">நாணயத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="lend_borrow_entry_save_failed">பதிவைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
-    <string name="transactions_filter_more_title">மேலும் வடிகட்டிகள்</string>
-    <string name="transactions_filter_amount_and_currency">தொகை &amp; அசல் நாணயம்</string>
     <string name="transactions_filter_amount_section">தொகை வரம்பு</string>
     <string name="transactions_filter_minimum_amount">குறைந்தபட்சம்</string>
     <string name="transactions_filter_maximum_amount">அதிகபட்சம்</string>
@@ -293,7 +284,6 @@
     <string name="manage_accounts_unavailable_value">—</string>
     <string name="manage_accounts_amount_placeholder">0.00</string>
     <string name="manage_accounts_credit_limit_placeholder">50000.00</string>
-    <string name="category_picker_change_title">வகையை மாற்று</string>
     <string name="category_picker_select_title">வகையைத் தேர்ந்தெடு</string>
     <string name="category_picker_search_placeholder">வகைகளைத் தேடு</string>
     <string name="category_picker_search_action">வகைகளைத் தேடு</string>
@@ -409,9 +399,6 @@
     <string name="add_close_calculator">கால்குலேட்டரை மூடு</string>
     <string name="add_use_amount">தொகையைப் பயன்படுத்து</string>
     <string name="add_subscription_expense_info">தொடர் செலவுகளைக் கண்காணியுங்கள். பணம் செலுத்தும்போது பொருந்தும் பரிவர்த்தனையைச் சேர்க்கவும்.</string>
-    <string name="appearance_style_branded">இயல்புநிலை</string>
-    <string name="appearance_style_branded_subtitle">Rose Pine நிறங்கள்</string>
-    <string name="appearance_selected">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="appearance_font_system_subtitle">சிஸ்டம்</string>
     <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose அக்சென்ட்</string>
@@ -426,7 +413,6 @@
     <string name="appearance_accent_highlight">Highlight அக்சென்ட்</string>
     <string name="appearance_accent_surface">Surface அக்சென்ட்</string>
     <string name="appearance_accent_overlay">Overlay அக்சென்ட்</string>
-    <string name="balance_trend_period">கடந்த 180 நாட்கள்</string>
     <string name="balance_trend_empty">ஒன்றுக்கு மேற்பட்ட நாட்களில் இருப்பு பதிவான பின் உங்கள் போக்கு தோன்றும்.</string>
     <string name="balance_trend_approximate">தோராயமானது</string>
     <string name="balance_trend_approximate_note">சில பழைய இருப்புகளை மாற்ற முடியவில்லை, அவை சேர்க்கப்படவில்லை.</string>
@@ -446,10 +432,7 @@
     <string name="transactions_filters_budget_categories">பட்ஜெட் வகைகள் (%1$d)</string>
     <string name="transactions_filters_clear_budget_categories">பட்ஜெட் வகை வடிகட்டியை அழி</string>
     <string name="transactions_filters_custom_date_required">தனிப்பயன் காலத்திற்குத் தொடக்க, முடிவுத் தேதிகளைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="transactions_filters_summary">வடிகட்டிகள்</string>
-    <string name="transactions_filters_summary_count">வடிகட்டிகள் (%1$d)</string>
     <string name="transactions_more_options">மேலும் விருப்பங்கள்</string>
-    <string name="transactions_clear_filters">வடிகட்டிகளை அழி</string>
     <string name="home_loans_label_owed_to_you">உங்களுக்கு வர வேண்டியது</string>
     <string name="home_loans_label_you_owe">நீங்கள் தர வேண்டியது</string>
     <string name="duplicate_accounts_title">சாத்தியமான நகல் கணக்குகள்</string>

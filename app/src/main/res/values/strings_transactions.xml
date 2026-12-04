@@ -585,7 +585,6 @@
     <string name="calculator_too_long">That sum is too long. Shorten it or press =</string>
     <string name="calculator_clear">Clear</string>
     <!-- Clears a day said out loud ("yesterday") back to today -->
-    <string name="quick_add_date_today">Use today</string>
     <string name="quick_add_received">Received</string>
     <string name="quick_add_spent">Spent</string>
     <!-- Quick cash add sheet (the widgets' + and the evening recap) -->

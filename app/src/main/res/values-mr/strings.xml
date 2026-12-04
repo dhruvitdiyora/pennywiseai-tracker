@@ -129,14 +129,11 @@
     <string name="licenses_kotlin_name">Kotlin</string>
     <string name="licenses_kotlin_purpose">प्रोग्रामिंग भाषा आणि स्टँडर्ड लायब्ररी</string>
     <string name="lend_borrow_title">उसने देणे आणि घेणे</string>
-    <string name="lend_borrow_empty_title">अद्याप उसने दिल्या-घेतल्याची नोंद नाही</string>
-    <string name="lend_borrow_empty_body">तुम्ही उसने दिलेले किंवा घेतलेले पैसे ट्रॅक करा, ते बँक संदेशातून इम्पोर्ट झाले नसले तरीही.</string>
     <string name="lend_borrow_add">नोंद जोडा</string>
     <string name="lend_borrow_entry_title">उसने देणे किंवा घेणे जोडा</string>
     <string name="lend_borrow_entry_description">यामुळे एक जोडलेला व्यवहारही तयार होतो, म्हणजे कर्ज इतिहास आणि व्यवहार खातेवही जुळलेले राहतात.</string>
     <string name="lend_borrow_entry_person">व्यक्ती</string>
     <string name="lend_borrow_entry_person_placeholder">हे कोणासोबत आहे?</string>
-    <string name="lend_borrow_entry_direction">दिशा</string>
     <string name="lend_borrow_entry_lent">मी उसने दिले</string>
     <string name="lend_borrow_entry_borrowed">मी उसने घेतले</string>
     <string name="lend_borrow_entry_amount">रक्कम</string>
@@ -146,7 +143,6 @@
     <string name="lend_borrow_entry_person_required">व्यक्तीचे नाव टाका.</string>
     <string name="people_contacts_title">संपर्क</string>
     <string name="people_person_title">व्यक्ती</string>
-    <string name="people_contact">संपर्क</string>
     <string name="people_back">मागे</string>
     <string name="people_open_contacts">संपर्क उघडा</string>
     <string name="people_add_person">व्यक्ती जोडा</string>
@@ -214,7 +210,6 @@
     <string name="people_archive">संग्रहित करा</string>
     <string name="people_delete">हटवा</string>
     <string name="people_archived">संग्रहित संपर्क</string>
-    <string name="people_details">संपर्क तपशील</string>
     <string name="people_balance">उघडी शिल्लक</string>
     <string name="people_no_open_balance">सध्या कोणत्याही बाजूने काहीही देणे नाही.</string>
     <string name="people_records">उसने दिल्या-घेतल्याचा इतिहास</string>
@@ -223,8 +218,6 @@
     <string name="people_not_found">व्यक्ती सापडली नाही</string>
     <string name="people_not_found_description">हा संपर्क कदाचित काढला गेला असेल.</string>
     <string name="personal_dashboard_title">वैयक्तिक डॅशबोर्ड</string>
-    <string name="personal_dashboard_settings_subtitle">तुमची ओळख, संपर्क आणि उसने दिल्या-घेतल्याचा आढावा</string>
-    <string name="personal_dashboard_hero_subtitle">तुमच्या लोकांचा आणि पैशांचा खाजगी आढावा</string>
     <string name="personal_dashboard_overview">उसने दिल्या-घेतल्याचा आढावा</string>
     <string name="personal_dashboard_shortcuts">शॉर्टकट</string>
     <string name="personal_dashboard_people">लोक</string>
@@ -233,8 +226,6 @@
     <string name="lend_borrow_entry_amount_required">शून्यापेक्षा जास्त रक्कम टाका.</string>
     <string name="lend_borrow_entry_currency_required">चलन निवडा.</string>
     <string name="lend_borrow_entry_save_failed">नोंद जतन करता आली नाही. पुन्हा प्रयत्न करा.</string>
-    <string name="transactions_filter_more_title">आणखी फिल्टर</string>
-    <string name="transactions_filter_amount_and_currency">रक्कम आणि मूळ चलन</string>
     <string name="transactions_filter_amount_section">रक्कम श्रेणी</string>
     <string name="transactions_filter_minimum_amount">किमान</string>
     <string name="transactions_filter_maximum_amount">कमाल</string>
@@ -293,7 +284,6 @@
     <string name="manage_accounts_unavailable_value">—</string>
     <string name="manage_accounts_amount_placeholder">0.00</string>
     <string name="manage_accounts_credit_limit_placeholder">50000.00</string>
-    <string name="category_picker_change_title">श्रेणी बदला</string>
     <string name="category_picker_select_title">श्रेणी निवडा</string>
     <string name="category_picker_search_placeholder">श्रेणी शोधा</string>
     <string name="category_picker_search_action">श्रेणी शोधा</string>
@@ -409,9 +399,6 @@
     <string name="add_close_calculator">कॅल्क्युलेटर बंद करा</string>
     <string name="add_use_amount">रक्कम वापरा</string>
     <string name="add_subscription_expense_info">आवर्ती खर्च ट्रॅक करा. पेमेंट झाल्यावर जुळणारा व्यवहार जोडा.</string>
-    <string name="appearance_style_branded">डीफॉल्ट</string>
-    <string name="appearance_style_branded_subtitle">Rose Pine रंग</string>
-    <string name="appearance_selected">निवडले</string>
     <string name="appearance_font_system_subtitle">सिस्टम</string>
     <string name="appearance_font_sn_pro">SN Pro</string>
     <string name="appearance_accent_rose">Rose अ‍ॅक्सेंट</string>
@@ -426,7 +413,6 @@
     <string name="appearance_accent_highlight">Highlight अ‍ॅक्सेंट</string>
     <string name="appearance_accent_surface">Surface अ‍ॅक्सेंट</string>
     <string name="appearance_accent_overlay">Overlay अ‍ॅक्सेंट</string>
-    <string name="balance_trend_period">मागील 180 दिवस</string>
     <string name="balance_trend_empty">एकापेक्षा जास्त दिवशी शिल्लक नोंदवल्यानंतर तुमचा कल दिसेल.</string>
     <string name="balance_trend_approximate">अंदाजे</string>
     <string name="balance_trend_approximate_note">काही जुन्या शिलकी रूपांतरित करता आल्या नाहीत आणि समाविष्ट नाहीत.</string>
@@ -446,10 +432,7 @@
     <string name="transactions_filters_budget_categories">बजेट श्रेणी (%1$d)</string>
     <string name="transactions_filters_clear_budget_categories">बजेट श्रेणी फिल्टर साफ करा</string>
     <string name="transactions_filters_custom_date_required">सानुकूल कालावधीसाठी सुरुवात आणि शेवटची तारीख निवडा.</string>
-    <string name="transactions_filters_summary">फिल्टर</string>
-    <string name="transactions_filters_summary_count">फिल्टर (%1$d)</string>
     <string name="transactions_more_options">आणखी पर्याय</string>
-    <string name="transactions_clear_filters">फिल्टर साफ करा</string>
     <string name="home_loans_label_owed_to_you">तुम्हाला येणे</string>
     <string name="home_loans_label_you_owe">तुम्ही देणे</string>
     <string name="duplicate_accounts_title">संभाव्य डुप्लिकेट खाती</string>

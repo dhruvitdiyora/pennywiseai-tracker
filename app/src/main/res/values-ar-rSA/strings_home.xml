@@ -238,7 +238,6 @@
     <string name="budget_pace_what_is">ما وتيرة الإنفاق؟</string>
     <string name="budget_pace_explainer">تقارن وتيرة الإنفاق ما صرفته بما كنت ستصرفه لو وزّعت ميزانيتك بالتساوي على مدتها.</string>
     <!-- Shown under the pace status on the budget card -->
-    <string name="budget_pace_explainer_card">تقارن وتيرة الإنفاق ما صرفته بما كنت ستصرفه لو وزّعت هذه الميزانية بالتساوي على مدتها. «فوق الوتيرة» يعني أنك صرفت حتى اليوم أكثر مما تقتضيه الوتيرة المتساوية، و«دون الوتيرة» يعني أقل. ويبيّن عدد الأيام مدى تقدّم إنفاقك على تلك الوتيرة أو تأخّره عنها. وتشير العلامة على الشريط إلى الوتيرة المتساوية حتى اليوم.</string>
     <string name="budget_cadence_weekly">أسبوعي</string>
     <string name="budget_cadence_monthly">شهري</string>
     <string name="budget_cadence_one_time">لمرة واحدة</string>

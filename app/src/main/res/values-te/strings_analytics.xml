@@ -50,7 +50,6 @@
     <string name="analytics_summary_per_day">" /రోజు"</string>
     <string name="analytics_pie_unknown">తెలియదు</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
-    <string name="analytics_pie_percent_below_one" formatted="false">(&lt;1%)</string>
     <string name="analytics_spending_by_category">వర్గం వారీగా ఖర్చు</string>
     <string name="analytics_spending_by_tag">ట్యాగ్ వారీగా ఖర్చు</string>
     <string name="budgets_title">బడ్జెట్‌లు</string>

@@ -16,15 +16,12 @@
     <string name="card_picker_custom_subtitle">My card isn\'t listed, or its terms differ</string>
     <string name="card_picker_needs_review">Some terms are approximate</string>
     <string name="card_picker_discontinued">Discontinued</string>
-    <string name="card_picker_annual_fee">%1$s a year</string>
-    <string name="card_picker_no_fee">No annual fee</string>
     <string name="card_picker_field_label">Card for rewards</string>
     <string name="card_picker_field_none">Not set</string>
     <string name="card_picker_field_custom">Custom rules</string>
     <string name="card_picker_menu">Rewards card</string>
 
     <!-- Card rewards: confirming a picked card -->
-    <string name="card_setup_title">Set up rewards</string>
     <string name="card_setup_anniversary_label">Card anniversary date</string>
     <string name="card_setup_anniversary_hint">The date the card was issued or last renewed. Used for annual fee waiver and yearly milestones.</string>
     <string name="card_setup_anniversary_none">Not set</string>
@@ -64,9 +61,6 @@
     <string name="reward_miles_value">%1$s miles (about %2$s)</string>
 
     <!-- Card rewards: the credit card tile -->
-    <string name="card_tile_earned_cap">%1$s earned · %2$s cap left</string>
-    <string name="card_tile_earned">%1$s earned this cycle</string>
-    <string name="card_tile_cap_reached">%1$s earned · cap reached</string>
     <string name="card_tile_statement">Statement %1$s</string>
     <string name="card_tile_due">Due about %1$s</string>
     <string name="card_tile_due_exact">Due %1$s</string>
@@ -77,7 +71,6 @@
     <string name="card_tile_fee_waiver">Fee waiver</string>
     <string name="card_tile_milestone">Milestone</string>
     <string name="card_tile_target">Target</string>
-    <string name="card_tile_goal_progress">%1$s of %2$s</string>
     <string name="card_tile_goal_pace">%1$d days left · need %2$s a month</string>
     <string name="card_tile_goal_pace_short">%1$d days left · need %2$s more</string>
     <string name="card_tile_goal_reached">Reached</string>
@@ -88,20 +81,14 @@
 
     <!-- Card rewards: card detail -->
     <string name="card_rewards_section_title">Rewards</string>
-    <string name="card_rewards_cycle">This cycle: %1$s to %2$s</string>
     <string name="card_rewards_cycle_approx">This month (set a statement date for exact cycles)</string>
     <string name="card_rewards_earned_label">Earned this cycle</string>
-    <string name="card_rewards_tiers_title">By tier</string>
-    <string name="card_rewards_tier_row">%1$s spent · %2$s earned</string>
     <string name="card_rewards_tiers_empty">No rewarded spends in this cycle yet.</string>
     <string name="card_rewards_caps_title">Caps</string>
-    <string name="card_rewards_cap_used">%1$s of %2$s used</string>
     <string name="card_rewards_cap_resets">Resets %1$s</string>
     <string name="card_rewards_cap_spend_suffix">spend</string>
     <string name="card_rewards_goals_title">Spend goals</string>
     <string name="card_rewards_transactions_title">This cycle\'s spends</string>
-    <string name="card_rewards_notes_title">Good to know</string>
-    <string name="card_rewards_manage">Rewards card</string>
     <string name="card_rewards_setup_title">Track this card\'s rewards</string>
     <string name="card_rewards_setup_body">Pick the card to see what each spend earns, how much cap is left and how close you are to the fee waiver.</string>
     <string name="card_rewards_setup_action">Pick card</string>
@@ -128,12 +115,10 @@
     <string name="reward_answer_sheet_title">Reward for this spend</string>
     <string name="reward_answer_sheet_subtitle">Your answer is remembered for %1$s on this card.</string>
     <string name="reward_answer_forget">Forget what was learned for this merchant</string>
-    <string name="reward_answer_tier_section">Tier</string>
 
     <!-- Card rewards: settings sheet -->
     <string name="card_settings_title">Rewards settings</string>
     <string name="card_settings_card_label">Linked card</string>
-    <string name="card_settings_change_card">Change card</string>
     <string name="card_settings_pick_card">Pick card</string>
     <string name="card_settings_no_card">No card picked. Goals still track spend.</string>
     <string name="card_settings_statement_label">Statement date</string>
@@ -145,7 +130,6 @@
     <string name="card_settings_goals_empty">No spend goals yet.</string>
     <string name="card_settings_add_goal">Add goal</string>
     <string name="card_settings_goal_from_card">From the card\'s terms</string>
-    <string name="card_settings_goal_edit">Edit goal</string>
     <string name="card_settings_learned_title">Learned merchants</string>
     <string name="card_settings_learned_hint">Answers you gave are reused for the same merchant on this card.</string>
     <string name="card_settings_learned_excluded">No reward</string>

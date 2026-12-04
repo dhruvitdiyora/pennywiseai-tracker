@@ -54,4 +54,50 @@
     <!-- rd:lead -->
     <!-- Settings → Security, shown while App Lock is on -->
     <!-- Goal widgets: what TalkBack reads for a goal's ring while amounts are hidden -->
+    <string name="accounts_overview_available_credit">วงเงินคงเหลือ</string>
+    <string name="accounts_overview_available_credit_count">วงเงินคงเหลือ • %1$d</string>
+    <string name="accounts_overview_available_limit">วงเงินที่ใช้ได้</string>
+    <string name="accounts_overview_balance">ยอดคงเหลือ</string>
+    <string name="accounts_overview_bank_balance">ยอดเงินในธนาคาร</string>
+    <string name="accounts_overview_bank_balance_count">ยอดเงินในธนาคาร • %1$d</string>
+    <string name="accounts_overview_show_less">แสดงน้อยลง</string>
+    <string name="accounts_overview_title">ภาพรวมบัญชี</string>
+    <string name="accounts_overview_used">ใช้ไป: %1$s (%2$d%%)</string>
+    <plurals name="accounts_overview_view_all">
+        <item quantity="other">ดูบัญชีทั้งหมด %1$d บัญชี</item>
+    </plurals>
+    <string name="add_txn_select_account">เลือกบัญชี</string>
+    <string name="appearance_cover_none">ไม่มี</string>
+    <string name="appearance_cover_section">รูปแบบหน้าปก</string>
+    <string name="appearance_cover_selected">ที่เลือก</string>
+    <string name="filter_row_collapse">ย่อ</string>
+    <string name="filter_row_expand">ขยาย</string>
+    <string name="filter_row_more">ตัวกรองเพิ่มเติม</string>
+    <plurals name="filter_row_more_active">
+        <item quantity="other">ตัวกรองเพิ่มเติม (%1$d กำลังใช้งาน)</item>
+    </plurals>
+    <string name="manage_accounts_available">พร้อมใช้งาน</string>
+    <string name="manage_accounts_balance">ยอดคงเหลือ</string>
+    <string name="manage_accounts_utilization_used">(%1$d%% ใช้แล้ว)</string>
+    <string name="settings_ai_download_notification_description">กำลังดาวน์โหลดผู้ช่วยแชท AI สำหรับ PennyWise</string>
+    <string name="settings_ai_download_notification_title">โมเดลแชท AI</string>
+    <string name="settings_categories_subtitle">จัดการหมวดหมู่ค่าใช้จ่ายและรายได้</string>
+    <string name="settings_categories_title">หมวดหมู่</string>
+    <string name="settings_date_format_subtitle">วิธีแสดงวันที่</string>
+    <string name="settings_import_statement_subtitle">Statement ธนาคาร (Excel, CSV) หรือ PDF จากแอป UPI</string>
+    <string name="settings_import_statement_title">นำเข้า Statement</string>
+    <string name="settings_manage_accounts_subtitle">ดูและจัดการบัญชีธนาคารของคุณ</string>
+    <string name="settings_manage_accounts_title">จัดการบัญชี</string>
+    <string name="settings_number_format_subtitle">วิธีแบ่งหลักของจำนวนเงินก้อนใหญ่</string>
+    <string name="settings_smart_rules_subtitle">การจัดหมวดหมู่ธุรกรรมอัตโนมัติ</string>
+    <string name="settings_smart_rules_title">กฎอัจฉริยะ</string>
+    <string name="settings_support_section">ความช่วยเหลือและชุมชน</string>
+    <string name="txn_detail_menu_report_issue">รายงานปัญหา</string>
+    <string name="txn_detail_title">รายละเอียดธุรกรรม</string>
+    <string name="txn_list_group_earlier">ก่อนหน้านี้</string>
+    <string name="txn_list_group_this_week">สัปดาห์นี้</string>
+    <string name="txn_list_search_placeholder">ค้นหาธุรกรรม...</string>
+    <string name="txn_totals_expense">ค่าใช้จ่าย</string>
+    <string name="txn_totals_expenses">ค่าใช้จ่าย</string>
+    <string name="txn_totals_income">รายได้</string>
 </resources>
