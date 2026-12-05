@@ -37,6 +37,8 @@ fun SubtitleTag(
     modifier: Modifier = Modifier,
     textColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     icon: ImageVector? = null,
+    // An icon that carries its own colours (a category's illustration), drawn before the text.
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier,
@@ -51,6 +53,7 @@ fun SubtitleTag(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
+            leading?.invoke()
             if (icon != null) {
                 // Decorative: the chip's text already says everything.
                 Icon(

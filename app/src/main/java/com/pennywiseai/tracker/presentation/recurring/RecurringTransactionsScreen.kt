@@ -90,6 +90,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
+import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TINTED_CONTAINER_ALPHA
@@ -531,6 +532,9 @@ internal fun RecurringItem(
                         SubtitleTag(
                             text = categoryName,
                             color = categoryColor,
+                            // The category's own icon beside its name (upstream #1609); decorative,
+                            // since the tag already names it.
+                            leading = { CategoryIcon(categoryName, size = Dimensions.Icon.tiny, decorative = true) },
                             textColor = categoryColor.legibleOn(
                                 background = rowBackground,
                                 towards = scheme.onSurface
