@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -95,6 +96,20 @@ fun Color.readableOn(
     val key = listOf(value, minimum.toRawBits().toULong(), backgrounds.size.toULong()) +
         backgrounds.map { it.value } + layers.map { it.value }
     synchronized(readableCache) { readableCache[key] }?.let { return it }
+    if (minimum == TEXT_CONTRAST && layers.isEmpty()) {
+        // Plain text on neutrals (the scheme's own roles, withReadableInk): the fork's straight
+        // sRGB nudge, so the Cashiro palettes keep their exact tokens.
+        val end = if (minContrast(Color.Black) >= minContrast(Color.White)) Color.Black else Color.White
+        var lo = 0f
+        var hi = 1f
+        repeat(16) {
+            val mid = (lo + hi) / 2
+            if (minContrast(lerp(this, end, mid)) >= minimum + NUDGE_MARGIN) hi = mid else lo = mid
+        }
+        val nudged = lerp(this, end, hi)
+        synchronized(readableCache) { readableCache[key] = nudged }
+        return nudged
+    }
     val toWhite = minContrast(Color.White) > minContrast(Color.Black)
     val lab = Oklab.of(this)
     var lo = 0f
