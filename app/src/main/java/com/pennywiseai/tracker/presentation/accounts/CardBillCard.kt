@@ -20,7 +20,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -221,13 +220,14 @@ private fun CardBillSheet(
     onClear: () -> Unit
 ) {
     // No day until the user types one: a made-up due day could mark the bill overdue.
-    var dayText by remember { mutableStateOf(dueDay?.toString().orEmpty()) }
+    // Saveable, like the open editor itself: a rotation keeps the draft (upstream).
+    var dayText by rememberSaveable { mutableStateOf(dueDay?.toString().orEmpty()) }
     val day = dayText.trim().toIntOrNull()?.takeIf { it in 1..31 }
     val dayValid = dayText.isBlank() || day != null
-    var text by remember { mutableStateOf(amount?.toPlainString().orEmpty()) }
+    var text by rememberSaveable { mutableStateOf(amount?.toPlainString().orEmpty()) }
     val parsed = text.trim().toBigDecimalOrNull()
     val valid = text.isBlank() || (parsed != null && parsed.signum() >= 0)
-    var confirmClear by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     if (confirmClear) {
         // Clearing drops the bill from Safe to spend, so ask first. Cancel returns
