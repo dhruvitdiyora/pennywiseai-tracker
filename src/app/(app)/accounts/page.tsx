@@ -5,6 +5,7 @@ import { Empty, NoData } from "@/components/states";
 import { Card, Title } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { type AccountItem, accountsView } from "@/server/queries/accounts";
+import { amountsHidden } from "@/server/privacy";
 import { requireOwner } from "@/server/session";
 
 export const metadata = { title: "Accounts · PennyWise" };
@@ -22,6 +23,7 @@ function Section({ title, note, accounts }: { title: string; note?: string; acco
 
 export default async function AccountsPage() {
   await requireOwner();
+  await amountsHidden();
   const view = await accountsView(await getDb());
   if (!view) return (<><Title>Accounts</Title><NoData /></>);
   return (
@@ -34,7 +36,7 @@ export default async function AccountsPage() {
             <Card className="mb-4">
               <h2 className="mb-2 text-lg font-semibold">Net worth</h2>
               <p className="mb-3 text-sm text-muted">Each currency on its own; every profile.</p>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {view.totals.map((t) => (
                   <li key={t.currency} className="rounded-2xl bg-high p-4">
                     <p className="text-2xl font-bold"><Money amount={t.net} currency={t.currency} /></p>

@@ -78,7 +78,7 @@ export type LiveTx = TxRow & { at: LocalDateTime };
  * delete, which leaves no import) is never served from an old copy.
  */
 export interface Snapshot {
-  /** Newest first (time, then id). */
+  /** Newest first; rows at the same time in id order, as the app's date-range read leaves them. */
   transactions: LiveTx[];
   splits: (typeof s.transactionSplits.$inferSelect)[];
   tagsById: Map<number, string[]>;
@@ -118,7 +118,7 @@ async function readSnapshot(db: Db): Promise<Snapshot> {
     if (name != null) tagsById.set(r.transactionId, [...(tagsById.get(r.transactionId) ?? []), name]);
   }
   const transactions = rows.map((t) => ({ ...t, at: localDateTime(t.dateTime) }))
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.sourceId - a.sourceId));
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : a.sourceId - b.sourceId));
   return {
     transactions, splits, tagsById, tags: [...new Set(tags.map((t) => t.name))].sort((a, b) => a.localeCompare(b)),
     aliasByMerchant: new Map(aliases.map((a) => [a.merchantName, a.alias])),

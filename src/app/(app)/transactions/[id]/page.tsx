@@ -8,6 +8,7 @@ import { formatDayTime, signOf, typeName } from "@/components/format";
 import { getDb } from "@/server/db";
 import { loadBase } from "@/server/queries/common";
 import { transactionDetail } from "@/server/queries/transactions";
+import { amountsHidden } from "@/server/privacy";
 import { requireOwner } from "@/server/session";
 
 export const metadata = { title: "Transaction · PennyWise" };
@@ -24,6 +25,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
   await requireOwner();
   const { id } = await params;
+  await amountsHidden();
   const db = await getDb();
   const d = /^\d{1,15}$/.test(id) ? await transactionDetail(db, Number(id)) : null;
   if (!d) {

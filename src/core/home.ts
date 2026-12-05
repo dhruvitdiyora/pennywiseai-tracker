@@ -14,8 +14,9 @@
 import { type Cycle, currentCycle, previousCycle } from "./cycle";
 import type { LocalDate } from "./dates";
 import { toLocalDate } from "./dates";
-import type { Dec } from "./decimal";
-import { type Breakdown, allForTotals, breakdownByCurrency, samePointCutoff } from "./ledger";
+import { type Dec, ZERO, divideToScale } from "./decimal";
+import { type Breakdown, allForTotals, breakdownByCurrency, combinedBreakdown, convertedSpent, samePointCutoff } from "./ledger";
+import { type Convert, convertedEstimate } from "./rates";
 import { lentLoansSettledInPeriod, settlementLossByCurrency } from "./loans";
 import type { BalanceRow, CardRow, LoanRow, LoanShareRow, TransactionRow } from "./rows";
 import { between, trackedRowsFilter } from "./scope";
@@ -76,5 +77,64 @@ export function homePreviousCycle(input: HomeInput) {
     breakdown: breakdownByCurrency(inRange(previous[0], previous[1]), input.countCreditAsExpense),
     samePoint: breakdownByCurrency(inRange(previous[0], cutoff), input.countCreditAsExpense),
     forgiven: settlementLossByCurrency(settled, input.transactions, keep, input.loanShares),
+  };
+}
+
+/** HomeViewModel.monthlyChangePercent: whole percent, HALF_UP; null when last is zero. */
+export function monthlyChangePercent(current: Dec, last: Dec): number | null {
+  if (last.isZero()) return null;
+  return Number(divideToScale(current.minus(last).times(100), last, 0, "HALF_UP").toFixed());
+}
+
+export interface HomeFigures {
+  currency: string;
+  income: Dec;
+  /** Expenses plus forgiven loans. */
+  spent: Dec;
+  /** Income − expenses − forgiven loans (currentMonthTotal). */
+  net: Dec;
+  /** Last cycle's expenses up to the same point. */
+  lastSamePoint: Dec;
+  /** spent − lastSamePoint. */
+  change: Dec;
+  changePercent: number | null;
+  /** Unified mode: currencies with no rate into [currency], left out of a figure. */
+  leftOut: string[];
+}
+
+/**
+ * HomeViewModel.updateUIStateForCurrency, for "this cycle": [currency]'s own figures, or in
+ * unified mode every currency converted into it (combinedBreakdown, convertedSpent and
+ * combinedTotal, as the app does).
+ */
+export async function homeFigures(
+  current: Pick<CycleFigures, "breakdown" | "forgiven">,
+  previous: Pick<ReturnType<typeof homePreviousCycle>, "samePoint">,
+  currency: string,
+  unified: boolean,
+  convert: Convert,
+): Promise<HomeFigures> {
+  if (!unified) {
+    const b = current.breakdown.get(currency);
+    const loss = current.forgiven.get(currency) ?? ZERO;
+    const income = b?.income ?? ZERO;
+    const spent = (b?.expenses ?? ZERO).plus(loss);
+    const lastSamePoint = previous.samePoint.get(currency)?.expenses ?? ZERO;
+    return {
+      currency, income, spent, net: (b?.total ?? ZERO).minus(loss), lastSamePoint,
+      change: spent.minus(lastSamePoint), changePercent: monthlyChangePercent(spent, lastSamePoint), leftOut: [],
+    };
+  }
+  const combined = await combinedBreakdown(current.breakdown, currency, convert);
+  const loss = await convertedEstimate(current.forgiven, currency, convert);
+  const spent = await convertedSpent(new Map([...current.breakdown].map(([c, v]) => [c, v.expenses])), current.forgiven, currency, convert);
+  const lastSamePoint = (await combinedBreakdown(previous.samePoint, currency, convert)).expenses;
+  const leftOut = new Set([...spent.leftOut.keys(), ...loss.leftOut.keys()]);
+  for (const [c, b] of [...current.breakdown, ...previous.samePoint]) {
+    if (c !== currency && (await convert(b.total, c, currency)) == null) leftOut.add(c);
+  }
+  return {
+    currency, income: combined.income, spent: spent.total, net: combined.total.minus(loss.total), lastSamePoint,
+    change: spent.total.minus(lastSamePoint), changePercent: monthlyChangePercent(spent.total, lastSamePoint), leftOut: [...leftOut],
   };
 }

@@ -8,6 +8,7 @@ import { TYPE_LABELS, hrefWith } from "@/components/format";
 import { TYPE_FILTERS } from "@/core/analytics";
 import { getDb } from "@/server/db";
 import { transactionList } from "@/server/queries/transactions";
+import { amountsHidden } from "@/server/privacy";
 import { requireOwner } from "@/server/session";
 
 export const metadata = { title: "Transactions · PennyWise" };
@@ -17,6 +18,7 @@ const field = "mt-1 block min-h-11 w-full min-w-0 rounded-2xl border border-line
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireOwner();
   const sp = await searchParams;
+  await amountsHidden();
   const view = await transactionList(await getDb(), sp);
   if (!view) return (<><Title>Transactions</Title><NoData /></>);
   const f = view.filters;
@@ -64,7 +66,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           Loans, lent shares and excluded rows are listed but not counted.
         </p>
         {view.totals.currencies.length === 0 ? <p className="text-muted">Nothing counted.</p> : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {view.totals.currencies.map((c) => {
               const t = view.totals.byCurrency.get(c)!;
               const line = (label: string, amount: typeof t.income, tone: string) => (

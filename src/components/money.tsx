@@ -1,6 +1,6 @@
 import { type Dec, dec } from "@/core/decimal";
 import { MASK, formatByCurrency, formatCurrency } from "@/core/format";
-import { amountsHidden } from "@/server/privacy";
+import { hiddenForRequest } from "@/server/privacy";
 
 type Amount = Dec | string;
 const asDec = (a: Amount) => (typeof a === "string" ? dec(a) : a);
@@ -17,11 +17,14 @@ export const TONE: Record<string, string> = {
   INVESTMENT: "text-investment", NEUTRAL: "text-neutral", LOAN: "text-loan",
 };
 
-/** An amount in its currency, in tabular figures, masked while amounts are hidden. */
-export async function Money({ amount, currency, tone, sign = "", className = "" }: {
+/**
+ * An amount in its currency, in tabular figures, masked while amounts are hidden. The page
+ * reads the switch first (`await amountsHidden()`); this only looks it up, so it never waits.
+ */
+export function Money({ amount, currency, tone, sign = "", className = "" }: {
   amount: Amount; currency: string; tone?: string; sign?: string; className?: string;
 }) {
-  const hidden = await amountsHidden();
+  const hidden = hiddenForRequest();
   const text = formatMoney(hidden, amount, currency);
   return <span className={`tabular-nums ${tone ? TONE[tone] ?? "" : ""} ${className}`}>{hidden ? text : sign + text}</span>;
 }

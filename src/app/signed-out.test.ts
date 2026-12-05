@@ -13,6 +13,8 @@ const pages: [string, () => Promise<unknown>][] = [
   ["/ layout", async () => (await import("./(app)/layout")).default({ children: null })],
   ["/transactions", async () => (await import("./(app)/transactions/page")).default({ searchParams: sp })],
   ["/transactions/[id]", async () => (await import("./(app)/transactions/[id]/page")).default({ params: Promise.resolve({ id: "1" }) })],
+  ["/", async () => (await import("./(app)/page")).default({ searchParams: sp })],
+  ["/analytics", async () => (await import("./(app)/analytics/page")).default({ searchParams: sp })],
   ["/accounts", async () => (await import("./(app)/accounts/page")).default()],
   ["/accounts/[key]", async () => (await import("./(app)/accounts/[key]/page")).default({ params: Promise.resolve({ key: "A_1" }), searchParams: sp })],
 ];

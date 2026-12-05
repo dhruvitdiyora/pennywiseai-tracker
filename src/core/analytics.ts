@@ -15,7 +15,7 @@
  *   the helpers above are checked against the app's golden figures; this composition is
  *   checked by comparing screens with the phone.
  */
-import { type LocalDate, toLocalDate } from "./dates";
+import { type LocalDate, plusDays, plusMonths, toLocalDate } from "./dates";
 import { type Dec, ZERO, atLeastZero, dec, divideToScale } from "./decimal";
 import { allWithSplitsForTotals, countingTransferPairsOnce, forTotals } from "./ledger";
 import { CREDIT, DEDUCT_SPENT, EXPENSE, INCOME, INVESTMENT, TRANSFER, type CategoryRow, type TransactionRow, type WithSplits } from "./rows";
@@ -143,6 +143,10 @@ export interface AnalyticsSummary {
   /** The refund netted off [total], when it leaves the category bars above it; else zero. */
   refundNettedFromTotal: Dec;
   availableCategories: string[];
+  /** The rows behind [total], cut to what counts: the trend and heatmap read them. */
+  rows: TransactionRow[];
+  /** The refunds netted off a spend view, by day (empty for other views). */
+  refundsByDay: Map<LocalDate, Dec>;
 }
 
 /**
@@ -229,5 +233,55 @@ export async function analyticsSummary(args: {
     merchants: sorted(merchants).slice(0, 10),
     refundNettedFromTotal,
     availableCategories,
+    rows: txs,
+    refundsByDay: refunds.byDay,
   };
+}
+
+export type TrendBucket = "DAY" | "MONTH" | "YEAR";
+export interface TrendPoint { date: LocalDate; amount: Dec }
+
+/**
+ * AnalyticsViewModel.calculateSpendingTrend: [rows]' amounts per day, month or year from
+ * [start] to [end] (never past [today]), each bucket less the refunds that landed in it and
+ * floored at zero. The app's "All time" starts at the first row's month when that is later.
+ * [amountOf] gives a row in the view's currency, or null to leave it out (no rate).
+ *
+ * The app adds a bucket's amounts as Doubles; here they stay exact decimals.
+ */
+export async function spendingTrend(args: {
+  rows: readonly TransactionRow[];
+  refundsByDay: ReadonlyMap<LocalDate, Dec>;
+  start: LocalDate;
+  end: LocalDate;
+  today: LocalDate;
+  bucket: TrendBucket;
+  amountOf: (tx: TransactionRow) => Promise<Dec | null> | Dec | null;
+}): Promise<TrendPoint[]> {
+  const { bucket } = args;
+  const keyOf = (d: LocalDate) => (bucket === "DAY" ? d : bucket === "MONTH" ? `${d.slice(0, 7)}-01` : `${d.slice(0, 4)}-01-01`);
+  const amounts = new Map<LocalDate, Dec>();
+  for (const tx of args.rows) {
+    const a = await args.amountOf(tx);
+    if (a == null) continue;
+    const k = keyOf(toLocalDate(tx.dateTime));
+    amounts.set(k, (amounts.get(k) ?? ZERO).plus(a));
+  }
+  const refunds = new Map<LocalDate, Dec>();
+  for (const [day, r] of args.refundsByDay) {
+    if (day < args.start || day > args.end) continue;
+    refunds.set(keyOf(day), (refunds.get(keyOf(day)) ?? ZERO).plus(r));
+  }
+  const last = args.end < args.today ? args.end : args.today;
+  const out: TrendPoint[] = [];
+  for (let k = keyOf(args.start); k <= keyOf(last); k = nextBucket(k, bucket)) {
+    out.push({ date: k, amount: netOf(amounts.get(k) ?? ZERO, refunds.get(k)) });
+  }
+  return out;
+}
+
+function nextBucket(date: LocalDate, bucket: TrendBucket): LocalDate {
+  if (bucket === "DAY") return plusDays(date, 1);
+  if (bucket === "MONTH") return `${plusMonths(date.slice(0, 7), 1)}-01`;
+  return `${String(Number(date.slice(0, 4)) + 1).padStart(4, "0")}-01-01`;
 }

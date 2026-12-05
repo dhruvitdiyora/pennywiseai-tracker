@@ -22,6 +22,7 @@ export default async function AccountPage({ params, searchParams }: {
 }) {
   await requireOwner();
   const [{ key }, sp] = await Promise.all([params, searchParams]);
+  const hidden = await amountsHidden();
   const db = await getDb();
   const d = await accountDetail(db, decodeSegment(key), sp);
   if (!d) {
@@ -29,7 +30,6 @@ export default async function AccountPage({ params, searchParams }: {
     notFound();
   }
   const a = d.account;
-  const hidden = await amountsHidden();
   const path = `/accounts/${encodeURIComponent(a.key)}`;
   return (
     <>
