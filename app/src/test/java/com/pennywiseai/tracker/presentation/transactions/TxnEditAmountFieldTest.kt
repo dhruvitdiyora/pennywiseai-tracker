@@ -85,8 +85,10 @@ class TxnEditAmountFieldTest {
     fun nonNumericCharactersAndASecondPointAreRejected() {
         setContent(initial = BigDecimal("12"))
 
+        // Refused outright (the sum field's input rule): the field keeps "12" and pushes nothing else.
         amountField().performTextReplacement("1a2")
-        composeTestRule.runOnIdle { assertEquals("12", pushed.last()) }
+        composeTestRule.runOnIdle { assertEquals(emptyList<String>(), pushed.filter { it != "12" }) }
+        amountField().assert(hasText("12", substring = true))
 
         amountField().performTextReplacement("12.5")
         amountField().performTextReplacement("12.5.1")

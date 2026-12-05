@@ -50,6 +50,7 @@ import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -61,6 +62,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Shop
 import com.pennywiseai.tracker.ui.icons.iconax.Tag
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
+import com.pennywiseai.tracker.ui.text.withCommittedText
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -87,6 +89,8 @@ fun TransactionTabContent(
     val focusManager = LocalFocusManager.current
     var showTimePicker by remember { mutableStateOf(false) }
     var showAmountCalculator by remember { mutableStateOf(false) }
+    // The amount field takes a sum too ("120+35"); the form's amount is what it comes to so far.
+    val amountEntry = rememberAmountEntry(uiState.amount, viewModel::updateTransactionAmount, uiState.currency)
     var showCategoryPicker by remember { mutableStateOf(false) }
     // Which account picker is open (null = closed). For a TRANSFER this routes the
     // chosen account to either the FROM or TO card; for other types only FROM is used.
@@ -114,9 +118,8 @@ fun TransactionTabContent(
         ) {
             // ── Amount hero ──
             AddAmountHero(
-                amount = uiState.amount,
+                entry = amountEntry,
                 currency = uiState.currency,
-                onAmountChange = viewModel::updateTransactionAmount,
                 onCurrencyChange = viewModel::updateTransactionCurrency,
                 onOpenCalculator = { showAmountCalculator = true },
                 error = uiState.amountError?.asString()
@@ -304,9 +307,11 @@ fun TransactionTabContent(
 
         // ── Sticky Save Button ──
         AddSaveBar(
-            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt,
+            // "120+" counts as 120 for the form, but saving it would drop the rest of the sum.
+            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt && !amountEntry.isUnfinished,
             isLoading = uiState.isLoading,
-            onClick = { viewModel.saveTransaction(onSuccess = onSave) }
+            // Read the field now: an operator typed in the same frame as the tap isn't drawn yet.
+            onClick = withCommittedText { if (!amountEntry.isUnfinished) viewModel.saveTransaction(onSuccess = onSave) }
         )
     }
 

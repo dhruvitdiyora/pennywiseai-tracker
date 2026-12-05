@@ -1,20 +1,20 @@
 package com.pennywiseai.tracker.presentation.add
 
-import com.pennywiseai.tracker.ui.icons.iconax.History
-import com.pennywiseai.tracker.data.model.MerchantSuggestion
-import androidx.compose.runtime.key
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.insert
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Check
@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,28 +38,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.model.MerchantSuggestion
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.domain.model.getAccountType
 import com.pennywiseai.tracker.presentation.transactions.txnGlass
+import com.pennywiseai.tracker.ui.components.AmountEntry
 import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.PennyWiseSegmentedSwitcher
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
+import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Home
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
@@ -72,7 +73,6 @@ import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.time.LocalDateTime
 import java.util.Locale
-import com.pennywiseai.tracker.ui.icons.iconax.Card as CardIconax
 
 /*
  * Shared building blocks for the Add Transaction / Add Subscription screens.
@@ -213,30 +213,33 @@ internal fun AddChoiceChip(
 
 /**
  * The big, centered amount. It is a real text field, so keyboard entry and paste
- * keep working exactly as before; the calculator chip opens the exact-expression
- * sheet, and the currency chip switches the entry currency. The currency symbol
- * is rendered as a prefix of the field itself so the figure is never untagged.
+ * keep working; it also takes a sum ("120+35", upstream's AmountEntry) typed with the
+ * operator row over the keyboard, and shows what it comes to under it. The calculator
+ * chip opens the exact-expression sheet, and the currency chip switches the entry
+ * currency. The currency symbol is rendered as a prefix of the field itself so the
+ * figure is never untagged.
  */
 @Composable
 internal fun AddAmountHero(
-    amount: String,
+    entry: AmountEntry,
     currency: String,
-    onAmountChange: (String) -> Unit,
     onCurrencyChange: (String) -> Unit,
     onOpenCalculator: () -> Unit,
     modifier: Modifier = Modifier,
     error: String? = null
 ) {
+    val amount = entry.state.text.toString()
+    val sumHint = entry.sumHint
     val symbol = CurrencyFormatter.getCurrencySymbol(currency)
     val isPlaceholder = amount.isEmpty() || amount.toBigDecimalOrNull()?.signum() == 0
     val contentColor = when {
-        error != null -> MaterialTheme.colorScheme.error
+        sumHint?.isError == true || (sumHint == null && error != null) -> MaterialTheme.colorScheme.error
         isPlaceholder -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurface
     }
     val textStyle = heroAmountStyle(displayLength = symbol.length + amount.length)
         .copy(color = contentColor, textAlign = TextAlign.Center)
-    val prefixTransformation = remember(symbol) { CurrencyPrefixTransformation(symbol) }
+    val prefixTransformation = remember(symbol) { currencyPrefix(symbol) }
     val amountDescription = stringResource(R.string.add_amount_label)
 
     Column(
@@ -245,24 +248,27 @@ internal fun AddAmountHero(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         BasicTextField(
-            value = amount,
-            onValueChange = onAmountChange,
+            state = entry.state,
+            inputTransformation = entry.inputTransformation,
+            outputTransformation = prefixTransformation,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = Spacing.sm)
-                .semantics { contentDescription = amountDescription },
+                .semantics { contentDescription = amountDescription }
+                .then(entry.modifier),
             textStyle = textStyle,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = prefixTransformation
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
         )
 
-        if (error != null) {
+        // A sum's result (or why it isn't one yet) outranks the form's own amount error.
+        val note = sumHint?.text ?: error
+        if (note != null) {
             Text(
-                text = error,
+                text = note,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = if (sumHint?.isError == false) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center
             )
         }
@@ -294,18 +300,11 @@ private fun heroAmountStyle(displayLength: Int): TextStyle {
 
 /**
  * Prefixes the field's text with the currency symbol. An empty field renders a
- * muted "₹0"-style placeholder with the caret sitting between symbol and zero.
+ * muted "₹0"-style placeholder after the symbol.
  */
-private class CurrencyPrefixTransformation(private val symbol: String) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val shown = if (text.isEmpty()) "${symbol}0" else symbol + text.text
-        val mapping = object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int = offset + symbol.length
-            override fun transformedToOriginal(offset: Int): Int =
-                (offset - symbol.length).coerceIn(0, text.length)
-        }
-        return TransformedText(AnnotatedString(shown), mapping)
-    }
+private fun currencyPrefix(symbol: String) = OutputTransformation {
+    if (length == 0) append("0")
+    insert(0, symbol)
 }
 
 @Composable

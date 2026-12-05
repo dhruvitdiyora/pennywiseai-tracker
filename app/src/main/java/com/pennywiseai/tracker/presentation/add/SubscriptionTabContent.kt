@@ -28,6 +28,7 @@ import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.forPicker
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.DocumentText2
@@ -37,6 +38,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Status
 import com.pennywiseai.tracker.ui.icons.iconax.VideoPlay
 import com.pennywiseai.tracker.ui.icons.iconax.VideoTime
 import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.text.withCommittedText
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
@@ -58,6 +60,8 @@ fun SubscriptionTabContent(
     var showBillingCycleMenu by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
     var showAmountCalculator by remember { mutableStateOf(false) }
+    // The amount field takes a sum too ("120+35"); the form's amount is what it comes to so far.
+    val amountEntry = rememberAmountEntry(uiState.amount, viewModel::updateSubscriptionAmount, uiState.currency)
     // Closing the picker would hand focus back to a text field and pop its keyboard up again.
     val focusManager = LocalFocusManager.current
 
@@ -97,9 +101,8 @@ fun SubscriptionTabContent(
 
             // ── Amount hero ──
             AddAmountHero(
-                amount = uiState.amount,
+                entry = amountEntry,
                 currency = uiState.currency,
-                onAmountChange = viewModel::updateSubscriptionAmount,
                 onCurrencyChange = viewModel::updateSubscriptionCurrency,
                 onOpenCalculator = { showAmountCalculator = true },
                 error = uiState.amountError?.asString()
@@ -348,9 +351,11 @@ fun SubscriptionTabContent(
 
         // Sticky Save Button
         AddSaveBar(
-            enabled = uiState.isValid && !uiState.isLoading,
+            // "120+" counts as 120 for the form, but saving it would drop the rest of the sum.
+            enabled = uiState.isValid && !uiState.isLoading && !amountEntry.isUnfinished,
             isLoading = uiState.isLoading,
-            onClick = { viewModel.saveSubscription(onSuccess = onSave) }
+            // Read the field now: an operator typed in the same frame as the tap isn't drawn yet.
+            onClick = withCommittedText { if (!amountEntry.isUnfinished) viewModel.saveSubscription(onSuccess = onSave) }
         )
     }
 

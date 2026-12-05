@@ -84,6 +84,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.forPicker
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.icons.iconax.Card
@@ -465,14 +466,19 @@ internal fun TxnEditAmountField(
         mutableStateOf(amountFieldText(initialAmount))
     }
     val errorRes = amountFieldError(amountText)
+    // Takes a sum too ("120+35"): amountText is what it comes to so far, so the checks hold.
+    val entry = rememberAmountEntry(
+        amountText,
+        { value ->
+            amountText = value
+            onAmountTextChange(value)
+        },
+        currency
+    )
 
     AddAmountHero(
-        amount = amountText,
+        entry = entry,
         currency = currency,
-        onAmountChange = { raw ->
-            amountText = sanitizeAmountInput(raw, previous = amountText)
-            onAmountTextChange(amountText)
-        },
         onCurrencyChange = onCurrencyChange,
         onOpenCalculator = { showCalculator = true },
         error = errorRes?.let { stringResource(it) }
