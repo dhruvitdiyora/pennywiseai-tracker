@@ -52,6 +52,7 @@ import com.pennywiseai.tracker.data.database.entity.BudgetEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetPeriodType
 import com.pennywiseai.tracker.data.repository.PastWindowSpending
 import com.pennywiseai.tracker.data.repository.budgetPercentUsed
+import com.pennywiseai.tracker.ui.components.CategoryIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
@@ -67,6 +68,7 @@ import com.pennywiseai.tracker.ui.components.thinAxisLabels
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
+import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -774,11 +776,13 @@ private fun BreakdownSheet(
                         breakdown.categorySpending.forEach { cat ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                // Each row leads with its category's icon (upstream #1609).
+                                CategoryIcon(category = cat.categoryName, size = Dimensions.Icon.inline, decorative = true)
                                 Text(
-                                    text = cat.categoryName,
+                                    text = categoryLabel(cat.categoryName),
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.weight(1f)
                                 )

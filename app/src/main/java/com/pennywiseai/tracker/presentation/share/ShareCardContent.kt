@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.share
 
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import java.time.LocalDate
 
@@ -90,7 +91,16 @@ data class ShareChartPoint(
     val value: Double,
     /** The figure printed by the point; null when the user hid it. */
     val display: String? = null,
+    /** The category's icon beside [label]; null on points that aren't a category. */
+    val glyph: ShareGlyph? = null,
 )
+
+/** A category's icon as the app shows it: the user's emoji, or its illustration. */
+@Immutable
+sealed interface ShareGlyph {
+    data class Illustrated(@DrawableRes val resId: Int) : ShareGlyph
+    data class Emoji(val emoji: String) : ShareGlyph
+}
 
 @Immutable
 data class ShareChart(

@@ -775,6 +775,7 @@ fun TransactionsScreen(
                                             displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                             profileAccountKeys = profileAccountKeys,
                                             accountAliases = accountAliases,
+                                            viewedAccountKey = accountFilter,
                                             onClick = { viewModel.toggleSelection(transaction.id) },
                                             onLongClick = longPressToggle,
                                             showDate = showRowDate,
@@ -797,6 +798,7 @@ fun TransactionsScreen(
                                                     displayCurrency = if (isUnifiedMode) selectedCurrency else null,
                                                     profileAccountKeys = profileAccountKeys,
                                                     accountAliases = accountAliases,
+                                                    viewedAccountKey = accountFilter,
                                                     onClick = { onTransactionClick(transaction.id) },
                                                     onLongClick = longPressToggle,
                                                     showDate = showRowDate

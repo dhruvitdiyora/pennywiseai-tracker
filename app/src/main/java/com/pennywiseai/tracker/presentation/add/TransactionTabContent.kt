@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.add
 
-import androidx.compose.runtime.getValue
 import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,6 +16,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +46,7 @@ import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.QuickCategoryPickerSheet
+import com.pennywiseai.tracker.ui.components.SelectedCategoryIcon
 import com.pennywiseai.tracker.ui.components.TagInputField
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.toShape
@@ -822,10 +823,11 @@ private fun AddBudgetImpactSection(
                 onExpandedChange = { expanded = it }
             ) {
                 TextField(
-                    value = budgetCategory ?: stringResource(R.string.txn_detail_budget_select_category),
+                    value = budgetCategory?.let { categoryLabel(it) } ?: stringResource(R.string.txn_detail_budget_select_category),
                     onValueChange = {},
                     readOnly = true,
                     label = { Text(stringResource(R.string.txn_detail_budget_category)) },
+                    leadingIcon = budgetCategory?.let { { SelectedCategoryIcon(it) } },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -848,6 +850,7 @@ private fun AddBudgetImpactSection(
                         activeBudgetCategories.forEach { category ->
                             DropdownMenuItem(
                                 text = { Text(categoryLabel(category)) },
+                                leadingIcon = { CategoryIcon(category, size = Dimensions.Icon.inline, decorative = true) },
                                 onClick = {
                                     onCategoryChange(category)
                                     expanded = false

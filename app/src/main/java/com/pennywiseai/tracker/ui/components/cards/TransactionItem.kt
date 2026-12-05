@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.ui.components.cards
 
+import com.pennywiseai.tracker.data.ledger.TransferRows
 import com.pennywiseai.tracker.data.ledger.countedAmount
 import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
 import android.content.res.Resources
@@ -106,6 +107,8 @@ fun TransactionItem(
     profileAccountKeys: Map<Long, Set<String>> = emptyMap(),
     /** Account aliases by `accountAliasKey`, to name a transfer's other account. */
     accountAliases: Map<String, String> = LocalAccountAliases.current,
+    /** The account the list is filtered to (`"${bankName}_${accountLast4}"`), if any: signs a transfer by its direction. */
+    viewedAccountKey: String? = null,
     onClick: () -> Unit = {},
     /** Optional long-press handler — used for bulk-edit selection entry. */
     onLongClick: (() -> Unit)? = null,
@@ -212,7 +215,8 @@ fun TransactionItem(
     } else {
         null
     }
-    val balanceAfterText = transaction.balanceAfter?.let { balance ->
+    // The SMS's stated balance is its own account's: not shown in the other side's list (#1598).
+    val balanceAfterText = transaction.balanceAfter?.takeIf { TransferRows.balanceAfterBelongsTo(transaction, viewedAccountKey) }?.let { balance ->
         stringResource(
             R.string.txn_item_balance_after,
             CurrencyFormatter.formatCurrency(balance, transaction.currency),
@@ -267,11 +271,11 @@ fun TransactionItem(
         chipText(dateChipTint)
     }
 
-    val amountPrefix = remember(transaction.transactionType) {
+    val amountPrefix = remember(transaction, viewedAccountKey) {
         when (transaction.transactionType) {
             TransactionType.INCOME -> "+"
             TransactionType.EXPENSE, TransactionType.CREDIT, TransactionType.INVESTMENT -> "-"
-            TransactionType.TRANSFER -> ""
+            TransactionType.TRANSFER -> TransferRows.transferSign(transaction, viewedAccountKey)
         }
     }
 

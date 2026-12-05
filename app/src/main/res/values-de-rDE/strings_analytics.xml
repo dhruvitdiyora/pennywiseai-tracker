@@ -56,7 +56,6 @@
     <string name="analytics_summary_average">VERFÜGBARE</string>
     <string name="analytics_summary_per_day">" /Tag"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">Unbekannt</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Ausgaben nach Kategorie</string>
@@ -217,7 +216,6 @@
     <string name="category_edit_type_income">Einkommen</string>
     <string name="category_edit_parent_label">Übergeordnete Kategorie (optional)</string>
     <string name="category_edit_parent_none">Keine</string>
-    <string name="category_edit_icon_label">Symbol (Emoji, optional)</string>
     <string name="category_edit_icon_placeholder">Tippen, um einen Emoji auszuwählen</string>
     <string name="category_edit_clear_icon">Symbol löschen</string>
     <string name="category_edit_color">Farbe</string>
@@ -341,4 +339,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">Symbol (Emoji, optional)</string>
 </resources>

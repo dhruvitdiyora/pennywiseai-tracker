@@ -133,6 +133,7 @@ class UserPreferencesKeysGoldenTest {
             "hidden_nav_tabs" to "Set<String>",
             "home_banner_uri" to "String",
             "hide_widget_amounts_while_locked" to "Boolean",
+            "hide_bank_sms_alerts" to "Boolean",
             "home_sections" to "String",
             "home_shortcuts" to "String",
             "is_amoled_mode" to "Boolean",

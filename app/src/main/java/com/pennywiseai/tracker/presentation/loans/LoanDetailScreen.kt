@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MoreVert
@@ -34,6 +36,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -47,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -64,10 +68,13 @@ import com.pennywiseai.tracker.presentation.people.LiftedHeaderAvatarSize
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
 import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.RoundedField
 import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
@@ -76,7 +83,9 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemCardV2
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.toShape
+import com.pennywiseai.tracker.ui.components.orSupporting
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -88,6 +97,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.text.withCommittedText
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -235,11 +245,47 @@ fun LoanDetailScreen(
     }
 
     if (uiState.showEditAmountDialog && loan != null) {
-        EditExpectedReturnDialog(
-            loan = loan,
-            onSave = { viewModel.updateLoanAmount(it) },
-            onDismiss = { viewModel.hideEditAmountDialog() },
-        )
+        var editAmount by remember { mutableStateOf(loan.originalAmount.toPlainString()) }
+        PennyWiseFormSheet(
+            onDismissRequest = { viewModel.hideEditAmountDialog() },
+            title = stringResource(R.string.loan_detail_expected_return_title),
+            actions = {
+                FormSheetButtons(
+                    dismissText = stringResource(R.string.accounts_action_cancel),
+                    confirmText = stringResource(R.string.accounts_action_save),
+                    onConfirm = withCommittedText {
+                        editAmount.toBigDecimalOrNull()?.let { viewModel.updateLoanAmount(it) }
+                    },
+                    confirmEnabled = editAmount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
+                )
+            }
+        ) {
+            // The sheet already pads for the keyboard, so the dialog host (no IME padding) fits here.
+            val entry = rememberAmountEntry(
+                editAmount,
+                { value ->
+                    if (value.isEmpty() || value.matches(Regex("^\\d*\\.?\\d*$"))) {
+                        editAmount = value
+                    }
+                },
+                loan.currency
+            )
+            val sum = entry.sumHint
+            TextField(
+                state = entry.state,
+                inputTransformation = entry.inputTransformation,
+                label = { Text(stringResource(R.string.loan_detail_expected_return_label)) },
+                prefix = { Text(CurrencyFormatter.getCurrencySymbol(loan.currency)) },
+                isError = sum?.isError == true,
+                supportingText = sum.orSupporting(),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().then(entry.modifier),
+                shape = RoundedField.shape,
+                // The sheet itself is surfaceContainerLow; a higher fill keeps the field visible.
+                colors = RoundedField.colors(MaterialTheme.colorScheme.surfaceContainerHighest)
+            )
+        }
     }
 
     if (uiState.showDeleteDialog) {

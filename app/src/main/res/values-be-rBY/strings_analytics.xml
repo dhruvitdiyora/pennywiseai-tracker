@@ -61,7 +61,6 @@
     <string name="analytics_summary_average">СЯРЭДНЕЕ</string>
     <string name="analytics_summary_per_day">" /дзень"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">Невядома</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Выдаткі па катэгорыях</string>
     <string name="analytics_spending_by_tag">Выдаткі па тэгах</string>
@@ -225,7 +224,6 @@
     <string name="category_edit_type_income">Даход</string>
     <string name="category_edit_parent_label">Бацькоўская катэгорыя (неабавязкова)</string>
     <string name="category_edit_parent_none">Няма</string>
-    <string name="category_edit_icon_label">Значок (эмодзі, неабавязкова)</string>
     <string name="category_edit_icon_placeholder">Націсніце, каб абраць эмодзі</string>
     <string name="category_edit_clear_icon">Прыбраць значок</string>
     <string name="category_edit_color">Колер</string>
@@ -357,4 +355,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">Значок (эмодзі, неабавязкова)</string>
 </resources>

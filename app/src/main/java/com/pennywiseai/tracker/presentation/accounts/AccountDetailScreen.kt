@@ -28,6 +28,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.ledger.TransferRows
 import com.pennywiseai.tracker.data.repository.CardRewardsRepository
 import com.pennywiseai.tracker.domain.model.AccountType
 import com.pennywiseai.tracker.presentation.accounts.rewards.CardRewardsDetailSection
@@ -292,6 +293,8 @@ fun AccountDetailScreen(
                         transaction = transaction,
                         listItemPosition = ListItemPosition.from(index, uiState.transactions.size),
                         onClick = { onTransactionClick(transaction.id) },
+                        // A transfer from or into this account, signed by its direction (#1598).
+                        viewedAccountKey = TransferRows.accountKey(uiState.bankName, uiState.accountLast4),
                         modifier = Modifier.padding(horizontal = gutter)
                     )
                 }

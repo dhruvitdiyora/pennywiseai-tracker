@@ -55,7 +55,6 @@
     <string name="analytics_summary_average">WASTANI</string>
     <string name="analytics_summary_per_day">" /siku"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">Haijulikani</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Matumizi kwa Kategoria</string>
     <string name="analytics_spending_by_tag">Matumizi kwa Lebo</string>
@@ -212,7 +211,6 @@
     <string name="category_edit_type_income">Mapato</string>
     <string name="category_edit_parent_label">Kategoria kuu (si lazima)</string>
     <string name="category_edit_parent_none">Hakuna</string>
-    <string name="category_edit_icon_label">Aikoni (emoji, si lazima)</string>
     <string name="category_edit_icon_placeholder">Gusa ili uchague emoji</string>
     <string name="category_edit_clear_icon">Ondoa aikoni</string>
     <string name="category_edit_color">Rangi</string>
@@ -335,4 +333,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">Aikoni (emoji, si lazima)</string>
 </resources>

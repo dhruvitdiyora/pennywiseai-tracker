@@ -56,7 +56,6 @@
     <string name="analytics_summary_average">MÉDIA</string>
     <string name="analytics_summary_per_day">" /dia"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">Desconhecido</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Gastos por Categoria</string>
@@ -217,7 +216,6 @@
     <string name="category_edit_type_income">Rendimento</string>
     <string name="category_edit_parent_label">Categoria pai (opcional)</string>
     <string name="category_edit_parent_none">Nenhuma</string>
-    <string name="category_edit_icon_label">Ícone (emoji, opcional)</string>
     <string name="category_edit_icon_placeholder">Toque para escolher um emoji</string>
     <string name="category_edit_clear_icon">Ícone limpar</string>
     <string name="category_edit_color">Cor</string>
@@ -341,4 +339,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">Ícone (emoji, opcional)</string>
 </resources>

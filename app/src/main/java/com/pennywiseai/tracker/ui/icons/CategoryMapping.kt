@@ -75,11 +75,11 @@ object CategoryMapping {
 
     /**
      * What the user set on a CategoryEntity: its color and its `icon` value in
-     * [emoji]: an emoji (#760), possibly one an illustration draws ([CategoryIcons.keyOf]).
+     * [icon]: an emoji (#760), possibly one an illustration draws ([CategoryIcons.keyOf]).
      */
     data class UserStyle(
         val colorHex: String,
-        val emoji: String?,
+        val icon: String?,
         /** Original name of a renamed built-in (#823); null otherwise. */
         val builtinKey: String? = null,
         /** True when [colorHex] is the user's choice rather than a built-in's seed. */
@@ -127,10 +127,10 @@ object CategoryMapping {
         labelRes(name, categories.firstOrNull { it.name == name }?.let { it.builtinKey == it.name })
 
     /** The user's emoji for [name] when no illustration draws it (those render as the image). */
-    fun emojiFor(name: String): String? = CategoryIcons.emojiOf(userStyles[name]?.emoji)
+    fun emojiFor(name: String): String? = CategoryIcons.emojiOf(userStyles[name]?.icon)
 
     /** The illustrated icon the user picked for [name], or null when none was picked. */
-    fun pickedIconKeyFor(name: String): String? = CategoryIcons.keyOf(userStyles[name]?.emoji)
+    fun pickedIconKeyFor(name: String): String? = CategoryIcons.keyOf(userStyles[name]?.icon)
 
     /**
      * The illustrated icon to draw for [name]: the user's pick, else the
@@ -497,7 +497,7 @@ sealed class IconResource {
         val isBrand: Boolean get() = categoryTint == null
     }
     data class VectorIcon(val icon: ImageVector, val tint: Color) : IconResource()
-    /** A user-picked emoji for a custom category (#760); [tint] is the category color. */
+    /** A user-picked emoji for a category (#760); [tint] is the category color. */
     data class Emoji(val emoji: String, val tint: Color) : IconResource()
 }
 

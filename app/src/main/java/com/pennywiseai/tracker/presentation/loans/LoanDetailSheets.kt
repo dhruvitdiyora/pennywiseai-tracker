@@ -74,44 +74,6 @@ internal fun SettleLoanDialog(
     )
 }
 
-/** Sets how much the loan is expected to bring back (its original amount). */
-@Composable
-internal fun EditExpectedReturnDialog(
-    loan: LoanEntity,
-    onSave: (BigDecimal) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var editAmount by remember(loan.id) { mutableStateOf(loan.originalAmount.toPlainString()) }
-    val parsed = editAmount.toBigDecimalOrNull()
-    PennyWiseAlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Iconax.Edit2, contentDescription = null) },
-        title = { Text(stringResource(R.string.loan_detail_expected_return_title)) },
-        text = {
-            TonalTextField(
-                value = editAmount,
-                onValueChange = { value ->
-                    if (value.isEmpty() || value.matches(Regex("^\\d*\\.?\\d*$"))) {
-                        editAmount = value
-                    }
-                },
-                label = stringResource(R.string.loan_detail_expected_return_label),
-                prefix = { Text(CurrencyFormatter.getCurrencySymbol(loan.currency)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
-        },
-        confirmButton = {
-            ConnectedButtonPair(
-                dismissLabel = stringResource(R.string.accounts_action_cancel),
-                onDismiss = onDismiss,
-                confirmLabel = stringResource(R.string.accounts_action_save),
-                onConfirm = { parsed?.let(onSave) },
-                confirmEnabled = parsed != null && parsed > BigDecimal.ZERO,
-            )
-        },
-    )
-}
-
 /** Confirms deleting a loan; linked transactions are unlinked, not deleted. */
 @Composable
 internal fun DeleteLoanDialog(

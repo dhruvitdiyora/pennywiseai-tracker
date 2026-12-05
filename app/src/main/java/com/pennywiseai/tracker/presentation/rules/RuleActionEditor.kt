@@ -234,14 +234,31 @@ internal fun ActionEditor(
                     )
                 }
 
-                TransactionField.BANK_NAME -> {
-                    // Account / bank the transaction belongs to.
-                    RuleTextField(
+                // CLEAR ignores the value, so it has no account to pick.
+                TransactionField.BANK_NAME -> if (action.actionType != ActionType.CLEAR) {
+                    // The account the transaction belongs to, picked from the tracked
+                    // ones so the bank and number land together (#1394).
+                    RuleAccountPicker(
                         value = action.value,
-                        onValueChange = { onActionChange(action.copy(value = it)) },
-                        label = stringResource(R.string.rules_account_bank_label),
-                        placeholder = stringResource(R.string.rules_value_placeholder_bank)
+                        // A name holding "||" can't round-trip the key, and the engine
+                        // would write the whole key as a bank name, so it's left out.
+                        allAccounts = allAccounts.filter {
+                            parseRuleAccountKey("${it.bankName}||${it.accountLast4}") == (it.bankName to it.accountLast4)
+                        },
+                        label = stringResource(R.string.rules_field_account),
+                        onSelect = { onActionChange(action.copy(value = it)) }
                     )
+                    // A rule saved before the picker holds a typed bank name; it still
+                    // works, setting the bank name alone, until an account is picked.
+                    if (action.actionType == ActionType.SET && action.value.isNotBlank() &&
+                        parseRuleAccountKey(action.value) == null
+                    ) {
+                        Text(
+                            text = stringResource(R.string.rules_account_legacy_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 TransactionField.TRANSFER_FROM_ACCOUNT,

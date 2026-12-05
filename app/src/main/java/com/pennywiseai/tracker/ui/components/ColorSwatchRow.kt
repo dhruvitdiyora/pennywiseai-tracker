@@ -2,7 +2,6 @@ package com.pennywiseai.tracker.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -65,7 +67,7 @@ fun ColorSwatchRow(
         val columns = (maxWidth / cellMin).toInt().coerceAtLeast(1)
         val cellWidth = maxWidth / columns
         FlowRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
             maxItemsInEachRow = columns,
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
@@ -85,7 +87,7 @@ fun ColorSwatchRow(
                         modifier = Modifier
                             .size(cellMin)
                             .clip(CircleShape)
-                            .clickable { onSelect(colorHex) },
+                            .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(colorHex) }),
                         contentAlignment = Alignment.Center
                     ) {
                         Box(

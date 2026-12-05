@@ -52,7 +52,6 @@
     <string name="analytics_summary_average">ค่าเฉลี่ย</string>
     <string name="analytics_summary_per_day">" /วัน"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">ไม่ทราบ</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">การใช้จ่ายตามหมวดหมู่</string>
     <string name="analytics_spending_by_tag">การใช้จ่ายตามแท็ก</string>
@@ -205,7 +204,6 @@
     <string name="category_edit_type_income">รายได้</string>
     <string name="category_edit_parent_label">หมวดหมู่หลัก (ไม่บังคับ)</string>
     <string name="category_edit_parent_none">ไม่มี</string>
-    <string name="category_edit_icon_label">ไอคอน (อีโมจิ ไม่บังคับ)</string>
     <string name="category_edit_icon_placeholder">แตะเพื่อเลือกอีโมจิ</string>
     <string name="category_edit_clear_icon">ล้างไอคอน</string>
     <string name="category_edit_color">สี</string>
@@ -323,4 +321,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">ไอคอน (อีโมจิ ไม่บังคับ)</string>
 </resources>

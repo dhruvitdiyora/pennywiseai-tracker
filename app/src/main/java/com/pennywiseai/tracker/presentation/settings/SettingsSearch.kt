@@ -181,6 +181,7 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
         SearchRow(R.string.settings_sms_scan_title),
         SearchRow(R.string.settings_unrecognized_sms_title, R.string.settings_unrecognized_sms_subtitle, UnrecognizedSms),
         SearchRow(R.string.settings_notification_access_title),
+        SearchRow(R.string.settings_hide_sms_alerts_title, R.string.settings_hide_sms_alerts_subtitle),
         SearchRow(R.string.settings_tracked_apps_title),
         SearchRow(R.string.background_access_title, R.string.background_access_settings_subtitle, BackgroundAccess),
     )

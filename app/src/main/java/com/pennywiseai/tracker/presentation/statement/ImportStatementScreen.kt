@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -50,7 +52,8 @@ import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
-import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
 import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
@@ -1038,42 +1041,37 @@ private fun PdfPasswordDialog(
     onSubmit: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var password by remember { mutableStateOf("") }
-    PennyWiseAlertDialog(
+    // Plain remember, not saveable: the password must not land in saved instance state.
+    val passwordState = remember { TextFieldState() }
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.import_statement_password_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(stringResource(R.string.import_statement_password_body))
-                TextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text(stringResource(R.string.import_statement_password_label)) },
-                    shape = MaterialTheme.shapes.large,
-                    colors = tonalTextFieldColors(),
-                    singleLine = true,
-                    isError = wrongPassword,
-                    supportingText = if (wrongPassword) {
-                        { Text(stringResource(R.string.import_statement_password_wrong)) }
-                    } else null,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Password
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            ConnectedButtonPair(
-                dismissLabel = stringResource(R.string.import_statement_password_cancel),
-                onDismiss = onDismiss,
-                confirmLabel = stringResource(R.string.import_statement_password_open),
-                onConfirm = { onSubmit(password) },
-                confirmEnabled = password.isNotEmpty()
+        title = stringResource(R.string.import_statement_password_title),
+        subtitle = stringResource(R.string.import_statement_password_body),
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.import_statement_password_cancel),
+                confirmText = stringResource(R.string.import_statement_password_open),
+                onConfirm = { onSubmit(passwordState.text.toString()) },
+                confirmEnabled = passwordState.text.isNotEmpty(),
             )
         }
-    )
+    ) {
+        SecureTextField(
+            state = passwordState,
+            textObfuscationMode = TextObfuscationMode.Hidden,
+            label = { Text(stringResource(R.string.import_statement_password_label)) },
+            isError = wrongPassword,
+            supportingText = if (wrongPassword) {
+                { Text(stringResource(R.string.import_statement_password_wrong)) }
+            } else null,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = tonalTextFieldColors()
+        )
+    }
 }
 
 private const val PREVIEW_ROWS = 5

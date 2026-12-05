@@ -611,6 +611,7 @@
     <string name="rules_description_value_placeholder">e.g., Monthly subscription payment</string>
     <string name="rules_account_bank_label">Account / bank name</string>
     <string name="rules_tag_name_label">Tag name</string>
+    <string name="rules_account_legacy_hint">Saved before accounts could be picked, so it sets the bank name only. Pick an account to set the bank and account number together.</string>
 
     <!-- Rule preview sentence: "When <conditions>, <actions>" -->
     <string name="rules_preview_title">Rule preview</string>

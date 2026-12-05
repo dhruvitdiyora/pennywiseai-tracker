@@ -173,7 +173,6 @@ class CategoryMappingTest {
         }
     }
 
-    // Only an un-renamed built-in is translated; a name the user typed shows as typed.
     @Test
     fun testLabelRes_translatesOnlyBuiltins() {
         try {

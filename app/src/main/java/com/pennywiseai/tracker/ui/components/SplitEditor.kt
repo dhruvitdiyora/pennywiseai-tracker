@@ -239,6 +239,7 @@ private fun SplitRow(
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth(),
                 textStyle = MaterialTheme.typography.bodyMedium,
+                leadingIcon = { SelectedCategoryIcon(split.category) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 shape = MaterialTheme.shapes.medium,
                 colors = TextFieldDefaults.colors(
@@ -262,6 +263,7 @@ private fun SplitRow(
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
+                        leadingIcon = { CategoryIcon(category, size = Dimensions.Icon.inline, decorative = true) },
                         onClick = {
                             onCategoryChanged(category)
                             expanded = false
@@ -357,12 +359,14 @@ fun SplitBreakdownCard(
             splits.forEach { split ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    CategoryIcon(split.category, size = Dimensions.Icon.small, decorative = true)
                     Text(
                         text = categoryLabel(split.category),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = CurrencyFormatter.formatCurrency(split.amount, currency),

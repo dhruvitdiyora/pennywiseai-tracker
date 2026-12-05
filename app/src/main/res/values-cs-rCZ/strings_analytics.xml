@@ -62,7 +62,6 @@
     <string name="analytics_summary_average">PRŮMĚRNÁ</string>
     <string name="analytics_summary_per_day">" /den"</string>
     <!-- Pie charts -->
-    <string name="analytics_pie_unknown">Neznámý</string>
     <string name="analytics_pie_percent">(%1$d%%)</string>
     <!-- Breakdown cards -->
     <string name="analytics_spending_by_category">Výdaje podle kategorie</string>
@@ -231,7 +230,6 @@
     <string name="category_edit_type_income">Výnosy</string>
     <string name="category_edit_parent_label">Nadřazená kategorie (volitelné)</string>
     <string name="category_edit_parent_none">Nic</string>
-    <string name="category_edit_icon_label">Ikona (emoji, volitelné)</string>
     <string name="category_edit_icon_placeholder">Klepnutím vyberte smajlíky</string>
     <string name="category_edit_clear_icon">Vymazat ikonu</string>
     <string name="category_edit_color">Barva</string>
@@ -365,4 +363,5 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <string name="category_edit_icon_label">Ikona (emoji, volitelné)</string>
 </resources>

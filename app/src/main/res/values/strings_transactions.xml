@@ -597,4 +597,6 @@
     <string name="txn_list_more_options">More options</string>
     <!-- Transactions list -->
     <string name="txn_list_title">Transactions</string>
+    <!-- %1$s: the filter, e.g. "Category: Food". TalkBack reads it for a chip's remove button. -->
+    <string name="txn_list_remove_filter">Remove filter: %1$s</string>
 </resources>

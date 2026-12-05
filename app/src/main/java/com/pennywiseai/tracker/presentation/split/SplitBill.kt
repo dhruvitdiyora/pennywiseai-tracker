@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.split
 
-import androidx.compose.material3.rememberModalBottomSheetState
-import com.pennywiseai.tracker.presentation.settings.glassDialog
 import android.content.Context
 import android.net.Uri
 import android.provider.ContactsContract
@@ -25,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -43,11 +43,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,17 +75,23 @@ import com.pennywiseai.tracker.domain.loan.SplitError
 import com.pennywiseai.tracker.domain.loan.SplitPerson
 import com.pennywiseai.tracker.domain.loan.SplitRules
 import com.pennywiseai.tracker.domain.loan.UpiRequest
+import com.pennywiseai.tracker.presentation.settings.glassDialog
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
+import com.pennywiseai.tracker.ui.components.RoundedField
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.text.rememberSyncedTextFieldState
+import com.pennywiseai.tracker.ui.text.withCommittedText
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import kotlinx.coroutines.launch
 import java.math.BigDecimal
+import kotlinx.coroutines.launch
 
 /** Can [txn] be split? Expenses only, and not one already marked as a loan. */
 fun canSplit(txn: TransactionEntity): Boolean = txn.transactionType == TransactionType.EXPENSE && txn.loanId == null
@@ -195,39 +202,45 @@ fun SplitSection(
     }
 }
 
+/** A UPI ID never has surrounding spaces: they're dropped as they're typed or pasted. */
+private val trimInput = InputTransformation {
+    val typed = toString()
+    val trimmed = typed.trim()
+    if (trimmed != typed) replace(0, length, trimmed)
+}
+
 /** Asks for your own UPI ID; [onSave] returns false to keep the dialog open on an invalid one. */
 @Composable
 fun UpiIdDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Boolean, allowClear: Boolean = false) {
     var value by rememberSaveable { mutableStateOf(initial) }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
-        modifier = Modifier.glassDialog(),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.split_upi_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Text(stringResource(R.string.split_upi_message), style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = { value = it.trim(); invalid = false },
-                    placeholder = { Text(stringResource(R.string.split_upi_hint)) },
-                    singleLine = true,
-                    isError = invalid,
-                    supportingText = if (invalid) { { Text(stringResource(R.string.split_upi_invalid)) } } else null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        title = stringResource(R.string.split_upi_title),
+        subtitle = stringResource(R.string.split_upi_message),
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.txn_detail_action_cancel),
+                confirmText = stringResource(R.string.split_upi_save),
+                onConfirm = withCommittedText {
+                    if (allowClear && value.isBlank()) { onSave(""); return@withCommittedText }
+                    invalid = !onSave(value)
+                },
+            )
         },
-        confirmButton = {
-            TextButton(onClick = {
-                if (allowClear && value.isBlank()) { onSave(""); return@TextButton }
-                invalid = !onSave(value)
-            }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.split_upi_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.txn_detail_action_cancel)) } },
-    )
+    ) {
+        OutlinedTextField(
+            shape = RoundedField.shape,
+            state = rememberSyncedTextFieldState(value) { value = it; invalid = false },
+            inputTransformation = trimInput,
+            placeholder = { Text(stringResource(R.string.split_upi_hint)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            isError = invalid,
+            supportingText = if (invalid) { { Text(stringResource(R.string.split_upi_invalid)) } } else null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** The split sheet, when open. Contacts permission is asked only when "Pick from contacts" is tapped. */

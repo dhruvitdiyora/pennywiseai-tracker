@@ -25,6 +25,7 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
+import com.pennywiseai.tracker.ui.icons.iconax.Notification
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.theme.indigo_dark
 import com.pennywiseai.tracker.ui.theme.indigo_light
@@ -51,6 +52,7 @@ internal fun TrackingPage(
     val smsScanAllTime by settingsViewModel.smsScanAllTime.collectAsStateWithLifecycle(initialValue = false)
     val smsScanUseCustomDate by settingsViewModel.smsScanUseCustomDate.collectAsStateWithLifecycle(initialValue = false)
     val smsScanCustomDate by settingsViewModel.smsScanCustomDate.collectAsStateWithLifecycle(initialValue = null)
+    val hideBankSmsAlerts by settingsViewModel.hideBankSmsAlerts.collectAsStateWithLifecycle(initialValue = false)
     val trackedApps by trackedAppsViewModel.tracked.collectAsStateWithLifecycle()
     val permissionUiState by permissionViewModel.uiState.collectAsStateWithLifecycle()
     val hasNotificationAccess = permissionUiState.hasNotificationAccess
@@ -144,6 +146,19 @@ internal fun TrackingPage(
             onClick = { notificationAccessLauncher.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
             position = ListItemPosition.Top,
             trailingText = if (hasNotificationAccess) stringResource(R.string.settings_notification_access_on) else stringResource(R.string.settings_notification_access_off)
+        )
+        SettingsSwitchRow(
+            icon = Iconax.Notification,
+            iconBgColor = indigo_light,
+            iconTint = indigo_dark,
+            title = stringResource(R.string.settings_hide_sms_alerts_title),
+            subtitle = stringResource(
+                if (hasNotificationAccess) R.string.settings_hide_sms_alerts_subtitle else R.string.settings_tracked_apps_enable_access
+            ),
+            checked = hideBankSmsAlerts && hasNotificationAccess,
+            onCheckedChange = settingsViewModel::setHideBankSmsAlerts,
+            position = ListItemPosition.Middle,
+            enabled = hasNotificationAccess
         )
         SettingsNavItem(
             icon = Icons.Rounded.Apps,
