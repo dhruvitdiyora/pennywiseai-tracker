@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +60,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.core.DateFormatStyle
 import com.pennywiseai.tracker.core.NumberFormatStyle
+import com.pennywiseai.tracker.navigation.LearnedCategories
 import com.pennywiseai.tracker.navigation.SettingsPage
 import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
 import com.pennywiseai.tracker.ui.components.AvatarHelper
@@ -88,6 +91,8 @@ import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
+import com.pennywiseai.feature.learnedcategories.R as LearnedCategoriesR
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
@@ -343,6 +348,7 @@ fun SettingsScreen(
                 SettingsManageDataGroup(
                     onNavigateToManageAccounts = onNavigateToManageAccounts,
                     onNavigateToCategories = onNavigateToCategories,
+                    onNavigateToLearnedCategories = { onNavigate(LearnedCategories) },
                     onNavigateToRules = onNavigateToRules,
                     onNavigateToPlanning = { onNavigate(SettingsPage(SettingsPageSection.PLANNING)) },
                 )
@@ -457,6 +463,37 @@ fun SettingsScreen(
                         position = ListItemPosition.Middle,
                         trailingIcon = Iconax.ExportArrow02
                     )
+                    // Upstream moved these two here from Home's overflow sheet.
+                    SettingsNavItem(
+                        icon = ImageVector.vectorResource(R.drawable.ic_discord),
+                        iconBgColor = purple_light,
+                        iconTint = purple_dark,
+                        title = stringResource(R.string.home_menu_discord),
+                        subtitle = stringResource(R.string.settings_help_community_subtitle),
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL)))
+                        },
+                        position = ListItemPosition.Middle,
+                        trailingIcon = Iconax.ExportArrow02
+                    )
+                    SettingsNavItem(
+                        icon = Icons.Rounded.Star,
+                        iconBgColor = orange_light,
+                        iconTint = orange_dark,
+                        title = stringResource(R.string.home_menu_rate),
+                        subtitle = stringResource(R.string.settings_help_rate_subtitle),
+                        onClick = {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
+                                )
+                            }
+                        },
+                        position = ListItemPosition.Middle,
+                        trailingIcon = Iconax.ExportArrow02
+                    )
                     SettingsNavItem(
                         // An "i", not Iconsax's badge, which read as an alert.
                         icon = Icons.Rounded.Info,
@@ -506,6 +543,7 @@ fun SettingsScreen(
 internal fun SettingsManageDataGroup(
     onNavigateToManageAccounts: () -> Unit,
     onNavigateToCategories: () -> Unit,
+    onNavigateToLearnedCategories: () -> Unit,
     onNavigateToRules: () -> Unit,
     onNavigateToPlanning: () -> Unit,
 ) {
@@ -526,6 +564,16 @@ internal fun SettingsManageDataGroup(
             title = stringResource(R.string.settings_categories_title),
             subtitle = stringResource(R.string.settings_categories_subtitle),
             onClick = onNavigateToCategories,
+            position = ListItemPosition.Middle,
+        )
+        // What the app learned from your recategorising; found by search before, now listed too.
+        SettingsNavItem(
+            icon = Iconax.LampCharge,
+            iconBgColor = orange_light,
+            iconTint = orange_dark,
+            title = stringResource(LearnedCategoriesR.string.learned_categories_title),
+            subtitle = stringResource(LearnedCategoriesR.string.learned_categories_subtitle),
+            onClick = onNavigateToLearnedCategories,
             position = ListItemPosition.Middle,
         )
         SettingsNavItem(

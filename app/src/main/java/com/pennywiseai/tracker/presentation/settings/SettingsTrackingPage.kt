@@ -27,6 +27,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.Notification
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.indigo_dark
 import com.pennywiseai.tracker.ui.theme.indigo_light
 import com.pennywiseai.tracker.ui.theme.orange_dark
@@ -53,6 +54,7 @@ internal fun TrackingPage(
     val smsScanUseCustomDate by settingsViewModel.smsScanUseCustomDate.collectAsStateWithLifecycle(initialValue = false)
     val smsScanCustomDate by settingsViewModel.smsScanCustomDate.collectAsStateWithLifecycle(initialValue = null)
     val hideBankSmsAlerts by settingsViewModel.hideBankSmsAlerts.collectAsStateWithLifecycle(initialValue = false)
+    val atmCashToWallet by settingsViewModel.atmCashToWallet.collectAsStateWithLifecycle(initialValue = false)
     val trackedApps by trackedAppsViewModel.tracked.collectAsStateWithLifecycle()
     val permissionUiState by permissionViewModel.uiState.collectAsStateWithLifecycle()
     val hasNotificationAccess = permissionUiState.hasNotificationAccess
@@ -131,6 +133,17 @@ internal fun TrackingPage(
             title = stringResource(R.string.settings_unrecognized_sms_title),
             subtitle = stringResource(R.string.settings_unrecognized_sms_subtitle),
             onClick = { onNavigate(UnrecognizedSms) },
+            position = ListItemPosition.Middle
+        )
+        // How an ATM withdrawal SMS is recorded: as a move into the Cash wallet, not spending.
+        SettingsSwitchRow(
+            icon = Iconax.WalletMoney,
+            iconBgColor = teal_light,
+            iconTint = teal_dark,
+            title = stringResource(R.string.settings_atm_cash_to_wallet_title),
+            subtitle = stringResource(R.string.settings_atm_cash_to_wallet_subtitle),
+            checked = atmCashToWallet,
+            onCheckedChange = { settingsViewModel.setAtmCashToWallet(it) },
             position = ListItemPosition.Bottom
         )
     }

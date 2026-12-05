@@ -241,8 +241,6 @@ class SettingsSearchTest {
             // The Settings list's own title and group headers.
             "settings_title", "settings_group_personal", "settings_group_money", "settings_group_data",
             "settings_group_features", "settings_group_help",
-            // On AccountsPage, which this app does not open: its Accounts page is the accounts list.
-            "settings_atm_cash_to_wallet_title",
             // The Appearance screen's own bar title; the page is indexed under its hub name.
             "appearance_title",
             // Need something outside their page: an account, a hidden Plan tab,

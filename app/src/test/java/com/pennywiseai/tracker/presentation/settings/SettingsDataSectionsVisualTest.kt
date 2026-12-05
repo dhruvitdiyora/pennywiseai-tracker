@@ -43,6 +43,7 @@ class SettingsDataSectionsVisualTest {
             SettingsManageDataGroup(
                 onNavigateToManageAccounts = { accountsRequested = true },
                 onNavigateToCategories = {},
+                onNavigateToLearnedCategories = {},
                 onNavigateToRules = {},
                 onNavigateToPlanning = {},
             )
