@@ -3,8 +3,6 @@ package com.pennywiseai.tracker.presentation.home
 import androidx.compose.runtime.DisposableEffect
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.utils.AmountPrivacy
-import android.content.Intent
-import android.net.Uri
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -38,7 +36,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -61,7 +58,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -1372,18 +1368,6 @@ fun HomeScreen(
                 onManageAccounts = { showMenuSheet = false; onNavigateToManageAccounts() },
                 onEditHome = { showMenuSheet = false; showEditWidgetsSheet = true },
                 onReadMessagesAgain = { showMenuSheet = false; showFullResyncDialog = true },
-                onDiscord = {
-                    showMenuSheet = false
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL)))
-                },
-                onRate = {
-                    showMenuSheet = false
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")))
-                    }
-                },
             )
         }
     }
@@ -2072,8 +2056,6 @@ private fun HomeOptionsMenu(
     onManageAccounts: () -> Unit,
     onEditHome: () -> Unit,
     onReadMessagesAgain: () -> Unit,
-    onDiscord: () -> Unit,
-    onRate: () -> Unit,
 ) {
     com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet(
         onDismissRequest = onDismiss,
@@ -2091,8 +2073,6 @@ private fun HomeOptionsMenu(
             onManageAccounts = onManageAccounts,
             onEditHome = onEditHome,
             onReadMessagesAgain = onReadMessagesAgain,
-            onDiscord = onDiscord,
-            onRate = onRate,
         )
     }
 }
@@ -2114,8 +2094,6 @@ internal fun HomeOptionsMenuContent(
     onManageAccounts: () -> Unit,
     onEditHome: () -> Unit,
     onReadMessagesAgain: () -> Unit,
-    onDiscord: () -> Unit,
-    onRate: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -2160,16 +2138,7 @@ internal fun HomeOptionsMenuContent(
         HomeMenuItem(stringResource(R.string.home_resync_title), onReadMessagesAgain, position = ListItemPosition.Middle) {
             Icon(Iconax.RefreshCircle, contentDescription = null)
         }
-        HomeMenuItem(stringResource(R.string.home_menu_discord), onDiscord, position = ListItemPosition.Middle) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_discord),
-                contentDescription = null,
-                modifier = Modifier.size(Dimensions.Icon.medium)
-            )
-        }
-        HomeMenuItem(stringResource(R.string.home_menu_rate), onRate, position = ListItemPosition.Middle) {
-            Icon(Icons.Rounded.Star, contentDescription = null)
-        }
+        // Join Discord and Rate moved to Settings > Help, as upstream did.
         HomeMenuItem(
             label = stringResource(R.string.home_menu_show_banner),
             onClick = { onShowBannerImageChange(!showBannerImage) },

@@ -140,8 +140,6 @@ class LookFixesVisualTest {
                 onManageAccounts = {},
                 onEditHome = {},
                 onReadMessagesAgain = {},
-                onDiscord = {},
-                onRate = {},
             )
         }
     }
