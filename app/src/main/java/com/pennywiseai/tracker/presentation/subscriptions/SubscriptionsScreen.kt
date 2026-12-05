@@ -1279,7 +1279,10 @@ internal fun SwipeableSubscriptionItem(
                                 onDismissRequest = { showMenu = false }
                             ) {
                                 AccountMenuItem(
-                                    text = stringResource(R.string.subscriptions_menu_mark_paid),
+                                    // Income isn't paid, it comes in: the sheet it opens says "received" too.
+                                    text = stringResource(
+                                        if (isIncome) R.string.subscriptions_menu_mark_received else R.string.subscriptions_menu_mark_paid
+                                    ),
                                     icon = Icons.Rounded.CheckCircle,
                                     onClick = {
                                         showMenu = false
