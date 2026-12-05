@@ -596,15 +596,18 @@ private fun RuleRow(
                         }
                     )
 
-                    // Apply to past transactions
-                    AccountMenuItem(
-                        text = stringResource(R.string.rules_menu_apply_past),
-                        icon = Iconax.History,
-                        onClick = {
-                            showActionsMenu = false
-                            onApplyToPast()
-                        }
-                    )
+                    // Apply to past transactions: only a rule that's on (upstream: an off rule
+                    // applying itself to history would contradict its own switch).
+                    if (rule.isActive) {
+                        AccountMenuItem(
+                            text = stringResource(R.string.rules_menu_apply_past),
+                            icon = Iconax.History,
+                            onClick = {
+                                showActionsMenu = false
+                                onApplyToPast()
+                            }
+                        )
+                    }
 
                     // Only show delete for custom rules
                     if (!rule.isSystemTemplate) {
