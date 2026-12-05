@@ -321,7 +321,13 @@ fun TransactionTabContent(
             AccountPickerTarget.FROM -> uiState.selectedAccount
         }
         AddAccountPickerSheet(
-            accounts = accounts,
+            // A transfer's To lists only where the money can land as it is: the From
+            // account's currency (never summed across currencies), not the From account itself.
+            accounts = if (isTransfer && target == AccountPickerTarget.TO) {
+                accounts.filter { it.currency == uiState.currency && it.id != uiState.selectedAccount?.id }
+            } else {
+                accounts
+            },
             selectedAccount = selectedAccount,
             allowManualEntry = !isTransfer,
             title = stringResource(
