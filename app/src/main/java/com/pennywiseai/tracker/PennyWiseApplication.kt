@@ -120,6 +120,12 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         lastLocales = resources.configuration.locales
         com.pennywiseai.tracker.utils.useLatinDigitsByDefault()
 
+        // Conscience was dropped: clear its channel and stored settings left by an older build.
+        applicationScope.launch {
+            androidx.core.app.NotificationManagerCompat.from(this@PennyWiseApplication).deleteNotificationChannel("conscience")
+            userPreferencesRepository.dropConscienceLeftovers()
+        }
+
         // Re-arm the daily folder backup on process start when the user has it enabled,
         // so scheduled work survives reboots / app updates that clear WorkManager state.
         applicationScope.launch {

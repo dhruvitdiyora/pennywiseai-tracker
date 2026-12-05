@@ -245,9 +245,9 @@ class SettingsSearchTest {
             "settings_atm_cash_to_wallet_title",
             // The Appearance screen's own bar title; the page is indexed under its hub name.
             "appearance_title",
-            // Need something outside their page: an account, a hidden Plan tab, the app
-            // language, developer mode, a missing notification permission.
-            "settings_main_account_title", "settings_budgets_title", "subscriptions_title", "conscience_title",
+            // Need something outside their page: an account, a hidden Plan tab,
+            // developer mode, a missing notification permission.
+            "settings_main_account_title", "settings_budgets_title", "subscriptions_title",
             "mascot_playground_title", "settings_notifications_permission_title",
             // Only while the automatic backup passphrase couldn't be unlocked.
             "settings_folder_backup_passphrase_locked_title",

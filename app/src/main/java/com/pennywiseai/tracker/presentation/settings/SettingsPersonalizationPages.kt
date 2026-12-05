@@ -1,6 +1,5 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import com.pennywiseai.tracker.navigation.Conscience
 import androidx.navigation3.runtime.NavKey
 import android.content.Intent
 import android.net.Uri
@@ -20,7 +19,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.DateFormatStyle
 import com.pennywiseai.tracker.core.NumberFormatStyle
-import com.pennywiseai.tracker.data.manager.ConscienceText
 import com.pennywiseai.tracker.data.preferences.DAILY_SUMMARY_DEFAULT
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -37,8 +35,6 @@ import com.pennywiseai.tracker.ui.theme.indigo_dark
 import com.pennywiseai.tracker.ui.theme.indigo_light
 import com.pennywiseai.tracker.ui.theme.orange_dark
 import com.pennywiseai.tracker.ui.theme.orange_light
-import com.pennywiseai.tracker.ui.theme.pink_dark
-import com.pennywiseai.tracker.ui.theme.pink_light
 import com.pennywiseai.tracker.utils.AppDates
 import java.time.LocalDate
 
@@ -132,7 +128,6 @@ internal fun NotificationsPage(
     val context = LocalContext.current
     val dailySummaryEnabled by settingsViewModel.dailySummaryEnabled.collectAsStateWithLifecycle(initialValue = DAILY_SUMMARY_DEFAULT)
     val weeklySummaryEnabled by settingsViewModel.weeklySummaryEnabled.collectAsStateWithLifecycle(initialValue = false)
-    val conscienceEnabled by settingsViewModel.conscienceEnabled.collectAsStateWithLifecycle(initialValue = false)
     // The recap is a notification: on Android 13+ turning it on asks for the
     // permission first, and a refusal leaves it off with a word on why.
     val dailySummaryPermissionLauncher = rememberLauncherForActivityResult(
@@ -163,7 +158,6 @@ internal fun NotificationsPage(
             Toast.makeText(context, R.string.settings_budget_alerts_needs_permission, Toast.LENGTH_LONG).show()
         }
     }
-    val conscienceAvailable = remember(context) { ConscienceText(context).speaksAppLanguage }
     fun needsNotificationPermission() =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             androidx.core.content.ContextCompat.checkSelfPermission(
@@ -220,20 +214,6 @@ internal fun NotificationsPage(
             },
             position = ListItemPosition.Middle
         )
-        if (conscienceAvailable) {
-            // Its own screen, with the switch at the top.
-            SettingsNavItem(
-                icon = Iconax.Magicpen,
-                iconBgColor = pink_light,
-                iconTint = pink_dark,
-                title = stringResource(R.string.conscience_title),
-                subtitle = stringResource(
-                    if (conscienceEnabled) R.string.conscience_nav_subtitle_on else R.string.conscience_nav_subtitle_off
-                ),
-                onClick = { onNavigate(Conscience) },
-                position = ListItemPosition.Middle
-            )
-        }
         SettingsNavItem(
             icon = Iconax.Setting2,
             iconBgColor = indigo_light,

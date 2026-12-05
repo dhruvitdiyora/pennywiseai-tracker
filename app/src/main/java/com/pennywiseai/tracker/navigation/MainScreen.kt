@@ -604,9 +604,6 @@ fun MainScreen(
             }
         }
 
-        entry<Conscience> { key ->
-            com.pennywiseai.tracker.presentation.settings.ConscienceScreen(onNavigateBack = { backFrom(tab, key) })
-        }
 
         entry<MascotPlayground> { key ->
             MascotPlaygroundScreen(onNavigateBack = { backFrom(tab, key) })

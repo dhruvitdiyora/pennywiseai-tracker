@@ -37,9 +37,6 @@ import com.pennywiseai.tracker.domain.review.WeeklyGuessQuestion
 import com.pennywiseai.tracker.presentation.home.WeeklyGuessCard
 import com.pennywiseai.tracker.presentation.reimbursements.ReimbursementsContent
 import com.pennywiseai.tracker.presentation.reimbursements.ReimbursementsUiState
-import com.pennywiseai.tracker.presentation.settings.ConscienceScreenBody
-import com.pennywiseai.tracker.presentation.settings.ConscienceUiState
-import com.pennywiseai.tracker.presentation.settings.ConscienceStatus
 import com.pennywiseai.tracker.presentation.settings.SettingsSearchBar
 import com.pennywiseai.tracker.presentation.settings.SettingsSearchResults
 import com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen
@@ -96,10 +93,6 @@ class PlanScreenVisualTest {
 
     @Test fun reimbursements_empty_light() = shot(false) { ReimbursementsContent(ReimbursementsUiState(isLoading = false)) }
 
-    @Test fun conscience_light() = shot(false) { Conscience() }
-
-    @Test @Config(qualifiers = "+night") fun conscience_dark() = shot(true) { Conscience() }
-
     @Test fun settings_search_light() = shot(false) { Search() }
 
     @Test @Config(qualifiers = "+night") fun settings_search_dark() = shot(true) { Search() }
@@ -147,15 +140,6 @@ class PlanScreenVisualTest {
 
     @Composable
     private fun Challenges(state: ChallengesUiState) = PlanChallengesContent(host(PlanSection.CHALLENGES), state)
-
-    @Composable
-    private fun Conscience() = ConscienceScreenBody(
-        state = ConscienceUiState(
-            enabled = true,
-            status = ConscienceStatus.LISTENING,
-            example = "Third coffee today. The beans send their thanks.",
-        ),
-    )
 
     @Composable
     private fun Search() {

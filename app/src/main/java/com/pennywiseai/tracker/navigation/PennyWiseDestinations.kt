@@ -231,9 +231,6 @@ data object CloudBackup : NavKey
 @Serializable
 data object AiAccess : NavKey
 
-/** The conscience's own screen, in a language that has its lines. Opens inside the tab. */
-@Serializable
-data object Conscience : NavKey
 
 /** Developer mode's mascot playground. It opens inside the tab, under the bottom bar. */
 @Serializable

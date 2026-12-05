@@ -135,6 +135,31 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun `a backup made while Conscience existed restores the rest and leaves its keys out`() = runBlocking {
+        val settings = """{ "booleans": { "conscience_enabled": true, "red_spending": true },
+            "strings": { "conscience_frequency": "LESS" },
+            "string_sets": { "conscience_liked_lines": ["a"], "conscience_muted_kinds": ["HELLO"] } }"""
+        val snapshot = backupJson.decodeFromString(SettingsSnapshot.serializer(), settings)
+        val target = newStore("target")
+        UserPreferencesRepository(target) {}.restoreSettings(snapshot) { it }
+        val restored = target.data.first().asMap().mapKeys { it.key.name }
+        assertEquals(mapOf<String, Any>("red_spending" to true), restored)
+    }
+
+    @Test
+    fun `Conscience leftovers leave the device and nothing else does`() = runBlocking {
+        val store = newStore("device")
+        store.edit {
+            it[booleanPreferencesKey("conscience_enabled")] = true
+            it[stringSetPreferencesKey("conscience_log")] = setOf("x")
+            it[stringPreferencesKey("conscience_remarks")] = "[]"
+            it[booleanPreferencesKey("red_spending")] = true
+        }
+        UserPreferencesRepository(store) {}.dropConscienceLeftovers()
+        assertEquals(setOf("red_spending"), store.data.first().asMap().keys.map { it.name }.toSet())
+    }
+
+    @Test
     fun `an older backup has no settings block`() {
         val old = """{ "_format": "PennyWise Backup v1.3", "preferences": { "theme": { "is_dynamic_color_enabled": true } } }"""
         assertNull(backupJson.decodeFromString(PennyWiseBackup.serializer(), old).preferences.settings)

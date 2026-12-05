@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * `data` builds and cancels notifications through contracts it declares
- * (`ConscienceNotificationActions`, `UnrecognizedSmsAlerts`) that `receiver`
+ * (`UnrecognizedSmsAlerts`) that `receiver`
  * implements, reads `BankNotificationConfig` from `data.notification`, and asks
  * `core.AppForegroundState` instead of casting `PennyWiseApplication`. So `data`
  * imports nothing from `receiver` and no root-package class but `R` and
@@ -58,7 +58,6 @@ class NotificationContractsBoundaryTest {
 
     @Test
     fun `the data notification contracts are implemented once each, in receiver`() {
-        assertEquals(listOf("$RECEIVER.ReceiverConscienceNotificationActions"), implementationsOf("ConscienceNotificationActions"))
         assertEquals(listOf("$RECEIVER.ReceiverUnrecognizedSmsAlerts"), implementationsOf("UnrecognizedSmsAlerts"))
     }
 
@@ -75,7 +74,7 @@ class NotificationContractsBoundaryTest {
         assertTrue(isForbiddenRootClass("$APP.MainActivity"))
         assertTrue(!isForbiddenRootClass("$APP.R"))
         assertTrue(!isForbiddenRootClass("$APP.BuildConfig"))
-        assertTrue(!isForbiddenRootClass("$APP.data.manager.ConscienceManager"))
+        assertTrue(!isForbiddenRootClass("$APP.data.manager.TaughtMessageBooker"))
     }
 
     private fun implementationsOf(contract: String): List<String> = appFiles

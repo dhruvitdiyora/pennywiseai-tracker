@@ -22,7 +22,6 @@ import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
 import com.pennywiseai.tracker.data.ledger.BalanceDiscrepancy
-import com.pennywiseai.tracker.data.manager.ConscienceManager
 import com.pennywiseai.tracker.data.manager.SmsTransactionProcessor
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.notification.AlertedBankSms
@@ -48,7 +47,6 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -73,7 +71,6 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
         fun unrecognizedSmsRepository(): UnrecognizedSmsRepository
         fun taughtMessageBooker(): com.pennywiseai.tracker.data.manager.TaughtMessageBooker
         fun recurringSuggestionPreferences(): com.pennywiseai.tracker.data.preferences.RecurringSuggestionPreferences
-        fun conscienceManager(): ConscienceManager
         fun scanPreferences(): com.pennywiseai.tracker.data.preferences.ScanPreferences
         fun transactionGroupRepository(): com.pennywiseai.tracker.data.repository.TransactionGroupRepository
     }
@@ -788,7 +785,6 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
         body: String,
         timestamp: Long
     ) {
-        var conscience: Job? = null
         // The SMS check-up's proof that live capture still works, whatever this SMS turns out to be.
         try {
             EntryPointAccessors.fromApplication(context.applicationContext, SmsBroadcastReceiverEntryPoint::class.java)
@@ -813,10 +809,6 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
             )
             val repository = entryPoint.transactionRepository()
             val saved = repository.getTransactionById(result.transactionId) ?: return
-            // Beside the alert, not ahead of it: its history reads mustn't hold the alert up.
-            conscience = receiverScope.launch {
-                entryPoint.conscienceManager().onLiveTransaction(saved.id, timestamp)
-            }
             // The same bill as last month (or week, or year)? Offer to track it.
             // Capped (one offer per merchant per 90 days, one a day): a missed offer
             // isn't lost, the Subscriptions screen lists it under "Suggested".
@@ -869,9 +861,6 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
                 ?: cancelBalanceDiscrepancyNotification(context, saved)
         } catch (e: Exception) {
             Log.e(TAG, "Error processing SMS", e)
-        } finally {
-            // goAsync() has to stay open until this is done too.
-            conscience?.join()
         }
     }
 

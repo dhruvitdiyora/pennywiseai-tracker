@@ -155,7 +155,6 @@ private class SearchRow(
 // Light hides that switch. Blur effects is left out below Android 12, where Appearance
 // hides it. SettingsSearchTest fails when a page gains a row this list neither holds
 // nor skips. Left out: rows that hang on something elsewhere (main account needs an account,
-// the conscience nudge the app language,
 // Mascot Playground developer mode), the support row, which differs by flavor, and the Help links, which leave the app.
 internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<SettingsSearchEntry> = buildList {
     fun page(title: Int, subtitle: Int?, tile: SettingsTile, target: NavKey, vararg rows: SearchRow) {
