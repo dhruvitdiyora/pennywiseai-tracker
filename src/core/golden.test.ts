@@ -37,6 +37,7 @@ const db = {
   balances: stored(b.balances),
   cards: stored(b.cards),
   loans: stored(b.loans),
+  loanShares: stored(b.loanShares),
   rates: stored(b.rates),
   categories: stored(b.categories),
 };
@@ -53,7 +54,7 @@ const put = (out: Figures, prefix: string, map: Map<string, Dec>) => { for (cons
 
 async function homeCase(name: string, p: Record<string, string>): Promise<Figures> {
   const input = {
-    transactions: db.transactions, latestBalances: latest, cards: db.cards, loans: db.loans, ignored,
+    transactions: db.transactions, latestBalances: latest, cards: db.cards, loans: db.loans, loanShares: db.loanShares, ignored,
     profileId: profileOf(p.profileId), countCreditAsExpense: p.countCreditAsExpense === "true",
     cycleStartDay: Number(p.cycleStartDay), today: p.today!,
   };

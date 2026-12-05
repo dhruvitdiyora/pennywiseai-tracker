@@ -96,6 +96,7 @@ const rate = z.object({
   id, fromCurrency: str, toCurrency: str, rate: decimal, updatedAt: localDateTime,
   isCustomRate: def(z.boolean(), false),
 });
+const loanShare = z.object({ id, transactionId: id, loanId: id, amount: decimal });
 const loan = z.object({
   id, direction: z.enum(["LENT", "BORROWED"]), originalAmount: decimal, remainingAmount: decimal,
   currency: def(str, "INR"), status: z.enum(["ACTIVE", "SETTLED"]).catch("ACTIVE"), settledAt: opt(localDateTime),
@@ -154,6 +155,8 @@ export function parseBackup(json: string) {
   const transactionIds = new Set(transactions.map(byId));
   const tags = rows("tags", tag, byId);
   const tagIds = new Set(tags.map(byId));
+  const loans = rows("loans", loan, byId);
+  const loanIds = new Set(loans.map(byId));
 
   const settings = child(child(root, "preferences"), "settings");
   const kept: Record<string, unknown> = {};
@@ -190,7 +193,8 @@ export function parseBackup(json: string) {
     profiles: rows("profiles", profile, byId),
     aliases: rows("merchant_aliases", alias, (r) => r.merchantName),
     rates: rows("exchange_rates", rate, byId),
-    loans: rows("loans", loan, byId),
+    loans,
+    loanShares: rows("loan_shares", loanShare, byId, (r) => transactionIds.has(r.transactionId) && loanIds.has(r.loanId)),
   };
 }
 

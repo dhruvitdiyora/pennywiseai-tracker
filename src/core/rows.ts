@@ -87,7 +87,7 @@ export interface LoanRow {
   settledAt: string | null;
 }
 
-/** A row of the backup's `loan_shares` (a split bill's share lent to someone). Not stored yet. */
+/** A row of `loan_shares` (a split bill's share lent to someone). */
 export interface LoanShareRow {
   loanId: number;
   transactionId: number;

@@ -7,7 +7,7 @@ import type { ParsedBackup } from "./parse";
 
 const SNAPSHOT: PgTable[] = [
   s.importInfo, s.transactions, s.transactionSplits, s.transactionGroups, s.categories, s.tags, s.transactionTags,
-  s.accountBalances, s.cards, s.profiles, s.merchantAliases, s.exchangeRates, s.loans,
+  s.accountBalances, s.cards, s.profiles, s.merchantAliases, s.exchangeRates, s.loans, s.loanShares,
 ];
 const CHUNK = 1000; // Postgres takes 65,535 parameters a statement; the widest table has 29 columns
 
@@ -40,6 +40,7 @@ export async function replaceSnapshot(db: Db, b: ParsedBackup, now = new Date())
     await insert(s.merchantAliases, b.aliases);
     await insert(s.exchangeRates, withSourceId(b.rates));
     await insert(s.loans, withSourceId(b.loans));
+    await insert(s.loanShares, withSourceId(b.loanShares));
     await tx.insert(s.importInfo).values({
       importedAt: now, backupCreated: b.created, format: b.format, appVersion: b.appVersion,
       databaseVersion: b.databaseVersion, counts: b.counts, settings: b.settings,

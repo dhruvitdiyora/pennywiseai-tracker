@@ -1,0 +1,191 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { clampStartDay } from "@/core/cycle";
+import { type LocalDate, type LocalDateTime, endOfDaySeconds, localDateTime, parseDate, startOfDay } from "@/core/dates";
+import { latestBalances, netWorthAccounts } from "@/core/networth";
+import type { BalanceRow } from "@/core/rows";
+import { keyFor } from "@/core/scope";
+import type { Db } from "../db";
+import * as s from "../db/schema";
+import { getImportInfo } from "../import/store";
+
+/** The app's settings the figures follow, with the app's defaults. */
+export interface Settings {
+  countCreditAsExpense: boolean;
+  countLentBorrowed: boolean;
+  unified: boolean;
+  cycleStartDay: number;
+  /** The profile the phone had selected; null = all. */
+  profileId: number | null;
+  baseCurrency: string;
+  displayCurrency: string;
+  /** IgnoredAccountsStore's keys, as stored. */
+  ignored: string[];
+}
+
+export function readSettings(raw: Record<string, unknown>): Settings {
+  const bool = (k: string, d: boolean) => (typeof raw[k] === "boolean" ? (raw[k] as boolean) : d);
+  const str = (k: string) => (typeof raw[k] === "string" && raw[k] !== "" ? (raw[k] as string) : null);
+  const base = str("base_currency") ?? "INR";
+  return {
+    countCreditAsExpense: bool("count_credit_as_expense", false),
+    countLentBorrowed: bool("count_lent_borrowed_in_net_worth", false),
+    unified: bool("unified_currency_mode", false),
+    cycleStartDay: clampStartDay(typeof raw.budget_cycle_start_day === "number" ? raw.budget_cycle_start_day : 1),
+    profileId: typeof raw.selected_profile_id === "number" ? raw.selected_profile_id : null,
+    baseCurrency: base,
+    displayCurrency: str("display_currency") ?? base,
+    ignored: Array.isArray(raw.ignored_accounts) ? (raw.ignored_accounts as unknown[]).filter((k): k is string => typeof k === "string") : [],
+  };
+}
+
+/** What every screen starts from: when the backup was made, and the settings in it. */
+export interface Base {
+  /** When this snapshot was imported: it keys the in-memory copy ([snapshot]). */
+  importedAt: Date;
+  backupCreated: string | null;
+  settings: Settings;
+  /**
+   * The day the figures are "as of": the backup's own date, so "this cycle" is the cycle
+   * the phone showed when the backup was made. With no date in the file, the server's (UTC) today.
+   */
+  today: LocalDate;
+}
+
+export async function loadBase(db: Db, now = new Date()): Promise<Base | null> {
+  const info = await getImportInfo(db);
+  if (!info) return null;
+  return {
+    importedAt: info.importedAt,
+    backupCreated: info.backupCreated,
+    settings: readSettings(info.settings),
+    today: info.backupCreated?.slice(0, 10) ?? now.toISOString().slice(0, 10),
+  };
+}
+
+/** Live (not deleted) transactions. */
+export function liveTransactions(db: Db) {
+  return db.select().from(s.transactions).where(eq(s.transactions.isDeleted, false));
+}
+export type TxRow = Awaited<ReturnType<typeof liveTransactions>>[number];
+/** A live transaction with its time in the fixed-width form ([localDateTime]), for comparing. */
+export type LiveTx = TxRow & { at: LocalDateTime };
+
+/**
+ * The imported snapshot, read once per import and kept in memory. A backup only changes
+ * when the next one is imported, and reading 20,000 rows out of the database each request
+ * is most of a page's time; the copy is keyed by the import's time, so a new import (or a
+ * delete, which leaves no import) is never served from an old copy.
+ */
+export interface Snapshot {
+  /** Newest first (time, then id). */
+  transactions: LiveTx[];
+  splits: (typeof s.transactionSplits.$inferSelect)[];
+  tagsById: Map<number, string[]>;
+  tags: string[];
+  aliasByMerchant: Map<string, string>;
+  balances: BalanceDbRow[];
+  latest: BalanceDbRow[];
+  cards: (typeof s.cards.$inferSelect)[];
+  categories: (typeof s.categories.$inferSelect)[];
+  profiles: (typeof s.profiles.$inferSelect)[];
+  loans: (typeof s.loans.$inferSelect)[];
+  loanShares: (typeof s.loanShares.$inferSelect)[];
+  rates: (typeof s.exchangeRates.$inferSelect)[];
+}
+
+const cache = new WeakMap<Db, { key: number; data: Promise<Snapshot> }>();
+
+async function readSnapshot(db: Db): Promise<Snapshot> {
+  const [rows, splits, tagRows, tags, aliases, balances, cards, categories, profiles, loans, loanShares, rates] = await Promise.all([
+    liveTransactions(db),
+    db.select().from(s.transactionSplits),
+    db.select().from(s.transactionTags),
+    db.select().from(s.tags),
+    db.select().from(s.merchantAliases),
+    db.select().from(s.accountBalances),
+    db.select().from(s.cards),
+    db.select().from(s.categories),
+    db.select().from(s.profiles).orderBy(s.profiles.sortOrder, s.profiles.sourceId),
+    db.select().from(s.loans),
+    db.select().from(s.loanShares),
+    db.select().from(s.exchangeRates),
+  ]);
+  const tagName = new Map(tags.map((t) => [t.sourceId, t.name]));
+  const tagsById = new Map<number, string[]>();
+  for (const r of tagRows) {
+    const name = tagName.get(r.tagId);
+    if (name != null) tagsById.set(r.transactionId, [...(tagsById.get(r.transactionId) ?? []), name]);
+  }
+  const transactions = rows.map((t) => ({ ...t, at: localDateTime(t.dateTime) }))
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.sourceId - a.sourceId));
+  return {
+    transactions, splits, tagsById, tags: [...new Set(tags.map((t) => t.name))].sort((a, b) => a.localeCompare(b)),
+    aliasByMerchant: new Map(aliases.map((a) => [a.merchantName, a.alias])),
+    balances, latest: latestBalances(balances), cards, categories, profiles, loans, loanShares, rates,
+  };
+}
+
+export function snapshot(db: Db, base: Base): Promise<Snapshot> {
+  const key = base.importedAt.getTime();
+  const held = cache.get(db);
+  if (held && held.key === key) return held.data;
+  const data = readSnapshot(db);
+  cache.set(db, { key, data });
+  data.catch(() => { if (cache.get(db)?.data === data) cache.delete(db); });
+  return data;
+}
+
+/** The app's date-range read on live rows: from [from] (00:00) to [to] at 23:59:59. */
+export function inWindow<T extends { at: LocalDateTime }>(rows: readonly T[], from: LocalDate | null, to: LocalDate | null): T[] {
+  if (from == null && to == null) return [...rows];
+  const lo = from == null ? null : startOfDay(from);
+  const hi = to == null ? null : endOfDaySeconds(to);
+  return rows.filter((t) => (lo == null || t.at >= lo) && (hi == null || t.at <= hi));
+}
+
+export type BalanceDbRow = typeof s.accountBalances.$inferSelect;
+
+/** A date from the URL, or null when it isn't one. */
+export function dateParam(v: string | undefined): LocalDate | null {
+  if (!v) return null;
+  try {
+    parseDate(v);
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+export const param = (sp: SearchParams, key: string): string | undefined => {
+  const v = sp[key];
+  const one = Array.isArray(v) ? v[0] : v;
+  return one == null ? undefined : one.slice(0, 200);
+};
+
+/** The `profile` param: "all", a profile id, or the phone's own choice. */
+export function profileParam(sp: SearchParams, settings: Settings, profiles: readonly { sourceId: number }[]): number | null {
+  const p = param(sp, "profile");
+  if (p === "all") return null;
+  const id = Number(p);
+  if (p && Number.isSafeInteger(id) && profiles.some((x) => x.sourceId === id)) return id;
+  if (settings.profileId != null && profiles.some((x) => x.sourceId === settings.profileId)) return settings.profileId;
+  return null;
+}
+
+export interface AccountSummary<T extends BalanceRow = BalanceDbRow> {
+  key: string;
+  label: string;
+  row: T;
+}
+
+/** An account's name as the app shows it: its alias, else bank and last digits. */
+export const accountLabel = (a: { bankName: string; accountLast4: string; alias?: string | null }) =>
+  a.alias?.trim() || (a.accountLast4 === "WALLET" ? a.bankName : `${a.bankName} ••${a.accountLast4}`);
+
+/** Every account once (its newest row), currency resolved, with no scope applied. */
+export function everyAccount(balances: readonly BalanceDbRow[]): AccountSummary[] {
+  return netWorthAccounts(balances, [], null).map((row) => ({ key: keyFor(row.bankName, row.accountLast4), label: accountLabel(row), row }));
+}
+

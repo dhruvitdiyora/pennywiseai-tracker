@@ -38,11 +38,15 @@ export function countedAmount(tx: TransactionRow): Dec {
  * Returns [tx] itself when nothing was cut.
  */
 export function forTotals<T extends TransactionRow>(tx: T): T | null {
+  // The common case, without arithmetic: nothing cut from a positive amount.
+  if (!tx.excludedFromAnalytics && tx.loanId == null && tx.lentSharesTotal == null && !tx.amount.startsWith("-") && !ZERO_TEXT.test(tx.amount)) return tx;
   const counted = countedAmount(tx);
   if (counted.isZero()) return null;
   if (counted.eq(dec(tx.amount))) return tx;
   return { ...tx, amount: counted.toFixed(), loanId: null, loanContribution: null, lentSharesTotal: null };
 }
+
+const ZERO_TEXT = /^0+(\.0+)?$/;
 
 /** Iterable.forTotals. */
 export const allForTotals = <T extends TransactionRow>(rows: Iterable<T>): T[] => {

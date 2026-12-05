@@ -31,6 +31,17 @@ describe("parseBackup", () => {
     expect(b.counts.transaction_tag_cross_refs).toEqual({ stored: 1, skipped: 1 });
   });
 
+  it("keeps a loan share only when its transaction and loan are both there", () => {
+    const loan = { id: 3, direction: "LENT", originalAmount: "40", remainingAmount: "40", status: "ACTIVE" };
+    const share = { transactionId: 1, loanId: 3, amount: "40", createdAt: "2026-01-01T00:00:00" };
+    const b = parseBackup(backup({
+      transactions: [row], loans: [loan],
+      loan_shares: [{ id: 1, ...share }, { id: 2, ...share, transactionId: 9 }, { id: 3, ...share, loanId: 9 }, { id: 1, ...share }, { id: 4, ...share, amount: "x" }],
+    }));
+    expect(b.loanShares).toEqual([{ id: 1, transactionId: 1, loanId: 3, amount: "40" }]);
+    expect(b.counts.loan_shares).toEqual({ stored: 1, skipped: 4 });
+  });
+
   it("reads null or an unknown value as the default where the app does", () => {
     expect(parseBackup(fixture("1.3")).transactions[0]).toMatchObject({ isDeleted: false, budgetImpactType: null });
     expect(parseBackup(backup({ loans: [{ id: 1, direction: "LENT", originalAmount: "1", remainingAmount: "1", status: "ODD" }] })).loans[0]?.status).toBe("ACTIVE");
@@ -99,6 +110,15 @@ describe("importing", () => {
     expect(t.dateTime).toBe("2026-03-31 23:59:59.999999");
   });
 
+  it("stores loan shares, and the next import replaces them", async () => {
+    const loan = { id: 3, direction: "LENT", originalAmount: "40", remainingAmount: "40", status: "ACTIVE" };
+    await upload(backup({ transactions: [row], loans: [loan], loan_shares: [{ id: 5, transactionId: 1, loanId: 3, amount: "12.50" }] }));
+    expect(await db.select().from(schema.loanShares)).toEqual([{ sourceId: 5, transactionId: 1, loanId: 3, amount: "12.50" }]);
+    expect((await getImportInfo(db))!.counts.loan_shares).toEqual({ stored: 1, skipped: 0 });
+    await upload(backup({ transactions: [row] }));
+    expect(await db.select().from(schema.loanShares)).toEqual([]);
+  });
+
   it("replaces the previous import", async () => {
     await upload(backup({ transactions: [row, { ...row, id: 2 }] }));
     await upload(backup({ transactions: [{ ...row, id: 7 }] }));
@@ -140,6 +160,7 @@ describe("importing", () => {
       account_balances: [{ id: 1, bankName: "B", accountLast4: "1", balance: "1", timestamp: "2026-01-01T00:00:00", smsSource: M }],
       cards: [{ id: 1, cardLast4: "1", cardType: "DEBIT", bankName: "B", lastBalanceSource: M, customRewardProgram: M }],
       loans: [{ id: 1, direction: "LENT", originalAmount: "1", remainingAmount: "1", status: "ACTIVE", personName: M, note: M }],
+      loan_shares: [{ id: 1, transactionId: 1, loanId: 1, amount: "1", personName: M, note: M }],
       exchange_rates: [{ id: 1, fromCurrency: "USD", toCurrency: "INR", rate: "1", updatedAt: "2026-01-01T00:00:00", provider: M }],
       ...Object.fromEntries(["unrecognized_sms", "bank_notifications", "chat_messages", "rules", "rule_applications", "merchant_mappings", "subscriptions", "people", "goals", "budgets", "loan_events", "reward_hints", M].map((k) => [k, [{ id: 1, body: M }]])),
     }, {

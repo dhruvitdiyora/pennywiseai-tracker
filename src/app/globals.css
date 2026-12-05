@@ -5,17 +5,25 @@
   color-scheme: light dark;
   --page: #e2e2e9; --card: #f9f9ff; --high: #e8e7ee; --text: #1c1b1f; --muted: #45464f;
   --line: #c5c6d0; --primary: #1565c0; --on-primary: #ffffff; --error: #ba1a1a;
+  /* Money kinds (Color.kt's semantic pairs). */
+  --income: #1b6e2a; --expense: #b42318; --credit: #a3410a; --transfer: #5b45b0;
+  --neutral: #5f6368; --investment: #00695c; --loan: #2f55a4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #111318; --card: #1e1f25; --high: #282a2f; --text: #e6e1e5; --muted: #c5c6d0;
     --line: #44464f; --primary: #90caf9; --on-primary: #003258; --error: #ffb4ab;
+    --income: #81c784; --expense: #ff8a80; --credit: #ff9e64; --transfer: #b7a6f5;
+    --neutral: #b0b3ba; --investment: #5cc5ba; --loan: #8fb0ff;
   }
 }
 @theme inline {
   --color-page: var(--page); --color-card: var(--card); --color-high: var(--high);
   --color-text: var(--text); --color-muted: var(--muted); --color-line: var(--line);
   --color-primary: var(--primary); --color-on-primary: var(--on-primary); --color-error: var(--error);
+  --color-income: var(--income); --color-expense: var(--expense); --color-credit: var(--credit);
+  --color-transfer: var(--transfer); --color-neutral: var(--neutral); --color-investment: var(--investment);
+  --color-loan: var(--loan);
   --font-sans: system-ui, "Segoe UI", sans-serif;
 }
 body { background: var(--page); color: var(--text); font-family: var(--font-sans); }

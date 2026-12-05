@@ -9,7 +9,7 @@ const LABELS: Record<string, string> = {
   transactions: "Transactions", transaction_splits: "Category splits", transaction_groups: "Groups",
   categories: "Categories", tags: "Tags", transaction_tag_cross_refs: "Tagged transactions",
   account_balances: "Account balances", cards: "Cards", profiles: "Profiles",
-  merchant_aliases: "Merchant names", exchange_rates: "Exchange rates", loans: "Loans",
+  merchant_aliases: "Merchant names", exchange_rates: "Exchange rates", loans: "Loans", loan_shares: "Shares lent",
 };
 
 export default async function ImportPage() {

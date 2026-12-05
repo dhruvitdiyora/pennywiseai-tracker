@@ -221,3 +221,11 @@ export const loans = pgTable("loans", {
   status: text().notNull(),
   settledAt: local("settled_at"),
 });
+
+// A split bill's share lent to someone: finds a loan's first row when it has no linked one.
+export const loanShares = pgTable("loan_shares", {
+  sourceId: sourceId().primaryKey(),
+  transactionId: ref("transaction_id").notNull(),
+  loanId: ref("loan_id").notNull(),
+  amount: numeric().notNull(),
+});

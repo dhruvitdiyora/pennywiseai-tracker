@@ -9,8 +9,8 @@
  *   `getLentLoansSettledInPeriod`), as functions of the rows.
  *
  * A loan whose first row is a split bill's share is found through the backup's
- * `loan_shares`, which the server doesn't store yet: pass them as [LoanShareRow]s, or
- * such a loan has no source row and is skipped, as the app skips one with no live row.
+ * `loan_shares`: pass them as [LoanShareRow]s, or such a loan has no source row and is
+ * skipped, as the app skips one with no live row.
  */
 import { type LocalDate, endOfDay, localDateTime, startOfDay } from "./dates";
 import { type Dec, ZERO, atLeastZero, dec } from "./decimal";
