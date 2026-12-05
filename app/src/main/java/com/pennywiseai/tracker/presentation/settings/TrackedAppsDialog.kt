@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,7 +164,7 @@ fun TrackedAppsDialog(
                                 modifier = Modifier
                                     .animateItem()
                                     .fillMaxWidth()
-                                    .clickable(role = Role.Checkbox) { viewModel.setTracked(app.packageName, !checked) }
+                                    .toggleable(value = checked, role = Role.Checkbox) { viewModel.setTracked(app.packageName, it) }
                             ) {
                                 Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(Spacing.sm))
                                 app.icon?.let {

@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
@@ -296,6 +297,7 @@ fun CurrencyFormatsSettingsScreen(
                                 .fillMaxWidth()
                                 .selectable(
                                     selected = currency == displayCurrency,
+                                    role = Role.RadioButton,
                                     onClick = {
                                         settingsViewModel.setDisplayCurrency(currency)
                                         showDisplayCurrencyDialog = false
@@ -306,10 +308,7 @@ fun CurrencyFormatsSettingsScreen(
                         ) {
                             RadioButton(
                                 selected = currency == displayCurrency,
-                                onClick = {
-                                    settingsViewModel.setDisplayCurrency(currency)
-                                    showDisplayCurrencyDialog = false
-                                }
+                                onClick = null
                             )
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
@@ -342,11 +341,11 @@ fun CurrencyFormatsSettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .selectable(selected = style == dateFormatStyle, onClick = choose)
+                                .selectable(selected = style == dateFormatStyle, role = Role.RadioButton, onClick = choose)
                                 .padding(vertical = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(selected = style == dateFormatStyle, onClick = choose)
+                            RadioButton(selected = style == dateFormatStyle, onClick = null)
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Column {
                                 Text(
@@ -384,6 +383,7 @@ fun CurrencyFormatsSettingsScreen(
                                 .fillMaxWidth()
                                 .selectable(
                                     selected = style == numberFormatStyle,
+                                    role = Role.RadioButton,
                                     onClick = {
                                         settingsViewModel.updateNumberFormatStyle(style)
                                         showNumberFormatDialog = false
@@ -394,10 +394,7 @@ fun CurrencyFormatsSettingsScreen(
                         ) {
                             RadioButton(
                                 selected = style == numberFormatStyle,
-                                onClick = {
-                                    settingsViewModel.updateNumberFormatStyle(style)
-                                    showNumberFormatDialog = false
-                                }
+                                onClick = null
                             )
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Column {
@@ -444,6 +441,7 @@ fun CurrencyFormatsSettingsScreen(
                                 .fillMaxWidth()
                                 .selectable(
                                     selected = day == budgetCycleStartDay,
+                                    role = Role.RadioButton,
                                     onClick = {
                                         settingsViewModel.updateBudgetCycleStartDay(day)
                                         showBudgetCycleDialog = false
@@ -454,10 +452,7 @@ fun CurrencyFormatsSettingsScreen(
                         ) {
                             RadioButton(
                                 selected = day == budgetCycleStartDay,
-                                onClick = {
-                                    settingsViewModel.updateBudgetCycleStartDay(day)
-                                    showBudgetCycleDialog = false
-                                }
+                                onClick = null
                             )
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
@@ -665,7 +660,7 @@ fun PrivacySecuritySettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .selectable(selected = appLockUiState.timeoutMinutes == minutes, role = Role.RadioButton) {
                                     appLockViewModel.setTimeoutMinutes(minutes)
                                     showTimeoutDialog = false
                                 }
@@ -674,10 +669,7 @@ fun PrivacySecuritySettingsScreen(
                         ) {
                             RadioButton(
                                 selected = appLockUiState.timeoutMinutes == minutes,
-                                onClick = {
-                                    appLockViewModel.setTimeoutMinutes(minutes)
-                                    showTimeoutDialog = false
-                                }
+                                onClick = null
                             )
                             Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
@@ -843,10 +835,15 @@ fun BackupImportSettingsScreen(
 
                     val options = listOf(-1, -2) + listOf(1, 2, 3, 6, 12, 24)
                     options.forEach { months ->
+                        val isSelected = when (months) {
+                            -1 -> smsScanAllTime
+                            -2 -> smsScanUseCustomDate && !smsScanAllTime
+                            else -> smsScanMonths == months && !smsScanAllTime && !smsScanUseCustomDate
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .selectable(selected = isSelected, role = Role.RadioButton) {
                                     when (months) {
                                         -1 -> {
                                             settingsViewModel.updateSmsScanAllTime(true)
@@ -866,30 +863,9 @@ fun BackupImportSettingsScreen(
                                 .padding(vertical = Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val isSelected = when (months) {
-                                -1 -> smsScanAllTime
-                                -2 -> smsScanUseCustomDate && !smsScanAllTime
-                                else -> smsScanMonths == months && !smsScanAllTime && !smsScanUseCustomDate
-                            }
                             RadioButton(
                                 selected = isSelected,
-                                onClick = {
-                                    when (months) {
-                                        -1 -> {
-                                            settingsViewModel.updateSmsScanAllTime(true)
-                                            showSmsScanDialog = false
-                                        }
-                                        -2 -> {
-                                            showSmsScanDialog = false
-                                            showSmsScanDatePicker = true
-                                        }
-                                        else -> {
-                                            settingsViewModel.updateSmsScanMonths(months)
-                                            settingsViewModel.updateSmsScanAllTime(false)
-                                            showSmsScanDialog = false
-                                        }
-                                    }
-                                }
+                                onClick = null
                             )
                             Spacer(modifier = Modifier.width(Spacing.md))
                             Text(
