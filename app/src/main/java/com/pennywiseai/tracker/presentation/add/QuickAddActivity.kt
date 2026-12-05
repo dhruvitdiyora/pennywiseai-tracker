@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +71,8 @@ import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.VoiceEntry
+import com.pennywiseai.tracker.data.model.MerchantSuggestion
+import com.pennywiseai.tracker.data.model.MerchantSuggestions
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
@@ -109,7 +112,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -388,6 +393,24 @@ class QuickAddActivity : FragmentActivity() {
         // Saveable: a rotation, the dark theme or a font size change recreates the sheet.
         var amountText by rememberSaveable { mutableStateOf(heard?.amount?.stripTrailingZeros()?.toPlainString().orEmpty()) }
         var where by rememberSaveable { mutableStateOf(heard?.merchant.orEmpty()) }
+        // What was last typed into "where"; a picked suggestion clears it, hiding the row (as Add does).
+        var whereQuery by remember { mutableStateOf("") }
+        val merchantSuggestions by produceState(emptyList<MerchantSuggestion>(), whereQuery) {
+            value = if (whereQuery.isBlank()) {
+                emptyList()
+            } else {
+                delay(MerchantSuggestions.DEBOUNCE_MS)
+                try {
+                    transactionRepository.suggestMerchants(whereQuery, setup.profileId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Only a hint: the sheet works without it.
+                    Log.w(TAG, "Merchant suggestions failed", e)
+                    emptyList()
+                }
+            }
+        }
         var category by rememberSaveable { mutableStateOf(heard?.category) }
         var income by rememberSaveable { mutableStateOf(heard?.type == TransactionType.INCOME) }
         val currency by rememberSaveable { mutableStateOf(heard?.currency ?: setup.baseCurrency) }
@@ -429,7 +452,14 @@ class QuickAddActivity : FragmentActivity() {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(if (income) R.string.quick_add_title_income else R.string.quick_add_title),
+                    // "Cash spend" only while the money is cash; a picked bank account isn't.
+                    text = stringResource(
+                        when {
+                            account != null && !isCash(account) -> R.string.txn_list_add_transaction
+                            income -> R.string.quick_add_title_income
+                            else -> R.string.quick_add_title
+                        }
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f)
                 )
@@ -560,7 +590,10 @@ class QuickAddActivity : FragmentActivity() {
                 )
                 TextField(
                     value = where,
-                    onValueChange = { where = it },
+                    onValueChange = {
+                        where = it
+                        whereQuery = it
+                    },
                     placeholder = { Text(stringResource(R.string.quick_add_where_hint)) },
                     leadingIcon = { Icon(Iconax.Shop, contentDescription = null) },
                     singleLine = true,
@@ -571,6 +604,10 @@ class QuickAddActivity : FragmentActivity() {
                         .fillMaxWidth()
                         .addGlassField(whereShape)
                 )
+            }
+            MerchantSuggestionRow(merchantSuggestions) { picked ->
+                where = picked.merchantName
+                whereQuery = ""
             }
             if (showCalculator) {
                 AmountCalculatorSheet(
@@ -792,7 +829,7 @@ class QuickAddActivity : FragmentActivity() {
         internal fun defaultAccount(accounts: List<AccountBalanceEntity>): AccountBalanceEntity? =
             accounts.firstOrNull(::isCash)
 
-        private fun isCash(account: AccountBalanceEntity) = account.accountType.equals(CASH, ignoreCase = true)
+        internal fun isCash(account: AccountBalanceEntity) = account.accountType.equals(CASH, ignoreCase = true)
 
         private fun keyOf(account: AccountBalanceEntity) = "${account.bankName}_${account.accountLast4}"
 
