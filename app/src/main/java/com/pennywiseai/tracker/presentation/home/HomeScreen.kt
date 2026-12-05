@@ -365,11 +365,12 @@ fun HomeScreen(
         (activity as? ComponentActivity)?.let { viewModel.checkForInAppReview(it) }
     }
 
-    // A new day moves the forecast and Safe to spend on, even with no data change.
-    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+    // A new day (on resume, or at midnight while Home stays open) moves the forecast and
+    // Safe to spend on, even with no data change.
+    val day = com.pennywiseai.tracker.presentation.common.rememberToday()
+    LaunchedEffect(day) {
         viewModel.refreshDate()
         insightsViewModel.refreshDate()
-        onPauseOrDispose { }
     }
 
     // Refresh hidden accounts whenever this screen becomes visible

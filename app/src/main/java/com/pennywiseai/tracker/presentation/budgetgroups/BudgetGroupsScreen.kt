@@ -61,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.presentation.plan.PlanHost
@@ -147,11 +146,10 @@ fun BudgetGroupsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val underBudgetState by viewModel.underBudget.collectAsState()
     val celebrate by viewModel.celebrate.collectAsState()
-    // A new day moves days left on, as Home does.
-    LifecycleResumeEffect(Unit) {
-        viewModel.refreshDate()
-        onPauseOrDispose { }
-    }
+    // A new day (on resume, or at midnight while open) moves days left on, as Home does,
+    // and ends the under-budget card's week on time.
+    val day = com.pennywiseai.tracker.presentation.common.rememberToday()
+    LaunchedEffect(day) { viewModel.refreshDate() }
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
