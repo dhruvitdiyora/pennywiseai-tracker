@@ -42,11 +42,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -314,6 +316,18 @@ private fun OnboardingBottomBar(
             .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
+        // Finish waits for a main account: say so, and that Skip is the other way out (upstream).
+        if (uiState.currentStep == OnBoardingStep.ACCOUNT_SETUP &&
+            uiState.accounts.isNotEmpty() && uiState.selectedAccountKey == null
+        ) {
+            Text(
+                text = stringResource(R.string.onboarding_pick_account_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (primary != null) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
