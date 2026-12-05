@@ -603,6 +603,12 @@ private val GENERIC_CATEGORIES = setOf("others", "other", "uncategorized")
 private val BUCKET_CATEGORIES = GENERIC_CATEGORIES + "subscriptions"
 
 /**
+ * Built-ins only income lands in: a plan's name never names one. "Freelance" shares the
+ * laptop with "cloud", "software" and "internet", which would draw a storage plan as Freelance.
+ */
+private val INCOME_ONLY_CATEGORIES = setOf("salary", "income", "freelance")
+
+/**
  * A subscription's avatar: the brand logo or its category's illustration when
  * either is known, else the merchant's identity initials, never the generic
  * "Others" shapes glyph that made every unknown plan look the same.
@@ -624,7 +630,7 @@ internal fun SubscriptionAvatar(
         if (effective.lowercase() in BUCKET_CATEGORIES) {
             CategoryIcons.keywordKeyFor(merchantName)?.let { key ->
                 CategoryIcons.builtinKeys.entries.firstOrNull { it.value == key }?.key
-            }?.takeIf { it.lowercase() !in BUCKET_CATEGORIES } ?: category
+            }?.takeIf { it.lowercase() !in BUCKET_CATEGORIES && it.lowercase() !in INCOME_ONLY_CATEGORIES } ?: category
         } else {
             category
         }
