@@ -155,7 +155,8 @@ fun NoticeCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = Spacing.xs, bottom = Spacing.xs),
+                    // The card's own padding: a filled action mustn't sit on the card's corner.
+                    .padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.smd),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

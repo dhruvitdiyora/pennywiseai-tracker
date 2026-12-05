@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.presentation.plan
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +43,7 @@ import com.pennywiseai.tracker.presentation.settings.SettingsSearchResults
 import com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen
 import com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsUiState
 import com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsViewModel
+import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
 import com.pennywiseai.tracker.utils.Money
 import io.mockk.every
@@ -150,14 +152,14 @@ class PlanScreenVisualTest {
     }
 
     @Composable
-    private fun UnderBudget() = androidx.compose.foundation.layout.Column {
+    private fun UnderBudget() = androidx.compose.foundation.layout.Column(Modifier.padding(Dimensions.Padding.content)) {
         MonthUnderBudgetCard(
             MonthUnderBudget(LocalDate.of(2025, 10, 1), LocalDate.of(2025, 10, 31), "INR"), onDismiss = {},
         )
     }
 
     @Composable
-    private fun Guess() = androidx.compose.foundation.layout.Column { WeeklyGuessCard(
+    private fun Guess() = androidx.compose.foundation.layout.Column(Modifier.padding(Dimensions.Padding.content)) { WeeklyGuessCard(
         WeeklyGuessQuestion(
             weekStart = monday, weekEnd = monday.plusDays(6), category = "Food & Dining", currency = "INR",
             actual = BigDecimal("1800"), max = BigDecimal("4000"), step = BigDecimal("50"), chips = emptyList(),
