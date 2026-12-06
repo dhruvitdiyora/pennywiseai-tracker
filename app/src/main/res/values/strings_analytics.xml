@@ -493,4 +493,11 @@
     <string name="analytics_change_more_so_far">%1$d%% more than this point in %2$s</string>
     <string name="analytics_change_same_so_far">Same as this point in %1$s</string>
     <string name="category_edit_icon_label">Icon (emoji, optional)</string>
+    <string name="insights_category_share_label">Share</string>
+    <string name="insights_category_share_value">%1$d%%</string>
+    <string name="insights_category_count_label">Transactions</string>
+    <string name="insights_category_average_label">Average</string>
+    <string name="insights_category_top_merchants">Top merchants</string>
+    <string name="insights_category_see_transactions">See transactions</string>
+    <string name="insights_category_focus">Show only this category here</string>
 </resources>

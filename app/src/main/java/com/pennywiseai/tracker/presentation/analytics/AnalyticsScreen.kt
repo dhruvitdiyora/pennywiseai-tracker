@@ -78,6 +78,13 @@ import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
+import com.pennywiseai.tracker.ui.icons.iconax.User
+import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.ui.components.ActiveFiltersRow
+import com.pennywiseai.tracker.ui.components.ActiveFilter
 import com.pennywiseai.tracker.ui.icons.iconax.Menu
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Shop
@@ -139,6 +146,8 @@ fun AnalyticsScreen(
     val tagOptions by viewModel.tagOptions.collectAsStateWithLifecycle()
     val groupBy by viewModel.groupBy.collectAsStateWithLifecycle()
     var showDateRangePicker by rememberSaveable { mutableStateOf(false) }
+    // The category whose detail sheet is open (upstream #1554), by name so it survives rotation.
+    var openCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var categoryViewType by rememberSaveable { mutableStateOf(CategoryViewType.CHART) }
     var tagViewType by rememberSaveable { mutableStateOf(CategoryViewType.CHART) }
     var showChartTypeSelector by remember { mutableStateOf(false) }
@@ -206,6 +215,72 @@ fun AnalyticsScreen(
         accountFilter != null,
         tagFilter != null,
     ).count { it }
+
+    val resetAnalyticsFilters: () -> Unit = {
+        viewModel.selectPeriod(TimePeriod.THIS_MONTH)
+        if (customDateRange != null) viewModel.clearCustomDateRange()
+        viewModel.resetTransactionTypeFilter()
+        viewModel.clearCategoryFilter()
+        viewModel.setAccountFilter(null)
+        viewModel.setTagFilter(null)
+        if (!isUnifiedMode && primaryVisibleCurrency.isNotBlank()) {
+            viewModel.selectCurrency(primaryVisibleCurrency)
+        }
+        showTypeMenu = false
+        showCurrencyMenu = false
+        showCategoryMenu = false
+        showAccountMenu = false
+        showTagMenu = false
+    }
+    // The filters "More Filters" holds, each a removable chip while it is folded.
+    val activeAnalyticsFilters = buildList {
+        if (transactionTypeFilter != defaultTypeFilter) {
+            add(
+                ActiveFilter("type", transactionTypeFilter.shortLabel(), transactionTypeFilter.filterIcon()) {
+                    viewModel.resetTransactionTypeFilter()
+                }
+            )
+        }
+        categoryFilter?.let { category ->
+            add(
+                ActiveFilter("category", categoryLabel(category), Iconax.Category2, category = category) {
+                    viewModel.clearCategoryFilter()
+                }
+            )
+        }
+        if (selectedProfileId != null) {
+            val name = profiles.firstOrNull { it.id == selectedProfileId }?.displayName()
+                ?: stringResource(R.string.txn_list_filter_profile)
+            add(
+                ActiveFilter("profile", name, Iconax.User, kind = stringResource(R.string.txn_list_filter_profile)) {
+                    viewModel.selectProfile(null)
+                }
+            )
+        }
+        if (accountFilter != null) {
+            val label = accountOptions.firstOrNull { it.key == accountFilter }?.label
+                ?: stringResource(R.string.txn_list_filter_account)
+            add(
+                ActiveFilter("account", label, Iconax.Wallet3, kind = stringResource(R.string.txn_list_filter_account)) {
+                    viewModel.setAccountFilter(null)
+                }
+            )
+        }
+        tagFilter?.let { tag ->
+            add(
+                ActiveFilter("tag", tag, Iconax.Tag, kind = stringResource(R.string.txn_list_filter_tag)) {
+                    viewModel.setTagFilter(null)
+                }
+            )
+        }
+        if (hasCurrencyFilter) {
+            add(
+                ActiveFilter("currency", selectedCurrency, Iconax.WalletMoney) {
+                    viewModel.selectCurrency(primaryVisibleCurrency)
+                }
+            )
+        }
+    }
 
     // Scroll behaviors for collapsible TopAppBar
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
@@ -365,22 +440,20 @@ fun AnalyticsScreen(
                                 viewModel.setTagFilter(tag)
                                 showTagMenu = false
                             },
-                            onResetFilters = {
-                                viewModel.selectPeriod(TimePeriod.THIS_MONTH)
-                                if (customDateRange != null) viewModel.clearCustomDateRange()
-                                viewModel.resetTransactionTypeFilter()
-                                viewModel.clearCategoryFilter()
-                                viewModel.setAccountFilter(null)
-                                viewModel.setTagFilter(null)
-                                if (!isUnifiedMode && primaryVisibleCurrency.isNotBlank()) {
-                                    viewModel.selectCurrency(primaryVisibleCurrency)
-                                }
-                                showTypeMenu = false
-                                showCurrencyMenu = false
-                                showCategoryMenu = false
-                                showAccountMenu = false
-                                showTagMenu = false
-                            }
+                            onResetFilters = resetAnalyticsFilters
+                        )
+                    }
+                    // What's in force while the filters are folded away: each removable on
+                    // its own, or all at once (upstream #1592).
+                    AnimatedVisibility(
+                        visible = !showMoreFilters && activeAnalyticsFilters.isNotEmpty(),
+                        enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
+                    ) {
+                        ActiveFiltersRow(
+                            filters = activeAnalyticsFilters,
+                            onClearAll = resetAnalyticsFilters,
+                            modifier = Modifier.padding(top = Spacing.xs)
                         )
                     }
                 }
@@ -579,6 +652,7 @@ fun AnalyticsScreen(
                                     CategoryPieChart(
                                         categories = uiState.categoryBreakdown,
                                         currency = selectedCurrency,
+                                        // The donut's own button says "View transactions": it opens them.
                                         onCategoryClick = { category ->
                                             drillDown(TransactionsDrillDown(category = category.name))
                                         }
@@ -587,9 +661,7 @@ fun AnalyticsScreen(
                                 CategoryViewType.LIST -> CategoryBreakdownCard(
                                     categories = uiState.categoryBreakdown,
                                     currency = selectedCurrency,
-                                    onCategoryClick = { category ->
-                                        drillDown(TransactionsDrillDown(category = category.name))
-                                    }
+                                    onCategoryClick = { category -> openCategory = category.name }
                                 )
                             }
                         }
@@ -788,6 +860,37 @@ fun AnalyticsScreen(
             initialStartDate = customDateRange?.first,
             initialEndDate = customDateRange?.second
         )
+    }
+
+    openCategory?.let { name ->
+        val category = uiState.categoryBreakdown.firstOrNull { it.name == name }
+        if (category == null) {
+            // Gone from the breakdown (another period or filter): nothing left to detail.
+            if (!uiState.isLoading) LaunchedEffect(name) { openCategory = null }
+        } else {
+            CategoryDetailSheet(
+                category = category,
+                currency = selectedCurrency,
+                onMerchantClick = { merchant ->
+                    openCategory = null
+                    drillDown(TransactionsDrillDown(category = name, merchant = merchant))
+                },
+                onSeeTransactions = {
+                    openCategory = null
+                    drillDown(TransactionsDrillDown(category = name))
+                },
+                // Narrow the whole page to it, unless a category filter is already on.
+                onFocus = if (categoryFilter == null) {
+                    {
+                        openCategory = null
+                        viewModel.setCategoryFilter(name)
+                    }
+                } else {
+                    null
+                },
+                onDismiss = { openCategory = null }
+            )
+        }
     }
 }
 
