@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.ui.components.cards
 
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import androidx.compose.foundation.layout.defaultMinSize
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,13 +71,15 @@ fun CashFlowCard(
     onToggleBalanceVisibility: () -> Unit,
     modifier: Modifier = Modifier,
     blurEffects: Boolean = false,
-    hazeState: HazeState? = null
+    hazeState: HazeState? = null,
+    /** A chip opens its rows (upstream #1500); not while amounts are hidden, when the card reveals them. */
+    onOpenChannel: ((TransactionTypeFilter) -> Unit)? = null
 ) {
     val channels = remember(creditCardSpend, investments, transfers) {
         listOf(
-            ChannelSlot(R.string.cash_flow_credit, creditCardSpend),
-            ChannelSlot(R.string.cash_flow_invested, investments),
-            ChannelSlot(R.string.cash_flow_transferred, transfers)
+            ChannelSlot(R.string.cash_flow_credit, creditCardSpend, TransactionTypeFilter.CREDIT),
+            ChannelSlot(R.string.cash_flow_invested, investments, TransactionTypeFilter.INVESTMENT),
+            ChannelSlot(R.string.cash_flow_transferred, transfers, TransactionTypeFilter.TRANSFER)
         ).filter { it.amount.signum() != 0 }
     }
     if (channels.isEmpty()) return
@@ -122,7 +127,8 @@ fun CashFlowCard(
                     amount = ch.amount,
                     currency = currency,
                     dotColor = dotColor,
-                    isHidden = isBalanceHidden
+                    isHidden = isBalanceHidden,
+                    onClick = onOpenChannel?.takeIf { !isBalanceHidden }?.let { open -> { open(ch.type) } }
                 )
             }
         }
@@ -135,13 +141,10 @@ private fun ChannelChip(
     amount: BigDecimal,
     currency: String,
     dotColor: Color,
-    isHidden: Boolean
+    isHidden: Boolean,
+    onClick: (() -> Unit)? = null
 ) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface
-    ) {
+    val chip: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -168,6 +171,24 @@ private fun ChannelChip(
             )
         }
     }
+    if (onClick == null) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            content = chip
+        )
+    } else {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.defaultMinSize(minHeight = Dimensions.Component.minTouchTarget),
+        ) {
+            Box(contentAlignment = Alignment.Center) { chip() }
+        }
+    }
 }
 
-private data class ChannelSlot(@StringRes val label: Int, val amount: BigDecimal)
+private data class ChannelSlot(@StringRes val label: Int, val amount: BigDecimal, val type: TransactionTypeFilter)

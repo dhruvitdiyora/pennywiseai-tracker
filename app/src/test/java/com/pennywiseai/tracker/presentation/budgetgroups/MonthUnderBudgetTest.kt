@@ -162,10 +162,12 @@ class MonthUnderBudgetTest {
 
     @Test
     fun `a late under-budget card shifts the focused budget down by one`() {
-        val others = listOf(7L, 8L)
-        assertEquals(2, budgetFocusIndex(7L, hasGoals = true, hasWin = false, heroId = null, otherIds = others))
-        assertEquals(3, budgetFocusIndex(7L, hasGoals = true, hasWin = true, heroId = null, otherIds = others))
-        assertEquals(2, budgetFocusIndex(7L, hasGoals = false, hasWin = true, heroId = 7L, otherIds = listOf(8L)))
+        val ids = listOf(7L, 8L)
+        assertEquals(3, budgetFocusIndex(7L, hasBudgetsTitle = true, hasWin = false, budgetIds = ids))
+        assertEquals(4, budgetFocusIndex(7L, hasBudgetsTitle = true, hasWin = true, budgetIds = ids))
+        // In Plan there's no "Budgets" title above the month.
+        assertEquals(4, budgetFocusIndex(8L, hasBudgetsTitle = false, hasWin = true, budgetIds = ids))
+        assertNull(budgetFocusIndex(9L, hasBudgetsTitle = false, hasWin = false, budgetIds = ids))
     }
 
     @Test

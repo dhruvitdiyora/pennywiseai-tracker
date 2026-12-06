@@ -102,22 +102,22 @@ private fun BudgetGroupSpending.held(): Boolean =
 data class UnderBudgetCardState(val win: MonthUnderBudget? = null, val ready: Boolean = false)
 
 /**
- * Index of [focusBudgetId] in the Budgets lazy list. Keys match that list: goals, the
- * under-budget card, the month selector, then the hero and the other budgets.
+ * Index of [focusBudgetId] in the Budgets lazy list. Keys match our list: the header
+ * (Plan's switch or the goals), the "Budgets" title off Plan, the under-budget card,
+ * the month selector, then the budgets in order.
  */
 internal fun budgetFocusIndex(
     focusBudgetId: Long,
-    hasGoals: Boolean,
+    hasBudgetsTitle: Boolean,
     hasWin: Boolean,
-    heroId: Long?,
-    otherIds: List<Long>,
+    budgetIds: List<Long>,
 ): Int? {
-    val keys = ArrayList<Any>(otherIds.size + 3)
-    if (hasGoals) keys.add("goals")
+    val keys = ArrayList<Any>(budgetIds.size + 4)
+    keys.add("header")
+    if (hasBudgetsTitle) keys.add("budgets_header")
     if (hasWin) keys.add("under-budget")
     keys.add("month")
-    if (heroId != null) keys.add(heroId)
-    keys.addAll(otherIds)
+    keys.addAll(budgetIds)
     return keys.indexOf(focusBudgetId).takeIf { it >= 0 }
 }
 

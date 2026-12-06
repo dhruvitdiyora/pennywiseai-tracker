@@ -39,7 +39,8 @@ import kotlin.math.absoluteValue
 @Composable
 fun BudgetCarousel(
     summary: BudgetOverallSummary,
-    onClick: () -> Unit = {},
+    /** A card opens its own budget (upstream #1500), by the budget's id. */
+    onClick: (budgetId: Long) -> Unit = {},
     onCreateBudget: () -> Unit = {},
     modifier: Modifier = Modifier,
     blurEffects: Boolean = false,
@@ -97,7 +98,7 @@ fun BudgetCarousel(
         BudgetCard(
             groupSpending = groups.first(),
             currency = summary.currency,
-            onClick = onClick,
+            onClick = { onClick(groups.first().group.budget.id) },
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimensions.Padding.content),
@@ -123,7 +124,7 @@ fun BudgetCarousel(
                 BudgetCard(
                     groupSpending = groups[page],
                     currency = summary.currency,
-                    onClick = onClick,
+                    onClick = { onClick(groups[page].group.budget.id) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {

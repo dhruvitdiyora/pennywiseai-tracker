@@ -40,6 +40,9 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -128,6 +131,8 @@ fun BudgetGroupsScreen(
     onNavigateToGoalEdit: (Long) -> Unit = {},
     onNavigateToExchangeRates: () -> Unit = {},
     createGoalOnOpen: Boolean = false,
+    /** The budget a Home row was tapped on: scrolled to and its breakdown opened, once. */
+    focusBudgetId: Long? = null,
     /** Set when this is Plan's Budgets section: Plan's title and switch, and Goals are a section of their own. */
     planHost: PlanHost? = null,
 ) {
@@ -262,6 +267,8 @@ fun BudgetGroupsScreen(
                 uiState = uiState,
                 header = header,
                 underBudget = underBudgetState.win,
+                underBudgetReady = underBudgetState.ready,
+                focusBudgetId = focusBudgetId,
                 onUnderBudgetShown = viewModel::onUnderBudgetShown,
                 onDismissUnderBudget = viewModel::dismissUnderBudget,
                 inPlan = planHost != null,
@@ -415,6 +422,9 @@ internal fun EmptyBudgetState(
     }
 }
 
+/** About a second of frames to follow a focused budget while its breakdown opens. */
+private const val FOCUS_SETTLE_FRAMES = 60
+
 /** Keeps the centred explanation from wrapping into an awkward wide block. */
 private val EMPTY_STATE_TEXT_MAX_WIDTH = 280.dp
 
@@ -427,6 +437,8 @@ private fun BudgetGroupsContent(
     header: @Composable () -> Unit = {},
     inPlan: Boolean = false,
     underBudget: MonthUnderBudget? = null,
+    underBudgetReady: Boolean = true,
+    focusBudgetId: Long? = null,
     onUnderBudgetShown: (MonthUnderBudget) -> Unit = {},
     onDismissUnderBudget: (MonthUnderBudget) -> Unit = {},
     onPreviousMonth: () -> Unit,
@@ -458,6 +470,38 @@ private fun BudgetGroupsContent(
     }
 
     val lazyListState = listState
+
+    // Opened on one budget (a Home row): scroll to it and open its breakdown, once the list
+    // is in. Saveable, so a rotation or a refreshed list doesn't do it again (upstream #1500).
+    var focusPending by rememberSaveable { mutableStateOf(focusBudgetId != null) }
+    var expandBudgetId by remember { mutableStateOf<Long?>(null) }
+    val win = underBudget?.takeIf { isCurrentMonth }
+    // The win card is an optional header: wait for its decision, so a late card can't
+    // shift the deep link onto the row above.
+    val headerSettled = !isCurrentMonth || underBudgetReady
+    LaunchedEffect(headerSettled, win != null, summary.groups.size) {
+        if (!focusPending || !headerSettled || focusBudgetId == null) return@LaunchedEffect
+        val index = budgetFocusIndex(
+            focusBudgetId = focusBudgetId,
+            hasBudgetsTitle = !inPlan,
+            hasWin = win != null,
+            budgetIds = summary.groups.map { it.group.budget.id },
+        ) ?: run {
+            focusPending = false
+            return@LaunchedEffect
+        }
+        expandBudgetId = focusBudgetId
+        snapshotFlow { lazyListState.layoutInfo }.first { info -> info.totalItemsCount > index }
+        // Near the end the list can't put it at the top until its breakdown has opened,
+        // so follow it for about a second while it animates in.
+        for (frame in 0 until FOCUS_SETTLE_FRAMES) {
+            lazyListState.scrollToItem(index)
+            if (lazyListState.firstVisibleItemIndex == index && expandBudgetId == null) break
+            withFrameNanos { }
+        }
+        // Spent only once it's on screen, so a rotation midway still lands on it.
+        focusPending = false
+    }
     LazyColumn(
         state = lazyListState,
         modifier = modifier.fillMaxSize().overScrollVertical(),
@@ -488,7 +532,7 @@ private fun BudgetGroupsContent(
         }
 
         // Month Selector
-        item {
+        item(key = "month") {
             val visible = remember { mutableStateOf(hasAnimated) }
             LaunchedEffect(Unit) {
                 if (!hasAnimated) { delay(0); visible.value = true }
@@ -542,6 +586,8 @@ private fun BudgetGroupsContent(
                     onViewDetails = { onNavigateToDetail(groupSpending.group.budget.id) },
                     onCategoryClick = { onCategoryClick(groupSpending, it) },
                     onAddRate = onAddRate,
+                    focused = groupSpending.group.budget.id == expandBudgetId,
+                    onFocusShown = { expandBudgetId = null },
                     modifier = Modifier.animateItem()
                 )
             }
@@ -644,10 +690,19 @@ internal fun BudgetOverviewCard(
     onViewDetails: () -> Unit,
     onCategoryClick: (String) -> Unit,
     onAddRate: () -> Unit = {},
+    focused: Boolean = false,
+    onFocusShown: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val budget = groupSpending.group.budget
     var expanded by remember { mutableStateOf(false) }
+    // The budget Budgets was opened on: its breakdown opens as it comes into view, once.
+    LaunchedEffect(focused) {
+        if (focused) {
+            expanded = true
+            onFocusShown()
+        }
+    }
     val hasBreakdown = groupSpending.categorySpending.isNotEmpty() ||
         (groupSpending.dailyCumulativeSpending.size >= 2 && groupSpending.dailyBudgetPace.isNotEmpty())
     val expansionState = stringResource(

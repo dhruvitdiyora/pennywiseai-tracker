@@ -161,6 +161,9 @@ fun BalanceCard(
     onAccountClick: (String, String) -> Unit = { _, _ -> },
     /** Opens Net worth from a labelled link in the expanded card; null hides the link. */
     onOpenNetWorth: (() -> Unit)? = null,
+    /** Open the rows behind the expanded card's Income / Expenses figures (upstream #1500). */
+    onOpenIncome: (() -> Unit)? = null,
+    onOpenExpenses: (() -> Unit)? = null,
     initiallyExpanded: Boolean = false,
     modifier: Modifier = Modifier,
     blurEffects: Boolean = false,
@@ -396,6 +399,8 @@ fun BalanceCard(
                             isBalanceHidden = isBalanceHidden,
                             forecast = forecast,
                             isDark = isDark,
+                            onOpenIncome = onOpenIncome,
+                            onOpenExpenses = onOpenExpenses,
                         )
 
                         if (accountBalances.isNotEmpty() || creditCards.isNotEmpty() || loanAccounts.isNotEmpty()) {
@@ -595,6 +600,8 @@ private fun SpendingSection(
     isBalanceHidden: Boolean,
     isDark: Boolean,
     forecast: SpendForecast? = null,
+    onOpenIncome: (() -> Unit)? = null,
+    onOpenExpenses: (() -> Unit)? = null,
 ) {
     val isMoreSpending = monthlyChange >= BigDecimal.ZERO
     // Inverted for spending context: more spending = red, less spending = green
@@ -717,12 +724,14 @@ private fun SpendingSection(
         SummaryItem(
             label = stringResource(R.string.home_breakdown_income),
             value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthIncome, currency),
-            accentColor = incomeColor
+            accentColor = incomeColor,
+            onClick = onOpenIncome
         )
         SummaryItem(
             label = stringResource(R.string.home_breakdown_expenses),
             value = if (isBalanceHidden) AmountPrivacy.MASK else CurrencyFormatter.formatCurrency(currentMonthExpenses, currency),
-            accentColor = MaterialTheme.colorScheme.spending
+            accentColor = MaterialTheme.colorScheme.spending,
+            onClick = onOpenExpenses
         )
         if (currentMonthLent > BigDecimal.ZERO) {
             SummaryItem(
@@ -1325,9 +1334,17 @@ private fun SummaryItem(
     label: String,
     value: String,
     accentColor: Color,
-    valueColor: Color = accentColor
+    valueColor: Color = accentColor,
+    /** Opens the rows behind the figure; null leaves it plain. */
+    onClick: (() -> Unit)? = null
 ) {
-    Row {
+    Row(
+        modifier = if (onClick == null) Modifier else Modifier
+            .clip(RoundedCornerShape(Dimensions.CornerRadius.small))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = Dimensions.Component.minTouchTarget),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         // Colored left-border accent bar
         Box(
             modifier = Modifier

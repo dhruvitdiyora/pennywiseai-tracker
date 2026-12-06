@@ -423,8 +423,14 @@ fun MainScreen(
                 onGoalClick = { goalId ->
                     openRoot(GoalDetail(goalId))
                 },
-                onTransactionTypeClick = { type ->
-                    open(tab, Transactions(type = type))
+                onBudgetClick = { budgetId ->
+                    openRoot(BudgetGroups(focusBudgetId = budgetId))
+                },
+                onBillClick = { billId ->
+                    open(tab, Subscriptions(focusBillId = billId))
+                },
+                onOpenFigureRows = { rows ->
+                    open(tab, transactionsFor(rows))
                 },
                 onFabPositioned = { position ->
                     spotlightViewModel.updateFabPosition(position)
@@ -466,6 +472,7 @@ fun MainScreen(
 
         entry<Subscriptions> { key ->
             SubscriptionsScreen(
+                focusBillId = key.focusBillId,
                 onNavigateBack = {
                     backFrom(tab, key)
                 },

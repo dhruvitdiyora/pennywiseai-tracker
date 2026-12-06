@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.home
 
+import com.pennywiseai.tracker.domain.spending.defaultTypeFilter
 import androidx.compose.runtime.DisposableEffect
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.utils.AmountPrivacy
@@ -191,7 +192,10 @@ fun HomeScreen(
     onTransactionClick: (Long) -> Unit = {},
     onGroupClick: (Long) -> Unit = {},
     onGoalClick: (Long) -> Unit = {},
-    onTransactionTypeClick: (String?) -> Unit = {},
+    /** A budget card opens that budget; a bill opens Bills on it; a figure opens its rows (upstream #1500). */
+    onBudgetClick: (Long) -> Unit = {},
+    onBillClick: (Long) -> Unit = {},
+    onOpenFigureRows: (HomeFigureRows) -> Unit = {},
     onNavigateToCalendar: () -> Unit = {},
     onNavigateToRecurring: () -> Unit = {},
     onNavigateToGoals: () -> Unit = {},
@@ -367,6 +371,22 @@ fun HomeScreen(
     LaunchedEffect(day) {
         viewModel.refreshDate()
         insightsViewModel.refreshDate()
+    }
+
+    // This cycle's rows of a type ([TransactionTypeFilter.ALL] for every type) up to today, as
+    // Home counted them: its profile, and its one currency unless unified mode converts every
+    // currency into it. A future-dated row counts on its own day, so the rows stop at today.
+    val openFigureRows: (TransactionTypeFilter) -> Unit = { type ->
+        onOpenFigureRows(
+            HomeFigureRows(
+                type = type,
+                start = currentCycleWindow.first,
+                end = maxOf(currentCycleWindow.first, day),
+                currency = uiState.selectedCurrency,
+                currencyOnly = !uiState.isUnifiedMode,
+                profileId = uiState.selectedProfileId,
+            )
+        )
     }
 
     // Refresh hidden accounts whenever this screen becomes visible
@@ -578,7 +598,12 @@ fun HomeScreen(
                                 totalAvailableCredit = uiState.totalAvailableCredit,
                                 forecast = uiState.spendForecast,
                                 onAccountClick = onAccountClick,
-                                onOpenNetWorth = { onNavigateToNetWorth(uiState.selectedCurrency) }
+                                onOpenNetWorth = { onNavigateToNetWorth(uiState.selectedCurrency) },
+                                onOpenIncome = { openFigureRows(TransactionTypeFilter.INCOME) },
+                                // Spending (card spend too) when that's how Home counts this figure.
+                                onOpenExpenses = {
+                                    openFigureRows(defaultTypeFilter(uiState.countCreditCardAsExpense))
+                                }
                             )
                         }
                     }
@@ -755,7 +780,7 @@ fun HomeScreen(
                                         // their budgets and open the Budgets screen on tap.
                                         BudgetCarousel(
                                             summary = summary,
-                                            onClick = onNavigateToBudgets,
+                                            onClick = onBudgetClick,
                                             onCreateBudget = onNavigateToBudgets,
                                             blurEffects = blurEffects,
                                             hazeState = hazeStateBanner
@@ -860,11 +885,12 @@ fun HomeScreen(
                                         )
                                     ) {
                                         // Cashiro's Lent / Borrowed card: header-less, the whole card
-                                        // opens Loans.
+                                        // opens Loans, or the one loan when there's only one.
+                                        val onlyLoan = summary.activeLoans.singleOrNull()
                                         LendBorrowCard(
                                             summary = summary,
                                             currency = uiState.selectedCurrency,
-                                            onClick = onNavigateToLoans,
+                                            onClick = if (onlyLoan != null) ({ onLoanClick(onlyLoan.id) }) else onNavigateToLoans,
                                             blurEffects = blurEffects,
                                             hazeState = hazeStateBanner,
                                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
@@ -1093,7 +1119,10 @@ fun HomeScreen(
                                                 totalByCurrency = uiState.upcomingSubscriptionsByCurrency,
                                                 isUnified = uiState.isUnifiedMode,
                                                 currency = uiState.selectedCurrency,
-                                                onClick = onNavigateToSubscriptions,
+                                                // The card names the next bill due: open Bills on it.
+                                                onClick = uiState.nextDueSubscription
+                                                    ?.let { next -> { onBillClick(next.id) } }
+                                                    ?: onNavigateToSubscriptions,
                                                 blurEffects = blurEffects,
                                                 hazeState = hazeStateBanner
                                             )
@@ -1132,7 +1161,8 @@ fun HomeScreen(
                                         onToggleBalanceVisibility = { viewModel.toggleBalanceVisibility() },
                                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                         blurEffects = blurEffects,
-                                        hazeState = hazeStateBanner
+                                        hazeState = hazeStateBanner,
+                                        onOpenChannel = openFigureRows
                                     )
                                 }
                             }
@@ -1156,6 +1186,7 @@ fun HomeScreen(
                                     com.pennywiseai.tracker.ui.components.cards.HeatmapWidget(
                                         transactionHeatmap = uiState.transactionHeatmap,
                                         title = stringResource(R.string.home_section_activity),
+                                        onOpenCalendar = onNavigateToCalendar,
                                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                         blurEffects = blurEffects,
                                         hazeState = hazeStateBanner

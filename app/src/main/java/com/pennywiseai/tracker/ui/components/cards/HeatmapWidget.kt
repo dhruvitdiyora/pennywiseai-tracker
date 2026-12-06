@@ -44,6 +44,8 @@ fun HeatmapWidget(
     hazeState: HazeState? = null,
     // Shown inside the card when no section header names it (Home).
     title: String? = null,
+    /** The day-by-day view behind the squares: the whole card opens it (upstream #1500). */
+    onOpenCalendar: (() -> Unit)? = null,
 ) {
     val weeksToShow = 26
     val today = LocalDate.now()
@@ -66,7 +68,8 @@ fun HeatmapWidget(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         blurEffects = blurEffects,
-        hazeState = hazeState
+        hazeState = hazeState,
+        onClick = onOpenCalendar
     ) {
         // A caller under an "Activity" SectionHeaderV2 passes no [title], so the
         // word isn't rendered twice; Home has no header and names it here.

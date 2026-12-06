@@ -386,6 +386,7 @@ fun PennyWiseNavHost(
                     entry<BudgetGroups> { key ->
                         com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsScreen(
                             createGoalOnOpen = key.createGoal,
+                            focusBudgetId = key.focusBudgetId,
                             onNavigateBack = {
                                 backStack.pop(key)
                             },
@@ -571,6 +572,7 @@ fun PennyWiseNavHost(
                         when (section) {
                             PlanSection.BUDGETS -> com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupsScreen(
                                 planHost = host,
+                                focusBudgetId = key.focusId.takeIf { key.section == PlanSection.BUDGETS },
                                 onNavigateBack = { backStack.pop(key) },
                                 onNavigateToGroupEdit = { groupId -> backStack.navigate(BudgetGroupEdit(groupId)) },
                                 onNavigateToHistory = { groupId, year, month ->
@@ -584,6 +586,7 @@ fun PennyWiseNavHost(
                             )
                             PlanSection.BILLS -> com.pennywiseai.tracker.presentation.subscriptions.SubscriptionsScreen(
                                 planHost = host,
+                                focusBillId = key.focusId.takeIf { key.section == PlanSection.BILLS },
                                 onNavigateBack = { backStack.pop(key) },
                                 onAddSubscriptionClick = { backStack.navigate(AddTransaction(form = AddForm.SUBSCRIPTION)) },
                                 showBack = true,
@@ -608,6 +611,7 @@ fun PennyWiseNavHost(
                             onNavigateBack = { backStack.pop(key) },
                             onAddSubscriptionClick = { backStack.navigate(AddTransaction(form = AddForm.SUBSCRIPTION)) },
                             showBack = true,
+                            focusBillId = key.focusBillId,
                         )
                     }
 

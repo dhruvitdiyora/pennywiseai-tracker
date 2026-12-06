@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -223,6 +226,8 @@ fun SubscriptionsScreen(
     showBack: Boolean = false,
     /** Set when this is Plan's Bills section: Plan's title and switch. */
     planHost: com.pennywiseai.tracker.presentation.plan.PlanHost? = null,
+    /** The bill a Home row was tapped on: scrolled to and tinted for a moment, once. */
+    focusBillId: Long? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
@@ -249,6 +254,55 @@ fun SubscriptionsScreen(
 
     // Staggered entrance — only animates on first composition
     val hasAnimated = rememberEntranceDone()
+
+    // Opened on one bill (a Home row): scroll to it and tint it for a moment, once the bills
+    // are in (upstream #1500). Saveable, so a rotation or a refreshed list doesn't do it again.
+    // Its row is the bill's detail (tap marks paid, the menu edits), so no sheet opens.
+    var focusPending by rememberSaveable { mutableStateOf(focusBillId != null) }
+    var highlightId by remember { mutableStateOf<Long?>(null) }
+    // Its row as the list stands now: suggestions can still arrive above it once the bills
+    // are in, so the index follows them.
+    val focusIndex by rememberUpdatedState(
+        if (!focusPending || focusBillId == null) null
+        else billIndex(
+            billId = focusBillId,
+            hasPlanSwitch = planHost != null,
+            hasSuggestions = uiState.suggestions.isNotEmpty(),
+            bills = uiState.activeSubscriptions,
+        )
+    )
+    LaunchedEffect(uiState.isLoading) {
+        if (!focusPending || uiState.isLoading) return@LaunchedEffect
+        // An ended, hidden or deleted bill isn't listed: just the list.
+        if (focusIndex == null) {
+            focusPending = false
+            return@LaunchedEffect
+        }
+        // Wait for the row at its index to be this bill. Bounded, so a list that never
+        // settles still gets the scroll.
+        val settled = withTimeoutOrNull(FOCUS_SETTLE_MILLIS) {
+            snapshotFlow { focusIndex to lazyListState.layoutInfo }.first { (index, info) ->
+                index != null && info.totalItemsCount > index &&
+                    info.visibleItemsInfo.none { it.index == index && it.key != focusBillId }
+            }
+        }
+        val index = settled?.first ?: focusIndex
+        val info = lazyListState.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.key == focusBillId }
+        if (index != null &&
+            (row == null || row.offset < 0 || row.offset + row.size > info.viewportEndOffset - info.afterContentPadding)
+        ) {
+            lazyListState.scrollToItem(index)
+        }
+        // Spent only once it's on screen, so a rotation midway still lands on it.
+        focusPending = false
+        highlightId = focusBillId
+    }
+    LaunchedEffect(highlightId) {
+        if (highlightId == null) return@LaunchedEffect
+        if (ValueAnimator.areAnimatorsEnabled()) delay(FOCUS_HIGHLIGHT_MILLIS)
+        highlightId = null
+    }
 
     val context = LocalContext.current
     val undoLabel = stringResource(R.string.subscriptions_undo)
@@ -477,6 +531,7 @@ fun SubscriptionsScreen(
                             showIdentityLine = subscription.id in lookAlikes,
                             isPaidThisCycle = subscription.id in uiState.paidThisCycleIds,
                             settled = subscription.id == uiState.settledSubscriptionId,
+                            highlighted = subscription.id == highlightId,
                             convertedAmount = uiState.convertedAmounts[subscription.id],
                             displayCurrency = uiState.displayCurrency,
                             onTap = { markPaidTarget = subscription },
@@ -954,6 +1009,8 @@ internal fun SwipeableSubscriptionItem(
     onTap: () -> Unit = {},
     onEditRequested: (() -> Unit)? = null,
     settled: Boolean = false,
+    /** The bill the screen was opened on: a raised neutral tone for a moment. */
+    highlighted: Boolean = false,
     onHide: () -> Unit,
     onMarkAsEnded: () -> Unit = {},
     onEdit: (merchantName: String, amount: BigDecimal, nextDate: LocalDate?, category: String?, billingCycle: String, account: AccountBalanceEntity?, accountChanged: Boolean, totalPayments: Int?, paymentsMade: Int, loanPrincipal: BigDecimal?, interestRate: BigDecimal?) -> Unit = { _, _, _, _, _, _, _, _, _, _, _ -> },
@@ -1050,8 +1107,16 @@ internal fun SwipeableSubscriptionItem(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
+                // A neutral raise, so every ink on the row still reads on it.
+                val rowTint by animateColorAsState(
+                    if (highlighted) MaterialTheme.colorScheme.surfaceContainerHighest
+                    else MaterialTheme.colorScheme.surfaceContainerLow,
+                    animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+                    label = "focus highlight"
+                )
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
+                    tint = rowTint,
                     // Opaque glass: the swipe's edit/hide colour sits right
                     // behind this card and must not tint through it.
                     solidFillAlpha = SWIPE_ROW_FILL_ALPHA,
@@ -1901,4 +1966,36 @@ private fun subscriptionIdentityLine(subscription: SubscriptionEntity): String {
             subscription.createdAt.toLocalDate().format(AppDates.dateFormatter())
         )
     }
+}
+
+/** How long the bill the screen was opened on stays tinted. */
+private const val FOCUS_HIGHLIGHT_MILLIS = 1500L
+
+/** How long a focused bill waits for its row to be laid out before scrolling anyway. */
+private const val FOCUS_SETTLE_MILLIS = 2000L
+
+/**
+ * Index of [billId] in the Bills list, null when it isn't listed. Mirrors the list's
+ * items: Plan's switch, the summary, the suggestions header and list, then each
+ * section's header and its bills (costs, then income plans).
+ */
+internal fun billIndex(
+    billId: Long,
+    hasPlanSwitch: Boolean,
+    hasSuggestions: Boolean,
+    bills: List<SubscriptionEntity>,
+): Int? {
+    var index = 0
+    if (hasPlanSwitch) index++
+    index++ // summary
+    if (hasSuggestions) index += 2
+    val (income, costs) = bills.partition { it.direction == SubscriptionDirection.INCOME }
+    for (section in listOf(costs, income)) {
+        if (section.isEmpty()) continue
+        index++ // section header
+        val at = section.indexOfFirst { it.id == billId }
+        if (at >= 0) return index + at
+        index += section.size
+    }
+    return null
 }
