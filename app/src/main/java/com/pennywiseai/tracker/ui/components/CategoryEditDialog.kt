@@ -46,7 +46,9 @@ fun CategoryEditDialog(
     parentOptions: List<CategoryEntity> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (name: String, color: String, isIncome: Boolean, icon: String?, parentId: Long?) -> Unit,
-    onDelete: (() -> Unit)? = null
+    onDelete: (() -> Unit)? = null,
+    /** Why the last save was refused (a name already taken), shown under the name (upstream #1592). */
+    saveError: String? = null,
 ) {
     // Saveable, so a rotation keeps the draft (the picker over a notification restores the dialog).
     var name by rememberSaveable { mutableStateOf(category?.name ?: initialName) }
@@ -57,6 +59,8 @@ fun CategoryEditDialog(
     // A category with children can't itself become a child.
     val hasChildren = category != null && parentOptions.any { it.parentId == category.id }
     var nameError by remember { mutableStateOf(false) }
+    // The name the last Save sent, so a refusal shows only while that name is still in the field.
+    var lastSavedName by rememberSaveable { mutableStateOf<String?>(null) }
     // A new category starts on its own automatic hue (not the old #4CAF50 for
     // everyone), following the name until the user picks a swatch.
     var colorPicked by rememberSaveable { mutableStateOf(category != null) }
@@ -101,10 +105,13 @@ fun CategoryEditDialog(
                         if (!colorPicked) selectedColor = CategoryMapping.defaultColorHexFor(it)
                     },
                     label = { Text(stringResource(R.string.category_edit_name_label), fontWeight = FontWeight.SemiBold) },
-                    isError = nameError,
-                    supportingText = if (nameError) {
-                        { Text(stringResource(R.string.category_edit_name_required)) }
-                    } else null,
+                    // A refused save names its reason here until the name changes.
+                    isError = nameError || (saveError != null && name.trim() == lastSavedName),
+                    supportingText = when {
+                        nameError -> { { Text(stringResource(R.string.category_edit_name_required)) } }
+                        saveError != null && name.trim() == lastSavedName -> { { Text(saveError) } }
+                        else -> null
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
@@ -301,6 +308,7 @@ fun CategoryEditDialog(
                     confirmLabel = stringResource(if (category == null) R.string.category_edit_add else R.string.category_edit_save),
                     onConfirm = {
                         if (name.isNotBlank()) {
+                            lastSavedName = name.trim()
                             onSave(name.trim(), selectedColor, isIncome, emoji.ifBlank { null }, parentId)
                         } else {
                             nameError = true

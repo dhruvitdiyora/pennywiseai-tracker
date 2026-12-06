@@ -83,6 +83,7 @@ fun CategoriesScreen(
     val showAddEditDialog by viewModel.showAddEditDialog.collectAsStateWithLifecycle()
     val editingCategory by viewModel.editingCategory.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
+    val saveError by viewModel.saveError.collectAsStateWithLifecycle()
     val categoryDeletion by viewModel.categoryDeletion.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -230,7 +231,8 @@ fun CategoriesScreen(
                     viewModel.hideDialog()
                     viewModel.requestCategoryDeletion(cat)
                 }
-            }
+            },
+            saveError = saveError?.asString()
         )
     }
 

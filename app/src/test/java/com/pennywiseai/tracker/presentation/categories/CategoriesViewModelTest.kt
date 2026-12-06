@@ -135,7 +135,8 @@ class CategoriesViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 0) { repository.updateCategory(any(), any()) }
-        assertEquals(UiText.Res(R.string.categories_msg_already_exists, listOf("Travel")), viewModel.snackbarMessage.value)
+        // Said in the editor, under the name, not in a snackbar the open editor would cover.
+        assertEquals(UiText.Res(R.string.categories_msg_already_exists, listOf("Travel")), viewModel.saveError.value)
         assertTrue("the dialog stays open to pick another name", viewModel.showAddEditDialog.value)
     }
 
