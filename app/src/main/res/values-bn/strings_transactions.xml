@@ -180,8 +180,6 @@
     <string name="txn_list_budget_split_notice">ভাগ করা লেনদেনের কারণে মোট বাজেট থেকে আলাদা হতে পারে</string>
     <string name="txn_list_group_today">আজ</string>
     <string name="txn_list_group_yesterday">গতকাল</string>
-    <string name="txn_list_group_this_week">এই সপ্তাহ</string>
-    <string name="txn_list_group_earlier">আগের</string>
     <string name="txn_list_sort_newest">নতুন আগে</string>
     <string name="txn_list_sort_oldest">পুরোনো আগে</string>
     <string name="txn_list_sort_amount_highest">সর্বোচ্চ পরিমাণ</string>

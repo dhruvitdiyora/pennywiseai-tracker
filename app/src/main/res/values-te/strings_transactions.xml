@@ -180,8 +180,6 @@
     <string name="txn_list_budget_split_notice">విభజించిన లావాదేవీల వల్ల మొత్తాలు బడ్జెట్ నుండి తేడాగా ఉండవచ్చు</string>
     <string name="txn_list_group_today">ఈరోజు</string>
     <string name="txn_list_group_yesterday">నిన్న</string>
-    <string name="txn_list_group_this_week">ఈ వారం</string>
-    <string name="txn_list_group_earlier">మునుపటివి</string>
     <string name="txn_list_sort_newest">కొత్తవి ముందు</string>
     <string name="txn_list_sort_oldest">పాతవి ముందు</string>
     <string name="txn_list_sort_amount_highest">అత్యధిక మొత్తం</string>

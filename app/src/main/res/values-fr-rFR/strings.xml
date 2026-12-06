@@ -96,8 +96,6 @@
     <string name="settings_support_section">Soutenir &amp; Communauté</string>
     <string name="txn_detail_menu_report_issue">Signaler un problème</string>
     <string name="txn_detail_title">Détails de la transaction</string>
-    <string name="txn_list_group_earlier">Plus tôt</string>
-    <string name="txn_list_group_this_week">Cette semaine</string>
     <string name="txn_list_search_placeholder">Rechercher des transactions...</string>
     <string name="txn_totals_expense">Dépenses</string>
     <string name="txn_totals_expenses">Dépenses</string>

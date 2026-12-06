@@ -190,21 +190,3 @@ internal fun sortTransactions(
         SortOption.MERCHANT_AZ -> transactions.sortedBy { it.merchantName.lowercase() }
         SortOption.MERCHANT_ZA -> transactions.sortedByDescending { it.merchantName.lowercase() }
     }
-
-internal fun groupTransactionsByDate(
-    transactions: List<TransactionEntity>,
-    today: LocalDate = LocalDate.now(),
-): Map<DateGroup, List<TransactionEntity>> {
-    val yesterday = today.minusDays(1)
-    val weekStart = today.minusWeeks(1)
-
-    return transactions.groupBy { transaction ->
-        val transactionDate = transaction.dateTime.toLocalDate()
-        when {
-            transactionDate == today -> DateGroup.TODAY
-            transactionDate == yesterday -> DateGroup.YESTERDAY
-            transactionDate > weekStart -> DateGroup.THIS_WEEK
-            else -> DateGroup.EARLIER
-        }
-    }
-}

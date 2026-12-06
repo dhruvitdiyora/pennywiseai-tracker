@@ -94,8 +94,6 @@
     <string name="settings_support_section">ความช่วยเหลือและชุมชน</string>
     <string name="txn_detail_menu_report_issue">รายงานปัญหา</string>
     <string name="txn_detail_title">รายละเอียดธุรกรรม</string>
-    <string name="txn_list_group_earlier">ก่อนหน้านี้</string>
-    <string name="txn_list_group_this_week">สัปดาห์นี้</string>
     <string name="txn_list_search_placeholder">ค้นหาธุรกรรม...</string>
     <string name="txn_totals_expense">ค่าใช้จ่าย</string>
     <string name="txn_totals_expenses">ค่าใช้จ่าย</string>

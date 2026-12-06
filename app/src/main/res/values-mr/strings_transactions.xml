@@ -180,8 +180,6 @@
     <string name="txn_list_budget_split_notice">विभाजित व्यवहारांमुळे एकूण बजेटपेक्षा वेगळे असू शकते</string>
     <string name="txn_list_group_today">आज</string>
     <string name="txn_list_group_yesterday">काल</string>
-    <string name="txn_list_group_this_week">हा आठवडा</string>
-    <string name="txn_list_group_earlier">आधीचे</string>
     <string name="txn_list_sort_newest">नवीन आधी</string>
     <string name="txn_list_sort_oldest">जुने आधी</string>
     <string name="txn_list_sort_amount_highest">सर्वाधिक रक्कम</string>

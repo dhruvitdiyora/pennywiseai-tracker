@@ -180,8 +180,6 @@
     <string name="txn_list_budget_split_notice">பிரிக்கப்பட்ட பரிவர்த்தனைகளால் மொத்தங்கள் பட்ஜெட்டிலிருந்து வேறுபடலாம்</string>
     <string name="txn_list_group_today">இன்று</string>
     <string name="txn_list_group_yesterday">நேற்று</string>
-    <string name="txn_list_group_this_week">இந்த வாரம்</string>
-    <string name="txn_list_group_earlier">முன்பு</string>
     <string name="txn_list_sort_newest">புதியது முதலில்</string>
     <string name="txn_list_sort_oldest">பழையது முதலில்</string>
     <string name="txn_list_sort_amount_highest">அதிகத் தொகை</string>

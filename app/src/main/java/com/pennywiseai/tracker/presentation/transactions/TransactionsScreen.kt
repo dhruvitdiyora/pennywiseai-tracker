@@ -104,10 +104,21 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.Search
+import com.pennywiseai.tracker.ui.icons.iconax.Tag
+import com.pennywiseai.tracker.ui.icons.iconax.User
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
+import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.DateRangeUtils
+import com.pennywiseai.tracker.utils.Money
+import com.pennywiseai.tracker.presentation.common.shortLabel
+import com.pennywiseai.tracker.presentation.common.filterIcon
+import com.pennywiseai.tracker.ui.components.displayName
+import com.pennywiseai.tracker.ui.components.ActiveFiltersRow
+import com.pennywiseai.tracker.ui.components.ActiveFilter
+import com.pennywiseai.tracker.presentation.common.rememberToday
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
@@ -181,6 +192,7 @@ fun TransactionsScreen(
     val accountFilter by viewModel.accountFilter.collectAsState()
     val accountOptions by viewModel.accountOptions.collectAsState()
     val tagFilter by viewModel.tagFilter.collectAsState()
+    val alsoTagFilter by viewModel.alsoTagFilter.collectAsState()
     val availableTags by viewModel.availableTags.collectAsState()
     val amountFilter by viewModel.amountFilter.collectAsState()
     val availableOriginalCurrencies by viewModel.availableOriginalCurrencies.collectAsState()
@@ -231,6 +243,7 @@ fun TransactionsScreen(
         selectedProfileId != null ||
         accountFilter != null ||
         tagFilter != null ||
+        alsoTagFilter != null ||
         amountFilter.isActive ||
         hasCurrencyFilter ||
         customDateRange != null
@@ -261,6 +274,82 @@ fun TransactionsScreen(
             maximumText = amountFilter.range.maximum?.toPlainString().orEmpty(),
             originalCurrencies = amountFilter.originalCurrencies,
         )
+    }
+
+    // Everything narrowing or reordering the list except the search text (its own
+    // field) and the period (its own inline chips): each a removable chip under the
+    // header (upstream #1592).
+    val activeFilters = buildList {
+        if (transactionTypeFilter != TransactionTypeFilter.ALL) {
+            add(
+                ActiveFilter("type", transactionTypeFilter.shortLabel(), transactionTypeFilter.filterIcon()) {
+                    viewModel.setTransactionTypeFilter(TransactionTypeFilter.ALL)
+                }
+            )
+        }
+        categoryFilterLabel(categoryFilter, categoriesFilter, availableCategories)?.let { label ->
+            add(
+                ActiveFilter(
+                    key = "category",
+                    label = label,
+                    icon = Iconax.Category2,
+                    category = categoryFilter ?: categoriesFilter?.singleOrNull()
+                ) {
+                    viewModel.clearCategoryFilter()
+                    viewModel.clearCategoriesFilter()
+                }
+            )
+        }
+        if (selectedProfileId != null) {
+            val name = profiles.firstOrNull { it.id == selectedProfileId }?.displayName()
+                ?: stringResource(R.string.txn_list_filter_profile)
+            add(
+                ActiveFilter(
+                    key = "profile",
+                    label = name,
+                    icon = Iconax.User,
+                    kind = stringResource(R.string.txn_list_filter_profile),
+                    onRemove = viewModel::clearProfileFilter
+                )
+            )
+        }
+        if (accountFilter != null) {
+            val label = accountOptions.firstOrNull { it.key == accountFilter }?.label
+                ?: stringResource(R.string.txn_list_filter_account)
+            add(
+                ActiveFilter(
+                    key = "account",
+                    label = label,
+                    icon = Iconax.Wallet3,
+                    kind = stringResource(R.string.txn_list_filter_account)
+                ) { viewModel.setAccountFilter(null) }
+            )
+        }
+        val tagKind = stringResource(R.string.txn_list_filter_tag)
+        tagFilter?.let { tag ->
+            add(ActiveFilter("tag", tag, Iconax.Tag, kind = tagKind) { viewModel.removeTagFilter() })
+        }
+        alsoTagFilter?.let { tag ->
+            add(ActiveFilter("alsoTag", tag, Iconax.Tag, kind = tagKind) { viewModel.removeAlsoTagFilter() })
+        }
+        if (amountFilter.isActive) {
+            val label = stringResource(R.string.transactions_filter_amount_section)
+            add(ActiveFilter("amount", label, Iconax.WalletMoney, onRemove = viewModel::clearAmountFilter))
+        }
+        if (hasCurrencyFilter) {
+            add(
+                ActiveFilter("currency", selectedCurrency, Iconax.WalletMoney) {
+                    viewModel.selectCurrency(primaryVisibleCurrency)
+                }
+            )
+        }
+        if (sortOption != SortOption.DATE_NEWEST) {
+            add(
+                ActiveFilter("sort", stringResource(sortOption.labelRes), Iconax.Filter) {
+                    viewModel.setSortOption(SortOption.DATE_NEWEST)
+                }
+            )
+        }
     }
 
     // Remember scroll position across navigation
@@ -589,6 +678,18 @@ fun TransactionsScreen(
                 }
         }
     ) { paddingValues ->
+        val today = rememberToday()
+        val daySections = remember(uiState.transactions, sortOption) { daySections(uiState.transactions, sortOption) }
+        val dayDisplayCurrency = if (isUnifiedMode) selectedCurrency else null
+        val daySplitShares = uiState.splitShares
+        val subtotalsByDay = remember(daySections, daySplitShares, convertedAmounts, dayDisplayCurrency) {
+            daySections.mapNotNull { section ->
+                // A lone row already says its amount; the subtotals only help on busier days.
+                val day = section.date ?: return@mapNotNull null
+                if (section.rows.size < 2) return@mapNotNull null
+                day to daySubtotals(section.rows, daySplitShares, convertedAmounts, dayDisplayCurrency)
+            }.toMap()
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -602,9 +703,11 @@ fun TransactionsScreen(
                 customRangeLabel = customRangeLabel,
                 budgetCycleStartDay = budgetCycleStartDay,
                 // The period has its own inline chips, so "More Filters" counts
-                // everything else the unified sheet can narrow by.
+                // everything else the unified sheet can narrow by, the drill-down's
+                // second tag included.
                 moreFilterCount = committedFilterDraft.activeFilterCount -
-                    if (periodFilterActive) 1 else 0,
+                    (if (periodFilterActive) 1 else 0) +
+                    (if (alsoTagFilter != null) 1 else 0),
                 hasAnyActiveFilter = hasAnyActiveFilter,
                 showSortMenu = showSortMenu,
                 collapsed = collapseTransactionHeader,
@@ -634,6 +737,20 @@ fun TransactionsScreen(
                     .fillMaxWidth()
                     .padding(top = Spacing.sm)
             )
+
+            // What's in force, under the header and so always in view: each removable
+            // on its own, or all at once.
+            AnimatedVisibility(
+                visible = activeFilters.isNotEmpty() && !selectionMode,
+                enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+            ) {
+                ActiveFiltersRow(
+                    filters = activeFilters,
+                    onClearAll = viewModel::resetFilters,
+                    modifier = Modifier.padding(top = Spacing.sm)
+                )
+            }
 
             // Transaction List
             when {
@@ -727,19 +844,32 @@ fun TransactionsScreen(
                             }
                         }
 
-                        // Iterate through date groups in order
-                        listOf(
-                            DateGroup.TODAY,
-                            DateGroup.YESTERDAY,
-                            DateGroup.THIS_WEEK,
-                            DateGroup.EARLIER
-                        ).forEach { dateGroup ->
-                            uiState.groupedTransactions[dateGroup]?.let { transactions ->
-                                // Date group header
-                                transactionDateHeader(dateGroup, listState)
-                                // Under "Today" / "Yesterday" the header already names the
-                                // day, so the row's chip shows the time instead of repeating it.
-                                val showRowDate = dateGroup != DateGroup.TODAY && dateGroup != DateGroup.YESTERDAY
+                        // One section per day while sorted by date (upstream #1489), else
+                        // one section with no heading.
+                        daySections.forEach { section ->
+                            val transactions = section.rows
+                            val day = section.date
+                            run {
+                                if (day != null) {
+                                    val subtotals = subtotalsByDay[day]
+                                    transactionDateHeader(
+                                        key = "day_$day",
+                                        title = { dayTitle(day, today) },
+                                        net = subtotals?.net,
+                                        listState = listState
+                                    )
+                                    // A plain item, not part of the sticky header, so a tall
+                                    // breakdown scrolls away instead of covering the day's rows.
+                                    val inOut = subtotals?.inOut.orEmpty()
+                                    if (inOut.isNotEmpty()) {
+                                        item(key = "dayInOut_$day", contentType = "dayInOut") {
+                                            ActivityDayInOut(inOut = inOut)
+                                        }
+                                    }
+                                }
+                                // Under a day heading the row's chip shows the time instead of
+                                // repeating the date; sorted by amount or merchant it keeps the date.
+                                val showRowDate = day == null
 
                                 // Transactions in this group
                                 itemsIndexed(
@@ -1207,57 +1337,22 @@ internal fun TransactionListColumn(
  * rows passing under its bottom edge fade into the page the same way they do under
  * the search field (#401).
  */
-internal fun LazyListScope.transactionDateHeader(dateGroup: DateGroup, listState: LazyListState) {
-    val key = "date_header_${dateGroup.name}"
-    stickyHeader(key = key) {
+internal fun LazyListScope.transactionDateHeader(
+    key: String,
+    title: @Composable () -> String,
+    net: List<Money>?,
+    listState: LazyListState
+) {
+    stickyHeader(key = key, contentType = "dayHeader") {
         val pageBg = MaterialTheme.colorScheme.background
         val easePx = with(LocalDensity.current) { Spacing.md.toPx() }
-        TransactionDateHeader(
-            title = stringResource(dateGroup.labelRes),
+        ActivityDayHeader(
+            title = title(),
+            net = net,
             modifier = Modifier
                 // Rows are laid out after the header; without this they draw over it.
                 .zIndex(1f)
                 .scrimBelow(pageBg) { listState.stickyHeaderOverlapFraction(key, easePx) }
-        )
-    }
-}
-
-@Composable
-private fun TransactionDateHeader(
-    title: String,
-    modifier: Modifier = Modifier
-) {
-    // A solid band of the page colour, so a row passing under the pinned header
-    // never shows through its label. Use `background` (the Scaffold surface)
-    // instead of `surface`, otherwise an AMOLED-style theme — where `background`
-    // is true-black but `surface` is tinted — paints a visible slab behind it.
-    val pageBg = MaterialTheme.colorScheme.background
-    // Cashiro-style group header: a short rounded accent bar in the primary
-    // colour, then the label. The bar carries the accent, so the label uses the
-    // strong neutral role and stays readable on every theme.
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        modifier = modifier
-            .fillMaxWidth()
-            .background(pageBg)
-            .padding(start = Spacing.md, top = Spacing.md, bottom = Spacing.sm)
-            .semantics(mergeDescendants = true) { heading() }
-    ) {
-        Box(
-            modifier = Modifier
-                .size(
-                    width = Dimensions.Component.headerAccentBarWidth,
-                    height = Dimensions.Component.headerAccentBarHeight,
-                )
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -1581,3 +1676,21 @@ private val BulkGroupListMaxHeight = Dimensions.Component.listItemMinHeight * 4
 
 /** Placeholder rows while the list loads, about a screenful. */
 private const val TRANSACTIONS_SKELETON_ROWS = 8
+
+/** "All except X, Y", one name, or "N categories" for the category chip (#786); null when unfiltered. */
+@Composable
+private fun categoryFilterLabel(
+    single: String?,
+    selected: List<String>?,
+    available: List<String>
+): String? {
+    if (single != null) return categoryLabel(single)
+    if (selected == null) return null
+    val excluded = available - selected.toSet()
+    return when {
+        selected.size == 1 -> categoryLabel(selected.first())
+        excluded.size in 1..2 && selected.size >= 2 ->
+            stringResource(R.string.txn_list_categories_all_except, excluded.map { categoryLabel(it) }.joinToString(", "))
+        else -> pluralStringResource(R.plurals.txn_list_categories_count, selected.size, selected.size)
+    }
+}

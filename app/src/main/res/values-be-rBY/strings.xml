@@ -100,8 +100,6 @@
     <string name="settings_support_section">Падтрымка і супольнасць</string>
     <string name="txn_detail_menu_report_issue">Паведаміць пра праблему</string>
     <string name="txn_detail_title">Падрабязнасці транзакцыі</string>
-    <string name="txn_list_group_earlier">Раней</string>
-    <string name="txn_list_group_this_week">На гэтым тыдні</string>
     <string name="txn_list_search_placeholder">Пошук транзакцый...</string>
     <string name="txn_totals_expense">Выдатак</string>
     <string name="txn_totals_expenses">Выдаткі</string>

@@ -125,8 +125,6 @@
     <string name="settings_support_section">الدعم والمجتمع</string>
     <string name="txn_detail_menu_report_issue">الإبلاغ عن مشكلة</string>
     <string name="txn_detail_title">تفاصيل المعاملة</string>
-    <string name="txn_list_group_earlier">سابقًا</string>
-    <string name="txn_list_group_this_week">هذا الأسبوع</string>
     <string name="txn_list_search_placeholder">البحث في المعاملات...</string>
     <string name="txn_totals_expense">مصروف</string>
     <string name="txn_totals_expenses">المصروفات</string>

@@ -81,15 +81,15 @@ class TransactionDateHeaderVisualTest {
                 Surface(color = background) {
                     TransactionListColumn(listState = listState, bottomPadding = 400.dp) {
                         listOf(
-                            DateGroup.YESTERDAY to yesterday,
-                            DateGroup.THIS_WEEK to thisWeek,
-                        ).forEach { (group, rows) ->
-                            transactionDateHeader(group, listState)
+                            "Yesterday" to yesterday,
+                            "Mon, Nov 10" to thisWeek,
+                        ).forEach { (title, rows) ->
+                            transactionDateHeader(key = "day_$title", title = { title }, net = null, listState = listState)
                             itemsIndexed(rows, key = { _, t -> t.id }) { index, t ->
                                 TransactionItem(
                                     transaction = t,
                                     listItemPosition = ListItemPosition.from(index, rows.size),
-                                    showDate = group != DateGroup.YESTERDAY,
+                                    showDate = false,
                                     modifier = Modifier.testTag("row_${t.id}"),
                                 )
                             }

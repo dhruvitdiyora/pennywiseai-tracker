@@ -96,8 +96,6 @@
     <string name="settings_support_section">सहयोग र समुदाय</string>
     <string name="txn_detail_menu_report_issue">समस्या रिपोर्ट गर्नुहोस्</string>
     <string name="txn_detail_title">लेनदेन विवरण</string>
-    <string name="txn_list_group_earlier">अघिल्लो</string>
-    <string name="txn_list_group_this_week">यस हप्ता</string>
     <string name="txn_list_search_placeholder">लेनदेन खोज्नुहोस्...</string>
     <string name="txn_totals_expense">खर्च</string>
     <string name="txn_totals_expenses">खर्चहरू</string>

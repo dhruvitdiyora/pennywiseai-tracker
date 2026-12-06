@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,6 +13,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -19,16 +21,19 @@ import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.Money
 import com.pennywiseai.tracker.utils.sumByCurrency
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 
 /**
- * A day's heading in the Activity list: "Today", "Yesterday" or "Mon, Nov 17"
+ * A day's heading in the Transactions list: "Today", "Yesterday" or "Mon, Nov 17"
  * on the left, the day's [net] (money in less spent, per currency, see
- * [daySubtotals]) on the right. The raw figures are formatted here so the
+ * [daySubtotals]) on the right. Our Cashiro group header: a short accent bar in
+ * the primary colour, then the label. The raw figures are formatted here so the
  * hide-amounts switch re-masks them. Painted on the page background so it can
  * stick while its rows scroll under it.
  */
@@ -39,27 +44,41 @@ internal fun ActivityDayHeader(
     modifier: Modifier = Modifier
 ) {
     val netText = net?.let { formatDayNet(it) }
+    // `background`, not `surface`: an AMOLED-style theme has a true-black page and a
+    // tinted surface, which would show as a slab behind the pinned header.
+    val pageBg = MaterialTheme.colorScheme.background
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = Spacing.sm)
-            .padding(top = Spacing.md, bottom = Spacing.sm)
+            .background(pageBg)
+            .padding(start = Spacing.md, end = Spacing.md, top = Spacing.md, bottom = Spacing.sm)
             // One heading node, so TalkBack reads the date and its net together.
             .semantics(mergeDescendants = true) { heading() }
     ) {
+        Box(
+            modifier = Modifier
+                .size(
+                    width = Dimensions.Component.headerAccentBarWidth,
+                    height = Dimensions.Component.headerAccentBarHeight,
+                )
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+        )
         Text(
             text = title,
-            style = PennyWiseText.sectionHeader,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         if (netText != null) {
             Text(
                 text = netText,
                 style = MaterialTheme.typography.bodyMedium.tabular(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End
             )
         }
     }
@@ -96,7 +115,7 @@ internal fun ActivityDayInOut(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.sm)
+            .padding(horizontal = Spacing.md)
             .padding(bottom = Spacing.sm)
             .semantics(mergeDescendants = true) {}
     ) {
@@ -196,5 +215,31 @@ internal fun formatDayNet(net: List<Money>): String? {
             if (money.amount.signum() > 0) "+" else "-",
             CurrencyFormatter.formatCurrency(money.amount.abs(), money.currency)
         )
+    }
+}
+
+/** The list's rows in display order, cut into days when sorted by date. */
+internal data class DaySection(
+    /** Null when the list is sorted by amount or merchant: one section, no heading. */
+    val date: LocalDate?,
+    val rows: List<TransactionEntity>
+)
+
+internal fun daySections(rows: List<TransactionEntity>, sort: SortOption): List<DaySection> = when {
+    rows.isEmpty() -> emptyList()
+    sort == SortOption.DATE_NEWEST || sort == SortOption.DATE_OLDEST ->
+        // groupBy keeps first-seen order, so the days follow the sort.
+        rows.groupBy { it.dateTime.toLocalDate() }.map { (day, dayRows) -> DaySection(day, dayRows) }
+    else -> listOf(DaySection(null, rows))
+}
+
+/** "Today", "Yesterday", "Mon, Nov 17", with the year when it isn't this one. */
+@Composable
+internal fun dayTitle(day: LocalDate, today: LocalDate = LocalDate.now()): String = when (day) {
+    today -> stringResource(R.string.txn_list_group_today)
+    today.minusDays(1) -> stringResource(R.string.txn_list_group_yesterday)
+    else -> {
+        val date = if (day.year == today.year) AppDates.dayMonthFormatter() else AppDates.dateFormatter()
+        AppDates.pattern("EEE").format(day) + ", " + date.format(day)
     }
 }

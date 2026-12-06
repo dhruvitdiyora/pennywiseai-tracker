@@ -632,8 +632,6 @@
     <string name="settings_support_section">सहायता और कम्युनिटी</string>
     <string name="txn_detail_menu_report_issue">समस्या बताएँ</string>
     <string name="txn_detail_title">लेन-देन विवरण</string>
-    <string name="txn_list_group_earlier">पहले</string>
-    <string name="txn_list_group_this_week">इस सप्ताह</string>
     <string name="txn_list_search_placeholder">लेन-देन खोजें...</string>
     <string name="txn_totals_expense">व्यय</string>
     <string name="txn_totals_expenses">खर्च</string>

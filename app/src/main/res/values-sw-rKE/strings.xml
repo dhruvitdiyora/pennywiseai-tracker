@@ -96,8 +96,6 @@
     <string name="settings_support_section">Msaada &amp; Jumuiya</string>
     <string name="txn_detail_menu_report_issue">Ripoti tatizo</string>
     <string name="txn_detail_title">Maelezo ya Muamala</string>
-    <string name="txn_list_group_earlier">Awali</string>
-    <string name="txn_list_group_this_week">Wiki Hii</string>
     <string name="txn_list_search_placeholder">Tafuta miamala...</string>
     <string name="txn_totals_expense">Matumizi</string>
     <string name="txn_totals_expenses">Matumizi</string>
