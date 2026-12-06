@@ -1,5 +1,9 @@
 package com.pennywiseai.tracker.presentation.add
 
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.pennywiseai.tracker.ui.components.AmountBarHost
+import com.pennywiseai.tracker.ui.components.orSupporting
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -440,12 +444,19 @@ class QuickAddActivity : FragmentActivity() {
         // types, so its amount field takes focus again after a rotation too.
         LaunchedEffect(Unit) { if (!voiceMode || amountText.isEmpty()) focus.requestFocus() }
 
+        // Sums typed into the amount ("120+35"), with + − × ÷ = above the keyboard while it
+        // has focus (upstream's form sheets). The host pads for the keyboard itself.
+        val amountEntry = rememberAmountEntry(
+            amountText,
+            { typed -> normalizeAmount(typed, decimalComma)?.let { amountText = it } },
+            currency
+        )
+        AmountBarHost {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimensions.Padding.dialog)
                 .padding(bottom = Spacing.lg)
-                .imePadding()
                 // Short phones and landscape: scroll rather than run off the sheet.
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -562,12 +573,15 @@ class QuickAddActivity : FragmentActivity() {
             val amountShape = ListItemPosition.Top.toShape()
             val whereShape = ListItemPosition.Bottom.toShape()
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+                val amountSum = amountEntry.sumHint
                 TextField(
-                    value = amountText,
-                    onValueChange = { typed -> normalizeAmount(typed, decimalComma)?.let { amountText = it } },
+                    state = amountEntry.state,
+                    inputTransformation = amountEntry.inputTransformation,
                     prefix = { Text(CurrencyFormatter.getCurrencySymbol(currency) + " ") },
                     textStyle = MaterialTheme.typography.headlineSmall.money(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    isError = amountSum?.isError == true,
+                    supportingText = amountSum.orSupporting(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                     trailingIcon = {
                         IconButton(
@@ -587,6 +601,7 @@ class QuickAddActivity : FragmentActivity() {
                         .fillMaxWidth()
                         .addGlassField(amountShape)
                         .focusRequester(focus)
+                        .then(amountEntry.modifier)
                 )
                 TextField(
                     value = where,
@@ -647,12 +662,14 @@ class QuickAddActivity : FragmentActivity() {
             Button(
                 colors = pennyWiseWideButtonColors(),
                 onClick = { save(amount!!, category!!, where, account, currency, type, day) },
-                enabled = amount != null && category != null,
+                // A sum still being typed ("120+") isn't the amount yet.
+                enabled = amount != null && category != null && !amountEntry.isUnfinished,
                 modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Component.minTouchTarget),
                 shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(R.string.add_save))
             }
+        }
         }
     }
 
