@@ -1352,7 +1352,9 @@ private fun AccountsSummaryCard(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            AmountByCurrency(totals = totals, style = PennyWiseText.amountLarge)
+            // Balances go either way: an overdrawn "-$100" must not read as $100 held,
+            // nor a card paid past its bill as owing.
+            AmountByCurrency(totals = totals, style = PennyWiseText.amountLarge, keepSign = true)
         }
     }
 }

@@ -15,7 +15,8 @@ import com.pennywiseai.tracker.utils.Money
 /**
  * A per-currency total, one currency per line, as [CurrencyFormatter.formatByCurrency]
  * orders them. Each line stays on one line and shrinks to fit rather than wrapping
- * mid-number. Hidden amounts are one mask, not one per currency.
+ * mid-number. Hidden amounts are one mask, not one per currency. [keepSign] gives
+ * each currency its own sign, for balances that can go either way.
  */
 @Composable
 fun AmountByCurrency(
@@ -24,9 +25,10 @@ fun AmountByCurrency(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    keepSign: Boolean = false,
 ) {
     // formatByCurrency joins the currencies with " · "; a single figure or the mask has none.
-    val lines = CurrencyFormatter.formatByCurrency(totals).split(" · ")
+    val lines = CurrencyFormatter.formatByCurrency(totals, keepSign = keepSign).split(" · ")
     Column(modifier = modifier, horizontalAlignment = horizontalAlignment) {
         lines.forEach { line ->
             Text(
