@@ -1,5 +1,13 @@
 package com.pennywiseai.tracker.presentation.subscriptions
 
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import androidx.compose.material3.TextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.pennywiseai.tracker.ui.text.withCommittedText
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
+import com.pennywiseai.tracker.ui.components.orSupporting
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
@@ -1642,23 +1650,40 @@ private fun EditSubscriptionDialog(
             it in 1..Int.MAX_VALUE.toLong()
         } == true)
 
-    // A full-height sheet, not a dialog: ten fields don't fit an AlertDialog,
-    // and the tonal fields match the other editors.
-    PennyWiseBottomSheet(
+    // Sums typed into the amount ("499+50"), with the operator row above the keyboard.
+    val amountEntry = rememberAmountEntry(
+        amountText,
+        { typed -> amountText = typed.filter { c -> c.isDigit() || c == '.' } },
+        subscription.currency
+    )
+    val amountSum = amountEntry.sumHint
+
+    // Upstream's form sheet on our chrome (#1592): the title on top, Cancel / Save pinned
+    // under the scrolling fields, and no swipe away: a long form with edits in it
+    // shouldn't be thrown out by a stray drag (Cancel, back and the scrim still close it).
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        title = stringResource(R.string.subscriptions_edit_title),
+        swipeToDismiss = false,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.subscriptions_action_cancel),
+                confirmText = stringResource(R.string.subscriptions_edit_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText {
+                    amountText.trim().toBigDecimalOrNull()?.takeIf { it.signum() > 0 }?.let { amt ->
+                        onSave(
+                            merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged,
+                            totalPayments, paymentsMade,
+                            loanPrincipal.takeIf { totalPayments != null },
+                            interestRate.takeIf { totalPayments != null },
+                        )
+                    }
+                },
+                confirmEnabled = isValid && !amountEntry.isUnfinished && amountSum?.isError != true,
+            )
+        },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Scrolls so the last field stays reachable on a short screen with the keyboard up.
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = Dimensions.Padding.content)
-                .padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-        ) {
-            LoanSheetTitle(title = stringResource(R.string.subscriptions_edit_title))
             TonalTextField(
                 value = merchantName,
                 onValueChange = { merchantName = it },
@@ -1666,16 +1691,24 @@ private fun EditSubscriptionDialog(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            TonalTextField(
-                value = amountText,
-                onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
-                label = stringResource(R.string.subscriptions_edit_amount, subscription.currency),
-                singleLine = true,
+            TextField(
+                state = amountEntry.state,
+                inputTransformation = amountEntry.inputTransformation,
+                label = {
+                    Text(
+                        stringResource(R.string.subscriptions_edit_amount, subscription.currency),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
                 ),
-                modifier = Modifier.fillMaxWidth(),
-                isError = parsedAmount == null || parsedAmount <= BigDecimal.ZERO
+                supportingText = amountSum.orSupporting(),
+                shape = MaterialTheme.shapes.large,
+                colors = tonalTextFieldColors(),
+                modifier = Modifier.fillMaxWidth().then(amountEntry.modifier),
+                isError = amountSum?.isError == true || parsedAmount == null || parsedAmount <= BigDecimal.ZERO
             )
             AccountPickerField(
                 label = stringResource(R.string.subscriptions_edit_next_date),
@@ -1887,24 +1920,6 @@ private fun EditSubscriptionDialog(
                     }
                 }
             }
-            ConnectedButtonPair(
-                dismissLabel = stringResource(R.string.subscriptions_action_cancel),
-                onDismiss = onDismiss,
-                confirmLabel = stringResource(R.string.subscriptions_edit_save),
-                onConfirm = {
-                    parsedAmount?.let { amt ->
-                        onSave(
-                            merchantName, amt, nextDate, category, billingCycle, selectedAccount, accountChanged,
-                            totalPayments, paymentsMade,
-                            loanPrincipal.takeIf { totalPayments != null },
-                            interestRate.takeIf { totalPayments != null },
-                        )
-                    }
-                },
-                modifier = Modifier.padding(top = Spacing.sm),
-                confirmEnabled = isValid,
-            )
-        }
     }
 
     if (showDatePicker) {

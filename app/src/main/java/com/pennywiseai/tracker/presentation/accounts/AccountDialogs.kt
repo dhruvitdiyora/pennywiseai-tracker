@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.accounts
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import androidx.compose.material3.TextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.pennywiseai.tracker.ui.text.withCommittedText
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
+import com.pennywiseai.tracker.ui.components.orSupporting
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,10 +71,9 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 
 /*
- * The small confirmation and entry dialogs of Manage Accounts. They share one
- * look: the app's confirm dialog with a quiet icon on top, tonal fields for
- * input and Cashiro's split Cancel / Confirm footer. A third action (Clear)
- * sits as a text button under the fields.
+ * The small entry forms of Manage Accounts, on the app's form sheet (upstream
+ * #1592): title on top, tonal fields, and Cashiro's split Cancel / Save footer
+ * pinned under them. A third action (Clear) sits as a text button under the fields.
  */
 
 /** Earliest and latest day of the month a statement date can fall on. */
@@ -80,13 +88,18 @@ internal fun StatementDayPickerDialog(
 ) {
     var selectedDay by remember { mutableIntStateOf(currentDay ?: STATEMENT_DAY_MIN) }
 
-    PennyWiseConfirmDialog(
+    // Upstream's form sheet on our chrome (#1592): a form with fields is a sheet, not a dialog.
+    PennyWiseFormSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.manage_accounts_statement_dialog_title),
-        icon = Iconax.CalendarEdit,
-        confirmLabel = stringResource(R.string.accounts_action_save),
-        onConfirm = { onConfirm(selectedDay) },
-        dismissLabel = stringResource(R.string.accounts_action_cancel),
-        onDismiss = onDismiss,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.accounts_action_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { onConfirm(selectedDay) },
+            )
+        },
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -153,17 +166,25 @@ internal fun LowBalanceThresholdDialog(
     onDismiss: () -> Unit,
     onConfirm: (BigDecimal?) -> Unit
 ) {
-    var text by remember { mutableStateOf(currentThreshold?.toPlainString().orEmpty()) }
+    var text by rememberSaveable { mutableStateOf(currentThreshold?.toPlainString().orEmpty()) }
     val parsed = text.trim().toBigDecimalOrNull()
+    // Sums typed into the threshold, with the operator row above the keyboard.
+    val entry = rememberAmountEntry(text, { text = it }, currency)
+    val sum = entry.sumHint
 
-    PennyWiseConfirmDialog(
+    // Upstream's form sheet on our chrome (#1592): a form with fields is a sheet, not a dialog.
+    PennyWiseFormSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.manage_accounts_low_balance_alert),
-        icon = Iconax.NotificationBing,
-        confirmLabel = stringResource(R.string.accounts_action_save),
-        onConfirm = { onConfirm(parsed) },
-        confirmEnabled = parsed != null && parsed >= BigDecimal.ZERO,
-        dismissLabel = stringResource(R.string.accounts_action_cancel),
-        onDismiss = onDismiss,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.accounts_action_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { onConfirm(parsed) },
+                confirmEnabled = parsed != null && parsed >= BigDecimal.ZERO && !entry.isUnfinished && sum?.isError != true,
+            )
+        },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
@@ -179,11 +200,17 @@ internal fun LowBalanceThresholdDialog(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TonalTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = stringResource(R.string.manage_accounts_threshold_label, currency),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            TextField(
+                state = entry.state,
+                inputTransformation = entry.inputTransformation,
+                label = { Text(stringResource(R.string.manage_accounts_threshold_label, currency), fontWeight = FontWeight.SemiBold) },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                isError = sum?.isError == true,
+                supportingText = sum.orSupporting(),
+                shape = MaterialTheme.shapes.large,
+                colors = tonalTextFieldColors(),
+                modifier = Modifier.fillMaxWidth().then(entry.modifier),
             )
             if (currentThreshold != null) {
                 ClearTextButton(onClick = { onConfirm(null) }, modifier = Modifier.align(Alignment.End))
@@ -201,13 +228,18 @@ internal fun AccountAliasDialog(
 ) {
     var aliasText by remember { mutableStateOf(currentAlias.orEmpty()) }
 
-    PennyWiseConfirmDialog(
+    // Upstream's form sheet on our chrome (#1592): a form with fields is a sheet, not a dialog.
+    PennyWiseFormSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.manage_accounts_rename_title),
-        icon = Iconax.Edit2,
-        confirmLabel = stringResource(R.string.accounts_action_save),
-        onConfirm = { onConfirm(aliasText.trim().ifBlank { null }) },
-        dismissLabel = stringResource(R.string.accounts_action_cancel),
-        onDismiss = onDismiss,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.accounts_action_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { onConfirm(aliasText.trim().ifBlank { null }) },
+            )
+        },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
@@ -245,14 +277,19 @@ internal fun EditCardDialog(
     var cardType by remember { mutableStateOf(card.cardType) }
     var nickname by remember { mutableStateOf(card.nickname.orEmpty()) }
 
-    PennyWiseConfirmDialog(
+    // Upstream's form sheet on our chrome (#1592): a form with fields is a sheet, not a dialog.
+    PennyWiseFormSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.manage_accounts_edit_card_title),
-        icon = Iconax.Card,
-        confirmLabel = stringResource(R.string.accounts_action_save),
-        onConfirm = { onConfirm(bankName, cardType, nickname.ifBlank { null }) },
-        confirmEnabled = bankName.isNotBlank(),
-        dismissLabel = stringResource(R.string.accounts_action_cancel),
-        onDismiss = onDismiss,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.accounts_action_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { onConfirm(bankName, cardType, nickname.ifBlank { null }) },
+                confirmEnabled = bankName.isNotBlank(),
+            )
+        },
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -307,14 +344,19 @@ internal fun LinkCardDialog(
     var selectedAccount by remember { mutableStateOf<String?>(null) }
     val scheme = MaterialTheme.colorScheme
 
-    PennyWiseConfirmDialog(
+    // Upstream's form sheet on our chrome (#1592): a form with fields is a sheet, not a dialog.
+    PennyWiseFormSheet(
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.manage_accounts_link_card_title),
-        icon = Iconax.Card,
-        confirmLabel = stringResource(R.string.manage_accounts_action_link),
-        onConfirm = { selectedAccount?.let(onConfirm) },
-        confirmEnabled = selectedAccount != null,
-        dismissLabel = stringResource(R.string.accounts_action_cancel),
-        onDismiss = onDismiss,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.manage_accounts_action_link),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { selectedAccount?.let(onConfirm) },
+                confirmEnabled = selectedAccount != null,
+            )
+        },
     ) {
         Text(
             text = stringResource(

@@ -1,5 +1,16 @@
 package com.pennywiseai.tracker.presentation.accounts
 
+import androidx.compose.foundation.layout.Box
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.components.cards.toShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.TextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.pennywiseai.tracker.ui.text.withCommittedText
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
+import com.pennywiseai.tracker.ui.components.orSupporting
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -245,65 +256,75 @@ private fun CardBillSheet(
         return
     }
 
-    PennyWiseBottomSheet(
+    // Sums typed into the amount ("1200+340"), with the operator row above the keyboard.
+    val amountEntry = rememberAmountEntry(text, { text = it }, currency)
+    val amountSum = amountEntry.sumHint
+    // A sum that can't be an amount ("5÷0") isn't a blank one: Save would clear the bill.
+    val amountValid = valid && amountSum?.isError != true
+
+    // Upstream's form sheet on our chrome: the title on top, Cancel / Save pinned under the form.
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimensions.Padding.dialog)
-                .padding(bottom = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            LoanSheetTitle(title = stringResource(R.string.card_bill_title))
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
-                TonalTextField(
-                    value = dayText,
-                    onValueChange = { if (it.length <= 2 && it.all(Char::isDigit)) dayText = it },
-                    label = stringResource(R.string.card_bill_due_day_label),
-                    position = ListItemPosition.Top,
-                    supportingText = stringResource(
-                        when {
-                            !dayValid -> R.string.card_bill_due_day_error
-                            // Empty is a real state: no due day, so nothing is set aside yet.
-                            dayText.isBlank() -> R.string.card_bill_due_day_not_set
-                            else -> R.string.card_bill_due_day_description
-                        }
-                    ),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = !dayValid,
-                )
-                TonalTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = stringResource(R.string.card_bill_amount_label, currency),
-                    position = ListItemPosition.Bottom,
-                    supportingText = stringResource(
-                        if (forNewStatement) R.string.card_bill_amount_new_hint else R.string.card_bill_amount_hint
-                    ),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = !valid,
-                    textStyle = PennyWiseText.amountRow,
-                )
-            }
-            ConnectedButtonPair(
-                dismissLabel = stringResource(R.string.accounts_action_cancel),
-                onDismiss = onDismiss,
-                confirmLabel = stringResource(R.string.accounts_action_save),
-                onConfirm = { onSave(day, parsed) },
-                confirmEnabled = valid && dayValid,
+        title = stringResource(R.string.card_bill_title),
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.accounts_action_cancel),
+                confirmText = stringResource(R.string.accounts_action_save),
+                // Read the fields now, not as last drawn: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText {
+                    onSave(dayText.trim().toIntOrNull()?.takeIf { it in 1..31 }, text.trim().toBigDecimalOrNull())
+                },
+                confirmEnabled = amountValid && dayValid && !amountEntry.isUnfinished,
             )
             if (dueDay != null || amount != null) {
-                TextButton(
-                    onClick = { confirmClear = true },
-                    shapes = ButtonDefaults.shapes(),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) {
-                    Text(stringResource(R.string.manage_accounts_action_clear))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TextButton(
+                        onClick = { confirmClear = true },
+                        shapes = ButtonDefaults.shapes(),
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
+                        Text(stringResource(R.string.manage_accounts_action_clear))
+                    }
                 }
             }
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+            TonalTextField(
+                value = dayText,
+                onValueChange = { if (it.length <= 2 && it.all(Char::isDigit)) dayText = it },
+                label = stringResource(R.string.card_bill_due_day_label),
+                position = ListItemPosition.Top,
+                supportingText = stringResource(
+                    when {
+                        !dayValid -> R.string.card_bill_due_day_error
+                        // Empty is a real state: no due day, so nothing is set aside yet.
+                        dayText.isBlank() -> R.string.card_bill_due_day_not_set
+                        else -> R.string.card_bill_due_day_description
+                    }
+                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = !dayValid,
+            )
+            TextField(
+                state = amountEntry.state,
+                inputTransformation = amountEntry.inputTransformation,
+                label = { Text(stringResource(R.string.card_bill_amount_label, currency), fontWeight = FontWeight.SemiBold) },
+                supportingText = amountSum.orSupporting {
+                    Text(
+                        stringResource(
+                            if (forNewStatement) R.string.card_bill_amount_new_hint else R.string.card_bill_amount_hint
+                        )
+                    )
+                },
+                isError = !amountValid,
+                textStyle = PennyWiseText.amountRow,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                shape = ListItemPosition.Bottom.toShape(),
+                colors = tonalTextFieldColors(),
+                modifier = Modifier.fillMaxWidth().then(amountEntry.modifier),
+            )
         }
     }
 }

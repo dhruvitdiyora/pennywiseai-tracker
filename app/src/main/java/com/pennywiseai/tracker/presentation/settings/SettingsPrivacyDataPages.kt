@@ -1,5 +1,11 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -463,19 +469,25 @@ internal fun DataPage(
         val confirmWord = "DELETE"
         val confirmed = confirmationText.trim().equals(confirmWord, ignoreCase = false)
 
-        PennyWiseAlertDialog(
-            onDismissRequest = {
-                if (!isDeletingAllTransactions) settingsViewModel.cancelDeleteAllTransactions()
-            },
-            icon = {
-                Icon(
-                    Iconax.Trash,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
+        // Upstream's form sheet on our chrome (#1592). Nothing closes it while the delete runs.
+        PennyWiseFormSheet(
+            onDismissRequest = { settingsViewModel.cancelDeleteAllTransactions() },
+            title = stringResource(R.string.settings_delete_all_dialog_title),
+            dismissible = !isDeletingAllTransactions,
+            actions = {
+                FormSheetButtons(
+                    dismissText = stringResource(R.string.settings_action_cancel),
+                    confirmText = if (isDeletingAllTransactions) {
+                        stringResource(R.string.settings_delete_all_dialog_deleting)
+                    } else {
+                        stringResource(R.string.settings_delete_all_dialog_confirm)
+                    },
+                    onConfirm = { settingsViewModel.deleteAllTransactions(count) },
+                    confirmEnabled = confirmed && !isDeletingAllTransactions,
+                    destructive = true,
                 )
             },
-            title = { Text(stringResource(R.string.settings_delete_all_dialog_title)) },
-            text = {
+        ) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     Text(
                         pluralStringResource(R.plurals.settings_delete_all_dialog_body, count, count)
@@ -496,29 +508,7 @@ internal fun DataPage(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { settingsViewModel.deleteAllTransactions(count) },
-                    enabled = confirmed && !isDeletingAllTransactions,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(if (isDeletingAllTransactions) stringResource(R.string.settings_delete_all_dialog_deleting) else stringResource(R.string.settings_delete_all_dialog_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { settingsViewModel.cancelDeleteAllTransactions() },
-                    enabled = !isDeletingAllTransactions,
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Text(stringResource(R.string.settings_action_cancel))
-                }
-            }
-        )
+        }
     }
 
     deleteAllTransactionsResult?.let { sentences ->
@@ -576,75 +566,64 @@ internal fun DataPage(
         )
         val fileName = "PennyWise_Backup_$timestamp.pennywisebackup"
 
-        PennyWiseAlertDialog(
-            onDismissRequest = {
-                settingsViewModel.dismissExportChoice()
+        // Upstream's form sheet on our chrome (#1592): the two ways out as full-width buttons,
+        // Cancel under them.
+        PennyWiseFormSheet(
+            onDismissRequest = { settingsViewModel.dismissExportChoice() },
+            title = if (exportedBackupEncrypted) {
+                stringResource(R.string.settings_save_backup_title_encrypted)
+            } else {
+                stringResource(R.string.settings_save_backup_title)
             },
-            title = {
-                Text(
-                    if (exportedBackupEncrypted) {
-                        stringResource(R.string.settings_save_backup_title_encrypted)
-                    } else {
-                        stringResource(R.string.settings_save_backup_title)
-                    }
-                )
-            },
-            text = {
-                Column {
-                    Text(
-                        if (exportSkippedReceipts > 0) {
-                            pluralStringResource(
-                                R.plurals.settings_backup_created_skipped_receipts,
-                                exportSkippedReceipts,
-                                exportSkippedReceipts
-                            )
-                        } else {
-                            stringResource(R.string.settings_save_backup_created)
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(Spacing.sm))
-                    Text(stringResource(R.string.settings_save_backup_choose), style = MaterialTheme.typography.bodyMedium)
-                }
-            },
-            confirmButton = {
-                Row {
-                    TextButton(
-                        onClick = {
-                            saveExportPath = exportedBackupFile?.path
-                            exportSaveLauncher.launch(fileName)
-                            settingsViewModel.dismissExportChoice()
-                        },
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Icon(Iconax.ImportArrow01, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.settings_save_backup_to_files))
-                    }
-
-                    TextButton(
-                        onClick = {
-                            settingsViewModel.shareBackup(exportedBackupFile?.path)
-                            settingsViewModel.dismissExportChoice()
-                        },
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Icon(Iconax.Share, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.settings_save_backup_share))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
+            actions = {
+                Button(
                     onClick = {
+                        saveExportPath = exportedBackupFile?.path
+                        exportSaveLauncher.launch(fileName)
                         settingsViewModel.dismissExportChoice()
                     },
-                    shapes = ButtonDefaults.shapes()
+                    colors = pennyWiseWideButtonColors(),
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Component.minTouchTarget)
+                ) {
+                    Icon(Iconax.ImportArrow01, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(stringResource(R.string.settings_save_backup_to_files))
+                }
+                FilledTonalButton(
+                    onClick = {
+                        settingsViewModel.shareBackup(exportedBackupFile?.path)
+                        settingsViewModel.dismissExportChoice()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Component.minTouchTarget)
+                ) {
+                    Icon(Iconax.Share, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.small))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(stringResource(R.string.settings_save_backup_share))
+                }
+                TextButton(
+                    onClick = { dismiss() },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.settings_action_cancel))
                 }
-            }
-        )
+            },
+        ) {
+            Text(
+                if (exportSkippedReceipts > 0) {
+                    pluralStringResource(
+                        R.plurals.settings_backup_created_skipped_receipts,
+                        exportSkippedReceipts,
+                        exportSkippedReceipts
+                    )
+                } else {
+                    stringResource(R.string.settings_save_backup_created)
+                }
+            )
+            Text(stringResource(R.string.settings_save_backup_choose), style = MaterialTheme.typography.bodyMedium)
+        }
     }
 
     if (showEncryptedExportDialog) {
@@ -717,12 +696,24 @@ internal fun NewPassphraseDialog(
     // Compared and copied char by char: no String copies of the passphrase.
     val matches = confirmState.text.contentEquals(passphraseState.text)
     val mismatch = confirmState.text.isNotEmpty() && !matches
-    PennyWiseAlertDialog(
+    // Upstream's form sheet on our chrome (#1592).
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        icon = { Icon(Iconax.Padlock, contentDescription = null) },
-        title = { Text(heading) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        title = heading,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.settings_action_cancel),
+                confirmText = action,
+                onConfirm = {
+                    val passphrase = passphraseState.toCharArray()
+                    passphraseState.wipe()
+                    confirmState.wipe()
+                    onConfirm(passphrase)
+                },
+                confirmEnabled = canCreateEncryptedBackup(passphraseState.text, confirmState.text),
+            )
+        },
+    ) {
                 Text(body)
                 PassphraseField(
                     passphraseState,
@@ -738,26 +729,7 @@ internal fun NewPassphraseDialog(
                     stringResource(R.string.settings_backup_passphrase_confirm_label),
                     error = if (mismatch) stringResource(R.string.settings_backup_passphrase_mismatch) else null
                 )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val passphrase = passphraseState.toCharArray()
-                    passphraseState.wipe()
-                    confirmState.wipe()
-                    onConfirm(passphrase)
-                },
-                enabled = canCreateEncryptedBackup(passphraseState.text, confirmState.text),
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(action)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.settings_action_cancel)) }
-        }
-    )
+    }
 }
 
 /** Asks for an encrypted backup's passphrase before restoring it. Never stored. */
@@ -772,37 +744,30 @@ internal fun BackupPassphraseDialog(wrongPassphrase: Boolean, onRestore: (CharAr
         snapshotFlow { passphraseState.text }.drop(1).first()
         edited = true
     }
-    PennyWiseAlertDialog(
+    // Upstream's form sheet on our chrome (#1592).
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        icon = { Icon(Iconax.Padlock, contentDescription = null) },
-        title = { Text(stringResource(R.string.settings_backup_passphrase_restore_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(stringResource(R.string.settings_backup_passphrase_restore_body))
-                PassphraseField(
-                    passphraseState,
-                    stringResource(R.string.settings_backup_passphrase_label),
-                    error = if (wrongPassphrase && !edited) stringResource(R.string.settings_backup_passphrase_wrong) else null
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
+        title = stringResource(R.string.settings_backup_passphrase_restore_title),
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.settings_action_cancel),
+                confirmText = stringResource(R.string.settings_backup_passphrase_restore_action),
+                onConfirm = {
                     val passphrase = passphraseState.toCharArray()
                     passphraseState.wipe()
                     onRestore(passphrase)
                 },
-                enabled = passphraseState.text.isNotEmpty(),
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(stringResource(R.string.settings_backup_passphrase_restore_action))
-            }
+                confirmEnabled = passphraseState.text.isNotEmpty(),
+            )
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.settings_action_cancel)) }
-        }
-    )
+    ) {
+        Text(stringResource(R.string.settings_backup_passphrase_restore_body))
+        PassphraseField(
+            passphraseState,
+            stringResource(R.string.settings_backup_passphrase_label),
+            error = if (wrongPassphrase && !edited) stringResource(R.string.settings_backup_passphrase_wrong) else null
+        )
+    }
 }
 
 /** A new encrypted backup needs a long enough passphrase, typed the same twice. */

@@ -1,5 +1,8 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import androidx.compose.material3.Button
+import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Image
@@ -122,10 +125,20 @@ fun TrackedAppsDialog(
     // Picked apps first, as they were when the dialog opened: re-sorting on every tap would move the row away.
     val pickedAtOpen = remember { viewModel.tracked.value }
 
-    PennyWiseAlertDialog(
+    // Upstream's form sheet on our chrome (#1592): a searchable list of choices is a sheet,
+    // with Done pinned under it. Every tick saves at once, so Done only closes it.
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_tracked_apps_title)) },
-        text = {
+        title = stringResource(R.string.settings_tracked_apps_title),
+        actions = {
+            Button(
+                onClick = { dismiss() },
+                colors = pennyWiseWideButtonColors(),
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.Component.minTouchTarget)
+            ) { Text(stringResource(R.string.settings_tracked_apps_done)) }
+        },
+    ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     stringResource(R.string.settings_tracked_apps_body),
@@ -176,9 +189,5 @@ fun TrackedAppsDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.settings_tracked_apps_done)) }
-        }
-    )
+    }
 }

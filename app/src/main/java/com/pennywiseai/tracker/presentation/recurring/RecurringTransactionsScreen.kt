@@ -1,5 +1,13 @@
 package com.pennywiseai.tracker.presentation.recurring
 
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import androidx.compose.material3.TextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.pennywiseai.tracker.ui.text.withCommittedText
+import com.pennywiseai.tracker.ui.components.FormSheetButtons
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
+import com.pennywiseai.tracker.ui.components.orSupporting
+import com.pennywiseai.tracker.ui.components.rememberAmountEntry
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -667,39 +675,39 @@ internal fun RecurringEditorDialog(
     }
 
     val dayOfWeekNames = remember { recurringDayOfWeekNames() }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scheme = MaterialTheme.colorScheme
+    // Sums typed into the amount ("99+20"), with the operator row above the keyboard.
+    val amountEntry = rememberAmountEntry(
+        state.amount,
+        { typed ->
+            val filtered = typed.filter { it.isDigit() || it == '.' }
+            if (filtered.count { it == '.' } <= 1) state = state.copy(amount = filtered)
+        },
+        state.currency
+    )
+    val amountSum = amountEntry.sumHint
 
     // Category and frequency always show; the day field joins them for monthly and
     // weekly schedules. Positions follow, so the block's corners always close up.
     val hasDayField = state.frequency != RecurringFrequency.DAILY
     val frequencyPosition = if (hasDayField) ListItemPosition.Middle else ListItemPosition.Bottom
 
-    PennyWiseBottomSheet(
+    // Upstream's form sheet on our chrome (#1592): title on top, Cancel / Save pinned under
+    // the scrolling fields, and no swipe away for a form with edits in it.
+    PennyWiseFormSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(
-                    start = Dimensions.Padding.dialog,
-                    end = Dimensions.Padding.dialog,
-                    bottom = Spacing.lg
-                ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
-        ) {
-            Text(
-                text = stringResource(
-                    if (form.id == 0L) R.string.recurring_editor_new else R.string.recurring_editor_edit
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
+        title = stringResource(if (form.id == 0L) R.string.recurring_editor_new else R.string.recurring_editor_edit),
+        swipeToDismiss = false,
+        actions = {
+            FormSheetButtons(
+                dismissText = stringResource(R.string.recurring_cancel),
+                confirmText = stringResource(R.string.recurring_save),
+                // Read the fields at the tap: a Save in the same frame as an edit gets the edit.
+                onConfirm = withCommittedText { onSave(state) },
+                confirmEnabled = state.isValid && !amountEntry.isUnfinished && amountSum?.isError != true,
             )
+        },
+    ) {
 
             TonalTextField(
                 value = state.merchantName,
@@ -708,15 +716,17 @@ internal fun RecurringEditorDialog(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                TonalTextField(
-                    value = state.amount,
-                    onValueChange = { input ->
-                        val filtered = input.filter { it.isDigit() || it == '.' }
-                        if (filtered.count { it == '.' } <= 1) state = state.copy(amount = filtered)
-                    },
-                    label = stringResource(R.string.recurring_field_amount),
+                TextField(
+                    state = amountEntry.state,
+                    inputTransformation = amountEntry.inputTransformation,
+                    label = { Text(stringResource(R.string.recurring_field_amount), fontWeight = FontWeight.SemiBold) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
+                    isError = amountSum?.isError == true,
+                    supportingText = amountSum.orSupporting(),
+                    shape = ListItemPosition.Single.toShape(),
+                    colors = tonalTextFieldColors(),
+                    modifier = Modifier.weight(1f).then(amountEntry.modifier)
                 )
                 TonalTextField(
                     value = state.currency,
@@ -901,27 +911,5 @@ internal fun RecurringEditorDialog(
                     )
                 }
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.recurring_cancel)) }
-                Button(
-                    colors = pennyWiseWideButtonColors(),
-                    onClick = { onSave(state) },
-                    enabled = state.isValid,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = Dimensions.Component.fab)
-                ) {
-                    Text(
-                        text = stringResource(R.string.recurring_save),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-        }
     }
 }

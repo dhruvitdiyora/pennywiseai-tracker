@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.home
 
+import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import com.pennywiseai.tracker.domain.spending.defaultTypeFilter
 import androidx.compose.runtime.DisposableEffect
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
@@ -1311,13 +1312,20 @@ fun HomeScreen(
 
             // Full Resync Confirmation Dialog
             if (showFullResyncDialog) {
-                PennyWiseAlertDialog(
+                // A sheet of the two ways to re-read, as upstream (#1592), on our chrome.
+                PennyWiseFormSheet(
                     onDismissRequest = { showFullResyncDialog = false },
-                    icon = { Icon(imageVector = Iconax.Sync, contentDescription = null) },
-                    title = {
-                        Text(stringResource(R.string.home_resync_title))
+                    title = stringResource(R.string.home_resync_title),
+                    actions = {
+                        TextButton(
+                            onClick = { dismiss() },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.home_cancel))
+                        }
                     },
-                    text = {
+                ) {
                         // Two ways to re-read: the gentle one first, since a full rebuild
                         // resets edits to SMS transactions.
                         GroupedList {
@@ -1341,16 +1349,7 @@ fun HomeScreen(
                                 }
                             )
                         }
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = { showFullResyncDialog = false },
-                            shapes = ButtonDefaults.shapes()
-                        ) {
-                            Text(stringResource(R.string.home_cancel))
-                        }
-                    }
-                )
+                }
             }
 
             // SMS Parsing Progress Dialog
