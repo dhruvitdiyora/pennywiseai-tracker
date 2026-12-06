@@ -879,8 +879,9 @@ internal fun BudgetOverviewCard(
                     if (groupSpending.dailyCumulativeSpending.size >= 2 && groupSpending.dailyBudgetPace.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(Spacing.xs))
                         SpendingPaceChart(
-                            cumulativeSpending = groupSpending.dailyCumulativeSpending,
-                            budgetPace = groupSpending.dailyBudgetPace,
+                            // Figures stay BigDecimal; only the drawing works in Double.
+                            cumulativeSpending = groupSpending.dailyCumulativeSpending.map { it.toDouble() },
+                            budgetPace = groupSpending.dailyBudgetPace.map { it.toDouble() },
                             currency = currency
                         )
                     }
