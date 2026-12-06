@@ -1,5 +1,9 @@
 package com.pennywiseai.tracker.presentation.analytics
 
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -38,11 +42,14 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 
 @Composable
-fun SpendingBarChart(
+internal fun SpendingBarChart(
     primaryCurrency: String,
     data: List<BalancePoint>,
     modifier: Modifier = Modifier,
-    height: Int = 220
+    height: Int = 220,
+    /** The picked bar's start (upstream #1617): ringed; a bar with spending selects, tapped again clears. */
+    selectedKey: LocalDateTime? = null,
+    onSelectBar: ((Bar?, BarGranularity) -> Unit)? = null,
 ) {
     if (data.isEmpty()) return
 
@@ -63,11 +70,25 @@ fun SpendingBarChart(
         },
         contentKey = { it.epoch },
         label = "bar_chart_scale"
-    ) { BarChartCanvas(frame = it.frame, growIn = it.epoch == 0, height = height) }
+    ) {
+        BarChartCanvas(
+            frame = it.frame,
+            growIn = it.epoch == 0,
+            height = height,
+            selectedKey = selectedKey,
+            onSelect = onSelectBar?.let { select -> { bar: Bar? -> select(bar, it.frame.granularity) } }
+        )
+    }
 }
 
 @Composable
-private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
+private fun BarChartCanvas(
+    frame: BarFrame,
+    growIn: Boolean,
+    height: Int,
+    selectedKey: LocalDateTime? = null,
+    onSelect: ((Bar?) -> Unit)? = null,
+) {
     val primaryCurrency = frame.currency
     val chartData = frame.bars
     val maxValue = frame.maxValue
@@ -111,11 +132,31 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
     }
     SideEffect { heights.keys.retainAll(chartData.mapTo(HashSet()) { it.key }) }
 
+    val ringColor = themeColors.onSurface
+    val tapRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(height.dp)
             .padding(vertical = Spacing.md)
+            .then(
+                if (onSelect == null) Modifier else Modifier.pointerInput(chartData, selectedKey) {
+                    detectTapGestures { tap ->
+                        val geometry = barGeometry(size.width.toFloat(), chartData.size, this)
+                        val x = if (tapRtl) size.width - tap.x else tap.x
+                        val index = chartData.indices.minByOrNull { i ->
+                            kotlin.math.abs(geometry.start + i * geometry.pitch + geometry.thickness / 2f - x)
+                        } ?: return@detectTapGestures
+                        val centre = geometry.start + index * geometry.pitch + geometry.thickness / 2f
+                        if (kotlin.math.abs(centre - x) > maxOf(geometry.pitch / 2f, 24.dp.toPx())) return@detectTapGestures
+                        val bar = chartData[index]
+                        when {
+                            bar.key == selectedKey -> onSelect(null)
+                            bar.value > 0.0 -> onSelect(bar)
+                        }
+                    }
+                }
+            )
     ) {
         val axisMax = axis.value.toDouble()
         if (chartData.isEmpty() || maxValue <= 0.0 || axisMax <= 0.0) return@Canvas
@@ -192,6 +233,17 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
                     size = Size(barThickness, barHeight),
                     cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
                 )
+                // The picked bar keeps its fill and gains a ring a little outside it.
+                if (bar.key == selectedKey) {
+                    val inset = 3.dp.toPx()
+                    drawRoundRect(
+                        color = ringColor,
+                        topLeft = Offset(mx(x - inset, barThickness + inset * 2), barTop - inset),
+                        size = Size(barThickness + inset * 2, barHeight + inset * 2),
+                        cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx()),
+                        style = Stroke(width = Dimensions.Component.chartSelectionRing.toPx())
+                    )
+                }
             }
 
             // Draw value label above bar (clamped to avoid Y-axis and right-edge overlap)
@@ -229,6 +281,18 @@ private fun BarChartCanvas(frame: BarFrame, growIn: Boolean, height: Int) {
             }
         }
     }
+}
+
+/** Where the bars sit across a canvas [width]: as [BarChartCanvas] draws them. */
+private class BarGeometry(val start: Float, val pitch: Float, val thickness: Float)
+
+private fun barGeometry(width: Float, barCount: Int, density: androidx.compose.ui.unit.Density): BarGeometry = with(density) {
+    val chartLeft = 48.dp.toPx()
+    val chartWidth = width - 24.dp.toPx() - chartLeft
+    val totalSpacing = 8.dp.toPx() * (barCount - 1)
+    val thickness = ((chartWidth - totalSpacing) / barCount).coerceAtMost(12.dp.toPx())
+    val pitch = (chartWidth / barCount).coerceAtMost(56.dp.toPx())
+    BarGeometry(chartLeft + (chartWidth - (thickness + pitch * (barCount - 1))) / 2f, pitch, thickness)
 }
 
 /** Gaps between the axis ticks. */

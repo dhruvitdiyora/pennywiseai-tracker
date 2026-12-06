@@ -1,5 +1,16 @@
 package com.pennywiseai.tracker.presentation.insights
 
+import androidx.compose.runtime.LaunchedEffect
+import java.time.LocalDate
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.ui.components.ClearSelectionOnBack
+import com.pennywiseai.tracker.ui.components.ChartReadoutAction
+import com.pennywiseai.tracker.ui.components.ChartReadout
+import com.pennywiseai.tracker.ui.components.ChartSelectionReadout
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -104,6 +115,8 @@ fun InsightsScreen(
     onNavigateBack: () -> Unit,
     onAction: (InsightAction) -> Unit,
     viewModel: InsightsViewModel = hiltViewModel(),
+    /** A cycle bar's transactions (upstream #1617): its days, currency, type view and profile. */
+    onOpenTransactions: (CycleDrillDown) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -142,6 +155,7 @@ fun InsightsScreen(
                     state = loaded,
                     onSelectCurrency = viewModel::selectCurrency,
                     onAction = onAction,
+                    onOpenTransactions = onOpenTransactions,
                     onDismiss = { id ->
                         viewModel.dismiss(id)
                         scope.launch {
@@ -170,6 +184,7 @@ private fun InsightsContent(
     state: InsightsUiState,
     onSelectCurrency: (String) -> Unit,
     onAction: (InsightAction) -> Unit,
+    onOpenTransactions: (CycleDrillDown) -> Unit = {},
     onDismiss: (String) -> Unit,
     onRestore: (String) -> Unit,
 ) {
@@ -200,7 +215,7 @@ private fun InsightsContent(
                 )
             }
         }
-        item(key = "summary") { PeriodSummaryCard(state) }
+        item(key = "summary") { PeriodSummaryCard(state, onOpenTransactions) }
 
         if (sections.isEmpty()) {
             item(key = "clear") {
@@ -295,8 +310,18 @@ private fun InsightsContent(
 /** This cycle's income, spending and what's left of it, with the last cycles for scale. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PeriodSummaryCard(state: InsightsUiState) {
+private fun PeriodSummaryCard(state: InsightsUiState, onOpenTransactions: (CycleDrillDown) -> Unit = {}) {
     val currency = state.currency ?: return
+    // The picked cycle, saved with the figures it was picked in (currency, type view, profile):
+    // another of those, hidden amounts or Back drops it.
+    val cycleScope = "$currency|${state.spendFilter}|${state.profileId}"
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickedStart = picked
+        ?.takeIf { !AmountPrivacy.hidden && it.substringBeforeLast('|') == cycleScope }
+        ?.let { runCatching { LocalDate.parse(it.substringAfterLast('|')) }.getOrNull() }
+        ?.takeIf { start -> state.cycles.any { it.start == start && it.hasActivity } }
+    LaunchedEffect(pickedStart == null) { if (pickedStart == null) picked = null }
+    ClearSelectionOnBack(selected = pickedStart != null) { picked = null }
     val review = state.review
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -358,7 +383,42 @@ private fun PeriodSummaryCard(state: InsightsUiState) {
             }
         }
         if (state.cycles.count { it.hasActivity } > 1) {
-            CycleBars(state.cycles, currency)
+            CycleBars(
+                cycles = state.cycles,
+                currency = currency,
+                selectedStart = pickedStart,
+                onSelect = { cycle: CycleTotal? -> picked = cycle?.let { "$cycleScope|${it.start}" } }
+                    .takeUnless { AmountPrivacy.hidden },
+            )
+            val index = pickedStart?.let { start -> state.cycles.indexOfFirst { it.start == start } }?.takeIf { it >= 0 }
+            val seeTransactions = stringResource(R.string.chart_selection_see_transactions)
+            ChartSelectionReadout(
+                readout = index?.let {
+                    val cycle = state.cycles[it]
+                    val previous = state.cycles.getOrNull(it - 1)?.takeIf { _ -> it < state.cycles.lastIndex }
+                    ChartReadout(
+                        label = DateRangeUtils.formatDateRange(cycle.start, cycle.end),
+                        amount = CurrencyFormatter.formatCurrency(cycle.spent, currency),
+                        supporting = previous?.takeIf { p -> p.spent.signum() > 0 }?.let { p ->
+                            val change = (cycle.spent - p.spent).abs().multiply(BigDecimal(100))
+                                .divide(p.spent, 0, java.math.RoundingMode.HALF_UP).toInt()
+                            val month = p.end.format(AppDates.pattern("MMMM"))
+                            when {
+                                change == 0 -> stringResource(R.string.analytics_change_same, month)
+                                cycle.spent > p.spent -> stringResource(R.string.analytics_change_more, change, month)
+                                else -> stringResource(R.string.analytics_change_less, change, month)
+                            }
+                        },
+                        primaryAction = ChartReadoutAction(seeTransactions) {
+                            onOpenTransactions(
+                                CycleDrillDown(currency, cycle.start, cycle.end, state.spendFilter, state.profileId)
+                            )
+                        }
+                    )
+                },
+                onClear = { picked = null },
+                modifier = Modifier.padding(top = Spacing.md),
+            )
         }
     }
 }
@@ -387,7 +447,13 @@ private fun Figure(label: String, value: String) {
  * under a monochrome palette. Each bar reads its figure to a screen reader.
  */
 @Composable
-internal fun CycleBars(cycles: List<CycleTotal>, currency: String) {
+internal fun CycleBars(
+    cycles: List<CycleTotal>,
+    currency: String,
+    /** The picked cycle (upstream #1617): ringed; a cycle with activity selects, tapped again clears. */
+    selectedStart: LocalDate? = null,
+    onSelect: ((CycleTotal?) -> Unit)? = null,
+) {
     val highest = cycles.maxOf { it.spent }
     val compact = CurrencyFormatter.chartFormatter(currency, cycles.map { it.spent.toDouble() })
     val barHue = chromaticOr(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.warning)
@@ -405,10 +471,22 @@ internal fun CycleBars(cycles: List<CycleTotal>, currency: String) {
             val fraction = if (highest.signum() > 0) cycle.spent.toFloat() / highest.toFloat() else 0f
             val spoken = "${DateRangeUtils.formatDateRange(cycle.start, cycle.end)}: " +
                 CurrencyFormatter.formatCurrency(cycle.spent, currency)
+            val picked = cycle.start == selectedStart
+            val select = onSelect?.takeIf { cycle.hasActivity }
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .semantics(mergeDescendants = true) { contentDescription = spoken },
+                    .then(
+                        if (select != null) {
+                            Modifier.clickable(role = Role.Button) { select(if (picked) null else cycle) }
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = spoken
+                        selected = picked
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -426,6 +504,17 @@ internal fun CycleBars(cycles: List<CycleTotal>, currency: String) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight(fraction.coerceAtLeast(MIN_BAR_FRACTION))
+                            .then(
+                                if (picked) {
+                                    Modifier.border(
+                                        Dimensions.Component.chartSelectionRing,
+                                        MaterialTheme.colorScheme.onSurface,
+                                        MaterialTheme.shapes.extraSmall,
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .background(
                                 barHue.copy(alpha = if (current) 1f else PAST_CYCLE_ALPHA),
                                 MaterialTheme.shapes.extraSmall,

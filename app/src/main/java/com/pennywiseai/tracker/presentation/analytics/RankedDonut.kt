@@ -123,6 +123,8 @@ internal fun RankedDonut(
     modifier: Modifier = Modifier,
     icon: (@Composable (DonutEntry, Color) -> Unit)? = null,
     initialSelection: Int? = null,
+    /** The selected row's own details (a category's sheet, upstream #1617); null offers none. */
+    onDetails: ((DonutEntry) -> Unit)? = null,
 ) {
     val slices = remember(entries) { buildDonutSlices(entries) }
     if (slices.isEmpty()) return
@@ -197,7 +199,13 @@ internal fun RankedDonut(
                             .weight(1f)
                             .padding(horizontal = Spacing.sm),
                     )
-                    else -> TextButton(onClick = { selected.entry?.let(onViewTransactions) }) {
+                    else -> {
+                        if (onDetails != null) {
+                            TextButton(onClick = { selected.entry?.let(onDetails) }) {
+                                Text(stringResource(R.string.chart_selection_details))
+                            }
+                        }
+                        TextButton(onClick = { selected.entry?.let(onViewTransactions) }) {
                         Text(stringResource(R.string.analytics_donut_view_transactions, names[selection!!]))
                         Spacer(Modifier.width(Spacing.xs))
                         Icon(
@@ -205,6 +213,7 @@ internal fun RankedDonut(
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
+                    }
                     }
                 }
             }

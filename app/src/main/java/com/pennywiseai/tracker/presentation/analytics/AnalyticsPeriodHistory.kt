@@ -1,5 +1,13 @@
 package com.pennywiseai.tracker.presentation.analytics
 
+import com.pennywiseai.tracker.ui.components.ChartReadoutAction
+import com.pennywiseai.tracker.ui.components.ChartReadout
+import com.pennywiseai.tracker.ui.components.ChartSelectionReadout
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -74,12 +82,20 @@ internal fun PeriodHistorySection(
     history: PeriodHistory,
     typeFilter: TransactionTypeFilter,
     modifier: Modifier = Modifier,
+    /** The picked period's start (upstream #1617); null when none is picked. */
+    selectedStart: LocalDate? = null,
+    onSelect: ((PeriodSpend?) -> Unit)? = null,
+    onSeeTransactions: (PeriodSpend) -> Unit = {},
 ) {
     if (AmountPrivacy.hidden) return
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.smd)) {
         history.change?.let { PeriodChangeChip(change = it, kind = history.kind, typeFilter = typeFilter) }
         if (history.periods.size > 1) {
             PeriodBarChart(
+                selectedKey = selectedStart,
+                onSelect = onSelect?.let { select ->
+                    { key: LocalDate? -> select(key?.let { k -> history.periods.firstOrNull { it.start == k } }) }
+                },
                 bars = history.periods.map { period ->
                     PeriodBar(
                         key = period.start,
@@ -91,7 +107,42 @@ internal fun PeriodHistorySection(
                 },
                 currency = history.currency,
             )
+            // The picked period read out: its name and days, its total and, once it has
+            // ended, the change from the one before; and its rows.
+            val picked = selectedStart?.let { start -> history.periods.indexOfFirst { it.start == start } }?.takeIf { it >= 0 }
+            val seeTransactions = stringResource(R.string.chart_selection_see_transactions)
+            ChartSelectionReadout(
+                readout = picked?.takeIf { onSelect != null }?.let { index ->
+                    val period = history.periods[index]
+                    val days = stringResource(
+                        R.string.balance_chart_date_range,
+                        period.start.format(AppDates.dayMonthFormatter()),
+                        period.end.format(AppDates.dateFormatter())
+                    )
+                    val previous = history.periods.getOrNull(index - 1)
+                    val change = previous?.takeIf { index < history.periods.lastIndex }
+                        ?.let { PeriodChange.of(period.amount, it.amount, it, toDate = false) }
+                    ChartReadout(
+                        label = "${period.fullLabel(history.kind)} · $days",
+                        amount = CurrencyFormatter.formatCurrency(period.amount, history.currency),
+                        supporting = change?.let { periodChangeText(it, history.kind) },
+                        primaryAction = ChartReadoutAction(seeTransactions) { onSeeTransactions(period) }
+                    )
+                },
+                onClear = { onSelect?.invoke(null) },
+            )
         }
+    }
+}
+
+/** "12% less than October" for a finished period. */
+@Composable
+private fun periodChangeText(change: PeriodChange, kind: PeriodKind): String {
+    val previous = change.previous.fullLabel(kind)
+    return when {
+        change.percent == 0 -> stringResource(R.string.analytics_change_same, previous)
+        change.isUp -> stringResource(R.string.analytics_change_more, change.percent, previous)
+        else -> stringResource(R.string.analytics_change_less, change.percent, previous)
     }
 }
 
@@ -115,6 +166,9 @@ internal fun PeriodBarChart(
     bars: List<PeriodBar>,
     currency: String,
     modifier: Modifier = Modifier,
+    /** The picked bar (upstream #1617): ringed, its name bold; a bar with data selects, tapped again clears. */
+    selectedKey: LocalDate? = null,
+    onSelect: ((LocalDate?) -> Unit)? = null,
 ) {
     if (bars.isEmpty()) return
     val max = bars.maxOf { it.amount.toDouble() }.takeIf { it > 0.0 } ?: 1.0
@@ -148,6 +202,10 @@ internal fun PeriodBarChart(
                             fraction = if (grown) (bar.amount.toDouble() / max).toFloat().coerceIn(0f, 1f) else 0f,
                             selected = index == bars.lastIndex,
                             currency = currency,
+                            picked = bar.key == selectedKey,
+                            onClick = onSelect?.takeIf { bar.hasData }?.let { select ->
+                                { select(if (bar.key == selectedKey) null else bar.key) }
+                            },
                         )
                     }
                 }
@@ -163,6 +221,8 @@ private fun RowScope.PeriodBarColumn(
     fraction: Float,
     selected: Boolean,
     currency: String,
+    picked: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shown by animateFloatAsState(
@@ -180,7 +240,21 @@ private fun RowScope.PeriodBarColumn(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clearAndSetSemantics { contentDescription = "${bar.spokenLabel}, $spokenValue" },
+            .then(
+                if (onClick != null) {
+                    // At least a touch target wide: the bars of six periods share one card.
+                    Modifier
+                        .widthIn(min = Dimensions.Component.minTouchTarget)
+                        .clickable(role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
+            .clearAndSetSemantics {
+                contentDescription = "${bar.spokenLabel}, $spokenValue"
+                this.selected = picked
+                if (onClick != null) onClick { onClick(); true }
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Bottom,
     ) {
@@ -215,6 +289,11 @@ private fun RowScope.PeriodBarColumn(
                         }
                     )
                     .clip(CircleShape)
+                    .then(
+                        // The picked period keeps its fill and gains a ring.
+                        if (picked) Modifier.border(Dimensions.Component.chartSelectionRing, colors.onSurface, CircleShape)
+                        else Modifier
+                    )
                     .background(
                         when {
                             !bar.hasData || bar.amount.signum() <= 0 -> colors.surfaceContainerHighest
@@ -228,7 +307,8 @@ private fun RowScope.PeriodBarColumn(
         Text(
             text = bar.label,
             style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurfaceVariant,
+            fontWeight = if (picked) FontWeight.Bold else null,
+            color = if (picked) colors.onSurface else colors.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

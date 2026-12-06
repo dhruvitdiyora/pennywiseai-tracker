@@ -1,5 +1,12 @@
 package com.pennywiseai.tracker.presentation.budgetgroups
 
+import androidx.compose.runtime.key
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.ui.components.ClearSelectionOnBack
+import com.pennywiseai.tracker.ui.components.ScrubLineChart
+import com.pennywiseai.shared.domain.money.MinorUnits
 import com.pennywiseai.tracker.widget.WidgetPinning
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.components.celebration.Celebration
@@ -878,12 +885,15 @@ internal fun BudgetOverviewCard(
                     // Per-budget spending pace chart
                     if (groupSpending.dailyCumulativeSpending.size >= 2 && groupSpending.dailyBudgetPace.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(Spacing.xs))
-                        SpendingPaceChart(
-                            // Figures stay BigDecimal; only the drawing works in Double.
-                            cumulativeSpending = groupSpending.dailyCumulativeSpending.map { it.toDouble() },
-                            budgetPace = groupSpending.dailyBudgetPace.map { it.toDouble() },
-                            currency = currency
-                        )
+                        // One chart per window and currency, so a picked day never carries over.
+                        key(currency, groupSpending.windowStart) {
+                            SpendingPaceChart(
+                                cumulativeSpending = groupSpending.dailyCumulativeSpending,
+                                budgetPace = groupSpending.dailyBudgetPace,
+                                windowStart = groupSpending.windowStart,
+                                currency = currency
+                            )
+                        }
                     }
 
                     if (groupSpending.categorySpending.isNotEmpty()) {
@@ -996,83 +1006,70 @@ internal fun BudgetOverviewCard(
 
 @Composable
 private fun SpendingPaceChart(
-    cumulativeSpending: List<Double>,
-    budgetPace: List<Double>,
+    cumulativeSpending: List<BigDecimal>,
+    budgetPace: List<BigDecimal>,
+    windowStart: LocalDate,
     currency: String,
     modifier: Modifier = Modifier
 ) {
     val themeColors = MaterialTheme.colorScheme
     val isOverPace = cumulativeSpending.lastOrNull()?.let { actual ->
-        budgetPace.lastOrNull()?.let { pace -> actual > pace }
+        budgetPace.getOrNull(cumulativeSpending.lastIndex.coerceAtMost(budgetPace.lastIndex))?.let { pace -> actual > pace }
     } ?: false
     val spendingColor = if (isOverPace) themeColors.error else themeColors.primary
     val actualLabel = stringResource(R.string.budgets_chart_actual)
     val budgetPaceLabel = stringResource(R.string.budgets_chart_pace)
     var showPaceInfo by rememberSaveable { mutableStateOf(false) }
-    // The library's axis: five ticks from zero to the highest value.
-    val top = (cumulativeSpending + budgetPace).maxOrNull() ?: 0.0
-    val compact = CurrencyFormatter.chartFormatter(currency, listOf(top), step = top / 4)
+    // A day read off the chart (upstream #1617): what was spent by then against the plan.
+    var picked by rememberSaveable { mutableStateOf<Int?>(null) }
+    val selected = picked?.takeIf { !AmountPrivacy.hidden && it in cumulativeSpending.indices && it in budgetPace.indices }
+    ClearSelectionOnBack(selected = selected != null) { picked = null }
+    val actualPlot = remember(cumulativeSpending) { cumulativeSpending.map(BigDecimal::toDouble) }
+    val planPlot = remember(budgetPace) { budgetPace.map(BigDecimal::toDouble) }
+    // Our one compact unit for the whole axis.
+    val yLabel = remember(actualPlot, planPlot, currency) { CurrencyFormatter.chartFormatter(currency, actualPlot + planPlot) }
+    val dateFormat = AppDates.dateFormatter()
+    val dayMonth = AppDates.dayMonthFormatter()
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        LineChart(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Room for a tapped point's popup, which hangs below the point, above the caption.
-                .padding(bottom = Spacing.md)
-                .height(Dimensions.Component.chartCompactHeight),
-            data = listOf(
-                Line(
-                    label = actualLabel,
-                    values = cumulativeSpending,
-                    color = SolidColor(spendingColor),
-                    firstGradientFillColor = spendingColor.copy(alpha = 0.2f),
-                    secondGradientFillColor = Color.Transparent,
-                    strokeAnimationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                    gradientAnimationDelay = 600,
-                    drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartStroke),
-                    curvedEdges = true,
-                    dotProperties = DotProperties(
-                        enabled = false
-                    )
-                ),
-                Line(
-                    label = budgetPaceLabel,
-                    values = budgetPace,
-                    color = SolidColor(themeColors.onSurfaceVariant.copy(alpha = 0.4f)),
-                    drawStyle = DrawStyle.Stroke(width = Dimensions.Component.chartReferenceStroke),
-                    strokeAnimationSpec = tween(1200),
-                    curvedEdges = false,
-                    dotProperties = DotProperties(enabled = false)
-                )
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        ScrubLineChart(
+            values = actualPlot,
+            comparison = planPlot,
+            selectedIndex = selected,
+            onSelect = { index: Int? -> picked = index }.takeUnless { AmountPrivacy.hidden },
+            yLabel = yLabel,
+            xLabel = { index -> windowStart.plusDays(index.toLong()).format(dayMonth) },
+            contentDescription = stringResource(
+                R.string.line_chart_summary,
+                actualLabel,
+                windowStart.format(dateFormat),
+                windowStart.plusDays(cumulativeSpending.lastIndex.toLong()).format(dateFormat),
+                CurrencyFormatter.formatCurrency(cumulativeSpending.max(), currency),
+                CurrencyFormatter.formatCurrency(cumulativeSpending.min(), currency)
             ),
-            dividerProperties = DividerProperties(enabled = false),
-            indicatorProperties = HorizontalIndicatorProperties(
-                enabled = true,
-                textStyle = PennyWiseText.chartLabel.copy(
-                    color = themeColors.onSurfaceVariant
-                ),
-                contentBuilder = compact
-            ),
-            popupProperties = PopupProperties(
-                textStyle = PennyWiseText.chartLabel.copy(color = themeColors.inverseOnSurface),
-                containerColor = themeColors.inverseSurface,
-                contentBuilder = { CurrencyFormatter.formatCurrency(it.value, currency) }
-            ),
-            labelHelperProperties = LabelHelperProperties(enabled = false),
-            labelProperties = LabelProperties(enabled = false),
-            gridProperties = GridProperties(
-                enabled = true,
-                xAxisProperties = GridProperties.AxisProperties(
-                    enabled = false
-                ),
-                yAxisProperties = GridProperties.AxisProperties(
-                    enabled = true,
-                    style = StrokeStyle.Dashed(),
-                    color = SolidColor(themeColors.onSurface.copy(alpha = 0.08f))
-                )
-            ),
-            animationMode = AnimationMode.Together(delayBuilder = { it * 100L }),
+            lineColor = spendingColor,
+            height = Dimensions.Component.chartCompactHeight
         )
+        if (selected != null) {
+            val day = paceDay(windowStart, selected, cumulativeSpending[selected], budgetPace[selected], currency)
+            val date = day.date.format(dayMonth)
+            val spent = CurrencyFormatter.formatCurrency(day.spent, currency)
+            val plan = CurrencyFormatter.formatCurrency(day.plan, currency)
+            val gap = CurrencyFormatter.formatCurrency(day.gap.abs(), currency)
+            Text(
+                text = when (day.gap.signum()) {
+                    1 -> stringResource(R.string.plan_budget_pace_day_over, date, spent, plan, gap)
+                    -1 -> stringResource(R.string.plan_budget_pace_day_under, date, spent, plan, gap)
+                    else -> stringResource(R.string.plan_budget_pace_day_on, date, spent, plan)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = themeColors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+            )
+        }
 
         Spacer(modifier = Modifier.height(Spacing.xs))
 
@@ -1207,3 +1204,18 @@ internal fun BudgetGroupSpending.categoryRows(category: String, currency: String
     currencyOnly = !unified,
     without = group.categories.filter { it.matchType == null && it.categoryName != category }.map { it.categoryName },
 )
+
+/** A day on a budget's pace chart: [spent] by then against the even-pace [plan], [gap] over it (negative: under). */
+internal data class PaceDay(val date: LocalDate, val spent: BigDecimal, val plan: BigDecimal) {
+    val gap: BigDecimal get() = spent - plan
+}
+
+/** Rounded to the precision the amounts are shown in, before the gap is measured (upstream #1617). */
+internal fun paceDay(windowStart: LocalDate, index: Int, spent: BigDecimal, plan: BigDecimal, currency: String): PaceDay {
+    val digits = MinorUnits.digits(currency)
+    return PaceDay(
+        date = windowStart.plusDays(index.toLong()),
+        spent = spent.setScale(digits, java.math.RoundingMode.HALF_EVEN),
+        plan = plan.setScale(digits, java.math.RoundingMode.HALF_EVEN)
+    )
+}

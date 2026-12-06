@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.analytics
 
+import com.pennywiseai.tracker.ui.components.PointSpan
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import java.time.LocalDate
+import com.pennywiseai.tracker.ui.components.ClearSelectionOnBack
+import com.pennywiseai.tracker.ui.components.ChartReadoutAction
+import com.pennywiseai.tracker.ui.components.ChartReadout
+import com.pennywiseai.tracker.ui.components.ChartSelectionReadout
+import com.pennywiseai.tracker.ui.components.rememberBalanceBuckets
+import com.pennywiseai.tracker.ui.components.BalanceScrubChart
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -115,7 +124,15 @@ data class TransactionsDrillDown(
     val period: String? = null,
     val currency: String? = null,
     val startDateEpochDay: Long? = null,
-    val endDateEpochDay: Long? = null
+    val endDateEpochDay: Long? = null,
+    /** Only rows written in [currency] (native mode counted one currency's own rows). */
+    val currencyOnly: Boolean = false,
+    /** Every currency converted to [currency], as unified mode counted the figure. */
+    val unifiedCurrencyPinned: Boolean = false,
+    /** The profile the figure was worked out in; null for every profile. */
+    val profileId: Long? = null,
+    /** Subcategories counted separately from the figure's category. */
+    val excludedCategories: List<String> = emptyList()
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -177,8 +194,11 @@ fun AnalyticsScreen(
     val navEndEpochDay = if (selectedPeriod == TimePeriod.CUSTOM) customDateRange?.second?.toEpochDay() else null
     // Drill into Transactions for one group, keeping this view's period, currency,
     // type, category, account and tag filter so the list matches the figure that was tapped.
+    // A chart point names its own days (a heatmap day, a bar's month); otherwise the view's period.
+    // The list opens on exactly the figure's rows: its currency (and mode) and profile (upstream #1617).
     val drillDown: (TransactionsDrillDown) -> Unit = { group ->
         val (tag, alsoTag) = drillDownTags(group.tag, tagFilter)
+        val ownPeriod = group.period != null
         onNavigateToTransactions(
             group.copy(
                 category = group.category ?: categoryFilter,
@@ -186,13 +206,45 @@ fun AnalyticsScreen(
                 tag = tag,
                 alsoTag = alsoTag,
                 type = transactionTypeFilter.name,
-                period = selectedPeriod.name,
+                period = if (ownPeriod) group.period else selectedPeriod.name,
                 currency = selectedCurrency,
-                startDateEpochDay = navStartEpochDay,
-                endDateEpochDay = navEndEpochDay
+                startDateEpochDay = if (ownPeriod) group.startDateEpochDay else navStartEpochDay,
+                endDateEpochDay = if (ownPeriod) group.endDateEpochDay else navEndEpochDay,
+                currencyOnly = !isUnifiedMode,
+                unifiedCurrencyPinned = isUnifiedMode,
+                profileId = selectedProfileId
             )
         )
     }
+    // A focused parent's own slice leaves out the sub-categories listed beside it (upstream #1617).
+    val categoryDrillDown: (String, String?) -> TransactionsDrillDown = { category, merchant ->
+        TransactionsDrillDown(
+            category = category,
+            merchant = merchant,
+            excludedCategories = uiState.categoryFilterChildren.takeIf { category == categoryFilter }.orEmpty().toList()
+        )
+    }
+    // The picked stretch of the trend, saved with the figures it was picked in, so another
+    // period, filter, currency, profile or chart mode drops it, and so do hidden amounts.
+    val trendScope = listOf(
+        selectedPeriod, customDateRange, selectedCurrency, isUnifiedMode, selectedProfileId,
+        transactionTypeFilter, categoryFilter, accountFilter, tagFilter, chartType
+    ).joinToString("") { field -> field?.toString()?.let { "${it.length}:$it" } ?: "-1:" }
+    var trendPicked by rememberSaveable { mutableStateOf<String?>(null) }
+    val trendSelection = TrendSelection.decode(trendPicked, trendScope)
+        ?.takeIf { !AmountPrivacy.hidden }
+    LaunchedEffect(trendSelection == null) { if (trendSelection == null) trendPicked = null }
+    ClearSelectionOnBack(selected = trendSelection != null) { trendPicked = null }
+    // The picked period bar, the same way: saved with its scope (no chart mode), dropped when its
+    // bar loses its data or goes.
+    val periodScope = trendScope.substringBeforeLast(chartType.toString().let { "${it.length}:$it" })
+    var periodPicked by rememberSaveable { mutableStateOf<String?>(null) }
+    val periodSelection = periodPicked
+        ?.takeIf { !AmountPrivacy.hidden && it.substringBeforeLast('|') == periodScope }
+        ?.let { runCatching { java.time.LocalDate.parse(it.substringAfterLast('|')) }.getOrNull() }
+        ?.takeIf { start -> uiState.periodHistory?.periods.orEmpty().any { it.start == start && it.hasData } }
+    LaunchedEffect(periodSelection == null) { if (periodSelection == null) periodPicked = null }
+    ClearSelectionOnBack(selected = periodSelection != null) { periodPicked = null }
     val primaryVisibleCurrency = availableCurrencies.firstOrNull() ?: selectedCurrency
     val hasCurrencyFilter = !isUnifiedMode &&
         availableCurrencies.size > 1 &&
@@ -473,7 +525,16 @@ fun AnalyticsScreen(
                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                         forecast = uiState.forecast,
                         history = uiState.periodHistory,
-                        typeFilter = uiState.typeFilter
+                        typeFilter = uiState.typeFilter,
+                        selectedPeriodStart = periodSelection,
+                        onSelectPeriod = { period: PeriodSpend? ->
+                            periodPicked = period?.let { "$periodScope|${it.start}" }
+                            // One Analytics chart holds a selection at a time.
+                            if (period != null) trendPicked = null
+                        }.takeUnless { AmountPrivacy.hidden },
+                        onSeePeriodTransactions = { period ->
+                            drillDown(daysDrillDown(TrendSelection(period.start, period.end)))
+                        }
                     )
                 }
             }
@@ -554,7 +615,15 @@ fun AnalyticsScreen(
                             chartType = chartType,
                             selectedCurrency = selectedCurrency,
                             data = uiState.spendingTrend,
+                            lineSpan = uiState.spendingTrendSpan,
                             chartHeight = restingChartHeight,
+                            selection = trendSelection,
+                            onSelect = { picked: TrendSelection? ->
+                                trendPicked = picked?.encode(trendScope)
+                                if (picked != null) periodPicked = null
+                            }
+                                .takeUnless { AmountPrivacy.hidden },
+                            onSeeTransactions = { picked -> drillDown(daysDrillDown(picked)) },
                             modifier = Modifier.onGloballyPositioned { coords ->
                                 // Only while the page is at its resting top: once scrolled
                                 // the size stays put, so the card doesn't resize under a finger.
@@ -654,8 +723,9 @@ fun AnalyticsScreen(
                                         currency = selectedCurrency,
                                         // The donut's own button says "View transactions": it opens them.
                                         onCategoryClick = { category ->
-                                            drillDown(TransactionsDrillDown(category = category.name))
-                                        }
+                                            drillDown(categoryDrillDown(category.name, null))
+                                        },
+                                        onCategoryDetails = { category -> openCategory = category.name }
                                     )
                                 }
                                 CategoryViewType.LIST -> CategoryBreakdownCard(
@@ -690,10 +760,13 @@ fun AnalyticsScreen(
                         modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
+                        // Overlapping tags sum past 100%, so a donut of them would mislead:
+                        // the list only, no toggle; the footnote says why (upstream #1617).
+                        val tagChartAllowed = !uiState.tagsOverlap
                         AnalyticsSectionHeader(
                             title = stringResource(R.string.analytics_top_tags),
-                            action = {
-                                IconButton(onClick = {
+                            action = if (!tagChartAllowed) null else {
+                                { IconButton(onClick = {
                                     tagViewType = if (tagViewType == CategoryViewType.CHART) {
                                         CategoryViewType.LIST
                                     } else {
@@ -708,12 +781,12 @@ fun AnalyticsScreen(
                                         modifier = Modifier.size(Dimensions.Icon.medium),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
-                                }
+                                } }
                             }
                         )
 
                         AnimatedContent(
-                            targetState = tagViewType,
+                            targetState = if (tagChartAllowed) tagViewType else CategoryViewType.LIST,
                             transitionSpec = {
                                 if (targetState == CategoryViewType.CHART) {
                                     (slideInHorizontally { -it } + fadeIn()) togetherWith
@@ -873,11 +946,11 @@ fun AnalyticsScreen(
                 currency = selectedCurrency,
                 onMerchantClick = { merchant ->
                     openCategory = null
-                    drillDown(TransactionsDrillDown(category = name, merchant = merchant))
+                    drillDown(categoryDrillDown(name, merchant))
                 },
                 onSeeTransactions = {
                     openCategory = null
-                    drillDown(TransactionsDrillDown(category = name))
+                    drillDown(categoryDrillDown(name, null))
                 },
                 // Narrow the whole page to it, unless a category filter is already on.
                 onFocus = if (categoryFilter == null) {
@@ -906,7 +979,16 @@ internal fun AnalyticsChartModeCard(
     modifier: Modifier = Modifier,
     /** Height fitted to the resting viewport by [restingTrendChartHeight]; null keeps each mode's own. */
     chartHeight: Dp? = null,
+    /** The picked stretch of the trend (upstream #1617); null when nothing is picked. */
+    selection: TrendSelection? = null,
+    /** Null leaves the chart read-only (a render, or amounts hidden). */
+    onSelect: ((TrendSelection?) -> Unit)? = null,
+    onSeeTransactions: (TrendSelection) -> Unit = {},
+    /** What each point stands for, as the trend was worked out; guessed from the dates when not given. */
+    lineSpan: PointSpan? = null,
 ) {
+    val span = lineSpan ?: remember(data) { trendSpan(data) }
+    val days = remember(data, span) { data.takeIf { it.isNotEmpty() }?.let { trendDays(it, span) } }
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         contentPadding = Spacing.xs,
@@ -916,20 +998,80 @@ internal fun AnalyticsChartModeCard(
             label = "chart_transition",
         ) { type ->
             when (type) {
-                ChartType.LINE -> BalanceChart(
-                    primaryCurrency = selectedCurrency,
-                    balanceHistory = data,
-                    height = chartHeight?.value?.toInt()?.coerceAtMost(LINE_CHART_HEIGHT) ?: LINE_CHART_HEIGHT,
-                    seriesLabel = stringResource(R.string.analytics_spending_trend),
-                )
+                ChartType.LINE -> {
+                    val buckets = rememberBalanceBuckets(data)
+                    BalanceScrubChart(
+                        buckets = buckets,
+                        primaryCurrency = selectedCurrency,
+                        selectedIndex = selection?.let { picked ->
+                            buckets.indexOfFirst { it.from.toLocalDate() == picked.start }.takeIf { it >= 0 }
+                        },
+                        onSelect = onSelect?.let { select ->
+                            { index: Int? ->
+                                select(
+                                    index?.let { buckets[it] }?.let { bucket ->
+                                        val granularity = span.granularity()
+                                        val range = days ?: return@let null
+                                        TrendSelection(
+                                            trendBucketDays(bucket.from.toLocalDate(), granularity, range).first,
+                                            trendBucketDays(bucket.to.toLocalDate(), granularity, range).second
+                                        )
+                                    }
+                                )
+                            }
+                        },
+                        span = span,
+                        label = stringResource(R.string.analytics_spending_trend),
+                        height = (chartHeight ?: LINE_CHART_HEIGHT.dp).coerceAtMost(LINE_CHART_HEIGHT.dp),
+                        modifier = Modifier.padding(Spacing.sm),
+                    )
+                }
                 ChartType.BAR -> SpendingBarChart(
                     primaryCurrency = selectedCurrency,
                     data = data,
                     height = chartHeight?.value?.toInt()?.coerceAtMost(BAR_CHART_HEIGHT) ?: BAR_CHART_HEIGHT,
+                    selectedKey = selection?.start?.atStartOfDay(),
+                    onSelectBar = onSelect?.let { select ->
+                        { bar: Bar?, granularity: BarGranularity ->
+                            select(
+                                bar?.let {
+                                    val range = days ?: return@let null
+                                    val (from, to) = trendBucketDays(it.key.toLocalDate(), granularity, range)
+                                    TrendSelection(from, to)
+                                }
+                            )
+                        }
+                    },
                 )
-                ChartType.HEATMAP -> SpendingHeatmap(data = data)
+                ChartType.HEATMAP -> SpendingHeatmap(
+                    data = data,
+                    selectedDay = selection?.start?.takeIf { selection.start == selection.end },
+                    onSelectDay = onSelect?.let { select -> { day: LocalDate? -> select(day?.let { TrendSelection(it, it) }) } },
+                )
             }
         }
+        // The readout: the picked days, what the trend counted there, and their rows.
+        val seeTransactions = stringResource(R.string.chart_selection_see_transactions)
+        ChartSelectionReadout(
+            readout = selection?.takeIf { onSelect != null }?.let { picked ->
+                val dates = if (picked.start == picked.end) {
+                    picked.start.format(AppDates.dateFormatter())
+                } else {
+                    stringResource(
+                        R.string.balance_chart_date_range,
+                        picked.start.format(AppDates.dayMonthFormatter()),
+                        picked.end.format(AppDates.dateFormatter())
+                    )
+                }
+                ChartReadout(
+                    label = dates,
+                    amount = CurrencyFormatter.formatCurrency(trendTotal(data, picked, span), selectedCurrency),
+                    primaryAction = ChartReadoutAction(seeTransactions) { onSeeTransactions(picked) }
+                )
+            },
+            onClear = { onSelect?.invoke(null) },
+            modifier = Modifier.padding(horizontal = Spacing.sm).padding(top = Spacing.sm),
+        )
         // The trend runs to today at most (never into the future), so say where
         // it stops instead of leaving the empty right-hand side unexplained.
         data.lastOrNull()?.let { last ->

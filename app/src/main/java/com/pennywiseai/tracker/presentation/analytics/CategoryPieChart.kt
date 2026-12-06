@@ -18,7 +18,9 @@ fun CategoryPieChart(
     categories: List<CategoryData>,
     currency: String,
     modifier: Modifier = Modifier,
-    onCategoryClick: (CategoryData) -> Unit = {}
+    onCategoryClick: (CategoryData) -> Unit = {},
+    /** Opens the selected category's details sheet; null offers no Details. */
+    onCategoryDetails: ((CategoryData) -> Unit)? = null
 ) {
     val entries = remember(categories) {
         categories.map { DonutEntry(key = it.name, amount = it.amount.toDouble()) }
@@ -29,6 +31,9 @@ fun CategoryPieChart(
         label = { categoryLabel(it.key) },
         onViewTransactions = { entry -> categories.find { it.name == entry.key }?.let(onCategoryClick) },
         icon = { entry, _ -> CategoryIcon(category = entry.key, size = 16.dp) },
+        onDetails = onCategoryDetails?.let { open ->
+            { entry -> categories.find { it.name == entry.key }?.let(open) }
+        },
         modifier = modifier,
     )
 }

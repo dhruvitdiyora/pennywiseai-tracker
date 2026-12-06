@@ -505,7 +505,15 @@ fun MainScreen(
                             account = drill.account,
                             tag = drill.tag,
                             alsoTag = drill.alsoTag,
-                            type = drill.type
+                            type = drill.type,
+                            // Exactly the figure tapped: its currency, profile and category,
+                            // even on a day or in a currency with no rows in them (upstream #1617).
+                            currencyOnly = drill.currencyOnly,
+                            unifiedCurrencyPinned = drill.unifiedCurrencyPinned,
+                            profilePinned = true,
+                            profileId = drill.profileId,
+                            categoryPinned = drill.category != null,
+                            excludedCategories = drill.excludedCategories
                         )
                     )
                 },

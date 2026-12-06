@@ -1,5 +1,14 @@
 package com.pennywiseai.tracker.presentation.analytics
 
+import java.time.LocalDate
+import com.pennywiseai.tracker.utils.AppDates
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -29,7 +38,10 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun SpendingHeatmap(
     data: List<BalancePoint>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The picked day (upstream #1617): ringed; a day with spending selects, tapped again clears. */
+    selectedDay: LocalDate? = null,
+    onSelectDay: ((LocalDate?) -> Unit)? = null,
 ) {
     if (data.isEmpty()) return
 
@@ -129,11 +141,29 @@ fun SpendingHeatmap(
                                         if (date > endDate || amount == 0.0) 0 else heatLevelFor(intensity)
                                     )
 
+                                    val selectable = onSelectDay != null && date <= endDate && amount > 0.0
+                                    val selected = date == selectedDay
+                                    val dayLabel = date.format(AppDates.dateFormatter())
                                     Box(
                                         modifier = Modifier
                                             .size(cellSize)
                                             .clip(MaterialTheme.shapes.extraSmall)
                                             .background(color)
+                                            .then(
+                                                if (selected) Modifier.border(
+                                                    Dimensions.Component.chartSelectionRing,
+                                                    MaterialTheme.colorScheme.onSurface,
+                                                    MaterialTheme.shapes.extraSmall
+                                                ) else Modifier
+                                            )
+                                            .then(
+                                                if (selectable) Modifier
+                                                    .semantics { contentDescription = dayLabel; this.selected = selected }
+                                                    .clickable(role = Role.Button) {
+                                                        onSelectDay?.invoke(if (selected) null else date)
+                                                    }
+                                                else Modifier
+                                            )
                                     )
                                 }
                             }

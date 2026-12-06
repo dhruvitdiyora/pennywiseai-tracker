@@ -58,6 +58,10 @@ fun AnalyticsSummaryCard(
     history: PeriodHistory? = null,
     typeFilter: com.pennywiseai.tracker.domain.model.TransactionTypeFilter =
         com.pennywiseai.tracker.domain.model.TransactionTypeFilter.EXPENSE,
+    /** The picked period bar and its handlers (upstream #1617); see [PeriodHistorySection]. */
+    selectedPeriodStart: java.time.LocalDate? = null,
+    onSelectPeriod: ((PeriodSpend?) -> Unit)? = null,
+    onSeePeriodTransactions: (PeriodSpend) -> Unit = {},
 ) {
     // Animate alpha on load: 0 → 1
     var visible by remember { mutableStateOf(false) }
@@ -141,7 +145,10 @@ fun AnalyticsSummaryCard(
                 PeriodHistorySection(
                     history = it,
                     typeFilter = typeFilter,
-                    modifier = Modifier.padding(top = Spacing.md)
+                    modifier = Modifier.padding(top = Spacing.md),
+                    selectedStart = selectedPeriodStart,
+                    onSelect = onSelectPeriod,
+                    onSeeTransactions = onSeePeriodTransactions
                 )
             }
 

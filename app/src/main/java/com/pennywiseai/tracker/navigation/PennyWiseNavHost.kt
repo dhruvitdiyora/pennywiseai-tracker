@@ -557,6 +557,7 @@ fun PennyWiseNavHost(
                         com.pennywiseai.tracker.presentation.insights.InsightsScreen(
                             onNavigateBack = { backStack.pop(key) },
                             onAction = { action -> backStack.navigate(insightDestination(action)) },
+                            onOpenTransactions = { drill -> backStack.navigate(cycleTransactions(drill)) },
                         )
                     }
 
@@ -951,6 +952,21 @@ internal fun relatedTransactions(merchant: String?, category: String?, currency:
     currency = currency,
     currencyOnly = true,
     rowProfileId = profileId,
+)
+
+/**
+ * The list behind an Insights cycle bar: the cycle's days in its own currency only (never
+ * converted), the type view its spend was counted as, kept to the profile it was worked out in.
+ */
+internal fun cycleTransactions(drill: com.pennywiseai.tracker.presentation.insights.CycleDrillDown) = TransactionsWithFilter(
+    period = com.pennywiseai.tracker.presentation.common.TimePeriod.CUSTOM.name,
+    currency = drill.currency,
+    startDate = drill.start.toEpochDay(),
+    endDate = drill.end.toEpochDay(),
+    currencyOnly = true,
+    type = drill.type.name,
+    profilePinned = true,
+    profileId = drill.profileId,
 )
 
 /** Where an insight's button leads; the domain names the target, the app picks the screen. */
