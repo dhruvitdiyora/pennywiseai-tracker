@@ -300,14 +300,6 @@
     <string name="rules_group_healthcare">Здравоохранение</string>
     <string name="rules_group_other">Другое</string>
     <string name="rules_footer_info">Правила применяются автоматически к новым транзакциям. Правила с более высоким приоритетом выполняются первыми.</string>
-    <string name="rules_summary_salary">Кредиты с ключевыми словами зарплаты</string>
-    <string name="rules_summary_rent">Платежи с ключевыми словами аренды</string>
-    <string name="rules_summary_emi">Ключевые слова EMI/кредит</string>
-    <string name="rules_summary_investment">Ключевые слова паевых и фондовых инвестиций</string>
-    <string name="rules_summary_subscription">Netflix, Spotify и т.д.</string>
-    <string name="rules_summary_fuel">Транзакции на автозаправке</string>
-    <string name="rules_summary_healthcare">Ключевые слова больница, аптека</string>
-    <string name="rules_summary_transfer">Личные переводы, контра</string>
     <string name="rules_priority_badge">Приоритет: %1$d</string>
     <string name="rules_more_actions">Другие действия</string>
     <string name="rules_menu_edit">Редактировать правило</string>

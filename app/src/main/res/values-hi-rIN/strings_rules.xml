@@ -281,14 +281,6 @@
     <string name="rules_group_healthcare">स्वास्थ्य देखभाल</string>
     <string name="rules_group_other">अन्य</string>
     <string name="rules_footer_info">नए लेनदेन पर नियम स्वचालित रूप से लागू होते हैं। उच्च प्राथमिकता वाले नियम पहले चलते हैं।</string>
-    <string name="rules_summary_salary">वेतन कीवर्ड के साथ क्रेडिट</string>
-    <string name="rules_summary_rent">किराए कीवर्ड के साथ भुगतान</string>
-    <string name="rules_summary_emi">ईएमआई/ऋण कीवर्ड</string>
-    <string name="rules_summary_investment">म्यूचुअल फंड, स्टॉक्स कीवर्ड</string>
-    <string name="rules_summary_subscription">नेटफ्लिक्स, स्पॉटिफाई, आदि</string>
-    <string name="rules_summary_fuel">पेट्रोल पंप लेन-देन</string>
-    <string name="rules_summary_healthcare">अस्पताल, फार्मेसी कीवर्ड</string>
-    <string name="rules_summary_transfer">स्वयं स्थानांतरण, कॉन्ट्रा</string>
     <string name="rules_priority_badge">प्राथमिकता: %1$d</string>
     <string name="rules_more_actions">और विकल्प</string>
     <string name="rules_menu_edit">नियम संपादित करें</string>

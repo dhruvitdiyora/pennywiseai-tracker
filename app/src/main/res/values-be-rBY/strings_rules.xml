@@ -297,14 +297,6 @@
     <string name="rules_group_healthcare">Здароўе</string>
     <string name="rules_group_other">Іншае</string>
     <string name="rules_footer_info">Правілы аўтаматычна ўжываюцца да новых транзакцый. Правілы з вышэйшым прыярытэтам выконваюцца першымі.</string>
-    <string name="rules_summary_salary">Залічэнні са словамі пра заробак</string>
-    <string name="rules_summary_rent">Плацяжы са словамі пра арэнду</string>
-    <string name="rules_summary_emi">Словы пра EMI/крэдыт</string>
-    <string name="rules_summary_investment">Словы пра ПІФы, акцыі</string>
-    <string name="rules_summary_subscription">Netflix, Spotify і г. д.</string>
-    <string name="rules_summary_fuel">Транзакцыі на АЗС</string>
-    <string name="rules_summary_healthcare">Словы пра бальніцы, аптэкі</string>
-    <string name="rules_summary_transfer">Пераводы паміж сваімі рахункамі</string>
     <string name="rules_priority_badge">Прыярытэт: %1$d</string>
     <string name="rules_more_actions">Іншыя дзеянні</string>
     <string name="rules_menu_edit">Рэдагаваць правіла</string>

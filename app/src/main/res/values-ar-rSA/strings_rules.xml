@@ -458,14 +458,6 @@
     <string name="rules_group_healthcare">الرعاية الصحية</string>
     <string name="rules_group_other">أخرى</string>
     <string name="rules_footer_info">يتم تطبيق القواعد تلقائيًا على المعاملات الجديدة. القواعد ذات الأولوية الأعلى تعمل أولاً.</string>
-    <string name="rules_summary_salary">الإيداعات التي تحتوي على كلمات الراتب</string>
-    <string name="rules_summary_rent">المدفوعات التي تحتوي على كلمات الإيجار</string>
-    <string name="rules_summary_emi">كلمات الأقساط والقروض (EMI)</string>
-    <string name="rules_summary_investment">كلمات صناديق الاستثمار والأسهم</string>
-    <string name="rules_summary_subscription">Netflix وSpotify وغيرها</string>
-    <string name="rules_summary_fuel">معاملات محطات الوقود</string>
-    <string name="rules_summary_healthcare">كلمات المستشفيات والصيدليات</string>
-    <string name="rules_summary_transfer">التحويلات بين حساباتك، بما فيها التحويلات بين النقد والبنك</string>
     <string name="rules_priority_badge">الأولوية: %1$d</string>
     <string name="rules_more_actions">المزيد من الإجراءات</string>
     <string name="rules_menu_edit">تعديل القاعدة</string>

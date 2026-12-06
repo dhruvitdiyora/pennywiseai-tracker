@@ -269,14 +269,6 @@
     <string name="rules_group_healthcare">மருத்துவம்</string>
     <string name="rules_group_other">மற்றவை</string>
     <string name="rules_footer_info">விதிகள் புதிய பரிவர்த்தனைகளுக்குத் தானாகப் பயன்படுத்தப்படும். அதிக முன்னுரிமை விதிகள் முதலில் இயங்கும்.</string>
-    <string name="rules_summary_salary">சம்பளச் சொற்கள் கொண்ட கிரெடிட்கள்</string>
-    <string name="rules_summary_rent">வாடகைச் சொற்கள் கொண்ட கட்டணங்கள்</string>
-    <string name="rules_summary_emi">EMI/கடன் சொற்கள்</string>
-    <string name="rules_summary_investment">மியூச்சுவல் ஃபண்ட், பங்குச் சொற்கள்</string>
-    <string name="rules_summary_subscription">Netflix, Spotify போன்றவை</string>
-    <string name="rules_summary_fuel">பெட்ரோல் பங்க் பரிவர்த்தனைகள்</string>
-    <string name="rules_summary_healthcare">மருத்துவமனை, மருந்தகச் சொற்கள்</string>
-    <string name="rules_summary_transfer">சுய பரிமாற்றங்கள், கான்ட்ரா</string>
     <string name="rules_priority_badge">முன்னுரிமை: %1$d</string>
     <string name="rules_more_actions">மேலும் செயல்கள்</string>
     <string name="rules_menu_edit">விதியைத் திருத்து</string>

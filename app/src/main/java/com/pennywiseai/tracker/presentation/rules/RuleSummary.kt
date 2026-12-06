@@ -17,11 +17,14 @@ import com.pennywiseai.tracker.ui.icons.categoryLabel
  * WHEN / THEN rows, so both describe a rule the same way.
  */
 
-/** The rule's conditions as one phrase ("merchant contains Uber OR …"); null when it has none. */
+/**
+ * The rule's conditions as one phrase ("merchant contains Uber OR …"); null when it has
+ * none. An amount reads in [currency], the main currency (#421).
+ */
 @Composable
-internal fun ruleConditionsText(conditions: List<RuleCondition>): String? {
+internal fun ruleConditionsText(conditions: List<RuleCondition>, currency: String): String? {
     if (conditions.isEmpty()) return null
-    val texts = conditions.map { ruleConditionText(it) }
+    val texts = conditions.map { ruleConditionText(it, currency) }
     return joinPreviewConditions(
         texts,
         conditions.map { it.logicalOperator },
@@ -39,7 +42,7 @@ internal fun ruleActionsText(actions: List<RuleAction>): String? {
 }
 
 @Composable
-private fun ruleConditionText(condition: RuleCondition): String {
+private fun ruleConditionText(condition: RuleCondition, currency: String): String {
     val fieldName = stringResource(
         when (condition.field) {
             TransactionField.AMOUNT -> R.string.rules_preview_field_amount
@@ -80,6 +83,7 @@ private fun ruleConditionText(condition: RuleCondition): String {
         }
     )
     val valueText = when (condition.field) {
+        TransactionField.AMOUNT -> ruleAmountText(condition.value, currency)
         TransactionField.TYPE -> ruleTransactionTypeLabel(condition.value)
         TransactionField.CATEGORY -> categoryLabel(condition.value)
         TransactionField.TRANSACTION_DAY_OF_WEEK ->

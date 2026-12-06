@@ -284,14 +284,6 @@
     <string name="rules_group_healthcare">Cuidados de saúde</string>
     <string name="rules_group_other">Outros</string>
     <string name="rules_footer_info">As regras são aplicadas automaticamente a novas transações. Regras de prioridade maior são executadas primeiro.</string>
-    <string name="rules_summary_salary">Créditos com palavras-chave de salário</string>
-    <string name="rules_summary_rent">Pagamentos com palavras-chave de aluguel</string>
-    <string name="rules_summary_emi">Palavras-chave EMI/empréstimo</string>
-    <string name="rules_summary_investment">Fundos mútuos, palavras-chave de ações</string>
-    <string name="rules_summary_subscription">Netflix, Spotify etc.</string>
-    <string name="rules_summary_fuel">Prorrogar transações bomba</string>
-    <string name="rules_summary_healthcare">Hospital, palavras-chave da farmácia</string>
-    <string name="rules_summary_transfer">Auto transferências, contra</string>
     <string name="rules_priority_badge">Prioridade: %1$d</string>
     <string name="rules_more_actions">Mais ações</string>
     <string name="rules_menu_edit">Editar regra</string>

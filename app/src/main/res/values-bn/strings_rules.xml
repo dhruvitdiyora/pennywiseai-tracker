@@ -269,14 +269,6 @@
     <string name="rules_group_healthcare">স্বাস্থ্যসেবা</string>
     <string name="rules_group_other">অন্যান্য</string>
     <string name="rules_footer_info">নতুন লেনদেনে নিয়ম স্বয়ংক্রিয়ভাবে প্রয়োগ হয়। বেশি অগ্রাধিকারের নিয়ম আগে চলে।</string>
-    <string name="rules_summary_salary">বেতনের কীওয়ার্ডসহ ক্রেডিট</string>
-    <string name="rules_summary_rent">ভাড়ার কীওয়ার্ডসহ পেমেন্ট</string>
-    <string name="rules_summary_emi">EMI/ঋণ কীওয়ার্ড</string>
-    <string name="rules_summary_investment">মিউচুয়াল ফান্ড, শেয়ার কীওয়ার্ড</string>
-    <string name="rules_summary_subscription">Netflix, Spotify ইত্যাদি</string>
-    <string name="rules_summary_fuel">পেট্রোল পাম্পের লেনদেন</string>
-    <string name="rules_summary_healthcare">হাসপাতাল, ফার্মেসি কীওয়ার্ড</string>
-    <string name="rules_summary_transfer">নিজের ট্রান্সফার, কন্ট্রা</string>
     <string name="rules_priority_badge">অগ্রাধিকার: %1$d</string>
     <string name="rules_more_actions">আরও কাজ</string>
     <string name="rules_menu_edit">নিয়ম সম্পাদনা করুন</string>

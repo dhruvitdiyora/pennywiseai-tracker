@@ -269,14 +269,6 @@
     <string name="rules_group_healthcare">આરોગ્ય સેવા</string>
     <string name="rules_group_other">અન્ય</string>
     <string name="rules_footer_info">નિયમો નવા વ્યવહારો પર આપમેળે લાગુ થાય છે. ઊંચી પ્રાથમિકતાવાળા નિયમો પહેલાં ચાલે છે.</string>
-    <string name="rules_summary_salary">પગાર કીવર્ડવાળી ક્રેડિટ</string>
-    <string name="rules_summary_rent">ભાડા કીવર્ડવાળી ચુકવણીઓ</string>
-    <string name="rules_summary_emi">EMI/લોન કીવર્ડ</string>
-    <string name="rules_summary_investment">મ્યુચ્યુઅલ ફંડ, શેર કીવર્ડ</string>
-    <string name="rules_summary_subscription">Netflix, Spotify વગેરે</string>
-    <string name="rules_summary_fuel">પેટ્રોલ પંપ વ્યવહારો</string>
-    <string name="rules_summary_healthcare">હૉસ્પિટલ, ફાર્મસી કીવર્ડ</string>
-    <string name="rules_summary_transfer">સ્વ-ટ્રાન્સફર, કૉન્ટ્રા</string>
     <string name="rules_priority_badge">પ્રાથમિકતા: %1$d</string>
     <string name="rules_more_actions">વધુ ક્રિયાઓ</string>
     <string name="rules_menu_edit">નિયમ સંપાદિત કરો</string>

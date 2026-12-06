@@ -269,14 +269,6 @@
     <string name="rules_group_healthcare">आरोग्यसेवा</string>
     <string name="rules_group_other">इतर</string>
     <string name="rules_footer_info">नियम नवीन व्यवहारांना आपोआप लागू होतात. जास्त प्राधान्याचे नियम आधी चालतात.</string>
-    <string name="rules_summary_salary">पगार कीवर्डसह क्रेडिट</string>
-    <string name="rules_summary_rent">भाडे कीवर्डसह पेमेंट</string>
-    <string name="rules_summary_emi">EMI/कर्ज कीवर्ड</string>
-    <string name="rules_summary_investment">म्युच्युअल फंड, शेअर कीवर्ड</string>
-    <string name="rules_summary_subscription">Netflix, Spotify, इ.</string>
-    <string name="rules_summary_fuel">पेट्रोल पंप व्यवहार</string>
-    <string name="rules_summary_healthcare">रुग्णालय, फार्मसी कीवर्ड</string>
-    <string name="rules_summary_transfer">स्व-हस्तांतरण, कॉन्ट्रा</string>
     <string name="rules_priority_badge">प्राधान्य: %1$d</string>
     <string name="rules_more_actions">आणखी कृती</string>
     <string name="rules_menu_edit">नियम संपादित करा</string>

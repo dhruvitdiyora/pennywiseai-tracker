@@ -273,14 +273,6 @@
     <string name="rules_group_healthcare">การดูแลสุขภาพ</string>
     <string name="rules_group_other">อื่นๆ</string>
     <string name="rules_footer_info">กฎจะถูกนำไปใช้โดยอัตโนมัติกับธุรกรรมใหม่ กฎที่มีลำดับความสำคัญสูงจะทำงานก่อน</string>
-    <string name="rules_summary_salary">เครดิตที่มีคำหลักเกี่ยวกับเงินเดือน</string>
-    <string name="rules_summary_rent">การชำระเงินที่มีคำหลักเกี่ยวกับค่าเช่า</string>
-    <string name="rules_summary_emi">คำหลัก EMI/สินเชื่อ</string>
-    <string name="rules_summary_investment">กองทุนรวม, หุ้น คำหลัก</string>
-    <string name="rules_summary_subscription">Netflix, Spotify, ฯลฯ</string>
-    <string name="rules_summary_fuel">การทำธุรกรรมสถานีบริการน้ำมัน</string>
-    <string name="rules_summary_healthcare">โรงพยาบาล, ร้านขายยา คำหลัก</string>
-    <string name="rules_summary_transfer">การโอนเอง, การโอนตรงข้าม</string>
     <string name="rules_priority_badge">ลำดับความสำคัญ: %1$d</string>
     <string name="rules_more_actions">การทำงานเพิ่มเติม</string>
     <string name="rules_menu_edit">แก้ไขกฎ</string>

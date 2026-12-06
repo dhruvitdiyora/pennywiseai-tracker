@@ -300,14 +300,6 @@
     <string name="rules_group_healthcare">Zdravotní péče</string>
     <string name="rules_group_other">Ostatní</string>
     <string name="rules_footer_info">Pravidla jsou automaticky aplikována na nové transakce. Nejdříve se spustí pravidla vyšší priority.</string>
-    <string name="rules_summary_salary">Kredity s klíčovými slovy o platu</string>
-    <string name="rules_summary_rent">Platby s klíčovými slovy nájemného</string>
-    <string name="rules_summary_emi">Klíčová slova EMI/úvěru</string>
-    <string name="rules_summary_investment">Vzájemné fondy, klíčová slova o akciích</string>
-    <string name="rules_summary_subscription">Netflix, Spotify, atd.</string>
-    <string name="rules_summary_fuel">Transakce s benzinovým čerpadlem</string>
-    <string name="rules_summary_healthcare">Nemocnice, klíčová slova lékárny</string>
-    <string name="rules_summary_transfer">Samopřevody, kontra</string>
     <string name="rules_priority_badge">Priorita: %1$d</string>
     <string name="rules_more_actions">Další akce</string>
     <string name="rules_menu_edit">Upravit pravidlo</string>

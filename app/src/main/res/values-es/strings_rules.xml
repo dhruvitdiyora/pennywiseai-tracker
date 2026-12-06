@@ -278,13 +278,6 @@
     <string name="rules_group_healthcare">Salud</string>
     <string name="rules_group_other">Otros</string>
     <string name="rules_footer_info">Las reglas se aplican automáticamente a las transacciones nuevas. Las de mayor prioridad se ejecutan primero.</string>
-    <string name="rules_summary_salary">Créditos con palabras clave de sueldo</string>
-    <string name="rules_summary_rent">Pagos con palabras clave de alquiler</string>
-    <string name="rules_summary_emi">Palabras clave de EMI/préstamo</string>
-    <string name="rules_summary_investment">Palabras clave de fondos de inversión y acciones</string>
-    <string name="rules_summary_fuel">Transacciones en gasolineras</string>
-    <string name="rules_summary_healthcare">Palabras clave de hospital y farmacia</string>
-    <string name="rules_summary_transfer">Transferencias propias, contra</string>
     <string name="rules_priority_badge">Prioridad: %1$d</string>
     <string name="rules_more_actions">Más acciones</string>
     <string name="rules_menu_edit">Editar regla</string>

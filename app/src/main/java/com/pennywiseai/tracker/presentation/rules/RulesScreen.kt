@@ -78,6 +78,7 @@ import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.toShape
 import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
@@ -413,63 +414,56 @@ private fun ruleGroupTitle(rule: TransactionRule): Int {
 }
 
 /**
- * A short plain-language summary for the built-in rules, or null for anything else.
- * Only system templates are matched on their name; a custom rule never gets a
- * built-in description (see [ruleGroupTitle]) and is summarised from its own
- * conditions instead.
+ * One clause of a rule: a small WHEN / THEN tag, then the clause in words, on a
+ * tonal row joined to its partner. THEN is the rule's effect, so its tag takes the
+ * accent while the rule is on; an off rule's clauses stay neutral.
  */
 @Composable
-private fun ruleConditionSummary(rule: TransactionRule, currency: String): String? {
-    if (!rule.isSystemTemplate) return null
-    // Amounts carry the main currency (#421).
-    return when {
-        rule.name.contains("Small Payments", ignoreCase = true) ->
-            stringResource(R.string.rules_summary_small_payments_amount, ruleAmountText("200", currency))
-        rule.name.contains("UPI Cashback", ignoreCase = true) ->
-            stringResource(R.string.rules_summary_upi_cashback_amount, ruleAmountText("10", currency))
-        else -> ruleConditionSummaryRes(rule)?.let { stringResource(it) }
-    }
-}
-
-@StringRes
-private fun ruleConditionSummaryRes(rule: TransactionRule): Int? {
-    return when {
-        rule.name.contains("Salary", ignoreCase = true) -> R.string.rules_summary_salary
-        rule.name.contains("Rent", ignoreCase = true) -> R.string.rules_summary_rent
-        rule.name.contains("EMI", ignoreCase = true) -> R.string.rules_summary_emi
-        rule.name.contains("Investment", ignoreCase = true) -> R.string.rules_summary_investment
-        rule.name.contains("Subscription", ignoreCase = true) -> R.string.rules_summary_subscription
-        rule.name.contains("Fuel", ignoreCase = true) -> R.string.rules_summary_fuel
-        rule.name.contains("Healthcare", ignoreCase = true) -> R.string.rules_summary_healthcare
-        rule.name.contains("Transfer", ignoreCase = true) -> R.string.rules_summary_transfer
-        else -> null
-    }
-}
-
-/** The info-icon line under a rule row's description. */
-@Composable
-private fun RuleSummaryLine(text: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically
+private fun RuleClause(
+    label: String,
+    text: String,
+    position: ListItemPosition,
+    emphasized: Boolean,
+    active: Boolean,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val accent = emphasized && active
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = position.toShape(),
+        color = scheme.surfaceContainerHigh
     ) {
-        // A condition summary, not a warning: the filter glyph, in the quiet
-        // supporting colour (primary is for what can be tapped).
-        Icon(
-            Iconax.Filter,
-            contentDescription = null,
-            modifier = Modifier.size(Dimensions.Icon.small),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = if (accent) scheme.primary else scheme.surfaceContainerLowest,
+                contentColor = if (accent) scheme.onPrimary else scheme.onSurfaceVariant
+            ) {
+                Text(
+                    text = label.uppercase(java.util.Locale.getDefault()),
+                    style = PennyWiseText.overline,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
+                )
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = if (accent) FontWeight.SemiBold else null,
+                color = scheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
+
+private fun String.capitalized(): String = replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
 
 /**
  * One rule as a row of a connected group: its name, description, the plain-language
@@ -493,7 +487,7 @@ private fun com.pennywiseai.tracker.domain.model.rule.TransactionRule.displayDes
     else description
 
 @Composable
-private fun RuleRow(
+internal fun RuleRow(
     rule: TransactionRule,
     baseCurrency: String,
     position: ListItemPosition,
@@ -538,18 +532,32 @@ private fun RuleRow(
                 )
             }
 
-            // Built-in rules read their shipped summary; a custom rule without a
-            // description of its own reads as "When <conditions>, <actions>",
-            // built from what it actually does.
-            val builtInSummary = ruleConditionSummary(rule, baseCurrency)
-            if (builtInSummary != null) {
-                RuleSummaryLine(text = builtInSummary)
-            } else if (!rule.isSystemTemplate &&
-                rule.description.isNullOrBlank() &&
-                rule.conditions.isNotEmpty() &&
-                rule.actions.isNotEmpty()
-            ) {
-                RuleSummaryLine(text = ruleSummarySentence(rule.conditions, rule.actions, baseCurrency))
+            // What the rule does, from its own conditions and actions (upstream #1504):
+            // a WHEN clause and a THEN clause, joined like our grouped rows.
+            val whenText = ruleConditionsText(rule.conditions, baseCurrency)
+            val thenText = ruleActionsText(rule.actions)
+            if (whenText != null || thenText != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap)) {
+                    val clauseCount = listOfNotNull(whenText, thenText).size
+                    whenText?.let {
+                        RuleClause(
+                            label = stringResource(R.string.rules_when),
+                            text = it.capitalized(),
+                            position = ListItemPosition.from(0, clauseCount),
+                            emphasized = false,
+                            active = rule.isActive
+                        )
+                    }
+                    thenText?.let {
+                        RuleClause(
+                            label = stringResource(R.string.rules_then),
+                            text = it.capitalized(),
+                            position = ListItemPosition.from(clauseCount - 1, clauseCount),
+                            emphasized = true,
+                            active = rule.isActive
+                        )
+                    }
+                }
             }
 
             // Priority tag (only shown for a non-default priority)

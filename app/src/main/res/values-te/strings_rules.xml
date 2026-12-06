@@ -269,14 +269,6 @@
     <string name="rules_group_healthcare">ఆరోగ్య సంరక్షణ</string>
     <string name="rules_group_other">ఇతర</string>
     <string name="rules_footer_info">నియమాలు కొత్త లావాదేవీలకు ఆటోమేటిక్‌గా వర్తిస్తాయి. అధిక ప్రాధాన్యత నియమాలు ముందు నడుస్తాయి.</string>
-    <string name="rules_summary_salary">జీతం కీవర్డ్‌లతో క్రెడిట్‌లు</string>
-    <string name="rules_summary_rent">అద్దె కీవర్డ్‌లతో చెల్లింపులు</string>
-    <string name="rules_summary_emi">EMI/రుణ కీవర్డ్‌లు</string>
-    <string name="rules_summary_investment">మ్యూచువల్ ఫండ్‌లు, స్టాక్స్ కీవర్డ్‌లు</string>
-    <string name="rules_summary_subscription">Netflix, Spotify, మొదలైనవి</string>
-    <string name="rules_summary_fuel">పెట్రోల్ బంక్ లావాదేవీలు</string>
-    <string name="rules_summary_healthcare">ఆసుపత్రి, ఫార్మసీ కీవర్డ్‌లు</string>
-    <string name="rules_summary_transfer">స్వీయ బదిలీలు, కాంట్రా</string>
     <string name="rules_priority_badge">ప్రాధాన్యత: %1$d</string>
     <string name="rules_more_actions">మరిన్ని చర్యలు</string>
     <string name="rules_menu_edit">నియమాన్ని సవరించండి</string>

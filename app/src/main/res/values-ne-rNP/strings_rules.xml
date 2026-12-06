@@ -281,14 +281,6 @@
     <string name="rules_group_healthcare">स्वास्थ्य सेवा</string>
     <string name="rules_group_other">अन्य</string>
     <string name="rules_footer_info">नियमहरू नयाँ लेनदेनहरूमा स्वतः लागु हुन्छन्। उच्च प्राथमिकताका नियमहरू पहिलो चल्छन्।</string>
-    <string name="rules_summary_salary">तलब कुञ्जीशब्दसहित क्रेडिटहरू</string>
-    <string name="rules_summary_rent">भाडा कुञ्जीशब्दसहित भुक्तानीहरू</string>
-    <string name="rules_summary_emi">EMI/ऋण कुञ्जीशब्दहरू</string>
-    <string name="rules_summary_investment">म्युचुअल फन्ड, सेयर कुञ्जीशब्दहरू</string>
-    <string name="rules_summary_subscription">Netflix, Spotify, आदि</string>
-    <string name="rules_summary_fuel">पेट्रोल पम्प लेनदेनहरू</string>
-    <string name="rules_summary_healthcare">अस्पताल, फार्मेसी कुञ्जीशब्दहरू</string>
-    <string name="rules_summary_transfer">आफ्नै स्थानान्तरणहरू, कन्त्रा</string>
     <string name="rules_priority_badge">प्राथमिकता: %1$d</string>
     <string name="rules_more_actions">थप कार्यहरू</string>
     <string name="rules_menu_edit">नियम सम्पादन गर्नुहोस्</string>
