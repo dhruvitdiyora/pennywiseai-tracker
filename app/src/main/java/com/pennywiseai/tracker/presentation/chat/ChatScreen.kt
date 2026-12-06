@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.chat
 
+import androidx.compose.ui.text.style.TextOverflow
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -381,6 +382,9 @@ fun ChatScreen(
                                 text = stringResource(R.string.chat_draft_waiting, draft.text),
                                 style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                // Bounded: a long draft at a large font scale mustn't push Download off screen.
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.sm)
