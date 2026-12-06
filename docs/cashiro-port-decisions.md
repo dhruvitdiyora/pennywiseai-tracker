@@ -1889,5 +1889,21 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Challenges and celebrations:** the rules, strings and confetti are upstream's; cards use our glass, Iconsax icons and category illustrations. No owl. The under-budget card and the weekly guess use `NoticeCard`.
 - **Reimbursements:** upstream's behaviour in our receipt, rows and Planning page. The overlap with split pay-back is settled when split lands.
 - **Settings:** our list stays, with a search action in its bar. Search shows our icons and covers our pages. CSV export sits with the CSV import.
-- **Conscience:** its own page, opened from Notifications.
+- **Conscience:** its own page, opened from Notifications. Dropped later in the merge (user's decision, 2026-12-03); see below.
 - **Left out:** owl reactions and widget owl, odometer amounts, theme reveal, Google Sans Flex axes, quick add sheet (stage 5).
+
+## Upstream merge, December 2026, stages 4–6 and the final pass (to b6abb907)
+
+- **Database:** upstream 72–74, then one guarded fork step 74→75 (`forkSchema`); see `docs/database-migrations.md`.
+- **Conscience:** dropped everywhere. Old backups still restore (its keys are skipped) and upgraded phones clear its channel and keys once.
+- **Transactions:** a heading per day ("Today", "Thu, Nov 26") in our accent-bar style, with the day's net when it has more than one row and an In / Out line where money went both ways (upstream #1489; user's pick over Today / This week / Earlier). Active filters are removable chips under the header with Clear filters first (`ui/components/ActiveFiltersRow`).
+- **Analytics:** a category row opens a details sheet (total, share, count, average, top merchants); the donut's Details opens it too. Removable filter chips while More Filters is folded. Under a category filter the breakdown shows the family's members separately, with shares of the family's total. Tags that overlap show as a list only.
+- **Chart selection (#1617), on our charts:** the trend card (line, bars, heatmap), the period history bars, the Insights cycle bars, the budget pace chart and an account's balance chart each pick a point; a readout under the chart names it, gives its exact figure and opens its transactions. A drill-down opens exactly the figure's rows: its currency and mode, profile, category and days. The selection is saved with the figures it was made in and dropped by hidden amounts, ×, Back or another scope. Upstream's `ScrubLineChart` draws the line and pace charts (its look matches ours); Net worth keeps our compose-charts trend.
+- **Balance chart:** only balances in the account's own currency, worked out over its whole history; one closing balance a day ending today at the current balance (#502 kept); smoothing never averages across a currency change. Axis labels use our one compact unit. Its axis starts at zero, as upstream's (ours used to fit the data).
+- **Home:** cards open what they show: a budget card opens that budget scrolled to and expanded, the bills card opens Bills on the bill it names, Income / Expenses and the money-in-motion chips open their rows, one active loan opens that loan, the Activity card opens the calendar.
+- **Rules:** WHEN / THEN rows on every rule, amounts in the main currency; the name-matched built-in summaries are gone.
+- **Form sheets (#1592):** forms with fields are `PennyWiseFormSheet` (our sheet chrome, pinned Cancel / Save): card bill, bill and recurring editors (no swipe-away), Manage Accounts entry forms, delete all (not dismissible while running), backup save / share, passphrases, Tracked apps, Read messages again. Confirmations stay dialogs. Amounts there take sums ("120+35").
+- **Accounts:** held and owed tiles keep each currency's sign.
+- **Settings:** Learned categories and cash withdrawals rows; Join Discord and Rate under Help only.
+- **Left out:** Pro gates and billing, owl reactions, upstream's icon library picker, its donut and bar-chart rewrites (ours select instead), upstream look changes noted in the merge log.
+
