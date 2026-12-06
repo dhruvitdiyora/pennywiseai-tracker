@@ -679,10 +679,12 @@ fun PennyWiseNavHost(
                             initialCustomStartEpochDay = args.startDate,
                             initialCustomEndEpochDay = args.endDate,
                             currencyOnly = args.currencyOnly,
-                            profilePinned = args.allProfiles,
+                            profilePinned = args.allProfiles || args.profilePinned,
+                            initialProfileId = args.profileId.takeUnless { args.allProfiles },
                             initialTransactionType = args.type,
                             rowProfileId = args.rowProfileId,
                             excludedCategories = args.withoutCategories,
+                            initialAccount = args.account,
                             onNavigateBack = { backStack.pop(args) },
                             onTransactionClick = { transactionId ->
                                 backStack.navigate(TransactionDetail(transactionId))

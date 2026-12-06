@@ -451,8 +451,11 @@ fun MainScreen(
                 initialTag = key.tag,
                 initialAlsoTag = key.alsoTag,
                 currencyOnly = key.currencyOnly,
+                unifiedCurrencyPinned = key.unifiedCurrencyPinned,
                 profilePinned = key.profilePinned,
                 initialProfileId = key.profileId,
+                categoryPinned = key.categoryPinned,
+                excludedCategories = key.excludedCategories,
                 focusSearch = key.focusSearch,
                 initialTransactionType = key.type,
                 // No back arrow for a plain tab tap; show it for a filtered
