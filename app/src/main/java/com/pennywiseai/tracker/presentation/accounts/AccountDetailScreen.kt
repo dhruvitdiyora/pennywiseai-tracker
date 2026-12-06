@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,10 +56,15 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.tabular
+import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.utils.AmountPrivacy
+import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,8 +75,31 @@ fun AccountDetailScreen(
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
     /** Opens the card's bills (statement cycles); credit cards only. */
     onOpenCardBills: ((bankName: String, accountLast4: String) -> Unit)? = null,
+    /** This account's transactions from the first day to the last, in the currency given (a chart point's). */
+    onOpenTransactions: (accountKey: String, start: LocalDate, end: LocalDate, currency: String) -> Unit = { _, _, _, _ -> },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // The balance chart's state lives here, not in its card, which leaves composition when
+    // scrolled away. A selected point is saved with the range and currency it was picked in,
+    // so another range drops it, and it goes with the chart (collapsed, or amounts hidden).
+    val selectedDateRange by viewModel.selectedDateRange.collectAsState()
+    // Open by default: the trend is the reason to visit, not a detail to dig for.
+    var chartExpanded by rememberSaveable { mutableStateOf(true) }
+    var balanceSelection by rememberSaveable { mutableStateOf<String?>(null) }
+    val chartReady = uiState.balanceChartRange == selectedDateRange
+    val balanceBuckets = rememberBalanceBuckets(uiState.balanceChartData)
+    val balanceScope = "${selectedDateRange.name}|${uiState.balanceChartData.firstOrNull()?.currency}"
+    val selectedBalance = balanceSelection
+        ?.takeIf { chartReady && chartExpanded && !AmountPrivacy.hidden }
+        ?.takeIf { it.substringBeforeLast('|') == balanceScope }
+        ?.let { runCatching { LocalDateTime.parse(it.substringAfterLast('|')) }.getOrNull() }
+        .let(balanceBuckets::indexOfKey)
+    val clearBalanceSelection = AmountPrivacy.hidden || !chartExpanded || (chartReady && selectedBalance == null)
+    LaunchedEffect(clearBalanceSelection) {
+        if (clearBalanceSelection) balanceSelection = null
+    }
+    ClearSelectionOnBack(selected = selectedBalance != null) { balanceSelection = null }
 
     // A new day can close a statement or make a bill overdue, with nothing else changing.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
@@ -87,7 +117,6 @@ fun AccountDetailScreen(
                 it.accountType.equals(AccountType.CREDIT.name, ignoreCase = true)
             )
     } == true
-    val selectedDateRange by viewModel.selectedDateRange.collectAsState()
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -207,18 +236,41 @@ fun AccountDetailScreen(
             item {
                 DateRangeFilter(
                     selectedRange = selectedDateRange,
-                    onRangeSelected = viewModel::selectDateRange,
+                    onRangeSelected = { range ->
+                        if (range != selectedDateRange) balanceSelection = null
+                        viewModel.selectDateRange(range)
+                    },
                     modifier = Modifier.padding(bottom = sectionGap)
                 )
             }
 
-            // Balance Chart (Expandable) - Updates based on selected timeframe
-            if (uiState.balanceChartData.isNotEmpty()) {
+            // Balance Chart (Expandable) - Updates based on selected timeframe.
+            // Its line and axis show the balance, so it goes while amounts are hidden.
+            if (chartReady && balanceBuckets.isNotEmpty() && !AmountPrivacy.hidden) {
                 item {
+                    val accountKey = TransferRows.accountKey(uiState.bankName, uiState.accountLast4)
                     ExpandableBalanceChart(
-                        primaryCurrency = uiState.primaryCurrency,
-                        balanceHistory = uiState.balanceChartData,
+                        // The balances' own currency, which the display currency isn't in unified mode.
+                        primaryCurrency = uiState.balanceChartData.first().currency,
+                        buckets = balanceBuckets,
                         selectedTimeframe = stringResource(selectedDateRange.labelRes),
+                        expanded = chartExpanded,
+                        onToggleExpanded = {
+                            chartExpanded = !chartExpanded
+                            if (!chartExpanded) balanceSelection = null
+                        },
+                        selectedIndex = selectedBalance,
+                        onSelect = { index ->
+                            balanceSelection = index?.let { "$balanceScope|${balanceBuckets[it].from}" }
+                        },
+                        onOpenTransactions = { bucket ->
+                            onOpenTransactions(
+                                accountKey,
+                                bucket.from.toLocalDate(),
+                                bucket.to.toLocalDate(),
+                                bucket.point.currency
+                            )
+                        },
                         modifier = Modifier
                             .padding(horizontal = gutter)
                             .padding(bottom = sectionGap)
@@ -324,24 +376,35 @@ fun AccountDetailScreen(
     )
 }
 
+/**
+ * The balance chart in our card that opens from its header, so a tap or drag on the chart
+ * reads a point instead of closing the card (upstream #1617). A selected point is read out
+ * under the chart, with its transactions a tap away.
+ */
 @Composable
 private fun ExpandableBalanceChart(
     primaryCurrency: String,
-    balanceHistory: List<BalancePoint>,
+    buckets: List<BalanceBucket>,
     selectedTimeframe: String,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    selectedIndex: Int?,
+    onSelect: (Int?) -> Unit,
+    onOpenTransactions: (BalanceBucket) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Open by default: the trend is the reason to visit, not a detail to dig for.
-    var isExpanded by rememberSaveable { mutableStateOf(true) }
-
+    val seeTransactions = stringResource(R.string.chart_selection_see_transactions)
+    val fullDate = AppDates.dateFormatter()
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        onClick = { isExpanded = !isExpanded },
         contentPadding = Dimensions.Padding.content
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimensions.Component.minTouchTarget)
+                .clickable(role = Role.Button, onClick = onToggleExpanded),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -373,26 +436,40 @@ private fun ExpandableBalanceChart(
 
             Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = if (isExpanded) stringResource(R.string.accounts_collapse) else stringResource(R.string.accounts_expand),
+                contentDescription = if (expanded) stringResource(R.string.accounts_collapse) else stringResource(R.string.accounts_expand),
                 modifier = Modifier
                     .size(Dimensions.Icon.medium)
-                    .rotate(if (isExpanded) 180f else 0f),
+                    .rotate(if (expanded) 180f else 0f),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         AnimatedVisibility(
-            visible = isExpanded,
+            visible = expanded,
             enter = expandVertically(),
             exit = shrinkVertically()
         ) {
             Column {
                 Spacer(modifier = Modifier.height(Spacing.md))
-                BalanceChart(
+                BalanceScrubChart(
+                    buckets = buckets,
                     primaryCurrency = primaryCurrency,
-                    balanceHistory = balanceHistory,
-                    height = 180,
-                    scaleToData = true
+                    selectedIndex = selectedIndex,
+                    // Closing: the chart is on its way out and takes no touches.
+                    onSelect = if (expanded) onSelect else null
+                )
+                ChartSelectionReadout(
+                    readout = selectedIndex?.takeIf { expanded }?.let { index ->
+                        val bucket = buckets[index]
+                        val (dates, amount) = bucket.readout(PointSpan.DAY) { it.format(fullDate) }
+                        ChartReadout(
+                            label = dates,
+                            amount = amount,
+                            primaryAction = ChartReadoutAction(seeTransactions) { onOpenTransactions(bucket) }
+                        )
+                    },
+                    onClear = { onSelect(null) },
+                    modifier = Modifier.padding(top = Spacing.md)
                 )
             }
         }

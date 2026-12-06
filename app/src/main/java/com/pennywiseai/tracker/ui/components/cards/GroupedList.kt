@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -89,6 +91,8 @@ fun GroupedRow(
     minHeight: Dp = Dimensions.Component.minTouchTarget,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(Spacing.md),
+    /** What TalkBack says a tap does ("Double tap to …"), when the row alone doesn't say it. */
+    onClickLabel: String? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     val row: @Composable () -> Unit = {
@@ -128,7 +132,16 @@ fun GroupedRow(
         shapes = ListItemDefaults.shapes(shape = position.toShape()),
         // Our own min height (not the list item's 56dp default) and padding
         // inside the row, so row heights don't change.
-        modifier = modifier.fillMaxWidth().defaultMinSize(minHeight = minHeight),
+        modifier = modifier
+            .then(
+                if (onClickLabel != null && enabled) {
+                    Modifier.semantics { onClick(label = onClickLabel) { onClick(); true } }
+                } else {
+                    Modifier
+                }
+            )
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = minHeight),
         enabled = enabled,
         // Same colours enabled or not: `enabled` only gates the click, as before
         // (disabled rows explain themselves, e.g. an error-coloured subtitle).

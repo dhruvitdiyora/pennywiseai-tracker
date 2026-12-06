@@ -363,6 +363,20 @@ fun PennyWiseNavHost(
                             onOpenCardBills = { bankName, accountLast4 ->
                                 backStack.navigate(CardBills(bankName, accountLast4))
                             },
+                            // A balance chart point: this account's rows on its days, in its currency.
+                            onOpenTransactions = { account, start, end, currency ->
+                                backStack.navigate(
+                                    TransactionsWithFilter(
+                                        period = com.pennywiseai.tracker.presentation.common.TimePeriod.CUSTOM.name,
+                                        currency = currency,
+                                        startDate = start.toEpochDay(),
+                                        endDate = end.toEpochDay(),
+                                        currencyOnly = true,
+                                        allProfiles = true,
+                                        account = account,
+                                    )
+                                )
+                            },
                         )
                     }
 
