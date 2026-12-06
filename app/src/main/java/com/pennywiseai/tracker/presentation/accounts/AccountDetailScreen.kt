@@ -456,7 +456,9 @@ private fun ExpandableBalanceChart(
                     primaryCurrency = primaryCurrency,
                     selectedIndex = selectedIndex,
                     // Closing: the chart is on its way out and takes no touches.
-                    onSelect = if (expanded) onSelect else null
+                    onSelect = if (expanded) onSelect else null,
+                    // A balance's moves are small beside its size: fit the axis to them (user, 2026-12-06).
+                    fitToData = true
                 )
                 ChartSelectionReadout(
                     readout = selectedIndex?.takeIf { expanded }?.let { index ->

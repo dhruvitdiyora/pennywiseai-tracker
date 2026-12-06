@@ -81,7 +81,9 @@ internal fun BalanceScrubChart(
     modifier: Modifier = Modifier,
     span: PointSpan = PointSpan.DAY,
     label: String = stringResource(R.string.balance_chart_label),
-    height: Dp = Dimensions.Component.balanceChartHeight
+    height: Dp = Dimensions.Component.balanceChartHeight,
+    /** Fit the axis to the balances, so small moves on a large balance show; spending starts at zero. */
+    fitToData: Boolean = false
 ) {
     if (buckets.isEmpty()) return
     val points = remember(buckets) { buckets.map { it.point } }
@@ -111,7 +113,8 @@ internal fun BalanceScrubChart(
         xLabel = { xLabels[it] },
         contentDescription = summary,
         modifier = modifier,
-        height = height
+        height = height,
+        fitToData = fitToData
     )
 }
 

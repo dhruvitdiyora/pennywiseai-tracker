@@ -53,7 +53,9 @@ class BalanceScrubChartVisualTest {
                                 buckets = buckets,
                                 primaryCurrency = "INR",
                                 selectedIndex = 4,
-                                onSelect = {}
+                                onSelect = {},
+                                // As the account screen draws it.
+                                fitToData = true
                             )
                             val (dates, amount) = buckets[4].readout(PointSpan.DAY) { it.toString() }
                             ChartSelectionReadout(

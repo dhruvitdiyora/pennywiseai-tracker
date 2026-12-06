@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.ui.components
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScrubLineChartTest {
@@ -45,5 +46,17 @@ class ScrubLineChartTest {
         assertEquals(listOf(0, 1), xTickIndices(2, 4))
         assertEquals(listOf(0, 3, 6, 9), xTickIndices(10, 4))
         assertEquals(listOf(9), xTickIndices(10, 1))
+    }
+
+    @Test
+    fun `a fitted axis follows the data with headroom and stays at or above zero`() {
+        val ticks = niceAxis(338_900.0, 351_400.0, 4, includeZero = false)
+        assertTrue("starts near the data, not at zero: $ticks", ticks.first() > 300_000.0)
+        assertTrue(ticks.first() <= 338_900.0 && ticks.last() >= 351_400.0)
+        // Small positive data close to zero never dips below it.
+        assertTrue(niceAxis(5.0, 100.0, 4, includeZero = false).first() >= 0.0)
+        // Negative data keeps its own range: covered, and never reaching above zero.
+        val negative = niceAxis(-900.0, -100.0, 4, includeZero = false)
+        assertTrue("$negative", negative.first() <= -900.0 && negative.last() <= 0.0)
     }
 }

@@ -89,7 +89,9 @@ internal fun ScrubLineChart(
     lineColor: Color = MaterialTheme.colorScheme.primary,
     comparisonColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     card: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    height: Dp = Dimensions.Component.trendChartHeight
+    height: Dp = Dimensions.Component.trendChartHeight,
+    /** Fit the axis to the data (a balance whose moves are small beside its size); else it starts at zero. */
+    fitToData: Boolean = false
 ) {
     if (values.isEmpty()) return
     val colors = MaterialTheme.colorScheme
@@ -119,7 +121,7 @@ internal fun ScrubLineChart(
             val top = maxOf(dot, lineHeight / 2)
             val bottom = canvasSize.height - xLabelsHeight - maxOf(dot, lineHeight / 2)
             val maxTicks = ((bottom - top) / (lineHeight * 2)).toInt().coerceIn(2, MAX_Y_TICKS)
-            val ticks = niceAxis(all.min(), all.max(), maxTicks)
+            val ticks = niceAxis(all.min(), all.max(), maxTicks, includeZero = !fitToData)
             val yTexts = ticks.map { textMeasurer.measure(yLabel(it), labelStyle) }
             val yLabelWidth = yTexts.maxOf { it.size.width }.toFloat()
             val plot = PlotX(
@@ -414,10 +416,17 @@ internal fun xTickIndices(count: Int, maxLabels: Int): List<Int> {
 /**
  * Axis ticks covering [min]..[max] and zero, at a round step (1, 2, 2.5 or 5 times a power of
  * ten, never under 1). With only two slots for mixed signs, use the two rounded bounds.
+ * Without [includeZero] the axis fits the data, with 10% headroom each side, and doesn't go
+ * below zero unless the data does.
  */
-internal fun niceAxis(min: Double, max: Double, maxTicks: Int): List<Double> {
-    val lo = minOf(0.0, min)
-    var hi = maxOf(0.0, max)
+internal fun niceAxis(min: Double, max: Double, maxTicks: Int, includeZero: Boolean = true): List<Double> {
+    val pad = (max - min).takeIf { it > 0 }?.times(FIT_HEADROOM) ?: maxOf(abs(max) * FIT_FLAT_HEADROOM, 1.0)
+    val lo = when {
+        includeZero -> minOf(0.0, min)
+        min >= 0 -> maxOf(min - pad, 0.0)
+        else -> min - pad
+    }
+    var hi = if (includeZero) maxOf(0.0, max) else max + pad
     if (hi - lo < 1.0) hi = lo + 1.0
     val intervals = (maxTicks - 1).coerceAtLeast(1)
     if (intervals == 1 && lo < 0 && hi > 0) return listOf(floor(lo), ceil(hi))
@@ -434,6 +443,10 @@ internal fun niceAxis(min: Double, max: Double, maxTicks: Int): List<Double> {
         magnitude *= 10
     }
 }
+
+/** Headroom a fitted axis leaves above and below the data, and around a flat line. */
+private const val FIT_HEADROOM = 0.1
+private const val FIT_FLAT_HEADROOM = 0.05
 
 /** A line chart's marks on [card]: the line and the selection rule, each at least 3:1. */
 @Immutable
