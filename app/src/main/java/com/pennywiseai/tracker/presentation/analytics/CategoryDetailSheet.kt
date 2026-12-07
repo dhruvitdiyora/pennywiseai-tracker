@@ -117,7 +117,8 @@ internal fun CategoryDetailSheet(
                     if (!AmountPrivacy.hidden) {
                         StatTile(
                             label = stringResource(R.string.insights_category_share_label),
-                            value = stringResource(R.string.insights_category_share_value, category.percentage.toInt()),
+                            // The donut's own format, so the sheet and the slice it opened from agree.
+                            value = formatDonutShare(category.percentage / 100f),
                             modifier = Modifier.weight(1f)
                         )
                     }
