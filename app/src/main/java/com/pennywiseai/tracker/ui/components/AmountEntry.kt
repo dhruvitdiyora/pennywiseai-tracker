@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.ui.components
 
+import android.os.Build
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,13 +28,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.offset
 import com.pennywiseai.shared.domain.money.MinorUnits
@@ -49,18 +55,46 @@ import java.text.DecimalFormatSymbols
  * only uses a host in its own window, never one behind it.
  */
 @Stable
-internal class AmountBarHostState(val root: View) {
+internal class AmountBarHostState(
+    val root: View,
+    // Before Android 9, clearing focus hands it to the window's first focusable view: the
+    // sheet's first field took it and the keyboard came back. There the check parks focus
+    // on the host's own content instead, so no field holds it.
+    val parksFocus: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.P
+) {
     var target by mutableStateOf<AmountEntry?>(null)
     var focusManager: FocusManager? = null
+    var keyboard: SoftwareKeyboardController? = null
+    val parking = FocusRequester()
+
+    /** The check: the amount field gives up focus without another field taking it. */
+    fun leaveField() {
+        if (parksFocus && parking.requestFocus()) {
+            keyboard?.hide()
+        } else {
+            focusManager?.clearFocus()
+        }
+    }
 }
+
+/** Where the check parks focus on old Android; nothing on Android 9 and later. */
+private fun Modifier.focusParking(host: AmountBarHostState): Modifier =
+    if (host.parksFocus) focusRequester(host.parking).focusTarget() else this
+
+/** Lets a test take the old-Android path on a newer runtime. */
+internal val LocalAmountBarParksFocus = staticCompositionLocalOf<Boolean?> { null }
 
 private val LocalAmountBarHost = staticCompositionLocalOf<AmountBarHostState?> { null }
 
 @Composable
 private fun rememberHostState(): AmountBarHostState {
     val root = LocalView.current.rootView
-    val state = remember(root) { AmountBarHostState(root) }
+    val parksFocus = LocalAmountBarParksFocus.current
+    val state = remember(root, parksFocus) {
+        parksFocus?.let { AmountBarHostState(root, it) } ?: AmountBarHostState(root)
+    }
     state.focusManager = LocalFocusManager.current
+    state.keyboard = LocalSoftwareKeyboardController.current
     return state
 }
 
@@ -71,7 +105,7 @@ private fun HostBar(target: AmountEntry, host: AmountBarHostState) {
         onEquals = target::fold,
         onDone = {
             target.fold()
-            host.focusManager?.clearFocus()
+            host.leaveField()
         }
     )
 }
@@ -89,7 +123,7 @@ fun AmountBarScreenHost(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAmountBarHost provides host) {
         Layout(
             content = {
-                Box(propagateMinConstraints = true) { TextFieldCommitScope(content) }
+                Box(Modifier.focusParking(host), propagateMinConstraints = true) { TextFieldCommitScope(content) }
                 if (target != null && WindowInsets.isImeVisible) HostBar(target, host)
             }
         ) { measurables, constraints ->
@@ -133,7 +167,7 @@ private fun StackedHost(modifier: Modifier, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalAmountBarHost provides host) {
         Layout(
             content = {
-                Box { content() }
+                Box(Modifier.focusParking(host)) { content() }
                 if (target != null) HostBar(target, host)
             },
             modifier = modifier
