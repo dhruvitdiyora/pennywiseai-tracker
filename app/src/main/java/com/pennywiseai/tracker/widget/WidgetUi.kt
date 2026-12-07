@@ -305,18 +305,14 @@ fun exactText(amount: BigDecimal, currency: String): String =
     if (everyAmountHidden()) AmountPrivacy.MASK else widgetMoney(LocalContext.current, amount, currency)
 
 /**
- * [CurrencyFormatter.formatCurrency] for a widget: a space after a lettered
- * symbol ("JD 241"), the sign kept on the left, and isolated as left-to-right
+ * [CurrencyFormatter.formatCurrency] for a widget (which already puts a space
+ * after a lettered symbol, "JD 241"): the sign kept on the left, and isolated as left-to-right
  * when the app reads right to left so it sits correctly inside Arabic text.
  * The formatter decides that from the process locale, which in a widget
  * isn't necessarily the app's.
  */
 fun widgetMoney(context: Context, amount: BigDecimal, currency: String): String {
-    val symbol = CurrencyFormatter.getCurrencySymbol(currency)
     var text = CurrencyFormatter.formatCurrency(amount.abs(), currency, maskIfHidden = false).trim('⁦', '⁩')
-    if (symbol.lastOrNull()?.isLetter() == true && text.startsWith(symbol) && text.length > symbol.length) {
-        text = "$symbol ${text.removePrefix(symbol)}"
-    }
     if (amount.signum() < 0) text = "-$text"
     return if (context.isRtlLayout) "⁦$text⁩" else text
 }

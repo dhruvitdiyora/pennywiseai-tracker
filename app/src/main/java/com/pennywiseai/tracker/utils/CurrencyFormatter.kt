@@ -176,7 +176,7 @@ object CurrencyFormatter {
      */
     fun formatCurrency(amount: BigDecimal, currencyCode: String, maskIfHidden: Boolean = true): String =
         if (maskIfHidden && AmountPrivacy.hidden) AmountPrivacy.MASK
-        else ltr(formatCurrencyRaw(amount, currencyCode))
+        else ltr(spaceAfterSymbol(formatCurrencyRaw(amount, currencyCode)))
 
     /**
      * [formatted] with a leading [signPrefix] ("-" / "+") that stays on the left in
@@ -197,6 +197,30 @@ object CurrencyFormatter {
      */
     private fun ltr(s: String): String =
         if (Locale.getDefault().language in RTL_LANGUAGES) "\u2066$s\u2069" else s
+
+    /**
+     * One rule for the gap between a leading symbol and the number, whatever the
+     * platform's locale data says: a space after a lettered symbol ("AED 15,234.50",
+     * "JD 241", as the widgets show it), none after a sign-like one ("₹54,000",
+     * "$1,250"). Old Android's en-IN data put a space after ₹ while AED stayed
+     * stuck to its digits.
+     */
+    internal fun spaceAfterSymbol(formatted: String): String {
+        val digit = formatted.indexOfFirst { Character.isDigit(it) }
+        if (digit <= 0) return formatted
+        val prefix = formatted.substring(0, digit).trimEnd { it.isWhitespace() || Character.isSpaceChar(it) }
+        if (prefix.isEmpty() || prefix == "-") return formatted
+        return prefix + symbolGap(prefix) + formatted.substring(digit)
+    }
+
+    /** " " after a symbol ending in a letter (or a letter's vowel sign, as Sinhala's), else "". */
+    private fun symbolGap(symbol: String): String {
+        val last = symbol.lastOrNull() ?: return ""
+        val type = Character.getType(last).toByte()
+        val lettered = last.isLetter() ||
+            type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK
+        return if (lettered) " " else ""
+    }
 
     private fun formatCurrencyRaw(amount: BigDecimal, currencyCode: String): String {
         if (currencyCode in EXPLICIT_SYMBOL_CURRENCIES) {
@@ -411,7 +435,8 @@ object CurrencyFormatter {
             step != null && finest < 0.01 -> 3
             else -> 2
         }
-        val symbol = getCurrencySymbol(currencyCode)
+        // Spaced as formatCurrency spaces it: "AED 15.2K", "₹92.4K".
+        val symbol = getCurrencySymbol(currencyCode).let { it + symbolGap(it) }
         val smallestShown = Math.pow(10.0, -decimals.toDouble())
         fun label(amount: Double) = "$symbol${String.format(Locale.US, "%.${decimals}f", amount)}$suffix"
         return { value ->

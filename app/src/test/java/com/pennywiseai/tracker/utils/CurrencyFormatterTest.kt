@@ -205,7 +205,7 @@ class CurrencyFormatterTest {
         assertEquals("$449", CurrencyFormatter.formatCurrency(BigDecimal("448.999"), "USD"))
         assertTrue(CurrencyFormatter.formatCurrency(BigDecimal("1.5"), "JOD").contains("1.500"))
         // The symbol-fallback path (PKR/LKR) pads the same way.
-        assertEquals("Rs1,234.50", CurrencyFormatter.formatCurrency(BigDecimal("1234.5"), "PKR"))
+        assertEquals("Rs 1,234.50", CurrencyFormatter.formatCurrency(BigDecimal("1234.5"), "PKR"))
         assertEquals(
             "$448.60",
             CurrencyFormatter.formatByCurrency(mapOf("USD" to Money(BigDecimal("448.6"), "USD")))
@@ -321,6 +321,27 @@ class CurrencyFormatterTest {
         assertTrue("expected CL$ in: $clp", clp.contains("CL$"))
         val uyu = CurrencyFormatter.formatCurrency(BigDecimal("1234.56"), "UYU")
         assertTrue("expected \$U in: $uyu", uyu.contains("\$U"))
+    }
+
+    @Test
+    fun `a lettered symbol is spaced from the amount, a sign-like one isn't`() {
+        assertEquals("AED 15,234.50", CurrencyFormatter.formatCurrency(BigDecimal("15234.5"), "AED"))
+        assertEquals("JD 241", CurrencyFormatter.formatCurrency(BigDecimal("241"), "JOD"))
+        assertEquals("-AED 5", CurrencyFormatter.formatCurrency(BigDecimal("-5"), "AED"))
+        assertEquals("₹54,000", CurrencyFormatter.formatCurrency(BigDecimal("54000"), "INR"))
+        assertEquals("$1,250", CurrencyFormatter.formatCurrency(BigDecimal("1250"), "USD"))
+        val axis = CurrencyFormatter.chartFormatter("AED", listOf(15_234.5))(15_234.5)
+        assertTrue("expected a spaced AED label, got: $axis", axis.startsWith("AED 1"))
+        assertEquals(
+            "₹500 · AED 10",
+            CurrencyFormatter.formatByCurrency(
+                mapOf("INR" to Money(BigDecimal(500), "INR"), "AED" to Money(BigDecimal(10), "AED"))
+            )
+        )
+        // Whatever gap the platform's locale data puts there: old Android's en-IN had "₹ 54,000".
+        assertEquals("₹54,000", CurrencyFormatter.spaceAfterSymbol("₹ 54,000"))
+        assertEquals("AED 15", CurrencyFormatter.spaceAfterSymbol("AED\u00A015"))
+        assertEquals("AED 15", CurrencyFormatter.spaceAfterSymbol("AED15"))
     }
 
     @Test
