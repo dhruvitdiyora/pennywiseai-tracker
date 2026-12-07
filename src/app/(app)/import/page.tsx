@@ -5,6 +5,8 @@ import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
 import { requireOwner } from "@/server/session";
 
+export const metadata = { title: "Import · PennyWise" };
+
 const LABELS: Record<string, string> = {
   transactions: "Transactions", transaction_splits: "Category splits", transaction_groups: "Groups",
   categories: "Categories", tags: "Tags", transaction_tag_cross_refs: "Tagged transactions",

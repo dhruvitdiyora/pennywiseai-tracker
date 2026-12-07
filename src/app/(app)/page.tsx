@@ -110,7 +110,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 <li key={a.key}>
                   <Link href={`/accounts/${encodeURIComponent(a.key)}`} className="flex min-h-12 items-center justify-between gap-3 py-2 hover:bg-high">
                     <span className="min-w-0 truncate">{a.label}</span>
-                    <Money amount={a.balance} currency={a.currency} tone={a.kind === "CARDS" ? "CREDIT" : a.kind === "LOANS" ? "LOAN" : undefined} className="shrink-0" />
+                    <span className="shrink-0 text-right">
+                      <Money amount={a.balance} currency={a.currency} tone={a.kind === "CARDS" ? "CREDIT" : a.kind === "LOANS" ? "LOAN" : undefined} />
+                      {a.kind !== "ASSETS" && <span className="block text-xs text-muted">{a.kind === "CARDS" ? "outstanding" : "owed"}</span>}
+                    </span>
                   </Link>
                 </li>
               ))}
