@@ -94,6 +94,7 @@ import com.pennywiseai.tracker.ui.effects.edgeFades
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.categoryLabel
+import com.pennywiseai.tracker.ui.icons.iconax.Calendar
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
@@ -280,9 +281,12 @@ fun TransactionsScreen(
     }
 
     // Everything narrowing or reordering the list except the search text (its own
-    // field) and the period (its own inline chips): each a removable chip under the
-    // header (upstream #1592).
+    // field) and a preset period (its own inline chips): each a removable chip under the
+    // header (upstream #1592). A custom range gets one too: its inline chip is the period
+    // row's last, often out of view after a drill-down (an Analytics bar's month).
+    val customRangeKind = stringResource(R.string.filter_period_custom_range)
     val activeFilters = buildList {
+        customRangeFilter(customDateRange, customRangeKind, viewModel::clearCustomDateRange)?.let(::add)
         if (transactionTypeFilter != TransactionTypeFilter.ALL) {
             add(
                 ActiveFilter("type", transactionTypeFilter.shortLabel(), transactionTypeFilter.filterIcon()) {
@@ -1700,4 +1704,13 @@ private fun categoryFilterLabel(
             stringResource(R.string.txn_list_categories_all_except, excluded.map { categoryLabel(it) }.joinToString(", "))
         else -> pluralStringResource(R.plurals.txn_list_categories_count, selected.size, selected.size)
     }
+}
+
+/** [range] as a removable chip, its dates as the period row shows them; null without one. */
+internal fun customRangeFilter(
+    range: Pair<java.time.LocalDate, java.time.LocalDate>?,
+    kind: String,
+    onRemove: () -> Unit,
+): ActiveFilter? = DateRangeUtils.formatDateRange(range)?.let { label ->
+    ActiveFilter(key = "range", label = label, icon = Iconax.Calendar, kind = kind, onRemove = onRemove)
 }
