@@ -22,6 +22,8 @@ export interface HomeView {
   profile: number | null;
   profiles: { id: number; name: string }[];
   range: keyof typeof RANGES;
+  /** The trend has a point a day, not a month end each. */
+  trendDaily: boolean;
   netWorth: {
     /** In [currency]: its own total, or every total converted (unified). */
     total: Dec | null;
@@ -77,7 +79,10 @@ export async function homeView(db: Db, sp: SearchParams = {}): Promise<HomeView 
 
   const nets = new Map(nw.totals.map((t) => [t.currency, t.net]));
   const estimate = unified ? await convertedEstimate(nets, currency, convert) : null;
-  const series = netWorthHistory(nwInput, RANGES[rangeKey], base.today);
+  // Fewer than three month ends draw a bare line: show each day instead.
+  let series = netWorthHistory(nwInput, RANGES[rangeKey], base.today);
+  const daily = Math.max(0, ...series.map((x) => x.points.length)) < 3;
+  if (daily) series = netWorthHistory(nwInput, RANGES[rangeKey], base.today, true);
   let trend: { date: string; net: Dec }[];
   if (unified) {
     const dates = [...new Set(series.flatMap((s) => s.points.map((p) => p.date)))].sort();
@@ -108,7 +113,7 @@ export async function homeView(db: Db, sp: SearchParams = {}): Promise<HomeView 
   }
 
   return {
-    base, currency, currencies, unified, profile, range: rangeKey,
+    base, currency, currencies, unified, profile, range: rangeKey, trendDaily: daily,
     profiles: snap.profiles.map((p) => ({ id: p.sourceId, name: p.name })),
     netWorth: {
       total: unified ? estimate!.total : nets.get(currency) ?? (nw.totals.length ? ZERO : null),

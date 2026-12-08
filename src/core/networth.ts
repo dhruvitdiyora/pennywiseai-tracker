@@ -260,7 +260,7 @@ export function balanceTrendRows<T extends BalanceRow>(rows: readonly T[], start
 }
 
 /** NetWorthLoader.observeHistory: the trend of the accounts [netWorth] counts; its last point is today's figure. */
-export function netWorthHistory<T extends BalanceRow>(input: NetWorthInput<T>, range: NetWorthRange, today: LocalDate): NetWorthSeries[] {
+export function netWorthHistory<T extends BalanceRow>(input: NetWorthInput<T>, range: NetWorthRange, today: LocalDate, daily = false): NetWorthSeries[] {
   const snapshot = netWorth(input);
   const months = NET_WORTH_RANGES[range];
   const start = months == null ? "1970-01-01T00:00:00.000000" : startOfDay(atDay(plusMonths(yearMonthOf(today), -months), 1));
@@ -272,6 +272,15 @@ export function netWorthHistory<T extends BalanceRow>(input: NetWorthInput<T>, r
     const at = localDateTime(r.timestamp);
     if (earliest == null || at < earliest) earliest = at;
   }
-  const points = trendPoints(range, today, earliest == null ? null : toLocalDate(earliest));
+  const first = earliest == null ? null : toLocalDate(earliest);
+  // [daily]: one point a day from the first row in the range, as Home's balance trend
+  // draws a short history (BalanceTrend.kt), rather than two or three month ends.
+  const points = daily ? dailyPoints(first ?? today, start.slice(0, 10), today) : trendPoints(range, today, first);
   return trendSeries(snapshot.accounts, rows, points, today);
+}
+
+function dailyPoints(first: LocalDate, rangeStart: LocalDate, today: LocalDate): LocalDate[] {
+  const days: LocalDate[] = [];
+  for (let d = first > rangeStart ? first : rangeStart; d <= today; d = plusDays(d, 1)) days.push(d);
+  return days;
 }

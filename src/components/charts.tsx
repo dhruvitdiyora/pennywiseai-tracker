@@ -1,5 +1,5 @@
 /**
- * Charts as plain SVG, drawn on the server. Each is a <figure>: the drawing is hidden from
+ * The ring and the day grid, drawn on the server (the line and bar charts are in plot.tsx). Each is a <figure>: the drawing is hidden from
  * screen readers, and a caption plus a table give the same figures as text. Values come in
  * as numbers for geometry only; every label is pre-formatted text (masked while amounts are
  * hidden), so no figure is computed here.
@@ -17,67 +17,6 @@ function TextTable({ caption, head, rows }: { caption: string; head: [string, st
         <tbody>{rows.map(([a, b], i) => <tr key={i}><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
       </table>
     </div>
-  );
-}
-
-const W = 600, H = 180, PAD = 6;
-
-/** A line over time. [points] in order; the last point is the newest. */
-export function LineChart({ title, points, color = "var(--primary)", head = ["Date", "Amount"] }: {
-  title: string; points: Point[]; color?: string; head?: [string, string];
-}) {
-  if (points.length === 0) return null;
-  const values = points.map((p) => p.value);
-  const min = Math.min(...values), max = Math.max(...values);
-  const span = max - min || Math.abs(max) || 1;
-  const x = (i: number) => (points.length === 1 ? W / 2 : PAD + (i * (W - 2 * PAD)) / (points.length - 1));
-  const y = (v: number) => PAD + (H - 2 * PAD) * (1 - (v - min) / span);
-  const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
-  const zero = min < 0 && max > 0 ? y(0) : null;
-  return (
-    <figure className="min-w-0">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-40 w-full" aria-hidden="true" focusable="false">
-        {zero != null && <line x1={0} x2={W} y1={zero} y2={zero} stroke="var(--line)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
-        <polygon points={`${x(0)},${H} ${line} ${x(points.length - 1)},${H}`} fill={color} opacity={0.12} />
-        <polyline points={line} fill="none" stroke={color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        {points.length <= 40 && points.map((p, i) => (
-          <circle key={i} cx={x(i)} cy={y(p.value)} r={3} fill={color}><title>{`${p.label}: ${p.text}`}</title></circle>
-        ))}
-      </svg>
-      <figcaption className="mt-1 flex justify-between gap-2 text-xs text-muted">
-        <span>{points[0]!.label}</span><span className="sr-only">{title}</span><span>{points.at(-1)!.label}</span>
-      </figcaption>
-      <TextTable caption={title} head={head} rows={points.map((p) => [p.label, p.text])} />
-    </figure>
-  );
-}
-
-/** Bars, one per period. */
-export function BarChart({ title, points, color = "var(--expense)", head = ["Period", "Amount"] }: {
-  title: string; points: Point[]; color?: string; head?: [string, string];
-}) {
-  if (points.length === 0) return null;
-  const max = Math.max(...points.map((p) => p.value), 0) || 1;
-  const step = (W - 2 * PAD) / points.length;
-  const bar = Math.max(1, step * 0.7);
-  return (
-    <figure className="min-w-0">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-40 w-full" aria-hidden="true" focusable="false">
-        <line x1={0} x2={W} y1={H - 0.5} y2={H - 0.5} stroke="var(--line)" vectorEffect="non-scaling-stroke" />
-        {points.map((p, i) => {
-          const h = Math.max(0, (p.value / max) * (H - PAD));
-          return (
-            <rect key={i} x={PAD + i * step + (step - bar) / 2} y={H - h} width={bar} height={h} rx={Math.min(4, bar / 3)} fill={color}>
-              <title>{`${p.label}: ${p.text}`}</title>
-            </rect>
-          );
-        })}
-      </svg>
-      <figcaption className="mt-1 flex justify-between gap-2 text-xs text-muted">
-        <span>{points[0]!.label}</span><span className="sr-only">{title}</span><span>{points.at(-1)!.label}</span>
-      </figcaption>
-      <TextTable caption={title} head={head} rows={points.map((p) => [p.label, p.text])} />
-    </figure>
   );
 }
 
@@ -108,29 +47,95 @@ export function Donut({ title, slices, center }: { title: string; slices: Slice[
   );
 }
 
-/** Days as a grid, a column per week from Monday, darker for more. */
-export function Heatmap({ title, days, color = "var(--expense)" }: { title: string; days: (Point & { date: string; weekday: number })[]; color?: string }) {
+const SHADE = [0, 28, 48, 70, 92];
+const shade = (color: string, level: number) => (level === 0 ? "var(--high)" : `color-mix(in srgb, ${color} ${SHADE[level]}%, transparent)`);
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function Legend({ color }: { color: string }) {
+  return (
+    <span className="flex items-center gap-1 text-xs text-muted" aria-hidden="true">
+      Less{[0, 1, 2, 3, 4].map((l) => <span key={l} className="size-3 rounded-[3px]" style={{ background: shade(color, l) }} />)}More
+    </span>
+  );
+}
+
+type Day = Point & { date: string; weekday: number };
+
+/**
+ * Days shaded by amount, darker for more. Up to 62 days is a calendar a month at a time,
+ * Monday first, each day numbered; longer windows are a column per week with the months
+ * above. Each day's figure shows on hover; the table gives them as text.
+ */
+export function Heatmap({ title, days, color = "var(--expense)" }: { title: string; days: Day[]; color?: string }) {
   if (days.length === 0) return null;
   const max = Math.max(...days.map((d) => d.value), 0);
+  const level = (v: number) => (max <= 0 || v <= 0 ? 0 : Math.max(1, Math.ceil((v / max) * 4)));
+  const tip = (d: Day) => `${d.label}: ${d.value > 0 ? d.text : "none"}`;
+  const table = <TextTable caption={title} head={["Day", "Amount"]} rows={days.filter((d) => d.value > 0).map((d) => [d.label, d.text])} />;
+
+  if (days.length <= 62) {
+    const months = new Map<string, Day[]>();
+    for (const d of days) months.set(d.date.slice(0, 7), [...(months.get(d.date.slice(0, 7)) ?? []), d]);
+    return (
+      <figure className="min-w-0">
+        <div className="grid gap-6 sm:grid-cols-2" aria-hidden="true">
+          {[...months].map(([ym, list]) => (
+            <div key={ym} className="min-w-0">
+              <p className="mb-2 text-sm font-semibold">{new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym}-01T00:00:00Z`))}</p>
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
+                {WEEKDAYS.map((w) => <span key={w} className="pb-1 text-muted">{w.slice(0, 2)}</span>)}
+                {Array.from({ length: list[0]!.weekday - 1 }, (_, i) => <span key={`b${i}`} />)}
+                {list.map((d) => {
+                  const l = level(d.value);
+                  return (
+                    <span key={d.date} title={tip(d)}
+                      className={`grid aspect-square max-h-12 place-items-center rounded-lg font-medium ${l >= 3 ? "text-white" : "text-text"}`}
+                      style={{ background: shade(color, l) }}>
+                      {Number(d.date.slice(8))}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span>Hover a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
+        </figcaption>
+        {table}
+      </figure>
+    );
+  }
+
   const lead = days[0]!.weekday - 1; // Monday = 1
   const cells = [...Array.from({ length: lead }, () => null), ...days];
   const weeks = Math.ceil(cells.length / 7);
-  const size = 12, gap = 3;
-  const level = (v: number) => (max <= 0 || v <= 0 ? 0 : Math.ceil((v / max) * 4));
+  const size = 13, gap = 3, left = 30, top = 18;
+  const monthAt = new Map<number, string>();
+  cells.forEach((d, i) => {
+    if (d && (Number(d.date.slice(8)) === 1 || i === lead)) {
+      const w = Math.floor(i / 7);
+      if (![...monthAt.keys()].some((k) => w - k < 3)) monthAt.set(w, new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${d.date}T00:00:00Z`)));
+    }
+  });
   return (
     <figure className="min-w-0">
       <div className="overflow-x-auto">
-        <svg width={weeks * (size + gap)} height={7 * (size + gap)} className="block" aria-hidden="true" focusable="false">
+        <svg width={left + weeks * (size + gap)} height={top + 7 * (size + gap)} className="block" aria-hidden="true" focusable="false">
+          {[...monthAt].map(([w, m]) => <text key={w} x={left + w * (size + gap)} y={11} fontSize={11} fill="var(--muted)">{m}</text>)}
+          {[0, 2, 4].map((r) => <text key={r} x={0} y={top + r * (size + gap) + size - 2} fontSize={10} fill="var(--muted)">{WEEKDAYS[r]}</text>)}
           {cells.map((d, i) => d && (
-            <rect key={d.date} x={Math.floor(i / 7) * (size + gap)} y={(i % 7) * (size + gap)} width={size} height={size} rx={3}
-              fill={level(d.value) === 0 ? "var(--high)" : color} opacity={level(d.value) === 0 ? 1 : 0.25 + level(d.value) * 0.1875}>
-              <title>{`${d.label}: ${d.text}`}</title>
+            <rect key={d.date} x={left + Math.floor(i / 7) * (size + gap)} y={top + (i % 7) * (size + gap)} width={size} height={size} rx={3}
+              style={{ fill: shade(color, level(d.value)) }}>
+              <title>{tip(d)}</title>
             </rect>
           ))}
         </svg>
       </div>
-      <figcaption className="mt-1 text-xs text-muted">Rows run Monday to Sunday; darker days had more.</figcaption>
-      <TextTable caption={title} head={["Day", "Amount"]} rows={days.filter((d) => d.value > 0).map((d) => [d.label, d.text])} />
+      <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span>A column a week, Monday at the top. Hover a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
+      </figcaption>
+      {table}
     </figure>
   );
 }

@@ -6,11 +6,11 @@ import { Money } from "@/components/money";
 import { NoData, Empty } from "@/components/states";
 import { Pager, TxList } from "@/components/TxList";
 import { Card, PageHeader } from "@/components/ui";
-import { TYPE_LABELS, hrefWith } from "@/components/format";
+import { TYPE_LABELS, formatDay, formatShortDay, hrefWith } from "@/components/format";
 import { TYPE_FILTERS } from "@/core/analytics";
 import type { Dec } from "@/core/decimal";
 import { getDb } from "@/server/db";
-import { transactionList } from "@/server/queries/transactions";
+import { TX_PERIODS, type TxPeriod, transactionList } from "@/server/queries/transactions";
 import { amountsHidden } from "@/server/privacy";
 import { requireOwner } from "@/server/session";
 
@@ -36,7 +36,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   if (!view) return (<><PageHeader title="Transactions" /><NoData /></>);
   const f = view.filters;
   const explicitProfile = typeof sp.profile === "string" && sp.profile !== "all";
-  const active = [f.from, f.to, f.category, f.account, f.currency, f.tag, explicitProfile].filter(Boolean).length;
+  const custom = f.period === "custom";
+  const active = [custom && f.from, custom && f.to, f.category, f.account, f.currency, f.tag, explicitProfile].filter(Boolean).length;
   const profile = f.profile == null ? "all" : String(f.profile);
   const exportHref = hrefWith("/api/transactions.csv", sp, { profile });
   const select = (name: string, label: string, value: string, options: [string, string][]) => (
@@ -47,6 +48,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       </select>
     </label>
   );
+  const windowText = f.from && f.to ? `${formatShortDay(f.from)} – ${formatDay(f.to)}`
+    : f.from ? `From ${formatDay(f.from)}` : f.to ? `Until ${formatDay(f.to)}` : "All time";
+  const periods = (Object.keys(TX_PERIODS) as TxPeriod[]).filter((p) => p !== "custom" || custom);
   const count = `${view.count.toLocaleString("en-IN")} ${view.count === 1 ? "transaction" : "transactions"}`;
   return (
     <>
@@ -57,6 +61,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <Card className="mb-4">
         <form method="get" role="search" aria-label="Filter transactions">
           <input type="hidden" name="type" value={f.type} />
+          {!custom && <input type="hidden" name="period" value={f.period} />}
           <div className="flex gap-2">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search</span>
@@ -67,7 +72,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <button className="min-h-12 shrink-0 cursor-pointer rounded-full bg-primary px-4 font-semibold text-on-primary sm:px-6">Search</button>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
+            <Chips label="Period" items={periods.map((p) => ({
+              href: p === "custom" ? hrefWith("/transactions", sp, { page: null })
+                : hrefWith("/transactions", sp, { period: p === "cycle" ? null : p, from: null, to: null, page: null }),
+              text: p === "custom" ? windowText : TX_PERIODS[p], current: f.period === p,
+            }))} />
             <Chips label="Type" items={TYPE_FILTERS.map((t) => ({ href: hrefWith("/transactions", sp, { type: t, page: null }), text: TYPE_LABELS[t]!.replace(" (expense and card)", ""), current: f.type === t }))} />
           </div>
 
@@ -76,8 +86,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               <Icon name="filter" className="size-4" />More filters{active > 0 && ` (${active})`}
             </summary>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="block min-w-0 text-sm text-muted">From<input type="date" name="from" defaultValue={f.from ?? ""} className={field} /></label>
-              <label className="block min-w-0 text-sm text-muted">To<input type="date" name="to" defaultValue={f.to ?? ""} className={field} /></label>
+              <label className="block min-w-0 text-sm text-muted">From<input type="date" name="from" defaultValue={custom ? f.from ?? "" : ""} className={field} /></label>
+              <label className="block min-w-0 text-sm text-muted">To<input type="date" name="to" defaultValue={custom ? f.to ?? "" : ""} className={field} /></label>
               {select("category", "Category", f.category ?? "", [["", "All categories"], ...view.options.categories.map((c): [string, string] => [c, c])])}
               {select("account", "Account", f.account ?? "", [["", "All accounts"], ...view.options.accounts.map((a): [string, string] => [a.key, a.label])])}
               {select("currency", "Currency", f.currency ?? "", [["", "All currencies"], ...[...new Set([...view.options.currencies, ...(f.currency ? [f.currency] : [])])].map((c): [string, string] => [c, c])])}
@@ -94,7 +104,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <Card className="mb-4">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-lg font-semibold">Totals</h2>
+          <h2 className="text-lg font-semibold">Totals <span className="text-sm font-normal text-muted">· {windowText}</span></h2>
           <p className="text-sm text-muted">Each currency on its own. Loans, lent shares and excluded rows are listed but not counted.</p>
         </div>
         {view.totals.currencies.length === 0 ? <p className="text-muted">Nothing counted.</p> : (

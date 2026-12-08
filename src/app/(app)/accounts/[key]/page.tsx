@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
-import { LineChart } from "@/components/charts";
+import { LineChart } from "@/components/plot";
 import { Icon } from "@/components/icons";
 import { Money, formatMoney } from "@/components/money";
 import { NoData, Empty } from "@/components/states";
 import { Pager, TxList } from "@/components/TxList";
 import { BackLink, Card, CardHead, PageHeader, Pill, Tile } from "@/components/ui";
-import { formatDay, formatDayTime, hrefWith } from "@/components/format";
+import { formatDay, formatDayTime, formatShortDay, hrefWith } from "@/components/format";
 import { dec } from "@/core/decimal";
 import { accountAvatar } from "@/core/icons";
 import { getDb } from "@/server/db";
@@ -77,14 +77,14 @@ export default async function AccountPage({ params, searchParams }: {
           <CardHead title="Balance trend" />
           {d.history.length < 2 ? <p className="text-muted">Only one balance recorded so far.</p> : (
             <LineChart title={`${a.label}: balance over time`} color={a.isCard ? "var(--credit)" : a.isLoan ? "var(--loan)" : "var(--primary)"}
-              head={["Date", "Balance"]}
-              points={d.history.map((h) => ({ label: formatDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
+              head={["Date", "Balance"]} axis={hidden ? null : { currency: a.currency }}
+              points={d.history.map((h) => ({ label: formatDay(h.at), tick: formatShortDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
           )}
         </Card>
 
         <Card className="xl:col-span-12">
           <CardHead title="Transactions">
-            <Link className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]" href={`/transactions?account=${encodeURIComponent(a.key)}&profile=all`}>
+            <Link className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]" href={`/transactions?account=${encodeURIComponent(a.key)}&period=all&profile=all`}>
               Filter and total all {d.count} <Icon name="arrowRight" className="size-4" />
             </Link>
           </CardHead>

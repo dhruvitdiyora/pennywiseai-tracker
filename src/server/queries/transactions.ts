@@ -4,6 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { type TypeFilter, TYPE_FILTERS, parentNameOf } from "@/core/analytics";
 import { type Dec, dec } from "@/core/decimal";
 import { forTotals, withSplitsForTotals } from "@/core/ledger";
+import { currentCycle, previousCycle } from "@/core/cycle";
+import type { LocalDate } from "@/core/dates";
 import { trackedRowsFilter } from "@/core/scope";
 import {
   CategorySplitShares, type CurrencyGroupedTotals, currencyGroupedTotals, filterableCategories, filterByAccount, filterByCategories,
@@ -17,8 +19,33 @@ import {
 
 export const PAGE_SIZE = 50;
 
+/** The phone's period chips (TimePeriod): the cycle ones follow the budget cycle start day. */
+export const TX_PERIODS = { cycle: "This cycle", last: "Last cycle", fy: "This FY", all: "All time", custom: "Custom" } as const;
+export type TxPeriod = keyof typeof TX_PERIODS;
+
+/**
+ * getCycleAwareDateRange: this and last cycle; the Indian financial year (1 April to
+ * today); all time; custom is the dates given, either end open.
+ */
+export function txPeriodWindow(period: TxPeriod, today: LocalDate, startDay: number, from: LocalDate | null, to: LocalDate | null): [LocalDate | null, LocalDate | null] {
+  const cycle = currentCycle(today, startDay);
+  switch (period) {
+    case "cycle": return [cycle[0], cycle[1]];
+    case "last": return [...previousCycle(cycle, startDay)];
+    case "fy": {
+      const year = Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) >= 4 ? 0 : 1);
+      return [`${year}-04-01`, today];
+    }
+    case "all": return [null, null];
+    case "custom": return [from, to];
+  }
+}
+
 export interface TransactionFilters {
   q: string;
+  /** No period and no dates is this cycle, as the phone opens; any date makes it custom. */
+  period: TxPeriod;
+  /** The window the period resolves to. */
   from: string | null;
   to: string | null;
   type: TypeFilter;
@@ -36,10 +63,16 @@ export function readFilters(sp: SearchParams, base: Base, profiles: readonly { s
   const type = (param(sp, "type") ?? "ALL").toUpperCase() as TypeFilter;
   const page = Number(param(sp, "page") ?? "1");
   const text = (k: string) => param(sp, k)?.trim() || null;
+  const from = dateParam(param(sp, "from"));
+  const to = dateParam(param(sp, "to"));
+  const asked = param(sp, "period") ?? "";
+  const period: TxPeriod = from || to ? "custom" : asked in TX_PERIODS && asked !== "custom" ? asked as TxPeriod : "cycle";
+  const [lo, hi] = txPeriodWindow(period, base.today, base.settings.cycleStartDay, from, to);
   return {
     q: param(sp, "q")?.trim() ?? "",
-    from: dateParam(param(sp, "from")),
-    to: dateParam(param(sp, "to")),
+    period,
+    from: lo,
+    to: hi,
     type: TYPE_FILTERS.includes(type) ? type : "ALL",
     category: text("category"),
     account: text("account"),

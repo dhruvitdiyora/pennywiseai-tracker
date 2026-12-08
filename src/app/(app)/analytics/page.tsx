@@ -2,7 +2,8 @@ import Link from "next/link";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
 import { Chips } from "@/components/Chips";
-import { BarChart, Donut, Heatmap } from "@/components/charts";
+import { Donut, Heatmap } from "@/components/charts";
+import { BarChart } from "@/components/plot";
 import { Menu } from "@/components/Menu";
 import { Money, formatMoney } from "@/components/money";
 import { NoData } from "@/components/states";
@@ -101,7 +102,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <CardHead title="Trend" />
           {s.transactionCount === 0 ? <p className="text-muted">No {view} in this period.</p> : (
             <BarChart title={`${TYPE_LABELS[v.type]} by ${v.bucket.toLowerCase()}, ${windowText}`} head={[v.bucket === "DAY" ? "Day" : v.bucket === "MONTH" ? "Month" : "Year", "Amount"]}
-              color={color} points={v.trend.map((p) => ({ label: bucketLabel(p.date), value: Number(p.amount.toFixed()), text: money(p.amount) }))} />
+              color={color} axis={hidden ? null : { currency: cur }} points={v.trend.map((p) => ({ label: bucketLabel(p.date), value: Number(p.amount.toFixed()), text: money(p.amount) }))} />
           )}
         </Card>
 

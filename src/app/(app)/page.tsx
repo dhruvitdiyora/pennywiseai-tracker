@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
-import { LineChart } from "@/components/charts";
+import { LineChart } from "@/components/plot";
 import { Icon, type IconName } from "@/components/icons";
 import { Menu } from "@/components/Menu";
 import { Money, formatMoney } from "@/components/money";
 import { NoData } from "@/components/states";
 import { TxList } from "@/components/TxList";
 import { Card, CardHead, PageHeader } from "@/components/ui";
-import { formatDay, formatMonth, formatShortDay, hrefWith } from "@/components/format";
+import { formatMonth, formatShortDay, hrefWith } from "@/components/format";
 import type { Dec } from "@/core/decimal";
 import { getDb } from "@/server/db";
 import { homeView } from "@/server/queries/home";
@@ -124,8 +124,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
           <div className="mt-5">
             {v.trend.length === 0 ? <p className="text-sm text-muted">Not enough balance history for a trend yet.</p> : (
-              <LineChart title={`Net worth in ${cur}, ${RANGE_NAMES[v.range]}`} head={["Date", "Net worth"]}
-                points={v.trend.map((p) => ({ label: p.date === v.base.today ? `${formatDay(p.date)} (now)` : formatMonth(p.date), value: Number(p.net.toFixed()), text: formatMoney(hidden, p.net, cur) }))} />
+              <LineChart title={`Net worth in ${cur}, ${v.trendDaily ? `last ${v.trend.length - 1} days` : RANGE_NAMES[v.range]}`} head={["Date", "Net worth"]}
+                axis={hidden ? null : { currency: cur }} note={v.trendDaily ? `Last ${v.trend.length - 1} days, a point a day while the history is short` : undefined}
+                points={v.trend.map((p) => ({ label: v.trendDaily || p.date === v.base.today ? formatShortDay(p.date) : formatMonth(p.date), value: Number(p.net.toFixed()), text: formatMoney(hidden, p.net, cur) }))} />
             )}
           </div>
         </Card>

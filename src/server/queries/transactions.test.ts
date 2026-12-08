@@ -28,7 +28,7 @@ describe("transaction list on the golden backup", () => {
   });
 
   it("never shows deleted rows, and keeps ignored accounts out", async () => {
-    const view = (await transactionList(db, { profile: "all" }))!;
+    const view = (await transactionList(db, { profile: "all", period: "all" }))!;
     const ids = view.rows.map((r) => r.id);
     expect(ids).not.toContain(14); // deleted
     expect(ids).not.toContain(17); // Epsilon Bank_7777 is ignored
@@ -39,7 +39,7 @@ describe("transaction list on the golden backup", () => {
   });
 
   it("filters by type, category, account, currency, search and date", async () => {
-    const ids = async (sp: Record<string, string>) => (await transactionList(db, { profile: "all", ...sp }))!.rows.map((r) => r.id).sort((a, b) => a - b);
+    const ids = async (sp: Record<string, string>) => (await transactionList(db, { profile: "all", period: "all", ...sp }))!.rows.map((r) => r.id).sort((a, b) => a - b);
     expect(await ids({ type: "CREDIT" })).toEqual([6, 37]);
     expect(await ids({ currency: "USD" })).toEqual([3, 29, 30, 41]);
     expect(await ids({ account: "Beta Bank_3333", type: "INCOME" })).toEqual([41]);
@@ -48,7 +48,22 @@ describe("transaction list on the golden backup", () => {
     expect((await ids({ q: "1200.5" }))).toEqual([2]);
     // 23 is filed under Others but split, part of it Transport.
     expect(await ids({ category: "transport", from: "2026-11-01" })).toEqual([20, 21, 23, 25, 38]);
-    expect((await transactionList(db, { profile: "2" }))!.rows.map((r) => r.id).sort((a, b) => a - b)).toEqual([20, 21, 31]);
+    expect((await transactionList(db, { profile: "2", period: "all" }))!.rows.map((r) => r.id).sort((a, b) => a - b)).toEqual([20, 21, 31]);
+  });
+
+  it("opens on this cycle, and resolves the other periods", async () => {
+    const window = async (sp: Record<string, string>) => {
+      const f = (await transactionList(db, { profile: "all", ...sp }))!.filters;
+      return [f.period, f.from, f.to];
+    };
+    const cycle = await window({});
+    expect(cycle[0]).toBe("cycle");
+    expect(cycle[1]! <= "2026-11-20" && "2026-11-20" <= cycle[2]!).toBe(true);
+    expect((await window({ period: "last" }))[2]! < cycle[1]!).toBe(true);
+    expect(await window({ period: "fy" })).toEqual(["fy", "2026-04-01", "2026-11-20"]);
+    expect(await window({ period: "all" })).toEqual(["all", null, null]);
+    expect(await window({ period: "last", from: "2026-11-02" })).toEqual(["custom", "2026-11-02", null]);
+    expect((await window({ period: "nonsense" }))[0]).toBe("cycle");
   });
 
   it("shows and totals only the category's share of a split row", async () => {
@@ -72,7 +87,7 @@ describe("transaction list on the golden backup", () => {
   });
 
   it("exports the filtered list with plain amounts and a currency column", async () => {
-    const csv = await transactionsCsv(db, { profile: "all", currency: "USD" });
+    const csv = await transactionsCsv(db, { profile: "all", period: "all", currency: "USD" });
     const lines = csv.trim().split("\r\n");
     expect(lines[0]).toBe("Date,Merchant,Category,Type,Amount,Currency,Account,Description,Reference,Tags");
     expect(lines).toHaveLength(5);
@@ -119,7 +134,7 @@ describe("speed with 20,000 transactions", () => {
   };
 
   it("answers the list in under 300 ms", async () => {
-    const { ms, view } = await timed({});
+    const { ms, view } = await timed({ period: "all" });
     console.info(`list of ${view.count} rows: ${ms.toFixed(0)} ms`);
     expect(view.count).toBe(19_600);
     expect(view.rows).toHaveLength(50);
@@ -127,7 +142,7 @@ describe("speed with 20,000 transactions", () => {
   });
 
   it("answers a search in under 300 ms", async () => {
-    const { ms, view } = await timed({ q: "merchant 12" });
+    const { ms, view } = await timed({ q: "merchant 12", period: "all" });
     console.info(`search, ${view.count} hits: ${ms.toFixed(0)} ms`);
     expect(view.count).toBeGreaterThan(0);
     expect(ms).toBeLessThan(300);
