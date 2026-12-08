@@ -28,3 +28,24 @@
 }
 body { background: var(--page); color: var(--text); font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* An avatar's colour in this theme (components/Avatar.tsx). */
+.tone { --t: var(--tl); --i: var(--il); }
+@media (prefers-color-scheme: dark) { .tone { --t: var(--td); --i: var(--id); } }
+
+/*
+ * Cashiro's frosted glass (GlassCard): the card role at half strength over a 20px blur of
+ * what's behind. Where the browser can't blur, the card stays solid.
+ */
+.glass { background: var(--card); }
+@supports (backdrop-filter: blur(1px)) {
+  .glass { background: color-mix(in srgb, var(--card) 55%, transparent); backdrop-filter: blur(20px) saturate(1.3); }
+}
+
+/* The soft banner the glass sits on, like the app's Home cover. */
+.backdrop {
+  background:
+    radial-gradient(55% 75% at 10% 0%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%),
+    radial-gradient(45% 65% at 90% 0%, color-mix(in srgb, var(--transfer) 26%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 50% 20%, color-mix(in srgb, var(--investment) 12%, transparent), transparent 70%);
+}

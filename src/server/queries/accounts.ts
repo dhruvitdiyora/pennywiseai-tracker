@@ -1,4 +1,5 @@
 import "server-only";
+import type { Avatar } from "@/core/icons";
 import { type NetWorthTotal, netWorth, netWorthGroup } from "@/core/networth";
 import { isIgnored, keyFor } from "@/core/scope";
 import { filterByAccount } from "@/core/transactions";
@@ -127,7 +128,7 @@ export interface AccountDetailView {
   account: AccountItem & { group: string | null; note: string | null; archived: boolean; ignored: boolean };
   /** Every balance snapshot, oldest first. */
   history: { at: string; balance: string }[];
-  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean }[];
+  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar }[];
   count: number;
   page: number;
   pages: number;
@@ -162,10 +163,14 @@ export async function accountDetail(db: Db, key: string, sp: SearchParams = {}):
       ignored: isIgnored(new Set(base.settings.ignored), a.bankName, a.accountLast4),
     },
     history,
-    rows: list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((t) => ({
-      id: t.sourceId, dateTime: t.dateTime, merchant: snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName, category: t.category,
-      type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
-    })),
+    rows: list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((t) => {
+      const merchant = snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName;
+      return {
+        id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
+        type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
+        avatar: snap.styles.transaction(merchant, t.category),
+      };
+    }),
     count: list.length,
     page,
     pages,

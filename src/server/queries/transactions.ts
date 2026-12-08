@@ -1,4 +1,5 @@
 import "server-only";
+import type { Avatar } from "@/core/icons";
 import { and, eq } from "drizzle-orm";
 import { type TypeFilter, TYPE_FILTERS, parentNameOf } from "@/core/analytics";
 import { type Dec, dec } from "@/core/decimal";
@@ -85,6 +86,7 @@ export interface ListRow {
   account: string | null;
   /** Some or all of it isn't counted in totals (a loan, a lent share, excluded). */
   partlyCounted: boolean;
+  avatar: Avatar;
 }
 
 export interface TransactionListView {
@@ -116,10 +118,12 @@ export async function transactionList(db: Db, sp: SearchParams): Promise<Transac
   const rows = r.list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((t): ListRow => {
     const key = `${t.bankName}_${t.accountNumber}`;
     const shown = r.shownAmount(t);
+    const merchant = snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName;
     return {
       id: t.sourceId,
       dateTime: t.dateTime,
-      merchant: snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName,
+      merchant,
+      avatar: snap.styles.transaction(merchant, t.category),
       category: t.category,
       type: t.transactionType,
       amount: shown.toFixed(),

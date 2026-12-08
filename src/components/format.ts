@@ -32,3 +32,17 @@ export function hrefWith(path: string, sp: Params, changes: Record<string, strin
   const s = q.toString();
   return s ? `${path}?${s}` : path;
 }
+
+/** The time of day of a local date-time ("17:30"). */
+export const formatTime = (local: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(at(local));
+
+/** A day heading relative to [today] (both "YYYY-MM-DD…"): Today, Yesterday, or "Sat, 6 Dec". */
+export function dayHeading(date: string, today: string): string {
+  const d = date.slice(0, 10), t = today.slice(0, 10);
+  if (d === t) return "Today";
+  const y = new Date(`${t}T00:00:00Z`);
+  y.setUTCDate(y.getUTCDate() - 1);
+  if (d === y.toISOString().slice(0, 10)) return "Yesterday";
+  const sameYear = d.slice(0, 4) === t.slice(0, 4);
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: "UTC" }).format(at(`${d}T00:00:00`));
+}

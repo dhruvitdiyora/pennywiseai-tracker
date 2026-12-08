@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { Avatar as AvatarData } from "@/core/icons";
+import { Avatar } from "./Avatar";
 import { Money } from "./money";
-import { formatDay, signOf, typeName } from "./format";
+import { dayHeading, formatDay, formatTime, signOf, typeName } from "./format";
 
 export interface TxItem {
   id: number;
@@ -12,28 +14,51 @@ export interface TxItem {
   currency: string;
   account?: string | null;
   partlyCounted: boolean;
+  avatar: AvatarData;
 }
 
-/** Transactions as a list of links to their detail pages. */
-export function TxList({ rows, label }: { rows: TxItem[]; label: string }) {
+function Row({ t, showDate }: { t: TxItem; showDate: boolean }) {
+  const kind = t.type !== "EXPENSE" && t.type !== "INCOME" ? typeName(t.type) : null;
   return (
-    <ul aria-label={label} className="divide-y divide-line">
-      {rows.map((t) => (
-        <li key={t.id}>
-          <Link href={`/transactions/${t.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl py-2 hover:bg-high">
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{t.merchant}</span>
-              <span className="block truncate text-sm text-muted">
-                {formatDay(t.dateTime)} · {t.category}{t.account ? ` · ${t.account}` : ""}
-                {t.type !== "EXPENSE" && t.type !== "INCOME" ? ` · ${typeName(t.type)}` : ""}
-                {t.partlyCounted ? " · not all counted" : ""}
-              </span>
-            </span>
-            <Money amount={t.amount} currency={t.currency} tone={t.type} sign={signOf(t.type)} className="shrink-0 text-right font-medium" />
-          </Link>
-        </li>
+    <li>
+      <Link href={`/transactions/${t.id}`} className="-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]">
+        <Avatar avatar={t.avatar} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{t.merchant}</span>
+          <span className="block truncate text-sm text-muted">
+            {showDate ? formatDay(t.dateTime) : formatTime(t.dateTime)} · {t.category}
+            {t.account ? ` · ${t.account}` : ""}{kind ? ` · ${kind}` : ""}{t.partlyCounted ? " · not all counted" : ""}
+          </span>
+        </span>
+        <Money amount={t.amount} currency={t.currency} tone={t.type} sign={signOf(t.type)} className="shrink-0 text-right font-semibold" />
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Transactions as links to their detail pages, each with the app's avatar. With [today],
+ * rows are grouped under day headings (Today, Yesterday, …) and show their time.
+ */
+export function TxList({ rows, label, today }: { rows: TxItem[]; label: string; today?: string }) {
+  if (!today) {
+    return <ul aria-label={label}>{rows.map((t) => <Row key={t.id} t={t} showDate />)}</ul>;
+  }
+  const days: { day: string; rows: TxItem[] }[] = [];
+  for (const t of rows) {
+    const day = t.dateTime.slice(0, 10);
+    if (days.at(-1)?.day === day) days.at(-1)!.rows.push(t);
+    else days.push({ day, rows: [t] });
+  }
+  return (
+    <div aria-label={label} role="group">
+      {days.map((d) => (
+        <section key={d.day} aria-label={dayHeading(d.day, today)} className="not-first:mt-2">
+          <h3 className="pt-1 pb-0.5 text-xs font-semibold tracking-wide text-muted uppercase">{dayHeading(d.day, today)}</h3>
+          <ul>{d.rows.map((t) => <Row key={t.id} t={t} showDate={false} />)}</ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 

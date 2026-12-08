@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { clampStartDay } from "@/core/cycle";
 import { type LocalDate, type LocalDateTime, endOfDaySeconds, localDateTime, parseDate, startOfDay } from "@/core/dates";
+import { CategoryStyles } from "@/core/icons";
 import { latestBalances, netWorthAccounts } from "@/core/networth";
 import type { BalanceRow } from "@/core/rows";
 import { keyFor } from "@/core/scope";
@@ -92,6 +93,8 @@ export interface Snapshot {
   loans: (typeof s.loans.$inferSelect)[];
   loanShares: (typeof s.loanShares.$inferSelect)[];
   rates: (typeof s.exchangeRates.$inferSelect)[];
+  /** Picks each row's avatar the way the app does. */
+  styles: CategoryStyles;
 }
 
 const cache = new WeakMap<Db, { key: number; data: Promise<Snapshot> }>();
@@ -123,6 +126,7 @@ async function readSnapshot(db: Db): Promise<Snapshot> {
     transactions, splits, tagsById, tags: [...new Set(tags.map((t) => t.name))].sort((a, b) => a.localeCompare(b)),
     aliasByMerchant: new Map(aliases.map((a) => [a.merchantName, a.alias])),
     balances, latest: latestBalances(balances), cards, categories, profiles, loans, loanShares, rates,
+    styles: new CategoryStyles(categories),
   };
 }
 

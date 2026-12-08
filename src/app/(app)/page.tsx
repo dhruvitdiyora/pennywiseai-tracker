@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { AsOf } from "@/components/AsOf";
-import { Chips } from "@/components/Chips";
+import { asOfText } from "@/components/AsOf";
+import { Avatar } from "@/components/Avatar";
 import { LineChart } from "@/components/charts";
+import { Icon, type IconName } from "@/components/icons";
+import { Menu } from "@/components/Menu";
 import { Money, formatMoney } from "@/components/money";
 import { NoData } from "@/components/states";
 import { TxList } from "@/components/TxList";
-import { Card, Title } from "@/components/ui";
+import { Card, CardHead, PageHeader } from "@/components/ui";
 import { formatDay, formatMonth, formatShortDay, hrefWith } from "@/components/format";
+import type { Dec } from "@/core/decimal";
 import { getDb } from "@/server/db";
 import { homeView } from "@/server/queries/home";
 import { amountsHidden } from "@/server/privacy";
@@ -14,104 +17,160 @@ import { requireOwner } from "@/server/session";
 
 export const metadata = { title: "Home · PennyWise" };
 
-const RANGE_LABELS = { "6m": "6 months", "1y": "1 year", all: "All" } as const;
+const RANGE_LABELS = { "6m": "6M", "1y": "1Y", all: "All" } as const;
+const RANGE_NAMES = { "6m": "6 months", "1y": "1 year", all: "all time" } as const;
+const KIND_LABELS = { ASSETS: "Account", CARDS: "Credit card", LOANS: "Loan" } as const;
+
+const more = "inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]";
+
+/** A small labelled figure under the net worth (held, cards, loans…). */
+function Part({ icon, label, amount, currency, tone }: { icon: IconName; label: string; amount: Dec; currency: string; tone?: string }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-3 py-2">
+      <Icon name={icon} className="size-5 text-muted" />
+      <div className="min-w-0">
+        <p className="text-xs text-muted">{label}</p>
+        <p className="truncate text-sm font-semibold"><Money amount={amount} currency={currency} tone={tone} /></p>
+      </div>
+    </div>
+  );
+}
+
+/** One of this cycle's figures, with its tinted icon. */
+function Stat({ icon, label, amount, currency, tone, color }: { icon: IconName; label: string; amount: Dec; currency: string; tone?: "INCOME" | "EXPENSE"; color: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
+        <Icon name={icon} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm text-muted">{label}</p>
+        <p className="truncate text-xl font-bold tracking-tight sm:text-2xl"><Money amount={amount} currency={currency} tone={tone} /></p>
+      </div>
+    </div>
+  );
+}
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireOwner();
   const sp = await searchParams;
   const hidden = await amountsHidden();
   const v = await homeView(await getDb(), sp);
-  if (!v) return (<><Title>Home</Title><NoData /></>);
+  if (!v) return (<><PageHeader title="Home" /><NoData /></>);
   const href = (changes: Record<string, string | null>) => hrefWith("/", sp, changes);
   const cur = v.currency;
   const nw = v.netWorth;
   const f = v.figures;
   const leftOut = [...new Set([...f.leftOut, ...nw.leftOut.keys()])];
+  const profileName = v.profile == null ? "All" : v.profiles.find((p) => p.id === v.profile)?.name ?? "All";
+  const up = !f.change.isNegative() && !f.change.isZero();
+
   return (
     <>
-      <Title>Home</Title>
-      <AsOf created={v.base.backupCreated} />
-
-      <div className="mb-4 space-y-2">
-        <Chips label="Profile" items={[
-          { href: href({ profile: "all" }), text: "All", current: v.profile == null },
-          ...v.profiles.map((p) => ({ href: href({ profile: String(p.id) }), text: p.name, current: v.profile === p.id })),
+      <PageHeader title="Home" sub={asOfText(v.base.backupCreated)}>
+        {v.profiles.length > 1 && (
+          <Menu label="Profile" value={profileName} items={[
+            { href: href({ profile: "all" }), text: "All profiles", current: v.profile == null },
+            ...v.profiles.map((p) => ({ href: href({ profile: String(p.id) }), text: p.name, current: v.profile === p.id })),
+          ]} />
+        )}
+        <Menu label="Currency" value={v.unified ? `All in ${cur}` : cur} groups={[
+          { label: "Show figures in", items: v.currencies.map((c) => ({ href: href({ cur: c }), text: c, current: c === cur })) },
+          { label: "Totals", items: [
+            { href: href({ unified: "0" }), text: "Each currency on its own", current: !v.unified },
+            { href: href({ unified: "1" }), text: `Everything converted to ${cur}`, current: v.unified },
+          ] },
         ]} />
-        <Chips label="Currency" items={v.currencies.map((c) => ({ href: href({ cur: c }), text: c, current: c === cur }))} />
-        <Chips label="Totals" items={[
-          { href: href({ unified: "0" }), text: "Each currency", current: !v.unified },
-          { href: href({ unified: "1" }), text: `All in ${cur}`, current: v.unified },
-        ]} />
-      </div>
+      </PageHeader>
 
-      <Card className="mb-4">
-        <h2 className="text-sm text-muted">Net worth{v.unified ? `, all in ${cur}` : ""}</h2>
-        {nw.total == null ? <p className="mt-1 text-muted">No accounts counted.</p> : (
-          <p className="text-4xl font-bold tracking-tight sm:text-5xl"><Money amount={nw.total} currency={cur} /></p>
-        )}
-        {nw.detail && (
-          <p className="mt-1 text-sm text-muted">
-            Held <Money amount={nw.detail.assets} currency={cur} />
-            {!nw.detail.cards.isZero() && <> · cards <Money amount={nw.detail.cards} currency={cur} /></>}
-            {!nw.detail.loans.isZero() && <> · loans <Money amount={nw.detail.loans} currency={cur} /></>}
-            {!nw.detail.receivables.isZero() && <> · lent <Money amount={nw.detail.receivables} currency={cur} /></>}
-            {!nw.detail.payables.isZero() && <> · borrowed <Money amount={nw.detail.payables} currency={cur} /></>}
-          </p>
-        )}
-        {nw.others.length > 0 && (
-          <p className="mt-1 text-sm text-muted">
-            Also, each on its own: {nw.others.map((t, i) => <span key={t.currency}>{i > 0 && " · "}<Link className="underline" href={href({ cur: t.currency })}><Money amount={t.net} currency={t.currency} /></Link></span>)}
-          </p>
-        )}
-        {nw.leftOut.size > 0 && (
-          <p className="mt-1 text-sm text-muted">Left out, no rate to {cur}: {[...nw.leftOut].map(([c, a], i) => <span key={c}>{i > 0 && " · "}<Money amount={a} currency={c} /></span>)}</p>
-        )}
-        <div className="mt-4">
-          <Chips label="Trend" items={(Object.keys(RANGE_LABELS) as (keyof typeof RANGE_LABELS)[]).map((r) => ({ href: href({ range: r }), text: RANGE_LABELS[r], current: v.range === r }))} />
-          {v.trend.length === 0 ? <p className="mt-3 text-sm text-muted">Not enough balance history for a trend yet.</p> : (
-            <div className="mt-3">
-              <LineChart title={`Net worth in ${cur}, ${RANGE_LABELS[v.range].toLowerCase()}`} head={["Date", "Net worth"]}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-medium text-muted">Net worth{v.unified ? `, all in ${cur}` : ""}</h2>
+              {nw.total == null ? <p className="mt-1 text-muted">No accounts counted.</p> : (
+                <p className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl"><Money amount={nw.total} currency={cur} /></p>
+              )}
+            </div>
+            {v.trend.length > 0 && (
+              <nav aria-label="Trend period" className="flex rounded-full bg-[color-mix(in_srgb,var(--text)_6%,transparent)] p-1">
+                {(Object.keys(RANGE_LABELS) as (keyof typeof RANGE_LABELS)[]).map((r) => (
+                  <Link key={r} href={href({ range: r })} scroll={false} aria-current={v.range === r ? "true" : undefined} aria-label={RANGE_NAMES[r]}
+                    className="inline-flex min-h-9 min-w-11 items-center justify-center rounded-full px-3 text-sm text-muted aria-[current=true]:bg-card aria-[current=true]:font-semibold aria-[current=true]:text-text aria-[current=true]:shadow-sm">
+                    {RANGE_LABELS[r]}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
+
+          {nw.detail && (
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Part icon="wallet" label="Held" amount={nw.detail.assets} currency={cur} />
+              {!nw.detail.cards.isZero() && <Part icon="card" label="Cards owed" amount={nw.detail.cards} currency={cur} tone="CREDIT" />}
+              {!nw.detail.loans.isZero() && <Part icon="bank" label="Loans owed" amount={nw.detail.loans} currency={cur} tone="LOAN" />}
+              {!nw.detail.receivables.isZero() && <Part icon="person" label="Lent" amount={nw.detail.receivables} currency={cur} />}
+              {!nw.detail.payables.isZero() && <Part icon="person" label="Borrowed" amount={nw.detail.payables} currency={cur} />}
+            </div>
+          )}
+          {nw.others.length > 0 && (
+            <p className="mt-3 text-sm text-muted">
+              Also, each on its own: {nw.others.map((t, i) => <span key={t.currency}>{i > 0 && " · "}<Link className="font-medium text-primary hover:underline" href={href({ cur: t.currency })}><Money amount={t.net} currency={t.currency} /></Link></span>)}
+            </p>
+          )}
+          {nw.leftOut.size > 0 && (
+            <p className="mt-2 text-sm text-muted">Left out, no rate to {cur}: {[...nw.leftOut].map(([c, a], i) => <span key={c}>{i > 0 && " · "}<Money amount={a} currency={c} /></span>)}</p>
+          )}
+
+          <div className="mt-5">
+            {v.trend.length === 0 ? <p className="text-sm text-muted">Not enough balance history for a trend yet.</p> : (
+              <LineChart title={`Net worth in ${cur}, ${RANGE_NAMES[v.range]}`} head={["Date", "Net worth"]}
                 points={v.trend.map((p) => ({ label: p.date === v.base.today ? `${formatDay(p.date)} (now)` : formatMonth(p.date), value: Number(p.net.toFixed()), text: formatMoney(hidden, p.net, cur) }))} />
-            </div>
-          )}
-        </div>
-      </Card>
+            )}
+          </div>
+        </Card>
 
-      <Card className="mb-4">
-        <h2 className="text-lg font-semibold">This cycle</h2>
-        <p className="mb-3 text-sm text-muted">{formatShortDay(v.cycle[0])} – {formatDay(v.cycle[1])}{v.unified ? `, all in ${cur}` : `, ${cur}`}</p>
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {([["Income", f.income, "INCOME"], ["Spent", f.spent, "EXPENSE"], ["Net", f.net, undefined]] as const).map(([label, amount, tone]) => (
-            <div key={label} className="rounded-2xl bg-high p-4">
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="text-2xl font-bold"><Money amount={amount} currency={cur} tone={tone} /></dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-sm">
-          {f.change.isZero() ? <>Spent the same as at this point last cycle.</> : (
-            <>
-              <Money amount={f.change.abs()} currency={cur} tone={f.change.isNegative() ? "INCOME" : "EXPENSE"} />{" "}
-              {f.change.isNegative() ? "less" : "more"} than at this point last cycle
-              {f.changePercent != null && !hidden && ` (${f.changePercent > 0 ? "+" : ""}${f.changePercent}%)`}
-              <span className="text-muted"> · then <Money amount={f.lastSamePoint} currency={cur} /></span>
-            </>
-          )}
-        </p>
-        {leftOut.length > 0 && <p className="mt-2 text-sm text-muted">Left out for lack of a rate to {cur}: {leftOut.join(", ")}.</p>}
-      </Card>
+        <Card className="flex flex-col lg:col-span-5">
+          <CardHead title="This cycle">
+            <span className="text-sm text-muted">{formatShortDay(v.cycle[0])} – {formatShortDay(v.cycle[1])}</span>
+          </CardHead>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            <Stat icon="arrowIn" label="Income" amount={f.income} currency={cur} tone="INCOME" color="var(--income)" />
+            <Stat icon="arrowOut" label="Spent" amount={f.spent} currency={cur} tone="EXPENSE" color="var(--expense)" />
+            <Stat icon="scale" label="Net" amount={f.net} currency={cur} color="var(--primary)" />
+          </div>
+          <div className="mt-5 rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] p-3 text-sm lg:mt-auto">
+            {f.change.isZero() ? <p>Spent the same as at this point last cycle.</p> : (
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {f.changePercent != null && !hidden && (
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${up ? "bg-[color-mix(in_srgb,var(--expense)_16%,transparent)] text-expense" : "bg-[color-mix(in_srgb,var(--income)_16%,transparent)] text-income"}`}>
+                    {f.changePercent > 0 ? "+" : ""}{f.changePercent}%
+                  </span>
+                )}
+                <span>
+                  <Money amount={f.change.abs()} currency={cur} className="font-semibold" /> {up ? "more" : "less"} spent than at this point last cycle
+                  <span className="text-muted"> (then <Money amount={f.lastSamePoint} currency={cur} />)</span>
+                </span>
+              </p>
+            )}
+            {leftOut.length > 0 && <p className="mt-2 text-muted">Left out for lack of a rate to {cur}: {leftOut.join(", ")}.</p>}
+          </div>
+        </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <h2 className="mb-2 text-lg font-semibold">Accounts</h2>
+        <Card className="lg:col-span-5">
+          <CardHead title="Accounts"><Link href="/accounts" className={more}>All accounts <Icon name="arrowRight" className="size-4" /></Link></CardHead>
           {v.accounts.length === 0 ? <p className="text-muted">No accounts counted in net worth.</p> : (
-            <ul className="divide-y divide-line">
+            <ul>
               {v.accounts.slice(0, 6).map((a) => (
                 <li key={a.key}>
-                  <Link href={`/accounts/${encodeURIComponent(a.key)}`} className="flex min-h-12 items-center justify-between gap-3 py-2 hover:bg-high">
-                    <span className="min-w-0 truncate">{a.label}</span>
+                  <Link href={`/accounts/${encodeURIComponent(a.key)}`} className="-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]">
+                    <Avatar avatar={a.avatar} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{a.label}</span>
+                      <span className="block text-sm text-muted">{KIND_LABELS[a.kind]}</span>
+                    </span>
                     <span className="shrink-0 text-right">
-                      <Money amount={a.balance} currency={a.currency} tone={a.kind === "CARDS" ? "CREDIT" : a.kind === "LOANS" ? "LOAN" : undefined} />
+                      <Money amount={a.balance} currency={a.currency} tone={a.kind === "CARDS" ? "CREDIT" : a.kind === "LOANS" ? "LOAN" : undefined} className="font-semibold" />
                       {a.kind !== "ASSETS" && <span className="block text-xs text-muted">{a.kind === "CARDS" ? "outstanding" : "owed"}</span>}
                     </span>
                   </Link>
@@ -119,12 +178,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               ))}
             </ul>
           )}
-          <Link href="/accounts" className="mt-2 inline-flex min-h-11 items-center text-sm text-primary">All accounts →</Link>
         </Card>
-        <Card>
-          <h2 className="mb-2 text-lg font-semibold">Recent transactions</h2>
-          {v.recent.length === 0 ? <p className="text-muted">No transactions yet.</p> : <TxList rows={v.recent} label="Recent transactions" />}
-          <Link href={v.profile == null ? "/transactions?profile=all" : `/transactions?profile=${v.profile}`} className="mt-2 inline-flex min-h-11 items-center text-sm text-primary">All transactions →</Link>
+
+        <Card className="lg:col-span-7">
+          <CardHead title="Recent transactions">
+            <Link href={v.profile == null ? "/transactions?profile=all" : `/transactions?profile=${v.profile}`} className={more}>All transactions <Icon name="arrowRight" className="size-4" /></Link>
+          </CardHead>
+          {v.recent.length === 0 ? <p className="text-muted">No transactions yet.</p> : <TxList rows={v.recent} label="Recent transactions" today={v.base.today} />}
         </Card>
       </div>
     </>

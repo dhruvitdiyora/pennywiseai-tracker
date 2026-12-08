@@ -18,3 +18,14 @@ Licence: AGPL-3.0, like PennyWise.
 Deploying (later slice): `next build` copies `.env` into `.next/standalone`, so build the image
 with `.env` in `.dockerignore`. Serve it behind a proxy that sets `X-Forwarded-For`; the sign-in
 limit counts per address. Import tests run on PGlite, not yet on a real Postgres server.
+
+## Icons
+
+`public/icons` and `src/core/icon-data.ts` come from the Android app, so the site shows
+the same logo or picture the phone does. Refresh them after the app's icons change:
+
+    node scripts/icons.mjs <path to the pennywiseai-tracker checkout>
+
+The category pictures are Microsoft Fluent Emoji 3D renders (MIT, © Microsoft
+Corporation), as selected and converted by the Cashiro project (AGPL-3.0). The bank and
+merchant logos are their owners' trademarks, shown only to identify them.

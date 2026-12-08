@@ -1,4 +1,5 @@
 import "server-only";
+import type { Avatar } from "@/core/icons";
 import type { Cycle } from "@/core/cycle";
 import { type Dec, ZERO } from "@/core/decimal";
 import { type HomeFigures, type HomeInput, homeCycle, homeFigures, homePreviousCycle } from "@/core/home";
@@ -35,8 +36,8 @@ export interface HomeView {
   trend: { date: string; net: Dec }[];
   cycle: Cycle;
   figures: HomeFigures;
-  accounts: { key: string; label: string; balance: string; currency: string; kind: "ASSETS" | "CARDS" | "LOANS" }[];
-  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean }[];
+  accounts: { key: string; label: string; balance: string; currency: string; kind: "ASSETS" | "CARDS" | "LOANS"; avatar: Avatar }[];
+  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar }[];
 }
 
 /**
@@ -98,9 +99,11 @@ export async function homeView(db: Db, sp: SearchParams = {}): Promise<HomeView 
   for (const t of snap.transactions) {
     if (recent.length === 8) break;
     if (!keep(t)) continue;
+    const merchant = snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName;
     recent.push({
-      id: t.sourceId, dateTime: t.dateTime, merchant: snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName, category: t.category,
+      id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
       type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
+      avatar: snap.styles.transaction(merchant, t.category),
     });
   }
 
@@ -120,6 +123,7 @@ export async function homeView(db: Db, sp: SearchParams = {}): Promise<HomeView 
     accounts: nw.accounts.map((a) => ({
       key: `${a.bankName}_${a.accountLast4}`, label: accountLabel(a), balance: a.balance, currency: a.currency,
       kind: (a.accountType ?? "").toUpperCase() === "LOAN" ? "LOANS" as const : a.isCreditCard ? "CARDS" as const : "ASSETS" as const,
+      avatar: snap.styles.account(a.bankName),
     })),
     recent,
   };
