@@ -332,7 +332,7 @@ fun TransactionDetailScreen(
                                 if (it.lentSharesTotal != null) R.string.split_menu_edit else R.string.split_menu_split
                             },
                             onSplit = { splitViewModel.openSheet() },
-                            onMarkReimbursable = transaction?.takeIf(::canMarkReimbursable)?.let {
+                            onMarkReimbursable = transaction?.takeIf { canMarkReimbursable(it) && borrowedBill == null }?.let {
                                 { reimbursementViewModel.markPending() }
                             },
                             related = { dismiss ->

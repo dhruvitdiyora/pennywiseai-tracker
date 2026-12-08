@@ -403,6 +403,8 @@ open class TransactionRepository @Inject constructor(
      */
     suspend fun getReimbursementCandidates(expense: TransactionEntity): List<TransactionEntity> =
         transactionDao.getReimbursementCandidates(expense.currency, expense.dateTime.toLocalDate().atStartOfDay())
+            // Money already linked to a loan paid that loan back, not this expense.
+            .filter { it.loanId == null }
 
     /** See [TransactionDao.getMovableMerchantRowIds]. */
     suspend fun getMovableMerchantRowIds(merchantName: String, category: String, types: Collection<TransactionType>): List<Long> =

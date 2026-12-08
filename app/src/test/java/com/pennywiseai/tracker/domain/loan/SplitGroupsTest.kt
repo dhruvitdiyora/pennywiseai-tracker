@@ -4,6 +4,8 @@ import com.pennywiseai.tracker.data.backup.DatabaseSnapshot
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
+import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
+import com.pennywiseai.tracker.data.database.entity.canMarkReimbursable
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.ledger.countedAmount
@@ -11,6 +13,7 @@ import com.pennywiseai.tracker.presentation.split.FormPerson
 import com.pennywiseai.tracker.presentation.split.SplitDraft
 import com.pennywiseai.tracker.presentation.split.SplitForm
 import com.pennywiseai.tracker.presentation.split.SplitMode
+import com.pennywiseai.tracker.presentation.split.canSplit
 import com.pennywiseai.tracker.presentation.split.withPerson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -133,5 +136,14 @@ class SplitGroupsTest {
         assertTrue(snapshot.peopleGroupMembers.isEmpty())
         assertTrue(snapshot.peopleGroupBills.isEmpty())
         assertTrue(snapshot.borrowedBills.isEmpty())
+    }
+
+    @Test
+    fun `a bill is either split or reimbursable, never both`() {
+        val plain = txn("500")
+        assertTrue(canSplit(plain))
+        assertTrue(canMarkReimbursable(plain))
+        assertFalse(canSplit(plain.copy(reimbursementStatus = ReimbursementStatus.PENDING)))
+        assertFalse(canMarkReimbursable(plain.copy(lentSharesTotal = d("400"))))
     }
 }

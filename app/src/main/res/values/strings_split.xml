@@ -83,7 +83,7 @@
     <string name="add_split_invalid">The split no longer fits this amount. Edit it.</string>
     <string name="add_split_failed">Saved, but the split could not be added.</string>
     <string name="bulk_split_title">Split with people</string>
-    <string name="bulk_split_message">Each selected expense is split equally. Transfers, loans and bills already split are skipped.</string>
+    <string name="bulk_split_message">Each selected expense is split equally. Transfers, loans, reimbursable expenses and bills already split are skipped.</string>
     <plurals name="bulk_split_done">
         <item quantity="one">Split %1$d transaction</item>
         <item quantity="other">Split %1$d transactions</item>

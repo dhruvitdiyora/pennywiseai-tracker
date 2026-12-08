@@ -94,7 +94,9 @@ import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
 /** Can [txn] be split? Expenses only, and not one already marked as a loan. */
-fun canSplit(txn: TransactionEntity): Boolean = txn.transactionType == TransactionType.EXPENSE && txn.loanId == null
+fun canSplit(txn: TransactionEntity): Boolean =
+    // A reimbursable expense comes back whole; it isn't shared out as loans as well.
+    txn.transactionType == TransactionType.EXPENSE && txn.loanId == null && txn.reimbursementStatus == null
 
 /**
  * What to ask [person] for: their share, but never more than their loan still

@@ -159,11 +159,15 @@ interface LoanDao {
     @Query("UPDATE transactions SET loan_id = NULL, loan_contribution = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime') WHERE loan_id = :loanId")
     suspend fun unlinkAllTransactions(loanId: Long)
 
+    // Reimbursements stay apart: a payment that paid an expense back, or an
+    // expense waiting to be paid back, is no loan's repayment.
     @Query("""
         SELECT * FROM transactions
         WHERE loan_id IS NULL AND is_deleted = 0
         AND id NOT IN (SELECT transaction_id FROM loan_shares)
         AND id NOT IN (SELECT transaction_id FROM borrowed_bills)
+        AND id NOT IN (SELECT reimbursed_by_id FROM transactions WHERE reimbursed_by_id IS NOT NULL)
+        AND reimbursement_status IS NULL
         AND (transaction_type = 'INCOME') = :moneyIn
         AND currency = :currency
         ORDER BY date_time DESC

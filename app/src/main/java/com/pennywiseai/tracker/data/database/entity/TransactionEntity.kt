@@ -164,6 +164,8 @@ data class TransactionEntity(
 /** Whether [txn] can be marked reimbursable: money out that isn't one already. */
 fun canMarkReimbursable(txn: TransactionEntity): Boolean =
     txn.reimbursementStatus == null &&
+        // A split bill is settled through its loans, not paid back as a whole.
+        txn.lentSharesTotal == null &&
         !txn.isDeleted &&
         (txn.transactionType == TransactionType.EXPENSE || txn.transactionType == TransactionType.CREDIT)
 
