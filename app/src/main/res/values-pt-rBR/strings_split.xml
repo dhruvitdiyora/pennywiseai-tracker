@@ -43,4 +43,55 @@
     <string name="settings_upi_title">Seu ID UPI</string>
     <string name="settings_upi_subtitle">Usado para pedir que as pessoas paguem a parte delas de uma conta dividida</string>
     <string name="settings_upi_not_set">Não definido</string>
+    <!-- People groups -->
+    <string name="split_sheet_hint_other_paid">Só a sua parte entra como gasto, e você a deve a %1$s.</string>
+    <string name="split_groups_label">Grupos</string>
+    <string name="split_paid_by">Pago por</string>
+    <string name="people_groups_title">Grupos de divisão</string>
+    <string name="people_groups_empty_title">Nenhum grupo ainda</string>
+    <string name="people_groups_empty_message">Salve as pessoas com quem você divide com frequência, como colegas de casa ou uma viagem.</string>
+    <string name="people_group_new">Novo grupo</string>
+    <string name="people_group_edit">Editar grupo</string>
+    <string name="people_group_name">Nome do grupo</string>
+    <string name="people_group_members">Membros</string>
+    <string name="people_group_save">Salvar</string>
+    <string name="people_group_delete">Excluir grupo</string>
+    <string name="people_group_delete_title">Excluir grupo?</string>
+    <string name="people_group_delete_message">As contas, divisões e empréstimos ficam. Só o grupo é removido.</string>
+    <plurals name="people_group_member_count">
+        <item quantity="one">%1$d pessoa</item>
+        <item quantity="other">%1$d pessoas</item>
+    </plurals>
+    <string name="people_group_balances">Saldos em aberto</string>
+    <string name="people_group_balances_note">Inclui tudo entre vocês, não só este grupo.</string>
+    <string name="people_group_owes_you">Deve a você %1$s</string>
+    <string name="people_group_you_owe">Você deve %1$s</string>
+    <string name="people_group_settled">Quitado</string>
+    <string name="people_group_bills">Contas</string>
+    <string name="people_group_no_bills">As contas que você dividir com este grupo aparecem aqui.</string>
+    <string name="people_group_share_lent">%1$s emprestado</string>
+    <string name="people_group_share_borrowed">%1$s pego emprestado</string>
+    <string name="add_split_title">Dividir</string>
+    <string name="add_split_none">Não dividido</string>
+    <string name="add_split_summary">Você paga %1$s de %2$s</string>
+    <string name="add_split_invalid">A divisão não cabe mais neste valor. Edite-a.</string>
+    <string name="add_split_failed">Salvo, mas não foi possível adicionar a divisão.</string>
+    <string name="bulk_split_title">Dividir com pessoas</string>
+    <string name="bulk_split_message">Cada gasto selecionado é dividido igualmente. Transferências, empréstimos, gastos reembolsáveis e contas já divididas são ignorados.</string>
+    <plurals name="bulk_split_done">
+        <item quantity="one">%1$d transação dividida</item>
+        <item quantity="other">%1$d transações divididas</item>
+    </plurals>
+    <plurals name="bulk_split_done_skipped">
+        <item quantity="one">%1$d transação dividida, %2$d ignoradas</item>
+        <item quantity="other">%1$d transações divididas, %2$d ignoradas</item>
+    </plurals>
+    <string name="borrowed_paid_by">Pago por %1$s</string>
+    <string name="borrowed_of_total">Você deve %1$s de %2$s</string>
+    <string name="borrowed_update">Atualizar para %1$s</string>
+    <string name="borrowed_remove">Remover dívida</string>
+    <string name="payback_title">%1$s pagou você de volta?</string>
+    <string name="payback_message">%1$s entrou de %2$s, e ainda faltam %3$s. Se for o pagamento, não conta como receita.</string>
+    <string name="payback_confirm">Sim, pagamento</string>
+    <string name="payback_dismiss">Não</string>
 </resources>
