@@ -1,0 +1,39 @@
+# The web app and its Postgres. Put POSTGRES_PASSWORD, BETTER_AUTH_URL, BETTER_AUTH_SECRET and SETUP_TOKEN in .env.
+# Nothing is published: a reverse proxy in Docker reaches http://pennywise-web:3400, or compose.override.yaml
+# publishes it on loopback for a proxy on the host. Serve it over HTTPS only.
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: pennywise-web-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pennywise
+      POSTGRES_DB: pennywise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # One owner and one app: small buffers are plenty.
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20", "-c", "work_mem=8MB"]
+    mem_limit: 256m
+    volumes:
+      - pennywise-pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pennywise -d pennywise"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    image: pennywise-web:latest
+    container_name: pennywise-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pennywise:${POSTGRES_PASSWORD}@db:5432/pennywise
+    depends_on:
+      db:
+        condition: service_healthy
+    # An import of a few years of transactions peaks well under this; the heap is half of it.
+    mem_limit: 768m
+
+volumes:
+  pennywise-pg:

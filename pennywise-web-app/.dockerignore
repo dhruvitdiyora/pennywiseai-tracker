@@ -1,0 +1,13 @@
+# `next build` copies .env into the standalone output, so it must never reach the image.
+.env
+.env.*
+!.env.example
+.pgdata*/
+node_modules/
+.next/
+coverage/
+*.pennywisebackup
+*.pwenc
+*.tsbuildinfo
+.git/
+.claude/

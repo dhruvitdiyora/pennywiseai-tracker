@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+.pgdata*/
+*.pennywisebackup
+*.pwenc
+*.tsbuildinfo
+next-env.d.ts
+coverage/
