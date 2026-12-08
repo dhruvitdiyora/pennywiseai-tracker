@@ -20,10 +20,10 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function Loading({ title }: { title: string }) {
   return (
     <div aria-busy="true" aria-live="polite">
-      <h1 className="mb-5 text-3xl font-bold tracking-tight">{title}</h1>
+      <h1 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
       <p className="sr-only">Loading…</p>
-      <div className="space-y-4">
-        {[0, 1, 2].map((i) => <div key={i} className="h-28 animate-pulse rounded-3xl bg-card" />)}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {["xl:col-span-7 h-72", "xl:col-span-5 h-72", "xl:col-span-12 h-40"].map((c) => <div key={c} className={`glass animate-pulse rounded-[28px] ${c}`} />)}
       </div>
     </div>
   );

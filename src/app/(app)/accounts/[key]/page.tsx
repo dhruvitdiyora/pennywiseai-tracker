@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AsOf } from "@/components/AsOf";
+import { asOfText } from "@/components/AsOf";
+import { Avatar } from "@/components/Avatar";
 import { LineChart } from "@/components/charts";
+import { Icon } from "@/components/icons";
 import { Money, formatMoney } from "@/components/money";
 import { NoData, Empty } from "@/components/states";
 import { Pager, TxList } from "@/components/TxList";
-import { Card, Title } from "@/components/ui";
+import { BackLink, Card, CardHead, PageHeader, Pill, Tile } from "@/components/ui";
 import { formatDay, formatDayTime, hrefWith } from "@/components/format";
 import { dec } from "@/core/decimal";
+import { accountAvatar } from "@/core/icons";
 import { getDb } from "@/server/db";
 import { accountDetail, typeLabel } from "@/server/queries/accounts";
 import { loadBase } from "@/server/queries/common";
@@ -26,54 +29,73 @@ export default async function AccountPage({ params, searchParams }: {
   const db = await getDb();
   const d = await accountDetail(db, decodeSegment(key), sp);
   if (!d) {
-    if (!(await loadBase(db))) return (<><Title>Account</Title><NoData /></>);
+    if (!(await loadBase(db))) return (<><PageHeader title="Account" /><NoData /></>);
     notFound();
   }
   const a = d.account;
   const path = `/accounts/${encodeURIComponent(a.key)}`;
+  const sub = [typeLabel(a.type), a.label !== `${a.bankName} ••${a.last4}` ? `${a.bankName} ••${a.last4}` : null, a.group, a.profile].filter(Boolean).join(" · ");
+  const used = a.isCard && a.creditLimit && dec(a.creditLimit).gt(0) ? Math.min(100, Math.max(0, Number(dec(a.balance).div(dec(a.creditLimit)).times(100).toFixed(1)))) : null;
   return (
     <>
-      <p className="mb-2"><Link href="/accounts" className="text-sm text-primary">← Accounts</Link></p>
-      <Title>{a.label}</Title>
-      <AsOf created={d.base.backupCreated} />
-      <Card className="mb-4">
-        <p className="text-sm text-muted">
-          {typeLabel(a.type)}{a.label !== `${a.bankName} ••${a.last4}` && ` · ${a.bankName} ••${a.last4}`}
-          {a.group && ` · ${a.group}`}{a.profile && ` · ${a.profile}`}
-        </p>
-        <p className="text-4xl font-bold tracking-tight"><Money amount={a.balance} currency={a.currency} /></p>
-        <p className="mt-1 text-sm text-muted">
-          {a.isCard ? "Outstanding" : a.isLoan ? "Owed" : "Balance"} as of {formatDayTime(a.updated)}
-          {a.isCard && a.creditLimit && <> · limit <Money amount={a.creditLimit} currency={a.currency} /></>}
-        </p>
-        <p className="mt-2 flex flex-wrap gap-1 text-xs">
-          {a.hidden && <span className="rounded-full bg-high px-2 py-0.5 text-muted">Hidden on the phone</span>}
-          {a.archived && <span className="rounded-full bg-high px-2 py-0.5 text-muted">Archived</span>}
-          {a.ignored && <span className="rounded-full bg-high px-2 py-0.5 text-muted">Not tracked</span>}
-          {!d.countsInNetWorth && <span className="rounded-full bg-high px-2 py-0.5 text-muted">Not in net worth</span>}
-        </p>
-        {a.note && <p className="mt-3 whitespace-pre-line text-sm">{a.note}</p>}
-      </Card>
+      <BackLink href="/accounts">Accounts</BackLink>
+      <PageHeader title={a.label} sub={asOfText(d.base.backupCreated)} />
 
-      <Card className="mb-4">
-        <h2 className="mb-3 text-lg font-semibold">Balance trend</h2>
-        {d.history.length < 2 ? <p className="text-muted">Only one balance recorded so far.</p> : (
-          <LineChart title={`${a.label}: balance over time`} color={a.isCard ? "var(--credit)" : a.isLoan ? "var(--loan)" : "var(--primary)"}
-            head={["Date", "Balance"]}
-            points={d.history.map((h) => ({ label: formatDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
-        )}
-      </Card>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-5">
+          <div className="flex items-center gap-4">
+            <Avatar avatar={accountAvatar(a.bankName)} size={56} />
+            <div className="min-w-0">
+              <p className="text-sm text-muted">{sub}</p>
+              <p className="text-4xl font-bold tracking-tight"><Money amount={a.balance} currency={a.currency} tone={a.isCard ? "CREDIT" : a.isLoan ? "LOAN" : undefined} /></p>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2 text-sm">
+            <Tile label={a.isCard ? "Outstanding as of" : a.isLoan ? "Owed as of" : "Balance as of"}>{formatDayTime(a.updated)}</Tile>
+            {a.isCard && a.creditLimit && <Tile label="Credit limit"><Money amount={a.creditLimit} currency={a.currency} /></Tile>}
+          </div>
+          {used != null && !hidden && (
+            <div className="mt-4">
+              <div className="flex justify-between text-xs text-muted"><span>Limit used</span><span>{used}%</span></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text)_10%,transparent)]" role="presentation">
+                <div className="h-full rounded-full bg-credit" style={{ width: `${used}%` }} />
+              </div>
+            </div>
+          )}
+          {(a.hidden || a.archived || a.ignored || !d.countsInNetWorth) && (
+            <p className="mt-4 flex flex-wrap gap-1">
+              {a.hidden && <Pill>Hidden on the phone</Pill>}
+              {a.archived && <Pill>Archived</Pill>}
+              {a.ignored && <Pill>Not tracked</Pill>}
+              {!d.countsInNetWorth && <Pill>Not in net worth</Pill>}
+            </p>
+          )}
+          {a.note && <p className="mt-4 rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] p-3 text-sm whitespace-pre-line">{a.note}</p>}
+        </Card>
 
-      <Card>
-        <h2 className="mb-1 text-lg font-semibold">Transactions</h2>
-        <p className="mb-2 text-sm text-muted">{d.count} on this account · <Link className="text-primary underline" href={`/transactions?account=${encodeURIComponent(a.key)}&profile=all`}>filter and total them</Link></p>
-        {d.rows.length === 0 ? <Empty>No transactions on this account.</Empty> : (
-          <>
-            <TxList rows={d.rows} label={`Transactions on ${a.label}`} />
-            <Pager page={d.page} pages={d.pages} href={(p) => hrefWith(path, sp, { page: String(p) })} />
-          </>
-        )}
-      </Card>
+        <Card className="xl:col-span-7">
+          <CardHead title="Balance trend" />
+          {d.history.length < 2 ? <p className="text-muted">Only one balance recorded so far.</p> : (
+            <LineChart title={`${a.label}: balance over time`} color={a.isCard ? "var(--credit)" : a.isLoan ? "var(--loan)" : "var(--primary)"}
+              head={["Date", "Balance"]}
+              points={d.history.map((h) => ({ label: formatDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
+          )}
+        </Card>
+
+        <Card className="xl:col-span-12">
+          <CardHead title="Transactions">
+            <Link className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]" href={`/transactions?account=${encodeURIComponent(a.key)}&profile=all`}>
+              Filter and total all {d.count} <Icon name="arrowRight" className="size-4" />
+            </Link>
+          </CardHead>
+          {d.rows.length === 0 ? <Empty>No transactions on this account.</Empty> : (
+            <>
+              <TxList rows={d.rows} label={`Transactions on ${a.label}`} today={d.base.today} />
+              <Pager page={d.page} pages={d.pages} href={(p) => hrefWith(path, sp, { page: String(p) })} />
+            </>
+          )}
+        </Card>
+      </div>
     </>
   );
 }

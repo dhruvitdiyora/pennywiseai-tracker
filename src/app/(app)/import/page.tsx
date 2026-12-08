@@ -1,6 +1,6 @@
-import { AsOf } from "@/components/AsOf";
+import { asOfText } from "@/components/AsOf";
 import { ImportForm } from "@/components/ImportForm";
-import { Card, Title } from "@/components/ui";
+import { Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
 import { requireOwner } from "@/server/session";
@@ -20,13 +20,13 @@ export default async function ImportPage() {
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
-      <Title>Import</Title>
-      {info && <AsOf created={info.backupCreated} />}
-      <ImportForm hasData={info !== null} />
+      <PageHeader title="Import" sub={info ? asOfText(info.backupCreated) : "Nothing imported yet"} />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+      <div className="xl:col-span-5"><ImportForm hasData={info !== null} /></div>
       {info && (
-        <Card className="mt-4">
-          <h2 className="text-lg font-semibold">On this site</h2>
-          <p className="mb-3 text-sm text-muted">
+        <Card className="xl:col-span-7">
+          <CardHead title="On this site" />
+          <p className="-mt-2 mb-3 text-sm text-muted">
             {info.format}{info.appVersion && `, app ${info.appVersion}`}
             {skipped > 0 && `. ${skipped} ${skipped === 1 ? "row" : "rows"} couldn’t be read and ${skipped === 1 ? "was" : "were"} left out`}
           </p>
@@ -34,7 +34,7 @@ export default async function ImportPage() {
             <thead className="text-left text-muted"><tr><th className="py-1 font-normal">Data</th><th className="text-right font-normal">Stored</th><th className="text-right font-normal">Left out</th></tr></thead>
             <tbody className="tabular-nums">
               {Object.entries(LABELS).map(([key, label]) => (
-                <tr key={key} className="border-t border-line">
+                <tr key={key} className="border-t border-line/60">
                   <td className="py-2">{label}</td>
                   <td className="text-right">{info.counts[key]?.stored ?? 0}</td>
                   <td className="text-right">{info.counts[key]?.skipped ?? 0}</td>
@@ -44,6 +44,7 @@ export default async function ImportPage() {
           </table>
         </Card>
       )}
+      </div>
     </>
   );
 }

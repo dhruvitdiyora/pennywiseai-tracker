@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, Field, Title } from "./ui";
+import { Button, Card, Field } from "./ui";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "setup" }) {
   const setup = mode === "setup";
@@ -34,8 +34,14 @@ export function AuthForm({ mode }: { mode: "sign-in" | "setup" }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-4">
-      <Title>{setup ? "Set up PennyWise" : "PennyWise"}</Title>
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center p-4">
+      <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 -z-10" />
+      <div className="w-full max-w-sm">
+      <div className="mb-6 flex flex-col items-center gap-3 text-center">
+        <span className="grid size-14 place-items-center rounded-2xl bg-primary text-2xl font-black text-on-primary" aria-hidden="true">₹</span>
+        <h1 className="text-3xl font-bold tracking-tight">{setup ? "Set up PennyWise" : "PennyWise"}</h1>
+        <p className="text-sm text-muted">{setup ? "Create the one account that can open this site." : "Sign in to see your money."}</p>
+      </div>
       <Card>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
           {setup && <Field label="Setup token" name="token" type="password" autoComplete="off" required hint="SETUP_TOKEN from the server's .env file" />}
@@ -46,6 +52,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "setup" }) {
           <Button className="w-full" disabled={busy}>{busy ? "One moment…" : setup ? "Create account" : "Sign in"}</Button>
         </form>
       </Card>
+      </div>
     </main>
   );
 }

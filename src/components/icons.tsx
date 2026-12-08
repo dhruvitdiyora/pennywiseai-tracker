@@ -16,6 +16,12 @@ const PATHS = {
   card: "M3.5 6.5h17v11h-17zM3.5 10h17M7 14.5h3",
   person: "M12 12a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM5 20a7 7 0 0 1 14 0",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
+  download: "M12 4.5v11M7.5 11 12 15.5 16.5 11M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5",
+  filter: "M4 6.5h16M7 12h10M10 17.5h4",
+  calendar: "M4.5 6.5h15v13h-15zM4.5 10h15M8.5 4v4M15.5 4v4",
+  tag: "M4 4h7.5l8.5 8.5-7.5 7.5L4 11.5zM8.5 8.5h.01",
+  note: "M6 4h9l3 3v13H6zM9 11h6M9 15h6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -185,6 +185,7 @@ export interface TransactionDetailView {
   base: Base;
   tx: TxRow;
   merchantAlias: string | null;
+  avatar: Avatar;
   /** The part totals count, when it isn't the whole amount. */
   counted: string | null;
   splits: { id: number; category: string; amount: string; counted: string | null }[];
@@ -218,10 +219,12 @@ export async function transactionDetail(db: Db, id: number): Promise<Transaction
   const cut = withSplitsForTotals({ transaction: tx, splits });
   const countedSplit = new Map(cut?.splits.map((sp) => [sp.sourceId, sp.amount]) ?? []);
   const key = `${tx.bankName}_${tx.accountNumber}`;
+  const styles = (await snapshot(db, base)).styles;
   return {
     base,
     tx,
     merchantAlias: alias[0]?.alias ?? null,
+    avatar: styles.transaction(alias[0]?.alias ?? tx.merchantName, tx.category),
     counted: cut == null ? "0" : cut.transaction === tx ? null : cut.transaction.amount,
     splits: splits.map((sp) => {
       const c = cut == null ? "0" : countedSplit.get(sp.sourceId) ?? sp.amount;

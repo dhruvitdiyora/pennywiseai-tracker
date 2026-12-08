@@ -65,7 +65,7 @@ export function TxList({ rows, label, today }: { rows: TxItem[]; label: string; 
 /** Previous and next page links. */
 export function Pager({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
   if (pages <= 1) return null;
-  const link = "inline-flex min-h-11 items-center rounded-full bg-high px-5 font-medium";
+  const link = "glass inline-flex min-h-11 items-center rounded-full px-5 font-medium";
   return (
     <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-2 text-sm">
       {page > 1 ? <Link className={link} href={href(page - 1)} rel="prev">Previous</Link> : <span />}

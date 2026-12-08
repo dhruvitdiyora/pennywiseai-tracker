@@ -95,7 +95,7 @@ export function Donut({ title, slices, center }: { title: string; slices: Slice[
       <svg viewBox="0 0 42 42" className="block w-full" aria-hidden="true" focusable="false">
         <circle cx={21} cy={21} r={r} fill="none" stroke="var(--high)" strokeWidth={6} />
         {slices.map((s, i) => (
-          <circle key={i} cx={21} cy={21} r={r} fill="none" stroke={s.color} strokeWidth={6}
+          <circle key={i} cx={21} cy={21} r={r} fill="none" style={{ stroke: s.color }} strokeWidth={6}
             strokeDasharray={`${shares[i]} ${100 - shares[i]!}`} strokeDashoffset={25 - starts[i]!}>
             <title>{`${s.label}: ${s.text}`}</title>
           </circle>

@@ -5,6 +5,7 @@ import {
 import { currentCycle, previousCycle } from "@/core/cycle";
 import { type LocalDate, atDay, daysBetween, plusMonths, yearMonthOf } from "@/core/dates";
 import { type Dec, dec } from "@/core/decimal";
+import type { Avatar } from "@/core/icons";
 import { rateConverter } from "@/core/rates";
 import { analyticsScope, withSplits } from "@/core/scope";
 import { sortCurrencies } from "@/core/transactions";
@@ -40,8 +41,10 @@ export interface AnalyticsView {
   profiles: { id: number; name: string }[];
   category: string | null;
   summary: AnalyticsSummary;
-  /** Category name → its colour on the phone. */
-  colors: Record<string, string>;
+  /** Category name → its avatar on the phone (its picture and colour). */
+  categoryAvatars: Record<string, Avatar>;
+  /** Merchant name → its avatar (a logo, else initials). */
+  merchantAvatars: Record<string, Avatar>;
   bucket: TrendBucket;
   trend: TrendPoint[];
   /** Every day of the window, for the heatmap. */
@@ -94,7 +97,8 @@ export async function analyticsView(db: Db, sp: SearchParams = {}): Promise<Anal
   return {
     base, period, window, type, currency, currencies, unified, profile, category, summary, bucket, trend, days, leftOut,
     profiles: snap.profiles.map((p) => ({ id: p.sourceId, name: p.name })),
-    colors: Object.fromEntries(snap.categories.map((c) => [c.name, c.color])),
+    categoryAvatars: Object.fromEntries(summary.categories.map((c) => [c.name, snap.styles.category(c.name)])),
+    merchantAvatars: Object.fromEntries(summary.merchants.map((m) => [m.name, snap.styles.transaction(m.name, null)])),
   };
 }
 

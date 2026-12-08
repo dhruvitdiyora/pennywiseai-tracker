@@ -201,10 +201,15 @@ export class CategoryStyles {
 
   /** An account: its bank's logo, else initials. */
   account(bankName: string): Avatar {
-    const name = accountBrandName(bankName);
-    const logo = brandFile(name);
-    return logo ? { kind: "brand", file: logo, color: brandColor(name) } : initials(bankName);
+    return accountAvatar(bankName);
   }
+}
+
+/** An account's avatar: its bank's logo, else initials. */
+export function accountAvatar(bankName: string): Avatar {
+  const name = accountBrandName(bankName);
+  const logo = brandFile(name);
+  return logo ? { kind: "brand", file: logo, color: brandColor(name) } : initials(bankName);
 }
 
 /** IdentityAvatar: up to two initials on the name's identity hue. */

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Icon } from "./icons";
 import { Button, Card } from "./ui";
 
 export function ImportForm({ hasData }: { hasData: boolean }) {
@@ -29,6 +30,8 @@ export function ImportForm({ hasData }: { hasData: boolean }) {
 
   return (
     <Card className="space-y-4">
+      <span className="grid size-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] text-primary"><Icon name="upload" className="size-7" /></span>
+      <h2 className="text-lg font-semibold">Load a backup from your phone</h2>
       <p className="text-muted">
         On your phone, export a full backup from Settings, then choose that file here. It replaces what&rsquo;s on this site.
         SMS text, notifications, chats and receipts in the file are not saved.
