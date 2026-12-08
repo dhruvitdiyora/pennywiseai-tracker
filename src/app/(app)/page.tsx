@@ -83,8 +83,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         ]} />
       </PageHeader>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-sm font-medium text-muted">Net worth{v.unified ? `, all in ${cur}` : ""}</h2>
@@ -105,7 +105,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
 
           {nw.detail && (
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-2">
               <Part icon="wallet" label="Held" amount={nw.detail.assets} currency={cur} />
               {!nw.detail.cards.isZero() && <Part icon="card" label="Cards owed" amount={nw.detail.cards} currency={cur} tone="CREDIT" />}
               {!nw.detail.loans.isZero() && <Part icon="bank" label="Loans owed" amount={nw.detail.loans} currency={cur} tone="LOAN" />}
@@ -130,16 +130,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </Card>
 
-        <Card className="flex flex-col lg:col-span-5">
+        <Card className="flex flex-col xl:col-span-5">
           <CardHead title="This cycle">
             <span className="text-sm text-muted">{formatShortDay(v.cycle[0])} – {formatShortDay(v.cycle[1])}</span>
           </CardHead>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:grid-cols-1">
             <Stat icon="arrowIn" label="Income" amount={f.income} currency={cur} tone="INCOME" color="var(--income)" />
             <Stat icon="arrowOut" label="Spent" amount={f.spent} currency={cur} tone="EXPENSE" color="var(--expense)" />
             <Stat icon="scale" label="Net" amount={f.net} currency={cur} color="var(--primary)" />
           </div>
-          <div className="mt-5 rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] p-3 text-sm lg:mt-auto">
+          <div className="mt-5 rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] p-3 text-sm xl:mt-auto">
             {f.change.isZero() ? <p>Spent the same as at this point last cycle.</p> : (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {f.changePercent != null && !hidden && (
@@ -157,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="xl:col-span-5">
           <CardHead title="Accounts"><Link href="/accounts" className={more}>All accounts <Icon name="arrowRight" className="size-4" /></Link></CardHead>
           {v.accounts.length === 0 ? <p className="text-muted">No accounts counted in net worth.</p> : (
             <ul>
@@ -180,7 +180,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           )}
         </Card>
 
-        <Card className="lg:col-span-7">
+        <Card className="xl:col-span-7">
           <CardHead title="Recent transactions">
             <Link href={v.profile == null ? "/transactions?profile=all" : `/transactions?profile=${v.profile}`} className={more}>All transactions <Icon name="arrowRight" className="size-4" /></Link>
           </CardHead>
