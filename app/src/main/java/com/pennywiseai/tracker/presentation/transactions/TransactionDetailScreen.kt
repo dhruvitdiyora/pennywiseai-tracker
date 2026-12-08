@@ -199,6 +199,7 @@ fun TransactionDetailScreen(
     val merchantDisplay = LocalMerchantDisplay.current
     val merchantAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { splitViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
+    val borrowedBill by splitViewModel.borrowed.collectAsStateWithLifecycle()
     fun closeAddToGoal() { showAddToGoal = false; goalsViewModel.closeSheet() }
     // Bumped by each confirmed user action that settles the receipt: Save, Add to goal.
     var settleRequests by remember { mutableIntStateOf(0) }
@@ -327,7 +328,7 @@ fun TransactionDetailScreen(
                             onAddToGroup = { viewModel.showGroupSheet() },
                             onAddToGoal = { showAddToGoal = true },
                             // Split a bill (#346): only an expense that isn't a loan.
-                            splitLabel = transaction?.takeIf(::canSplit)?.let {
+                            splitLabel = transaction?.takeIf { canSplit(it) && borrowedBill == null }?.let {
                                 if (it.lentSharesTotal != null) R.string.split_menu_edit else R.string.split_menu_split
                             },
                             onSplit = { splitViewModel.openSheet() },
@@ -431,6 +432,13 @@ fun TransactionDetailScreen(
                                 onOpenAll = onNavigateToReimbursements,
                                 onPickPayment = { showPaidBackBy = true }
                             )
+                            com.pennywiseai.tracker.presentation.split.BorrowedBillSection(splitViewModel, it, onOpenLoan = onNavigateToLoanDetail)
+                            if (it.transactionType == com.pennywiseai.tracker.data.database.entity.TransactionType.INCOME && it.loanId == null) {
+                                com.pennywiseai.tracker.presentation.split.PaybackSuggestions(
+                                    transactionId = it.id,
+                                    onConfirmed = { viewModel.loadTransaction(transactionId) },
+                                )
+                            }
                         }
                     }
                 )

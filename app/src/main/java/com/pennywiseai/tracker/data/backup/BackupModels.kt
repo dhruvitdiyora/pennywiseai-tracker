@@ -236,6 +236,12 @@ data class BackupStatistics(
     @SerialName("total_loan_events")
     val totalLoanEvents: Int = 0,
 
+    @SerialName("total_people_groups")
+    val totalPeopleGroups: Int = 0,
+
+    @SerialName("total_borrowed_bills")
+    val totalBorrowedBills: Int = 0,
+
     @SerialName("date_range")
     val dateRange: DateRange? = null
 )
@@ -363,7 +369,19 @@ data class DatabaseSnapshot(
     // EMI loan events (prepayments, rate changes, foreclosure, statement
     // re-base), each pointing at a subscription by id; the importer remaps it.
     @SerialName("loan_events")
-    val loanEvents: List<LoanEventEntity> = emptyList()
+    val loanEvents: List<LoanEventEntity> = emptyList(),
+
+    @SerialName("people_groups")
+    val peopleGroups: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity> = emptyList(),
+
+    @SerialName("people_group_members")
+    val peopleGroupMembers: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity> = emptyList(),
+
+    @SerialName("people_group_bills")
+    val peopleGroupBills: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity> = emptyList(),
+
+    @SerialName("borrowed_bills")
+    val borrowedBills: List<com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity> = emptyList()
 )
 
 /**

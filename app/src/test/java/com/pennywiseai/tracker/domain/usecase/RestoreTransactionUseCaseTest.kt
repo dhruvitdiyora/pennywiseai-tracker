@@ -56,6 +56,7 @@ class RestoreTransactionUseCaseTest {
         override fun transactionSplitDao(): TransactionSplitDao = error("unused")
         override fun bankNotificationDao(): BankNotificationDao = error("unused")
         override fun loanDao(): LoanDao = error("unused")
+        override fun peopleGroupDao(): com.pennywiseai.tracker.data.database.dao.PeopleGroupDao = error("unused")
         override fun transactionGroupDao(): TransactionGroupDao = error("unused")
         override fun profileDao(): ProfileDao = error("unused")
         override fun personDao(): PersonDao = error("unused")

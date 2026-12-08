@@ -578,7 +578,7 @@ class AddViewModel @Inject constructor(
         _transactionUiState.update { it.copy(budgetCategory = category) }
     }
 
-    fun saveTransaction(onSuccess: () -> Unit) {
+    fun saveTransaction(split: com.pennywiseai.tracker.presentation.split.AddSplit? = null, onSuccess: () -> Unit) {
         val state = _transactionUiState.value
         if (state.checkingReceipt) return
         val isTransfer = state.transactionType == TransactionType.TRANSFER
@@ -615,11 +615,13 @@ class AddViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            val selectedAccount = state.selectedAccount
+            // Somebody else paid: no account of yours moved.
+            val selectedAccount = state.selectedAccount.takeIf { split == null || split.keepAccount }
+            var savedId = -1L
             var receiptSaveFailed = false
             val outcome = saveGate.save {
                 _transactionUiState.update { it.copy(isLoading = true, error = null) }
-                val amount = BigDecimal(state.amount)
+                val amount = split?.amount ?: BigDecimal(state.amount)
                 val receiptPath = state.receiptUri?.let { uri ->
                     receiptManager.saveReceipt(uri) ?: run {
                         receiptSaveFailed = true
@@ -653,10 +655,12 @@ class AddViewModel @Inject constructor(
                 } finally {
                     if (id == -1L) receiptPath?.let(receiptManager::deleteReceipt)
                 }
+                savedId = id
                 id
             }
             if (receiptSaveFailed) return@launch
             onTransactionOutcome(outcome, R.string.add_error_save_transaction, onSuccess) {
+                if (savedId != -1L) split?.apply?.invoke(savedId)
                 bookedFromSuggestion(selectedAccount)
             }
         }

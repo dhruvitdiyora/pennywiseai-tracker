@@ -279,6 +279,7 @@ class BackupImporter @Inject constructor(
                 database.exchangeRateDao().deleteAllRates()
                 database.bankNotificationDao().deleteAllNotifications()
                 database.loanDao().deleteAllLoans()
+                database.peopleGroupDao().deleteAllGroups() // cascades members and bill links
                 // Loans reference people, so remove the children first.
                 database.personDao().deleteAllPeople()
                 database.transactionGroupDao().deleteAllGroups()
@@ -537,6 +538,7 @@ class BackupImporter @Inject constructor(
                 // ids go through the restored map; a share whose loan or bill
                 // didn't restore is skipped. Then each bill's total is rebuilt.
                 importLoanShares(backup.database.loanShares, { it.takeIf { id -> id in backupLoanIds } }, restoredTransactionIds) { skippedRows++ }
+                importPeopleGroups(database, backup.database, { sourcePersonIdMap[it] }, { it.takeIf { id -> id in backupLoanIds } }, restoredTransactionIds) { skippedRows++ }
 
                 // Profiles were already imported earlier (before transactions /
                 // account balances) so foreign-key remapping could happen.
@@ -795,6 +797,11 @@ class BackupImporter @Inject constructor(
                 // merge is a no-op. The bill may be new or local; see importLoanShares.
                 importLoanShares(
                     backup.database.loanShares,
+                    { old -> oldToNewLoanIdMap[old]?.takeIf { it in insertedLoanIds } },
+                    oldToNewTransactionIdMap
+                ) { skippedRows++ }
+                importPeopleGroups(
+                    database, backup.database, { personIdMap[it] },
                     { old -> oldToNewLoanIdMap[old]?.takeIf { it in insertedLoanIds } },
                     oldToNewTransactionIdMap
                 ) { skippedRows++ }

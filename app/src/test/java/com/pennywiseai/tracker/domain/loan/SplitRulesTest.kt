@@ -51,7 +51,7 @@ class SplitRulesTest {
     fun `validation`() {
         val total = d("1000")
         assertEquals(SplitError.NO_PEOPLE, SplitRules.validate(total, emptyList()))
-        assertEquals(SplitError.TOO_MANY_PEOPLE, SplitRules.validate(total, (1..6).map { share("P$it", "1") }))
+        assertEquals(SplitError.TOO_MANY_PEOPLE, SplitRules.validate(total, (1..SplitRules.MAX_PEOPLE + 1).map { share("P$it", "1") }))
         assertEquals(SplitError.BLANK_NAME, SplitRules.validate(total, listOf(share(" ", "10"))))
         assertEquals(SplitError.DUPLICATE_PERSON, SplitRules.validate(total, listOf(share("Alex", "10"), share("Alex", "20"))))
         assertEquals(SplitError.SHARE_NOT_POSITIVE, SplitRules.validate(total, listOf(share("Alex", "0"))))

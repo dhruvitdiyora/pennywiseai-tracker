@@ -84,6 +84,10 @@ class BackupSchemaGuardTest {
         serializer<CardSpendGoalEntity>().descriptor,
         serializer<RewardHintEntity>().descriptor,
         serializer<LoanEventEntity>().descriptor,
+        serializer<com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity>().descriptor,
+        serializer<com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity>().descriptor,
+        serializer<com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity>().descriptor,
+        serializer<com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity>().descriptor,
     )
 
     private fun SerialDescriptor.requiredFields(): List<String> =
