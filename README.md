@@ -15,9 +15,20 @@ owner account with `SETUP_TOKEN`; sign-up closes after that. Production needs `D
 
 Licence: AGPL-3.0, like PennyWise.
 
-Deploying (later slice): `next build` copies `.env` into `.next/standalone`, so build the image
-with `.env` in `.dockerignore`. Serve it behind a proxy that sets `X-Forwarded-For`; the sign-in
-limit counts per address. Import tests run on PGlite, not yet on a real Postgres server.
+## Running it on a server
+
+Docker Compose runs the app and its Postgres (`compose.yaml`). In `.env` set `POSTGRES_PASSWORD`,
+`BETTER_AUTH_SECRET`, `SETUP_TOKEN` and `BETTER_AUTH_URL` (the `https://` address people open); compose
+sets `DATABASE_URL` itself. Then:
+
+```sh
+docker compose up -d --build
+```
+
+Nothing is published by default. Put it behind an HTTPS proxy that sets `X-Forwarded-For` (the sign-in
+limit counts per address): a proxy in Docker reaches `http://pennywise-web:3400`; for one on the host,
+publish `127.0.0.1:3400:3400` in a `compose.override.yaml`. `/api/healthz` answers 200 once the database
+does. `.env` stays out of the image (`.dockerignore`), since `next build` would copy it into the output.
 
 ## Icons
 
