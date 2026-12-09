@@ -133,7 +133,7 @@ open class AccountBalanceRepository @Inject constructor(
     ): Flow<List<AccountBalanceEntity>> {
         return accountBalanceDao.getBalanceTrendRows(startDate, endDate)
     }
-    
+
     /** (bankName, last4) of accounts with no real balance yet; see [BalanceCalculator.unanchoredAccounts]. */
     fun getUnanchoredAccounts(): Flow<Set<Pair<String, String>>> =
         accountBalanceDao.getBalanceSourceRows().map(BalanceCalculator::unanchoredAccounts)
@@ -486,11 +486,8 @@ open class AccountBalanceRepository @Inject constructor(
                 if (!isManualAccount(bank, acct)) {
                     val latest = getLatestBalance(bank, acct)
                     if (latest != null) {
-                        val net = BalanceCalculator.signedBalanceEffect(
-                            latest.isLiability, updated!!.ledgerType(), updated.amount
-                        ) - BalanceCalculator.signedBalanceEffect(
-                            latest.isLiability, original!!.ledgerType(), original.amount
-                        )
+                        // A version in another currency never moved this account, so it counts as zero.
+                        val net = effectOn(latest, updated!!) - effectOn(latest, original!!)
                         if (net.signum() != 0) {
                             insertBalanceDelta(bank, acct, net, LocalDateTime.now(), updated.id)
                         }
@@ -502,22 +499,22 @@ open class AccountBalanceRepository @Inject constructor(
             if (original != null) {
                 if (original.transactionType == TransactionType.TRANSFER && !original.isPairedTransferLeg) {
                     shiftTransferLeg(original.fromAccount, incoming = false, revert = true,
-                        original.amount, updated?.id, original.fromBankName)
+                        original.amount, original.currency, updated?.id, original.fromBankName)
                     shiftTransferLeg(original.toAccount, incoming = true, revert = true,
-                        original.amount, updated?.id, original.toBankName)
+                        original.amount, original.currency, updated?.id, original.toBankName)
                 } else if (origKey != null) {
-                    shiftSingleAccount(origKey, original.ledgerType(), original.amount,
+                    shiftSingleAccount(origKey, original.ledgerType(), original.amount, original.currency,
                         revert = true, updated?.id)
                 }
             }
             if (updated != null) {
                 if (updated.transactionType == TransactionType.TRANSFER && !updated.isPairedTransferLeg) {
                     shiftTransferLeg(updated.fromAccount, incoming = false, revert = false,
-                        updated.amount, updated.id, updated.fromBankName)
+                        updated.amount, updated.currency, updated.id, updated.fromBankName)
                     shiftTransferLeg(updated.toAccount, incoming = true, revert = false,
-                        updated.amount, updated.id, updated.toBankName)
+                        updated.amount, updated.currency, updated.id, updated.toBankName)
                 } else if (updKey != null) {
-                    shiftSingleAccount(updKey, updated.ledgerType(), updated.amount,
+                    shiftSingleAccount(updKey, updated.ledgerType(), updated.amount, updated.currency,
                         revert = false, updated.id)
                 }
             }
@@ -537,20 +534,21 @@ open class AccountBalanceRepository @Inject constructor(
      * inserting the transaction, so the opening anchor is derived from the
      * pre-insert balance. Shared by manual add (AddTransactionUseCase),
      * subscription mark-as-paid and income-autopay (#570) so all three obey one
-     * balance rule.
+     * balance rule. A transaction in another [currency] than the account's moves nothing.
      */
     suspend fun applyTransactionToBalance(
         bankName: String,
         accountLast4: String,
         amount: BigDecimal,
         type: TransactionType,
+        currency: String,
         transactionId: Long
     ) {
         if (isManualAccount(bankName, accountLast4)) {
             recomputeManualBalance(bankName, accountLast4)
             return
         }
-        val currentAccount = getLatestBalance(bankName, accountLast4) ?: return
+        val currentAccount = getLatestBalance(bankName, accountLast4)?.takeIf { movesIn(it, currency) } ?: return
         // Credit-card aware (#636): a purchase on a card must *raise* its
         // outstanding, which the old debit-only formula got backwards.
         val effect = BalanceCalculator.signedBalanceEffect(currentAccount.isLiability, type, amount)
@@ -598,6 +596,7 @@ open class AccountBalanceRepository @Inject constructor(
                 accountLast4 = accountLast4,
                 amount = transaction.amount,
                 type = transaction.transactionType,
+                currency = transaction.currency,
                 transactionId = rowId
             )
         }
@@ -647,7 +646,7 @@ open class AccountBalanceRepository @Inject constructor(
             if (isManualAccount(fromBankName, fromLast4)) {
                 recomputeManualBalance(fromBankName, fromLast4)
             } else {
-                getLatestBalance(fromBankName, fromLast4)?.let { latest ->
+                getLatestBalance(fromBankName, fromLast4)?.takeIf { movesIn(it, transaction.currency) }?.let { latest ->
                     val effect = BalanceCalculator.transferLegEffect(latest.isLiability, incoming = false, transaction.amount)
                     // now() not dateTime: a back-dated leg must still postdate
                     // the latest row to become the visible balance.
@@ -658,7 +657,7 @@ open class AccountBalanceRepository @Inject constructor(
             if (isManualAccount(toBankName, toLast4)) {
                 recomputeManualBalance(toBankName, toLast4)
             } else {
-                getLatestBalance(toBankName, toLast4)?.let { latest ->
+                getLatestBalance(toBankName, toLast4)?.takeIf { movesIn(it, transaction.currency) }?.let { latest ->
                     val effect = BalanceCalculator.transferLegEffect(latest.isLiability, incoming = true, transaction.amount)
                     insertBalanceDelta(toBankName, toLast4, effect, LocalDateTime.now(), rowId)
                 }
@@ -787,20 +786,39 @@ open class AccountBalanceRepository @Inject constructor(
     }
 
     /**
+     * Whether a transaction in [currency] moves [account]'s balance: only in the account's own
+     * currency, as its screens show it. The delta isn't converted, so a $10 row would otherwise
+     * move a ₹ balance by ₹10 (never sum across currencies). Manual accounts already count only
+     * their own currency in [signedTransactionSum].
+     */
+    private fun movesIn(account: AccountBalanceEntity, currency: String): Boolean =
+        CurrencyFormatter.resolveAccountCurrency(account.sourceType, account.currency, account.bankName) == currency
+
+    /** [txn]'s signed effect on [account], zero when it is in another currency ([movesIn]). */
+    private fun effectOn(account: AccountBalanceEntity, txn: TransactionEntity): BigDecimal =
+        if (movesIn(account, txn.currency)) {
+            BalanceCalculator.signedBalanceEffect(account.isLiability, txn.ledgerType(), txn.amount)
+        } else {
+            BigDecimal.ZERO
+        }
+
+    /**
      * Applies (or, with [revert], undoes) a non-TRANSFER transaction's effect on
      * its account as a delta off the latest row. Skips manual accounts (derived
-     * balance — callers recompute) and accounts with no balance row (no anchor).
+     * balance — callers recompute), accounts with no balance row (no anchor) and
+     * a transaction in another currency than the account's ([movesIn]).
      */
     private suspend fun shiftSingleAccount(
         key: Pair<String, String>,
         type: TransactionType,
         amount: BigDecimal,
+        currency: String,
         revert: Boolean,
         transactionId: Long?
     ) {
         val (bank, acct) = key
         if (isManualAccount(bank, acct)) return
-        val latest = getLatestBalance(bank, acct) ?: return
+        val latest = getLatestBalance(bank, acct)?.takeIf { movesIn(it, currency) } ?: return
         var effect = BalanceCalculator.signedBalanceEffect(latest.isLiability, type, amount)
         if (revert) effect = effect.negate()
         if (effect.signum() == 0) return
@@ -812,7 +830,8 @@ open class AccountBalanceRepository @Inject constructor(
      * bank and suffix when recorded, with a legacy suffix fallback. Manual
      * leg accounts are re-derived instead of getting a delta row (their MANUAL
      * row would fight it); an account with no anchor yet stays untouched, in
-     * line with the rest of this class. Credit-card legs flip sign — money
+     * line with the rest of this class, and so does an account in another
+     * currency than the transfer's ([movesIn]). Credit-card legs flip sign — money
      * arriving at a card pays down outstanding.
      */
     private suspend fun shiftTransferLeg(
@@ -820,6 +839,7 @@ open class AccountBalanceRepository @Inject constructor(
         incoming: Boolean,
         revert: Boolean,
         amount: BigDecimal,
+        currency: String,
         transactionId: Long?,
         bankName: String? = null
     ) {
@@ -831,6 +851,7 @@ open class AccountBalanceRepository @Inject constructor(
             recomputeManualBalance(latest.bankName, latest.accountLast4)
             return
         }
+        if (!movesIn(latest, currency)) return
         var effect = BalanceCalculator.transferLegEffect(latest.isLiability, incoming, amount)
         if (revert) effect = effect.negate()
         if (effect.signum() == 0) return
@@ -1201,8 +1222,10 @@ open class AccountBalanceRepository @Inject constructor(
     }
 }
 
+// The currency decides whether a row moves an account's balance at all (movesIn).
 private fun balanceRelevantChange(original: TransactionEntity, updated: TransactionEntity) =
-    original.bankName != updated.bankName ||
+    original.currency != updated.currency ||
+        original.bankName != updated.bankName ||
         original.accountNumber != updated.accountNumber ||
         original.transactionType != updated.transactionType ||
         original.amount.compareTo(updated.amount) != 0 ||
