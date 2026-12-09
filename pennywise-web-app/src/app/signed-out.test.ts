@@ -40,6 +40,7 @@ const phoneRoutes: [string, () => Promise<Response>][] = [
   ["sync push", async () => (await import("./api/sync/push/route")).POST(new Request("http://localhost/api/sync/push", { method: "POST", body: "{}" }))],
   ["sync pull", async () => (await import("./api/sync/pull/route")).GET(new Request("http://localhost/api/sync/pull?since=0"))],
   ["sync status", async () => (await import("./api/sync/status/route")).GET(new Request("http://localhost/api/sync/status"))],
+  ["sync unpair", async () => (await import("./api/sync/unpair/route")).POST(new Request("http://localhost/api/sync/unpair", { method: "POST" }))],
 ];
 
 describe("signed out", () => {

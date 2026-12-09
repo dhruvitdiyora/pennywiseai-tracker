@@ -171,6 +171,16 @@ describe("pairing", () => {
     expect((await handleRevokeDevice(siteReq("DELETE"), db, as(A), phone.deviceId)).status).toBe(404);
   });
 
+  it("lets a phone unpair itself, and only itself", async () => {
+    const phone = await FakePhone.paired(db, A);
+    const other = await FakePhone.paired(db, A);
+    expect(await phone.unpair()).toEqual({ status: 200, body: { ok: true } });
+    expect((await phone.status()).status).toBe(401);
+    expect((await phone.unpair()).status).toBe(401);
+    expect((await other.status()).status).toBe(200);
+    expect((await listDevices(db, A)).map((d) => d.id)).toEqual([other.deviceId]);
+  });
+
   it("refuses calls without a good token", async () => {
     const call = (h: Record<string, string>) => [
       handlePush(new Request("http://localhost/api/sync/push", { method: "POST", headers: h, body: "{}" }), db),

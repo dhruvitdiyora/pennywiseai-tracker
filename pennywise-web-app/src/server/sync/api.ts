@@ -124,6 +124,14 @@ export async function handleStatus(req: Request, db: Db, now = new Date()): Prom
   return json(await status(db, d));
 }
 
+/** POST (the phone's own token): the phone unpairs itself; its token stops working at once. */
+export async function handleUnpair(req: Request, db: Db, now = new Date()): Promise<Response> {
+  const d = await device(req, db, now);
+  if (d instanceof Response) return d;
+  await revokeDevice(db, d.userId, d.id, now);
+  return json({ ok: true });
+}
+
 // ── The site's own routes (signed in, with the site's header) ──────────────────
 
 const fail = (status: number, error: string) => json({ error }, status);

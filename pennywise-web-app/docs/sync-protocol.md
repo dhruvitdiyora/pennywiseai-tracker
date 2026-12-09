@@ -15,12 +15,13 @@ otherwise. Every answer has `Cache-Control: no-store`.
 4. [Push](#push)
 5. [Pull](#pull)
 6. [Status](#status)
-7. [Conflicts](#conflicts)
-8. [Tables](#tables)
-9. [Ids](#ids)
-10. [Limits](#limits)
-11. [Errors](#errors)
-12. [Worked example](#worked-example)
+7. [Unpair](#unpair)
+8. [Conflicts](#conflicts)
+9. [Tables](#tables)
+10. [Ids](#ids)
+11. [Limits](#limits)
+12. [Errors](#errors)
+13. [Worked example](#worked-example)
 
 ## Model
 
@@ -71,8 +72,8 @@ Failures: a wrong, used or expired code all answer the same `400 code_invalid`. 
 address: `429 rate_limited` with `Retry-After` (seconds). An account with 10 paired phones:
 `409 too_many_devices` (that code is then used up). See [Errors](#errors).
 
-**Unpairing** happens on the site (Settings → Phones → Unpair). From then on the token gets `401` on
-every call. A phone that gets `401` should stop syncing and show "pair again"; pairing again makes a new
+**Unpairing** happens on the site (Settings → Phones → Unpair) or on the phone ([Unpair](#unpair)).
+From then on the token gets `401` on every call. A phone that gets `401` should stop syncing and show "pair again"; pairing again makes a new
 device with a new `deviceId`.
 
 ## Auth
@@ -224,6 +225,17 @@ Authorization: Bearer pws_…
   call (updated at most once a minute).
 - `tables`: rows on the server per table, for the phone's Sync screen. Tables with no rows are missing.
 - `conflicts`: losing versions kept on the server (last 30 days).
+
+## Unpair
+
+```http
+POST /api/sync/unpair
+Authorization: Bearer pws_…
+```
+
+The phone unpairs itself (its own Settings → Sync → Unpair): answer `200 {"ok": true}`, and the token
+gets `401` from then on, exactly as an unpair on the site. No body. A phone should forget its token
+whatever the answer; the site's Settings → Phones still lists the phone if the call never arrived.
 
 ## Conflicts
 

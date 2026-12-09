@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "../db";
-import { RateLimiter, handlePair, handlePull, handlePush, handleStatus } from "./api";
+import { RateLimiter, handlePair, handlePull, handlePush, handleStatus, handleUnpair } from "./api";
 import { createPairCode } from "./devices";
 import { seedRows } from "./seed";
 
@@ -92,6 +92,12 @@ export class FakePhone {
 
   async status(): Promise<Answer> {
     const res = await handleStatus(new Request(`${BASE}/api/sync/status`, { headers: this.headers() }), this.db);
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  }
+
+  /** The phone's own Unpair: its token stops working. */
+  async unpair(): Promise<Answer> {
+    const res = await handleUnpair(new Request(`${BASE}/api/sync/unpair`, { method: "POST", headers: this.headers() }), this.db);
     return { status: res.status, body: (await res.json()) as Record<string, unknown> };
   }
 }
