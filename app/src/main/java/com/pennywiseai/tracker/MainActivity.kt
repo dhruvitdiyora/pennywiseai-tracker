@@ -118,7 +118,7 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var appLockRepository: AppLockRepository
     @Inject lateinit var chatDrafts: com.pennywiseai.tracker.data.manager.ChatDraftInbox
     @Inject lateinit var inAppUpdateManager: com.pennywiseai.tracker.data.manager.InAppUpdateManager
-    @Inject lateinit var webSyncScheduler: com.pennywiseai.tracker.data.sync.WebSyncScheduler
+    @Inject lateinit var webSyncScheduler: com.pennywiseai.tracker.worker.WebSyncScheduler
 
     // Play's update sheet reports "No thanks" here, so only a real decline is remembered.
     private val updateFlow = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {

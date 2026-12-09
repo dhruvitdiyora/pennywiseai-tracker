@@ -58,7 +58,7 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     lateinit var webhookSyncScheduler: WebhookSyncScheduler
 
     @Inject
-    lateinit var webSyncScheduler: com.pennywiseai.tracker.data.sync.WebSyncScheduler
+    lateinit var webSyncScheduler: com.pennywiseai.tracker.worker.WebSyncScheduler
 
     @Inject
     lateinit var cloudBackupSettings: com.pennywiseai.tracker.backup.cloud.CloudBackupSettings

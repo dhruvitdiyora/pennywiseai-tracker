@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.sync.PairResult
 import com.pennywiseai.tracker.data.sync.WebSyncRepository
-import com.pennywiseai.tracker.data.sync.WebSyncScheduler
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,13 +28,12 @@ data class WebSyncFormState(
 @HiltViewModel
 class WebSyncViewModel @Inject constructor(
     private val repository: WebSyncRepository,
-    scheduler: WebSyncScheduler,
 ) : ViewModel() {
     val status: StateFlow<WebSyncStatus> =
         repository.status.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WebSyncStatus())
 
     val running: StateFlow<Boolean> =
-        scheduler.running().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        repository.running().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _form = MutableStateFlow(WebSyncFormState())
     val form: StateFlow<WebSyncFormState> = _form.asStateFlow()

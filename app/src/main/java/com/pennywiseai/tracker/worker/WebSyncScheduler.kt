@@ -1,4 +1,4 @@
-package com.pennywiseai.tracker.data.sync
+package com.pennywiseai.tracker.worker
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
@@ -15,6 +15,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.pennywiseai.tracker.data.database.dao.SyncDao
+import com.pennywiseai.tracker.data.sync.SyncEngine
+import com.pennywiseai.tracker.data.sync.SyncState
+import com.pennywiseai.tracker.data.sync.WebSyncTrigger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,7 +39,7 @@ import javax.inject.Singleton
 class WebSyncScheduler @Inject internal constructor(
     @ApplicationContext private val context: Context,
     private val dao: SyncDao,
-) {
+) : WebSyncTrigger {
     private val work by lazy { WorkManager.getInstance(context) }
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -77,12 +80,12 @@ class WebSyncScheduler @Inject internal constructor(
         if (paired) enqueue(APP_OPEN, SyncEngine.Reason.APP_OPEN, ExistingWorkPolicy.KEEP, 0)
     }
 
-    fun syncNow() = enqueue(NOW, SyncEngine.Reason.MANUAL, ExistingWorkPolicy.REPLACE, 0)
+    override fun syncNow() = enqueue(NOW, SyncEngine.Reason.MANUAL, ExistingWorkPolicy.REPLACE, 0)
 
     /** True while any sync run is running. */
-    fun running(): Flow<Boolean> = work.getWorkInfosByTagFlow(TAG).map { infos -> infos.any { it.state == WorkInfo.State.RUNNING } }
+    override fun running(): Flow<Boolean> = work.getWorkInfosByTagFlow(TAG).map { infos -> infos.any { it.state == WorkInfo.State.RUNNING } }
 
-    fun cancelAll() {
+    override fun cancelAll() {
         listOf(PERIODIC, CHANGES, APP_OPEN, NOW).forEach { work.cancelUniqueWork(it) }
     }
 

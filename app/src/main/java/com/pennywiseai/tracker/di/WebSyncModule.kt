@@ -6,6 +6,8 @@ import com.pennywiseai.tracker.data.sync.KeystoreSyncTokenStore
 import com.pennywiseai.tracker.data.sync.SyncPreferences
 import com.pennywiseai.tracker.data.sync.SyncTokenStore
 import com.pennywiseai.tracker.data.sync.WebSyncRepository
+import com.pennywiseai.tracker.data.sync.WebSyncTrigger
+import com.pennywiseai.tracker.worker.WebSyncScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,6 +21,9 @@ internal abstract class WebSyncModule {
 
     @Binds
     abstract fun preferences(preferences: DataStoreSyncPreferences): SyncPreferences
+
+    @Binds
+    abstract fun trigger(scheduler: WebSyncScheduler): WebSyncTrigger
 
     @Binds
     abstract fun restoreListener(repository: WebSyncRepository): BackupRestoreListener

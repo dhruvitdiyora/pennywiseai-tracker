@@ -17,6 +17,16 @@ import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Starts and stops sync runs; WorkManager's side is WebSyncScheduler, in the worker package. */
+interface WebSyncTrigger {
+    fun syncNow()
+
+    fun cancelAll()
+
+    /** True while a sync run is running. */
+    fun running(): Flow<Boolean>
+}
+
 /** What the Sync screen shows. */
 data class WebSyncStatus(
     val paired: Boolean = false,
@@ -85,7 +95,7 @@ class WebSyncRepository @Inject internal constructor(
     private val database: PennyWiseDatabase,
     private val api: SyncApi,
     private val tokens: SyncTokenStore,
-    private val scheduler: WebSyncScheduler,
+    private val scheduler: WebSyncTrigger,
 ) : BackupRestoreListener {
     private val dao: SyncDao get() = database.syncDao()
 
@@ -160,6 +170,8 @@ class WebSyncRepository @Inject internal constructor(
     }
 
     fun syncNow() = scheduler.syncNow()
+
+    fun running(): Flow<Boolean> = scheduler.running()
 
     // ── backup restore ──
 
