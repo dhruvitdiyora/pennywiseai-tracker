@@ -315,7 +315,7 @@ never renumbers them. So:
 - **One phone is the id authority** for a user. Its local ids are the ids in every row.
 - A second phone that applies pulled rows must keep the rows' `id` values (or map them consistently and map
   every reference the same way). The simplest client keeps the pulled `id`.
-- Rows made on the site (a new transaction or category) carry **no** local `id`. The id-authority phone
+- Rows made on the site (a new transaction, category or [balance row](#balance-rows)) carry **no** local `id`. The id-authority phone
   gives each one an id when it pulls it and pushes the row back with that id, under the same sync id; until
   then the row's references can only point at existing rows. The site shows such a row under
   `-(first 48 bits of its sync id)` (always negative, so never a phone id) and moves it to the phone's id
@@ -371,14 +371,40 @@ site can't edit those until the backup is imported again or a phone has synced.
 | Edit | What is written (as the phone does) |
 |---|---|
 | Transaction category, note, "exclude from analytics" | The transaction with only those fields and `updatedAt` changed (`updateCategoryById`, `updateTransaction`, `setExcludedFromAnalytics`) |
-| Move to trash | A `delete` whose tombstone keeps the row with `isDeleted: true`, the hash prefixed `DELETED_<id>_` and `updatedAt` (`softDeleteTransaction`); the phone applies it as a move to its trash |
-| Restore | An `upsert` of that row with `isDeleted: false`, its hash kept (`undoDeleteTransaction`) |
-| Add a transaction | A manual entry with no `id`: `bankName` "Manual Entry" unless an account is picked, `transactionHash` = MD5 of `MANUAL_<amount>_<merchant>_<date-time as LocalDateTime.toString()>` (`AddTransactionUseCase`), refused if that hash exists |
+| Move to trash | A `delete` whose tombstone keeps the row with `isDeleted: true`, the hash prefixed `DELETED_<id>_` and `updatedAt` (`softDeleteTransaction`); the phone applies it as a move to its trash. Plus its [balance rows](#balance-rows) (`deleteWithBalanceShift`) |
+| Restore | An `upsert` of that row with `isDeleted: false`, its hash kept (`undoDeleteTransaction`). Plus its [balance rows](#balance-rows) (`restoreWithBalanceShift`) |
+| Add a transaction | A manual entry with no `id`: `bankName` "Manual Entry" unless an account is picked, `transactionHash` = MD5 of `MANUAL_<amount>_<merchant>_<date-time as LocalDateTime.toString()>` (`AddTransactionUseCase`), refused if that hash exists. With an account picked, plus its [balance rows](#balance-rows) (`insertTransactionWithBalance`) |
 | Add a category | No `id`, not built in, `displayOrder` 999 (`createCategory`) |
 | Edit a category | Name, colour, kind (a built-in keeps its kind and gets `systemName` pinned). A new name also rewrites, each as its own change, every row naming the old one (`renameReferences`, `RuleRepository.renameCategory`): transactions' `category` and `budgetCategory` (with `updatedAt`), splits, budget allocations (merged into one already named the new name in the same budget), budget month snapshots, merchant mappings, recurring entries, subscriptions and rules. Trashed transactions are renamed in their tombstones, with no new rev |
 | Use a conflict's version | That version, as an edit made now |
 
 Times the site writes (`updatedAt`, `createdAt`) are the browser's local time, as the phone writes its own.
+
+### Balance rows
+
+Adding, trashing and restoring a transaction move account balances on the site exactly as the same action
+does on the phone (`AccountBalanceRepository`; the site's port is `src/server/sync/balances.ts`). The
+`account_balances` rows it writes go in the **same batch** as the transaction, so a phone applies them as
+they are and never shifts a balance for a pulled change itself. A phone's own actions already push their
+balance rows, so nothing is ever shifted twice.
+
+- **SMS-tracked accounts, cards and loans:** a new row, a copy of the account's latest row with `balance`
+  moved by the signed effect (`signedBalanceEffect`, which flips for cards and loans; `transferLegEffect` for a
+  standalone transfer's legs; a paired leg moves only its own account), `sourceType: "TRANSACTION"`,
+  `smsSource: null`, and `transactionId` = the transaction's phone id (null for a delete, and for a row
+  added on the site, which has no id yet).
+- **Manual accounts** (an `OPENING` row, or a legacy latest `MANUAL` row with no SMS history, not a card or
+  loan): if there is no `OPENING` row yet, one is written first from the rows *before* the change
+  (latest balance − the signed sum of its live transactions in its currency, just before the account's
+  first row). Then its newest `MANUAL` row is updated to opening + the signed sum after the change.
+- **No balance row, no account:** nothing is written.
+- New rows have no `id` (like other rows made on the site): the phone numbers them and pushes them back.
+- A row stamped "now" uses the browser's local time, moved past the account's newest row if that is later
+  (the newest row is the balance, and the phone keeps one row per account and time).
+- A transaction in another currency than its SMS-tracked account's moves nothing. (The phone would add
+  the bare number; the site never sums different currencies.)
+- Category, note and "exclude from analytics" edits move no balance, as on the phone. Neither does "Use
+  this version" on a conflict: it writes the version as it was.
 
 ## Limits
 

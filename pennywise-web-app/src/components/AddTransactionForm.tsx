@@ -92,7 +92,7 @@ export function AddTransactionForm({ options }: { options: AddOptions }) {
         <Labelled label="Note (optional)">
           <textarea name="note" maxLength={2000} className={`${inputClass} min-h-20 py-3`} />
         </Labelled>
-        <p className="text-xs text-muted">It shows here at once and reaches your phone at its next sync. Your phone doesn&rsquo;t move account balances for it when it arrives.</p>
+        <p className="text-xs text-muted">It shows here at once and reaches your phone at its next sync. With an account picked, that account&rsquo;s balance moves as it would for an entry made on your phone.</p>
         <p role="alert" className="text-sm text-error empty:hidden">{error}</p>
         <div className="flex flex-wrap justify-end gap-3">
           <Button type="button" tone="plain" disabled={busy} onClick={() => router.back()}>Cancel</Button>

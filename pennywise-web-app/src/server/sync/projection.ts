@@ -35,8 +35,11 @@ const PARENTS = new Set<SyncTable>(["transactions", "tags", "loans", ...DEPENDEN
 export const isStored = (t: SyncTable): t is StoredTable => t in ROW_TYPES;
 const isDependent = (t: StoredTable): t is Dependent => (DEPENDENT as readonly string[]).includes(t);
 
-/** The tables the site adds rows to itself: such a row has no phone `id` until a phone gives it one. */
-export const WEB_MADE = new Set<SyncTable>(["transactions", "categories"]);
+/**
+ * The tables the site adds rows to itself: such a row has no phone `id` until a phone gives it one.
+ * Balance rows are the ones a transaction added, trashed or restored on the site writes (balances.ts).
+ */
+export const WEB_MADE = new Set<SyncTable>(["transactions", "categories", "account_balances"]);
 
 /**
  * The pages' id for a row made on the site that no phone has numbered yet: minus the first 48

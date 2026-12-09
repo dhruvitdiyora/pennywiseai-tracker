@@ -6,6 +6,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { localDateTimeType } from "../import/parse";
 import type { Tx } from "../import/store";
+import { BalanceBook } from "./balances";
 import { lockUserSync } from "./devices";
 import { WEB_MADE, lacksId, webIdOf, webIdPrefix } from "./projection";
 import { type Valid, applyChanges, trashedRow, validate } from "./sync";
@@ -160,21 +161,29 @@ export async function editTransaction(db: Db, userId: string, pageId: number, pa
 /**
  * Moves a transaction to the trash: a delete, as the phone sends for its own trash, whose
  * tombstone keeps the row as `softDeleteTransaction` leaves it (so Trash can list and restore it).
+ * Its account's balance gives the money back, as `deleteWithBalanceShift` does ([BalanceBook]).
  */
 export async function trashTransaction(db: Db, userId: string, pageId: number, local: string, now = new Date()) {
   return webWrite(db, userId, now, async (tx) => {
     const row = await mustFind(tx, userId, "transactions", pageId);
     const data = { ...trashedRow("transactions", row.data)!, updatedAt: local };
-    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "delete", data }], result: undefined };
+    const book = await BalanceBook.load(tx, userId, local);
+    await book.trashed(row.syncId, row.data, data);
+    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "delete", data }, ...book.changes()], result: undefined };
   });
 }
 
-/** Puts a trashed transaction back, as the phone's `undoDeleteTransaction` does: not deleted, its hash kept. */
+/**
+ * Puts a trashed transaction back, as the phone's `undoDeleteTransaction` does: not deleted, its
+ * hash kept; its account's balance takes the money again (`restoreWithBalanceShift`).
+ */
 export async function restoreTransaction(db: Db, userId: string, pageId: number, local: string, now = new Date()) {
   return webWrite(db, userId, now, async (tx) => {
     const row = await mustFind(tx, userId, "transactions", pageId, true);
     const data = { ...row.data, isDeleted: false, updatedAt: local };
-    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "upsert", data }], result: undefined };
+    const book = await BalanceBook.load(tx, userId, local);
+    await book.restored(row.syncId, row.data, data);
+    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "upsert", data }, ...book.changes()], result: undefined };
   });
 }
 
@@ -244,6 +253,7 @@ export async function addOptions(db: Db, userId: string) {
  * Adds a transaction as the phone's Add screen does (AddTransactionUseCase): a manual entry
  * ("Manual Entry" bank unless an account is picked), its hash from amount, merchant and time,
  * and no phone `id`: the phone gives it one on its next pull and sends it back (protocol, Ids).
+ * A picked account's balance moves as `insertTransactionWithBalance` moves it ([BalanceBook]).
  * Returns the id the pages show it under until then.
  */
 export async function addTransaction(db: Db, userId: string, input: NewTransaction, local: string, now = new Date()) {
@@ -286,7 +296,9 @@ export async function addTransaction(db: Db, userId: string, input: NewTransacti
       groupId: null, profileId: null, transferPairId: null, rewardTierId: null, rewardChannel: null, rewardExcluded: null,
       reimbursementStatus: null, reimbursedById: null,
     };
-    return { changes: [{ tbl: "transactions", syncId, op: "upsert", data }], result: { id: webIdOf(syncId) } };
+    const book = await BalanceBook.load(tx, userId, local);
+    await book.added(syncId, data, account ? [account.bankName, account.last4] : null);
+    return { changes: [{ tbl: "transactions", syncId, op: "upsert", data }, ...book.changes()], result: { id: webIdOf(syncId) } };
   });
 }
 
