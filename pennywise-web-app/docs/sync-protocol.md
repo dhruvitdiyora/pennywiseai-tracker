@@ -401,8 +401,8 @@ balance rows, so nothing is ever shifted twice.
 - New rows have no `id` (like other rows made on the site): the phone numbers them and pushes them back.
 - A row stamped "now" uses the browser's local time, moved past the account's newest row if that is later
   (the newest row is the balance, and the phone keeps one row per account and time).
-- A transaction in another currency than its SMS-tracked account's moves nothing. (The phone would add
-  the bare number; the site never sums different currencies.)
+- A transaction in another currency than its account's moves nothing, on the site as on the phone
+  (`movesIn`): the amount isn't converted, and money in different currencies is never summed.
 - Category, note and "exclude from analytics" edits move no balance, as on the phone. Neither does "Use
   this version" on a conflict: it writes the version as it was.
 

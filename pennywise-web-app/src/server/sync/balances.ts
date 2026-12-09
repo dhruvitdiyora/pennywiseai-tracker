@@ -19,14 +19,12 @@ import type { Tx } from "../import/store";
  * - A manual account (an OPENING row, or a legacy latest MANUAL row with no SMS history) is
  *   re-derived: its OPENING row is pinned from the rows before the write, then its single MANUAL
  *   row becomes opening + the signed sum of its live transactions in its currency.
- * - An account with no balance row moves nothing.
+ * - An account with no balance row moves nothing, and neither does a transaction in another
+ *   currency than its account's (`movesIn`: money in different currencies is never summed).
  *
- * Two differences, both on purpose:
- * - A row stamped "now" is put after the account's newest row: the browser's clock can be
- *   behind the phone's, and the newest row is the balance (on both sides, and the phone's
- *   index wants one row per account and time).
- * - A transaction in another currency than its SMS-tracked account's leaves that account alone
- *   (the phone would add the bare number; money in different currencies is never summed here).
+ * One difference, on purpose: a row stamped "now" is put after the account's newest row. The
+ * browser's clock can be behind the phone's, and the newest row is the balance (on both sides,
+ * and the phone's index wants one row per account and time).
  */
 
 type Row = Record<string, unknown>;
@@ -330,7 +328,7 @@ export class BalanceBook {
       .reduce<Balance | null>((m, b) => (!m || b.at < m.at ? b : m), null);
   }
 
-  /** Whether an account's balance and a transaction are in the same money (the account's as its pages show it). */
+  /** AccountBalanceRepository.movesIn: only a transaction in the account's own currency (as its pages show it) moves it. */
   private sameCurrency(latest: Balance, t: Row) {
     const d = latest.data;
     return resolveAccountCurrency(str(d.sourceType), currencyOf(d), str(d.bankName)) === currencyOf(t);
