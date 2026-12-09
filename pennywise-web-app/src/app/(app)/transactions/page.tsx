@@ -55,7 +55,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title="Transactions" sub={`${asOfText(view.base.backupCreated)} · ${count}`}>
+        <Link href="/transactions/trash" className={pill}><Icon name="trash" className="size-4" />Trash</Link>
         <a href={exportHref} className={pill} download><Icon name="download" className="size-4" />Export CSV</a>
+        <Link href="/transactions/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"><Icon name="plus" className="size-4" />Add</Link>
       </PageHeader>
 
       <Card className="mb-4">

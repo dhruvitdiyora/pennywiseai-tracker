@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Icon } from "./icons";
 import { Button, Card, CardHead } from "./ui";
 
 export interface PhoneRow { id: string; name: string; paired: string; lastSeen: string | null }
@@ -45,7 +47,7 @@ function useMinutesLeft(until: string | null, from: number) {
 }
 
 /** Settings → Phones: pair a phone with a short code or QR, and unpair one. */
-export function Phones({ phones }: { phones: PhoneRow[] }) {
+export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflicts?: number }) {
   const router = useRouter();
   const [code, setCode] = useState<Code | null>(null);
   const [madeAt, setMadeAt] = useState(0);
@@ -74,7 +76,13 @@ export function Phones({ phones }: { phones: PhoneRow[] }) {
 
   return (
     <Card className="xl:col-span-2">
-      <CardHead title="Phones" />
+      <CardHead title="Phones">
+        {conflicts > 0 && (
+          <Link href="/settings/conflicts" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]">
+            <Icon name="alert" className="size-4" />{conflicts} {conflicts === 1 ? "conflict" : "conflicts"}
+          </Link>
+        )}
+      </CardHead>
       <p className="-mt-2 mb-4 text-sm text-muted">
         A paired phone sends its changes here and gets the ones made elsewhere. While a phone is paired, backup files can&rsquo;t be imported.
       </p>

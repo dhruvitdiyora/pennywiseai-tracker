@@ -19,6 +19,10 @@ const pages: [string, () => Promise<unknown>][] = [
   ["/accounts/[key]", async () => (await import("./(app)/accounts/[key]/page")).default({ params: Promise.resolve({ key: "A_1" }), searchParams: sp })],
   ["/import", async () => (await import("./(app)/import/page")).default()],
   ["/settings", async () => (await import("./(app)/settings/page")).default()],
+  ["/transactions/new", async () => (await import("./(app)/transactions/new/page")).default()],
+  ["/transactions/trash", async () => (await import("./(app)/transactions/trash/page")).default()],
+  ["/settings/categories", async () => (await import("./(app)/settings/categories/page")).default()],
+  ["/settings/conflicts", async () => (await import("./(app)/settings/conflicts/page")).default()],
   ["/admin", async () => (await import("./(admin)/admin/page")).default()],
   ["/admin layout", async () => (await import("./(admin)/layout")).default({ children: null })],
 ];

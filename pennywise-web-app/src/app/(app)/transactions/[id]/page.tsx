@@ -4,12 +4,14 @@ import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
 import { Money } from "@/components/money";
 import { NoData } from "@/components/states";
+import { TransactionEdit } from "@/components/TransactionEdit";
 import { BackLink, Card, CardHead, PageHeader, Pill } from "@/components/ui";
 import { formatDayTime, signOf, typeName } from "@/components/format";
 import { getDb } from "@/server/db";
 import { loadBase } from "@/server/queries/common";
 import { transactionDetail } from "@/server/queries/transactions";
 import { amountsHidden } from "@/server/privacy";
+import { addOptions } from "@/server/sync/web";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Transaction · PennyWise" };
@@ -30,18 +32,23 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   const { id } = await params;
   await amountsHidden();
   const db = await getDb();
-  const d = /^\d{1,15}$/.test(id) ? await transactionDetail(db, user.id, Number(id)) : null;
+  // A row made on the site that no phone has numbered yet has a negative id (sync/projection.ts, webIdOf).
+  const d = /^-?\d{1,16}$/.test(id) ? await transactionDetail(db, user.id, Number(id)) : null;
   if (!d) {
     if (!(await loadBase(db, user.id))) return (<><PageHeader title="Transaction" /><NoData /></>);
     notFound();
   }
   const t = d.tx;
+  const { categories } = await addOptions(db, user.id);
   const name = d.merchantAlias ?? t.merchantName;
   const note = t.excludedFromAnalytics ? "excluded from analytics" : t.loanId != null ? "part of a loan" : t.lentSharesTotal != null ? "shares lent to others" : null;
   return (
     <>
       <BackLink href="/transactions">Transactions</BackLink>
-      <PageHeader title={name} sub={asOfText(d.base.backupCreated)} />
+      <PageHeader title={name} sub={asOfText(d.base.backupCreated)}>
+        <TransactionEdit tx={{ id: t.sourceId, category: t.category, description: t.description, excludedFromAnalytics: t.excludedFromAnalytics }}
+          categories={categories.map((c) => c.name)} />
+      </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className={`space-y-4 ${d.splits.length > 0 || d.pair.length > 0 ? "xl:col-span-7" : "max-w-3xl xl:col-span-12"}`}>
@@ -59,6 +66,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                 {note && <Pill>{note}</Pill>}
               </div>
             )}
+            {t.sourceId < 0 && <p className="mt-3"><Pill>Added on this site · not on your phone yet</Pill></p>}
           </Card>
 
           <Card>

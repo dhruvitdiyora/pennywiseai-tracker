@@ -7,6 +7,7 @@ import { googleEnabled } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { requireUser } from "@/server/session";
 import { listDevices } from "@/server/sync/devices";
+import { conflictCount } from "@/server/sync/web";
 import { signInMethods } from "@/server/users";
 
 export const metadata = { title: "Settings · PennyWise" };
@@ -29,7 +30,7 @@ function Method({ name, linked, note }: { name: string; linked: boolean; note: s
 export default async function SettingsPage() {
   const user = await requireUser();
   const db = await getDb();
-  const [methods, devices] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id)]);
+  const [methods, devices, conflicts] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id), conflictCount(db, user.id)]);
   const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: day(d.createdAt), lastSeen: d.lastSeenAt ? when(d.lastSeenAt) : null }));
   const google = methods.includes("google");
   return (
@@ -58,7 +59,14 @@ export default async function SettingsPage() {
             )}
           </ul>
         </Card>
-        <Phones phones={phones} />
+        <Phones phones={phones} conflicts={conflicts} />
+        <Card className="xl:col-span-2">
+          <CardHead title="Categories" />
+          <p className="-mt-2 mb-4 text-sm text-muted">Add a category, or change one&rsquo;s name, colour or kind. Your phone gets the change at its next sync.</p>
+          <Link href="/settings/categories" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
+            <Icon name="tag" />Manage categories
+          </Link>
+        </Card>
         <Card className="xl:col-span-2">
           <CardHead title="Delete account" />
           {user.role === "admin" ? (
