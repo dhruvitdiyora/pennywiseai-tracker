@@ -432,3 +432,16 @@ device; Android 13+), and FULL-only `tracked_notification_apps` and
 - **Not backed up:** webhook profiles, logs and cursors (headers can hold
   credentials, and a restore would start posting data), AI relay pairing,
   voice-input language/consent, GPU fallback, widget caches.
+
+## Web sync tables (DB v76)
+
+Web sync's `sync_ids`, `sync_outbox` and `sync_state` tables (and the outbox
+triggers on the synced tables) are **device-local and never in a backup**: they
+hold this phone's sync ids, its unsent changes, the pull cursor and the server's
+address. The device token lives outside the database, sealed with the Keystore.
+None of them is a `DatabaseSnapshot` field, so `BackupSchemaGuardTest` is
+unaffected. A restore on a paired phone mutes the triggers while it writes, then
+forgets the sync ids and outbox and asks for a full resync, which matches the
+restored rows with the server's again by local key (`BackupRestoreListener`).
+Synced rows travel in exactly this file's JSON shape (`backupJson` and the
+entities' serializers), see `pennywise-web-app/docs/sync-protocol.md`.

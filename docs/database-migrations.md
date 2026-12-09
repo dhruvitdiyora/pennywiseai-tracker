@@ -88,12 +88,13 @@ ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -P
 
 ## Fork: versions above upstream
 
-This fork's schema sits above upstream's: upstream is 74 here, the fork is 75.
+This fork's schema sits above upstream's: upstream is 74 here, the fork is 76.
 
 | From | Step |
 |---|---|
 | 71→72, 72→73, 73→74 | upstream's, with upstream's exported 72/73/74.json |
 | 74→75 | `forkSchema`: `forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions` |
+| 75→76 | `forkSync`: web sync's `sync_ids` / `sync_outbox` / `sync_state` and the outbox triggers (`data/sync/SyncSchema.kt`); a fresh install runs it from the create callback |
 
 The fork's old 72 and 73 used the same numbers as upstream's for other tables, so a
 database at 72 or 73 may be either. `MIGRATION_73_74` runs `healForkUpstreamSteps`
@@ -103,6 +104,10 @@ there through upstream's 72→73 auto-migration; a fork 73 arrives directly. Ups
 73→74 body then rebases manual openings with the same balance sum the fork uses, so
 shown balances don't move. 74→75 is guarded throughout (`IF NOT EXISTS`, `hasColumn`),
 so a fork 73 that already holds the fork tables takes it safely.
+
+The split branch also wants 76: whichever of the two merges second moves its step to
+77, keeping its helper unchanged. `SyncSchemaTest` checks 75→76 against a fresh install
+(tables, indices and all 120 triggers, byte for byte).
 
 `ForkUpgradeTest` opens upstream 71, 72, 73 and 74, fork 72 and 73 and a fresh install
 with the real migrations, checks the rows are kept, and compares the result with
