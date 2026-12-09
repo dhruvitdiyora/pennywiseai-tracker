@@ -12,7 +12,7 @@ const items: [string, string, IconName][] = [
 const current = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 /** A floating dock along the bottom on phones (the app's NavDock), a glass rail on the left from `lg` up. */
-export function Nav({ hidden }: { hidden: boolean }) {
+export function Nav({ hidden, admin }: { hidden: boolean; admin: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="glass fixed inset-x-3 bottom-3 z-20 flex justify-around gap-1 rounded-[28px] p-1.5 shadow-lg shadow-black/10 lg:inset-y-4 lg:right-auto lg:left-4 lg:w-60 lg:flex-col lg:justify-start lg:p-3 lg:shadow-none">
@@ -28,6 +28,8 @@ export function Nav({ hidden }: { hidden: boolean }) {
         </Link>
       ))}
       <div className="hidden lg:mt-auto lg:flex lg:flex-col lg:gap-1">
+        {admin && <SideLink href="/admin" icon="shield" current={current(path, "/admin")}>Admin</SideLink>}
+        <SideLink href="/settings" icon="settings" current={current(path, "/settings")}>Settings</SideLink>
         <HideAmounts hidden={hidden} wide />
         <SignOut wide />
       </div>
@@ -37,6 +39,24 @@ export function Nav({ hidden }: { hidden: boolean }) {
 
 const sideButton = "flex min-h-11 cursor-pointer items-center gap-3 rounded-[22px] px-4 text-left text-[15px] text-muted hover:text-text";
 const roundButton = "glass grid size-11 cursor-pointer place-items-center rounded-full text-muted hover:text-text";
+
+function SideLink({ href, icon, current, children }: { href: string; icon: IconName; current: boolean; children: string }) {
+  return (
+    <Link href={href} aria-current={current ? "page" : undefined}
+      className={`${sideButton} aria-[current=page]:bg-[color-mix(in_srgb,var(--primary)_18%,transparent)] aria-[current=page]:font-semibold aria-[current=page]:text-text`}>
+      <Icon name={icon} />{children}
+    </Link>
+  );
+}
+
+/** Settings, as a round button in the phone's top bar. */
+export function SettingsButton() {
+  return (
+    <Link href="/settings" aria-label="Settings" title="Settings" className={roundButton}>
+      <Icon name="settings" />
+    </Link>
+  );
+}
 
 /** Masks every amount ("••••"), like the app's eye button. Kept in a cookie for a year. */
 export function HideAmounts({ hidden, wide = false }: { hidden: boolean; wide?: boolean }) {
