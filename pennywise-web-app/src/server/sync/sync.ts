@@ -5,7 +5,7 @@ import * as s from "../db/schema";
 import { keptPreferences } from "../import/parse";
 import type { Tx } from "../import/store";
 import { type Device, lockUserSync } from "./devices";
-import { type Applied, type PushMeta, isStored, parseRow, project } from "./projection";
+import { type Applied, type PushMeta, isStored, parseRow, project, withWebId } from "./projection";
 import { MAX_ROW_BYTES, type SyncTable, cleanRow, isSyncTable, rowBytes, syncIdOf } from "./tables";
 
 /** Limits (docs/sync-protocol.md, "Limits"). */
@@ -27,9 +27,14 @@ export interface Result { syncId: unknown; status: Status; reason?: Reason }
 export interface PushAnswer { rev: number; results: Result[] }
 
 /** A change as stored, or the reason it can't be. */
-interface Valid { tbl: SyncTable; syncId: string; deleted: boolean; changedAt: number; data: Row | null }
+export interface Valid { tbl: SyncTable; syncId: string; deleted: boolean; changedAt: number; data: Row | null }
 
-function validate(c: unknown, now: number): Valid | Reason {
+/**
+ * Checks one change. [web]: a change the site makes itself, whose rows of the tables the site
+ * adds to may lack the phone's `id` (protocol, Ids), and whose delete of a transaction may carry
+ * the trashed row its tombstone keeps.
+ */
+export function validate(c: unknown, now: number, web = false): Valid | Reason {
   const o = (typeof c === "object" && c !== null ? c : {}) as Row;
   if (!isSyncTable(o.tbl)) return "unknown_table";
   const syncId = syncIdOf(o.syncId);
@@ -38,14 +43,15 @@ function validate(c: unknown, now: number): Valid | Reason {
   if (typeof o.changedAt !== "number" || !Number.isSafeInteger(o.changedAt) || o.changedAt < 0 || o.changedAt > MAX_CHANGED_AT) return "bad_changed_at";
   // A clock ahead of ours would win every later change: it counts as now.
   const changedAt = Math.min(o.changedAt, now);
-  if (o.op === "delete") return { tbl: o.tbl, syncId, deleted: true, changedAt, data: null };
+  const kept = web && o.op === "delete" && o.tbl === "transactions" && o.data != null;
+  if (o.op === "delete" && !kept) return { tbl: o.tbl, syncId, deleted: true, changedAt, data: null };
   if (o.data === undefined || o.data === null) return "missing_data";
   let data = cleanRow(o.data);
   if (!data) return "invalid_row";
   if (rowBytes(data) > MAX_ROW_BYTES) return "too_large";
   if (o.tbl === "preferences") data = keptPreferences(data);
-  else if (isStored(o.tbl) && !parseRow(o.tbl, data)) return "invalid_row";
-  return { tbl: o.tbl, syncId, deleted: false, changedAt, data };
+  else if (isStored(o.tbl) && !parseRow(o.tbl, web ? withWebId(o.tbl, syncId, data) : data)) return "invalid_row";
+  return { tbl: o.tbl, syncId, deleted: o.op === "delete", changedAt, data };
 }
 
 /** Whether [a] wins over [b]: the later change, and on a tie the larger device id (the web's null is smallest). */
@@ -66,10 +72,111 @@ type Held = { deleted: boolean; data: Row | null; changedAt: number; deviceId: s
 const userRev = async (tx: Tx | Db, userId: string) =>
   ((await tx.select({ rev: max(s.syncRows.rev) }).from(s.syncRows).where(eq(s.syncRows.userId, userId)))[0]?.rev ?? 0) as number;
 
+/** Who is writing: a device, or the site itself (`deviceId` null) for an edit made on the web. */
+export interface Writer {
+  deviceId: string | null;
+  /** The highest rev this writer has seen: a newer version from someone else that it overwrites is logged. */
+  lastPullRev: number;
+  /**
+   * An edit made on the site. It was made from the version just read under the lock, so it
+   * always wins (its `changedAt` moves past the held one if need be) and overwrites nothing unseen.
+   */
+  web?: boolean;
+}
+
 /**
- * Applies a device's batch of changes: each one, last write wins (by `changedAt`, ties by device
- * id); the version that loses goes to `sync_conflicts`. A batch already seen gets its first answer
- * again and writes nothing.
+ * What a deleted transaction's tombstone keeps: its last version, marked the way the phone's
+ * trash marks it (`isDeleted`, and the hash prefixed as `softDeleteTransaction` does), so the site
+ * can list it in Trash and put it back. Other tables' tombstones keep nothing.
+ */
+export function trashedRow(tbl: SyncTable, last: Row | null): Row | null {
+  if (tbl !== "transactions" || !last) return null;
+  if (last.isDeleted === true) return last;
+  const hash = typeof last.transactionHash === "string" ? last.transactionHash : "";
+  return { ...last, isDeleted: true, transactionHash: typeof last.id === "number" ? `DELETED_${last.id}_${hash}` : hash };
+}
+
+/**
+ * Applies checked changes for one user, inside the caller's transaction and under the user's
+ * sync lock: each one, last write wins (by `changedAt`, ties by device id); the version that
+ * loses goes to `sync_conflicts`. Then the pages' tables are brought up to date. A device's push
+ * and the site's own edits both write through here. [ids] are the sync ids as sent, for the results.
+ */
+export async function applyChanges(
+  tx: Tx, userId: string, writer: Writer, checked: (Valid | Reason)[], ids: unknown[], meta: PushMeta, now: Date,
+): Promise<Result[]> {
+  const valid = checked.filter((c): c is Valid => typeof c !== "string");
+  const held = new Map<string, Held>();
+  const keyOf = (tbl: string, syncId: string) => `${tbl}\u0000${syncId}`;
+  for (const tbl of new Set(valid.map((v) => v.tbl))) {
+    const wanted = [...new Set(valid.filter((v) => v.tbl === tbl).map((v) => v.syncId))];
+    for (let i = 0; i < wanted.length; i += 1000) {
+      const rows = await tx.select().from(s.syncRows)
+        .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, tbl), inArray(s.syncRows.syncId, wanted.slice(i, i + 1000))));
+      for (const r of rows) held.set(keyOf(r.tbl, r.syncId), r);
+    }
+  }
+
+  // Work out each row's final state in memory, in the batch's order, then write once per row.
+  const results: Result[] = [];
+  const writes = new Map<string, Valid & { bumpRev: boolean }>();
+  const lost: (typeof s.syncConflicts.$inferInsert)[] = [];
+  const firstBefore = new Map<string, Row | null>();
+  checked.forEach((checkedChange, i) => {
+    if (typeof checkedChange === "string") return results.push({ syncId: ids[i], status: "rejected", reason: checkedChange });
+    const key = keyOf(checkedChange.tbl, checkedChange.syncId);
+    const was = held.get(key);
+    let c = checkedChange;
+    if (writer.web && was && c.changedAt <= was.changedAt) c = { ...c, changedAt: was.changedAt + 1 };
+    if (c.deleted && !c.data) c = { ...c, data: trashedRow(c.tbl, was?.data ?? null) };
+    const incoming = { ...c, deviceId: writer.deviceId };
+    if (was && !wins(incoming, was)) {
+      lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: c.data, deleted: c.deleted, changedAt: c.changedAt, deviceId: writer.deviceId, lostAt: now });
+      return results.push({ syncId: c.syncId, status: "stale" });
+    }
+    const same = !!was && sameContent(was, c);
+    // The other version is lost if someone else wrote it and this writer hadn't seen it yet.
+    if (!writer.web && was && !same && was.deviceId !== writer.deviceId && was.rev > writer.lastPullRev && !(was.changedAt === 0 && was.deviceId === null)) {
+      lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: was.data, deleted: was.deleted, changedAt: was.changedAt, deviceId: was.deviceId, lostAt: now });
+    }
+    if (!firstBefore.has(key)) firstBefore.set(key, was && !was.deleted ? was.data : null);
+    const prev = writes.get(key);
+    writes.set(key, { ...c, bumpRev: (prev?.bumpRev ?? false) || !same });
+    held.set(key, { deleted: c.deleted, data: c.data, changedAt: c.changedAt, deviceId: writer.deviceId, rev: same && was ? was.rev : Number.MAX_SAFE_INTEGER });
+    return results.push({ syncId: c.syncId, status: "applied" });
+  });
+
+  const rows = [...writes.values()];
+  const bumped = rows.filter((w) => w.bumpRev);
+  // Same content as stored: only who and when change, so other devices have nothing new to pull.
+  for (const w of rows.filter((r) => !r.bumpRev)) {
+    await tx.update(s.syncRows).set({ changedAt: w.changedAt, deviceId: writer.deviceId })
+      .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, w.tbl), eq(s.syncRows.syncId, w.syncId)));
+  }
+  for (let i = 0; i < bumped.length; i += 500) {
+    await tx.insert(s.syncRows).values(bumped.slice(i, i + 500).map((w) => ({
+      userId, tbl: w.tbl, syncId: w.syncId, data: w.data, deleted: w.deleted, changedAt: w.changedAt, deviceId: writer.deviceId,
+      rev: sql`nextval('sync_rev')`,
+    }))).onConflictDoUpdate({
+      target: [s.syncRows.userId, s.syncRows.tbl, s.syncRows.syncId],
+      set: { data: sql`excluded.data`, deleted: sql`excluded.deleted`, changedAt: sql`excluded.changed_at`, deviceId: sql`excluded.device_id`, rev: sql`excluded.rev` },
+    });
+  }
+  if (lost.length) for (let i = 0; i < lost.length; i += 500) await tx.insert(s.syncConflicts).values(lost.slice(i, i + 500));
+
+  const applied: Applied[] = bumped.map((w) => ({
+    tbl: w.tbl, syncId: w.syncId, before: firstBefore.get(keyOf(w.tbl, w.syncId)) ?? null, after: w.deleted ? null : w.data,
+  }));
+  const [info] = await tx.select({ userId: s.importInfo.userId }).from(s.importInfo).where(eq(s.importInfo.userId, userId)).limit(1);
+  if (applied.length || !info) await project(tx, userId, applied, meta, now);
+  // Housekeeping for this user.
+  await tx.delete(s.syncConflicts).where(and(eq(s.syncConflicts.userId, userId), lt(s.syncConflicts.lostAt, new Date(now.getTime() - CONFLICT_DAYS * DAY))));
+  return results;
+}
+
+/**
+ * Applies a device's batch of changes through [applyChanges]. A batch already seen gets its
+ * first answer again and writes nothing.
  */
 export async function push(db: Db, device: Device, batchId: string, changes: unknown[], meta: PushMeta, now = new Date()): Promise<PushAnswer> {
   const userId = device.userId;
@@ -80,74 +187,13 @@ export async function push(db: Db, device: Device, batchId: string, changes: unk
     if (seen) return seen.response as PushAnswer;
 
     const checked = changes.map((c) => validate(c, now.getTime()));
-    const valid = checked.filter((c): c is Valid => typeof c !== "string");
-    const held = new Map<string, Held>();
-    const keyOf = (tbl: string, syncId: string) => `${tbl}\u0000${syncId}`;
-    for (const tbl of new Set(valid.map((v) => v.tbl))) {
-      const ids = [...new Set(valid.filter((v) => v.tbl === tbl).map((v) => v.syncId))];
-      for (let i = 0; i < ids.length; i += 1000) {
-        const rows = await tx.select().from(s.syncRows)
-          .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, tbl), inArray(s.syncRows.syncId, ids.slice(i, i + 1000))));
-        for (const r of rows) held.set(keyOf(r.tbl, r.syncId), r);
-      }
-    }
-
-    // Work out each row's final state in memory, in the batch's order, then write once per row.
-    const results: Result[] = [];
-    const writes = new Map<string, Valid & { bumpRev: boolean }>();
-    const lost: (typeof s.syncConflicts.$inferInsert)[] = [];
-    const firstBefore = new Map<string, Row | null>();
-    const me = { deviceId: device.id };
-    checked.forEach((c, i) => {
-      const syncId = (changes[i] as Row | null)?.syncId;
-      if (typeof c === "string") return results.push({ syncId, status: "rejected", reason: c });
-      const key = keyOf(c.tbl, c.syncId);
-      const was = held.get(key);
-      const incoming = { ...c, deviceId: device.id };
-      if (was && !wins(incoming, was)) {
-        lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: c.data, deleted: c.deleted, changedAt: c.changedAt, deviceId: device.id, lostAt: now });
-        return results.push({ syncId: c.syncId, status: "stale" });
-      }
-      const same = !!was && sameContent(was, c);
-      // The other version is lost if someone else wrote it and this device hadn't pulled it yet.
-      if (was && !same && was.deviceId !== me.deviceId && was.rev > device.lastPullRev && !(was.changedAt === 0 && was.deviceId === null)) {
-        lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: was.data, deleted: was.deleted, changedAt: was.changedAt, deviceId: was.deviceId, lostAt: now });
-      }
-      if (!firstBefore.has(key)) firstBefore.set(key, was && !was.deleted ? was.data : null);
-      const prev = writes.get(key);
-      writes.set(key, { ...c, bumpRev: (prev?.bumpRev ?? false) || !same });
-      held.set(key, { deleted: c.deleted, data: c.data, changedAt: c.changedAt, deviceId: device.id, rev: same && was ? was.rev : Number.MAX_SAFE_INTEGER });
-      return results.push({ syncId: c.syncId, status: "applied" });
-    });
-
-    const rows = [...writes.values()];
-    const bumped = rows.filter((w) => w.bumpRev);
-    // Same content as stored: only who and when change, so other devices have nothing new to pull.
-    for (const w of rows.filter((r) => !r.bumpRev)) {
-      await tx.update(s.syncRows).set({ changedAt: w.changedAt, deviceId: device.id })
-        .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, w.tbl), eq(s.syncRows.syncId, w.syncId)));
-    }
-    for (let i = 0; i < bumped.length; i += 500) {
-      await tx.insert(s.syncRows).values(bumped.slice(i, i + 500).map((w) => ({
-        userId, tbl: w.tbl, syncId: w.syncId, data: w.data, deleted: w.deleted, changedAt: w.changedAt, deviceId: device.id,
-        rev: sql`nextval('sync_rev')`,
-      }))).onConflictDoUpdate({
-        target: [s.syncRows.userId, s.syncRows.tbl, s.syncRows.syncId],
-        set: { data: sql`excluded.data`, deleted: sql`excluded.deleted`, changedAt: sql`excluded.changed_at`, deviceId: sql`excluded.device_id`, rev: sql`excluded.rev` },
-      });
-    }
-    if (lost.length) for (let i = 0; i < lost.length; i += 500) await tx.insert(s.syncConflicts).values(lost.slice(i, i + 500));
-
-    const applied: Applied[] = bumped.map((w) => ({ tbl: w.tbl, before: firstBefore.get(keyOf(w.tbl, w.syncId)) ?? null, after: w.deleted ? null : w.data }));
-    const [info] = await tx.select({ userId: s.importInfo.userId }).from(s.importInfo).where(eq(s.importInfo.userId, userId)).limit(1);
-    if (applied.length || !info) await project(tx, userId, applied, meta, now);
+    const ids = changes.map((c) => (c as Row | null)?.syncId);
+    const results = await applyChanges(tx, userId, { deviceId: device.id, lastPullRev: device.lastPullRev }, checked, ids, meta, now);
 
     const rev = await userRev(tx, userId);
     const answer: PushAnswer = { rev, results };
     await tx.insert(s.syncBatches).values({ deviceId: device.id, batchId, response: answer, createdAt: now });
     await tx.update(s.syncDevices).set({ lastPushRev: rev }).where(eq(s.syncDevices.id, device.id));
-    // Housekeeping for this user and device.
-    await tx.delete(s.syncConflicts).where(and(eq(s.syncConflicts.userId, userId), lt(s.syncConflicts.lostAt, new Date(now.getTime() - CONFLICT_DAYS * DAY))));
     await tx.delete(s.syncBatches).where(and(eq(s.syncBatches.deviceId, device.id), lt(s.syncBatches.createdAt, new Date(now.getTime() - BATCH_DAYS * DAY))));
     return answer;
   });
@@ -182,7 +228,7 @@ export async function pull(db: Db, device: Device, since: number, limit: number,
       bytes += r.bytes;
       out.push({
         tbl: r.tbl, syncId: r.syncId, op: r.deleted ? "delete" : "upsert", changedAt: r.changedAt,
-        ...(r.deleted || !r.data ? {} : { data: r.data }), rev: r.rev, deviceId: r.deviceId,
+        ...(r.data ? { data: r.data } : {}), rev: r.rev, deviceId: r.deviceId,
       });
     }
     const hasMore = out.length < rows.length;

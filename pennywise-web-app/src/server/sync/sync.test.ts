@@ -277,7 +277,11 @@ describe("push", () => {
     const id = randomUUID();
     await phone.push([up("transactions", id, T0, tx(1))]);
     expect(results((await phone.push([del("transactions", id, T0 + 10)])).body)[0]!.status).toBe("applied");
-    expect(await row(db, A, "transactions", id)).toMatchObject({ deleted: true, data: null, changedAt: T0 + 10 });
+    expect(await row(db, A, "transactions", id)).toMatchObject({ deleted: true, data: { ...tx(1), isDeleted: true, transactionHash: "DELETED_1_h1" }, changedAt: T0 + 10 });
+    // Other tables' tombstones keep nothing.
+    const cat = randomUUID();
+    await phone.push([up("categories", cat, T0, { id: 3, name: "Food", color: "#4caf50" }), del("categories", cat, T0 + 1)]);
+    expect(await row(db, A, "categories", cat)).toMatchObject({ deleted: true, data: null });
     // An older upsert can't bring it back; a newer one can.
     expect(results((await phone.push([up("transactions", id, T0 + 5, tx(1))])).body)[0]!.status).toBe("stale");
     expect(results((await phone.push([up("transactions", id, T0 + 20, tx(1))])).body)[0]!.status).toBe("applied");
@@ -375,7 +379,9 @@ describe("pull", () => {
     await phone.push([up("transactions", ids[3]!, T0 + 1, tx(3, { amount: "1" })), del("transactions", ids[4]!, T0 + 1)]);
     const next = await other.pullOnce();
     const changes = (next.body.changes as { op: string; syncId: string; data?: { amount: string }; deviceId: string; rev: number }[]);
-    expect(changes.map((c) => [c.op, c.syncId, c.data?.amount, c.deviceId])).toEqual([["upsert", ids[3], "1", phone.deviceId], ["delete", ids[4], undefined, phone.deviceId]]);
+    expect(changes.map((c) => [c.op, c.syncId, c.data?.amount, c.deviceId])).toEqual([["upsert", ids[3], "1", phone.deviceId], ["delete", ids[4], "12.50", phone.deviceId]]);
+    // A transaction's delete keeps its row, marked as the phone's trash marks it (the site's Trash lists it).
+    expect((changes[1] as unknown as { data: Record<string, unknown> }).data).toMatchObject({ id: 4, isDeleted: true, transactionHash: "DELETED_4_h4" });
     expect(changes[0]!.rev).toBeLessThan(changes[1]!.rev);
     // includeOwn gives a phone everything again, e.g. after it lost its data.
     expect(((await phone.pullOnce(1000, true, 0)).body.changes as unknown[]).length).toBe(25);

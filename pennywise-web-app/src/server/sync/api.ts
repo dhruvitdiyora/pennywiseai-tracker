@@ -134,8 +134,8 @@ export async function handleUnpair(req: Request, db: Db, now = new Date()): Prom
 
 // ── The site's own routes (signed in, with the site's header) ──────────────────
 
-const fail = (status: number, error: string) => json({ error }, status);
-function guard(req: Request, user: SignedIn | null): Response | null {
+export const fail = (status: number, error: string) => json({ error }, status);
+export function guard(req: Request, user: SignedIn | null): Response | null {
   if (!user) return fail(401, "Sign in first.");
   if (req.headers.get("x-pennywise") !== "1") return fail(403, "Not allowed.");
   return null;

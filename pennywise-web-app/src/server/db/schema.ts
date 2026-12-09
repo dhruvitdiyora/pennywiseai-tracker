@@ -316,12 +316,12 @@ export const syncRows = pgTable(
     /** The phone's table name, e.g. "transactions" (sync/tables.ts). */
     tbl: text().notNull(),
     syncId: uuid("sync_id").notNull(),
-    /** The row as the backup writes it (its local `id` included); null once deleted. */
+    /** The row as the backup writes it (its local `id` included). Null once deleted, except a transaction's (sync.ts, trashedRow). */
     data: jsonb().$type<Record<string, unknown>>(),
     deleted: boolean().notNull().default(false),
     /** When the change was made on its device, in ms since 1970 (UTC). 0 for rows seeded from an import. */
     changedAt: bigint("changed_at", { mode: "number" }).notNull(),
-    /** The device that made it; null for an import (or, later, the web). */
+    /** The device that made it; null for an import or an edit made on the site. */
     deviceId: text("device_id"),
     rev: bigint({ mode: "number" }).notNull(),
   },

@@ -35,6 +35,35 @@ const PARENTS = new Set<SyncTable>(["transactions", "tags", "loans", ...DEPENDEN
 export const isStored = (t: SyncTable): t is StoredTable => t in ROW_TYPES;
 const isDependent = (t: StoredTable): t is Dependent => (DEPENDENT as readonly string[]).includes(t);
 
+/** The tables the site adds rows to itself: such a row has no phone `id` until a phone gives it one. */
+export const WEB_MADE = new Set<SyncTable>(["transactions", "categories"]);
+
+/**
+ * The pages' id for a row made on the site that no phone has numbered yet: minus the first 48
+ * bits of its sync id. Phone ids are always positive, so the two never meet, and the sync id can
+ * be found again from it ([webIdPrefix]). Once a phone pushes the row back with its own id, the
+ * row moves to that id (the old key is removed), so it is never shown twice.
+ */
+export function webIdOf(syncId: string): number {
+  return -(Number.parseInt(syncId.slice(0, 8) + syncId.slice(9, 13), 16) || 1);
+}
+
+/** The start of the sync id a [webIdOf] id came from ("xxxxxxxx-xxxx"), or null when [id] isn't one. */
+export function webIdPrefix(id: number): string | null {
+  if (!Number.isSafeInteger(id) || id >= 0 || -id >= 2 ** 48) return null;
+  const hex = (-id).toString(16).padStart(12, "0");
+  return `${hex.slice(0, 8)}-${hex.slice(8)}`;
+}
+
+/** A row made on the site with no phone id yet. */
+export const lacksId = (data: Row) => data.id === undefined || data.id === null || data.id === 0;
+
+/** [data] with the pages' id ([webIdOf]) when it is a site-made row with no phone id yet. */
+export function withWebId(tbl: SyncTable, syncId: string, data: Row | null): Row | null {
+  if (!data || !WEB_MADE.has(tbl) || !lacksId(data)) return data;
+  return { ...data, id: webIdOf(syncId) };
+}
+
 /** The row as the import stores it, or null when it doesn't pass the import's row type. */
 export function parseRow(tbl: StoredTable, data: Row | null): Row | null {
   if (!data) return null;
@@ -49,7 +78,7 @@ function columns(parsed: Row): Row {
 }
 
 /** One applied change, with the row's data before and after (null = absent or deleted). */
-export interface Applied { tbl: SyncTable; before: Row | null; after: Row | null }
+export interface Applied { tbl: SyncTable; syncId: string; before: Row | null; after: Row | null }
 
 export interface PushMeta { clientTime?: unknown; appVersion?: unknown; databaseVersion?: unknown }
 
@@ -109,13 +138,13 @@ async function rebuildDependents(tx: Tx, userId: string) {
 export async function project(tx: Tx, userId: string, applied: Applied[], meta: PushMeta, now: Date) {
   let dependents = false;
   let prefs: { data: Row | null } | null = null;
-  for (const { tbl, before, after } of applied) {
+  for (const { tbl, syncId, before, after } of applied) {
     if (tbl === "preferences") { prefs = { data: after }; continue; }
     if (!isStored(tbl)) continue;
     if (PARENTS.has(tbl)) dependents = true;
     if (isDependent(tbl)) continue;
-    const old = parseRow(tbl, before);
-    const next = parseRow(tbl, after);
+    const old = parseRow(tbl, withWebId(tbl, syncId, before));
+    const next = parseRow(tbl, withWebId(tbl, syncId, after));
     if (old && !(next && sameKey(tbl, old, next))) await remove(tx, userId, tbl, old);
     if (next) await upsert(tx, userId, tbl, next);
   }

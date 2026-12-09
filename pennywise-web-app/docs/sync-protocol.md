@@ -19,9 +19,10 @@ otherwise. Every answer has `Cache-Control: no-store`.
 8. [Conflicts](#conflicts)
 9. [Tables](#tables)
 10. [Ids](#ids)
-11. [Limits](#limits)
-12. [Errors](#errors)
-13. [Worked example](#worked-example)
+11. [Edits made on the site](#edits-made-on-the-site)
+12. [Limits](#limits)
+13. [Errors](#errors)
+14. [Worked example](#worked-example)
 
 ## Model
 
@@ -32,8 +33,10 @@ otherwise. Every answer has `Cache-Control: no-store`.
   `(user, table, syncId)`. Sync ids are lower case; the server lower-cases what it receives.
 - Every write on the server takes the next value of one server-wide counter, the **rev** (an integer,
   starting at 1, only growing). A device pulls "everything after rev N".
-- A delete is kept as a **tombstone** (a row with `op: "delete"` and no data), so it reaches every device
-  and a late, older upsert can't bring the row back.
+- A delete is kept as a **tombstone** (a row with `op: "delete"`), so it reaches every device and a late,
+  older upsert can't bring the row back. A transaction's tombstone keeps its last version, marked as the
+  phone's trash marks it (`isDeleted: true`, `transactionHash` prefixed `DELETED_<id>_`), so the site can
+  list it in Trash and put it back; other tables' tombstones hold no data.
 - Within one user, revs are committed in order: a pull never skips a rev that commits later. (Every write
   to a user's rows, pushes and imports alike, takes that user's lock.) Revs of different users interleave;
   a device only ever sees its own user's.
@@ -187,8 +190,10 @@ Answer `200`:
 
 - Changes come in rev order, each row once, at its latest version (a row edited three times since
   `since` comes once).
-- `deviceId` is the device that made the change; `null` for a row from a backup import (and, later, from
-  the web).
+- `deviceId` is the device that made the change; `null` for a row from a backup import or an edit made on
+  the site ([Edits made on the site](#edits-made-on-the-site)).
+- A `delete` of a transaction carries `data`: the trashed row its tombstone keeps (see [Model](#model)).
+  Other deletes have none. A phone applying a delete can ignore it.
 - **Own changes are left out** by default: the phone already has them. `nextSince` still moves past them.
   Use `includeOwn=1` with `since=0` to rebuild a phone from the server (e.g. after a reinstall that kept
   the token).
@@ -252,8 +257,9 @@ when it lost), so nothing is lost silently:
   (its rev is above the device's last `since`) logs that overwritten version — unless the two hold the
   same content, or the overwritten version is an import's seed row.
 
-There is no merge of fields: the whole row wins or loses. The site doesn't show conflicts yet (phase 4
-may).
+There is no merge of fields: the whole row wins or loses. The site lists the log on **Settings → Phones →
+Conflicts**, where a losing version can be used (it is written again as an edit made on the site) or
+dismissed. An edit made on the site never logs the version it replaces: it was made from that version.
 
 ## Tables
 
@@ -309,9 +315,11 @@ never renumbers them. So:
 - **One phone is the id authority** for a user. Its local ids are the ids in every row.
 - A second phone that applies pulled rows must keep the rows' `id` values (or map them consistently and map
   every reference the same way). The simplest client keeps the pulled `id`.
-- Rows made on the web (phase 4) will carry **no** local `id`. The id-authority phone gives each one an id
-  when it pulls it and pushes the row back with that id; until then the row's references can only point at
-  existing rows.
+- Rows made on the site (a new transaction or category) carry **no** local `id`. The id-authority phone
+  gives each one an id when it pulls it and pushes the row back with that id, under the same sync id; until
+  then the row's references can only point at existing rows. The site shows such a row under
+  `-(first 48 bits of its sync id)` (always negative, so never a phone id) and moves it to the phone's id
+  when that arrives, so it is never listed twice.
 
 **Sync ids for existing rows.** When sync is first set up on a phone, rows that already exist get the sync
 id
@@ -347,6 +355,28 @@ copies, and any change from the phone wins.
    cost no new rev.
 4. Rows pulled in step 3 that the phone doesn't have came from an older import (or another phone). If this
    phone should be the truth, push a `delete` for each (with `changedAt` = now); otherwise insert them.
+
+## Edits made on the site
+
+A signed-in user can change some data on the site itself (routes under `/api/edits/`, signed in and with
+the `x-pennywise: 1` header). Each edit, under the user's lock, reads the rows it changes from the stored
+rows, changes them the way the phone's own code would, checks them with the same row checks as a push, and
+writes them as a push does, with `deviceId: null` and `changedAt` = the server's time (moved past the held
+row's if that one is later). A paired phone gets them on its next pull; with no phone paired they wait for
+the next pairing's full sync. Rows from an import made before sync existed aren't in the stored rows; the
+site can't edit those until the backup is imported again or a phone has synced.
+
+| Edit | What is written (as the phone does) |
+|---|---|
+| Transaction category, note, "exclude from analytics" | The transaction with only those fields and `updatedAt` changed (`updateCategoryById`, `updateTransaction`, `setExcludedFromAnalytics`) |
+| Move to trash | A `delete` whose tombstone keeps the row with `isDeleted: true`, the hash prefixed `DELETED_<id>_` and `updatedAt` (`softDeleteTransaction`); the phone applies it as a move to its trash |
+| Restore | An `upsert` of that row with `isDeleted: false`, its hash kept (`undoDeleteTransaction`) |
+| Add a transaction | A manual entry with no `id`: `bankName` "Manual Entry" unless an account is picked, `transactionHash` = MD5 of `MANUAL_<amount>_<merchant>_<date-time as LocalDateTime.toString()>` (`AddTransactionUseCase`), refused if that hash exists |
+| Add a category | No `id`, not built in, `displayOrder` 999 (`createCategory`) |
+| Edit a category | Name, colour, kind (a built-in keeps its kind and gets `systemName` pinned). A new name also rewrites, each as its own change, every row naming the old one (`renameReferences`, `RuleRepository.renameCategory`): transactions' `category` and `budgetCategory` (with `updatedAt`), splits, budget allocations (merged into one already named the new name in the same budget), budget month snapshots, merchant mappings, recurring entries, subscriptions and rules. Trashed transactions are renamed in their tombstones, with no new rev |
+| Use a conflict's version | That version, as an edit made now |
+
+Times the site writes (`updatedAt`, `createdAt`) are the browser's local time, as the phone writes its own.
 
 ## Limits
 
