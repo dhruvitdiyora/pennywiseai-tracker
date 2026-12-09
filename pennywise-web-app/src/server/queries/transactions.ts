@@ -138,8 +138,8 @@ export interface TransactionListView {
   };
 }
 
-export async function transactionList(db: Db, sp: SearchParams): Promise<TransactionListView | null> {
-  const base = await loadBase(db);
+export async function transactionList(db: Db, userId: string, sp: SearchParams): Promise<TransactionListView | null> {
+  const base = await loadBase(db, userId);
   if (!base) return null;
   const snap = await snapshot(db, base);
   const filters = readFilters(sp, base, snap.profiles);
@@ -193,8 +193,8 @@ export function csvCell(value: string): string {
 const CSV_HEAD = ["Date", "Merchant", "Category", "Type", "Amount", "Currency", "Account", "Description", "Reference", "Tags"];
 
 /** The whole filtered list (every page) as CSV. Amounts are the stored decimal strings. */
-export async function transactionsCsv(db: Db, sp: SearchParams): Promise<string> {
-  const base = await loadBase(db);
+export async function transactionsCsv(db: Db, userId: string, sp: SearchParams): Promise<string> {
+  const base = await loadBase(db, userId);
   const lines = [CSV_HEAD.map(csvCell).join(",")];
   if (base) {
     const snap = await snapshot(db, base);
@@ -230,20 +230,24 @@ export interface TransactionDetailView {
   pair: { id: number; merchant: string; amount: string; currency: string; account: string | null; dateTime: string }[];
 }
 
-export async function transactionDetail(db: Db, id: number): Promise<TransactionDetailView | null> {
-  const base = await loadBase(db);
+/** One of the user's transactions by its phone id; null when it isn't theirs, is deleted or doesn't exist. */
+export async function transactionDetail(db: Db, userId: string, id: number): Promise<TransactionDetailView | null> {
+  const base = await loadBase(db, userId);
   if (!base || !Number.isSafeInteger(id)) return null;
   const t = s.transactions;
-  const [tx] = await db.select().from(t).where(and(eq(t.sourceId, id), eq(t.isDeleted, false))).limit(1);
+  const [tx] = await db.select().from(t).where(and(eq(t.userId, userId), eq(t.sourceId, id), eq(t.isDeleted, false))).limit(1);
   if (!tx) return null;
+  const ts = s.transactionSplits, tt = s.transactionTags;
   const [splits, tags, group, alias, balances, profile, pair] = await Promise.all([
-    db.select().from(s.transactionSplits).where(eq(s.transactionSplits.transactionId, id)).orderBy(s.transactionSplits.sourceId),
-    db.select({ name: s.tags.name }).from(s.transactionTags).innerJoin(s.tags, eq(s.tags.sourceId, s.transactionTags.tagId)).where(eq(s.transactionTags.transactionId, id)),
-    tx.groupId == null ? [] : db.select().from(s.transactionGroups).where(eq(s.transactionGroups.sourceId, tx.groupId)),
-    db.select().from(s.merchantAliases).where(eq(s.merchantAliases.merchantName, tx.merchantName)),
-    db.select().from(s.accountBalances),
-    tx.profileId == null ? [] : db.select().from(s.profiles).where(eq(s.profiles.sourceId, tx.profileId)),
-    tx.transferPairId == null ? [] : db.select().from(t).where(and(eq(t.transferPairId, tx.transferPairId), eq(t.isDeleted, false))),
+    db.select().from(ts).where(and(eq(ts.userId, userId), eq(ts.transactionId, id))).orderBy(ts.sourceId),
+    db.select({ name: s.tags.name }).from(tt)
+      .innerJoin(s.tags, and(eq(s.tags.userId, tt.userId), eq(s.tags.sourceId, tt.tagId)))
+      .where(and(eq(tt.userId, userId), eq(tt.transactionId, id))),
+    tx.groupId == null ? [] : db.select().from(s.transactionGroups).where(and(eq(s.transactionGroups.userId, userId), eq(s.transactionGroups.sourceId, tx.groupId))),
+    db.select().from(s.merchantAliases).where(and(eq(s.merchantAliases.userId, userId), eq(s.merchantAliases.merchantName, tx.merchantName))),
+    db.select().from(s.accountBalances).where(eq(s.accountBalances.userId, userId)),
+    tx.profileId == null ? [] : db.select().from(s.profiles).where(and(eq(s.profiles.userId, userId), eq(s.profiles.sourceId, tx.profileId))),
+    tx.transferPairId == null ? [] : db.select().from(t).where(and(eq(t.userId, userId), eq(t.transferPairId, tx.transferPairId), eq(t.isDeleted, false))),
   ]);
   const accounts = everyAccount(balances);
   const labelOf = new Map(accounts.map((a) => [a.key, a.label]));

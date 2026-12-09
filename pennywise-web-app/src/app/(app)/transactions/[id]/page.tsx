@@ -10,7 +10,7 @@ import { getDb } from "@/server/db";
 import { loadBase } from "@/server/queries/common";
 import { transactionDetail } from "@/server/queries/transactions";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Transaction · PennyWise" };
 
@@ -26,13 +26,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const rowLink = "-mx-2 flex min-h-14 items-center justify-between gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]";
 
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireOwner();
+  const user = await requireUser();
   const { id } = await params;
   await amountsHidden();
   const db = await getDb();
-  const d = /^\d{1,15}$/.test(id) ? await transactionDetail(db, Number(id)) : null;
+  const d = /^\d{1,15}$/.test(id) ? await transactionDetail(db, user.id, Number(id)) : null;
   if (!d) {
-    if (!(await loadBase(db))) return (<><PageHeader title="Transaction" /><NoData /></>);
+    if (!(await loadBase(db, user.id))) return (<><PageHeader title="Transaction" /><NoData /></>);
     notFound();
   }
   const t = d.tx;

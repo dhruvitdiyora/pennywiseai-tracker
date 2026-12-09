@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-// Signed out: no session, an owner exists. Nothing may reach the data.
+// Signed out: no session, users exist. Nothing may reach the data.
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
-vi.mock("@/server/auth", () => ({ ownerFrom: async () => null, hasOwner: async () => true }));
+vi.mock("@/server/auth", () => ({ userFrom: async () => null, hasUsers: async () => true, googleEnabled: () => false }));
 const NO_DATA = new Proxy({}, { get: (_, k) => { if (k === "then") return undefined; throw new Error("the database was read"); } });
 vi.mock("@/server/db", () => ({ getDb: async () => NO_DATA }));
 
@@ -17,6 +17,17 @@ const pages: [string, () => Promise<unknown>][] = [
   ["/analytics", async () => (await import("./(app)/analytics/page")).default({ searchParams: sp })],
   ["/accounts", async () => (await import("./(app)/accounts/page")).default()],
   ["/accounts/[key]", async () => (await import("./(app)/accounts/[key]/page")).default({ params: Promise.resolve({ key: "A_1" }), searchParams: sp })],
+  ["/import", async () => (await import("./(app)/import/page")).default()],
+];
+
+const routes: [string, () => Promise<Response>][] = [
+  ["CSV export", async () => (await import("./api/transactions.csv/route")).GET(new Request("http://localhost/api/transactions.csv"))],
+  ["import", async () => (await import("./api/import/route")).POST(new Request("http://localhost/api/import", { method: "POST", body: "{}", headers: { "x-pennywise": "1" } }))],
+  ["delete all", async () => (await import("./api/import/route")).DELETE(new Request("http://localhost/api/import", { method: "DELETE", headers: { "x-pennywise": "1" } }))],
+  ["delete own account", async () => (await import("./api/account/route")).DELETE(new Request("http://localhost/api/account", { method: "DELETE", headers: { "x-pennywise": "1" } }))],
+  ["make invite", async () => (await import("./api/admin/invites/route")).POST(new Request("http://localhost/api/admin/invites", { method: "POST", body: "{}", headers: { "x-pennywise": "1" } }))],
+  ["revoke invite", async () => (await import("./api/admin/invites/[id]/route")).DELETE(new Request("http://localhost/x", { method: "DELETE", headers: { "x-pennywise": "1" } }), { params: Promise.resolve({ id: "i" }) })],
+  ["delete user", async () => (await import("./api/admin/users/[id]/route")).DELETE(new Request("http://localhost/x", { method: "DELETE", headers: { "x-pennywise": "1" } }), { params: Promise.resolve({ id: "u" }) })],
 ];
 
 describe("signed out", () => {
@@ -24,9 +35,8 @@ describe("signed out", () => {
     await expect(render()).rejects.toSatisfy((e) => redirectTarget(e) === "/sign-in");
   });
 
-  it("the CSV export answers 401 with no rows", async () => {
-    const { GET } = await import("./api/transactions.csv/route");
-    const res = await GET(new Request("http://localhost/api/transactions.csv"));
+  it.each(routes)("%s answers 401 with no data", async (_, call) => {
+    const res = await call();
     expect(res.status).toBe(401);
     expect(await res.text()).not.toContain(",");
   });

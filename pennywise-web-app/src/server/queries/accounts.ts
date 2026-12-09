@@ -75,8 +75,8 @@ export interface AccountsView {
  * stay in their section, marked. Accounts left out of net worth get their own "Not counted"
  * section, as on the Net Worth screen.
  */
-export async function accountsView(db: Db): Promise<AccountsView | null> {
-  const base = await loadBase(db);
+export async function accountsView(db: Db, userId: string): Promise<AccountsView | null> {
+  const base = await loadBase(db, userId);
   if (!base) return null;
   const snap = await snapshot(db, base);
   const profiles = new Map(snap.profiles.map((p) => [p.sourceId, p.name]));
@@ -137,8 +137,8 @@ export interface AccountDetailView {
 }
 
 /** One account by its key ("bankName_accountLast4"), its balance history and its transactions. */
-export async function accountDetail(db: Db, key: string, sp: SearchParams = {}): Promise<AccountDetailView | null> {
-  const base = await loadBase(db);
+export async function accountDetail(db: Db, userId: string, key: string, sp: SearchParams = {}): Promise<AccountDetailView | null> {
+  const base = await loadBase(db, userId);
   if (!base) return null;
   const snap = await snapshot(db, base);
   const found = everyAccount(snap.balances).find((a) => a.key === key);

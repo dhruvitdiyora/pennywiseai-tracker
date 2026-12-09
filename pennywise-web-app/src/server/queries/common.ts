@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { clampStartDay } from "@/core/cycle";
 import { type LocalDate, type LocalDateTime, endOfDaySeconds, localDateTime, parseDate, startOfDay } from "@/core/dates";
 import { CategoryStyles } from "@/core/icons";
@@ -42,6 +42,8 @@ export function readSettings(raw: Record<string, unknown>): Settings {
 
 /** What every screen starts from: when the backup was made, and the settings in it. */
 export interface Base {
+  /** Whose data this is: every read after this is scoped to them. */
+  userId: string;
   /** When this snapshot was imported: it keys the in-memory copy ([snapshot]). */
   importedAt: Date;
   backupCreated: string | null;
@@ -53,10 +55,12 @@ export interface Base {
   today: LocalDate;
 }
 
-export async function loadBase(db: Db, now = new Date()): Promise<Base | null> {
-  const info = await getImportInfo(db);
+/** The signed-in user's import, or null when they have none. Every screen starts here. */
+export async function loadBase(db: Db, userId: string, now = new Date()): Promise<Base | null> {
+  const info = await getImportInfo(db, userId);
   if (!info) return null;
   return {
+    userId,
     importedAt: info.importedAt,
     backupCreated: info.backupCreated,
     settings: readSettings(info.settings),
@@ -64,16 +68,16 @@ export async function loadBase(db: Db, now = new Date()): Promise<Base | null> {
   };
 }
 
-/** Live (not deleted) transactions. */
-export function liveTransactions(db: Db) {
-  return db.select().from(s.transactions).where(eq(s.transactions.isDeleted, false));
+/** One user's live (not deleted) transactions. */
+export function liveTransactions(db: Db, userId: string) {
+  return db.select().from(s.transactions).where(and(eq(s.transactions.userId, userId), eq(s.transactions.isDeleted, false)));
 }
 export type TxRow = Awaited<ReturnType<typeof liveTransactions>>[number];
 /** A live transaction with its time in the fixed-width form ([localDateTime]), for comparing. */
 export type LiveTx = TxRow & { at: LocalDateTime };
 
 /**
- * The imported snapshot, read once per import and kept in memory. A backup only changes
+ * A user's imported snapshot, read once per import and kept in memory. A backup only changes
  * when the next one is imported, and reading 20,000 rows out of the database each request
  * is most of a page's time; the copy is keyed by the import's time, so a new import (or a
  * delete, which leaves no import) is never served from an old copy.
@@ -97,22 +101,23 @@ export interface Snapshot {
   styles: CategoryStyles;
 }
 
-const cache = new WeakMap<Db, { key: number; data: Promise<Snapshot> }>();
+/** Per database, per user: one user's copy is never served to another. */
+const cache = new WeakMap<Db, Map<string, { key: number; data: Promise<Snapshot> }>>();
 
-async function readSnapshot(db: Db): Promise<Snapshot> {
+async function readSnapshot(db: Db, userId: string): Promise<Snapshot> {
   const [rows, splits, tagRows, tags, aliases, balances, cards, categories, profiles, loans, loanShares, rates] = await Promise.all([
-    liveTransactions(db),
-    db.select().from(s.transactionSplits),
-    db.select().from(s.transactionTags),
-    db.select().from(s.tags),
-    db.select().from(s.merchantAliases),
-    db.select().from(s.accountBalances),
-    db.select().from(s.cards),
-    db.select().from(s.categories),
-    db.select().from(s.profiles).orderBy(s.profiles.sortOrder, s.profiles.sourceId),
-    db.select().from(s.loans),
-    db.select().from(s.loanShares),
-    db.select().from(s.exchangeRates),
+    liveTransactions(db, userId),
+    db.select().from(s.transactionSplits).where(eq(s.transactionSplits.userId, userId)),
+    db.select().from(s.transactionTags).where(eq(s.transactionTags.userId, userId)),
+    db.select().from(s.tags).where(eq(s.tags.userId, userId)),
+    db.select().from(s.merchantAliases).where(eq(s.merchantAliases.userId, userId)),
+    db.select().from(s.accountBalances).where(eq(s.accountBalances.userId, userId)),
+    db.select().from(s.cards).where(eq(s.cards.userId, userId)),
+    db.select().from(s.categories).where(eq(s.categories.userId, userId)),
+    db.select().from(s.profiles).where(eq(s.profiles.userId, userId)).orderBy(s.profiles.sortOrder, s.profiles.sourceId),
+    db.select().from(s.loans).where(eq(s.loans.userId, userId)),
+    db.select().from(s.loanShares).where(eq(s.loanShares.userId, userId)),
+    db.select().from(s.exchangeRates).where(eq(s.exchangeRates.userId, userId)),
   ]);
   const tagName = new Map(tags.map((t) => [t.sourceId, t.name]));
   const tagsById = new Map<number, string[]>();
@@ -130,14 +135,22 @@ async function readSnapshot(db: Db): Promise<Snapshot> {
   };
 }
 
+/** The snapshot of [base]'s user. */
 export function snapshot(db: Db, base: Base): Promise<Snapshot> {
   const key = base.importedAt.getTime();
-  const held = cache.get(db);
+  let users = cache.get(db);
+  if (!users) cache.set(db, (users = new Map()));
+  const held = users.get(base.userId);
   if (held && held.key === key) return held.data;
-  const data = readSnapshot(db);
-  cache.set(db, { key, data });
-  data.catch(() => { if (cache.get(db)?.data === data) cache.delete(db); });
+  const data = readSnapshot(db, base.userId);
+  users.set(base.userId, { key, data });
+  data.catch(() => { if (users.get(base.userId)?.data === data) users.delete(base.userId); });
   return data;
+}
+
+/** Drops a user's in-memory copy, e.g. when their account is deleted. */
+export function forgetSnapshot(db: Db, userId: string) {
+  cache.get(db)?.delete(userId);
 }
 
 /** The app's date-range read on live rows: from [from] (00:00) to [to] at 23:59:59. */

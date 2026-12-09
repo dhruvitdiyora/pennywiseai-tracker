@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db";
-import { goldenDb } from "../testing";
+import { GOLDEN_USER as U, goldenDb } from "../testing";
 import { analyticsView, periodWindow } from "./analytics";
 
 const cases = (JSON.parse(readFileSync("fixtures/golden/expected.json", "utf8")) as {
@@ -18,7 +18,7 @@ describe("analytics on the golden backup", () => {
     const p = c.params;
     const f = c.figures;
     for (const category of [null, "Food"]) {
-      const v = (await analyticsView(db, {
+      const v = (await analyticsView(db, U, {
         period: "cycle", type: p.filter!, profile: p.profileId!, cur: p.currency!, unified: p.unified === "true" ? "1" : "0",
         ...(category ? { category } : {}),
       }))!;
@@ -34,7 +34,7 @@ describe("analytics on the golden backup", () => {
   });
 
   it("defaults to this cycle, the app's type view and the backup's profile and currency", async () => {
-    const v = (await analyticsView(db))!;
+    const v = (await analyticsView(db, U))!;
     expect([v.period, v.type, v.profile, v.currency, v.unified]).toEqual(["cycle", "EXPENSE", 1, "INR", false]);
     expect(v.window).toEqual(["2026-11-15", "2026-12-14"]);
     expect(v.bucket).toBe("DAY");
@@ -49,7 +49,7 @@ describe("analytics on the golden backup", () => {
   });
 
   it("lists what unified mode leaves out for lack of a rate", async () => {
-    const v = (await analyticsView(db, { unified: "1", cur: "INR", profile: "all" }))!;
+    const v = (await analyticsView(db, U, { unified: "1", cur: "INR", profile: "all" }))!;
     expect(v.leftOut).toEqual(["EUR"]);
   });
 

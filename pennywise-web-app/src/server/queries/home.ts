@@ -47,8 +47,8 @@ export interface HomeView {
  * cycle at the same point, accounts and recent transactions, for one profile (or all) and in
  * one currency (or, unified, every currency converted into it with the stored rates).
  */
-export async function homeView(db: Db, sp: SearchParams = {}): Promise<HomeView | null> {
-  const base = await loadBase(db);
+export async function homeView(db: Db, userId: string, sp: SearchParams = {}): Promise<HomeView | null> {
+  const base = await loadBase(db, userId);
   if (!base) return null;
   const snap = await snapshot(db, base);
   const st = base.settings;

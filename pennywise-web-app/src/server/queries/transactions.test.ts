@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { type Dec, dec } from "@/core/decimal";
 import type { Db } from "../db";
 import * as s from "../db/schema";
-import { goldenDb, goldenFigures, testDb } from "../testing";
+import { GOLDEN_USER as U, addUser, goldenDb, goldenFigures, testDb } from "../testing";
 import { importInfo } from "../db/schema";
 import { csvCell, transactionDetail, transactionList, transactionsCsv } from "./transactions";
 
@@ -15,7 +15,7 @@ describe("transaction list on the golden backup", () => {
 
   it("lists this cycle's tracked rows as Home counts them, totalled per currency", async () => {
     const want = goldenFigures("home.personal.cardOff");
-    const view = (await transactionList(db, { from: want["window.start"], to: "2026-11-20", profile: "1" }))!;
+    const view = (await transactionList(db, U, { from: want["window.start"], to: "2026-11-20", profile: "1" }))!;
     expect(view.rows.map((r) => r.id).sort((a, b) => a - b).join(",")).toBe(want["rows.tracked"]);
     for (const c of view.totals.currencies) {
       const t = view.totals.byCurrency.get(c)!;
@@ -28,7 +28,7 @@ describe("transaction list on the golden backup", () => {
   });
 
   it("never shows deleted rows, and keeps ignored accounts out", async () => {
-    const view = (await transactionList(db, { profile: "all", period: "all" }))!;
+    const view = (await transactionList(db, U, { profile: "all", period: "all" }))!;
     const ids = view.rows.map((r) => r.id);
     expect(ids).not.toContain(14); // deleted
     expect(ids).not.toContain(17); // Epsilon Bank_7777 is ignored
@@ -39,7 +39,7 @@ describe("transaction list on the golden backup", () => {
   });
 
   it("filters by type, category, account, currency, search and date", async () => {
-    const ids = async (sp: Record<string, string>) => (await transactionList(db, { profile: "all", period: "all", ...sp }))!.rows.map((r) => r.id).sort((a, b) => a - b);
+    const ids = async (sp: Record<string, string>) => (await transactionList(db, U, { profile: "all", period: "all", ...sp }))!.rows.map((r) => r.id).sort((a, b) => a - b);
     expect(await ids({ type: "CREDIT" })).toEqual([6, 37]);
     expect(await ids({ currency: "USD" })).toEqual([3, 29, 30, 41]);
     expect(await ids({ account: "Beta Bank_3333", type: "INCOME" })).toEqual([41]);
@@ -48,12 +48,12 @@ describe("transaction list on the golden backup", () => {
     expect((await ids({ q: "1200.5" }))).toEqual([2]);
     // 23 is filed under Others but split, part of it Transport.
     expect(await ids({ category: "transport", from: "2026-11-01" })).toEqual([20, 21, 23, 25, 38]);
-    expect((await transactionList(db, { profile: "2", period: "all" }))!.rows.map((r) => r.id).sort((a, b) => a - b)).toEqual([20, 21, 31]);
+    expect((await transactionList(db, U, { profile: "2", period: "all" }))!.rows.map((r) => r.id).sort((a, b) => a - b)).toEqual([20, 21, 31]);
   });
 
   it("opens on this cycle, and resolves the other periods", async () => {
     const window = async (sp: Record<string, string>) => {
-      const f = (await transactionList(db, { profile: "all", ...sp }))!.filters;
+      const f = (await transactionList(db, U, { profile: "all", ...sp }))!.filters;
       return [f.period, f.from, f.to];
     };
     const cycle = await window({});
@@ -69,25 +69,25 @@ describe("transaction list on the golden backup", () => {
   it("shows and totals only the category's share of a split row", async () => {
     // Row 12 (3,000, a 1,234.56 loan part) is split Groceries 1,000.01 / Shopping 1,999.99.
     const counted = goldenFigures("counted");
-    const view = (await transactionList(db, { profile: "all", category: "Groceries", from: "2026-11-15", to: "2026-11-20" }))!;
+    const view = (await transactionList(db, U, { profile: "all", category: "Groceries", from: "2026-11-15", to: "2026-11-20" }))!;
     expect(view.rows.map((r) => [r.id, r.amount])).toEqual([[12, "1000.01"], [2, "1200.5"]]);
     const expenses = view.totals.byCurrency.get("INR")!.expenses;
     expect(expenses.toFixed(2)).toBe(dec(counted["12.split.1"]!).plus(dec("1200.50")).toFixed(2));
   });
 
   it("shows a row's splits, account and transfer pair", async () => {
-    const d = (await transactionDetail(db, 7))!;
+    const d = (await transactionDetail(db, U, 7))!;
     expect(d.tx.transactionType).toBe("TRANSFER");
     expect(d.account?.key).toBe("Alpha Bank_1111");
     if (d.tx.transferPairId) expect(d.pair.map((p) => p.id)).toContain(8);
-    expect(await transactionDetail(db, 14)).toBeNull(); // deleted
-    expect(await transactionDetail(db, 99999)).toBeNull();
-    const loan = (await transactionDetail(db, 9))!;
+    expect(await transactionDetail(db, U, 14)).toBeNull(); // deleted
+    expect(await transactionDetail(db, U, 99999)).toBeNull();
+    const loan = (await transactionDetail(db, U, 9))!;
     expect(loan.counted).toBe("0");
   });
 
   it("exports the filtered list with plain amounts and a currency column", async () => {
-    const csv = await transactionsCsv(db, { profile: "all", period: "all", currency: "USD" });
+    const csv = await transactionsCsv(db, U, { profile: "all", period: "all", currency: "USD" });
     const lines = csv.trim().split("\r\n");
     expect(lines[0]).toBe("Date,Merchant,Category,Type,Amount,Currency,Account,Description,Reference,Tags");
     expect(lines).toHaveLength(5);
@@ -113,9 +113,10 @@ describe("speed with 20,000 transactions", () => {
   let db: Db;
   beforeAll(async () => {
     db = await testDb();
+    await addUser(db, U);
     const banks = ["Alpha Bank", "Beta Bank", "Gamma Bank"];
     const rows = Array.from({ length: 20_000 }, (_, i) => ({
-      sourceId: i + 1, transactionHash: `h${i}`, amount: `${(i % 997) + 1}.${String(i % 100).padStart(2, "0")}`,
+      userId: U, sourceId: i + 1, transactionHash: `h${i}`, amount: `${(i % 997) + 1}.${String(i % 100).padStart(2, "0")}`,
       currency: i % 10 === 0 ? "USD" : "INR", merchantName: `Merchant ${i % 400}`, category: ["Food", "Shopping", "Transport", "Others"][i % 4]!,
       transactionType: ["EXPENSE", "EXPENSE", "INCOME", "CREDIT", "TRANSFER"][i % 5]!,
       dateTime: `20${24 + (i % 3)}-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")} 10:00:00`,
@@ -123,13 +124,13 @@ describe("speed with 20,000 transactions", () => {
       isRecurring: false, isDeleted: i % 50 === 0, excludedFromAnalytics: false,
     }));
     for (let i = 0; i < rows.length; i += 1000) await db.insert(s.transactions).values(rows.slice(i, i + 1000));
-    await db.insert(importInfo).values({ importedAt: new Date(), backupCreated: "2026-11-20T08:00:00", format: "PennyWise Backup v1.3", appVersion: "", databaseVersion: 1, counts: {}, settings: {} });
+    await db.insert(importInfo).values({ userId: U, importedAt: new Date(), backupCreated: "2026-11-20T08:00:00", format: "PennyWise Backup v1.3", appVersion: "", databaseVersion: 1, counts: {}, settings: {} });
   });
 
   const timed = async (sp: Record<string, string>) => {
-    await transactionList(db, sp); // warm-up
+    await transactionList(db, U, sp); // warm-up
     const start = performance.now();
-    const view = await transactionList(db, sp);
+    const view = await transactionList(db, U, sp);
     return { ms: performance.now() - start, view: view! };
   };
 

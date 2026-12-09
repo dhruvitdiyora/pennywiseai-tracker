@@ -15,7 +15,7 @@ import { getDb } from "@/server/db";
 import { accountDetail, typeLabel } from "@/server/queries/accounts";
 import { loadBase } from "@/server/queries/common";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 import { decodeSegment } from "@/lib/params";
 
 export const metadata = { title: "Account · PennyWise" };
@@ -23,13 +23,13 @@ export const metadata = { title: "Account · PennyWise" };
 export default async function AccountPage({ params, searchParams }: {
   params: Promise<{ key: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireOwner();
+  const user = await requireUser();
   const [{ key }, sp] = await Promise.all([params, searchParams]);
   const hidden = await amountsHidden();
   const db = await getDb();
-  const d = await accountDetail(db, decodeSegment(key), sp);
+  const d = await accountDetail(db, user.id, decodeSegment(key), sp);
   if (!d) {
-    if (!(await loadBase(db))) return (<><PageHeader title="Account" /><NoData /></>);
+    if (!(await loadBase(db, user.id))) return (<><PageHeader title="Account" /><NoData /></>);
     notFound();
   }
   const a = d.account;

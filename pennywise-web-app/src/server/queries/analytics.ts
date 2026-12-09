@@ -58,8 +58,8 @@ export interface AnalyticsView {
  * accounts as stored), of one currency or all converted, through [analyticsSummary]; the
  * trend and heatmap from the same rows with [spendingTrend].
  */
-export async function analyticsView(db: Db, sp: SearchParams = {}): Promise<AnalyticsView | null> {
-  const base = await loadBase(db);
+export async function analyticsView(db: Db, userId: string, sp: SearchParams = {}): Promise<AnalyticsView | null> {
+  const base = await loadBase(db, userId);
   if (!base) return null;
   const snap = await snapshot(db, base);
   const st = base.settings;

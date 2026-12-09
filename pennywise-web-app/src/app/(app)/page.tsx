@@ -13,7 +13,7 @@ import type { Dec } from "@/core/decimal";
 import { getDb } from "@/server/db";
 import { homeView } from "@/server/queries/home";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Home · PennyWise" };
 
@@ -52,10 +52,10 @@ function Stat({ icon, label, amount, currency, tone, color }: { icon: IconName; 
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireOwner();
+  const user = await requireUser();
   const sp = await searchParams;
   const hidden = await amountsHidden();
-  const v = await homeView(await getDb(), sp);
+  const v = await homeView(await getDb(), user.id, sp);
   if (!v) return (<><PageHeader title="Home" /><NoData /></>);
   const href = (changes: Record<string, string | null>) => hrefWith("/", sp, changes);
   const cur = v.currency;

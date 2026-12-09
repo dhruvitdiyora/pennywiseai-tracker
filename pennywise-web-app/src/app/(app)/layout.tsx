@@ -1,9 +1,9 @@
 import { HideAmounts, Nav, SignOut } from "@/components/Nav";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  await requireOwner();
+  await requireUser();
   const hidden = await amountsHidden();
   return (
     <div className="relative isolate min-h-dvh">

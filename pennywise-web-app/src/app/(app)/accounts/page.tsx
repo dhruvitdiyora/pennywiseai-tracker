@@ -6,7 +6,7 @@ import { Card, PageHeader, Tile } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { type AccountItem, accountsView } from "@/server/queries/accounts";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Accounts · PennyWise" };
 
@@ -22,9 +22,9 @@ function Section({ title, note, accounts }: { title: string; note?: string; acco
 }
 
 export default async function AccountsPage() {
-  await requireOwner();
+  const user = await requireUser();
   await amountsHidden();
-  const view = await accountsView(await getDb());
+  const view = await accountsView(await getDb(), user.id);
   if (!view) return (<><PageHeader title="Accounts" /><NoData /></>);
   return (
     <>

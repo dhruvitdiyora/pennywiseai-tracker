@@ -4,7 +4,7 @@ import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db";
 import * as schema from "../db/schema";
-import { testDb } from "../testing";
+import { addUser, testDb } from "../testing";
 import { handleImport } from "./handler";
 import { BackupError, parseBackup } from "./parse";
 import { getImportInfo, replaceSnapshot } from "./store";
@@ -73,10 +73,12 @@ describe("parseBackup", () => {
 });
 
 describe("importing", () => {
+  const A = "user-a";
   let db: Db;
   let logged: string[];
   beforeEach(async () => {
     db = await testDb();
+    await addUser(db, A);
     logged = [];
     for (const m of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, m).mockImplementation((...a) => void logged.push(a.map(String).join(" ")));
   });
@@ -84,7 +86,7 @@ describe("importing", () => {
 
   const request = (body: string | Uint8Array<ArrayBuffer> | null, method = "POST", headers: Record<string, string> = { "x-pennywise": "1" }) =>
     new Request("http://localhost/api/import", { method, body, headers });
-  const upload = (body: string | Uint8Array<ArrayBuffer>, max?: number) => handleImport(request(body), db, true, max);
+  const upload = (body: string | Uint8Array<ArrayBuffer>, max?: number) => handleImport(request(body), db, A, max);
   const tables = (Object.values(schema) as PgTable[]).map((t) => getTableConfig(t).name);
   async function dump() {
     const out: Record<string, unknown> = {};
@@ -98,7 +100,7 @@ describe("importing", () => {
 
   it.each(["1.0", "1.1", "1.2", "1.3"])("loads a v%s backup", async (v) => {
     expect((await upload(fixture(v))).status).toBe(200);
-    const info = await getImportInfo(db);
+    const info = await getImportInfo(db, A);
     expect(info).toMatchObject({ format: `PennyWise Backup v${v}`, appVersion: "2.0.0", databaseVersion: 40, backupCreated: "2026-03-31T21:05:07.123456" });
     expect(await db.select().from(schema.transactions)).toHaveLength(info!.counts.transactions!.stored);
   });
@@ -113,8 +115,8 @@ describe("importing", () => {
   it("stores loan shares, and the next import replaces them", async () => {
     const loan = { id: 3, direction: "LENT", originalAmount: "40", remainingAmount: "40", status: "ACTIVE" };
     await upload(backup({ transactions: [row], loans: [loan], loan_shares: [{ id: 5, transactionId: 1, loanId: 3, amount: "12.50" }] }));
-    expect(await db.select().from(schema.loanShares)).toEqual([{ sourceId: 5, transactionId: 1, loanId: 3, amount: "12.50" }]);
-    expect((await getImportInfo(db))!.counts.loan_shares).toEqual({ stored: 1, skipped: 0 });
+    expect(await db.select().from(schema.loanShares)).toEqual([{ userId: A, sourceId: 5, transactionId: 1, loanId: 3, amount: "12.50" }]);
+    expect((await getImportInfo(db, A))!.counts.loan_shares).toEqual({ stored: 1, skipped: 0 });
     await upload(backup({ transactions: [row] }));
     expect(await db.select().from(schema.loanShares)).toEqual([]);
   });
@@ -142,7 +144,7 @@ describe("importing", () => {
     const before = await dump();
     const b = parseBackup(backup({ transactions: [row], loans: [{ id: 1, direction: "LENT", originalAmount: "1", remainingAmount: "1" }] }));
     b.loans[0]!.remainingAmount = "SECRET-not-a-number"; // loans go in last
-    await expect(replaceSnapshot(db, b)).rejects.toThrow();
+    await expect(replaceSnapshot(db, A, b)).rejects.toThrow();
     expect(await dump()).toBe(before);
 
     await db.execute(sql`alter table loans add constraint boom check (currency <> 'SECRET')`);
@@ -181,17 +183,16 @@ describe("importing", () => {
   it("needs a signed-in owner and the site's own header", async () => {
     for (const method of ["POST", "DELETE"]) {
       const body = method === "POST" ? fixture("1.0") : null;
-      expect((await handleImport(request(body, method), db, false)).status).toBe(401);
-      expect((await handleImport(request(body, method, {}), db, true)).status).toBe(403);
+      expect((await handleImport(request(body, method), db, null)).status).toBe(401);
+      expect((await handleImport(request(body, method, {}), db, A)).status).toBe(403);
     }
-    expect(await getImportInfo(db)).toBeNull();
+    expect(await getImportInfo(db, A)).toBeNull();
   });
 
-  it("deletes everything on request, but not the owner", async () => {
-    await db.insert(schema.user).values({ id: "o", name: "Owner", email: "o@example.test" });
+  it("deletes everything on request, but not the account", async () => {
     await upload(fixture("1.3"));
-    expect((await handleImport(request(null, "DELETE"), db, true)).status).toBe(200);
-    expect(await getImportInfo(db)).toBeNull();
+    expect((await handleImport(request(null, "DELETE"), db, A)).status).toBe(200);
+    expect(await getImportInfo(db, A)).toBeNull();
     expect(await ids()).toEqual([]);
     expect(await db.select().from(schema.user)).toHaveLength(1);
   });

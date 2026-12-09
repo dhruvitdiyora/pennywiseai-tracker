@@ -15,7 +15,7 @@ import type { Avatar as AvatarData } from "@/core/icons";
 import { getDb } from "@/server/db";
 import { PERIODS, type Period, analyticsView } from "@/server/queries/analytics";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Analytics · PennyWise" };
 
@@ -27,10 +27,10 @@ const colorOf = (a: AvatarData | undefined) =>
   a && a.kind !== "brand" ? `light-dark(${a.tone.light}, ${a.tone.dark})` : "var(--neutral)";
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireOwner();
+  const user = await requireUser();
   const sp = await searchParams;
   const hidden = await amountsHidden();
-  const v = await analyticsView(await getDb(), sp);
+  const v = await analyticsView(await getDb(), user.id, sp);
   if (!v) return (<><PageHeader title="Analytics" /><NoData /></>);
   const href = (changes: Record<string, string | null>) => hrefWith("/analytics", sp, changes);
   const s = v.summary;

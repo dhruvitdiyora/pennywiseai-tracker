@@ -12,7 +12,7 @@ import type { Dec } from "@/core/decimal";
 import { getDb } from "@/server/db";
 import { TX_PERIODS, type TxPeriod, transactionList } from "@/server/queries/transactions";
 import { amountsHidden } from "@/server/privacy";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Transactions · PennyWise" };
 
@@ -29,10 +29,10 @@ function Figure({ label, amount, currency, tone, strong = false }: { label: stri
 }
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireOwner();
+  const user = await requireUser();
   const sp = await searchParams;
   await amountsHidden();
-  const view = await transactionList(await getDb(), sp);
+  const view = await transactionList(await getDb(), user.id, sp);
   if (!view) return (<><PageHeader title="Transactions" /><NoData /></>);
   const f = view.filters;
   const explicitProfile = typeof sp.profile === "string" && sp.profile !== "all";

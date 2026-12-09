@@ -26,18 +26,19 @@ async function readCapped(req: Request, max: number): Promise<string | null> {
  * The custom header is the CSRF check: another site can't set it without a preflight we
  * never answer, and the session cookie is SameSite=Lax besides.
  */
-export async function handleImport(req: Request, db: Db, signedIn: boolean, max = MAX_UPLOAD): Promise<Response> {
-  if (!signedIn) return fail(401, "Sign in first.");
+/** Loads or deletes the signed-in user's data: [userId] is theirs, null when signed out. */
+export async function handleImport(req: Request, db: Db, userId: string | null, max = MAX_UPLOAD): Promise<Response> {
+  if (!userId) return fail(401, "Sign in first.");
   if (req.headers.get("x-pennywise") !== "1") return fail(403, "Not allowed.");
   try {
     if (req.method === "DELETE") {
-      await deleteSnapshot(db);
+      await deleteSnapshot(db, userId);
       return Response.json({ ok: true });
     }
     const text = await readCapped(req, max);
     if (text === null) return fail(413, `That file is over ${Math.round(max / 1024 / 1024)} MB. Export again without receipts.`);
     const backup = parseBackup(text);
-    await replaceSnapshot(db, backup);
+    await replaceSnapshot(db, userId, backup);
     return Response.json({ counts: backup.counts });
   } catch (e) {
     if (e instanceof BackupError) return fail(422, e.message);

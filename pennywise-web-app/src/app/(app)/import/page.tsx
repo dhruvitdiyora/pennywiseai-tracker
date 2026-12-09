@@ -3,7 +3,7 @@ import { ImportForm } from "@/components/ImportForm";
 import { Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
-import { requireOwner } from "@/server/session";
+import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Import · PennyWise" };
 
@@ -15,8 +15,8 @@ const LABELS: Record<string, string> = {
 };
 
 export default async function ImportPage() {
-  await requireOwner();
-  const info = await getImportInfo(await getDb());
+  const user = await requireUser();
+  const info = await getImportInfo(await getDb(), user.id);
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
