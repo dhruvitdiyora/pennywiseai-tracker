@@ -43,7 +43,9 @@ class BackupImporter @Inject constructor(
     private val ignoredAccountsStore: IgnoredAccountsStore,
     private val trackedNotificationAppsStore: TrackedNotificationAppsStore,
     private val learnedSendersStore: LearnedSendersStore,
-    private val webhookPreferences: WebhookPreferences
+    private val webhookPreferences: WebhookPreferences,
+    // Web sync: keeps the restore's writes out of its outbox, then matches the server again.
+    private val restoreListener: BackupRestoreListener = BackupRestoreListener.NONE
 ) {
 
     /**
@@ -102,16 +104,20 @@ class BackupImporter @Inject constructor(
         }
 
         // Import based on strategy
+        restoreListener.beforeRestore()
+        var restored = false
         var result = try {
             when (strategy) {
                 ImportStrategy.REPLACE_ALL -> replaceAllData(backup)
                 ImportStrategy.MERGE -> mergeData(backup)
-            }
+            }.also { restored = it is ImportResult.Success }
         } catch (e: android.database.SQLException) {
             // Only here is "nothing was changed" true: the import transaction rolled back.
             // Raw SQLite text ("... code 1811") means nothing to the user; the log keeps it.
             Log.e("BackupImporter", "Import failed", e)
             return ImportResult.Error("${e.message}", R.string.settings_import_failed_database)
+        } finally {
+            restoreListener.afterRestore(restored)
         }
         // A backup from before transfer_pair_id can hold pairs marked back then.
         if (result is ImportResult.Success) {
@@ -1257,7 +1263,7 @@ class BackupImporter @Inject constructor(
         }
         return map
     }
-    
+
     /**
      * Insert backup profiles and return a `backup-id → local-id` map so other
      * tables (transactions, account balances) can rewrite their profile_id
@@ -1432,7 +1438,6 @@ class BackupImporter @Inject constructor(
             settings.trackedNotificationApps?.let { trackedNotificationAppsStore.replaceAll(it.toSet()) }
             settings.learnedSenders?.let { learnedSendersStore.restore(it) }
         }
-
     }
 }
 

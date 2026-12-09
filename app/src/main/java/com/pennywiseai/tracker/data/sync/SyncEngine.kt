@@ -1,0 +1,603 @@
+package com.pennywiseai.tracker.data.sync
+
+import android.util.Log
+import androidx.room3.PooledConnection
+import androidx.room3.useWriterConnection
+import androidx.room3.withWriteTransaction
+import com.pennywiseai.tracker.BuildConfig
+import com.pennywiseai.tracker.data.database.PennyWiseDatabase
+import com.pennywiseai.tracker.data.database.SCHEMA_VERSION
+import com.pennywiseai.tracker.data.database.dao.SyncDao
+import com.pennywiseai.tracker.data.database.entity.SyncIdEntity
+import com.pennywiseai.tracker.data.database.entity.SyncOutboxEntity
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.security.MessageDigest
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Names of the `sync_state` rows. */
+internal object SyncState {
+    const val URL = "url"
+    const val DEVICE_ID = "device_id"
+    const val DEVICE_NAME = "device_name"
+    const val STATUS = "status"
+    const val CURSOR = "cursor"
+    const val FULL_RESYNC = "full_resync"
+    const val LAST_SYNC = "last_sync_at"
+    const val LAST_PULL = "last_pull_at"
+    const val LAST_ERROR = "last_error"
+    const val PREFS_HASH = "prefs_hash"
+    const val ORPHANS = "orphans"
+    const val PAIRED_AT = "paired_at"
+
+    const val PAIRED = "paired"
+    const val REVOKED = "revoked"
+}
+
+/**
+ * Keeps this phone and the web app in step (pennywise-web-app/docs/sync-protocol.md).
+ *
+ * A run pushes the outbox (many changes of one row go up once, as the row is now), then pulls
+ * from the stored cursor and writes the pulled rows with the triggers muted, so they don't
+ * bounce back. The first run after pairing, a restore or a `cursor_ahead` is a full sync: it
+ * matches what the server already holds by local key, gives every other row its seed id, and
+ * pushes everything. One run at a time.
+ */
+@Singleton
+internal class SyncEngine(
+    private val database: PennyWiseDatabase,
+    private val api: SyncApi,
+    private val tokens: SyncTokenStore,
+    private val preferences: SyncPreferences,
+    private val clock: SyncClock,
+    private val appVersion: String,
+) {
+    @Inject constructor(
+        database: PennyWiseDatabase,
+        api: SyncApi,
+        tokens: SyncTokenStore,
+        preferences: SyncPreferences,
+    ) : this(database, api, tokens, preferences, SyncClock.System, BuildConfig.VERSION_NAME)
+
+    enum class Reason { CHANGES, APP_OPEN, PERIODIC, MANUAL }
+
+    sealed interface Outcome {
+        data object NotPaired : Outcome
+        data object Revoked : Outcome
+        /** Nothing changed here and no pull was due: no network was used. */
+        data object Idle : Outcome
+        data class Synced(val pushed: Int, val pulled: Int) : Outcome
+        data class Retry(val code: String) : Outcome
+        data class Failed(val code: String) : Outcome
+    }
+
+    private val dao: SyncDao get() = database.syncDao()
+    private val mutex = Mutex()
+
+    // Per run.
+    private var pushed = 0
+    private var pulled = 0
+    private var rejected = 0
+
+    suspend fun run(reason: Reason): Outcome = mutex.withLock {
+        val url = dao.state(SyncState.URL) ?: return@withLock Outcome.NotPaired
+        if (dao.state(SyncState.STATUS) == SyncState.REVOKED) return@withLock Outcome.Revoked
+        val token = tokens.get() ?: return@withLock revoke("token_lost")
+        pushed = 0
+        pulled = 0
+        rejected = 0
+        try {
+            val full = dao.state(SyncState.FULL_RESYNC) == "1" || dao.state(SyncState.CURSOR) == null
+            val worked = if (full) {
+                fullSync(url, token)
+                true
+            } else {
+                incremental(url, token, reason)
+            }
+            if (!worked) return@withLock Outcome.Idle
+            dao.setState(SyncState.LAST_SYNC, clock.nowMillis().toString())
+            if (rejected > 0) dao.setState(SyncState.LAST_ERROR, "rejected:$rejected") else dao.clearState(SyncState.LAST_ERROR)
+            Outcome.Synced(pushed, pulled)
+        } catch (e: SyncException) {
+            when (e.kind) {
+                SyncException.Kind.UNAUTHORIZED -> revoke("unauthorized")
+                SyncException.Kind.FATAL -> {
+                    dao.setState(SyncState.LAST_ERROR, e.code)
+                    Outcome.Failed(e.code)
+                }
+                else -> {
+                    dao.setState(SyncState.LAST_ERROR, e.code)
+                    Outcome.Retry(e.code)
+                }
+            }
+        }
+    }
+
+    private suspend fun revoke(code: String): Outcome {
+        dao.setState(SyncState.STATUS, SyncState.REVOKED)
+        dao.setState(SyncSchema.CAPTURE, "0")
+        dao.setState(SyncState.LAST_ERROR, code)
+        tokens.clear()
+        return Outcome.Revoked
+    }
+
+    // ── incremental ──
+
+    private suspend fun incremental(url: String, token: String, reason: Reason): Boolean {
+        val prefs = preferencesChange()
+        val swept = sweep()
+        val outbox = dao.maxOutboxSeq() > 0
+        val lastPull = dao.state(SyncState.LAST_PULL)?.toLongOrNull() ?: 0L
+        val pullDue = when (reason) {
+            Reason.MANUAL, Reason.PERIODIC -> true
+            Reason.APP_OPEN -> clock.nowMillis() - lastPull >= APP_OPEN_PULL_AFTER_MS
+            Reason.CHANGES -> false
+        }
+        if (!outbox && swept.isEmpty() && prefs == null && orphans().isEmpty() && !pullDue) return false
+        pushPending(url, token, swept, prefs)
+        try {
+            pull(url, token)
+        } catch (e: SyncException) {
+            if (e.kind != SyncException.Kind.CURSOR_AHEAD) throw e
+            // The server was restored from an older copy: give it everything again.
+            dao.setState(SyncState.FULL_RESYNC, "1")
+            fullSync(url, token)
+            return true
+        }
+        // Rows from the web that got a local id here go back up with it.
+        if (dao.maxOutboxSeq() > 0) pushPending(url, token, emptyList(), null)
+        return true
+    }
+
+    /**
+     * Rows the triggers missed: live rows with no sync id yet, and ids whose row is gone. Only
+     * a fault (or a write while muted that wasn't a pulled row) leaves any; cheap anti-joins.
+     */
+    private suspend fun sweep(): List<Pending> = database.useWriterConnection { c ->
+        val now = clock.nowMillis()
+        buildList {
+            for (spec in SyncTables.ALL) {
+                val key = spec.keySql("r")
+                c.texts(
+                    "SELECT $key FROM `${spec.sqlTable}` AS r WHERE $key NOT IN " +
+                        "(SELECT local_key FROM sync_ids WHERE tbl = ?)",
+                    spec.name,
+                ).forEach { add(Pending(spec.name, it, 0, now)) }
+                c.texts(
+                    "SELECT local_key FROM sync_ids WHERE tbl = ? AND local_key NOT IN " +
+                        "(SELECT $key FROM `${spec.sqlTable}` AS r)",
+                    spec.name,
+                ).forEach { add(Pending(spec.name, it, 0, now)) }
+            }
+        }
+    }
+
+    // ── push ──
+
+    /** One row to push: the latest of its outbox entries ([maxSeq]) at [changedAt]. */
+    private data class Pending(val tbl: String, val key: String, val maxSeq: Long, val changedAt: Long)
+
+    private data class Planned(
+        val tbl: String,
+        val key: String?,
+        val syncId: String,
+        val op: String,
+        val changedAt: Long,
+        val data: JsonObject?,
+        val maxSeq: Long,
+        /** A delete whose row no longer exists here: its id binding goes once pushed. */
+        val gone: Boolean = false,
+    ) {
+        fun json(): JsonObject = buildJsonObject {
+            put("tbl", tbl)
+            put("syncId", syncId)
+            put("op", op)
+            put("changedAt", changedAt)
+            if (data != null) put("data", data)
+        }
+    }
+
+    private suspend fun pushPending(url: String, token: String, extra: List<Pending>, prefs: JsonObject?) {
+        var first = true
+        while (true) {
+            val entries = dao.outbox(OUTBOX_READ)
+            val pending = (entries.map { Pending(it.tbl, it.localKey, it.seq, it.changedAt) } + if (first) extra else emptyList())
+                .groupBy { it.tbl to it.key }
+                .map { (_, list) -> Pending(list[0].tbl, list[0].key, list.maxOf { it.maxSeq }, list.maxOf { it.changedAt }) }
+            val planned = plan(pending).toMutableList()
+            if (first) {
+                prefs?.let { planned += Planned(SyncTables.PREFERENCES, null, SyncIds.PREFERENCES_ID, "upsert", clock.nowMillis(), it, 0) }
+                planned += orphans().map { (tbl, id) -> Planned(tbl, null, id, "delete", clock.nowMillis(), null, 0) }
+            }
+            send(url, token, planned)
+            if (prefs != null && first) dao.setState(SyncState.PREFS_HASH, hash(prefs.toString()))
+            first = false
+            if (entries.size < OUTBOX_READ) break
+        }
+    }
+
+    /** What each pending row means now: an upsert of the row as it is, or a delete. */
+    private suspend fun plan(pending: List<Pending>): List<Planned> = buildList {
+        for ((tbl, group) in pending.groupBy { it.tbl }) {
+            val type = SyncRowTypes.of(tbl)
+            if (type == null) {
+                group.forEach { dao.dropOutbox(it.tbl, it.key, it.maxSeq) }
+                continue
+            }
+            val rows = type.load(dao, group.map { it.key })
+            for (p in group) {
+                val row = rows[p.key]
+                val bound = dao.syncIdOf(tbl, p.key)
+                if (row != null && type.isLiveAny(row)) {
+                    val id = bound ?: bindNew(tbl, p.key, SyncIds.random())
+                    add(Planned(tbl, p.key, id, "upsert", p.changedAt, type.encodeAny(row), p.maxSeq))
+                } else if (bound != null) {
+                    add(Planned(tbl, p.key, bound, "delete", p.changedAt, null, p.maxSeq, gone = row == null))
+                } else {
+                    // Made and removed before it ever went up.
+                    dao.dropOutbox(tbl, p.key, p.maxSeq)
+                }
+            }
+        }
+    }
+
+    private suspend fun bindNew(tbl: String, key: String, preferred: String): String {
+        val id = if (dao.bySyncId(preferred) == null) preferred else SyncIds.random()
+        dao.bind(SyncIdEntity(tbl, key, id))
+        return id
+    }
+
+    private suspend fun send(url: String, token: String, planned: List<Planned>) {
+        val ordered = planned.sortedBy { SyncRowTypes.order(it.tbl) }
+        var batch = mutableListOf<Planned>()
+        var bytes = 0
+        for (p in ordered) {
+            val size = p.json().toString().length
+            if (batch.isNotEmpty() && (batch.size >= BATCH_CHANGES || bytes + size > BATCH_BYTES)) {
+                sendBatch(url, token, batch)
+                batch = mutableListOf()
+                bytes = 0
+            }
+            batch += p
+            bytes += size
+        }
+        if (batch.isNotEmpty()) sendBatch(url, token, batch)
+    }
+
+    private suspend fun sendBatch(url: String, token: String, batch: List<Planned>) {
+        val changes = JsonArray(batch.map { it.json() })
+        val changesText = changes.toString()
+        // The same changes give the same id, so a retry after a lost answer is answered, not
+        // applied twice; anything new in a batch makes a new id (applying afresh is harmless).
+        val body = buildJsonObject {
+            put("batchId", "b-" + hash(changesText).take(40))
+            put("clientTime", clock.localNow().format(CLIENT_TIME))
+            put("appVersion", appVersion.take(60))
+            put("databaseVersion", SCHEMA_VERSION)
+            put("changes", changes)
+        }.toString()
+        val response = try {
+            api.push(url, token, body)
+        } catch (e: SyncException) {
+            if (e.kind == SyncException.Kind.TOO_LARGE && batch.size > 1) {
+                sendBatch(url, token, batch.subList(0, batch.size / 2))
+                sendBatch(url, token, batch.subList(batch.size / 2, batch.size))
+                return
+            }
+            throw e
+        }
+        if (response.results.size != batch.size) throw SyncException(SyncException.Kind.FATAL, "bad_answer")
+        val doneOrphans = mutableSetOf<String>()
+        database.withWriteTransaction {
+            response.results.forEachIndexed { i, result ->
+                val p = batch[i]
+                when (result.status) {
+                    "applied" -> pushed++
+                    // The server holds a newer version: the pull that follows brings it.
+                    "stale" -> Unit
+                    else -> {
+                        rejected++
+                        Log.w(TAG, "${p.tbl} change refused: ${result.reason}")
+                    }
+                }
+                if (p.key == null) {
+                    if (p.op == "delete") doneOrphans += "${p.tbl}|${p.syncId}"
+                } else {
+                    dao.dropOutbox(p.tbl, p.key, p.maxSeq)
+                    if (p.op == "delete" && p.gone) dao.unbind(p.tbl, p.key)
+                }
+            }
+            if (doneOrphans.isNotEmpty()) setOrphans(orphans().filterNot { "${it.first}|${it.second}" in doneOrphans })
+        }
+    }
+
+    // ── pull ──
+
+    private suspend fun pull(url: String, token: String) {
+        var since = dao.state(SyncState.CURSOR)?.toLongOrNull() ?: 0L
+        val failed = mutableListOf<PulledChange>()
+        do {
+            val page = api.pull(url, token, since, PULL_PAGE, includeOwn = false)
+            failed += applyPage(page.changes, page.nextSince)
+            since = page.nextSince
+        } while (page.hasMore)
+        retryFailed(failed)
+        dao.setState(SyncState.LAST_PULL, clock.nowMillis().toString())
+    }
+
+    /** A child that came before its parent: once more now that every page is in, then skipped. */
+    private suspend fun retryFailed(failed: List<PulledChange>) {
+        if (failed.isEmpty()) return
+        val still = applyEach(failed)
+        if (still.isNotEmpty()) Log.w(TAG, "${still.size} pulled rows couldn't be written and were skipped")
+    }
+
+    /**
+     * Writes one page in one transaction with the triggers muted, and stores the cursor with it.
+     * Should the page fail (a row this database refuses), each row is written on its own instead,
+     * so one bad row doesn't hold the rest back. Returns the rows that failed.
+     */
+    private suspend fun applyPage(changes: List<PulledChange>, nextSince: Long?): List<PulledChange> {
+        val prefs = changes.lastOrNull { it.tbl == SyncTables.PREFERENCES }
+        val rows = ordered(changes)
+        val failed = try {
+            database.withWriteTransaction {
+                muted { rows.forEach { applyOne(this, it) } }
+                nextSince?.let { dao.setState(SyncState.CURSOR, it.toString()) }
+            }
+            emptyList()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Pulled page failed as a whole (${e.javaClass.simpleName}); writing its rows one by one")
+            applyEach(rows).also { nextSince?.let { dao.setState(SyncState.CURSOR, it.toString()) } }
+        }
+        if (prefs?.op == "upsert" && prefs.data != null) {
+            preferences.apply(prefs.data)
+            dao.setState(SyncState.PREFS_HASH, hash(preferences.current().toString()))
+            pulled++
+        }
+        return failed
+    }
+
+    private suspend fun applyEach(rows: List<PulledChange>): List<PulledChange> = rows.filter { change ->
+        try {
+            database.withWriteTransaction { muted { applyOne(this, change) } }
+            false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            true
+        }
+    }
+
+    /** Synced rows only: upserts parents first, then deletes children first. */
+    private fun ordered(changes: List<PulledChange>): List<PulledChange> {
+        val rows = changes.filter { it.tbl != SyncTables.PREFERENCES && SyncRowTypes.of(it.tbl) != null }
+        return rows.filter { it.op == "upsert" }.sortedBy { SyncRowTypes.order(it.tbl) } +
+            rows.filter { it.op == "delete" }.sortedByDescending { SyncRowTypes.order(it.tbl) }
+    }
+
+    private suspend fun <T> muted(block: suspend () -> T): T {
+        dao.setState(SyncSchema.CAPTURE, "0")
+        val result = block()
+        dao.setState(SyncSchema.CAPTURE, "1")
+        return result
+    }
+
+    /** A local change newer than [changedAt] is waiting to go up: it wins, so the pulled one is skipped. */
+    private suspend fun localIsNewer(tbl: String, key: String, changedAt: Long): Boolean =
+        (dao.pendingChangedAt(tbl, key) ?: Long.MIN_VALUE) > changedAt
+
+    private suspend fun applyOne(connection: PooledConnection, change: PulledChange) {
+        val type = SyncRowTypes.of(change.tbl) ?: return
+        val tbl = change.tbl
+        val syncId = change.syncId.lowercase()
+        val bound = dao.bySyncId(syncId)?.takeIf { it.tbl == tbl }
+        if (change.op == "delete") {
+            if (bound == null || localIsNewer(tbl, bound.localKey, change.changedAt)) return
+            type.delete(database, connection, bound.localKey)
+            if (type.load(dao, listOf(bound.localKey)).isEmpty()) dao.unbind(tbl, bound.localKey)
+            dao.dropOutboxOlder(tbl, bound.localKey, change.changedAt)
+            pulled++
+            return
+        }
+        if (change.op != "upsert") return
+        val data = change.data ?: return
+        var row: Any = runCatching { type.decode(data) as Any }.getOrElse {
+            Log.w(TAG, "$tbl row from the server doesn't fit this app; skipped")
+            return
+        }
+        if (bound != null) {
+            if (localIsNewer(tbl, bound.localKey, change.changedAt)) return
+            if (type.needsIdAny(row)) {
+                // Rows only lose their id on the web side; keep this phone's.
+                row = type.decode(JsonObject(data + ("id" to idValue(bound.localKey))))
+            }
+            val key = type.keyOfAny(row)
+            if (key != bound.localKey) {
+                type.delete(database, connection, bound.localKey)
+                dao.unbind(tbl, bound.localKey)
+            }
+        } else if (!type.needsIdAny(row)) {
+            val key = type.keyOfAny(row)
+            val other = dao.syncIdOf(tbl, key)
+            if (other != null && other != syncId) {
+                val fresh = runCatching { type.decode(JsonObject(data - "id")) as Any }.getOrNull()
+                if (fresh != null && type.needsIdAny(fresh)) {
+                    // Its id is another row's here: give it a new one and push it back with that.
+                    row = fresh
+                } else {
+                    // Same natural key under two ids: this one wins here; the other goes on the server.
+                    setOrphans(orphans() + (tbl to other))
+                    dao.unbind(tbl, key)
+                }
+            } else if (other == null && localIsNewer(tbl, key, change.changedAt)) {
+                return
+            }
+        }
+        val newId = type.needsIdAny(row)
+        val result = type.writeAny(dao, row)
+        val key = if (newId) {
+            if (result <= 0) return
+            result.toString()
+        } else {
+            type.keyOfAny(row)
+        }
+        // An update that matched nothing (another unique key held it) wrote nothing.
+        if (result == -1L && type.load(dao, listOf(key)).isEmpty()) return
+        dao.bind(SyncIdEntity(tbl, key, syncId))
+        dao.dropOutboxOlder(tbl, key, change.changedAt)
+        if (newId) {
+            // The web's row, now with this phone's id: it goes back up with it (protocol, Ids).
+            // Later than the web's version, or the server would keep that one (and its missing id).
+            val at = maxOf(clock.nowMillis(), change.changedAt + 1)
+            dao.addOutbox(SyncOutboxEntity(tbl = tbl, localKey = key, op = "upsert", changedAt = at))
+        }
+        pulled++
+    }
+
+    private fun idValue(key: String): JsonPrimitive = key.toLongOrNull()?.let { JsonPrimitive(it) } ?: JsonPrimitive(key)
+
+    // ── full sync ──
+
+    private suspend fun fullSync(url: String, token: String) {
+        dao.setState(SyncSchema.CAPTURE, "1")
+        val startSeq = dao.maxOutboxSeq()
+        val phoneIsEmpty = database.useWriterConnection { it.texts("SELECT COUNT(*) FROM transactions").single() == "0" }
+        val seedDeletes = mutableListOf<Pair<String, String>>()
+        val failed = mutableListOf<PulledChange>()
+
+        // 1. What the server holds: rows this phone has (same local key) are matched; the rest
+        //    are written here, except an imported backup's rows this phone has since deleted.
+        var since = 0L
+        do {
+            val page = api.pull(url, token, since, PULL_PAGE, includeOwn = true)
+            val rest = database.withWriteTransaction { match(page.changes, phoneIsEmpty, seedDeletes) }
+            failed += applyPage(rest, null)
+            since = page.nextSince
+        } while (page.hasMore)
+        retryFailed(failed)
+
+        // 2. Every other row here gets its seed id, so a server seeded from a backup meets it.
+        database.withWriteTransaction {
+            for (spec in SyncTables.ALL) {
+                val key = spec.keySql("r")
+                usePrepared(
+                    "SELECT $key FROM `${spec.sqlTable}` AS r WHERE $key NOT IN (SELECT local_key FROM sync_ids WHERE tbl = ?)",
+                ) { st ->
+                    st.bindText(1, spec.name)
+                    buildList { while (st.step()) add(st.getText(0)) }
+                }.forEach { bindNew(spec.name, it, SyncIds.seed(spec.name, it)) }
+            }
+        }
+
+        // 3. Push all of it (rows equal to the server's cost no new rev), the imported rows this
+        //    phone deleted, and the settings.
+        val now = clock.nowMillis()
+        setOrphans(orphans() + seedDeletes)
+        for (type in SyncRowTypes.ALL) {
+            for (keys in dao.boundKeys(type.name).chunked(PUSH_CHUNK)) {
+                val rows = type.load(dao, keys)
+                val planned = keys.mapNotNull { key ->
+                    val row = rows[key] ?: return@mapNotNull null
+                    val id = dao.syncIdOf(type.name, key) ?: return@mapNotNull null
+                    // A row in the trash goes as a delete: the server may hold it from before.
+                    if (type.isLiveAny(row)) Planned(type.name, key, id, "upsert", now, type.encodeAny(row), 0)
+                    else Planned(type.name, key, id, "delete", now, null, 0)
+                }
+                send(url, token, planned)
+            }
+        }
+        dao.clearState(SyncState.PREFS_HASH)
+        pushPending(url, token, emptyList(), preferences.current())
+
+        // 4. Done: the outbox up to the start went up as rows; later changes stay for the next push.
+        database.withWriteTransaction {
+            dao.dropOutboxUpTo(startSeq)
+            dao.setState(SyncState.CURSOR, since.toString())
+            dao.clearState(SyncState.FULL_RESYNC)
+        }
+        pushPending(url, token, emptyList(), null)
+        pull(url, token)
+    }
+
+    /**
+     * Binds the server's rows to this phone's rows with the same local key, and returns the
+     * rows still to write here. An imported backup's row (`changedAt` 0, no device) whose key
+     * this phone no longer has is queued for a delete instead, unless the phone is empty (a new
+     * install pairing to get its data back).
+     */
+    private suspend fun match(
+        changes: List<PulledChange>,
+        phoneIsEmpty: Boolean,
+        seedDeletes: MutableList<Pair<String, String>>,
+    ): List<PulledChange> {
+        val rest = mutableListOf<PulledChange>()
+        val live = changes.filter { it.op == "upsert" && it.data != null && SyncRowTypes.of(it.tbl) != null }
+        for ((tbl, group) in live.groupBy { it.tbl }) {
+            val type = SyncRowTypes.of(tbl)!!
+            val decoded = group.mapNotNull { c ->
+                if (dao.bySyncId(c.syncId.lowercase()) != null) return@mapNotNull null
+                val row = runCatching { type.decode(c.data!!) as Any }.getOrNull() ?: return@mapNotNull null
+                Triple(c, row, if (type.needsIdAny(row)) null else type.keyOfAny(row))
+            }
+            val existing = type.load(dao, decoded.mapNotNull { it.third })
+            for ((c, _, key) in decoded) {
+                when {
+                    key != null && key in existing && dao.syncIdOf(tbl, key) == null ->
+                        dao.bind(SyncIdEntity(tbl, key, c.syncId.lowercase()))
+                    key != null && key !in existing && c.deviceId == null && c.changedAt == 0L && !phoneIsEmpty ->
+                        seedDeletes += tbl to c.syncId.lowercase()
+                    else -> rest += c
+                }
+            }
+        }
+        return rest
+    }
+
+    // ── preferences and helpers ──
+
+    /** This phone's settings row when it differs from what last went up (or came down). */
+    private suspend fun preferencesChange(): JsonObject? {
+        val current = preferences.current()
+        return current.takeIf { hash(it.toString()) != dao.state(SyncState.PREFS_HASH) }
+    }
+
+    private suspend fun orphans(): List<Pair<String, String>> =
+        dao.state(SyncState.ORPHANS)?.split(",")?.filter { it.contains('|') }
+            ?.map { it.substringBefore('|') to it.substringAfter('|') }.orEmpty()
+
+    private suspend fun setOrphans(list: List<Pair<String, String>>) {
+        if (list.isEmpty()) dao.clearState(SyncState.ORPHANS)
+        else dao.setState(SyncState.ORPHANS, list.distinct().joinToString(",") { "${it.first}|${it.second}" })
+    }
+
+    private suspend fun PooledConnection.texts(sql: String, vararg args: String): List<String> =
+        usePrepared(sql) { st ->
+            args.forEachIndexed { i, a -> st.bindText(i + 1, a) }
+            buildList { while (st.step()) add(st.getText(0)) }
+        }
+
+    internal companion object {
+        private const val TAG = "WebSync"
+        const val PULL_PAGE = 500
+        const val BATCH_CHANGES = 500
+        const val BATCH_BYTES = 4 * 1024 * 1024
+        private const val OUTBOX_READ = 5_000
+        private const val PUSH_CHUNK = 500
+        const val APP_OPEN_PULL_AFTER_MS = 15 * 60 * 1000L
+        private val CLIENT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+
+        fun hash(text: String): String =
+            MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    }
+}

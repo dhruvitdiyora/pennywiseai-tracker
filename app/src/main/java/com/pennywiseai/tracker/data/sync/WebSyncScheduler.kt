@@ -1,0 +1,134 @@
+package com.pennywiseai.tracker.data.sync
+
+import android.content.Context
+import androidx.hilt.work.HiltWorker
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.pennywiseai.tracker.data.database.dao.SyncDao
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * When sync runs (all with a network, and only while paired): shortly after local changes
+ * (one run ~30 s after the first, carrying everything since), on app open, every 6 hours,
+ * and on "Sync now". A run with no local change and no pull due uses no network.
+ */
+@Singleton
+class WebSyncScheduler @Inject internal constructor(
+    @ApplicationContext private val context: Context,
+    private val dao: SyncDao,
+) {
+    private val work by lazy { WorkManager.getInstance(context) }
+    private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    // Kept by observe(): app open enqueues nothing while not paired.
+    @Volatile private var paired = false
+
+    /** Runs for the app's life: keeps the 6-hour run while paired, and follows local changes. */
+    suspend fun observe() = coroutineScope {
+        launch {
+            dao.observeState().map { rows -> rows.any { it.name == SyncState.STATUS && it.value == SyncState.PAIRED } }
+                .distinctUntilChanged()
+                .collect { isPaired ->
+                    paired = isPaired
+                    if (isPaired) {
+                        work.enqueueUniquePeriodicWork(
+                            PERIODIC, ExistingPeriodicWorkPolicy.KEEP,
+                            PeriodicWorkRequestBuilder<WebSyncWorker>(6, TimeUnit.HOURS)
+                                .setConstraints(constraints)
+                                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
+                                .setInputData(WebSyncWorker.input(SyncEngine.Reason.PERIODIC))
+                                .build(),
+                        )
+                    } else {
+                        work.cancelUniqueWork(PERIODIC)
+                    }
+                }
+        }
+        launch {
+            // The triggers only fill the outbox while paired, so a waiting row means "push soon".
+            dao.observePending().distinctUntilChanged().collect { pending ->
+                if (pending > 0) enqueue(CHANGES, SyncEngine.Reason.CHANGES, ExistingWorkPolicy.KEEP, DEBOUNCE_SECONDS)
+            }
+        }
+    }
+
+    /** The app came to the front: the run pulls only when the last pull is a while ago. */
+    fun onAppOpen() {
+        if (paired) enqueue(APP_OPEN, SyncEngine.Reason.APP_OPEN, ExistingWorkPolicy.KEEP, 0)
+    }
+
+    fun syncNow() = enqueue(NOW, SyncEngine.Reason.MANUAL, ExistingWorkPolicy.REPLACE, 0)
+
+    /** True while any sync run is running. */
+    fun running(): Flow<Boolean> = work.getWorkInfosByTagFlow(TAG).map { infos -> infos.any { it.state == WorkInfo.State.RUNNING } }
+
+    fun cancelAll() {
+        listOf(PERIODIC, CHANGES, APP_OPEN, NOW).forEach { work.cancelUniqueWork(it) }
+    }
+
+    private fun enqueue(name: String, reason: SyncEngine.Reason, policy: ExistingWorkPolicy, delaySeconds: Long) {
+        work.enqueueUniqueWork(
+            name, policy,
+            OneTimeWorkRequestBuilder<WebSyncWorker>()
+                .setConstraints(constraints)
+                .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_SECONDS, TimeUnit.SECONDS)
+                .setInputData(WebSyncWorker.input(reason))
+                .addTag(TAG)
+                .build(),
+        )
+    }
+
+    internal companion object {
+        const val TAG = "pennywise_web_sync"
+        const val PERIODIC = "pennywise_web_sync_periodic"
+        const val CHANGES = "pennywise_web_sync_changes"
+        const val APP_OPEN = "pennywise_web_sync_open"
+        const val NOW = "pennywise_web_sync_now"
+        const val DEBOUNCE_SECONDS = 30L
+        const val BACKOFF_SECONDS = 30L
+    }
+}
+
+@HiltWorker
+class WebSyncWorker @AssistedInject internal constructor(
+    @Assisted appContext: Context,
+    @Assisted params: WorkerParameters,
+    private val engine: SyncEngine,
+) : CoroutineWorker(appContext, params) {
+    override suspend fun doWork(): Result {
+        val reason = runCatching { SyncEngine.Reason.valueOf(inputData.getString(KEY_REASON) ?: "") }
+            .getOrDefault(SyncEngine.Reason.PERIODIC)
+        return when (engine.run(reason)) {
+            is SyncEngine.Outcome.Retry -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
+            else -> Result.success()
+        }
+    }
+
+    internal companion object {
+        private const val KEY_REASON = "reason"
+        private const val MAX_RETRIES = 6
+
+        fun input(reason: SyncEngine.Reason): Data = Data.Builder().putString(KEY_REASON, reason.name).build()
+    }
+}

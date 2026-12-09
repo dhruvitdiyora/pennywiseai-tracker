@@ -58,6 +58,9 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     lateinit var webhookSyncScheduler: WebhookSyncScheduler
 
     @Inject
+    lateinit var webSyncScheduler: com.pennywiseai.tracker.data.sync.WebSyncScheduler
+
+    @Inject
     lateinit var cloudBackupSettings: com.pennywiseai.tracker.backup.cloud.CloudBackupSettings
 
     @Inject
@@ -166,6 +169,8 @@ class PennyWiseApplication : Application(), Configuration.Provider {
             )
         }
         applicationScope.launch { webhookSyncScheduler.observeSchedule() }
+        // Web sync: only does anything once the user has paired a phone on Settings → Sync.
+        applicationScope.launch { webSyncScheduler.observe() }
 
         // Goal widgets (#914): one hook for every goal write (screens, Add to goal,
         // restore, a linked transaction edited or deleted) instead of one per call site.

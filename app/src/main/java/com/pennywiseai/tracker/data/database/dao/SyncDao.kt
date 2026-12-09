@@ -96,6 +96,10 @@ interface SyncDao {
     @Query("DELETE FROM sync_outbox WHERE seq <= :maxSeq")
     suspend fun dropOutboxUpTo(maxSeq: Long)
 
+    /** A pulled version won over these older local changes. */
+    @Query("DELETE FROM sync_outbox WHERE tbl = :tbl AND local_key = :localKey AND changed_at <= :changedAt")
+    suspend fun dropOutboxOlder(tbl: String, localKey: String, changedAt: Long)
+
     @Query("SELECT MAX(changed_at) FROM sync_outbox WHERE tbl = :tbl AND local_key = :localKey")
     suspend fun pendingChangedAt(tbl: String, localKey: String): Long?
 
