@@ -1,6 +1,8 @@
 # PennyWise web
 
-A read-only web view of a PennyWise backup, on a server you run. One owner, no third-party requests.
+A read-only web view of PennyWise backups, on a server you run. Several people can use one site, each
+seeing only their own data; sign-up is by invite only. No third-party requests, except Google's sign-in
+when you turn it on.
 
 ```sh
 pnpm install
@@ -10,16 +12,52 @@ pnpm check              # types, lint, tests
 ```
 
 Without pnpm installed, use `npx pnpm@11.17.0 <command>`. Open the site once to create the
-owner account with `SETUP_TOKEN`; sign-up closes after that. Production needs `DATABASE_URL`
-(Postgres) and an `https://` `BETTER_AUTH_URL`.
+first account with `SETUP_TOKEN`: it is the admin. After that, sign-up needs an invite.
+Production needs `DATABASE_URL` (Postgres) and an `https://` `BETTER_AUTH_URL`.
+
+Whoever runs the server can read everything people upload to it (amounts, merchants, accounts).
+Only invite people who are fine with that.
+
+## Users and invites
+
+The admin opens **Admin** (in the menu, or Settings → Users and invites) to:
+
+- make an invite link (optionally with a note; it works for 1, 7 or 30 days, once). The link is
+  shown once; only a hash of it is stored. Send it privately: whoever holds it can sign up.
+- revoke an unused link;
+- see each user's role, join date, last import and how many rows they have;
+- delete a user, with everything they imported. The admin can't delete themself or the last admin.
+
+Someone with a link signs up with email and password, or with Google. Without a valid link, sign-up
+answers only "Sign-up needs an invite." Each user's uploads and "Delete all data" touch only their
+own data. On **Settings** a member sees their sign-in methods and can delete their own account.
+
+## Google sign-in
+
+Optional: with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set, the sign-in and invite pages
+show a Google button; without them it's hidden. To get them:
+
+1. In the Google Cloud console, pick or create a project, then set up the OAuth consent screen
+   (Google Auth Platform → Branding/Audience): an "External" app with your site's name; add the
+   scopes `openid`, `email` and `profile`. While it's in "Testing", add each person's Google
+   address as a test user (or publish it).
+2. Clients → Create client → "Web application". Authorised JavaScript origin: your
+   `BETTER_AUTH_URL` (e.g. `https://money.example.org`). Authorised redirect URI:
+   `<BETTER_AUTH_URL>/api/auth/callback/google`, exactly.
+3. Put the client ID and secret in `.env` and restart the app.
+
+A new Google user still needs an invite: they open the invite link and choose Google there. Someone
+who already has an email-and-password account can choose Google on the sign-in page; it's added to
+their account when Google has confirmed that same address. Google addresses Google hasn't confirmed
+are refused.
 
 Licence: AGPL-3.0, like PennyWise.
 
 ## Running it on a server
 
 Docker Compose runs the app and its Postgres (`compose.yaml`). In `.env` set `POSTGRES_PASSWORD`,
-`BETTER_AUTH_SECRET`, `SETUP_TOKEN` and `BETTER_AUTH_URL` (the `https://` address people open); compose
-sets `DATABASE_URL` itself. Then:
+`BETTER_AUTH_SECRET`, `SETUP_TOKEN` and `BETTER_AUTH_URL` (the `https://` address people open), plus
+the two Google settings if you want Google sign-in; compose sets `DATABASE_URL` itself. Then:
 
 ```sh
 docker compose up -d --build
