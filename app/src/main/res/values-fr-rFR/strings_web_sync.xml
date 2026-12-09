@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Synchroniser avec l\'appli web</string>
+    <string name="web_sync_entry_subtitle">Gardez votre site PennyWise à jour avec ce téléphone</string>
+    <string name="web_sync_back">Retour</string>
+    <string name="web_sync_intro">Associez ce téléphone à votre propre site PennyWise pour y voir votre argent. Les modifications vont dans les deux sens. Rien n\'est envoyé avant l\'association.</string>
+    <string name="web_sync_privacy">Tout est synchronisé, y compris le texte des SMS, sauf le chat IA et les photos de reçus. Qui gère le site peut le lire.</string>
+    <string name="web_sync_pair_title">Associer ce téléphone</string>
+    <string name="web_sync_pair_steps">Sur le site, ouvrez Settings → Phones → Pair a phone, puis saisissez l\'adresse et le code affichés.</string>
+    <string name="web_sync_url_label">Adresse du site</string>
+    <string name="web_sync_code_label">Code d\'association</string>
+    <string name="web_sync_name_label">Nom de ce téléphone</string>
+    <string name="web_sync_pair">Associer</string>
+    <string name="web_sync_error_url">Utilisez l\'adresse https:// du site.</string>
+    <string name="web_sync_error_code">Un code compte 8 lettres et chiffres, comme ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Ce code est faux, déjà utilisé ou expiré. Créez-en un nouveau sur le site.</string>
+    <string name="web_sync_error_too_many">Ce compte a déjà 10 téléphones associés. Dissociez-en un sur le site d\'abord.</string>
+    <string name="web_sync_error_try_later">Impossible de joindre le site. Vérifiez la connexion et réessayez.</string>
+    <string name="web_sync_error_failed">Le site a refusé d\'associer ce téléphone.</string>
+    <string name="web_sync_status_title">Associé</string>
+    <string name="web_sync_server">Site</string>
+    <string name="web_sync_device">Ce téléphone</string>
+    <string name="web_sync_last_sync">Dernière synchronisation</string>
+    <string name="web_sync_never">Pas encore</string>
+    <string name="web_sync_pending">Modifications en attente d\'envoi</string>
+    <string name="web_sync_first_sync">La première synchronisation envoie tout une fois ; elle démarre dès qu\'une connexion est disponible.</string>
+    <string name="web_sync_syncing">Synchronisation…</string>
+    <string name="web_sync_now">Synchroniser maintenant</string>
+    <string name="web_sync_unpair">Dissocier</string>
+    <string name="web_sync_unpair_title">Dissocier ce téléphone ?</string>
+    <string name="web_sync_unpair_body">La synchronisation s\'arrête et ce téléphone oublie le site. Vos données restent des deux côtés. Pour synchroniser à nouveau, associez avec un nouveau code.</string>
+    <string name="web_sync_revoked_title">Associer à nouveau</string>
+    <string name="web_sync_revoked_body">Ce téléphone a été dissocié sur le site, la synchronisation est donc arrêtée. Créez-y un nouveau code et associez à nouveau.</string>
+    <string name="web_sync_last_error">Dernier problème</string>
+    <string name="web_sync_error_network">Pas de connexion au site. Nouvel essai plus tard.</string>
+    <string name="web_sync_error_rejected">Le site a refusé certaines modifications ; elles ont été ignorées.</string>
+    <string name="web_sync_error_other">Le site a répondu : %1$s</string>
+    <string name="web_sync_paired_message">Associé. Synchronisation en arrière-plan.</string>
+</resources>

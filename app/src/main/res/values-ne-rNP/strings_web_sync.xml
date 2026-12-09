@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">वेब एपसँग सिंक गर्नुहोस्</string>
+    <string name="web_sync_entry_subtitle">आफ्नो PennyWise वेबसाइटलाई यो फोनसँग मिलाएर राख्नुहोस्</string>
+    <string name="web_sync_back">पछाडि</string>
+    <string name="web_sync_intro">आफ्नो पैसा त्यहाँ हेर्न यो फोनलाई आफ्नै PennyWise वेबसाइटसँग जोड्नुहोस्। परिवर्तनहरू दुवैतिर जान्छन्। जोड्नुअघि केही पनि पठाइँदैन।</string>
+    <string name="web_sync_privacy">AI च्याट र रसिदका फोटोबाहेक सबै सिंक हुन्छ, SMS को पाठ पनि। वेबसाइट चलाउने व्यक्तिले यसलाई पढ्न सक्छ।</string>
+    <string name="web_sync_pair_title">यो फोन जोड्नुहोस्</string>
+    <string name="web_sync_pair_steps">वेबसाइटमा Settings → Phones → Pair a phone खोल्नुहोस्, त्यसपछि देखाइएको ठेगाना र कोड टाइप गर्नुहोस्।</string>
+    <string name="web_sync_url_label">वेबसाइटको ठेगाना</string>
+    <string name="web_sync_code_label">जोड्ने कोड</string>
+    <string name="web_sync_name_label">यो फोनको नाम</string>
+    <string name="web_sync_pair">जोड्नुहोस्</string>
+    <string name="web_sync_error_url">वेबसाइटको https:// ठेगाना प्रयोग गर्नुहोस्।</string>
+    <string name="web_sync_error_code">कोडमा ८ अक्षर र अङ्क हुन्छन्, जस्तै ABCD-EFGH।</string>
+    <string name="web_sync_error_code_refused">त्यो कोड गलत, प्रयोग भइसकेको वा म्याद सकिएको छ। वेबसाइटमा नयाँ बनाउनुहोस्।</string>
+    <string name="web_sync_error_too_many">यो खातामा पहिले नै १० फोन जोडिएका छन्। पहिले वेबसाइटमा एउटा हटाउनुहोस्।</string>
+    <string name="web_sync_error_try_later">वेबसाइटमा पुग्न सकिएन। जडान जाँचेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="web_sync_error_failed">वेबसाइटले यो फोन जोड्न अस्वीकार गर्‍यो।</string>
+    <string name="web_sync_status_title">जोडिएको</string>
+    <string name="web_sync_server">वेबसाइट</string>
+    <string name="web_sync_device">यो फोन</string>
+    <string name="web_sync_last_sync">अन्तिम सिंक</string>
+    <string name="web_sync_never">अझै छैन</string>
+    <string name="web_sync_pending">पठाउन बाँकी परिवर्तनहरू</string>
+    <string name="web_sync_first_sync">पहिलो सिंकले सबै कुरा एक पटक पठाउँछ; जडान पाउनेबित्तिकै सुरु हुन्छ।</string>
+    <string name="web_sync_syncing">सिंक हुँदैछ…</string>
+    <string name="web_sync_now">अहिले सिंक गर्नुहोस्</string>
+    <string name="web_sync_unpair">हटाउनुहोस्</string>
+    <string name="web_sync_unpair_title">यो फोन हटाउने?</string>
+    <string name="web_sync_unpair_body">सिंक रोकिन्छ र यो फोनले वेबसाइट बिर्सन्छ। तपाईंको डेटा दुवैतिर रहन्छ। फेरि सिंक गर्न नयाँ कोडले जोड्नुहोस्।</string>
+    <string name="web_sync_revoked_title">फेरि जोड्नुहोस्</string>
+    <string name="web_sync_revoked_body">यो फोन वेबसाइटमा हटाइयो, त्यसैले सिंक रोकिएको छ। त्यहाँ नयाँ कोड बनाएर फेरि जोड्नुहोस्।</string>
+    <string name="web_sync_last_error">अन्तिम समस्या</string>
+    <string name="web_sync_error_network">वेबसाइटसँग जडान छैन। फेरि प्रयास हुनेछ।</string>
+    <string name="web_sync_error_rejected">वेबसाइटले केही परिवर्तनहरू अस्वीकार गर्‍यो; ती छोडिए।</string>
+    <string name="web_sync_error_other">वेबसाइटको जवाफ: %1$s</string>
+    <string name="web_sync_paired_message">जोडियो। पृष्ठभूमिमा सिंक हुँदैछ।</string>
+</resources>

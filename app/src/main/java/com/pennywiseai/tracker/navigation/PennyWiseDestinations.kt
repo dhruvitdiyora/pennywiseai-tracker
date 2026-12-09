@@ -237,6 +237,9 @@ data object CloudBackup : NavKey
 @Serializable
 data object AiAccess : NavKey
 
+/** Settings → Backup & import → Sync with web app. */
+@Serializable
+data object WebSync : NavKey
 
 /** Developer mode's mascot playground. It opens inside the tab, under the bottom bar. */
 @Serializable

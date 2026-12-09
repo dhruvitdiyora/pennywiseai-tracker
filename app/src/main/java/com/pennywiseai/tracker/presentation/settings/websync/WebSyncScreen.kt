@@ -1,0 +1,343 @@
+package com.pennywiseai.tracker.presentation.settings.websync
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.sync.WebSyncStatus
+import com.pennywiseai.tracker.presentation.settings.GlassGroupedColumn
+import com.pennywiseai.tracker.ui.components.NoticeCard
+import com.pennywiseai.tracker.ui.components.NoticeTone
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
+import com.pennywiseai.tracker.ui.components.cards.IconTile
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
+import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Link
+import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
+import com.pennywiseai.tracker.ui.icons.iconax.Sync
+import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.Spacing
+import com.pennywiseai.tracker.ui.theme.blue_dark
+import com.pennywiseai.tracker.ui.theme.blue_light
+import com.pennywiseai.tracker.ui.theme.teal_dark
+import com.pennywiseai.tracker.ui.theme.teal_light
+import com.pennywiseai.tracker.utils.AppDates
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+
+@Composable
+fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hiltViewModel()) {
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val running by viewModel.running.collectAsStateWithLifecycle()
+    val form by viewModel.form.collectAsStateWithLifecycle()
+    // A confirmation passes; an error stays until the next try.
+    LaunchedEffect(form.message) {
+        if (form.message != null && !form.messageIsError) {
+            delay(6_000)
+            viewModel.clearMessage()
+        }
+    }
+    WebSyncScreenContent(
+        status = status,
+        running = running,
+        form = form,
+        defaultDeviceName = viewModel.defaultDeviceName,
+        onNavigateBack = onNavigateBack,
+        onPair = viewModel::pair,
+        onSyncNow = viewModel::syncNow,
+        onUnpair = viewModel::unpair,
+    )
+}
+
+/** The screen without its view model, for previews and screenshot tests. */
+@Composable
+fun WebSyncScreenContent(
+    status: WebSyncStatus,
+    running: Boolean,
+    form: WebSyncFormState,
+    defaultDeviceName: String,
+    onNavigateBack: () -> Unit,
+    onPair: (url: String, code: String, deviceName: String) -> Unit,
+    onSyncNow: () -> Unit,
+    onUnpair: () -> Unit,
+) {
+    var confirmUnpair by remember { mutableStateOf(false) }
+    PennyWiseScaffold(
+        revealAmountsAction = false, // shows no amounts
+        title = stringResource(R.string.web_sync_title),
+        onNavigateBack = onNavigateBack,
+        backContentDescription = stringResource(R.string.web_sync_back),
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.smd),
+            contentPadding = PaddingValues(
+                start = Dimensions.Padding.content,
+                end = Dimensions.Padding.content,
+                top = padding.calculateTopPadding() + Spacing.md,
+                bottom = padding.calculateBottomPadding() + Spacing.Layout.scrollBottomPadding,
+            ),
+        ) {
+            if (!status.paired) item {
+                Text(
+                    stringResource(R.string.web_sync_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            form.message?.let { message ->
+                item {
+                    NoticeCard(
+                        icon = if (form.messageIsError) Iconax.Danger else Iconax.Information,
+                        title = stringResource(message),
+                        tone = if (form.messageIsError) NoticeTone.Error else NoticeTone.Info,
+                    )
+                }
+            }
+            if (status.paired) {
+                item { PairedCard(status, running, busy = form.busy, onSyncNow = onSyncNow, onUnpair = { confirmUnpair = true }) }
+            } else {
+                if (status.revoked) {
+                    item {
+                        NoticeCard(
+                            icon = Iconax.Danger,
+                            title = stringResource(R.string.web_sync_revoked_title),
+                            body = stringResource(R.string.web_sync_revoked_body),
+                            tone = NoticeTone.Error,
+                        )
+                    }
+                }
+                item {
+                    PairCard(
+                        initialUrl = status.serverUrl.orEmpty(),
+                        defaultDeviceName = status.deviceName ?: defaultDeviceName,
+                        busy = form.busy,
+                        onPair = onPair,
+                    )
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Icon(
+                        Iconax.SecuritySafe,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(Dimensions.Icon.inline),
+                    )
+                    Text(
+                        stringResource(R.string.web_sync_privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+
+    if (confirmUnpair) {
+        PennyWiseConfirmDialog(
+            title = stringResource(R.string.web_sync_unpair_title),
+            message = stringResource(R.string.web_sync_unpair_body),
+            confirmLabel = stringResource(R.string.web_sync_unpair),
+            onConfirm = { confirmUnpair = false; onUnpair() },
+            dismissLabel = stringResource(android.R.string.cancel),
+            onDismiss = { confirmUnpair = false },
+            icon = Iconax.Trash,
+            destructive = true,
+        )
+    }
+}
+
+@Composable
+private fun PairCard(
+    initialUrl: String,
+    defaultDeviceName: String,
+    busy: Boolean,
+    onPair: (String, String, String) -> Unit,
+) {
+    var url by rememberSaveable { mutableStateOf(initialUrl) }
+    var code by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(defaultDeviceName) }
+    GlassGroupedColumn(position = ListItemPosition.Single) {
+        BlockHeader(Iconax.Link, blue_light, blue_dark, stringResource(R.string.web_sync_pair_title))
+        Text(stringResource(R.string.web_sync_pair_steps), style = MaterialTheme.typography.bodyMedium)
+        Field(url, { url = it }, stringResource(R.string.web_sync_url_label), KeyboardType.Uri, ltr = true)
+        Field(
+            code,
+            { typed ->
+                // The site's QR text pasted here fills both fields.
+                val qr = com.pennywiseai.tracker.data.sync.SyncPairingInput.qr(typed)
+                if (qr != null) {
+                    url = qr.first
+                    code = qr.second
+                } else {
+                    code = typed
+                }
+            },
+            stringResource(R.string.web_sync_code_label),
+            KeyboardType.Ascii,
+            ltr = true,
+            monospace = true,
+            capitalization = KeyboardCapitalization.Characters,
+        )
+        Field(name, { name = it }, stringResource(R.string.web_sync_name_label), KeyboardType.Text)
+        Button(
+            onClick = { onPair(url, code, name) },
+            enabled = !busy && url.isNotBlank() && code.isNotBlank(),
+            shapes = ButtonDefaults.shapes(),
+        ) {
+            if (busy) {
+                LoadingIndicator(modifier = Modifier.size(Dimensions.Icon.inline))
+                Spacer(Modifier.width(Spacing.sm))
+            }
+            Text(stringResource(R.string.web_sync_pair))
+        }
+    }
+}
+
+@Composable
+private fun PairedCard(status: WebSyncStatus, running: Boolean, busy: Boolean, onSyncNow: () -> Unit, onUnpair: () -> Unit) {
+    GlassGroupedColumn(position = ListItemPosition.Single) {
+        BlockHeader(Iconax.Sync, teal_light, teal_dark, stringResource(R.string.web_sync_status_title))
+        InfoLine(stringResource(R.string.web_sync_server), status.serverUrl.orEmpty(), ltr = true)
+        InfoLine(stringResource(R.string.web_sync_device), status.deviceName.orEmpty())
+        val last = when {
+            running -> stringResource(R.string.web_sync_syncing)
+            status.lastSyncAt == null -> stringResource(R.string.web_sync_never)
+            else -> Instant.ofEpochMilli(status.lastSyncAt).atZone(ZoneId.systemDefault()).format(AppDates.dateTimeFormatter())
+        }
+        InfoLine(stringResource(R.string.web_sync_last_sync), last)
+        InfoLine(stringResource(R.string.web_sync_pending), status.pending.toString())
+        status.lastError?.let { error ->
+            InfoLine(stringResource(R.string.web_sync_last_error), errorText(error), isError = true)
+        }
+        if (status.firstSyncPending && !running) {
+            Text(
+                stringResource(R.string.web_sync_first_sync),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            FilledTonalButton(onClick = onSyncNow, enabled = !running && !busy, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.web_sync_now))
+            }
+            TextButton(
+                onClick = onUnpair,
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Icon(Iconax.Trash, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+                Spacer(Modifier.width(Spacing.sm))
+                Text(stringResource(R.string.web_sync_unpair))
+            }
+        }
+    }
+}
+
+@Composable
+private fun errorText(code: String): String = when {
+    code == "network" -> stringResource(R.string.web_sync_error_network)
+    code.startsWith("rejected") -> stringResource(R.string.web_sync_error_rejected)
+    else -> stringResource(R.string.web_sync_error_other, code)
+}
+
+@Composable
+private fun InfoLine(label: String, value: String, ltr: Boolean = false, isError: Boolean = false) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyLarge.let { if (ltr) it.copy(textDirection = TextDirection.Ltr) else it },
+            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun Field(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    keyboard: KeyboardType,
+    ltr: Boolean = false,
+    monospace: Boolean = false,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.let { style ->
+            var s = style
+            if (ltr) s = s.copy(textDirection = TextDirection.Ltr)
+            if (monospace) s = s.copy(fontFamily = FontFamily.Monospace)
+            s
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = capitalization, imeAction = ImeAction.Next),
+        shape = MaterialTheme.shapes.large,
+        colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** The icon tile and title that open a block (as on the AI access screen). */
+@Composable
+private fun BlockHeader(icon: ImageVector, tile: Color, glyph: Color, title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        IconTile(icon = icon, containerColor = tile, contentColor = glyph)
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    }
+}

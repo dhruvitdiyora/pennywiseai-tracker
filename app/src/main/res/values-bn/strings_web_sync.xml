@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">ওয়েব অ্যাপের সাথে সিঙ্ক করুন</string>
+    <string name="web_sync_entry_subtitle">আপনার PennyWise ওয়েবসাইটকে এই ফোনের সাথে মিলিয়ে রাখুন</string>
+    <string name="web_sync_back">ফিরে যান</string>
+    <string name="web_sync_intro">আপনার টাকার হিসাব সেখানে দেখতে এই ফোনটিকে আপনার নিজের PennyWise ওয়েবসাইটের সাথে যুক্ত করুন। পরিবর্তন দুই দিকেই যায়। যুক্ত করার আগে কিছুই পাঠানো হয় না।</string>
+    <string name="web_sync_privacy">AI চ্যাট ও রসিদের ছবি ছাড়া সবকিছু সিঙ্ক হয়, SMS-এর লেখাও। যিনি ওয়েবসাইট চালান তিনি এটি পড়তে পারেন।</string>
+    <string name="web_sync_pair_title">এই ফোন যুক্ত করুন</string>
+    <string name="web_sync_pair_steps">ওয়েবসাইটে Settings → Phones → Pair a phone খুলুন, তারপর দেখানো ঠিকানা ও কোড টাইপ করুন।</string>
+    <string name="web_sync_url_label">ওয়েবসাইটের ঠিকানা</string>
+    <string name="web_sync_code_label">যুক্ত করার কোড</string>
+    <string name="web_sync_name_label">এই ফোনের নাম</string>
+    <string name="web_sync_pair">যুক্ত করুন</string>
+    <string name="web_sync_error_url">ওয়েবসাইটের https:// ঠিকানা ব্যবহার করুন।</string>
+    <string name="web_sync_error_code">কোডে ৮টি অক্ষর ও সংখ্যা থাকে, যেমন ABCD-EFGH।</string>
+    <string name="web_sync_error_code_refused">কোডটি ভুল, ব্যবহৃত বা মেয়াদোত্তীর্ণ। ওয়েবসাইটে নতুন একটি তৈরি করুন।</string>
+    <string name="web_sync_error_too_many">এই অ্যাকাউন্টে ইতিমধ্যে ১০টি ফোন যুক্ত আছে। আগে ওয়েবসাইটে একটি সরান।</string>
+    <string name="web_sync_error_try_later">ওয়েবসাইটে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="web_sync_error_failed">ওয়েবসাইট এই ফোন যুক্ত করতে অস্বীকার করেছে।</string>
+    <string name="web_sync_status_title">যুক্ত</string>
+    <string name="web_sync_server">ওয়েবসাইট</string>
+    <string name="web_sync_device">এই ফোন</string>
+    <string name="web_sync_last_sync">শেষ সিঙ্ক</string>
+    <string name="web_sync_never">এখনও না</string>
+    <string name="web_sync_pending">পাঠানোর অপেক্ষায় থাকা পরিবর্তন</string>
+    <string name="web_sync_first_sync">প্রথম সিঙ্ক একবার সবকিছু পাঠায়; সংযোগ পেলেই শুরু হয়।</string>
+    <string name="web_sync_syncing">সিঙ্ক হচ্ছে…</string>
+    <string name="web_sync_now">এখন সিঙ্ক করুন</string>
+    <string name="web_sync_unpair">সরান</string>
+    <string name="web_sync_unpair_title">এই ফোন সরাবেন?</string>
+    <string name="web_sync_unpair_body">সিঙ্ক থেমে যাবে এবং এই ফোন ওয়েবসাইটকে ভুলে যাবে। আপনার ডেটা দুই জায়গাতেই থাকবে। আবার সিঙ্ক করতে নতুন কোড দিয়ে যুক্ত করুন।</string>
+    <string name="web_sync_revoked_title">আবার যুক্ত করুন</string>
+    <string name="web_sync_revoked_body">এই ফোনটি ওয়েবসাইটে সরানো হয়েছে, তাই সিঙ্ক থেমে গেছে। সেখানে নতুন কোড তৈরি করে আবার যুক্ত করুন।</string>
+    <string name="web_sync_last_error">শেষ সমস্যা</string>
+    <string name="web_sync_error_network">ওয়েবসাইটের সাথে সংযোগ নেই। আবার চেষ্টা করা হবে।</string>
+    <string name="web_sync_error_rejected">ওয়েবসাইট কিছু পরিবর্তন প্রত্যাখ্যান করেছে; সেগুলো বাদ দেওয়া হয়েছে।</string>
+    <string name="web_sync_error_other">ওয়েবসাইটের উত্তর: %1$s</string>
+    <string name="web_sync_paired_message">যুক্ত হয়েছে। পটভূমিতে সিঙ্ক হচ্ছে।</string>
+</resources>

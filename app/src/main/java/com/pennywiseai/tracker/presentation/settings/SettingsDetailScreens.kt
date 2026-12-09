@@ -1,11 +1,5 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import androidx.compose.material.icons.rounded.Widgets
-import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
-import kotlinx.coroutines.launch
-import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
-import com.pennywiseai.tracker.data.database.entity.TransactionEntity
-import androidx.compose.runtime.rememberCoroutineScope
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -17,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
@@ -27,24 +20,30 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.*
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.DateFormatStyle
 import com.pennywiseai.tracker.core.NumberFormatStyle
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.presentation.common.ExportTransactionsDialog
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Calendar
@@ -82,6 +81,7 @@ import com.pennywiseai.tracker.ui.theme.red_light
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import kotlinx.coroutines.launch
 
 /*
  * Settings sub-screens split out of the Settings root so the root reads as a
@@ -696,6 +696,7 @@ fun BackupImportSettingsScreen(
     onNavigateToImportStatement: () -> Unit = {},
     onNavigateToUnrecognizedSms: () -> Unit = {},
     onNavigateToCloudBackup: () -> Unit = {},
+    onNavigateToWebSync: () -> Unit = {},
     settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val smsScanMonths by settingsViewModel.smsScanMonths.collectAsStateWithLifecycle(initialValue = 3)
@@ -808,6 +809,7 @@ fun BackupImportSettingsScreen(
             onReenterFolderBackupPassphrase = { showFolderPassphraseDialog = true },
             onImportBackup = { importLauncher.launch("*/*") },
             onCloudBackup = onNavigateToCloudBackup,
+            onWebSync = onNavigateToWebSync,
             cloudBackupDriveAvailable = !com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD,
             onImportCsv = { csvImportLauncher.launch("*/*") },
             onExportCsv = { csvScope.launch { csvExportRows = settingsViewModel.loadAllTransactionsForCsv() } },

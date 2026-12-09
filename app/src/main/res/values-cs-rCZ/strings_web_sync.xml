@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Synchronizace s webovou aplikací</string>
+    <string name="web_sync_entry_subtitle">Udržujte svůj web PennyWise v souladu s tímto telefonem</string>
+    <string name="web_sync_back">Zpět</string>
+    <string name="web_sync_intro">Spárujte tento telefon se svým vlastním webem PennyWise a uvidíte tam své finance. Změny jdou oběma směry. Před spárováním se nic neodesílá.</string>
+    <string name="web_sync_privacy">Synchronizuje se vše včetně textu SMS, kromě chatu s AI a fotek účtenek. Kdo web provozuje, může to číst.</string>
+    <string name="web_sync_pair_title">Spárovat tento telefon</string>
+    <string name="web_sync_pair_steps">Na webu otevřete Settings → Phones → Pair a phone a zadejte zobrazenou adresu a kód.</string>
+    <string name="web_sync_url_label">Adresa webu</string>
+    <string name="web_sync_code_label">Párovací kód</string>
+    <string name="web_sync_name_label">Název tohoto telefonu</string>
+    <string name="web_sync_pair">Spárovat</string>
+    <string name="web_sync_error_url">Použijte adresu webu s https://.</string>
+    <string name="web_sync_error_code">Kód má 8 písmen a číslic, například ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Kód je chybný, použitý nebo vypršel. Vytvořte na webu nový.</string>
+    <string name="web_sync_error_too_many">Tento účet už má spárováno 10 telefonů. Nejdřív jeden na webu odpárujte.</string>
+    <string name="web_sync_error_try_later">Web nelze zastihnout. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="web_sync_error_failed">Web odmítl tento telefon spárovat.</string>
+    <string name="web_sync_status_title">Spárováno</string>
+    <string name="web_sync_server">Web</string>
+    <string name="web_sync_device">Tento telefon</string>
+    <string name="web_sync_last_sync">Poslední synchronizace</string>
+    <string name="web_sync_never">Zatím ne</string>
+    <string name="web_sync_pending">Změny čekající na odeslání</string>
+    <string name="web_sync_first_sync">První synchronizace jednou odešle vše; začne, jakmile bude připojení.</string>
+    <string name="web_sync_syncing">Synchronizace…</string>
+    <string name="web_sync_now">Synchronizovat nyní</string>
+    <string name="web_sync_unpair">Odpárovat</string>
+    <string name="web_sync_unpair_title">Odpárovat tento telefon?</string>
+    <string name="web_sync_unpair_body">Synchronizace se zastaví a telefon web zapomene. Vaše data zůstanou na obou stranách. Pro novou synchronizaci spárujte s novým kódem.</string>
+    <string name="web_sync_revoked_title">Spárovat znovu</string>
+    <string name="web_sync_revoked_body">Tento telefon byl na webu odpárován, proto se synchronizace zastavila. Vytvořte tam nový kód a spárujte znovu.</string>
+    <string name="web_sync_last_error">Poslední problém</string>
+    <string name="web_sync_error_network">Bez spojení s webem. Zkusí se to znovu.</string>
+    <string name="web_sync_error_rejected">Web odmítl některé změny; byly přeskočeny.</string>
+    <string name="web_sync_error_other">Web odpověděl: %1$s</string>
+    <string name="web_sync_paired_message">Spárováno. Synchronizace běží na pozadí.</string>
+</resources>

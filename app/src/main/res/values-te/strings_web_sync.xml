@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">వెబ్ యాప్‌తో సింక్ చేయండి</string>
+    <string name="web_sync_entry_subtitle">మీ PennyWise వెబ్‌సైట్‌ను ఈ ఫోన్‌తో సరిపోలేలా ఉంచండి</string>
+    <string name="web_sync_back">వెనుకకు</string>
+    <string name="web_sync_intro">మీ డబ్బును అక్కడ చూడటానికి ఈ ఫోన్‌ను మీ సొంత PennyWise వెబ్‌సైట్‌తో జత చేయండి. మార్పులు రెండు వైపులా వెళ్తాయి. జత చేసే వరకు ఏదీ పంపబడదు.</string>
+    <string name="web_sync_privacy">AI చాట్, రసీదు ఫోటోలు తప్ప అన్నీ సింక్ అవుతాయి, SMS టెక్స్ట్ కూడా. వెబ్‌సైట్ నడిపేవారు దాన్ని చదవగలరు.</string>
+    <string name="web_sync_pair_title">ఈ ఫోన్‌ను జత చేయండి</string>
+    <string name="web_sync_pair_steps">వెబ్‌సైట్‌లో Settings → Phones → Pair a phone తెరిచి, చూపిన చిరునామా, కోడ్‌ను టైప్ చేయండి.</string>
+    <string name="web_sync_url_label">వెబ్‌సైట్ చిరునామా</string>
+    <string name="web_sync_code_label">జత కోడ్</string>
+    <string name="web_sync_name_label">ఈ ఫోన్ పేరు</string>
+    <string name="web_sync_pair">జత చేయండి</string>
+    <string name="web_sync_error_url">వెబ్‌సైట్ యొక్క https:// చిరునామాను వాడండి.</string>
+    <string name="web_sync_error_code">కోడ్‌లో 8 అక్షరాలు, అంకెలు ఉంటాయి, ఉదా. ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">ఆ కోడ్ తప్పు, వాడినది లేదా గడువు ముగిసింది. వెబ్‌సైట్‌లో కొత్తది సృష్టించండి.</string>
+    <string name="web_sync_error_too_many">ఈ ఖాతాకు ఇప్పటికే 10 ఫోన్లు జత అయ్యాయి. ముందుగా వెబ్‌సైట్‌లో ఒకదాన్ని తీసివేయండి.</string>
+    <string name="web_sync_error_try_later">వెబ్‌సైట్‌ను చేరలేకపోయాం. కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="web_sync_error_failed">వెబ్‌సైట్ ఈ ఫోన్‌ను జత చేయడానికి నిరాకరించింది.</string>
+    <string name="web_sync_status_title">జత అయింది</string>
+    <string name="web_sync_server">వెబ్‌సైట్</string>
+    <string name="web_sync_device">ఈ ఫోన్</string>
+    <string name="web_sync_last_sync">చివరి సింక్</string>
+    <string name="web_sync_never">ఇంకా లేదు</string>
+    <string name="web_sync_pending">పంపడానికి వేచి ఉన్న మార్పులు</string>
+    <string name="web_sync_first_sync">మొదటి సింక్ అన్నింటినీ ఒకసారి పంపుతుంది; కనెక్షన్ రాగానే మొదలవుతుంది.</string>
+    <string name="web_sync_syncing">సింక్ అవుతోంది…</string>
+    <string name="web_sync_now">ఇప్పుడు సింక్ చేయండి</string>
+    <string name="web_sync_unpair">జత తీసివేయండి</string>
+    <string name="web_sync_unpair_title">ఈ ఫోన్ జత తీసివేయాలా?</string>
+    <string name="web_sync_unpair_body">సింక్ ఆగిపోతుంది, ఈ ఫోన్ వెబ్‌సైట్‌ను మర్చిపోతుంది. మీ డేటా రెండిట్లో ఉంటుంది. మళ్లీ సింక్ కోసం కొత్త కోడ్‌తో జత చేయండి.</string>
+    <string name="web_sync_revoked_title">మళ్లీ జత చేయండి</string>
+    <string name="web_sync_revoked_body">ఈ ఫోన్ జత వెబ్‌సైట్‌లో తీసివేయబడింది, అందుకే సింక్ ఆగింది. అక్కడ కొత్త కోడ్ సృష్టించి మళ్లీ జత చేయండి.</string>
+    <string name="web_sync_last_error">చివరి సమస్య</string>
+    <string name="web_sync_error_network">వెబ్‌సైట్‌తో కనెక్షన్ లేదు. మళ్లీ ప్రయత్నిస్తుంది.</string>
+    <string name="web_sync_error_rejected">వెబ్‌సైట్ కొన్ని మార్పులను తిరస్కరించింది; అవి దాటవేయబడ్డాయి.</string>
+    <string name="web_sync_error_other">వెబ్‌సైట్ సమాధానం: %1$s</string>
+    <string name="web_sync_paired_message">జత అయింది. నేపథ్యంలో సింక్ అవుతోంది.</string>
+</resources>

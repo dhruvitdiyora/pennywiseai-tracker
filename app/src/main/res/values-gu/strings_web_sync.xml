@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">વેબ ઍપ સાથે સિંક કરો</string>
+    <string name="web_sync_entry_subtitle">તમારી PennyWise વેબસાઇટને આ ફોન સાથે મેળમાં રાખો</string>
+    <string name="web_sync_back">પાછા</string>
+    <string name="web_sync_intro">તમારા પૈસા ત્યાં જોવા માટે આ ફોનને તમારી પોતાની PennyWise વેબસાઇટ સાથે જોડો. ફેરફારો બંને દિશામાં જાય છે. જોડતા પહેલાં કંઈ મોકલાતું નથી.</string>
+    <string name="web_sync_privacy">AI ચેટ અને રસીદના ફોટા સિવાય બધું સિંક થાય છે, SMS લખાણ પણ. વેબસાઇટ ચલાવનાર તે વાંચી શકે છે.</string>
+    <string name="web_sync_pair_title">આ ફોન જોડો</string>
+    <string name="web_sync_pair_steps">વેબસાઇટ પર Settings → Phones → Pair a phone ખોલો, પછી બતાવેલું સરનામું અને કોડ ટાઇપ કરો.</string>
+    <string name="web_sync_url_label">વેબસાઇટનું સરનામું</string>
+    <string name="web_sync_code_label">જોડાણ કોડ</string>
+    <string name="web_sync_name_label">આ ફોનનું નામ</string>
+    <string name="web_sync_pair">જોડો</string>
+    <string name="web_sync_error_url">વેબસાઇટનું https:// સરનામું વાપરો.</string>
+    <string name="web_sync_error_code">કોડમાં 8 અક્ષરો અને અંકો હોય છે, જેમ કે ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">આ કોડ ખોટો, વપરાયેલો અથવા સમાપ્ત છે. વેબસાઇટ પર નવો બનાવો.</string>
+    <string name="web_sync_error_too_many">આ ખાતા સાથે પહેલેથી 10 ફોન જોડાયેલા છે. પહેલાં વેબસાઇટ પર એક દૂર કરો.</string>
+    <string name="web_sync_error_try_later">વેબસાઇટ સુધી પહોંચી શકાયું નહીં. કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.</string>
+    <string name="web_sync_error_failed">વેબસાઇટે આ ફોન જોડવાની ના પાડી.</string>
+    <string name="web_sync_status_title">જોડાયેલું</string>
+    <string name="web_sync_server">વેબસાઇટ</string>
+    <string name="web_sync_device">આ ફોન</string>
+    <string name="web_sync_last_sync">છેલ્લું સિંક</string>
+    <string name="web_sync_never">હજી નહીં</string>
+    <string name="web_sync_pending">મોકલવા માટે બાકી ફેરફારો</string>
+    <string name="web_sync_first_sync">પહેલું સિંક બધું એક વાર મોકલે છે; કનેક્શન મળતાં જ શરૂ થાય છે.</string>
+    <string name="web_sync_syncing">સિંક થઈ રહ્યું છે…</string>
+    <string name="web_sync_now">હમણાં સિંક કરો</string>
+    <string name="web_sync_unpair">દૂર કરો</string>
+    <string name="web_sync_unpair_title">આ ફોન દૂર કરવો?</string>
+    <string name="web_sync_unpair_body">સિંક બંધ થશે અને આ ફોન વેબસાઇટ ભૂલી જશે. તમારો ડેટા બંને જગ્યાએ રહેશે. ફરી સિંક માટે નવા કોડથી જોડો.</string>
+    <string name="web_sync_revoked_title">ફરી જોડો</string>
+    <string name="web_sync_revoked_body">આ ફોનને વેબસાઇટ પર દૂર કરાયો, તેથી સિંક બંધ છે. ત્યાં નવો કોડ બનાવી ફરી જોડો.</string>
+    <string name="web_sync_last_error">છેલ્લી સમસ્યા</string>
+    <string name="web_sync_error_network">વેબસાઇટ સાથે કનેક્શન નથી. ફરી પ્રયાસ થશે.</string>
+    <string name="web_sync_error_rejected">વેબસાઇટે કેટલાક ફેરફારો નકાર્યા; તે છોડી દેવાયા.</string>
+    <string name="web_sync_error_other">વેબસાઇટનો જવાબ: %1$s</string>
+    <string name="web_sync_paired_message">જોડાઈ ગયું. પૃષ્ઠભૂમિમાં સિંક થઈ રહ્યું છે.</string>
+</resources>

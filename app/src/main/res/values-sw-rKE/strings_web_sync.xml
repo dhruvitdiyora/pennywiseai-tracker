@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Sawazisha na programu ya wavuti</string>
+    <string name="web_sync_entry_subtitle">Weka tovuti yako ya PennyWise sawa na simu hii</string>
+    <string name="web_sync_back">Rudi</string>
+    <string name="web_sync_intro">Unganisha simu hii na tovuti yako ya PennyWise ili uone pesa zako huko. Mabadiliko huenda pande zote mbili. Hakuna kinachotumwa kabla ya kuunganisha.</string>
+    <string name="web_sync_privacy">Kila kitu husawazishwa, pamoja na maandishi ya SMS, isipokuwa gumzo la AI na picha za risiti. Anayeendesha tovuti anaweza kukisoma.</string>
+    <string name="web_sync_pair_title">Unganisha simu hii</string>
+    <string name="web_sync_pair_steps">Kwenye tovuti, fungua Settings → Phones → Pair a phone, kisha andika anwani na msimbo unaoonyeshwa.</string>
+    <string name="web_sync_url_label">Anwani ya tovuti</string>
+    <string name="web_sync_code_label">Msimbo wa kuunganisha</string>
+    <string name="web_sync_name_label">Jina la simu hii</string>
+    <string name="web_sync_pair">Unganisha</string>
+    <string name="web_sync_error_url">Tumia anwani ya https:// ya tovuti.</string>
+    <string name="web_sync_error_code">Msimbo una herufi na tarakimu 8, kama ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Msimbo huo si sahihi, umeshatumika au umeisha muda. Unda mpya kwenye tovuti.</string>
+    <string name="web_sync_error_too_many">Akaunti hii tayari ina simu 10 zilizounganishwa. Tenganisha moja kwenye tovuti kwanza.</string>
+    <string name="web_sync_error_try_later">Imeshindwa kufikia tovuti. Angalia muunganisho kisha ujaribu tena.</string>
+    <string name="web_sync_error_failed">Tovuti imekataa kuunganisha simu hii.</string>
+    <string name="web_sync_status_title">Imeunganishwa</string>
+    <string name="web_sync_server">Tovuti</string>
+    <string name="web_sync_device">Simu hii</string>
+    <string name="web_sync_last_sync">Usawazishaji wa mwisho</string>
+    <string name="web_sync_never">Bado</string>
+    <string name="web_sync_pending">Mabadiliko yanayosubiri kutumwa</string>
+    <string name="web_sync_first_sync">Usawazishaji wa kwanza hutuma kila kitu mara moja; huanza mara tu kukiwa na muunganisho.</string>
+    <string name="web_sync_syncing">Inasawazisha…</string>
+    <string name="web_sync_now">Sawazisha sasa</string>
+    <string name="web_sync_unpair">Tenganisha</string>
+    <string name="web_sync_unpair_title">Tenganisha simu hii?</string>
+    <string name="web_sync_unpair_body">Usawazishaji unasimama na simu hii inasahau tovuti. Data yako inabaki pande zote mbili. Ili kusawazisha tena, unganisha kwa msimbo mpya.</string>
+    <string name="web_sync_revoked_title">Unganisha tena</string>
+    <string name="web_sync_revoked_body">Simu hii ilitenganishwa kwenye tovuti, kwa hivyo usawazishaji umesimama. Unda msimbo mpya huko na uunganishe tena.</string>
+    <string name="web_sync_last_error">Tatizo la mwisho</string>
+    <string name="web_sync_error_network">Hakuna muunganisho na tovuti. Itajaribu tena.</string>
+    <string name="web_sync_error_rejected">Tovuti ilikataa baadhi ya mabadiliko; yamerukwa.</string>
+    <string name="web_sync_error_other">Tovuti ilijibu: %1$s</string>
+    <string name="web_sync_paired_message">Imeunganishwa. Inasawazisha chinichini.</string>
+</resources>

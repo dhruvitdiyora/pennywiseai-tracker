@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Сінхранізацыя з вэб-праграмай</string>
+    <string name="web_sync_entry_subtitle">Трымайце ваш сайт PennyWise у адпаведнасці з гэтым тэлефонам</string>
+    <string name="web_sync_back">Назад</string>
+    <string name="web_sync_intro">Звяжыце гэты тэлефон са сваім сайтам PennyWise, каб бачыць там свае фінансы. Змены ідуць у абодва бакі. Да звязвання нічога не адпраўляецца.</string>
+    <string name="web_sync_privacy">Сінхранізуецца ўсё, уключаючы тэкст SMS, акрамя чата з ШІ і фота чэкаў. Той, хто кіруе сайтам, можа гэта прачытаць.</string>
+    <string name="web_sync_pair_title">Звязаць гэты тэлефон</string>
+    <string name="web_sync_pair_steps">На сайце адкрыйце Settings → Phones → Pair a phone, потым увядзіце паказаныя адрас і код.</string>
+    <string name="web_sync_url_label">Адрас сайта</string>
+    <string name="web_sync_code_label">Код звязвання</string>
+    <string name="web_sync_name_label">Назва гэтага тэлефона</string>
+    <string name="web_sync_pair">Звязаць</string>
+    <string name="web_sync_error_url">Выкарыстоўвайце адрас сайта з https://.</string>
+    <string name="web_sync_error_code">Код мае 8 літар і лічбаў, напрыклад ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Код няправільны, ужо выкарыстаны або скончыўся. Стварыце новы на сайце.</string>
+    <string name="web_sync_error_too_many">Да гэтага ўліковага запісу ўжо прывязана 10 тэлефонаў. Спачатку адвяжыце адзін на сайце.</string>
+    <string name="web_sync_error_try_later">Не ўдалося звязацца з сайтам. Праверце злучэнне і паспрабуйце зноў.</string>
+    <string name="web_sync_error_failed">Сайт адмовіўся звязваць гэты тэлефон.</string>
+    <string name="web_sync_status_title">Звязаны</string>
+    <string name="web_sync_server">Сайт</string>
+    <string name="web_sync_device">Гэты тэлефон</string>
+    <string name="web_sync_last_sync">Апошняя сінхранізацыя</string>
+    <string name="web_sync_never">Яшчэ не</string>
+    <string name="web_sync_pending">Змены ў чарзе на адпраўку</string>
+    <string name="web_sync_first_sync">Першая сінхранізацыя адпраўляе ўсё адзін раз; яна пачнецца, як толькі з\'явіцца злучэнне.</string>
+    <string name="web_sync_syncing">Сінхранізацыя…</string>
+    <string name="web_sync_now">Сінхранізаваць</string>
+    <string name="web_sync_unpair">Адвязаць</string>
+    <string name="web_sync_unpair_title">Адвязаць гэты тэлефон?</string>
+    <string name="web_sync_unpair_body">Сінхранізацыя спыніцца, і тэлефон забудзе сайт. Вашы даныя застануцца і там, і тут. Каб зноў сінхранізаваць, звяжыце з новым кодам.</string>
+    <string name="web_sync_revoked_title">Звязаць зноў</string>
+    <string name="web_sync_revoked_body">Гэты тэлефон адвязаны на сайце, таму сінхранізацыя спынена. Стварыце там новы код і звяжыце зноў.</string>
+    <string name="web_sync_last_error">Апошняя праблема</string>
+    <string name="web_sync_error_network">Няма сувязі з сайтам. Спроба паўторыцца.</string>
+    <string name="web_sync_error_rejected">Сайт адхіліў некаторыя змены; яны прапушчаны.</string>
+    <string name="web_sync_error_other">Адказ сайта: %1$s</string>
+    <string name="web_sync_paired_message">Звязаны. Сінхранізацыя ідзе ў фоне.</string>
+</resources>

@@ -224,6 +224,12 @@ fun PennyWiseNavHost(
                         )
                     }
 
+                    entry<WebSync> { key ->
+                        com.pennywiseai.tracker.presentation.settings.websync.WebSyncScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
+
                     entry<AiAccess> { key ->
                         com.pennywiseai.tracker.presentation.settings.aiaccess.AiAccessScreen(
                             onNavigateBack = { backStack.pop(key) }
@@ -790,6 +796,9 @@ fun PennyWiseNavHost(
                             },
                             onNavigateToCloudBackup = {
                                 backStack.navigate(CloudBackup)
+                            },
+                            onNavigateToWebSync = {
+                                backStack.navigate(WebSync)
                             },
                         )
                     }

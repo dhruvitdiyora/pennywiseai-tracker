@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">المزامنة مع تطبيق الويب</string>
+    <string name="web_sync_entry_subtitle">حافظ على تطابق موقع PennyWise الخاص بك مع هذا الهاتف</string>
+    <string name="web_sync_back">رجوع</string>
+    <string name="web_sync_intro">اربط هذا الهاتف بموقع PennyWise الخاص بك لترى أموالك هناك. تنتقل التغييرات في الاتجاهين. لا يُرسل أي شيء قبل الربط.</string>
+    <string name="web_sync_privacy">تتم مزامنة كل شيء، بما في ذلك نص الرسائل القصيرة، باستثناء محادثة الذكاء الاصطناعي وصور الإيصالات. يمكن لمن يدير الموقع قراءتها.</string>
+    <string name="web_sync_pair_title">ربط هذا الهاتف</string>
+    <string name="web_sync_pair_steps">على الموقع، افتح Settings → Phones → Pair a phone ثم اكتب العنوان والرمز المعروضين.</string>
+    <string name="web_sync_url_label">عنوان الموقع</string>
+    <string name="web_sync_code_label">رمز الربط</string>
+    <string name="web_sync_name_label">اسم هذا الهاتف</string>
+    <string name="web_sync_pair">ربط</string>
+    <string name="web_sync_error_url">استخدم عنوان الموقع الذي يبدأ بـ https://.</string>
+    <string name="web_sync_error_code">يتكون الرمز من 8 أحرف وأرقام، مثل ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">هذا الرمز خاطئ أو مستخدم أو منتهي الصلاحية. أنشئ رمزًا جديدًا على الموقع.</string>
+    <string name="web_sync_error_too_many">هذا الحساب مرتبط بالفعل بـ 10 هواتف. ألغِ ربط أحدها على الموقع أولًا.</string>
+    <string name="web_sync_error_try_later">تعذّر الوصول إلى الموقع. تحقق من الاتصال وحاول مرة أخرى.</string>
+    <string name="web_sync_error_failed">رفض الموقع ربط هذا الهاتف.</string>
+    <string name="web_sync_status_title">مرتبط</string>
+    <string name="web_sync_server">الموقع</string>
+    <string name="web_sync_device">هذا الهاتف</string>
+    <string name="web_sync_last_sync">آخر مزامنة</string>
+    <string name="web_sync_never">ليس بعد</string>
+    <string name="web_sync_pending">تغييرات بانتظار الإرسال</string>
+    <string name="web_sync_first_sync">ترسل المزامنة الأولى كل شيء مرة واحدة، وتبدأ فور توفر الاتصال.</string>
+    <string name="web_sync_syncing">جارٍ المزامنة…</string>
+    <string name="web_sync_now">زامِن الآن</string>
+    <string name="web_sync_unpair">إلغاء الربط</string>
+    <string name="web_sync_unpair_title">إلغاء ربط هذا الهاتف؟</string>
+    <string name="web_sync_unpair_body">تتوقف المزامنة وينسى هذا الهاتف الموقع. تبقى بياناتك على الجانبين. للمزامنة مجددًا، اربط برمز جديد.</string>
+    <string name="web_sync_revoked_title">اربط مجددًا</string>
+    <string name="web_sync_revoked_body">أُلغي ربط هذا الهاتف على الموقع، لذا توقفت المزامنة. أنشئ رمزًا جديدًا هناك واربط مجددًا.</string>
+    <string name="web_sync_last_error">آخر مشكلة</string>
+    <string name="web_sync_error_network">لا يوجد اتصال بالموقع. ستتم المحاولة مرة أخرى.</string>
+    <string name="web_sync_error_rejected">رفض الموقع بعض التغييرات وتم تخطيها.</string>
+    <string name="web_sync_error_other">ردّ الموقع: %1$s</string>
+    <string name="web_sync_paired_message">تم الربط. تجري المزامنة في الخلفية.</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">ซิงค์กับเว็บแอป</string>
+    <string name="web_sync_entry_subtitle">ให้เว็บไซต์ PennyWise ของคุณตรงกับโทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_back">กลับ</string>
+    <string name="web_sync_intro">จับคู่โทรศัพท์เครื่องนี้กับเว็บไซต์ PennyWise ของคุณเองเพื่อดูการเงินของคุณที่นั่น การเปลี่ยนแปลงไปได้ทั้งสองทาง จะไม่มีการส่งข้อมูลใดจนกว่าจะจับคู่</string>
+    <string name="web_sync_privacy">ทุกอย่างถูกซิงค์ รวมถึงข้อความ SMS ยกเว้นแชท AI และรูปใบเสร็จ ผู้ที่ดูแลเว็บไซต์สามารถอ่านได้</string>
+    <string name="web_sync_pair_title">จับคู่โทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_pair_steps">บนเว็บไซต์ เปิด Settings → Phones → Pair a phone แล้วพิมพ์ที่อยู่และรหัสที่แสดง</string>
+    <string name="web_sync_url_label">ที่อยู่เว็บไซต์</string>
+    <string name="web_sync_code_label">รหัสจับคู่</string>
+    <string name="web_sync_name_label">ชื่อโทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_pair">จับคู่</string>
+    <string name="web_sync_error_url">ใช้ที่อยู่ https:// ของเว็บไซต์</string>
+    <string name="web_sync_error_code">รหัสมีตัวอักษรและตัวเลข 8 ตัว เช่น ABCD-EFGH</string>
+    <string name="web_sync_error_code_refused">รหัสนี้ไม่ถูกต้อง ถูกใช้แล้ว หรือหมดอายุ สร้างรหัสใหม่บนเว็บไซต์</string>
+    <string name="web_sync_error_too_many">บัญชีนี้จับคู่โทรศัพท์ไว้แล้ว 10 เครื่อง ยกเลิกการจับคู่หนึ่งเครื่องบนเว็บไซต์ก่อน</string>
+    <string name="web_sync_error_try_later">เข้าถึงเว็บไซต์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="web_sync_error_failed">เว็บไซต์ปฏิเสธการจับคู่โทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_status_title">จับคู่แล้ว</string>
+    <string name="web_sync_server">เว็บไซต์</string>
+    <string name="web_sync_device">โทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_last_sync">ซิงค์ล่าสุด</string>
+    <string name="web_sync_never">ยังไม่มี</string>
+    <string name="web_sync_pending">การเปลี่ยนแปลงที่รอส่ง</string>
+    <string name="web_sync_first_sync">การซิงค์ครั้งแรกจะส่งทุกอย่างหนึ่งครั้ง และเริ่มทันทีที่มีการเชื่อมต่อ</string>
+    <string name="web_sync_syncing">กำลังซิงค์…</string>
+    <string name="web_sync_now">ซิงค์เดี๋ยวนี้</string>
+    <string name="web_sync_unpair">ยกเลิกการจับคู่</string>
+    <string name="web_sync_unpair_title">ยกเลิกการจับคู่โทรศัพท์เครื่องนี้?</string>
+    <string name="web_sync_unpair_body">การซิงค์จะหยุดและโทรศัพท์เครื่องนี้จะลืมเว็บไซต์ ข้อมูลของคุณยังอยู่ทั้งสองที่ หากต้องการซิงค์อีกครั้ง ให้จับคู่ด้วยรหัสใหม่</string>
+    <string name="web_sync_revoked_title">จับคู่อีกครั้ง</string>
+    <string name="web_sync_revoked_body">โทรศัพท์เครื่องนี้ถูกยกเลิกการจับคู่บนเว็บไซต์ การซิงค์จึงหยุดลง สร้างรหัสใหม่ที่นั่นแล้วจับคู่อีกครั้ง</string>
+    <string name="web_sync_last_error">ปัญหาล่าสุด</string>
+    <string name="web_sync_error_network">ไม่มีการเชื่อมต่อกับเว็บไซต์ จะลองอีกครั้ง</string>
+    <string name="web_sync_error_rejected">เว็บไซต์ปฏิเสธการเปลี่ยนแปลงบางรายการ จึงข้ามไป</string>
+    <string name="web_sync_error_other">เว็บไซต์ตอบว่า: %1$s</string>
+    <string name="web_sync_paired_message">จับคู่แล้ว กำลังซิงค์อยู่เบื้องหลัง</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Sincronizar com a app web</string>
+    <string name="web_sync_entry_subtitle">Mantenha o seu site PennyWise a par deste telemóvel</string>
+    <string name="web_sync_back">Voltar</string>
+    <string name="web_sync_intro">Emparelhe este telemóvel com o seu próprio site PennyWise para ver lá o seu dinheiro. As alterações vão nos dois sentidos. Nada é enviado antes de emparelhar.</string>
+    <string name="web_sync_privacy">Tudo é sincronizado, incluindo o texto das SMS, exceto o chat com IA e as fotos de recibos. Quem gere o site pode lê-lo.</string>
+    <string name="web_sync_pair_title">Emparelhar este telemóvel</string>
+    <string name="web_sync_pair_steps">No site, abra Settings → Phones → Pair a phone e escreva o endereço e o código apresentados.</string>
+    <string name="web_sync_url_label">Endereço do site</string>
+    <string name="web_sync_code_label">Código de emparelhamento</string>
+    <string name="web_sync_name_label">Nome deste telemóvel</string>
+    <string name="web_sync_pair">Emparelhar</string>
+    <string name="web_sync_error_url">Use o endereço https:// do site.</string>
+    <string name="web_sync_error_code">Um código tem 8 letras e números, como ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Esse código está errado, já foi usado ou expirou. Crie um novo no site.</string>
+    <string name="web_sync_error_too_many">Esta conta já tem 10 telemóveis emparelhados. Desemparelhe um no site primeiro.</string>
+    <string name="web_sync_error_try_later">Não foi possível contactar o site. Verifique a ligação e tente novamente.</string>
+    <string name="web_sync_error_failed">O site recusou emparelhar este telemóvel.</string>
+    <string name="web_sync_status_title">Emparelhado</string>
+    <string name="web_sync_server">Site</string>
+    <string name="web_sync_device">Este telemóvel</string>
+    <string name="web_sync_last_sync">Última sincronização</string>
+    <string name="web_sync_never">Ainda não</string>
+    <string name="web_sync_pending">Alterações à espera de envio</string>
+    <string name="web_sync_first_sync">A primeira sincronização envia tudo uma vez; começa assim que houver ligação.</string>
+    <string name="web_sync_syncing">A sincronizar…</string>
+    <string name="web_sync_now">Sincronizar agora</string>
+    <string name="web_sync_unpair">Desemparelhar</string>
+    <string name="web_sync_unpair_title">Desemparelhar este telemóvel?</string>
+    <string name="web_sync_unpair_body">A sincronização para e este telemóvel esquece o site. Os seus dados ficam nos dois. Para voltar a sincronizar, emparelhe com um novo código.</string>
+    <string name="web_sync_revoked_title">Emparelhar novamente</string>
+    <string name="web_sync_revoked_body">Este telemóvel foi desemparelhado no site, por isso a sincronização parou. Crie lá um novo código e emparelhe novamente.</string>
+    <string name="web_sync_last_error">Último problema</string>
+    <string name="web_sync_error_network">Sem ligação ao site. Vai tentar de novo.</string>
+    <string name="web_sync_error_rejected">O site recusou algumas alterações; foram ignoradas.</string>
+    <string name="web_sync_error_other">O site respondeu: %1$s</string>
+    <string name="web_sync_paired_message">Emparelhado. A sincronizar em segundo plano.</string>
+</resources>

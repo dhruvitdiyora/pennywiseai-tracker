@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Sincronizar com o app web</string>
+    <string name="web_sync_entry_subtitle">Mantenha seu site PennyWise em dia com este celular</string>
+    <string name="web_sync_back">Voltar</string>
+    <string name="web_sync_intro">Pareie este celular com seu próprio site PennyWise para ver seu dinheiro lá. As mudanças vão nos dois sentidos. Nada é enviado antes do pareamento.</string>
+    <string name="web_sync_privacy">Tudo é sincronizado, inclusive o texto dos SMS, exceto o chat com IA e as fotos de recibos. Quem administra o site pode ler.</string>
+    <string name="web_sync_pair_title">Parear este celular</string>
+    <string name="web_sync_pair_steps">No site, abra Settings → Phones → Pair a phone e digite o endereço e o código exibidos.</string>
+    <string name="web_sync_url_label">Endereço do site</string>
+    <string name="web_sync_code_label">Código de pareamento</string>
+    <string name="web_sync_name_label">Nome deste celular</string>
+    <string name="web_sync_pair">Parear</string>
+    <string name="web_sync_error_url">Use o endereço https:// do site.</string>
+    <string name="web_sync_error_code">Um código tem 8 letras e números, como ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Esse código está errado, já foi usado ou expirou. Crie um novo no site.</string>
+    <string name="web_sync_error_too_many">Esta conta já tem 10 celulares pareados. Desfaça o pareamento de um no site primeiro.</string>
+    <string name="web_sync_error_try_later">Não foi possível acessar o site. Verifique a conexão e tente de novo.</string>
+    <string name="web_sync_error_failed">O site recusou parear este celular.</string>
+    <string name="web_sync_status_title">Pareado</string>
+    <string name="web_sync_server">Site</string>
+    <string name="web_sync_device">Este celular</string>
+    <string name="web_sync_last_sync">Última sincronização</string>
+    <string name="web_sync_never">Ainda não</string>
+    <string name="web_sync_pending">Mudanças aguardando envio</string>
+    <string name="web_sync_first_sync">A primeira sincronização envia tudo uma vez; começa assim que houver conexão.</string>
+    <string name="web_sync_syncing">Sincronizando…</string>
+    <string name="web_sync_now">Sincronizar agora</string>
+    <string name="web_sync_unpair">Desparear</string>
+    <string name="web_sync_unpair_title">Desparear este celular?</string>
+    <string name="web_sync_unpair_body">A sincronização para e este celular esquece o site. Seus dados ficam nos dois. Para sincronizar de novo, pareie com um novo código.</string>
+    <string name="web_sync_revoked_title">Parear de novo</string>
+    <string name="web_sync_revoked_body">Este celular foi despareado no site, então a sincronização parou. Crie um novo código lá e pareie de novo.</string>
+    <string name="web_sync_last_error">Último problema</string>
+    <string name="web_sync_error_network">Sem conexão com o site. Uma nova tentativa será feita.</string>
+    <string name="web_sync_error_rejected">O site recusou algumas mudanças; elas foram ignoradas.</string>
+    <string name="web_sync_error_other">O site respondeu: %1$s</string>
+    <string name="web_sync_paired_message">Pareado. Sincronizando em segundo plano.</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">वेब ऐप से सिंक करें</string>
+    <string name="web_sync_entry_subtitle">अपनी PennyWise वेबसाइट को इस फ़ोन के साथ मेल में रखें</string>
+    <string name="web_sync_back">वापस</string>
+    <string name="web_sync_intro">अपना पैसा वहाँ देखने के लिए इस फ़ोन को अपनी PennyWise वेबसाइट से जोड़ें। बदलाव दोनों तरफ़ जाते हैं। जोड़ने से पहले कुछ नहीं भेजा जाता।</string>
+    <string name="web_sync_privacy">AI चैट और रसीद की फ़ोटो को छोड़कर सब कुछ सिंक होता है, SMS का टेक्स्ट भी। वेबसाइट चलाने वाला इसे पढ़ सकता है।</string>
+    <string name="web_sync_pair_title">इस फ़ोन को जोड़ें</string>
+    <string name="web_sync_pair_steps">वेबसाइट पर Settings → Phones → Pair a phone खोलें, फिर दिखाया गया पता और कोड टाइप करें।</string>
+    <string name="web_sync_url_label">वेबसाइट का पता</string>
+    <string name="web_sync_code_label">जोड़ने का कोड</string>
+    <string name="web_sync_name_label">इस फ़ोन का नाम</string>
+    <string name="web_sync_pair">जोड़ें</string>
+    <string name="web_sync_error_url">वेबसाइट का https:// पता इस्तेमाल करें।</string>
+    <string name="web_sync_error_code">कोड में 8 अक्षर और अंक होते हैं, जैसे ABCD-EFGH।</string>
+    <string name="web_sync_error_code_refused">यह कोड गलत है, इस्तेमाल हो चुका है या समाप्त हो गया है। वेबसाइट पर नया बनाएँ।</string>
+    <string name="web_sync_error_too_many">इस खाते से पहले ही 10 फ़ोन जुड़े हैं। पहले वेबसाइट पर एक को हटाएँ।</string>
+    <string name="web_sync_error_try_later">वेबसाइट तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="web_sync_error_failed">वेबसाइट ने इस फ़ोन को जोड़ने से मना किया।</string>
+    <string name="web_sync_status_title">जुड़ा है</string>
+    <string name="web_sync_server">वेबसाइट</string>
+    <string name="web_sync_device">यह फ़ोन</string>
+    <string name="web_sync_last_sync">पिछला सिंक</string>
+    <string name="web_sync_never">अभी नहीं</string>
+    <string name="web_sync_pending">भेजे जाने के लिए रुके बदलाव</string>
+    <string name="web_sync_first_sync">पहला सिंक सब कुछ एक बार भेजता है; कनेक्शन मिलते ही शुरू हो जाता है।</string>
+    <string name="web_sync_syncing">सिंक हो रहा है…</string>
+    <string name="web_sync_now">अभी सिंक करें</string>
+    <string name="web_sync_unpair">हटाएँ</string>
+    <string name="web_sync_unpair_title">इस फ़ोन को हटाएँ?</string>
+    <string name="web_sync_unpair_body">सिंक रुक जाएगा और यह फ़ोन वेबसाइट को भूल जाएगा। आपका डेटा दोनों जगह रहेगा। फिर से सिंक के लिए नए कोड से जोड़ें।</string>
+    <string name="web_sync_revoked_title">फिर से जोड़ें</string>
+    <string name="web_sync_revoked_body">इस फ़ोन को वेबसाइट पर हटा दिया गया, इसलिए सिंक रुक गया है। वहाँ नया कोड बनाकर फिर से जोड़ें।</string>
+    <string name="web_sync_last_error">पिछली समस्या</string>
+    <string name="web_sync_error_network">वेबसाइट से कनेक्शन नहीं है। फिर से कोशिश होगी।</string>
+    <string name="web_sync_error_rejected">वेबसाइट ने कुछ बदलाव ठुकरा दिए; उन्हें छोड़ दिया गया।</string>
+    <string name="web_sync_error_other">वेबसाइट का जवाब: %1$s</string>
+    <string name="web_sync_paired_message">जुड़ गया। बैकग्राउंड में सिंक हो रहा है।</string>
+</resources>

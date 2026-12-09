@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">Mit Web-App synchronisieren</string>
+    <string name="web_sync_entry_subtitle">Deine PennyWise-Website mit diesem Telefon abgleichen</string>
+    <string name="web_sync_back">Zurück</string>
+    <string name="web_sync_intro">Kopple dieses Telefon mit deiner eigenen PennyWise-Website, um deine Finanzen dort zu sehen. Änderungen gehen in beide Richtungen. Vor dem Koppeln wird nichts gesendet.</string>
+    <string name="web_sync_privacy">Alles wird synchronisiert, auch SMS-Texte, außer KI-Chat und Belegfotos. Wer die Website betreibt, kann es lesen.</string>
+    <string name="web_sync_pair_title">Dieses Telefon koppeln</string>
+    <string name="web_sync_pair_steps">Öffne auf der Website Settings → Phones → Pair a phone und gib dann die Adresse und den angezeigten Code ein.</string>
+    <string name="web_sync_url_label">Website-Adresse</string>
+    <string name="web_sync_code_label">Kopplungscode</string>
+    <string name="web_sync_name_label">Name dieses Telefons</string>
+    <string name="web_sync_pair">Koppeln</string>
+    <string name="web_sync_error_url">Verwende die https://-Adresse der Website.</string>
+    <string name="web_sync_error_code">Ein Code hat 8 Buchstaben und Ziffern, z. B. ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">Dieser Code ist falsch, benutzt oder abgelaufen. Erstelle auf der Website einen neuen.</string>
+    <string name="web_sync_error_too_many">Dieses Konto hat bereits 10 gekoppelte Telefone. Entkopple zuerst eines auf der Website.</string>
+    <string name="web_sync_error_try_later">Die Website ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="web_sync_error_failed">Die Website hat das Koppeln abgelehnt.</string>
+    <string name="web_sync_status_title">Gekoppelt</string>
+    <string name="web_sync_server">Website</string>
+    <string name="web_sync_device">Dieses Telefon</string>
+    <string name="web_sync_last_sync">Letzte Synchronisierung</string>
+    <string name="web_sync_never">Noch nicht</string>
+    <string name="web_sync_pending">Wartende Änderungen</string>
+    <string name="web_sync_first_sync">Die erste Synchronisierung sendet einmal alles; sie startet, sobald eine Verbindung besteht.</string>
+    <string name="web_sync_syncing">Synchronisiere…</string>
+    <string name="web_sync_now">Jetzt synchronisieren</string>
+    <string name="web_sync_unpair">Entkoppeln</string>
+    <string name="web_sync_unpair_title">Dieses Telefon entkoppeln?</string>
+    <string name="web_sync_unpair_body">Die Synchronisierung stoppt und dieses Telefon vergisst die Website. Deine Daten bleiben auf beiden. Zum erneuten Synchronisieren mit einem neuen Code koppeln.</string>
+    <string name="web_sync_revoked_title">Erneut koppeln</string>
+    <string name="web_sync_revoked_body">Dieses Telefon wurde auf der Website entkoppelt, daher ist die Synchronisierung gestoppt. Erstelle dort einen neuen Code und kopple erneut.</string>
+    <string name="web_sync_last_error">Letztes Problem</string>
+    <string name="web_sync_error_network">Keine Verbindung zur Website. Es wird erneut versucht.</string>
+    <string name="web_sync_error_rejected">Die Website hat einige Änderungen abgelehnt; sie wurden übersprungen.</string>
+    <string name="web_sync_error_other">Die Website antwortete: %1$s</string>
+    <string name="web_sync_paired_message">Gekoppelt. Die Synchronisierung läuft im Hintergrund.</string>
+</resources>

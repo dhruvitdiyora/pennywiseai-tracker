@@ -246,7 +246,7 @@ fun MainScreen(
 
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
-        Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, BackgroundAccess, SmsCheckup, LearnedCategories,
+        Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, WebSync, BackgroundAccess, SmsCheckup, LearnedCategories,
         is BudgetGroups, is Plan -> openRoot(key)
         else -> open(tab, key)
     }
@@ -583,6 +583,7 @@ fun MainScreen(
                     onNavigateToImportStatement = { open(tab, ImportStatement) },
                     onNavigateToUnrecognizedSms = { open(tab, UnrecognizedSms) },
                     onNavigateToCloudBackup = { openRoot(com.pennywiseai.tracker.navigation.CloudBackup) },
+                    onNavigateToWebSync = { openRoot(WebSync) },
                 )
 
                 SettingsSection.SECURITY -> PrivacySecuritySettingsScreen(
@@ -622,7 +623,6 @@ fun MainScreen(
             }
         }
 
-
         entry<MascotPlayground> { key ->
             MascotPlaygroundScreen(onNavigateBack = { backFrom(tab, key) })
         }
@@ -640,6 +640,7 @@ fun MainScreen(
                 onNavigateToImportStatement = { open(tab, ImportStatement) },
                 onNavigateToUnrecognizedSms = { open(tab, UnrecognizedSms) },
                 onNavigateToCloudBackup = { openRoot(com.pennywiseai.tracker.navigation.CloudBackup) },
+                onNavigateToWebSync = { openRoot(WebSync) },
             )
         }
 

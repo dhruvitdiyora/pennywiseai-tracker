@@ -1,25 +1,22 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import com.pennywiseai.tracker.data.backup.FolderBackupPassphrase
-import com.pennywiseai.tracker.ui.icons.iconax.Search
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.activity.compose.BackHandler
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -37,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,9 +42,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -60,6 +58,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.core.DateFormatStyle
 import com.pennywiseai.tracker.core.NumberFormatStyle
+import com.pennywiseai.tracker.data.backup.FolderBackupPassphrase
 import com.pennywiseai.tracker.navigation.LearnedCategories
 import com.pennywiseai.tracker.navigation.SettingsPage
 import com.pennywiseai.tracker.presentation.profile.EditProfileSheet
@@ -67,11 +66,11 @@ import com.pennywiseai.tracker.ui.components.AvatarHelper
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
+import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
-import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.icons.iconax.AiCommentary
@@ -91,10 +90,10 @@ import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
-import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
-import com.pennywiseai.feature.learnedcategories.R as LearnedCategoriesR
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.LampCharge
+import com.pennywiseai.tracker.ui.icons.iconax.Link
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.MessageQuestion
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
@@ -102,6 +101,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.icons.iconax.Padlock
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
+import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -137,6 +137,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import com.pennywiseai.feature.learnedcategories.R as LearnedCategoriesR
 import com.pennywiseai.tracker.navigation.SettingsSection as SettingsPageSection
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -628,6 +629,8 @@ internal fun SettingsBackupSections(
     onExportCsv: () -> Unit = {},
     // Null hides the row (screenshot tests and callers without cloud backup).
     onCloudBackup: (() -> Unit)? = null,
+    // Null hides the row (screenshot tests).
+    onWebSync: (() -> Unit)? = null,
     cloudBackupDriveAvailable: Boolean = true,
     onNavigateToImportStatement: () -> Unit,
     onNavigateToUnrecognizedSms: () -> Unit,
@@ -783,7 +786,7 @@ internal fun SettingsBackupSections(
                 onClick = onImportBackup,
                 // One restore at a time: an older one finishing late would replace a newer pick's prompt.
                 enabled = !isRestoringBackup,
-                position = if (onCloudBackup != null) ListItemPosition.Middle else ListItemPosition.Bottom,
+                position = if (onCloudBackup != null || onWebSync != null) ListItemPosition.Middle else ListItemPosition.Bottom,
             )
             // In the same group as export / import: as a group of its own it sat
             // under an extra gap, as if it were a different section.
@@ -798,6 +801,17 @@ internal fun SettingsBackupSections(
                         else R.string.cloud_backup_entry_subtitle_webdav_only
                     ),
                     onClick = onCloudBackup,
+                    position = if (onWebSync != null) ListItemPosition.Middle else ListItemPosition.Bottom,
+                )
+            }
+            if (onWebSync != null) {
+                SettingsNavItem(
+                    icon = Iconax.Link,
+                    iconBgColor = indigo_light,
+                    iconTint = indigo_dark,
+                    title = stringResource(R.string.web_sync_title),
+                    subtitle = stringResource(R.string.web_sync_entry_subtitle),
+                    onClick = onWebSync,
                     position = ListItemPosition.Bottom,
                 )
             }

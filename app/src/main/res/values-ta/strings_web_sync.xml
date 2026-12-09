@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_sync_title">இணையச் செயலியுடன் ஒத்திசை</string>
+    <string name="web_sync_entry_subtitle">உங்கள் PennyWise இணையதளத்தை இந்த ஃபோனுடன் ஒத்ததாக வைத்திருங்கள்</string>
+    <string name="web_sync_back">பின்செல்</string>
+    <string name="web_sync_intro">உங்கள் பணத்தை அங்கே பார்க்க இந்த ஃபோனை உங்கள் சொந்த PennyWise இணையதளத்துடன் இணைக்கவும். மாற்றங்கள் இரு திசையிலும் செல்லும். இணைக்கும் வரை எதுவும் அனுப்பப்படாது.</string>
+    <string name="web_sync_privacy">AI அரட்டை மற்றும் ரசீது படங்கள் தவிர அனைத்தும் ஒத்திசைக்கப்படும், SMS உரையும் கூட. இணையதளத்தை இயக்குபவர் அதைப் படிக்க முடியும்.</string>
+    <string name="web_sync_pair_title">இந்த ஃபோனை இணை</string>
+    <string name="web_sync_pair_steps">இணையதளத்தில் Settings → Phones → Pair a phone திறந்து, காட்டப்படும் முகவரியையும் குறியீட்டையும் உள்ளிடவும்.</string>
+    <string name="web_sync_url_label">இணையதள முகவரி</string>
+    <string name="web_sync_code_label">இணைப்புக் குறியீடு</string>
+    <string name="web_sync_name_label">இந்த ஃபோனின் பெயர்</string>
+    <string name="web_sync_pair">இணை</string>
+    <string name="web_sync_error_url">இணையதளத்தின் https:// முகவரியைப் பயன்படுத்தவும்.</string>
+    <string name="web_sync_error_code">குறியீட்டில் 8 எழுத்துகளும் எண்களும் இருக்கும், உதா. ABCD-EFGH.</string>
+    <string name="web_sync_error_code_refused">அந்தக் குறியீடு தவறு, பயன்படுத்தப்பட்டது அல்லது காலாவதியானது. இணையதளத்தில் புதியதை உருவாக்கவும்.</string>
+    <string name="web_sync_error_too_many">இந்தக் கணக்கில் ஏற்கனவே 10 ஃபோன்கள் இணைக்கப்பட்டுள்ளன. முதலில் இணையதளத்தில் ஒன்றை நீக்கவும்.</string>
+    <string name="web_sync_error_try_later">இணையதளத்தை அடைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
+    <string name="web_sync_error_failed">இணையதளம் இந்த ஃபோனை இணைக்க மறுத்தது.</string>
+    <string name="web_sync_status_title">இணைக்கப்பட்டது</string>
+    <string name="web_sync_server">இணையதளம்</string>
+    <string name="web_sync_device">இந்த ஃபோன்</string>
+    <string name="web_sync_last_sync">கடைசி ஒத்திசைவு</string>
+    <string name="web_sync_never">இன்னும் இல்லை</string>
+    <string name="web_sync_pending">அனுப்பக் காத்திருக்கும் மாற்றங்கள்</string>
+    <string name="web_sync_first_sync">முதல் ஒத்திசைவு எல்லாவற்றையும் ஒருமுறை அனுப்பும்; இணைப்பு கிடைத்தவுடன் தொடங்கும்.</string>
+    <string name="web_sync_syncing">ஒத்திசைக்கிறது…</string>
+    <string name="web_sync_now">இப்போது ஒத்திசை</string>
+    <string name="web_sync_unpair">இணைப்பை நீக்கு</string>
+    <string name="web_sync_unpair_title">இந்த ஃபோனின் இணைப்பை நீக்கவா?</string>
+    <string name="web_sync_unpair_body">ஒத்திசைவு நின்றுவிடும், இந்த ஃபோன் இணையதளத்தை மறந்துவிடும். உங்கள் தரவு இரண்டிலும் இருக்கும். மீண்டும் ஒத்திசைக்க புதிய குறியீட்டுடன் இணைக்கவும்.</string>
+    <string name="web_sync_revoked_title">மீண்டும் இணை</string>
+    <string name="web_sync_revoked_body">இந்த ஃபோனின் இணைப்பு இணையதளத்தில் நீக்கப்பட்டதால் ஒத்திசைவு நின்றுவிட்டது. அங்கே புதிய குறியீட்டை உருவாக்கி மீண்டும் இணைக்கவும்.</string>
+    <string name="web_sync_last_error">கடைசிச் சிக்கல்</string>
+    <string name="web_sync_error_network">இணையதளத்துடன் இணைப்பு இல்லை. மீண்டும் முயலும்.</string>
+    <string name="web_sync_error_rejected">இணையதளம் சில மாற்றங்களை மறுத்தது; அவை தவிர்க்கப்பட்டன.</string>
+    <string name="web_sync_error_other">இணையதளத்தின் பதில்: %1$s</string>
+    <string name="web_sync_paired_message">இணைக்கப்பட்டது. பின்னணியில் ஒத்திசைக்கிறது.</string>
+</resources>
