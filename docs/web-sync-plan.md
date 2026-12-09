@@ -1,0 +1,75 @@
+# Web app: accounts, Google sign-in and two-way sync — plan
+
+Status: draft, 2026-12-08. Split (shared groups) comes after this and builds on it.
+
+## Decisions (user, 2026-12-08)
+
+| Topic | Choice |
+|---|---|
+| Sync direction | Two-way now: the phone pushes, and edits made on the web flow back to the phone |
+| Who can sign up | Invite only (one-time invite links made by the owner), like Pulse's invite mode |
+| Storage | Readable on the server, everything included (SMS bodies too); the README says plainly that whoever runs the server can read the data |
+| Sign-in | Google and email + password. The phone never signs in itself: it is paired from the web |
+| Open source | The web app and the phone's sync client are open (tracker repo, `feature/cashiro-port`); only VM deploy files stay in the private `pennywise-web-vm` |
+
+## Where things stand
+
+- Web app: one owner, one stored copy of a backup; each upload replaces it all. 19 tables, none scoped by user.
+- Phone: ~30 Room tables with auto-numbered `Long` ids. Only some have `updatedAt`; only transactions and
+  unrecognised SMS have a deleted flag. Transactions also have a unique `transaction_hash`.
+
+So sync needs (1) one id per row that both sides share, (2) a record of what changed on the phone, including
+deletes, and (3) user-scoped storage on the server.
+
+## Design
+
+### Server
+- Every data table gets `user_id`; the current owner's rows are moved to their user in a migration.
+- Each row is keyed by `(user_id, table, sync_id)` where `sync_id` is a UUID. A server-wide counter
+  (`rev`) is stamped on every write, and deletes are kept as tombstones, so a client asks "what changed since
+  rev N".
+- Conflicts: last write wins **per row**, by the time the change was made on its device; the server keeps
+  the loser in a `sync_conflicts` log for a while so nothing is lost silently.
+- Endpoints: `POST /api/sync/push` (batch of changes from a device) and `GET /api/sync/pull?since=rev`.
+  Bearer token per device, stored hashed; listed and revocable on a Devices page.
+- Pairing: on the web, "Connect phone" shows a QR and a short code (valid 10 min). The phone scans or types
+  it, and gets its device token. No password or Google sign-in on the phone.
+- Upload of a backup file stays, as a way to seed or reset.
+
+### Phone
+- One Room migration adds two tables and SQLite triggers, so the ~30 entity classes don't change (smaller
+  diff against upstream, and no new backup fields):
+  - `sync_ids(table, local_id, sync_id)` — the shared id for each row;
+  - `sync_outbox(table, local_id, op, changed_at)` — filled by `AFTER INSERT/UPDATE/DELETE` triggers.
+- A WorkManager job pushes the outbox and pulls server changes: after local changes (debounced), on app
+  open, and every few hours. Pulled changes are written with the triggers muted (a flag row the triggers
+  check), so they don't bounce back.
+- Settings → Sync: pair, status (last sync, pending changes), sync now, unpair. Cashiro look.
+- Excluded from sync: chat messages, bank notification log, and local-only settings.
+- Triggers must be valid on SQLite 3.18 (minSdk 26), and the migration gets the `Api26_Migration` check.
+
+### Web edits that flow back (first set)
+- Transaction: category, note, exclude from analytics, delete/restore.
+- Add a manual transaction.
+- Categories: add, rename.
+More (budgets, accounts) later, once the round trip has proven itself.
+
+### Sign-in and accounts
+- better-auth Google provider (needs an OAuth client for `pennywise-vm.duckdns.org` from Google Cloud —
+  the user creates it; the id and secret go in the VM's `.env`).
+- Email + password stays. First account is still created with `SETUP_TOKEN` and becomes the admin.
+- Admin page: create/revoke invite links, list users, delete a user (cascades all their data).
+
+## Phases
+
+1. **Multi-user web**: `user_id` everywhere, invite links, Google sign-in, admin page. Shippable alone.
+2. **Sync server**: sync ids, revs, tombstones, push/pull, device pairing and tokens, tests.
+3. **Phone sync client**: migration + triggers, sync worker, Settings → Sync, Api26 migration check.
+4. **Web edits**: the first set above, round-tripped to the phone.
+5. **Deploy and check**: VM deploy after 15:30 IST; pair the Pixel, check figures both ways.
+
+## Needs from the user
+- Google OAuth client (phase 1).
+- Permission to start the `Api26_Migration` emulator for the migration check (phase 3).
+- Pairing on the phone happens on the user's Pixel (phase 5): I can do it only if phone driving beyond
+  view-only is allowed for that step.
