@@ -8,8 +8,10 @@ import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.SCHEMA_VERSION
 import com.pennywiseai.tracker.data.database.dao.SyncDao
+import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.SyncIdEntity
 import com.pennywiseai.tracker.data.database.entity.SyncOutboxEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -19,6 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.security.MessageDigest
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -535,6 +538,11 @@ internal class SyncEngine(
      * rows still to write here. An imported backup's row (`changedAt` 0, no device) whose key
      * this phone no longer has is queued for a delete instead, unless the phone is empty (a new
      * install pairing to get its data back).
+     *
+     * A change made on the site (no device, `changedAt` after 0) to a row this phone has is
+     * bound and also written here, so edits made there before this phone paired aren't lost to
+     * the push that follows; a delete made there moves the row to the trash. The phone's own
+     * row wins only when it changed later (its `updatedAt`).
      */
     private suspend fun match(
         changes: List<PulledChange>,
@@ -542,7 +550,9 @@ internal class SyncEngine(
         seedDeletes: MutableList<Pair<String, String>>,
     ): List<PulledChange> {
         val rest = mutableListOf<PulledChange>()
-        val live = changes.filter { it.op == "upsert" && it.data != null && SyncRowTypes.of(it.tbl) != null }
+        val live = changes.filter {
+            (it.op == "upsert" || (it.op == "delete" && it.fromSite)) && it.data != null && SyncRowTypes.of(it.tbl) != null
+        }
         for ((tbl, group) in live.groupBy { it.tbl }) {
             val type = SyncRowTypes.of(tbl)!!
             val decoded = group.mapNotNull { c ->
@@ -553,8 +563,11 @@ internal class SyncEngine(
             val existing = type.load(dao, decoded.mapNotNull { it.third })
             for ((c, _, key) in decoded) {
                 when {
-                    key != null && key in existing && dao.syncIdOf(tbl, key) == null ->
+                    key != null && key in existing && dao.syncIdOf(tbl, key) == null -> {
                         dao.bind(SyncIdEntity(tbl, key, c.syncId.lowercase()))
+                        if (c.fromSite && !changedLater(existing.getValue(key), c.changedAt)) rest += c
+                    }
+                    c.op == "delete" -> Unit
                     key != null && key !in existing && c.deviceId == null && c.changedAt == 0L && !phoneIsEmpty ->
                         seedDeletes += tbl to c.syncId.lowercase()
                     else -> rest += c
@@ -562,6 +575,18 @@ internal class SyncEngine(
             }
         }
         return rest
+    }
+
+    private val PulledChange.fromSite get() = deviceId == null && changedAt > 0L
+
+    /** The phone's own row changed after [changedAt] (only rows that keep an `updatedAt` can tell). */
+    private fun changedLater(local: Any, changedAt: Long): Boolean {
+        val updated = when (local) {
+            is TransactionEntity -> local.updatedAt
+            is CategoryEntity -> local.updatedAt
+            else -> return false
+        }
+        return updated.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() > changedAt
     }
 
     // ── preferences and helpers ──

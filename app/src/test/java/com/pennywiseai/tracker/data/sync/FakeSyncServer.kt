@@ -36,8 +36,10 @@ internal class FakeSyncServer {
         val changedAt: Long,
         val deviceId: String?,
         val rev: Long,
+        /** A tombstone that keeps the row's last data (the site keeps it for transactions, for its Trash). */
+        val tombstone: Boolean = false,
     ) {
-        val deleted get() = data == null
+        val deleted get() = data == null || tombstone
     }
 
     val rows = linkedMapOf<String, Row>()
@@ -60,11 +62,19 @@ internal class FakeSyncServer {
 
     fun live(tbl: String): List<Row> = rows.values.filter { it.tbl == tbl && !it.deleted }
 
+    fun syncIdOf(tbl: String, id: Long): String? =
+        rows.values.firstOrNull { it.tbl == tbl && it.data?.get("id")?.jsonPrimitive?.content == id.toString() }?.syncId
+
     fun row(syncId: String): Row? = rows[syncId]
 
     /** A change made on the site (phase 4) or by an import: no device. */
     fun webWrite(tbl: String, syncId: String, data: JsonObject?, changedAt: Long) {
         rows[syncId] = Row(tbl, syncId, data, changedAt, null, ++rev)
+    }
+
+    /** A delete made on the site: a transaction's tombstone keeps its data, trashed as the phone trashes it. */
+    fun webDelete(tbl: String, syncId: String, data: JsonObject, changedAt: Long) {
+        rows[syncId] = Row(tbl, syncId, data, changedAt, null, ++rev, tombstone = true)
     }
 
     /** The server restored from an older copy: everything gone, revs start again. */
@@ -142,7 +152,7 @@ internal class FakeSyncServer {
                     add(buildJsonObject { put("syncId", syncId); put("status", "stale") })
                     continue
                 }
-                if (old == null || old.data != data) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev)
+                if (old == null || old.data != data || old.tombstone) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev)
                 else rows[syncId] = old.copy(changedAt = changedAt, deviceId = device)
                 add(buildJsonObject { put("syncId", syncId); put("status", "applied") })
             }
