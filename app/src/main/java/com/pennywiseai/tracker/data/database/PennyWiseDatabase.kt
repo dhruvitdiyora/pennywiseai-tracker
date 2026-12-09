@@ -65,6 +65,10 @@ import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.dao.LoanEventDao
 import com.pennywiseai.tracker.data.database.entity.TransactionTagCrossRef
 import com.pennywiseai.tracker.data.database.entity.TripExclusionEntity
+import com.pennywiseai.tracker.data.database.entity.SyncIdEntity
+import com.pennywiseai.tracker.data.database.entity.SyncOutboxEntity
+import com.pennywiseai.tracker.data.database.entity.SyncStateEntity
+import com.pennywiseai.tracker.data.database.dao.SyncDao
 import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookCursorEntity
 import com.pennywiseai.tracker.data.database.entity.WebhookDeliveredTransactionEntity
@@ -78,7 +82,7 @@ import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
  * that needs to record the version it was exported against. Bump this in lock-
  * step with any schema change.
  */
-const val SCHEMA_VERSION = 75
+const val SCHEMA_VERSION = 76
 
 /**
  * The PennyWise Room database.
@@ -91,7 +95,7 @@ const val SCHEMA_VERSION = 75
  * @property autoMigrations List of automatic migrations between versions.
  */
 @Database(
-    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class, TripExclusionEntity::class],
+    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class, TripExclusionEntity::class, SyncIdEntity::class, SyncOutboxEntity::class, SyncStateEntity::class],
     version = SCHEMA_VERSION,
     exportSchema = true,
     autoMigrations = [
@@ -162,6 +166,8 @@ const val SCHEMA_VERSION = 75
         // It first heals a database on the fork's own old 72/73 (reimbursements, trips).
         // 74→75 (fork): every fork table and column (people, card rewards, loan terms,
         // loan events, account options), guarded and idempotent: manual.
+        // 75→76 (fork): web sync's sync_ids / sync_outbox / sync_state and the outbox
+        // triggers (SyncSchema), guarded and idempotent: manual.
     ]
 )
 @ColumnTypeConverters(Converters::class)
@@ -195,6 +201,7 @@ abstract class PennyWiseDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun personDao(): PersonDao
     abstract fun cardRewardsDao(): CardRewardsDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         const val DATABASE_NAME = "pennywise_database"

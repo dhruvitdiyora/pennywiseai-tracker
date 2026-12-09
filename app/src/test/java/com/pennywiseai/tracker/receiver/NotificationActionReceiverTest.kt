@@ -88,6 +88,7 @@ class NotificationActionReceiverTest {
         override fun webhookCursorDao(): WebhookCursorDao = error("unused")
         override fun goalDao(): com.pennywiseai.tracker.data.database.dao.GoalDao = error("unused")
         override fun cardRewardsDao(): com.pennywiseai.tracker.data.database.dao.CardRewardsDao = error("unused")
+        override fun syncDao(): com.pennywiseai.tracker.data.database.dao.SyncDao = error("unused")
         override fun loanEventDao(): com.pennywiseai.tracker.data.database.dao.LoanEventDao = error("unused")
         override suspend fun clearAllTables() {}
     }

@@ -14,6 +14,7 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.ledger.findUnlinkedTransferPairs
 import com.pennywiseai.tracker.data.ledger.signedAccountSum
+import com.pennywiseai.tracker.data.sync.SyncSchema
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -731,6 +732,22 @@ object PennyWiseMigrations {
     }
 
     /**
+     * Fork: web sync (docs/web-sync-plan.md, phase 3) — its own device-local tables and the
+     * outbox triggers on every synced table, all in [forkSync]. A fresh install runs the same
+     * helper from its create callback.
+     */
+    val MIGRATION_75_76 = object : Migration(75, 76) {
+        override suspend fun migrate(db: SQLiteConnection) = forkSync(db)
+    }
+
+    /**
+     * Fork: web sync's tables and triggers, guarded and idempotent (IF NOT EXISTS
+     * throughout), valid on SQLite 3.18. Another fork branch also wants 76: whichever merges
+     * second moves this call into its own next step unchanged.
+     */
+    internal fun forkSync(db: SQLiteConnection) = SyncSchema.create(db)
+
+    /**
      * Fork: the people directory, linking existing loans by a stable,
      * case-insensitive trimmed name. The loan's person_name stays as a historical
      * snapshot and no transaction rows are rewritten.
@@ -1026,6 +1043,7 @@ object PennyWiseMigrations {
         MIGRATION_71_72,
         MIGRATION_73_74,
         MIGRATION_74_75,
+        MIGRATION_75_76,
     )
 }
 

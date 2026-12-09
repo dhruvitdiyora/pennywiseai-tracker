@@ -86,6 +86,11 @@ object DatabaseModule {
         return database
     }
 
+    @Provides
+    @Singleton
+    fun provideSyncDao(database: PennyWiseDatabase): com.pennywiseai.tracker.data.database.dao.SyncDao =
+        database.syncDao()
+
     /**
      * Provides the TransactionDao from the database.
      *
@@ -322,6 +327,8 @@ class DatabaseCallback : RoomDatabase.Callback() {
         // coroutine launched here.
         seedCategories(db)
         seedProfiles(db)
+        // Web sync's tables and outbox triggers: the same step the 75→76 migration runs.
+        PennyWiseMigrations.forkSync(db)
     }
 
     private fun seedCategories(db: SQLiteConnection) {
