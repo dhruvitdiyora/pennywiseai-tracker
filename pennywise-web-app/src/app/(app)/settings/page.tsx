@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { Phones } from "@/components/Phones";
 import { Icon } from "@/components/icons";
 import { Card, CardHead, PageHeader, Pill } from "@/components/ui";
 import { googleEnabled } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { requireUser } from "@/server/session";
+import { listDevices } from "@/server/sync/devices";
 import { signInMethods } from "@/server/users";
 
 export const metadata = { title: "Settings · PennyWise" };
+
+const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
+const when = (d: Date) => `${day(d)}, ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(d)} UTC`;
 
 function Method({ name, linked, note }: { name: string; linked: boolean; note: string }) {
   return (
@@ -23,7 +28,9 @@ function Method({ name, linked, note }: { name: string; linked: boolean; note: s
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const methods = await signInMethods(await getDb(), user.id);
+  const db = await getDb();
+  const [methods, devices] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id)]);
+  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: day(d.createdAt), lastSeen: d.lastSeenAt ? when(d.lastSeenAt) : null }));
   const google = methods.includes("google");
   return (
     <>
@@ -51,6 +58,7 @@ export default async function SettingsPage() {
             )}
           </ul>
         </Card>
+        <Phones phones={phones} />
         <Card className="xl:col-span-2">
           <CardHead title="Delete account" />
           {user.role === "admin" ? (

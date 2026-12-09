@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { asOfText } from "@/components/AsOf";
 import { ImportForm } from "@/components/ImportForm";
 import { Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
 import { requireUser } from "@/server/session";
+import { hasPairedDevice } from "@/server/sync/devices";
 
 export const metadata = { title: "Import · PennyWise" };
 
@@ -16,13 +18,21 @@ const LABELS: Record<string, string> = {
 
 export default async function ImportPage() {
   const user = await requireUser();
-  const info = await getImportInfo(await getDb(), user.id);
+  const db = await getDb();
+  const [info, syncOn] = await Promise.all([getImportInfo(db, user.id), hasPairedDevice(db, user.id)]);
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
       <PageHeader title="Import" sub={info ? asOfText(info.backupCreated) : "Nothing imported yet"} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-      <div className="xl:col-span-5"><ImportForm hasData={info !== null} /></div>
+      <div className="xl:col-span-5">
+        {syncOn ? (
+          <Card>
+            <CardHead title="Sync is on" />
+            <p className="text-sm text-muted">A phone is paired, so its data arrives here by itself. A backup file would fight it: to import one, unpair your phone first in <Link href="/settings" className="font-medium text-primary">Settings</Link>.</p>
+          </Card>
+        ) : <ImportForm hasData={info !== null} />}
+      </div>
       {info && (
         <Card className="xl:col-span-7">
           <CardHead title="On this site" />

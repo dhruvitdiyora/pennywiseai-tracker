@@ -7,8 +7,8 @@ import { Button } from "./ui";
  * A modal "are you sure?" on the page's glass (the browser's own <dialog>, so focus stays
  * inside and Escape closes it). [onConfirm] runs the action; the dialog stays open while it does.
  */
-export function ConfirmDialog({ open, title, children, confirm, busy, error, onConfirm, onClose }: {
-  open: boolean; title: string; children: React.ReactNode; confirm: string; busy: boolean; error?: string;
+export function ConfirmDialog({ open, title, children, confirm, busy, busyLabel = "Deleting…", error, onConfirm, onClose }: {
+  open: boolean; title: string; children: React.ReactNode; confirm: string; busy: boolean; busyLabel?: string; error?: string;
   onConfirm: () => void; onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -26,7 +26,7 @@ export function ConfirmDialog({ open, title, children, confirm, busy, error, onC
       <p role="alert" className="mt-3 text-sm text-error empty:hidden">{error}</p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button type="button" tone="plain" disabled={busy} onClick={onClose} autoFocus>Cancel</Button>
-        <Button type="button" tone="danger" disabled={busy} onClick={onConfirm}>{busy ? "Deleting…" : confirm}</Button>
+        <Button type="button" tone="danger" disabled={busy} onClick={onConfirm}>{busy ? busyLabel : confirm}</Button>
       </div>
     </dialog>
   );
