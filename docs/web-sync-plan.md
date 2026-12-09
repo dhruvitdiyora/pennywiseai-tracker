@@ -82,6 +82,27 @@ Changes to the design above: the phone's figure settings sync as one `preference
 site reads); an imported backup now stores the synced tables' whole rows too (SMS text included), as the
 "readable, everything included" decision implies.
 
+## Phase 3 done (2026-12-09)
+
+Branch `feature/web-sync-phone` (not pushed). The Android client is built to `sync-protocol.md`:
+- **Schema 76** (`forkSync`): `sync_ids`, `sync_outbox` and `sync_state` plus outbox triggers on all 30 synced
+  tables. A mute flag stops the triggers while pulled rows or a restore are written. None of it is in backups.
+- **Engine** (`data/sync`):
+  - pushes the coalesced outbox, then pulls from the cursor;
+  - after pairing, a restore or `cursor_ahead`, a full sync matches rows by local key and gives the rest seed ids;
+  - a web row with no id gets a local id and goes back up with it;
+  - batch ids are a hash of their content, so retries are idempotent;
+  - on 401 it stops and asks to pair again.
+- **Scheduling** (`worker/WebSyncScheduler`): 30 s after local changes, on app open, every 6 h, and Sync now.
+- **Settings → Backup & import → Sync with web app**: typed address and code (no QR scanner yet), status,
+  Sync now, Unpair. The phone's Unpair calls the new `POST /api/sync/unpair`.
+
+Checked on the `Api26_Migration` AVD (SQLite 3.18): a seeded 75 install upgrades to 76 with every row
+kept. End to end against a local dev server, on made-up data:
+- the first sync matched the phone's figures on the site;
+- a category changed on the phone reached the site;
+- a change pushed from the server side reached the phone without bouncing back.
+
 ## Needs from the user
 - Google OAuth client (phase 1).
 - Permission to start the `Api26_Migration` emulator for the migration check (phase 3).
