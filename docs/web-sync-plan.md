@@ -103,7 +103,27 @@ kept. End to end against a local dev server, on made-up data:
 - a category changed on the phone reached the site;
 - a change pushed from the server side reached the phone without bouncing back.
 
-## Needs from the user
+## Phase 4 done (2026-12-09)
+
+Branch `feature/web-edits` (not pushed). Edits made on the site go to the phone as sync changes
+(`pennywise-web-app/docs/sync-protocol.md`, "Edits made on the site"):
+- **One write path** (`server/sync/web.ts`): under the user's sync lock, rows changed the way the phone's own
+  code changes them, checked with the push's row checks, written with `deviceId: null` and the server's
+  time, then projected, so every page shows them at once. Works with or without a phone paired.
+- **Transactions:** category, note and "exclude from analytics"; move to trash and restore (the phone's soft
+  delete: the tombstone keeps the row, so the site's Trash can list and restore it); add a manual
+  transaction. A row added on the site has no id: pages show it under a negative id taken from its sync id
+  until the phone numbers it, and the phone's id replaces it without a copy.
+- **Categories:** add; change name, colour or kind. A rename rewrites every row naming the old name, each
+  as its own change.
+- **Conflicts** (Settings → Phones, while there are any): the last 30 days, field by field, with "Use this
+  version" and "Dismiss".
+- **Phone:** a full sync now writes site edits made before pairing instead of only matching them.
+
+Checked with server tests for each edit (rows as the phone writes them, auth and isolation), phone JVM
+tests pulling each shape the site writes, and a look check on a dev server with made-up data at 390 px
+dark and 1440 px light.
+
 - Google OAuth client (phase 1).
 - Permission to start the `Api26_Migration` emulator for the migration check (phase 3).
 - Pairing on the phone happens on the user's Pixel (phase 5): I can do it only if phone driving beyond

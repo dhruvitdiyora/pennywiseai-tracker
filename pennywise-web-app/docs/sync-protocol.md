@@ -363,7 +363,9 @@ the `x-pennywise: 1` header). Each edit, under the user's lock, reads the rows i
 rows, changes them the way the phone's own code would, checks them with the same row checks as a push, and
 writes them as a push does, with `deviceId: null` and `changedAt` = the server's time (moved past the held
 row's if that one is later). A paired phone gets them on its next pull; with no phone paired they wait for
-the next pairing's full sync. Rows from an import made before sync existed aren't in the stored rows; the
+the next pairing's full sync. There the phone writes a site change (`deviceId` null, `changedAt` after 0)
+over its own row with the same key, and moves the row to its trash for a site delete, unless its own row
+changed later (its `updatedAt`); rows from an import (`changedAt` 0) are only matched, as before. Rows from an import made before sync existed aren't in the stored rows; the
 site can't edit those until the backup is imported again or a phone has synced.
 
 | Edit | What is written (as the phone does) |
