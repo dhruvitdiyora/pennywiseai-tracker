@@ -68,6 +68,20 @@ More (budgets, accounts) later, once the round trip has proven itself.
 4. **Web edits**: the first set above, round-tripped to the phone.
 5. **Deploy and check**: VM deploy after 15:30 IST; pair the Pixel, check figures both ways.
 
+## Phase 2 done (2026-12-09)
+
+Branch `feature/web-sync` (not pushed). The server side of sync is built and tested (281 tests):
+`sync_rows` with one global rev and tombstones, last write wins per row with a 30-day conflict log, device
+pairing with an 8-character code or QR on Settings → Phones, hashed bearer tokens with Unpair, push / pull /
+status, and the pages following synced data exactly as an import would. A backup import seeds the sync rows
+with stable ids (so a phone paired later meets them) and is refused while a phone is paired. Phase 3 builds
+the Android client from `pennywise-web-app/docs/sync-protocol.md`; `src/server/sync/fake-phone.ts` is a
+working reference client.
+
+Changes to the design above: the phone's figure settings sync as one `preferences` row (only the settings the
+site reads); an imported backup now stores the synced tables' whole rows too (SMS text included), as the
+"readable, everything included" decision implies.
+
 ## Needs from the user
 - Google OAuth client (phase 1).
 - Permission to start the `Api26_Migration` emulator for the migration check (phase 3).

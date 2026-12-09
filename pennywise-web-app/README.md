@@ -1,6 +1,6 @@
 # PennyWise web
 
-A read-only web view of PennyWise backups, on a server you run. Several people can use one site, each
+A web view of PennyWise data, on a server you run: from a backup file or kept up to date by a paired phone. Several people can use one site, each
 seeing only their own data; sign-up is by invite only. No third-party requests, except Google's sign-in
 when you turn it on.
 
@@ -15,8 +15,9 @@ Without pnpm installed, use `npx pnpm@11.17.0 <command>`. Open the site once to 
 first account with `SETUP_TOKEN`: it is the admin. After that, sign-up needs an invite.
 Production needs `DATABASE_URL` (Postgres) and an `https://` `BETTER_AUTH_URL`.
 
-Whoever runs the server can read everything people upload to it (amounts, merchants, accounts).
-Only invite people who are fine with that.
+Whoever runs the server can read everything people upload or sync to it: amounts, merchants,
+accounts, and the synced tables' whole rows, SMS text included (see Phones below). Only invite
+people who are fine with that.
 
 ## Users and invites
 
@@ -53,6 +54,18 @@ are refused.
 
 Licence: AGPL-3.0, like PennyWise.
 
+## Phones (two-way sync)
+
+On **Settings → Phones** a user pairs a phone: the page shows an 8-character code (10 minutes, once)
+and a QR of it with the site's address. The phone gets its own token (only a hash is kept) and from then
+on pushes its changes and pulls the ones made elsewhere; the pages follow. Unpair stops it at once.
+While a phone is paired, backup files can't be imported. The protocol is in
+[`docs/sync-protocol.md`](docs/sync-protocol.md).
+
+Synced rows are stored whole, as the phone's backup writes them (SMS text included), because a phone
+restores from them. Not synced: the AI chat, the bank notification log, webhooks, receipt files and
+device-local settings. An imported backup is stored the same way, so a phone paired later starts from it.
+
 ## Running it on a server
 
 Docker Compose runs the app and its Postgres (`compose.yaml`). In `.env` set `POSTGRES_PASSWORD`,
@@ -64,7 +77,7 @@ docker compose up -d --build
 ```
 
 Nothing is published by default. Put it behind an HTTPS proxy that sets `X-Forwarded-For` (the sign-in
-limit counts per address): a proxy in Docker reaches `http://pennywise-web:3400`; for one on the host,
+and phone-pairing limits count per address): a proxy in Docker reaches `http://pennywise-web:3400`; for one on the host,
 publish `127.0.0.1:3400:3400` in a `compose.override.yaml`. `/api/healthz` answers 200 once the database
 does. `.env` stays out of the image (`.dockerignore`), since `next build` would copy it into the output.
 

@@ -71,6 +71,8 @@ describe("ids", () => {
     expect(uuidV5("6ba7b810-9dad-11d1-80b4-00c04fd430c8", "www.example.com")).toBe("2ed6657d-e927-568b-95e1-2665a8aea6a2");
     expect(seedSyncId("transactions", "1")).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(seedSyncId("transactions", "1")).not.toBe(seedSyncId("categories", "1"));
+    // docs/sync-protocol.md names this one.
+    expect(seedSyncId("preferences", "settings")).toBe("9b870277-b289-5ddb-996f-505968dd296c");
   });
 
   it("syncs every backup table but the excluded ones", () => {
