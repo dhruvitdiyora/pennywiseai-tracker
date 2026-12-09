@@ -119,6 +119,11 @@ Branch `feature/web-edits` (not pushed). Edits made on the site go to the phone 
 - **Conflicts** (Settings → Phones, while there are any): the last 30 days, field by field, with "Use this
   version" and "Dismiss".
 - **Phone:** a full sync now writes site edits made before pairing instead of only matching them.
+- **Balances (4b):** adding, trashing and restoring a transaction on the site move account balances
+  as the phone does (`server/sync/balances.ts`, a port of `AccountBalanceRepository`). The balance
+  rows go up in the same batch as the transaction, so the phone only applies them and never shifts a
+  pulled change itself (protocol doc, "Balance rows"). No phone code changed; `SyncWebBalancesTest`
+  checks that a pulled web add or trash lands where the phone's own action would.
 
 Checked with server tests for each edit (rows as the phone writes them, auth and isolation), phone JVM
 tests pulling each shape the site writes, and a look check on a dev server with made-up data at 390 px
