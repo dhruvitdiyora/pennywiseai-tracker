@@ -13,13 +13,13 @@ export const SNAPSHOT: [PgTable, PgColumn][] = [
   [s.profiles, s.profiles.userId], [s.merchantAliases, s.merchantAliases.userId], [s.exchangeRates, s.exchangeRates.userId],
   [s.loans, s.loans.userId], [s.loanShares, s.loanShares.userId],
 ];
-const CHUNK = 1000; // Postgres takes 65,535 parameters a statement; the widest table has 30 columns
+export const CHUNK = 1000; // Postgres takes 65,535 parameters a statement; the widest table has 30 columns
 
-const withSourceId = <T extends { id: number }>(rows: T[]) => rows.map(({ id, ...row }) => ({ sourceId: id, ...row }));
+export const withSourceId = <T extends { id: number }>(rows: T[]) => rows.map(({ id, ...row }) => ({ sourceId: id, ...row }));
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-async function clear(tx: Tx, userId: string) {
+export async function clear(tx: Tx, userId: string) {
   // Two uploads by one user take turns; other users' don't wait.
   await tx.execute(sql`select pg_advisory_xact_lock(7341, hashtext(${userId}))`);
   for (const [table, owner] of SNAPSHOT) await tx.delete(table).where(eq(owner, userId));
@@ -27,29 +27,32 @@ async function clear(tx: Tx, userId: string) {
 
 /** Replaces this user's data with this backup, or changes nothing if any of it fails. Others' data isn't touched. */
 export async function replaceSnapshot(db: Db, userId: string, b: ParsedBackup, now = new Date()) {
-  await db.transaction(async (tx) => {
-    await clear(tx, userId);
-    async function insert<T extends PgTable>(table: T, rows: object[]) {
-      const owned = rows.map((r) => ({ ...r, userId })) as T["$inferInsert"][];
-      for (let i = 0; i < owned.length; i += CHUNK) await tx.insert(table).values(owned.slice(i, i + CHUNK));
-    }
-    await insert(s.transactions, withSourceId(b.transactions));
-    await insert(s.transactionSplits, withSourceId(b.splits));
-    await insert(s.transactionGroups, withSourceId(b.groups));
-    await insert(s.categories, withSourceId(b.categories));
-    await insert(s.tags, withSourceId(b.tags));
-    await insert(s.transactionTags, b.transactionTags);
-    await insert(s.accountBalances, withSourceId(b.balances));
-    await insert(s.cards, withSourceId(b.cards));
-    await insert(s.profiles, withSourceId(b.profiles));
-    await insert(s.merchantAliases, b.aliases);
-    await insert(s.exchangeRates, withSourceId(b.rates));
-    await insert(s.loans, withSourceId(b.loans));
-    await insert(s.loanShares, withSourceId(b.loanShares));
-    await tx.insert(s.importInfo).values({
-      userId, importedAt: now, backupCreated: b.created, format: b.format, appVersion: b.appVersion,
-      databaseVersion: b.databaseVersion, counts: b.counts, settings: b.settings,
-    });
+  await db.transaction((tx) => replaceSnapshotIn(tx, userId, b, now));
+}
+
+/** [replaceSnapshot] inside a transaction the caller holds. */
+export async function replaceSnapshotIn(tx: Tx, userId: string, b: ParsedBackup, now = new Date()) {
+  await clear(tx, userId);
+  async function insert<T extends PgTable>(table: T, rows: object[]) {
+    const owned = rows.map((r) => ({ ...r, userId })) as T["$inferInsert"][];
+    for (let i = 0; i < owned.length; i += CHUNK) await tx.insert(table).values(owned.slice(i, i + CHUNK));
+  }
+  await insert(s.transactions, withSourceId(b.transactions));
+  await insert(s.transactionSplits, withSourceId(b.splits));
+  await insert(s.transactionGroups, withSourceId(b.groups));
+  await insert(s.categories, withSourceId(b.categories));
+  await insert(s.tags, withSourceId(b.tags));
+  await insert(s.transactionTags, b.transactionTags);
+  await insert(s.accountBalances, withSourceId(b.balances));
+  await insert(s.cards, withSourceId(b.cards));
+  await insert(s.profiles, withSourceId(b.profiles));
+  await insert(s.merchantAliases, b.aliases);
+  await insert(s.exchangeRates, withSourceId(b.rates));
+  await insert(s.loans, withSourceId(b.loans));
+  await insert(s.loanShares, withSourceId(b.loanShares));
+  await tx.insert(s.importInfo).values({
+    userId, importedAt: now, backupCreated: b.created, format: b.format, appVersion: b.appVersion,
+    databaseVersion: b.databaseVersion, counts: b.counts, settings: b.settings,
   });
 }
 

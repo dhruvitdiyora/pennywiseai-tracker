@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, numeric, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // ── Sign-in (better-auth's tables) ───────────────────────────────────────────
 
@@ -299,4 +299,91 @@ export const loanShares = pgTable(
     amount: numeric().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.sourceId] })],
+);
+
+// ── Two-way sync (docs/sync-protocol.md) ────────────────────────────────────
+// `sync_rows` is the truth for synced data; the snapshot tables above are a projection of it
+// for the pages. Every write to a user's sync rows takes their sync lock (sync/lock.ts), so
+// within one user, revs are committed in order and a pull never skips one.
+
+/** One counter for the whole server: every write to `sync_rows` takes the next value. */
+export const syncRev = pgSequence("sync_rev");
+
+export const syncRows = pgTable(
+  "sync_rows",
+  {
+    userId: owner(),
+    /** The phone's table name, e.g. "transactions" (sync/tables.ts). */
+    tbl: text().notNull(),
+    syncId: uuid("sync_id").notNull(),
+    /** The row as the backup writes it (its local `id` included); null once deleted. */
+    data: jsonb().$type<Record<string, unknown>>(),
+    deleted: boolean().notNull().default(false),
+    /** When the change was made on its device, in ms since 1970 (UTC). 0 for rows seeded from an import. */
+    changedAt: bigint("changed_at", { mode: "number" }).notNull(),
+    /** The device that made it; null for an import (or, later, the web). */
+    deviceId: text("device_id"),
+    rev: bigint({ mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.tbl, t.syncId] }), index("sync_rows_rev").on(t.userId, t.rev)],
+);
+
+/** Versions that lost to a later change, kept 30 days so nothing is lost silently. */
+export const syncConflicts = pgTable(
+  "sync_conflicts",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: owner(),
+    tbl: text().notNull(),
+    syncId: uuid("sync_id").notNull(),
+    data: jsonb().$type<Record<string, unknown>>(),
+    deleted: boolean().notNull().default(false),
+    changedAt: bigint("changed_at", { mode: "number" }).notNull(),
+    deviceId: text("device_id"),
+    lostAt: timestamp("lost_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sync_conflicts_user").on(t.userId, t.lostAt)],
+);
+
+/** A paired phone. Only the token's sha256 is kept. Revoked ones stay, so old rows still name them. */
+export const syncDevices = pgTable(
+  "sync_devices",
+  {
+    id: text().primaryKey(),
+    userId: owner(),
+    name: text().notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    lastPushRev: bigint("last_push_rev", { mode: "number" }).notNull().default(0),
+    lastPullRev: bigint("last_pull_rev", { mode: "number" }).notNull().default(0),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [index("sync_devices_user").on(t.userId)],
+);
+
+/** A short code that pairs one phone: 10 minutes, once. Only its hash is kept. */
+export const syncPairCodes = pgTable(
+  "sync_pair_codes",
+  {
+    id: text().primaryKey(),
+    userId: owner(),
+    codeHash: text("code_hash").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (t) => [index("sync_pair_codes_user").on(t.userId)],
+);
+
+/** A push's answer, so a retried batch gets the same answer and writes nothing. Kept 7 days. */
+export const syncBatches = pgTable(
+  "sync_batches",
+  {
+    deviceId: text("device_id").notNull().references(() => syncDevices.id, { onDelete: "cascade" }),
+    batchId: text("batch_id").notNull(),
+    response: jsonb().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.deviceId, t.batchId] }), index("sync_batches_created").on(t.createdAt)],
 );

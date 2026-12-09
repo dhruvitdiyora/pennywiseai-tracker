@@ -24,6 +24,8 @@ const pages: [string, () => Promise<unknown>][] = [
 ];
 
 const routes: [string, () => Promise<Response>][] = [
+  ["make pairing code", async () => (await import("./api/sync/codes/route")).POST(new Request("http://localhost/api/sync/codes", { method: "POST", headers: { "x-pennywise": "1" } }))],
+  ["unpair phone", async () => (await import("./api/sync/devices/[id]/route")).DELETE(new Request("http://localhost/x", { method: "DELETE", headers: { "x-pennywise": "1" } }), { params: Promise.resolve({ id: "d" }) })],
   ["CSV export", async () => (await import("./api/transactions.csv/route")).GET(new Request("http://localhost/api/transactions.csv"))],
   ["import", async () => (await import("./api/import/route")).POST(new Request("http://localhost/api/import", { method: "POST", body: "{}", headers: { "x-pennywise": "1" } }))],
   ["delete all", async () => (await import("./api/import/route")).DELETE(new Request("http://localhost/api/import", { method: "DELETE", headers: { "x-pennywise": "1" } }))],
@@ -33,7 +35,20 @@ const routes: [string, () => Promise<Response>][] = [
   ["delete user", async () => (await import("./api/admin/users/[id]/route")).DELETE(new Request("http://localhost/x", { method: "DELETE", headers: { "x-pennywise": "1" } }), { params: Promise.resolve({ id: "u" }) })],
 ];
 
+// The phone's routes take a device token, not a session: without one they answer 401 before any read.
+const phoneRoutes: [string, () => Promise<Response>][] = [
+  ["sync push", async () => (await import("./api/sync/push/route")).POST(new Request("http://localhost/api/sync/push", { method: "POST", body: "{}" }))],
+  ["sync pull", async () => (await import("./api/sync/pull/route")).GET(new Request("http://localhost/api/sync/pull?since=0"))],
+  ["sync status", async () => (await import("./api/sync/status/route")).GET(new Request("http://localhost/api/sync/status"))],
+];
+
 describe("signed out", () => {
+  it.each(phoneRoutes)("%s answers 401 without a device token", async (_, call) => {
+    const res = await call();
+    expect(res.status).toBe(401);
+    expect(((await res.json()) as { error: string }).error).toBe("unauthorized");
+  });
+
   it.each(pages)("%s redirects to sign-in", async (_, render) => {
     await expect(render()).rejects.toSatisfy((e) => redirectTarget(e) === "/sign-in");
   });

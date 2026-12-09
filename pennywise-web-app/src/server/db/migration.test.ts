@@ -75,3 +75,37 @@ describe("migration 0002 (several users)", () => {
     }
   });
 });
+
+// 0003 only adds the sync tables: phase 1's users, invites and data must come through untouched.
+describe("migration 0003 (sync)", () => {
+  it("runs on top of phase 1's data and leaves it as it was", async () => {
+    const pg = await before();
+    await pg.exec(`insert into "user" (id, name, email, created_at) values ('owner', 'Owner', 'owner@example.test', '2026-01-01');`);
+    await seedOldData(pg);
+    await run(pg, "0002_multi_user.sql");
+    await pg.exec(`insert into "user" (id, name, email) values ('member', 'Member', 'member@example.test');
+      insert into invite (id, token_hash, expires_at, created_by) values ('inv', 'hash', now() + interval '1 day', 'owner');
+      insert into transactions (user_id, source_id, transaction_hash, amount, currency, merchant_name, category, transaction_type, date_time, is_recurring, is_deleted, excluded_from_analytics)
+      values ('member', 1, 'm', '3', 'EUR', 'Example Bakery', 'Food', 'EXPENSE', '2026-11-03 10:00:00', false, false, false);`);
+    const dump = async () => JSON.stringify(await Promise.all(["\"user\"", "invite", "import_info", "transactions", "transaction_tags", "merchant_aliases", "loan_shares"]
+      .map((t) => one(pg, `select * from ${t} order by 1, 2`))));
+    const before3 = await dump();
+    await run(pg, "0003_sync.sql");
+    expect(await dump()).toBe(before3);
+
+    // The new tables work, one global rev, and deleting a user takes their sync data.
+    await pg.exec(`insert into sync_devices (id, user_id, name, token_hash) values ('d1', 'member', 'Phone', 'th');
+      insert into sync_pair_codes (id, user_id, code_hash, expires_at) values ('c1', 'member', 'ch', now());
+      insert into sync_rows (user_id, tbl, sync_id, data, changed_at, device_id, rev)
+        values ('member', 'transactions', '3b0f6d0e-6b5a-4f43-9c1e-6e2f5d7a8c41', '{"id":1}', 1, 'd1', nextval('sync_rev')),
+               ('owner', 'transactions', '3b0f6d0e-6b5a-4f43-9c1e-6e2f5d7a8c41', '{"id":1}', 1, null, nextval('sync_rev'));
+      insert into sync_conflicts (user_id, tbl, sync_id, data, changed_at) values ('member', 'transactions', '3b0f6d0e-6b5a-4f43-9c1e-6e2f5d7a8c41', '{}', 0);
+      insert into sync_batches (device_id, batch_id, response) values ('d1', 'b1', '{}');`);
+    expect(await one(pg, `select user_id, rev::int from sync_rows order by rev`)).toEqual([{ user_id: "member", rev: 1 }, { user_id: "owner", rev: 2 }]);
+    await pg.exec(`delete from "user" where id = 'member'`);
+    for (const t of ["sync_devices", "sync_pair_codes", "sync_conflicts", "sync_batches"]) {
+      expect(await one(pg, `select count(*)::int as n from ${t}`), t).toEqual([{ n: 0 }]);
+    }
+    expect(await one(pg, `select user_id from sync_rows`)).toEqual([{ user_id: "owner" }]);
+  });
+});

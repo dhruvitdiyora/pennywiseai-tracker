@@ -117,14 +117,66 @@ const child = (o: Obj, key: string): Obj => (isObj(o[key]) ? (o[key] as Obj) : {
 
 export interface Count { stored: number; skipped: number }
 
-export function parseBackup(json: string) {
-  let root: unknown;
+/**
+ * The settings the figures follow, from a backup's `preferences` (or a synced preferences row,
+ * which has the same shape), keyed by the app's key. A key that is missing or of the wrong type
+ * is left out, so the app's default applies.
+ */
+export function readPreferences(preferences: unknown): Record<string, unknown> {
+  const prefs = isObj(preferences) ? preferences : {};
+  const settings = child(prefs, "settings");
+  const kept: Record<string, unknown> = {};
+  for (const kind of Object.keys(SETTINGS) as (keyof typeof SETTINGS)[]) {
+    for (const key of SETTINGS[kind]) {
+      const r = SETTING_TYPE[kind].safeParse(child(settings, kind)[key]);
+      if (r.success) kept[key] = r.data;
+    }
+  }
+  const ignored = z.array(str).safeParse(child(prefs, "app").ignored_accounts);
+  kept.ignored_accounts = ignored.success ? ignored.data : [];
+  return kept;
+}
+
+/**
+ * The part of `preferences` the site keeps, in the backup's shape: only [SETTINGS] and
+ * `app.ignored_accounts`. A synced preferences row is stored as this, so nothing device-local is kept.
+ */
+export function keptPreferences(preferences: unknown) {
+  const kept = readPreferences(preferences);
+  const settings: Record<keyof typeof SETTINGS, Record<string, unknown>> = { booleans: {}, ints: {}, longs: {}, strings: {} };
+  for (const kind of Object.keys(SETTINGS) as (keyof typeof SETTINGS)[]) {
+    for (const key of SETTINGS[kind]) if (key in kept) settings[kind][key] = kept[key];
+  }
+  return { settings, app: { ignored_accounts: kept.ignored_accounts as string[] } };
+}
+
+/** Each stored table's row type, by the phone's table name. A synced row of one of these tables must pass it. */
+export const ROW_TYPES = {
+  transactions: transaction, transaction_splits: split, transaction_groups: group, categories: category,
+  tags: tag, transaction_tag_cross_refs: tagRef, account_balances: balance, cards: card, profiles: profile,
+  merchant_aliases: alias, exchange_rates: rate, loans: loan, loan_shares: loanShare,
+} as const;
+export type StoredTable = keyof typeof ROW_TYPES;
+/** An ISO local date-time, as the backup writes them. */
+export const localDateTimeType = localDateTime;
+export type RowOf<T extends StoredTable> = z.output<(typeof ROW_TYPES)[T]>;
+
+/** A backup file's text, read as JSON. */
+export function backupJson(json: string): unknown {
   try {
-    root = JSON.parse(json.replace(/^﻿/, ""));
+    return JSON.parse(json.replace(/^﻿/, ""));
   } catch {
     // Never pass the parser's message on: it quotes the file.
     throw new BackupError(NAME);
   }
+}
+
+export function parseBackup(json: string) {
+  return parseBackupValue(backupJson(json));
+}
+
+/** [parseBackup], from the file already read as JSON. */
+export function parseBackupValue(root: unknown) {
   if (!isObj(root)) throw new BackupError(NAME);
   const format = root._format;
   if (typeof format !== "string" || !/^PennyWise Backup v\d/.test(format)) throw new BackupError(NAME);
@@ -158,16 +210,7 @@ export function parseBackup(json: string) {
   const loans = rows("loans", loan, byId);
   const loanIds = new Set(loans.map(byId));
 
-  const settings = child(child(root, "preferences"), "settings");
-  const kept: Record<string, unknown> = {};
-  for (const kind of Object.keys(SETTINGS) as (keyof typeof SETTINGS)[]) {
-    for (const key of SETTINGS[kind]) {
-      const r = SETTING_TYPE[kind].safeParse(child(settings, kind)[key]);
-      if (r.success) kept[key] = r.data;
-    }
-  }
-  const ignored = z.array(str).safeParse(child(child(root, "preferences"), "app").ignored_accounts);
-  kept.ignored_accounts = ignored.success ? ignored.data : [];
+  const kept = readPreferences(root.preferences);
 
   const metadata = child(root, "metadata");
   const created = localDateTime.safeParse(root._created);

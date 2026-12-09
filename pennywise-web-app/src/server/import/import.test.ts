@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { sql } from "drizzle-orm";
-import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
+import { is, sql } from "drizzle-orm";
+import { PgTable, getTableConfig } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db";
 import * as schema from "../db/schema";
@@ -87,10 +87,10 @@ describe("importing", () => {
   const request = (body: string | Uint8Array<ArrayBuffer> | null, method = "POST", headers: Record<string, string> = { "x-pennywise": "1" }) =>
     new Request("http://localhost/api/import", { method, body, headers });
   const upload = (body: string | Uint8Array<ArrayBuffer>, max?: number) => handleImport(request(body), db, A, max);
-  const tables = (Object.values(schema) as PgTable[]).map((t) => getTableConfig(t).name);
-  async function dump() {
+  const tables = Object.values(schema).filter((t) => is(t, PgTable)).map((t) => getTableConfig(t as PgTable).name);
+  async function dump(skip: string[] = []) {
     const out: Record<string, unknown> = {};
-    for (const name of tables) {
+    for (const name of tables.filter((t) => !skip.includes(t))) {
       const r = (await db.execute(sql`select * from ${sql.identifier(name)} order by 1`)) as unknown as { rows: unknown[] };
       out[name] = r.rows;
     }
@@ -174,10 +174,21 @@ describe("importing", () => {
       },
     });
     expect((await upload(body)).status).toBe(200);
-    const stored = await dump();
+    // The pages' tables keep only what the pages show.
+    const stored = await dump(["sync_rows"]);
     expect(stored).toContain('"merchant_name":"M"');
     expect(stored).not.toContain(M);
     expect(logged.join("\n")).not.toContain(M);
+    // The sync rows keep synced tables' whole rows (a phone restores from them), but nothing
+    // from the parts that never sync: chat, bank notifications, receipts, webhooks, metadata,
+    // device-local preferences, or a table the app doesn't have.
+    const synced = await db.select().from(schema.syncRows);
+    expect(JSON.stringify(synced)).toContain(M);
+    for (const r of synced) {
+      expect(["chat_messages", "bank_notifications", M]).not.toContain(r.tbl);
+      if (r.tbl === "preferences") expect(JSON.stringify(r.data)).not.toContain(M);
+    }
+    expect(synced.find((r) => r.tbl === "transactions" && (r.data as { id: number }).id === 1)?.data).toMatchObject({ smsBody: M });
   });
 
   it("needs a signed-in owner and the site's own header", async () => {
