@@ -33,10 +33,21 @@ Someone with a link signs up with email and password, or with Google. Without a 
 answers only "Sign-up needs an invite." Each user's uploads and "Delete all data" touch only their
 own data. On **Settings** a member sees their sign-in methods and can delete their own account.
 
-## Google sign-in
+## Google sign-in setup
 
 Optional: with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set, the sign-in and invite pages
-show a Google button; without them it's hidden. To get them:
+show a Google button, and the PennyWise app can **Sign in with Google** to sync (standard build;
+the F-Droid build signs in with email and password or a pairing code). Without them it's hidden.
+
+What to create in the [Google Cloud console](https://console.cloud.google.com/), in one project:
+
+| What | Settings | Where its id goes |
+|---|---|---|
+| OAuth consent screen | External; scopes `openid`, `email`, `profile`; test users or published | — |
+| **Web** OAuth client | Origin `https://<site>`; redirect URI `https://<site>/api/auth/callback/google` | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the site's `.env` |
+| **Android** OAuth client | Package `com.pennywiseai.tracker`; SHA-1 of the key the app is signed with | Nowhere: it only has to exist |
+
+Step by step:
 
 1. In the Google Cloud console, pick or create a project, then set up the OAuth consent screen
    (Google Auth Platform → Branding/Audience): an "External" app with your site's name; add the
@@ -46,6 +57,23 @@ show a Google button; without them it's hidden. To get them:
    `BETTER_AUTH_URL` (e.g. `https://money.example.org`). Authorised redirect URI:
    `<BETTER_AUTH_URL>/api/auth/callback/google`, exactly.
 3. Put the client ID and secret in `.env` and restart the app.
+4. For the phone: Clients → Create client → "Android". Package name `com.pennywiseai.tracker`;
+   SHA-1 certificate fingerprint of the key that signs the APK you install. For a build signed with
+   the default debug keystore, print it with (default password `android`):
+
+   ```sh
+   keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore
+   # on Windows: keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore
+   ```
+
+   Copy the `SHA1:` line. A build signed with another key needs that key's SHA-1 (one Android
+   client per key). Nothing from this client goes in the app or the site: the app asks Android's
+   Credential Manager for an ID token addressed to the **web** client (its id comes from the site's
+   `/api/sync/config`), and Google lets it do that only for a package and key it has an Android
+   client for. Without it the app says "Google sign-in isn't set up for this app yet".
+
+The site checks every phone's Google ID token itself (Google's signature, issuer, audience = the web
+client id, expiry, confirmed email). See [`docs/sync-protocol.md`](docs/sync-protocol.md), "Sign in".
 
 A new Google user still needs an invite: they open the invite link and choose Google there. Someone
 who already has an email-and-password account can choose Google on the sign-in page; it's added to
@@ -68,15 +96,29 @@ and the part of the incoming payment that paid it back isn't income. A split bil
 
 ## Phones (two-way sync)
 
-On **Settings → Phones** a user pairs a phone: the page shows an 8-character code (10 minutes, once)
-and a QR of it with the site's address. The phone gets its own token (only a hash is kept) and from then
-on pushes its changes and pulls the ones made elsewhere; the pages follow. Unpair stops it at once.
+In PennyWise on the phone (Settings → Backup & import → Sync with web app), type the site's address
+and **sign in** with the same email and password or Google account as on the site. Signing in never
+makes an account: someone without one signs up on the site with an invite first. Or, on **Settings →
+Phones**, make an 8-character pairing code (10 minutes, once; also shown as a QR with the site's
+address) and type it on the phone. Either way the phone gets its own token (only a hash is kept) and
+from then on syncs by itself: it pushes its changes and pulls the ones made elsewhere; the pages
+follow. Settings → Phones lists each phone with how it signed in; Unpair (or Sign out on the phone)
+stops it at once. At most 10 phones per account.
 While a phone is paired, backup files can't be imported. The protocol is in
 [`docs/sync-protocol.md`](docs/sync-protocol.md).
 
 Synced rows are stored whole, as the phone's backup writes them (SMS text included), because a phone
 restores from them. Not synced: the AI chat, the bank notification log, webhooks, receipt files and
 device-local settings. An imported backup is stored the same way, so a phone paired later starts from it.
+
+## Install as an app
+
+The site is installable (a PWA): Chrome on Android shows "Install app" / "Add to Home screen", desktop
+Chrome and Edge an install button in the address bar, and on iPhone use Share → Add to Home Screen.
+It opens in its own window and signs in the same way as the site. The service worker
+(`public/sw.js`) keeps only the app shell (an offline page, icons and Next's static files); pages and
+API answers are never cached, so your data stays on the server and offline you get a "You're
+offline" page. Installing needs HTTPS (or `localhost`).
 
 ## Running it on a server
 

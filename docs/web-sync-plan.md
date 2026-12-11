@@ -145,3 +145,20 @@ Branch `feature/web-split` (from `feature/split-77`, not pushed):
 - **Site:** People, a person's page with Settle up, Split groups and a group's page; a transaction links to its split.
 - **Totals:** money back counts net (`refundedTotal` / `refundLinkedTotal`, migration 0004); split shares were
   already left out. Golden fixtures regenerated from the app (`WebGoldenExportTest` now lives on this branch).
+
+## Sign in on the phone, and the installable site (2026-12-11)
+
+Branch `feature/sign-in-sync` (not pushed). The owner's decision changed "the phone never signs in
+itself": the phone now signs in to the site with **email and password or Google**, and syncs on its own
+from then on; the pairing code stays as the fallback (and the F-Droid build has no Google code).
+- **Server:** `GET /api/sync/config`, `POST /api/sync/sign-in`, `POST /api/sync/sign-in/google` answer
+  the same device token as pairing (same 10-phone limit, per-address rate limit, plus a per-email
+  lockout after 5 wrong passwords). Google ID tokens are checked on the server against Google's keys;
+  users are found as the site's Google sign-in finds them, and no account is ever made (invite-only
+  stays). Devices record how they signed in (migration 0005), shown on Settings → Phones.
+- **Phone:** Settings → Sync with web app asks for the address, reads the config, then offers Sign in
+  with Google (Credential Manager, `serverClientId` = the site's web client id), email and password,
+  or a code. Signed-in phones show the account and Sign out (= unpair). No schema change.
+- **Site:** installable (manifest, iOS tags, a service worker that caches the app shell only, an
+  offline page). Setup the owner does in Google Cloud: `pennywise-web-app/README.md`, "Google sign-in
+  setup".
