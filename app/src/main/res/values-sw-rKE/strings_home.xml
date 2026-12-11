@@ -307,6 +307,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">Mwenendo wa Salio</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">Anza bajeti siku ya mshahara?</string>
     <string name="home_payday_card_body">Inaonekana mshahara wako hufika tarehe %1$d ya mwezi. Ungependa kila mwezi wa bajeti uanze siku hiyo? Unaweza kubadilisha hili kwenye Mipangilio.</string>

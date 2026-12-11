@@ -342,6 +342,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">Vývoj zůstatku</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">Začínat rozpočet ve výplatní den?</string>
     <string name="home_payday_card_body">Zdá se, že výplata vám chodí %1$d. dne v měsíci. Začínat každý rozpočtový měsíc tímto dnem? Můžete to změnit v Nastavení.</string>

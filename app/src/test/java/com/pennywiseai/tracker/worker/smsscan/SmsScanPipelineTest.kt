@@ -1,7 +1,10 @@
 package com.pennywiseai.tracker.worker.smsscan
 
+import com.pennywiseai.parser.core.ParsedTransaction
 import com.pennywiseai.tracker.core.TimeConstants
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.CardEntity
+import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.manager.SmsScanParamsCalculator
@@ -38,6 +41,7 @@ import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicInteger
+import com.pennywiseai.parser.core.TransactionType as ParsedType
 
 class SmsScanPipelineTest {
 
@@ -68,6 +72,90 @@ class SmsScanPipelineTest {
         assertEquals(2, stats.processed.get())
         assertEquals(2, stats.parsed.get())
         assertEquals(1, stats.saved.get())
+    }
+
+    @Test
+    fun `a queued balance write skips a transaction a card switch already replayed`() = scanTest {
+        // A card switched to Credit between the save and its queued balance write
+        // replays the transaction into its new account; the write must not add it again.
+        coEvery { h.balances.hasBalanceForTransaction(any(), any(), any()) } returns true
+
+        val stats = h.scan(listOf(hdfcDebit(1)))
+
+        assertEquals(1, stats.saved.get())
+        assertEquals(1, h.store.all.size)
+        assertTrue("no second balance row", h.builtBalances.isEmpty())
+        coVerify(exactly = 1) { h.balances.hasBalanceForTransaction(any(), any(), h.store.all.single().id) }
+    }
+
+    /** A debit-style card spend stating an available balance, as some banks send for a card marked Credit. */
+    private fun cardSpendStatingAvailable(type: ParsedType = ParsedType.EXPENSE): Pair<ScannedSms, ParsedTransaction> {
+        val sms = scannedSms("AD-ZQTBNK-S", "Rs 600.00 debited from card XX4321. Available Balance Rs 8,900.00")
+        return sms to ParsedTransaction(
+            amount = BigDecimal("600"), type = type, merchant = "Juice Bar", reference = null,
+            accountLast4 = "4321", balance = BigDecimal("8900"), smsBody = sms.body, sender = sms.sender,
+            timestamp = sms.timestamp, bankName = "Zqt Bank", currency = "INR", isFromCard = true,
+        )
+    }
+
+    private fun markCardCredit(owed: BigDecimal?) {
+        coEvery { h.cards.getCard("Zqt Bank", "4321") } returns
+            CardEntity(cardLast4 = "4321", cardType = CardType.CREDIT, bankName = "Zqt Bank")
+        coEvery { h.balances.getLatestBalance("Zqt Bank", "4321") } returns owed?.let {
+            AccountBalanceEntity(
+                bankName = "Zqt Bank", accountLast4 = "4321", balance = it, timestamp = LocalDateTime.of(2025, 1, 1, 9, 0),
+                currency = "INR", isCreditCard = true, accountType = "CREDIT",
+            )
+        }
+        coEvery { h.balances.hasBalanceForTransaction(any(), any(), any()) } returns false
+        coEvery { h.balances.insertSmsTransactionBalance(any(), any(), any(), any(), any()) } answers {
+            arg<(BigDecimal?) -> AccountBalanceEntity>(4).invoke(owed).also { h.builtBalances += it }
+        }
+    }
+
+    @Test
+    fun `a debit-style SMS on a card marked Credit moves what is owed by the amount`() = scanTest {
+        markCardCredit(owed = BigDecimal("1000"))
+        val (sms, parsed) = cardSpendStatingAvailable()
+
+        h.scan(listOf(sms), classify = { ParseResult.Transaction(it, parsed) })
+
+        val row = h.builtBalances.single()
+        assertTrue(row.isCreditCard)
+        assertEquals(BigDecimal("1600"), row.balance)
+        coVerify(exactly = 1) { h.transactions.clearBalanceAfter(h.store.all.single().id) }
+    }
+
+    @Test
+    fun `a debit-style SMS opens a card marked Credit with no account at the amount owed`() = scanTest {
+        markCardCredit(owed = null)
+        val (sms, parsed) = cardSpendStatingAvailable()
+
+        h.scan(listOf(sms), classify = { ParseResult.Transaction(it, parsed) })
+
+        assertEquals(BigDecimal("600"), h.builtBalances.single().balance)
+        coVerify(exactly = 1) { h.transactions.clearBalanceAfter(any()) }
+    }
+
+    @Test
+    fun `a refund SMS on a card marked Credit lowers what is owed by the amount`() = scanTest {
+        markCardCredit(owed = BigDecimal("1000"))
+        val (sms, parsed) = cardSpendStatingAvailable(ParsedType.INCOME)
+
+        h.scan(listOf(sms), classify = { ParseResult.Transaction(it, parsed) })
+
+        assertEquals(BigDecimal("400"), h.builtBalances.single().balance)
+    }
+
+    @Test
+    fun `a card SMS the parser typed CREDIT keeps its stated balance in a scan`() = scanTest {
+        markCardCredit(owed = BigDecimal("1000"))
+        val (sms, parsed) = cardSpendStatingAvailable(ParsedType.CREDIT)
+
+        h.scan(listOf(sms), classify = { ParseResult.Transaction(it, parsed) })
+
+        assertEquals(BigDecimal("8900"), h.builtBalances.single().balance)
+        coVerify(exactly = 0) { h.transactions.clearBalanceAfter(any()) }
     }
 
     @Test
@@ -426,6 +514,50 @@ class SmsScanPipelineTest {
         assertEquals(20, h.store.all.size)
         assertEquals(20, h.store.all.map { it.smsBody }.toSet().size)
         assertEquals(16, second.saved.get())
+    }
+
+    /** A stage that ends without cancelling the scan leaves the others waiting; time out well before scanTest. */
+    private suspend fun failureOf(scan: suspend () -> Unit) =
+        runCatching { withTimeout(5_000L) { scan() } }.exceptionOrNull()
+
+    @Test
+    fun `a parse that cancels itself fails the scan instead of hanging it`() = scanTest {
+        // More than the result buffer, so the saver waiting on the missing index stops the parsers.
+        val inbox = (1..2_000).map(::hdfcDebit)
+
+        val failure = failureOf {
+            h.pipeline(ListSmsSource(inbox), classify = { sms ->
+                if (sms.id == inbox.first().id) throw CancellationException("parse cancelled")
+                ParseResult.Discard(sms)
+            }).run(0L, ProcessingStats(total = inbox.size))
+        }
+
+        assertEquals("parse cancelled", failure?.message)
+    }
+
+    @Test
+    fun `a save that cancels itself fails the scan instead of hanging it`() = scanTest {
+        val inbox = (1..2_000).map(::hdfcDebit)
+        h.store.beforeInsert = { throw CancellationException("save cancelled") }
+
+        val failure = failureOf { h.pipeline(ListSmsSource(inbox)).run(0L, ProcessingStats(total = inbox.size)) }
+
+        assertEquals("save cancelled", failure?.message)
+    }
+
+    @Test
+    fun `a read that cancels itself fails the scan instead of passing for a finished one`() = scanTest {
+        val read = (1..5).map(::hdfcDebit)
+        val cancelledRead = object : SmsMessageSource {
+            override suspend fun streamTo(feed: SendChannel<ScannedSms>, scanStartMillis: Long, onUnreadable: () -> Unit) {
+                read.forEach { feed.send(it) }
+                throw CancellationException("read cancelled")
+            }
+        }
+
+        val failure = failureOf { h.pipeline(cancelledRead).run(0L, ProcessingStats(total = 10)) }
+
+        assertEquals("returning would move the cursor past the unread messages", "read cancelled", failure?.message)
     }
 
     @Test

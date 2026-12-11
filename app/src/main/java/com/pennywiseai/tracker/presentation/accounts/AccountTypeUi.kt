@@ -11,6 +11,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Home
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 
@@ -25,6 +26,7 @@ fun AccountType.displayName(): String = stringResource(
         AccountType.CURRENT -> R.string.account_type_current
         AccountType.CREDIT -> R.string.account_type_credit_card
         AccountType.CASH -> R.string.account_type_cash
+        AccountType.WALLET -> R.string.account_type_wallet
         AccountType.LOAN -> R.string.account_type_loan
         AccountType.INVESTMENT -> R.string.account_type_investment
         AccountType.PROPERTY -> R.string.account_type_property
@@ -37,6 +39,7 @@ val AccountType.icon: ImageVector
         AccountType.SAVINGS, AccountType.CURRENT -> Iconax.Balance
         AccountType.CREDIT -> Iconax.Card
         AccountType.CASH -> Iconax.WalletMoney
+        AccountType.WALLET -> Iconax.Wallet3
         AccountType.LOAN -> Iconax.WalletMinus
         AccountType.INVESTMENT -> Iconax.StatusUp
         AccountType.PROPERTY -> Iconax.Home

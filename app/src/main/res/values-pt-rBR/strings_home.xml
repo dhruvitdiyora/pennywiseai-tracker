@@ -310,6 +310,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">Tendência de saldo</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">Começar o orçamento no dia do pagamento?</string>
     <string name="home_payday_card_body">Parece que seu salário cai no dia %1$d do mês. Começar cada mês do orçamento nesse dia? Você pode mudar isso nas Configurações.</string>

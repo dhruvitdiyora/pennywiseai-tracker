@@ -307,6 +307,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">सन्तुलन प्रवृत्ति</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">तलब आउने दिनबाट बजेट सुरु गर्ने?</string>
     <string name="home_payday_card_body">तपाईंको तलब महिनाको %1$d गते आउने देखिन्छ। हरेक बजेट महिना त्यही दिनबाट सुरु गर्ने? तपाईं यसलाई सेटिङमा परिवर्तन गर्न सक्नुहुन्छ।</string>

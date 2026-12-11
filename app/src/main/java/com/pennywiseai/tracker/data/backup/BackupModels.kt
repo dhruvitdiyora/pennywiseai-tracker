@@ -235,6 +235,8 @@ data class BackupStatistics(
 
     @SerialName("total_loan_events")
     val totalLoanEvents: Int = 0,
+    @SerialName("total_refund_links")
+    val totalRefundLinks: Int = 0,
 
     @SerialName("date_range")
     val dateRange: DateRange? = null
@@ -363,7 +365,11 @@ data class DatabaseSnapshot(
     // EMI loan events (prepayments, rate changes, foreclosure, statement
     // re-base), each pointing at a subscription by id; the importer remaps it.
     @SerialName("loan_events")
-    val loanEvents: List<LoanEventEntity> = emptyList()
+    val loanEvents: List<LoanEventEntity> = emptyList(),
+    // Money back (#1525): each links a purchase and an incoming transaction by id; the
+    // importer remaps both. Older backups carry reimbursedById on transactions instead.
+    @SerialName("refund_links")
+    val refundLinks: List<RefundLinkEntity> = emptyList()
 )
 
 /**

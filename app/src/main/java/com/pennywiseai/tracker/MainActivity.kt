@@ -58,6 +58,7 @@ class MainActivity : FragmentActivity() {
         // Set by the evening recap when Insights has an alert.
         const val EXTRA_OPEN_INSIGHTS = "com.pennywiseai.tracker.OPEN_INSIGHTS"
         private const val KEY_LAUNCH_PENDING = "launch_request_pending"
+        private const val KEY_LAUNCH_INTENT = "launch_request_intent"
         const val EXTRA_OPEN_GOALS = "com.pennywiseai.tracker.OPEN_GOALS"
         const val EXTRA_OPEN_BUDGETS = "com.pennywiseai.tracker.OPEN_BUDGETS"
         const val EXTRA_OPEN_BILLS = "com.pennywiseai.tracker.OPEN_BILLS"
@@ -151,7 +152,13 @@ class MainActivity : FragmentActivity() {
         // replaying them would push a fresh screen over it (an Add draft lost on rotate).
         // A request still waiting (e.g. behind the lock screen) is read again, since it
         // lived only in this activity's fields.
-        if (savedInstanceState == null || savedInstanceState.getBoolean(KEY_LAUNCH_PENDING)) {
+        if (savedInstanceState == null) {
+            handleLaunchIntent(intent)
+        } else if (savedInstanceState.getBoolean(KEY_LAUNCH_PENDING)) {
+            // After process death the system hands back the intent that first started this
+            // activity, not a later one from onNewIntent: read the saved one.
+            val pending = androidx.core.os.BundleCompat.getParcelable(savedInstanceState, KEY_LAUNCH_INTENT, Intent::class.java)
+            pending?.let { setIntent(it) }
             handleLaunchIntent(intent)
         }
 
@@ -162,6 +169,15 @@ class MainActivity : FragmentActivity() {
         // A binder call to the system on every launch; nothing on screen waits for it.
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) { registerQuickAddShortcut() }
 
+        // Before Android 9 a recreated window hands focus to its first text field, which
+        // opens the keyboard after a rotation or theme change (#1685). The content frame
+        // takes that default focus instead; a tap or an explicit request still focuses a field.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            findViewById<android.view.ViewGroup>(android.R.id.content).apply {
+                isFocusableInTouchMode = true
+                descendantFocusability = android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            }
+        }
         setContent {
             val updateReady by inAppUpdateManager.restartPrompt.collectAsStateWithLifecycle()
             PennyWiseApp(
@@ -218,11 +234,10 @@ class MainActivity : FragmentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(
-            KEY_LAUNCH_PENDING,
-            editTransactionId != null || openAddTransaction != null || sharedText != null || widgetDestination != null ||
-                openChat != null
-        )
+        val pending = editTransactionId != null || openAddTransaction != null || sharedText != null ||
+            widgetDestination != null || openChat != null
+        outState.putBoolean(KEY_LAUNCH_PENDING, pending)
+        if (pending) outState.putParcelable(KEY_LAUNCH_INTENT, intent)
     }
 
     override fun onNewIntent(intent: Intent) {

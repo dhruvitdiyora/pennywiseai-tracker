@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,6 +35,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -48,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -65,6 +69,8 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.notification.BankNotificationConfig
 import com.pennywiseai.tracker.data.repository.SmsInboxReader
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
+import com.pennywiseai.tracker.ui.components.cards.GroupedRow
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
@@ -504,6 +510,8 @@ private fun InboxRow(message: SmsInboxReader.Message, onClick: () -> Unit) {
 @Composable
 fun TaughtTemplatesSheet(
     templates: List<MessageTemplate>,
+    senders: List<UnrecognizedSmsViewModel.TaughtSender>,
+    onAutoAdd: (UnrecognizedSmsViewModel.TaughtSender, Boolean) -> Unit,
     onDelete: (MessageTemplate) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -522,15 +530,35 @@ fun TaughtTemplatesSheet(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 contentPadding = PaddingValues(bottom = Spacing.md)
             ) {
-                items(templates, key = { it.id }) { template ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.animateItem().fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(start = Dimensions.Padding.content, top = Spacing.sm, bottom = Spacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
+                senders.forEach { sender ->
+                    val group = templates.filter { it.senderKey == sender.key }
+                    item(key = "auto_add_${sender.key}") {
+                        GroupedRow(
+                            position = ListItemPosition.from(0, group.size + 1),
+                            modifier = Modifier.animateItem().padding(top = Spacing.sm).toggleable(
+                                value = sender.autoAdd,
+                                role = Role.Switch,
+                                onValueChange = { onAutoAdd(sender, it) }
+                            )
+                        ) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                                Text(
+                                    stringResource(R.string.teach_auto_add_switch, sender.name),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    stringResource(R.string.teach_auto_add_support),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(checked = sender.autoAdd, onCheckedChange = null)
+                        }
+                    }
+                    itemsIndexed(group, key = { _, template -> template.id }) { index, template ->
+                        GroupedRow(
+                            position = ListItemPosition.from(index + 1, group.size + 1),
+                            modifier = Modifier.animateItem(),
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                                 Text(

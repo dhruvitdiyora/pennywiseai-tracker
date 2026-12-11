@@ -119,7 +119,7 @@ internal fun AccountsPage(
             iconTint = orange_dark,
             title = stringResource(R.string.settings_smart_rules_title),
             subtitle = stringResource(R.string.settings_smart_rules_subtitle),
-            onClick = { onNavigate(Rules) },
+            onClick = { onNavigate(Rules()) },
             position = ListItemPosition.Middle
         )
         SettingsNavItem(

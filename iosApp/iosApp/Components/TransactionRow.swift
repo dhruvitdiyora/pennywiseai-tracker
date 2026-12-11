@@ -9,6 +9,7 @@ struct TransactionRow: View {
     /// The row is one part of a split transaction (a list narrowed to a category shows the part).
     var isSplitPart = false
     @Environment(\.isAmoledActive) private var isAmoled
+    @ObservedObject private var merchantAliases = MerchantAliasStore.shared
 
     private var isSplit: Bool { !item.splits.isEmpty }
 
@@ -26,13 +27,13 @@ struct TransactionRow: View {
 
     /// "Refund" or "Excluded" (Android's row tags), nil for a row counted as its type.
     private var countingTag: String? {
-        if item.excludedFromAnalytics { return "Excluded" }
-        return PeriodSpending.shared.isRefund(row: item) ? "Refund" : nil
+        if item.excludedFromAnalytics { return String(localized: "Excluded") }
+        return PeriodSpending.shared.isRefund(row: item) ? String(localized: "Refund") : nil
     }
 
     /// "Split" in place of the category for a split row; after it for one of its parts.
     private var tags: [String] {
-        [isSplitPart ? "Split" : nil, countingTag].compactMap { $0 }
+        [isSplitPart ? String(localized: "Split") : nil, countingTag].compactMap { $0 }
     }
 
     var body: some View {
@@ -41,18 +42,17 @@ struct TransactionRow: View {
                 Circle()
                     .fill(iconInfo.color.opacity(0.15))
                     .frame(width: 42, height: 42)
-                Image(systemName: iconInfo.systemName)
+                CategoryGlyph(category: isSplit ? nil : item.category, fallback: iconInfo)
                     .font(.system(size: 18))
-                    .foregroundColor(iconInfo.color)
             }
 
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                MaskedText(item.merchantName)
+                MaskedText(merchantAliases.displayName(for: item))
                     .font(AppTypography.body)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 HStack(spacing: AppSpacing.xs) {
-                    Text(isSplit ? "Split" : item.category)
+                    Text(isSplit ? String(localized: "Split") : item.category)
                         .lineLimit(1)
                         .layoutPriority(1)
                     // How the row counts, so a list shows which rows the figures treat differently.
@@ -95,5 +95,6 @@ struct TransactionRow: View {
         .background(isCard ? AppColors.surface(isAmoled: isAmoled) : .clear)
         .clipShape(RoundedRectangle(cornerRadius: AppCornerRadius.medium))
         .contentShape(Rectangle())
+        .task { await merchantAliases.loadIfNeeded() }
     }
 }

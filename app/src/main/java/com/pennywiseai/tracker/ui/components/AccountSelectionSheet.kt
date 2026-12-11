@@ -49,6 +49,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.CloseCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Home
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.StatusUp
+import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMinus
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -289,6 +290,7 @@ private fun AccountType.localizedDisplayName(): String = when (this) {
     AccountType.CURRENT -> stringResource(R.string.account_type_current)
     AccountType.CREDIT -> stringResource(R.string.account_type_credit)
     AccountType.CASH -> stringResource(R.string.account_type_cash)
+    AccountType.WALLET -> stringResource(R.string.account_type_wallet)
     AccountType.LOAN -> stringResource(R.string.account_type_loan)
     AccountType.INVESTMENT -> stringResource(R.string.account_type_investment)
     AccountType.PROPERTY -> stringResource(R.string.account_type_property)
@@ -296,6 +298,7 @@ private fun AccountType.localizedDisplayName(): String = when (this) {
 
 private fun AccountType.icon() = when (this) {
     AccountType.CASH -> Iconax.WalletMoney
+    AccountType.WALLET -> Iconax.Wallet3
     AccountType.CREDIT -> Iconax.Card
     AccountType.SAVINGS, AccountType.CURRENT -> Iconax.Balance
     AccountType.LOAN -> Iconax.WalletMinus

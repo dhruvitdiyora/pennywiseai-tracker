@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.pennywiseai.tracker.R
@@ -119,7 +120,18 @@ fun TransactionTotalsCard(
                             ExtraTotalKind.TRANSFER -> Triple(Iconax.Transfer, stringResource(R.string.txn_totals_transfer), MaterialTheme.colorScheme.transfer)
                             ExtraTotalKind.INVESTMENT -> Triple(Iconax.Graph, stringResource(R.string.txn_totals_invest), MaterialTheme.colorScheme.investment)
                         }
-                        add(TotalTileData(extraIcon, extraLabel, CurrencyFormatter.formatCurrency(extra.amount, currency), extraColor, expenseAlpha, isEstimated))
+                        val transferIn = extra.transferIn
+                        val transferOut = extra.transferOut
+                        if (extra.kind == ExtraTotalKind.TRANSFER && transferIn != null && transferOut != null) {
+                            // With one account in view a transfer has a direction there (#1640): what
+                            // came in and what went out, rather than one figure adding the two.
+                            add(TotalTileData(Iconax.ImportArrow01, stringResource(R.string.txn_totals_transfer_in, "").trim(),
+                                CurrencyFormatter.formatCurrency(transferIn, currency), MaterialTheme.colorScheme.income, expenseAlpha, isEstimated))
+                            add(TotalTileData(Iconax.ExportArrow01, stringResource(R.string.txn_totals_transfer_out, "").trim(),
+                                CurrencyFormatter.formatCurrency(transferOut, currency), MaterialTheme.colorScheme.expense, expenseAlpha, isEstimated))
+                        } else {
+                            add(TotalTileData(extraIcon, extraLabel, CurrencyFormatter.formatCurrency(extra.amount, currency), extraColor, expenseAlpha, isEstimated))
+                        }
                     }
                     val netPrefix = if (netBalance > BigDecimal.ZERO) "+" else ""
                     add(TotalTileData(Iconax.Balance, stringResource(R.string.txn_totals_net),
@@ -286,7 +298,16 @@ private fun CurrencyPickerPill(
 
 enum class ExtraTotalKind { CREDIT, TRANSFER, INVESTMENT }
 
-data class ExtraTotal(val kind: ExtraTotalKind, val amount: BigDecimal)
+/**
+ * [transferIn] / [transferOut] are set for a Transfer total with one account in view
+ * ([FilteredTotals.transferIn]): the tile then shows the two instead of [amount].
+ */
+data class ExtraTotal(
+    val kind: ExtraTotalKind,
+    val amount: BigDecimal,
+    val transferIn: BigDecimal? = null,
+    val transferOut: BigDecimal? = null,
+)
 
 /**
  * The fourth tile for the totals card. Income/Expenses/Net never include
@@ -297,7 +318,8 @@ data class ExtraTotal(val kind: ExtraTotalKind, val amount: BigDecimal)
  * card spend.
  */
 internal fun extraTotalFor(totals: FilteredTotals, typeFilter: TransactionTypeFilter, selectionMode: Boolean): ExtraTotal? = when {
-    !selectionMode && typeFilter == TransactionTypeFilter.TRANSFER -> ExtraTotal(ExtraTotalKind.TRANSFER, totals.transfer)
+    !selectionMode && typeFilter == TransactionTypeFilter.TRANSFER ->
+        ExtraTotal(ExtraTotalKind.TRANSFER, totals.transfer, totals.transferIn, totals.transferOut)
     !selectionMode && typeFilter == TransactionTypeFilter.INVESTMENT -> ExtraTotal(ExtraTotalKind.INVESTMENT, totals.investment)
     selectionMode || typeFilter == TransactionTypeFilter.CREDIT || totals.credit.signum() != 0 -> ExtraTotal(ExtraTotalKind.CREDIT, totals.credit)
     else -> null

@@ -93,8 +93,8 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
-/** Can [txn] be split? Expenses only, and not one already marked as a loan. */
-fun canSplit(txn: TransactionEntity): Boolean = txn.transactionType == TransactionType.EXPENSE && txn.loanId == null
+/** Can [txn] be split? Expenses and card purchases, and not one already marked as a loan. */
+fun canSplit(txn: TransactionEntity): Boolean = SplitRules.isBill(txn.transactionType) && txn.loanId == null
 
 /**
  * What to ask [person] for: their share, but never more than their loan still

@@ -41,6 +41,7 @@ import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.domain.spending.MoneyAlertRules
 import com.pennywiseai.tracker.utils.Money
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
@@ -72,7 +73,8 @@ class SmsTransactionProcessor @Inject constructor(
     private val moneyAlerts: MoneyAlerts,
     private val transactionWidgets: TransactionWidgets,
     private val scanPreferences: ScanPreferences,
-    private val transactionEvents: TransactionEvents
+    private val transactionEvents: TransactionEvents,
+    private val smsTransferLinker: SmsTransferLinker
 ) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
@@ -95,7 +97,9 @@ class SmsTransactionProcessor @Inject constructor(
         /** Set when this charge may be a subscription at a new price; nothing changes until the user confirms. */
         val priceChange: PriceChange? = null,
         /** True when saving threw, so nothing was decided about this message and it's worth keeping. */
-        val failed: Boolean = false
+        val failed: Boolean = false,
+        /** True when one of the user's blocking rules stopped it: they don't want it saved, so it isn't offered either. */
+        val blockedByRule: Boolean = false
     )
 
     /** [subscriptionName] bills [previousAmount]; the saved charge carries the new amount and currency. */
@@ -134,6 +138,7 @@ class SmsTransactionProcessor @Inject constructor(
             // Save the transaction
             return saveParsedTransaction(parsedTransaction, body)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Error processing SMS", e)
             return ProcessingResult(false, reason = e.message)
         }
@@ -254,23 +259,26 @@ class SmsTransactionProcessor @Inject constructor(
 
             // Apply rule engine to the transaction
             val activeRules = ruleRepository.getActiveRulesByType(entityWithMapping.transactionType)
+            val merchantAliases = ruleRepository.getMerchantAliases()
 
             // Check if this transaction should be blocked
             val blockingRule = ruleEngine.shouldBlockTransaction(
                 entityWithMapping,
                 smsBody,
-                activeRules
+                activeRules,
+                merchantAliases
             )
 
             if (blockingRule != null) {
                 Log.d(TAG, "Transaction blocked by rule: ${blockingRule.name}")
-                return ProcessingResult(false, reason = "Blocked by rule: ${blockingRule.name}")
+                return ProcessingResult(false, reason = "Blocked by rule: ${blockingRule.name}", blockedByRule = true)
             }
 
             val (entityWithRules, ruleApplications) = ruleEngine.evaluateRules(
                 entityWithMapping,
                 smsBody,
-                activeRules
+                activeRules,
+                merchantAliases
             )
 
             if (ruleApplications.isNotEmpty()) {
@@ -355,6 +363,15 @@ class SmsTransactionProcessor @Inject constructor(
                         )
                     }
                 }
+                // A transfer to or from your other account at this bank moves that one too,
+                // unless that account's own SMS for the money is here; this SMS may be that one.
+                // The row is saved: a failed link mustn't report it failed, as a retry skips it.
+                try {
+                    smsTransferLinker.settleLocked(rowId)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.w(TAG, "Transfer link failed for $rowId: ${e.message}")
+                }
 
                 // Trigger widget refresh for the transaction-derived widgets
                 transactionWidgets.refresh()
@@ -376,6 +393,7 @@ class SmsTransactionProcessor @Inject constructor(
                 return ProcessingResult(false, reason = "Duplicate transaction", intentionallySkipped = true)
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Error saving transaction: ${e.message}")
             return ProcessingResult(false, reason = e.message, failed = true)
         }
@@ -461,6 +479,14 @@ class SmsTransactionProcessor @Inject constructor(
 
             val resolvedIsCreditCard = BalanceCalculator.resolvedIsCreditCard(isCreditCard, existingAccount)
 
+            // A debit-style SMS on a credit card states what is available, not owed (#1697).
+            val statedBalance = BalanceCalculator.statedBalanceOf(
+                parsedTransaction.balance, smsType.toEntityType(), parsedTransaction.creditLimit != null, resolvedIsCreditCard
+            )
+            if (statedBalance == null && parsedTransaction.balance != null && rowId != -1L) {
+                transactionRepository.clearBalanceAfter(rowId)
+            }
+
             // The account keeps its own currency; a foreign-currency spend isn't
             // added to it (see BalanceCalculator.balanceAfter).
             val accountCurrency = existingAccount?.currency
@@ -474,10 +500,12 @@ class SmsTransactionProcessor @Inject constructor(
             ) { before ->
                 balanceBefore = before
                 val newBalance = BalanceCalculator.balanceAfter(
-                    explicitBalance = parsedTransaction.balance,
+                    explicitBalance = statedBalance,
                     // A loan account's balance is owed too: a payment lowers it (#792).
                     isCreditCard = resolvedIsCreditCard || existingAccount?.isLoan == true,
-                    transactionType = parsedTransaction.type.toEntityType(),
+                    transactionType = BalanceCalculator.ownLegType(
+                        parsedTransaction.type.toEntityType(), entity, parsedTransaction.bankName, targetAccountLast4
+                    ),
                     transactionAmount = parsedTransaction.amount,
                     transactionCurrency = parsedTransaction.currency,
                     accountCurrency = accountCurrency,
@@ -511,7 +539,7 @@ class SmsTransactionProcessor @Inject constructor(
                     lowBalanceThreshold = existingAccount?.lowBalanceThreshold
                 ).withAccountFieldsOf(existingAccount)
             }
-            notifyIfBalanceFellLow(parsedTransaction.balance, existingAccount, balanceBefore, savedBalance)
+            notifyIfBalanceFellLow(statedBalance, existingAccount, balanceBefore, savedBalance)
             Log.d(TAG, "Saved balance update for ${parsedTransaction.bankName} **$targetAccountLast4")
         }
     }
@@ -529,6 +557,10 @@ class SmsTransactionProcessor @Inject constructor(
         rowId: Long
     ) {
         val balance = parsedTransaction.balance ?: return
+        if (accountBalanceRepository.manualAccountRejectsSmsBalance(
+                parsedTransaction.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, parsedTransaction.accountCurrency ?: parsedTransaction.currency
+            )
+        ) return
         val existingAccount = accountBalanceRepository.getLatestBalance(
             parsedTransaction.bankName,
             AccountBalanceEntity.WALLET_ACCOUNT_MARKER
@@ -554,6 +586,11 @@ class SmsTransactionProcessor @Inject constructor(
 
         accountBalanceRepository.insertBalance(balanceEntity)
         notifyIfBalanceFellLow(balance, existingAccount, existingAccount?.balance, balanceEntity)
+        // A wallet the user also keeps by hand follows what its SMS states. After the
+        // alert above, which needs the SMS row to still be the account's newest.
+        accountBalanceRepository.anchorManualBalanceToSms(
+            parsedTransaction.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, balance, balanceEntity.currency, entity.dateTime
+        )
         Log.d(TAG, "Saved wallet balance for ${parsedTransaction.bankName}")
     }
 

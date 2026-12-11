@@ -92,7 +92,7 @@ struct SplitDraft {
 
     /// Why this can't be saved yet, or nil when it can: the same rule the database write checks.
     var problem: String? {
-        guard let splits else { return "Enter an amount for each part." }
+        guard let splits else { return String(localized: "Enter an amount for each part.") }
         return TransactionSplits.shared.problem(parentAmountMinor: totalMinor, parts: splits)
     }
 
@@ -137,6 +137,7 @@ struct SplitTransactionSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var draft: SplitDraft?
     @State private var categories: [String] = []
+    @State private var categoryTree = CategoryTree()
     @State private var errorMessage: String?
     @State private var confirmingRemove = false
     /// One write per sheet: a second tap while it closes must not try again.
@@ -253,7 +254,9 @@ struct SplitTransactionSheet: View {
             : AnyLayout(HStackLayout(spacing: AppSpacing.sm))
         layout {
             Picker("Category", selection: part.category) {
-                ForEach(options, id: \.self) { Text($0).tag($0) }
+                ForEach(options, id: \.self) { category in
+                    CategoryOptionLabel(category: category, title: categoryTree.title(for: category)).tag(category)
+                }
             }
             .labelsHidden()
             .pickerStyle(.menu)
@@ -296,7 +299,8 @@ struct SplitTransactionSheet: View {
     private func load() {
         guard draft == nil else { return }
         // Spending categories, plus whatever this row already uses (an income category, a renamed one).
-        var names = facade.getAllCategories().filter { !$0.isIncome }.map(\.name)
+        categoryTree = CategoryTree(facade.getAllCategories())
+        var names = categoryTree.ordered.filter { !$0.isIncome }.map(\.name)
         for name in [transaction.category] + transaction.splits.map(\.category)
             where !name.isEmpty && !names.contains(name) {
             names.append(name)

@@ -23,6 +23,7 @@
     <string name="account_type_current">Current</string>
     <string name="account_type_credit_card">Credit card</string>
     <string name="account_type_cash">Cash</string>
+    <string name="account_type_wallet">Wallet</string>
     <string name="account_type_loan">Loan</string>
     <string name="account_type_investment">Investment</string>
     <string name="account_type_property">Property</string>

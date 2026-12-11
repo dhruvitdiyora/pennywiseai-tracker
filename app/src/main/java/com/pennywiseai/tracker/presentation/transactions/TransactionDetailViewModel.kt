@@ -93,6 +93,21 @@ class TransactionDetailViewModel @Inject constructor(
     private val _transaction = MutableStateFlow<TransactionEntity?>(null)
     val transaction: StateFlow<TransactionEntity?> = _transaction.asStateFlow()
 
+    /**
+     * Whether the open row has money back linked to a live row (#1525). A link to a row in
+     * the trash counts nowhere and can't be unlinked from here, so it hides nothing.
+     * Such a row can't also be a loan, split, saving or refund with a budget impact, so
+     * those choices are hidden rather than refused.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val hasMoneyBack: StateFlow<Boolean> = _transaction
+        .map { it?.let { t -> Triple(t.id, t.refundedTotal, t.refundLinkedTotal) } }
+        .distinctUntilChanged()
+        .mapLatest { key ->
+            key != null && transactionRepository.moneyBackLinkSides(key.first).let { it.asPurchase || it.asRefund }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val _primaryCurrency = MutableStateFlow("INR")
     val primaryCurrency: StateFlow<String> = _primaryCurrency.asStateFlow()
 
@@ -405,7 +420,8 @@ class TransactionDetailViewModel @Inject constructor(
                         bankName = balance.bankName,
                         accountLast4 = balance.accountLast4,
                         displayName = balance.displayLabel,
-                        isCreditCard = balance.isCreditCard
+                        isCreditCard = balance.isCreditCard,
+                        manualCurrency = balance.currency.takeIf { balance.sourceType == AccountBalanceRepository.SOURCE_MANUAL }
                     )
                 }
                 .distinctBy { "${it.bankName}_${it.accountLast4}" }
@@ -420,7 +436,10 @@ class TransactionDetailViewModel @Inject constructor(
         val bankName: String,
         val accountLast4: String,
         val displayName: String,
-        val isCreditCard: Boolean
+        val isCreditCard: Boolean,
+        // The account's currency when its balance is derived from its rows (a manual account),
+        // which count only rows in this currency; null for a bank-stated balance.
+        val manualCurrency: String? = null
     )
 
     fun loadTransaction(transactionId: Long) {
@@ -928,11 +947,7 @@ class TransactionDetailViewModel @Inject constructor(
             current?.copy(currency = currency)
         }
         // Recalculate converted amount when currency changes
-        _editableTransaction.value?.let { transaction ->
-            viewModelScope.launch {
-                calculateConvertedAmount(transaction)
-            }
-        }
+        _editableTransaction.value?.let { recalculateConvertedAmount(it) }
     }
 
     // ========== Split Management Methods ==========
@@ -1189,7 +1204,7 @@ class TransactionDetailViewModel @Inject constructor(
                     // Nothing was written: drop the receipt just saved and close the edit.
                     savedReceiptPath?.let(receiptManager::deleteReceipt)
                     exitEditMode()
-                    _saveSuccess.value = true
+                    _errorMessage.value = UiText.Res(R.string.txn_detail_error_gone)
                     return@launch
                 }
 
@@ -1316,6 +1331,16 @@ class TransactionDetailViewModel @Inject constructor(
 
     fun cancelEdit() {
         exitEditMode()
+        // A currency tried in the editor moved the "≈" line; put back the saved row's.
+        _transaction.value?.let { recalculateConvertedAmount(it) }
+    }
+
+    // One lookup at a time, so a slower earlier one can't land over a newer one.
+    private var convertedAmountJob: Job? = null
+
+    private fun recalculateConvertedAmount(transaction: TransactionEntity) {
+        convertedAmountJob?.cancel()
+        convertedAmountJob = viewModelScope.launch { calculateConvertedAmount(transaction) }
     }
 
     /**
@@ -1337,11 +1362,15 @@ class TransactionDetailViewModel @Inject constructor(
         // A transfer with neither leg would undo the old effect and apply nothing.
         if (transferWithoutLegs(fresh, merged)) return res(R.string.txn_detail_error_transfer_accounts)
         if (merged.isSelfTransfer()) return res(R.string.txn_detail_error_same_accounts)
-        // A split bill's shares (#346) are in its currency, on an expense, and within its amount.
+        // A split bill's shares (#346) are in its currency, on a row of its type, and within its amount.
         fresh.lentSharesTotal?.let { shares ->
-            if (!fresh.currency.equals(merged.currency, ignoreCase = true)) return res(R.string.txn_detail_error_loan_currency_locked)
-            if (merged.transactionType != TransactionType.EXPENSE) return res(R.string.split_error_type_locked)
+            if (!fresh.currency.equals(merged.currency, ignoreCase = true)) return res(R.string.split_error_currency_locked)
+            if (merged.transactionType != fresh.transactionType) return res(R.string.split_error_type_locked)
             if (merged.amount < shares) return res(R.string.split_error_amount_below_shares)
+        }
+        // Money back (#1525) stays on a row that can still hold it.
+        if (com.pennywiseai.tracker.domain.refund.MoneyBack.editBreaksLinks(fresh, merged, transactionRepository.moneyBackLinkSides(fresh.id))) {
+            return res(R.string.money_back_error_unlink_first)
         }
         // Goal contributions keep their share in the transaction's currency (#914).
         if (merged.currency != fresh.currency && goalRepository.observeContributionsForTransaction(fresh.id).first().isNotEmpty()) {
@@ -1393,7 +1422,8 @@ class TransactionDetailViewModel @Inject constructor(
             txn,
             transactionRepository.getTransactionsBetweenDatesList(txn.dateTime.minus(window), txn.dateTime.plus(window)),
             com.pennywiseai.tracker.domain.model.buildProfileAccountKeys(accountBalanceRepository.getAllLatestBalancesOnce()),
-            transactionRepository.observeSplitsForActiveTransactions().first().mapTo(HashSet()) { it.transactionId }
+            transactionRepository.observeSplitsForActiveTransactions().first().mapTo(HashSet()) { it.transactionId },
+            transactionRepository.getMoneyBackLinkedIds()
         )
     }
 
@@ -1437,7 +1467,10 @@ class TransactionDetailViewModel @Inject constructor(
 
     private suspend fun pairAsTransfer(txn: TransactionEntity, partner: TransactionEntity) {
         val (expense, income) = if (txn.transactionType == TransactionType.EXPENSE) txn to partner else partner to txn
-        transactionRepository.markAsTransferPair(expense, income)
+        if (!transactionRepository.markAsTransferPair(expense, income)) {
+            _errorMessage.value = UiText.Res(R.string.money_back_error_unlink_first)
+            return
+        }
         loadTransaction(txn.id)
         com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
         _saveSuccess.value = true
@@ -1955,15 +1988,18 @@ internal fun ownTransferPartner(
     txn: TransactionEntity,
     nearby: List<TransactionEntity>,
     profileAccountKeys: Map<Long, Set<String>>,
-    categorySplitIds: Set<Long> = emptySet()
+    categorySplitIds: Set<Long> = emptySet(),
+    moneyBackIds: Set<Long> = emptySet()
 ): TransactionEntity? {
-    // Rows already answered (a loan, a split bill, a refund, a split across categories) are
-    // dropped before matching, so a nearer one can't take the match or be turned into a transfer.
+    // Rows already answered (a loan, a split bill, a refund, money back, a split across
+    // categories) are dropped before matching, so a nearer one can't take the match or be
+    // turned into a transfer. [moneyBackIds] counts links to deleted rows, which the totals skip.
     val candidates = com.pennywiseai.tracker.domain.model.filterTransactionsByProfile(
         nearby.filter {
             it.id == txn.id || (
                 it.loanId == null && it.lentSharesTotal == null &&
-                    it.budgetImpactType == null && it.id !in categorySplitIds
+                    it.budgetImpactType == null && it.refundedTotal == null && it.refundLinkedTotal == null &&
+                    it.id !in categorySplitIds && it.id !in moneyBackIds
                 )
         },
         txn.effectiveProfileId(profileAccountKeys),

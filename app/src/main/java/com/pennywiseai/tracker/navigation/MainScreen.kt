@@ -246,7 +246,7 @@ fun MainScreen(
 
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
-        Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, WebSync, BackgroundAccess, SmsCheckup, LearnedCategories,
+        is Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, WebSync, BackgroundAccess, SmsCheckup, LearnedCategories,
         is BudgetGroups, is Plan -> openRoot(key)
         else -> open(tab, key)
     }
@@ -556,7 +556,7 @@ fun MainScreen(
                 onNavigateToCategories = { open(tab, Categories) },
                 onNavigateToManageAccounts = { open(tab, ManageAccounts) },
                 onNavigateToFaq = { open(tab, Faq) },
-                onNavigateToRules = { openRoot(Rules) },
+                onNavigateToRules = { openRoot(Rules()) },
                 onNavigateToBudgets = { openRoot(BudgetGroups()) },
                 onNavigateToLoans = { openRoot(Loans) },
                 onNavigateToRecurring = { openRoot(RecurringTransactions) },

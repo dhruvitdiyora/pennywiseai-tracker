@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -100,6 +102,8 @@ fun QuickCategoryPickerSheet(
     // Notification picker only: which transaction this is ("Merchant · JD21"),
     // in place of the generic title — from the recap there's no alert beside it.
     subject: String? = null,
+    // Notification picker only: opens the transaction's detail (date, account, the SMS) from the subject.
+    onOpenSubject: (() -> Unit)? = null,
     excludeLabel: String? = null,
     onExclude: (() -> Unit)? = null,
     // Category names by recent use, most first: a "Most used" section above "All" (#1058).
@@ -159,16 +163,35 @@ fun QuickCategoryPickerSheet(
         // Cashiro's picker, in the account sheet's family: a headline, the
         // pill search field from Categories, then grouped tonal rows with each
         // category's tinted avatar.
-        Text(
-            text = subject ?: resolvedTitle,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(
-                start = Dimensions.Padding.dialog,
-                end = Dimensions.Padding.dialog,
-                bottom = Spacing.md
+        // The notification walk-through: the subject opens the transaction's detail (#1628).
+        val openLabel = stringResource(R.string.quick_category_open_transaction)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(
+                    start = Dimensions.Padding.dialog,
+                    end = Dimensions.Padding.dialog,
+                    bottom = Spacing.md
+                )
+                .then(if (onOpenSubject != null) Modifier.clickable(onClickLabel = openLabel, onClick = onOpenSubject) else Modifier)
+        ) {
+            Text(
+                text = subject ?: resolvedTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
             )
-        )
+            if (onOpenSubject != null) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = Spacing.sm).size(Dimensions.Icon.inline)
+                )
+            }
+        }
         CategorySearchField(
             query = searchQuery,
             onQueryChange = { searchQuery = it },

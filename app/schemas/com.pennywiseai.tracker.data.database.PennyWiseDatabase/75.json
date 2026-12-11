@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 75,
-    "identityHash": "33cdc57f657a4e21117a1595a3d449a3",
+    "identityHash": "853dc3f61ec578086ca8a1cc281e11fc",
     "entities": [
       {
         "tableName": "transactions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` TEXT NOT NULL, `merchant_name` TEXT NOT NULL, `category` TEXT NOT NULL, `transaction_type` TEXT NOT NULL, `date_time` TEXT NOT NULL, `description` TEXT, `sms_body` TEXT, `bank_name` TEXT, `sms_sender` TEXT, `account_number` TEXT, `balance_after` TEXT, `transaction_hash` TEXT NOT NULL DEFAULT '', `is_recurring` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL DEFAULT 0, `excluded_from_analytics` INTEGER NOT NULL DEFAULT 0, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `from_account` TEXT, `to_account` TEXT, `from_bank_name` TEXT DEFAULT NULL, `to_bank_name` TEXT DEFAULT NULL, `reference` TEXT, `loan_id` INTEGER DEFAULT NULL, `loan_contribution` TEXT DEFAULT NULL, `lent_shares_total` TEXT DEFAULT NULL, `receipt_path` TEXT DEFAULT NULL, `budget_category` TEXT DEFAULT NULL, `budget_impact_type` TEXT DEFAULT NULL, `group_id` INTEGER DEFAULT NULL, `profile_id` INTEGER DEFAULT NULL, `transfer_pair_id` TEXT DEFAULT NULL, `reward_tier_id` TEXT DEFAULT NULL, `reward_channel` TEXT DEFAULT NULL, `reward_excluded` INTEGER DEFAULT NULL, `reimbursement_status` TEXT DEFAULT NULL, `reimbursed_by_id` INTEGER DEFAULT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount` TEXT NOT NULL, `merchant_name` TEXT NOT NULL, `category` TEXT NOT NULL, `transaction_type` TEXT NOT NULL, `date_time` TEXT NOT NULL, `description` TEXT, `sms_body` TEXT, `bank_name` TEXT, `sms_sender` TEXT, `account_number` TEXT, `balance_after` TEXT, `transaction_hash` TEXT NOT NULL DEFAULT '', `is_recurring` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL DEFAULT 0, `excluded_from_analytics` INTEGER NOT NULL DEFAULT 0, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `from_account` TEXT, `to_account` TEXT, `from_bank_name` TEXT DEFAULT NULL, `to_bank_name` TEXT DEFAULT NULL, `reference` TEXT, `loan_id` INTEGER DEFAULT NULL, `loan_contribution` TEXT DEFAULT NULL, `lent_shares_total` TEXT DEFAULT NULL, `receipt_path` TEXT DEFAULT NULL, `budget_category` TEXT DEFAULT NULL, `budget_impact_type` TEXT DEFAULT NULL, `group_id` INTEGER DEFAULT NULL, `profile_id` INTEGER DEFAULT NULL, `transfer_pair_id` TEXT DEFAULT NULL, `reimbursement_status` TEXT DEFAULT NULL, `reimbursed_by_id` INTEGER DEFAULT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -202,24 +202,6 @@
             "defaultValue": "NULL"
           },
           {
-            "fieldPath": "rewardTierId",
-            "columnName": "reward_tier_id",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "rewardChannel",
-            "columnName": "reward_channel",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "rewardExcluded",
-            "columnName": "reward_excluded",
-            "affinity": "INTEGER",
-            "defaultValue": "NULL"
-          },
-          {
             "fieldPath": "reimbursementStatus",
             "columnName": "reimbursement_status",
             "affinity": "TEXT",
@@ -247,12 +229,21 @@
             ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_transactions_transaction_hash` ON `${TABLE_NAME}` (`transaction_hash`)"
+          },
+          {
+            "name": "index_transactions_date_time",
+            "unique": false,
+            "columnNames": [
+              "date_time"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_transactions_date_time` ON `${TABLE_NAME}` (`date_time`)"
           }
         ]
       },
       {
         "tableName": "subscriptions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `merchant_name` TEXT NOT NULL, `amount` TEXT NOT NULL, `next_payment_date` TEXT, `state` TEXT NOT NULL, `bank_name` TEXT, `account_last4` TEXT, `umn` TEXT, `category` TEXT, `sms_body` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `direction` TEXT NOT NULL DEFAULT 'EXPENSE', `billing_cycle` TEXT NOT NULL DEFAULT 'Monthly', `last_paid_at` TEXT, `total_payments` INTEGER DEFAULT NULL, `payments_made` INTEGER NOT NULL DEFAULT 0, `loan_principal` TEXT DEFAULT NULL, `interest_rate` TEXT DEFAULT NULL, `emi_base_amount` TEXT DEFAULT NULL, `emi_base_total_payments` INTEGER DEFAULT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `merchant_name` TEXT NOT NULL, `amount` TEXT NOT NULL, `next_payment_date` TEXT, `state` TEXT NOT NULL, `bank_name` TEXT, `account_last4` TEXT, `umn` TEXT, `category` TEXT, `sms_body` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `direction` TEXT NOT NULL DEFAULT 'EXPENSE', `billing_cycle` TEXT NOT NULL DEFAULT 'Monthly', `last_paid_at` TEXT, `total_payments` INTEGER DEFAULT NULL, `payments_made` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "id",
@@ -358,30 +349,6 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
-          },
-          {
-            "fieldPath": "loanPrincipal",
-            "columnName": "loan_principal",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "interestRate",
-            "columnName": "interest_rate",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "emiBaseAmount",
-            "columnName": "emi_base_amount",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "emiBaseTotalPayments",
-            "columnName": "emi_base_total_payments",
-            "affinity": "INTEGER",
-            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -602,7 +569,7 @@
       },
       {
         "tableName": "account_balances",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL, `account_last4` TEXT NOT NULL, `balance` TEXT NOT NULL, `timestamp` TEXT NOT NULL, `transaction_id` INTEGER, `credit_limit` TEXT, `is_credit_card` INTEGER NOT NULL DEFAULT 0, `sms_source` TEXT, `source_type` TEXT, `account_type` TEXT, `created_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `statement_day` INTEGER DEFAULT NULL, `profile_id` INTEGER NOT NULL DEFAULT 1, `alias` TEXT, `lowBalanceThreshold` TEXT, `card_due_day` INTEGER DEFAULT NULL, `card_bill_amount` TEXT DEFAULT NULL, `card_bill_as_of` TEXT DEFAULT NULL, `include_in_net_worth` INTEGER NOT NULL DEFAULT 1, `is_hidden` INTEGER NOT NULL DEFAULT 0, `is_archived` INTEGER NOT NULL DEFAULT 0, `account_group` TEXT DEFAULT NULL, `account_icon` TEXT DEFAULT NULL, `account_note` TEXT DEFAULT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bank_name` TEXT NOT NULL, `account_last4` TEXT NOT NULL, `balance` TEXT NOT NULL, `timestamp` TEXT NOT NULL, `transaction_id` INTEGER, `credit_limit` TEXT, `is_credit_card` INTEGER NOT NULL DEFAULT 0, `sms_source` TEXT, `source_type` TEXT, `account_type` TEXT, `created_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `statement_day` INTEGER DEFAULT NULL, `profile_id` INTEGER NOT NULL DEFAULT 1, `alias` TEXT, `lowBalanceThreshold` TEXT, `card_due_day` INTEGER DEFAULT NULL, `card_bill_amount` TEXT DEFAULT NULL, `card_bill_as_of` TEXT DEFAULT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -719,45 +686,6 @@
             "columnName": "card_bill_as_of",
             "affinity": "TEXT",
             "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "includeInNetWorth",
-            "columnName": "include_in_net_worth",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "1"
-          },
-          {
-            "fieldPath": "isHidden",
-            "columnName": "is_hidden",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "isArchived",
-            "columnName": "is_archived",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "accountGroup",
-            "columnName": "account_group",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "accountIcon",
-            "columnName": "account_icon",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "accountNote",
-            "columnName": "account_note",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -868,7 +796,7 @@
       },
       {
         "tableName": "cards",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_last4` TEXT NOT NULL, `card_type` TEXT NOT NULL, `bank_name` TEXT NOT NULL, `account_last4` TEXT, `nickname` TEXT, `is_active` INTEGER NOT NULL DEFAULT 1, `last_balance` TEXT, `last_balance_source` TEXT, `last_balance_date` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `catalog_card_id` TEXT DEFAULT NULL, `anniversary_date` TEXT DEFAULT NULL, `cap_period_override` TEXT DEFAULT NULL, `custom_reward_program` TEXT DEFAULT NULL, `annual_fee` TEXT DEFAULT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_last4` TEXT NOT NULL, `card_type` TEXT NOT NULL, `bank_name` TEXT NOT NULL, `account_last4` TEXT, `nickname` TEXT, `is_active` INTEGER NOT NULL DEFAULT 1, `last_balance` TEXT, `last_balance_source` TEXT, `last_balance_date` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR')",
         "fields": [
           {
             "fieldPath": "id",
@@ -944,36 +872,6 @@
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "'INR'"
-          },
-          {
-            "fieldPath": "catalogCardId",
-            "columnName": "catalog_card_id",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "anniversaryDate",
-            "columnName": "anniversary_date",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "capPeriodOverride",
-            "columnName": "cap_period_override",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "customRewardProgram",
-            "columnName": "custom_reward_program",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "annualFee",
-            "columnName": "annual_fee",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
           }
         ],
         "primaryKey": {
@@ -1826,7 +1724,7 @@
       },
       {
         "tableName": "loans",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `person_name` TEXT NOT NULL, `person_id` INTEGER DEFAULT NULL, `direction` TEXT NOT NULL, `original_amount` TEXT NOT NULL, `remaining_amount` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `status` TEXT NOT NULL DEFAULT 'ACTIVE', `note` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `settled_at` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `person_name` TEXT NOT NULL, `direction` TEXT NOT NULL, `original_amount` TEXT NOT NULL, `remaining_amount` TEXT NOT NULL, `currency` TEXT NOT NULL DEFAULT 'INR', `status` TEXT NOT NULL DEFAULT 'ACTIVE', `note` TEXT, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL, `settled_at` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1839,12 +1737,6 @@
             "columnName": "person_name",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "personId",
-            "columnName": "person_id",
-            "affinity": "INTEGER",
-            "defaultValue": "NULL"
           },
           {
             "fieldPath": "direction",
@@ -1925,15 +1817,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_loans_person_name` ON `${TABLE_NAME}` (`person_name`)"
-          },
-          {
-            "name": "index_loans_person_id",
-            "unique": false,
-            "columnNames": [
-              "person_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_loans_person_id` ON `${TABLE_NAME}` (`person_id`)"
           },
           {
             "name": "index_loans_created_at",
@@ -2046,102 +1929,6 @@
             "id"
           ]
         }
-      },
-      {
-        "tableName": "people",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `normalized_name` TEXT NOT NULL, `phone_number` TEXT, `notes` TEXT, `avatar` TEXT, `category` TEXT, `color` TEXT NOT NULL DEFAULT '#4CAF50', `is_archived` INTEGER NOT NULL DEFAULT 0, `created_at` TEXT NOT NULL, `updated_at` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "name",
-            "columnName": "name",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "normalizedName",
-            "columnName": "normalized_name",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "phoneNumber",
-            "columnName": "phone_number",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "notes",
-            "columnName": "notes",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "avatar",
-            "columnName": "avatar",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "category",
-            "columnName": "category",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "color",
-            "columnName": "color",
-            "affinity": "TEXT",
-            "notNull": true,
-            "defaultValue": "'#4CAF50'"
-          },
-          {
-            "fieldPath": "isArchived",
-            "columnName": "is_archived",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "createdAt",
-            "columnName": "created_at",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "updatedAt",
-            "columnName": "updated_at",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_people_normalized_name",
-            "unique": false,
-            "columnNames": [
-              "normalized_name"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_people_normalized_name` ON `${TABLE_NAME}` (`normalized_name`)"
-          },
-          {
-            "name": "index_people_is_archived",
-            "unique": false,
-            "columnNames": [
-              "is_archived"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_people_is_archived` ON `${TABLE_NAME}` (`is_archived`)"
-          }
-        ]
       },
       {
         "tableName": "tags",
@@ -2995,268 +2782,6 @@
         ]
       },
       {
-        "tableName": "card_spend_goals",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, `goal_key` TEXT NOT NULL, `kind` TEXT NOT NULL, `target` TEXT NOT NULL, `currency` TEXT NOT NULL, `period` TEXT NOT NULL, `benefit` TEXT, `repeatable` INTEGER NOT NULL, `from_catalog` INTEGER NOT NULL, `created_at` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "cardId",
-            "columnName": "card_id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "goalKey",
-            "columnName": "goal_key",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "kind",
-            "columnName": "kind",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "target",
-            "columnName": "target",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "currency",
-            "columnName": "currency",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "period",
-            "columnName": "period",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "benefit",
-            "columnName": "benefit",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "repeatable",
-            "columnName": "repeatable",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "fromCatalog",
-            "columnName": "from_catalog",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "createdAt",
-            "columnName": "created_at",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_card_spend_goals_card_id_goal_key",
-            "unique": true,
-            "columnNames": [
-              "card_id",
-              "goal_key"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_card_spend_goals_card_id_goal_key` ON `${TABLE_NAME}` (`card_id`, `goal_key`)"
-          }
-        ]
-      },
-      {
-        "tableName": "reward_hints",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `card_id` INTEGER NOT NULL, `merchant` TEXT NOT NULL, `tier_id` TEXT, `channel` TEXT, `excluded` INTEGER, `times_confirmed` INTEGER NOT NULL, `updated_at` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "cardId",
-            "columnName": "card_id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "merchant",
-            "columnName": "merchant",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "tierId",
-            "columnName": "tier_id",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "channel",
-            "columnName": "channel",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "excluded",
-            "columnName": "excluded",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "timesConfirmed",
-            "columnName": "times_confirmed",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "updatedAt",
-            "columnName": "updated_at",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_reward_hints_card_id_merchant",
-            "unique": true,
-            "columnNames": [
-              "card_id",
-              "merchant"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_reward_hints_card_id_merchant` ON `${TABLE_NAME}` (`card_id`, `merchant`)"
-          }
-        ]
-      },
-      {
-        "tableName": "loan_events",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uid` TEXT NOT NULL, `subscription_id` INTEGER NOT NULL, `date` TEXT NOT NULL, `type` TEXT NOT NULL, `amount` TEXT DEFAULT NULL, `new_rate` TEXT DEFAULT NULL, `effect` TEXT DEFAULT NULL, `new_emi` TEXT DEFAULT NULL, `transaction_id` INTEGER DEFAULT NULL, `note` TEXT DEFAULT NULL, `created_at` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "uid",
-            "columnName": "uid",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "subscriptionId",
-            "columnName": "subscription_id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "date",
-            "columnName": "date",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "type",
-            "columnName": "type",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "amount",
-            "columnName": "amount",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "newRate",
-            "columnName": "new_rate",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "effect",
-            "columnName": "effect",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "newEmi",
-            "columnName": "new_emi",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "transactionId",
-            "columnName": "transaction_id",
-            "affinity": "INTEGER",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "note",
-            "columnName": "note",
-            "affinity": "TEXT",
-            "defaultValue": "NULL"
-          },
-          {
-            "fieldPath": "createdAt",
-            "columnName": "created_at",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_loan_events_subscription_id",
-            "unique": false,
-            "columnNames": [
-              "subscription_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_loan_events_subscription_id` ON `${TABLE_NAME}` (`subscription_id`)"
-          },
-          {
-            "name": "index_loan_events_uid",
-            "unique": true,
-            "columnNames": [
-              "uid"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_loan_events_uid` ON `${TABLE_NAME}` (`uid`)"
-          }
-        ]
-      },
-      {
         "tableName": "trip_exclusions",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`group_id` INTEGER NOT NULL, `transaction_hash` TEXT NOT NULL, PRIMARY KEY(`group_id`, `transaction_hash`), FOREIGN KEY(`group_id`) REFERENCES `transaction_groups`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
@@ -3297,7 +2822,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33cdc57f657a4e21117a1595a3d449a3')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '853dc3f61ec578086ca8a1cc281e11fc')"
     ]
   }
 }

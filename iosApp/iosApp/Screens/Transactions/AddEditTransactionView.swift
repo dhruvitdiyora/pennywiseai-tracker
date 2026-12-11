@@ -14,10 +14,10 @@ struct TransferDraft {
 
     /// Why Save is off, or nil. Money only moves within one currency.
     var problem: String? {
-        guard let from, let to else { return "Pick the account the money leaves and the one it goes to." }
-        if from.bankName == to.bankName && from.accountLast4 == to.accountLast4 { return "Pick two different accounts." }
+        guard let from, let to else { return String(localized: "Pick the account the money leaves and the one it goes to.") }
+        if from.bankName == to.bankName && from.accountLast4 == to.accountLast4 { return String(localized: "Pick two different accounts.") }
         if from.currency.caseInsensitiveCompare(to.currency) != .orderedSame {
-            return "Both accounts need to be in the same currency. This one goes from \(from.currency) to \(to.currency)."
+            return String(localized: "Both accounts need to be in the same currency. This one goes from \(from.currency) to \(to.currency).")
         }
         return nil
     }
@@ -31,11 +31,13 @@ struct AddEditTransactionView: View {
     var showsCancel = false
     /// A bank text no parser read: the add starts from it, and saving removes it in the same write.
     var reviewing: SharedUnrecognizedSmsItem? = nil
+    var sharedDraft: SharedImportDraft? = nil
 
     @Environment(\.dismiss) private var dismiss
 
     @State private var merchantName = ""
     @State private var amountText = ""
+    @State private var showingCalculator = false
     @State private var originalAmount: AmountFormatter.ExistingEntry?
     @State private var selectedType = "EXPENSE"
     @State private var selectedCategory = "Others"
@@ -45,11 +47,13 @@ struct AddEditTransactionView: View {
     @State private var accountLast4 = ""
     @State private var noteText = ""
     @State private var categories: [String] = []
+    @State private var categoryTree = CategoryTree()
     @State private var accounts: [SharedAccountItem] = []
     @State private var accountChoice: AccountChoice = .none
     @State private var errorMessage: String?
     /// One save per form: a second tap while it closes must not try again.
     @State private var saved = false
+    @State private var appliedSharedDraft = false
     /// The amount came from a bank text in this currency: picking an account doesn't retag it.
     @State private var readCurrency: String?
     /// The row is split across categories: its parts fix the amount, currency and categories.
@@ -181,6 +185,14 @@ struct AddEditTransactionView: View {
                     TextField("0.00", text: $amountText)
                         .keyboardType(.decimalPad)
                         .font(.title2.bold())
+                    Button {
+                        showingCalculator = true
+                    } label: {
+                        Image(systemName: "calculator")
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Amount Calculator")
                 }
                 .disabled(isSplit)
             } header: {
@@ -215,6 +227,11 @@ struct AddEditTransactionView: View {
         }
         .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingCalculator) {
+            TransactionAmountCalculator(expression: amountText, currency: selectedCurrency) { amount in
+                amountText = AmountFormatter.editText(minorUnits: amount, currency: selectedCurrency)
+            }
+        }
         .toolbar {
             if showsCancel {
                 ToolbarItem(placement: .cancellationAction) {
@@ -248,11 +265,18 @@ struct AddEditTransactionView: View {
                 loadExistingTransaction(editId)
             } else if let reviewing {
                 startFrom(reviewing)
+            } else if let sharedDraft, !appliedSharedDraft {
+                appliedSharedDraft = true
+                merchantName = sharedDraft.merchant ?? ""
+                selectedCurrency = sharedDraft.currency
+                if let amount = sharedDraft.amountMinor {
+                    amountText = AmountFormatter.editText(minorUnits: amount, currency: sharedDraft.currency)
+                }
             }
         }
     }
 
-    private var navigationTitle: String {
+    private var navigationTitle: LocalizedStringKey {
         if editingTransfer { return "Edit Transfer" }
         return isEditing ? "Edit Transaction" : "Add Transaction"
     }
@@ -260,7 +284,7 @@ struct AddEditTransactionView: View {
     private var typePicker: some View {
         Picker("Type", selection: $selectedType) {
             ForEach(transactionTypes, id: \.self) { type in
-                Text(type.capitalized).tag(type)
+                Text(LocalizedStringKey(type.capitalized)).tag(type)
             }
         }
     }
@@ -269,7 +293,7 @@ struct AddEditTransactionView: View {
     private var transferSection: some View {
         Section {
             if editingTransfer {
-                LabeledContent("Type", value: "Transfer")
+                LabeledContent("Type", value: String(localized: "Transfer"))
             } else {
                 typePicker
                 Toggle("Between my accounts", isOn: $betweenAccounts)
@@ -311,11 +335,11 @@ struct AddEditTransactionView: View {
             }
 
             if isSplit {
-                LabeledContent("Category", value: "Split")
+                LabeledContent("Category", value: String(localized: "Split"))
             } else {
                 Picker("Category", selection: $selectedCategory) {
                     ForEach(categories, id: \.self) { category in
-                        Text(category).tag(category)
+                        CategoryOptionLabel(category: category, title: categoryTree.title(for: category)).tag(category)
                     }
                 }
             }
@@ -351,9 +375,10 @@ struct AddEditTransactionView: View {
     }
 
     private func loadCategories() {
-        let snapshot = facade.initializeAndLoadHome()
-        let snapshotCategories = snapshot.categories
-        categories = snapshotCategories.isEmpty ? ["Others"] : snapshotCategories
+        _ = facade.initializeAndLoadHome()
+        categoryTree = CategoryTree(facade.getAllCategories())
+        categories = categoryTree.ordered.map(\.name)
+        if categories.isEmpty { categories = ["Others"] }
         if !categories.contains(selectedCategory) {
             selectedCategory = categories.first ?? "Others"
         }
@@ -487,6 +512,65 @@ struct AddEditTransactionView: View {
             saved = true
             onSave?()
             dismiss()
+        }
+    }
+}
+
+private struct TransactionAmountCalculator: View {
+    @State var expression: String
+    let currency: String
+    let onApply: (Int64) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    private let operators: [(symbol: Character, label: LocalizedStringKey)] = [
+        ("+", "Add"), ("−", "Subtract"), ("×", "Multiply"), ("÷", "Divide"), ("(", "Open Parenthesis"), (")", "Close Parenthesis"),
+    ]
+
+    var body: some View {
+        let calculation = AmountCalculation.evaluate(expression, currency: currency)
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Expression", text: $expression)
+                        .keyboardType(.decimalPad)
+                        .font(.title2.monospacedDigit())
+                    HStack(spacing: 0) {
+                        ForEach(operators.indices, id: \.self) { index in
+                            Button {
+                                if expression.count < AmountCalculation.lengthLimit { expression.append(operators[index].symbol) }
+                            } label: {
+                                Text(String(operators[index].symbol))
+                                    .font(.title3)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(Text(operators[index].label))
+                        }
+                    }
+                } header: {
+                    Text(currency)
+                }
+                if case .success(let amount) = calculation {
+                    Section("Result") { MoneyText(minorUnits: amount, currency: currency) }
+                } else if case .failure(let problem) = calculation, !expression.isEmpty {
+                    Section { Text(problem.message).foregroundStyle(.secondary) }
+                }
+            }
+            .navigationTitle("Amount Calculator")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Use Amount") {
+                        guard let amount = try? calculation.get() else { return }
+                        onApply(amount)
+                        dismiss()
+                    }
+                    .disabled((try? calculation.get()) == nil)
+                }
+            }
         }
     }
 }

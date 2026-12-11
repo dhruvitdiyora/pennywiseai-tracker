@@ -23,15 +23,15 @@ final class AppLockManager: ObservableObject {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            return "Biometrics"
+            return String(localized: "Biometrics")
         }
         switch context.biometryType {
         case .faceID:
-            return "Face ID"
+            return String(localized: "Face ID")
         case .touchID:
-            return "Touch ID"
+            return String(localized: "Touch ID")
         default:
-            return "Biometrics"
+            return String(localized: "Biometrics")
         }
     }
 
@@ -106,7 +106,7 @@ final class AppLockManager: ObservableObject {
         }
         context.evaluatePolicy(
             .deviceOwnerAuthentication,
-            localizedReason: "Unlock PennyWise to access your financial data"
+            localizedReason: String(localized: "Unlock PennyWise to access your financial data")
         ) { [weak self] success, _ in
             DispatchQueue.main.async {
                 if success {

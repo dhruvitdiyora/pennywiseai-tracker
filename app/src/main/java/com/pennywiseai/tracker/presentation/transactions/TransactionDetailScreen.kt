@@ -142,6 +142,7 @@ fun TransactionDetailScreen(
     reimbursementViewModel: TransactionReimbursementViewModel = hiltViewModel()
 ) {
     val transaction by viewModel.transaction.collectAsStateWithLifecycle()
+    val hasMoneyBack by viewModel.hasMoneyBack.collectAsStateWithLifecycle()
     val isEditMode by viewModel.isEditMode.collectAsStateWithLifecycle()
     val editableTransaction by viewModel.editableTransaction.collectAsStateWithLifecycle()
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
@@ -410,7 +411,7 @@ fun TransactionDetailScreen(
                         TowardGoalsSection(linkedGoals, onOpenGoal = onNavigateToGoal, onRemove = goalsViewModel::remove)
                     },
                     whatWasThis = {
-                        if (transaction?.let { whatWasThisOptions(it, loan != null) }?.isNotEmpty() == true) {
+                        if (transaction?.let { whatWasThisOptions(it, loan != null, hasMoneyBack) }?.isNotEmpty() == true) {
                             WhatWasThisRow(onClick = { showWhatWasThis = true })
                         }
                     },
@@ -469,7 +470,7 @@ fun TransactionDetailScreen(
                 onWhatWasThis = {
                     showCategoryPicker = false
                     showWhatWasThis = true
-                }.takeIf { whatWasThisOptions(txn, loan != null).isNotEmpty() }
+                }.takeIf { whatWasThisOptions(txn, loan != null, hasMoneyBack).isNotEmpty() }
             )
         }
     }
@@ -477,7 +478,7 @@ fun TransactionDetailScreen(
     if (showWhatWasThis) {
         transaction?.let { txn ->
             WhatWasThisSheet(
-                options = whatWasThisOptions(txn, loan != null),
+                options = whatWasThisOptions(txn, loan != null, hasMoneyBack),
                 onDismiss = { showWhatWasThis = false },
                 onPick = { option ->
                     showWhatWasThis = false

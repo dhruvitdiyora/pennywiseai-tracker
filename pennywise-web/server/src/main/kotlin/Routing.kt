@@ -36,7 +36,7 @@ fun Application.configureRouting() {
             BankOfIndiaParser(), IndianBankParser(), IndianOverseasBankParser(), CentralBankOfIndiaParser(),
             CityUnionBankParser(), KarnatakaBankParser(), PNBBankParser(), UnionBankParser(), JKBankParser(),
             AirtelPaymentsBankParser(), IPPBParser(), JioPaymentsBankParser(), JioPayParser(), JupiterBankParser(),
-            HSBCBankParser(), SliceParser(), PhonePeWalletParser(), LazyPayParser(), AMEXBankParser(), OneCardParser(), SouthIndianBankParser(),
+            HSBCBankParser(), SliceParser(), PhonePeWalletParser(), PayZappWalletParser(), LazyPayParser(), AMEXBankParser(), OneCardParser(), SouthIndianBankParser(),
             UtkarshBankParser(), DBSBankParser(), JuspayParser(),
             // Pluxee (#685) — the web tester advertises a Pluxee sample, so the
             // /htmx/parse registry must be able to parse it too.
@@ -46,6 +46,8 @@ fun Application.configureRouting() {
             NDBBankParser(),
             // ComBank (Sri Lanka, #848) — the web tester advertises its sample too.
             ComBankParser(),
+            // Hatton National Bank (Sri Lanka) — the web tester advertises its samples too.
+            HNBBankParser(),
             // Standard Chartered Bangladesh (#1280) — the web tester advertises its sample too.
             StandardCharteredBangladeshParser(),
             // Ethiopia (#716) — Bank of Abyssinia.
@@ -72,7 +74,12 @@ fun Application.configureRouting() {
             // Belarusbank (Belarus) — the web tester advertises its ASB.BY sample.
             BelarusbankParser(),
             // Mashreq Egypt (Egypt) — the web tester advertises its "Mashreq NEO" sample.
-            MashreqEgyptParser()
+            MashreqEgyptParser(),
+            // Qatar — QNB (#1600) and Doha Bank (#1601).
+            QNBParser(),
+            DohaBankParser(),
+            // Banque Misr (Egypt) — the web tester advertises its "Banque Misr" sample.
+            BanqueMisrParser()
         )
     )
 
@@ -130,8 +137,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            val parser = registry.getParser(sender)
-            val parsed = parser?.parse(smsBody, sender, ts)
+            val parsed = registry.parse(smsBody, sender, ts)
 
             call.respondHtml(HttpStatusCode.OK) { body { renderParseResult(parsed, sender, smsBody) } }
         }

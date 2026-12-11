@@ -89,7 +89,8 @@ fun AddAccountScreen(
 
     val scheme = MaterialTheme.colorScheme
     val isCredit = formState.accountType == AccountType.CREDIT
-    val isCash = formState.accountType == AccountType.CASH
+    // Cash and wallets need no 4-digit number (#1698).
+    val isCash = formState.accountType.identifierIsOptional
     // Name, last digits, currency and balance (plus a credit limit for cards)
     // read as one connected block of fields.
     val fieldCount = if (isCredit) 5 else 4

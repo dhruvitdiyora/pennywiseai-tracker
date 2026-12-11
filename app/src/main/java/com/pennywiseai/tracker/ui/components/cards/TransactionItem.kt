@@ -6,6 +6,7 @@ import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
 import android.content.res.Resources
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,9 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +68,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.Graph
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.ImportArrow01
+import com.pennywiseai.tracker.ui.icons.iconax.RefreshArrow01
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.sharedElementIcon
@@ -287,6 +292,24 @@ fun TransactionItem(
         nativeAmount
     }
 
+    // Money back (#1525), in the row's own currency; not on a split share. A purchase shows what it
+    // comes to once its money back comes off; money received shows what of it still counts as income.
+    val afterMoneyBack = when {
+        splitShare != null -> null
+        transaction.transactionType == TransactionType.INCOME -> transaction.refundLinkedTotal?.let {
+            stringResource(
+                R.string.money_back_left_as_income,
+                CurrencyFormatter.signed("+", CurrencyFormatter.formatCurrency((transaction.amount - it).max(BigDecimal.ZERO), transaction.currency))
+            )
+        }
+        else -> transaction.refundedTotal?.let {
+            stringResource(
+                R.string.money_back_after_refunds,
+                CurrencyFormatter.formatCurrency((transaction.amount - it).max(BigDecimal.ZERO), transaction.currency)
+            )
+        }
+    }
+
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalNavAnimatedVisibilityScope.current
     val merchantDisplay = LocalMerchantDisplay.current
@@ -489,6 +512,21 @@ fun TransactionItem(
                             style = PennyWiseText.amountSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        afterMoneyBack?.let { MoneyBackChip(it) }
+                    }
+                } else if (afterMoneyBack != null) {
+                    // Money back (#1525): the amount, struck through and greyed, over what it comes to now.
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
+                    ) {
+                        AmountText(
+                            text = CurrencyFormatter.signed(amountPrefix, formattedAmount),
+                            style = PennyWiseText.amountRow.copy(textDecoration = TextDecoration.LineThrough),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minFontSize = PennyWiseText.amountSmall.fontSize
+                        )
+                        MoneyBackChip(afterMoneyBack)
                     }
                 } else {
                     AmountText(
@@ -592,3 +630,33 @@ fun TransactionEntity.needsCategory(splitCount: Int = 0): Boolean =
  */
 fun isUnsortedCategory(category: String): Boolean =
     !category.isValidCategoryOverride() || category.equals("Others", ignoreCase = true)
+
+/** "↩ ₹550 after refunds", or "↩ +₹150 left as income" on money received (#1525). */
+@Composable
+private fun MoneyBackChip(label: String) {
+    val ink = MaterialTheme.colorScheme.onSecondaryContainer
+    androidx.compose.material3.Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)
+        ) {
+            Icon(
+                imageVector = Iconax.RefreshArrow01,
+                contentDescription = null,
+                modifier = Modifier.size(Dimensions.Icon.tiny),
+                tint = ink
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

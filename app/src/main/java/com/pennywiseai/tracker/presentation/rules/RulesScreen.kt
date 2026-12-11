@@ -43,11 +43,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -108,6 +110,7 @@ import dev.chrisbanes.haze.hazeSource
 @Composable
 fun RulesScreen(
     onNavigateBack: () -> Unit,
+    offerApplyRuleId: String? = null,
     onNavigateToCreateRule: () -> Unit,
     onNavigateToEditRule: (String) -> Unit,
     onNavigateToDuplicateRule: (String) -> Unit,
@@ -133,6 +136,22 @@ fun RulesScreen(
 
     var showBatchApplyDialog by remember { mutableStateOf(false) }
     var selectedRuleForBatch by remember { mutableStateOf<TransactionRule?>(null) }
+
+    // A rule just created: open its apply-to-past sheet once, and only if it would change something.
+    var offerHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(offerApplyRuleId, rules) {
+        val rule = rules.firstOrNull { it.id == offerApplyRuleId }
+        if (offerHandled || rule == null) return@LaunchedEffect
+        val preview = if (rule.isActive) viewModel.previewWithMatches(rule) else null
+        // Handled only once the preview is back, so a list change mid-preview runs it again.
+        offerHandled = true
+        // Not over a sheet the user opened meanwhile.
+        if (preview != null && !showBatchApplyDialog) {
+            viewModel.showPreview(preview)
+            selectedRuleForBatch = rule
+            showBatchApplyDialog = true
+        }
+    }
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -306,6 +325,8 @@ fun RulesScreen(
                                             viewModel.deleteRule(rule.id)
                                         },
                                         onApplyToPast = {
+                                            // A sheet closed without its own dismiss (a rotation) leaves its preview behind.
+                                            viewModel.clearBatchApplyResult()
                                             selectedRuleForBatch = rule
                                             showBatchApplyDialog = true
                                         }

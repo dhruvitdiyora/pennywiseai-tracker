@@ -638,7 +638,7 @@ private fun AccountLeadingIcon(account: AccountBalanceEntity?) {
             AccountType.LOAN -> Iconax.WalletMinus
             AccountType.INVESTMENT -> Iconax.StatusUp
             AccountType.PROPERTY -> Iconax.Home
-            AccountType.SAVINGS, AccountType.CURRENT, null -> Iconax.Wallet3
+            AccountType.SAVINGS, AccountType.CURRENT, AccountType.WALLET, null -> Iconax.Wallet3
         },
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant

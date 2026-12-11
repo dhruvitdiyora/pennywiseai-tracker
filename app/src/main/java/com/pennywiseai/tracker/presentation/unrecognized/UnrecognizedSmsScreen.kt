@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -110,6 +112,8 @@ fun UnrecognizedSmsScreen(
     val showReported by viewModel.showReported.collectAsStateWithLifecycle()
     val formatChanged by viewModel.formatChanged.collectAsStateWithLifecycle()
     val taughtTemplates by viewModel.taughtTemplates.collectAsStateWithLifecycle()
+    val taughtSenders by viewModel.taughtSenders.collectAsStateWithLifecycle()
+    val autoAddOffers by viewModel.autoAddOffers.collectAsStateWithLifecycle()
     val teach by viewModel.teach.collectAsStateWithLifecycle()
     val inboxPicker by viewModel.inboxPicker.collectAsStateWithLifecycle()
     var showTaughtTemplates by remember { mutableStateOf(false) }
@@ -240,6 +244,32 @@ fun UnrecognizedSmsScreen(
                 }
             }
 
+            // The offer waits here because a confirmation often comes from an alert, which has no room to ask.
+            items(autoAddOffers, key = { "auto_add_${it.key}" }) { sender ->
+                GlassCard(modifier = Modifier.fillMaxWidth().animateItem()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        Text(
+                            text = stringResource(R.string.teach_auto_add_offer, sender.name),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.teach_auto_add_offer_support),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            Button(onClick = { viewModel.setAutoAdd(sender, true) }, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.teach_auto_add_turn_on))
+                            }
+                            TextButton(onClick = { viewModel.dismissAutoAddOffer(sender) }, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.teach_auto_add_not_now))
+                            }
+                        }
+                    }
+                }
+            }
+
             // Loading State — skeleton items
             if (isLoading) {
                 items(4) {
@@ -311,6 +341,8 @@ fun UnrecognizedSmsScreen(
     if (showTaughtTemplates && taughtTemplates.isNotEmpty()) {
         TaughtTemplatesSheet(
             templates = taughtTemplates,
+            senders = taughtSenders,
+            onAutoAdd = viewModel::setAutoAdd,
             onDelete = viewModel::deleteTemplate,
             onDismiss = { showTaughtTemplates = false }
         )

@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import java.time.LocalDate
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.ui.components.ClearSelectionOnBack
+import com.pennywiseai.tracker.ui.components.ScopedChartDate
 import com.pennywiseai.tracker.ui.components.ChartReadoutAction
 import com.pennywiseai.tracker.ui.components.ChartReadout
 import com.pennywiseai.tracker.ui.components.ChartSelectionReadout
@@ -75,6 +76,7 @@ import com.pennywiseai.tracker.domain.insights.InsightAction
 import com.pennywiseai.tracker.domain.insights.InsightFact
 import com.pennywiseai.tracker.domain.insights.InsightRules
 import com.pennywiseai.tracker.domain.insights.InsightSeverity
+import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.domain.review.CycleTotal
 import com.pennywiseai.tracker.domain.review.ReviewRange
 import com.pennywiseai.tracker.domain.review.isCalendarMonth
@@ -190,6 +192,19 @@ private fun InsightsContent(
 ) {
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     var showDismissed by rememberSaveable { mutableStateOf(false) }
+    // Income beside spending (#1733): the selected cycle, saved with the figures it was picked
+    // in (currency, cycle, profile, what counts as spent); hidden amounts or Back drop it.
+    val flowScope = listOf(state.currency, state.range.start, state.range.end, state.profileId, state.spendFilter)
+        .joinToString("|")
+    var flowSelection by rememberSaveable { mutableStateOf<String?>(null) }
+    val flowShown = !AmountPrivacy.hidden && showsIncomeAndSpending(state.cycles)
+    val selectedFlowCycle = ScopedChartDate.decode(flowSelection)?.dayIn(flowScope)
+        ?.let { day -> state.cycles.firstOrNull { it.start == day && it.hasChartActivity } }
+        ?.takeIf { flowShown }
+    if (flowSelection != null && selectedFlowCycle == null) {
+        LaunchedEffect(flowSelection) { flowSelection = null }
+    }
+    ClearSelectionOnBack(selected = selectedFlowCycle != null) { flowSelection = null }
     var showAllHeadsUp by rememberSaveable { mutableStateOf(false) }
     val sections = InsightSeverity.entries.mapNotNull { severity ->
         state.insights.filter { it.severity == severity }.takeIf { it.isNotEmpty() }?.let { severity to it }
@@ -216,6 +231,23 @@ private fun InsightsContent(
             }
         }
         item(key = "summary") { PeriodSummaryCard(state, onOpenTransactions) }
+        val flowCurrency = state.currency
+        if (flowShown && flowCurrency != null) {
+            item(key = "flow") {
+                val openCycle = { cycle: CycleTotal, type: TransactionTypeFilter ->
+                    onOpenTransactions(CycleDrillDown(flowCurrency, cycle.start, cycle.end, type, state.profileId))
+                }
+                IncomeSpendCard(
+                    cycles = state.cycles,
+                    currency = flowCurrency,
+                    selectedCycle = selectedFlowCycle?.start,
+                    onSelectCycle = { flowSelection = it?.let { day -> ScopedChartDate(day, flowScope).encode() } },
+                    onSeeSpending = { openCycle(it, state.spendFilter) },
+                    onSeeIncome = { openCycle(it, TransactionTypeFilter.INCOME) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+        }
 
         if (sections.isEmpty()) {
             item(key = "clear") {
@@ -306,6 +338,9 @@ private fun InsightsContent(
         }
     }
 }
+
+/** A cycle with rows to inspect; a fully refunded one still has spending rows (#1733). */
+internal val CycleTotal.hasChartActivity: Boolean get() = hasActivity || byCategory.isNotEmpty()
 
 /** This cycle's income, spending and what's left of it, with the last cycles for scale. */
 @OptIn(ExperimentalLayoutApi::class)

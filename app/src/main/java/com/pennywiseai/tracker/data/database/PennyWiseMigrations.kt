@@ -659,7 +659,7 @@ object PennyWiseMigrations {
      * rewards) before upstream used those numbers for other changes. Such a
      * database lacks upstream's `transactions.transfer_pair_id`, so Room's
      * 68→69 / 69→70 run upstream's 67→68 first when the column is missing. The
-     * fork's own tables are (re)created idempotently in 74→75.
+     * fork's own tables are (re)created idempotently in 76→77.
      */
     private suspend fun healForkTransferPairs(db: SQLiteConnection) {
         if (!db.hasColumn("transactions", "transfer_pair_id")) {
@@ -724,26 +724,43 @@ object PennyWiseMigrations {
     }
 
     /**
-     * The fork's schema on top of upstream's 74, in one guarded step. Room checks the result
-     * against 75.json. Upstream reaching 75 moves this step up one, healing again first.
+     * Upstream's 74→75 (an auto-migration there): the index on transactions.date_time. A fork
+     * 75 or 76 used those numbers for its own schema and never got it.
      */
-    val MIGRATION_74_75 = object : Migration(74, 75) {
-        override suspend fun migrate(db: SQLiteConnection) = forkSchema(db)
+    internal fun healForkDateTimeIndex(db: SQLiteConnection) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date_time` ON `transactions` (`date_time`)")
     }
 
     /**
-     * Fork: web sync (docs/web-sync-plan.md, phase 3) — its own device-local tables and the
-     * outbox triggers on every synced table, all in [forkSync]. A fresh install runs the same
-     * helper from its create callback.
+     * Every upstream step a fork 75 or 76 may lack: upstream's 74→75 (the date_time index)
+     * and 75→76 (refund links), whose body is guarded column by column and IF NOT EXISTS. A
+     * fork 75 already took upstream's 75→76 on its way here, so only the index is new to it;
+     * a fork 76 never ran either. Safe on an upstream 76 and when run again.
      */
-    val MIGRATION_75_76 = object : Migration(75, 76) {
-        override suspend fun migrate(db: SQLiteConnection) = forkSync(db)
+    internal suspend fun healForkUpstream75And76(db: SQLiteConnection) {
+        healForkDateTimeIndex(db)
+        MIGRATION_75_76.migrate(db)
+    }
+
+    /**
+     * The fork's schema on top of upstream's 76, in one guarded step: the fork tables and
+     * columns ([forkSchema]) and web sync ([forkSync]). Room checks the result against 77.json.
+     * Upstream 75 and 76 collided with the fork's own 75 (fork schema) and 76 (web sync), so a
+     * database at 75 or 76 may be either; [healForkUpstream75And76] runs first. Upstream
+     * reaching 77 moves this step up one, healing again first.
+     */
+    val MIGRATION_76_77 = object : Migration(76, 77) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            healForkUpstream75And76(db)
+            forkSchema(db)
+            forkSync(db)
+        }
     }
 
     /**
      * Fork: web sync's tables and triggers, guarded and idempotent (IF NOT EXISTS
-     * throughout), valid on SQLite 3.18. Another fork branch also wants 76: whichever merges
-     * second moves this call into its own next step unchanged.
+     * throughout), valid on SQLite 3.18. Part of the fork step (76→77); a fresh install runs
+     * it from its create callback.
      */
     internal fun forkSync(db: SQLiteConnection) = SyncSchema.create(db)
 
@@ -895,6 +912,33 @@ object PennyWiseMigrations {
         }
     }
 
+    /**
+     * Money back (#1525): the refund_links table and each side's linked total, nothing else.
+     * Reimbursement links (#1389) stay as they are, so no past month's totals change until
+     * the user links something. Plain ADD COLUMN and CREATE that SQLite 3.18 runs.
+     */
+    val MIGRATION_75_76 = object : Migration(75, 76) {
+        override suspend fun migrate(db: SQLiteConnection) {
+            if (!db.hasColumn("transactions", "refunded_total")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN refunded_total TEXT DEFAULT NULL")
+            }
+            if (!db.hasColumn("transactions", "refund_linked_total")) {
+                db.execSQL("ALTER TABLE transactions ADD COLUMN refund_linked_total TEXT DEFAULT NULL")
+            }
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `refund_links` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`purchase_id` INTEGER NOT NULL, `refund_id` INTEGER NOT NULL, `amount` TEXT NOT NULL, " +
+                    "`created_at` TEXT NOT NULL, " +
+                    "FOREIGN KEY(`purchase_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                    "FOREIGN KEY(`refund_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_refund_links_purchase_id_refund_id` ON `refund_links` (`purchase_id`, `refund_id`)"
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_refund_links_refund_id` ON `refund_links` (`refund_id`)")
+        }
+    }
+
     /** Live transaction rows matching [where], with the columns [signedAccountSum] reads. */
     internal fun SQLiteConnection.ledgerRows(where: String, vararg args: String): List<TransactionEntity> {
         val converters = Converters()
@@ -1042,8 +1086,9 @@ object PennyWiseMigrations {
         MIGRATION_70_71,
         MIGRATION_71_72,
         MIGRATION_73_74,
-        MIGRATION_74_75,
         MIGRATION_75_76,
+        // Fork, last: every fork table and column on top of upstream (see the step).
+        MIGRATION_76_77,
     )
 }
 

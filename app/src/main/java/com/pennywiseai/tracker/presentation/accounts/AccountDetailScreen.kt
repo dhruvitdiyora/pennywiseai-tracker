@@ -79,6 +79,7 @@ fun AccountDetailScreen(
     onOpenTransactions: (accountKey: String, start: LocalDate, end: LocalDate, currency: String) -> Unit = { _, _, _, _ -> },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
 
     // The balance chart's state lives here, not in its card, which leaves composition when
     // scrolled away. A selected point is saved with the range and currency it was picked in,
@@ -344,6 +345,7 @@ fun AccountDetailScreen(
                     TransactionItem(
                         transaction = transaction,
                         listItemPosition = ListItemPosition.from(index, uiState.transactions.size),
+                        splitCount = splitCounts[transaction.id] ?: 0,
                         onClick = { onTransactionClick(transaction.id) },
                         // A transfer from or into this account, signed by its direction (#1598).
                         viewedAccountKey = TransferRows.accountKey(uiState.bankName, uiState.accountLast4),

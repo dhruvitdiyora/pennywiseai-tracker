@@ -124,6 +124,14 @@ object Dimensions {
         val detailBadge = 92.dp
         val detailBadgeGlyph = 44.dp
 
+        /** The category badge at the bottom end of a merchant logo in a list row, and its glyph. */
+        val cornerBadge = 20.dp
+        val cornerBadgeGlyph = 12.dp
+
+        /** The same badge on the transaction detail screen's [detailBadge], and its glyph. */
+        val detailCornerBadge = 32.dp
+        val detailCornerBadgeGlyph = 20.dp
+
         /** The glyph inside an empty-state circle. */
         val emptyStateGlyph = 32.dp
 
@@ -310,6 +318,8 @@ object Dimensions {
         /** Line charts: Analytics' trend, and an account's balance inside its card. */
         val trendChartHeight = 220.dp
         val balanceChartHeight = 180.dp
+        /** One bar of a pair in the Insights income-and-spending chart: two fit a slot with air between pairs. */
+        val insightsPairedBarWidth = 14.dp
 
         /** The "Where it went" donut and its ring; the hole fits a selected slice's readout. */
         val insightsDonut = 200.dp

@@ -309,6 +309,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">Saldo-Trend</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">Budget am Zahltag starten?</string>
     <string name="home_payday_card_body">Dein Gehalt scheint am %1$d. des Monats einzugehen. Soll jeder Budgetmonat an diesem Tag beginnen? Du kannst das in den Einstellungen ändern.</string>

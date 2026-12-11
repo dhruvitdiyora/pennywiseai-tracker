@@ -44,6 +44,7 @@ import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.homeBudgetSummary
+import com.pennywiseai.tracker.domain.insights.scopedSubscriptions
 import com.pennywiseai.tracker.domain.model.BudgetCycle
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.domain.model.filterTransactionsByProfile
@@ -415,6 +416,21 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The active subscriptions that belong to the selected profile: one counts on the
+     * profile its account belongs to, and on Personal when it names no account (#1704).
+     * Nothing paid from an ignored account. Every account is needed to tell, not only
+     * this profile's.
+     */
+    private val profileSubscriptions = combine(
+        subscriptionRepository.getActiveSubscriptions(),
+        // With the cards linked to an ignored account, as Insights scopes them.
+        periodReviewLoader.ignoredKeys(),
+        userPreferencesRepository.selectedProfileId,
+        accountBalanceRepository.getAllLatestBalances(),
+        ::scopedSubscriptions,
+    )
+
     /** Where each card Home shows stands with its bill. */
     private val cardBills = combine(cardsRaw, today, ::Pair)
         .distinctUntilChanged()
@@ -430,7 +446,7 @@ class HomeViewModel @Inject constructor(
      */
     val safeToSpend: StateFlow<SafeToSpendUi?> = combine(
         spendableRaw,
-        combine(subscriptionRepository.getActiveSubscriptions(), cardBills, ::Pair),
+        combine(profileSubscriptions, cardBills, ::Pair),
         userPreferencesRepository.safeToSpendExcludedAccounts,
         combine(
             _currentCycleWindow,
@@ -1205,9 +1221,9 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            // Load all active subscriptions with conversion for unified mode
+            // Load the profile's active subscriptions (#1704) with conversion for unified mode
             combine(
-                subscriptionRepository.getActiveSubscriptions(),
+                profileSubscriptions,
                 userPreferencesRepository.unifiedCurrencyMode,
                 userPreferencesRepository.displayCurrency
             ) { subscriptions, isUnified, displayCurrency ->
@@ -2181,6 +2197,7 @@ internal fun safeToSpendKey(account: AccountBalanceEntity) = "${account.bankName
 internal fun isUncountedNegative(account: AccountBalanceEntity): Boolean =
     account.balance.signum() < 0 &&
         (account.accountType.equals("CASH", ignoreCase = true) ||
+            account.accountType.equals("WALLET", ignoreCase = true) ||
             account.accountLast4 == AccountBalanceEntity.WALLET_ACCOUNT_MARKER)
 
 /** The accounts Safe to spend adds up: not left out by the user, not [isUncountedNegative]. */

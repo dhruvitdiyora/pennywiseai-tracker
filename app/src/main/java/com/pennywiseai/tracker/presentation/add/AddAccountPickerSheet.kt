@@ -334,6 +334,7 @@ private fun AccountType.localizedName(): String = when (this) {
     AccountType.CURRENT -> stringResource(R.string.account_type_current)
     AccountType.CREDIT -> stringResource(R.string.account_type_credit)
     AccountType.CASH -> stringResource(R.string.account_type_cash)
+    AccountType.WALLET -> stringResource(R.string.account_type_wallet)
     AccountType.LOAN -> stringResource(R.string.account_type_loan)
     AccountType.INVESTMENT -> stringResource(R.string.account_type_investment)
     AccountType.PROPERTY -> stringResource(R.string.account_type_property)
@@ -341,6 +342,7 @@ private fun AccountType.localizedName(): String = when (this) {
 
 private fun AccountType.glyph(): ImageVector = when (this) {
     AccountType.CASH -> Iconax.WalletMoney
+    AccountType.WALLET -> Iconax.Wallet3
     AccountType.CREDIT -> Iconax.CardIconax
     AccountType.SAVINGS, AccountType.CURRENT -> Iconax.Wallet3
     AccountType.LOAN -> Iconax.WalletMinus

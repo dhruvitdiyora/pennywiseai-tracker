@@ -8,7 +8,8 @@ extension SharedGoalContributionItem: @retroactive Identifiable {}
 /// Every write returns nil when saved, or the reason it wasn't.
 @MainActor
 final class GoalsViewModel: ObservableObject {
-    private let facade = PennyWiseSharedFacade.companion.shared
+    let facade = PennyWiseSharedFacade.companion.shared
+    var planning: PlanningLinks { facade.planningLinks() }
 
     @Published var goals: [SharedGoalItem] = []
     /// The goal a detail screen shows, and what was put toward it, newest first.
@@ -70,10 +71,13 @@ final class GoalsViewModel: ObservableObject {
     func setArchived(_ goal: SharedGoalItem, _ archived: Bool) -> String? {
         let saved = facade.setGoalArchived(id: goal.id, archived: archived)
         loadGoal(id: goal.id)
-        return saved ? nil : "This goal couldn't be \(archived ? "archived" : "restored"). Try again."
+        if saved { return nil }
+        return archived
+            ? String(localized: "This goal couldn't be archived. Try again.")
+            : String(localized: "This goal couldn't be restored. Try again.")
     }
 
     func delete(_ goal: SharedGoalItem) -> String? {
-        facade.deleteGoal(id: goal.id) ? nil : "This goal couldn't be deleted. Try again."
+        facade.deleteGoal(id: goal.id) ? nil : String(localized: "This goal couldn't be deleted. Try again.")
     }
 }

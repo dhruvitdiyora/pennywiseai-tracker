@@ -7,12 +7,14 @@ import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.entity.UnrecognizedSmsEntity
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.BalanceCalculator
 import com.pennywiseai.tracker.data.ledger.routeAtmToCashWallet
 import com.pennywiseai.tracker.data.ledger.walletLeg
+import com.pennywiseai.tracker.data.manager.SmsTransferLinker
 import com.pennywiseai.tracker.data.manager.TransactionDeduplication
 import com.pennywiseai.tracker.data.mapper.DeferredBalanceInput
 import com.pennywiseai.tracker.data.mapper.atEnqueuedAccount
@@ -56,6 +58,9 @@ internal class ScanRunContext(
      * Previously: 1 DB read per transaction. Now: 1 DB read total, O(1) lookup per transaction.
      */
     val merchantCategories: Map<String, String>,
+
+    /** Merchant name to the display alias the user gave it, for rules matching the shown name. */
+    val merchantAliases: Map<String, String> = emptyMap(),
 
     /** Category name to its income flag, for [mappingFits]; preloaded with the mappings. */
     val categoryIsIncome: Map<String, Boolean>,
@@ -133,12 +138,35 @@ internal class ScanTransactionWriter(
     private val database: PennyWiseDatabase,
     private val bankAccountMerges: BankAccountMergeStore,
     private val scanContext: ScanRunContext,
+    /**
+     * SMS rows this scan saved, and transfers it found already saved, for SmsTransferLinker
+     * to settle once the scan ends: a transfer may move your other account at the same
+     * bank, and an account's own SMS for that money takes such a move back.
+     */
+    private val rowsToSettle: MutableSet<Long> = java.util.concurrent.ConcurrentHashMap.newKeySet(),
 ) {
     /** Cached at class level — eliminates a system call on every SMS timestamp conversion. */
     private val systemZone: ZoneId = ZoneId.systemDefault()
 
     /** Accounts this scan has filed a row under as the SMS's own, a rule's target or not. Saver only. */
     private val ownAccounts = HashSet<Pair<String, String>>()
+
+    /**
+     * A row an earlier scan saved but may not have settled: that scan can stop (a cancel,
+     * the process dying) after saving and before it settles, and a later scan then skips
+     * the message as booked. Both kinds count: a transfer that may move your other account,
+     * and an account's own SMS for money in or out that may stand for one. Settling again
+     * is safe: it pairs and writes the same legs.
+     */
+    private fun requeueTransferLink(stored: TransactionEntity) {
+        if (stored.isDeleted || stored.smsBody == null) return
+        if (stored.transactionType == TransactionType.TRANSFER && stored.transferPairId != null) return
+        val bank = stored.bankName?.takeIf { SmsTransferLinker.linksAt(it) } ?: return
+        val account = stored.accountNumber ?: return
+        if (BalanceCalculator.ownLegType(stored.transactionType, stored, bank, account) in MOVES_ITS_ACCOUNT) {
+            rowsToSettle += stored.id
+        }
+    }
 
     private fun Long.toLocalDateTime(): LocalDateTime =
         LocalDateTime.ofInstant(Instant.ofEpochMilli(this), systemZone)
@@ -201,9 +229,12 @@ internal class ScanTransactionWriter(
                 val mapped = unrouted.routeAtmToCashWallet(scanContext.atmCashWallets, linkedAccountLast4 ?: unrouted.accountNumber)
 
                 val activeRules = scanContext.rulesByType[mapped.transactionType] ?: emptyList()
-                val isBlocked = ruleEngine.shouldBlockTransaction(mapped, sms.body, activeRules) != null
+                val isBlocked = ruleEngine.shouldBlockTransaction(mapped, sms.body, activeRules, scanContext.merchantAliases) != null
 
-                if (hashDeferred.await() != null) return@coroutineScope SaveOutcome.SKIPPED_DUPLICATE
+                hashDeferred.await()?.let { stored ->
+                    requeueTransferLink(stored)
+                    return@coroutineScope SaveOutcome.SKIPPED_DUPLICATE
+                }
 
                 // Same charge already booked from the bank's app notification. Only
                 // banks that can arrive by notification pay for the lookup.
@@ -235,6 +266,7 @@ internal class ScanTransactionWriter(
                         if (!stored.isDeleted && TransactionDeduplication.isParseArtifact(stored, entity)) {
                             transactionRepository.correctParsedAmount(stored, entity)
                         }
+                        requeueTransferLink(stored)
                         return@coroutineScope SaveOutcome.SKIPPED_DUPLICATE
                     }
                 }
@@ -247,7 +279,7 @@ internal class ScanTransactionWriter(
                 // Before the rules: a scan's balance rows land after its rows, so the guard
                 // below can't wait for them.
                 parsed.accountLast4?.let { ownAccounts += parsed.bankName to it }
-                val (withRules, ruleApps) = ruleEngine.evaluateRules(mapped, sms.body, activeRules)
+                val (withRules, ruleApps) = ruleEngine.evaluateRules(mapped, sms.body, activeRules, scanContext.merchantAliases)
                 val matchedSub = subscriptionRepository.matchTransactionToSubscription(withRules)
                 // The schedule advances only once the row commits (below) — a skipped
                 // duplicate or failed insert must leave next_payment_date alone.
@@ -290,6 +322,7 @@ internal class ScanTransactionWriter(
                                 accountBalanceRepository.recomputeManualBalance(bank, account)
                             }
                         }
+                        if (SmsTransferLinker.linksAt(replacement.bankName)) rowsToSettle += duplicate.id
                         val replacementView = replacement.copy(transactionType = bankView.transactionType)
                         pendingBalance = if (manualTarget != null) null else parsedInput.atEnqueuedAccount(parsed, replacementView)?.let {
                             DeferredBalanceUpdate(it, duplicate.id)
@@ -318,6 +351,7 @@ internal class ScanTransactionWriter(
                 if (rowId == -1L) return@coroutineScope SaveOutcome.SKIPPED_DUPLICATE
 
                 saveRuleApplications(rowId, ruleApps)
+                if (SmsTransferLinker.linksAt(finalEntity.bankName)) rowsToSettle += rowId
                 pendingBalance = if (manualTarget != null) null else parsedInput.atEnqueuedAccount(parsed, bankView)?.let {
                     DeferredBalanceUpdate(it, rowId)
                 }
@@ -421,6 +455,23 @@ internal class ScanTransactionWriter(
             ?: existing
         val resolvedIsCreditCard = BalanceCalculator.resolvedIsCreditCard(isCreditCard, typed)
 
+        // A debit-style SMS on a credit card states what is available, not owed (#1697).
+        // `input.account` keeps the parser's own type; `parsed` carries the saved one.
+        val statedBalance = BalanceCalculator.statedBalanceOf(
+            parsed.balance, input.account.type.toEntityType(), parsed.creditLimit != null, resolvedIsCreditCard
+        )
+        if (statedBalance == null && parsed.balance != null && rowId != -1L) {
+            transactionRepository.clearBalanceAfter(rowId)
+        }
+
+        // The save released the lock before this write. A card switched to Credit
+        // in between replayed this transaction into its new account already.
+        if (rowId != -1L &&
+            accountBalanceRepository.hasBalanceForTransaction(parsed.bankName, targetAccount, rowId)
+        ) {
+            return
+        }
+
         // The account keeps its own currency; a foreign-currency spend isn't
         // added to it (see BalanceCalculator.balanceAfter).
         val accountCurrency = existing?.currency
@@ -432,10 +483,12 @@ internal class ScanTransactionWriter(
             parsed.bankName, targetAccount, current.dateTime, scanContext.rebuildStartedAt
         ) { before ->
             val newBalance = BalanceCalculator.balanceAfter(
-                explicitBalance = parsed.balance,
+                explicitBalance = statedBalance,
                 // A loan account's balance is owed too: a payment lowers it (#792).
                 isCreditCard = resolvedIsCreditCard || typed?.isLoan == true,
-                transactionType = parsed.type.toEntityType(),
+                transactionType = BalanceCalculator.ownLegType(
+                    parsed.type.toEntityType(), current, parsed.bankName, targetAccount
+                ),
                 transactionAmount = parsed.amount,
                 transactionCurrency = parsed.currency,
                 accountCurrency = accountCurrency,
@@ -490,6 +543,10 @@ internal class ScanTransactionWriter(
         rowId: Long
     ) {
         val balance = parsed.balance ?: return
+        if (accountBalanceRepository.manualAccountRejectsSmsBalance(
+                parsed.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, parsed.accountCurrency ?: parsed.currency
+            )
+        ) return
         val existing = accountBalanceRepository.getLatestBalance(
             parsed.bankName,
             AccountBalanceEntity.WALLET_ACCOUNT_MARKER
@@ -512,6 +569,10 @@ internal class ScanTransactionWriter(
             lowBalanceThreshold = existing?.lowBalanceThreshold
         ).withAccountFieldsOf(existing)
         accountBalanceRepository.insertBalance(balanceEntity)
+        // A wallet the user also keeps by hand follows what its SMS states.
+        accountBalanceRepository.anchorManualBalanceToSms(
+            parsed.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, balance, balanceEntity.currency, entity.dateTime
+        )
         Log.i(TAG, "Saved wallet balance for ${parsed.bankName}")
     }
 
@@ -551,3 +612,6 @@ internal class ScanTransactionWriter(
         return failed
     }
 }
+
+/** What a row did to its own account for SmsTransferLinker to settle it: money in or out. */
+private val MOVES_ITS_ACCOUNT = setOf(TransactionType.INCOME, TransactionType.EXPENSE)

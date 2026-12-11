@@ -168,7 +168,7 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
         page(title, subtitle, tile, SettingsPage(section), *rows)
 
     page(R.string.settings_manage_accounts_title, R.string.settings_manage_accounts_subtitle, SettingsTile(Icons.Rounded.AccountBalance, pink_light, pink_dark), SettingsPage(SettingsSection.ACCOUNTS))
-    page(R.string.settings_smart_rules_title, R.string.settings_smart_rules_subtitle, SettingsTile(Iconax.Magicpen, orange_light, orange_dark), Rules)
+    page(R.string.settings_smart_rules_title, R.string.settings_smart_rules_subtitle, SettingsTile(Iconax.Magicpen, orange_light, orange_dark), Rules())
     page(
         R.string.settings_categories_title, R.string.settings_categories_subtitle, SettingsTile(Iconax.Category2, purple_light, purple_dark), Categories,
         SearchRow(LearnedCategoriesR.string.learned_categories_title, LearnedCategoriesR.string.learned_categories_subtitle, LearnedCategories),

@@ -213,7 +213,18 @@ jobs:
     - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
     - name: Check formatting of changed files
-      run: ./gradlew spotlessCheck --continue
+      shell: bash
+      run: |
+        log="$(mktemp)"
+        trap 'rm -f "$log"' EXIT
+        if ./gradlew spotlessCheck --continue 2>&1 | tee "$log"; then
+          exit 0
+        fi
+        if grep -Fq 'Received status code 429 from server' "$log"; then
+          ./gradlew spotlessCheck --continue -PformatMavenCentralMirror=true
+        else
+          exit 1
+        fi
 
   workflow-lint:
     name: Workflow Lint
@@ -247,6 +258,12 @@ jobs:
     # redirects) aren't worth churning scripts/release.sh for.
     - name: ShellCheck
       run: git ls-files -z '*.sh' | xargs -0 -r pipx run --spec shellcheck-py==0.11.0.1 shellcheck --severity=warning
+
+    # A dependency update has dropped an entry from this lockfile twice (#1683). `npm ci`
+    # then fails at release time and the notes fall back to the plain commit list.
+    - name: Release notes generator installs
+      working-directory: scripts/release-notes
+      run: npm ci --ignore-scripts
 
   # Branch protection should require this job instead of each job above.
   # Upgrade Test (API 26) stays a separate, path-filtered workflow: it runs only

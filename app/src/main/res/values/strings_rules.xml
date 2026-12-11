@@ -378,6 +378,10 @@
     <string name="chat_error_model_downloading">Model is downloading. Please wait.</string>
     <string name="chat_error_model_not_downloaded">AI model not downloaded. Go to Settings to download.</string>
     <string name="chat_error_generate_failed">Failed to generate response</string>
+    <!-- A reply failed on a 32-bit phone, where the model can never load -->
+    <string name="chat_error_model_unsupported">The AI model can\'t run on this phone. You can delete the model in Settings → AI Features to free the storage.</string>
+    <!-- By the model's Download button, only on a 32-bit phone; the button is disabled -->
+    <string name="ai_model_unsupported">The AI model can\'t run on this phone: it needs 64-bit Android.</string>
     <string name="chat_error_send_failed">Failed to send message</string>
     <string name="chat_error_no_storage">Not enough storage space for download</string>
     <string name="chat_error_download_unavailable">AI model download is not available in this build.</string>
@@ -403,15 +407,34 @@
     <string name="rules_reset">Reset</string>
     <string name="rules_auto_categorization_title">Automatic categorization</string>
     <string name="rules_auto_categorization_body">Enable rules to automatically categorize your transactions based on patterns</string>
-    <string name="rules_group_daily">Daily expenses</string>
-    <string name="rules_group_income">Income &amp; cashback</string>
-    <string name="rules_group_recurring">Recurring payments</string>
-    <string name="rules_group_banking">Banking &amp; investments</string>
     <string name="rules_group_healthcare">Healthcare</string>
     <string name="rules_group_other">Other</string>
-    <string name="rules_footer_info">Rules are applied automatically to new transactions. Higher priority rules run first.</string>
     <!-- %1$s = an amount with its currency, e.g. ₹200 -->
     <!-- %1$s = an amount with its currency, e.g. ₹10 -->
+    <string name="rules_intro">Rules run on transactions PennyWise saves, and fill the category when you add one yourself. They can set a category, rename a merchant, or skip messages you don\'t want saved.</string>
+    <string name="rules_new_rule">New rule</string>
+    <!-- Tags in front of a rule's two lines: when it matches, then what it does -->
+    <string name="rules_clause_when">WHEN</string>
+    <string name="rules_clause_then">THEN</string>
+    <plurals name="rules_used_times">
+        <item quantity="one">Used %1$d time</item>
+        <item quantity="other">Used %1$d times</item>
+    </plurals>
+    <string name="rules_group_daily">Daily Expenses</string>
+    <string name="rules_group_income">Income &amp; Cashback</string>
+    <string name="rules_group_recurring">Recurring Payments</string>
+    <string name="rules_group_banking">Banking &amp; Investments</string>
+    <string name="rules_footer_info">Rules are applied automatically to new transactions. When two rules set the same thing, the one created later wins.</string>
+    <string name="rules_summary_small_payments">Amount &lt; 200</string>
+    <string name="rules_summary_upi_cashback">Amount &lt; 10 from NPCI</string>
+    <string name="rules_summary_salary">Credits with salary keywords</string>
+    <string name="rules_summary_rent">Payments with rent keywords</string>
+    <string name="rules_summary_emi">EMI/loan keywords</string>
+    <string name="rules_summary_investment">Mutual funds, stocks keywords</string>
+    <string name="rules_summary_subscription">Netflix, Spotify, etc.</string>
+    <string name="rules_summary_fuel">Petrol pump transactions</string>
+    <string name="rules_summary_healthcare">Hospital, pharmacy keywords</string>
+    <string name="rules_summary_transfer">Self transfers, contra</string>
     <string name="rules_priority_badge">Priority: %1$d</string>
     <string name="rules_more_actions">More actions</string>
     <string name="rules_menu_edit">Edit rule</string>

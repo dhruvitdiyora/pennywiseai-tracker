@@ -90,6 +90,7 @@ class NotificationActionReceiverTest {
         override fun cardRewardsDao(): com.pennywiseai.tracker.data.database.dao.CardRewardsDao = error("unused")
         override fun syncDao(): com.pennywiseai.tracker.data.database.dao.SyncDao = error("unused")
         override fun loanEventDao(): com.pennywiseai.tracker.data.database.dao.LoanEventDao = error("unused")
+        override fun refundLinkDao(): com.pennywiseai.tracker.data.database.dao.RefundLinkDao = error("unused")
         override suspend fun clearAllTables() {}
     }
 
@@ -167,7 +168,7 @@ class NotificationActionReceiverTest {
         transactionRepository = object : TransactionRepository(
             transactionDao,
             splitDao,
-            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext, {}) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
+            object : com.pennywiseai.tracker.data.preferences.UserPreferencesRepository(mockContext, {}) {}, io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true), io.mockk.mockk(relaxed = true)) {
             override suspend fun getTransactionById(id: Long): TransactionEntity? = transactions[id]
             override suspend fun deleteTransaction(transaction: TransactionEntity, hardDelete: Boolean) {
                 val current = transactions[transaction.id]

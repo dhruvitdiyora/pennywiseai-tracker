@@ -14,6 +14,8 @@ enum class AccountType {
     CURRENT,
     CREDIT,
     CASH,
+    /** Mobile wallet (PhonePe, Google Pay, UPI Lite): no card or account number, an asset like cash. */
+    WALLET,
     /** Bank loan account (#792): the balance is the amount still owed, like a credit card. */
     LOAN,
     /** Mutual funds, stocks, PF, crypto: an asset, counted in net worth like a bank account. */
@@ -35,6 +37,7 @@ fun String?.toAccountType(): AccountType = when (this?.uppercase()) {
     "CURRENT" -> AccountType.CURRENT
     "CREDIT" -> AccountType.CREDIT
     "CASH" -> AccountType.CASH
+    "WALLET" -> AccountType.WALLET
     "LOAN" -> AccountType.LOAN
     "INVESTMENT" -> AccountType.INVESTMENT
     "PROPERTY" -> AccountType.PROPERTY

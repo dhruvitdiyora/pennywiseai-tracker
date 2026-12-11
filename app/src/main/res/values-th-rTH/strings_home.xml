@@ -291,6 +291,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">แนวโน้มยอดเงิน</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="home_payday_card_title">เริ่มงบประมาณในวันเงินเดือนออกไหม</string>
     <string name="home_payday_card_body">ดูเหมือนเงินเดือนของคุณจะเข้าวันที่ %1$d ของเดือน ต้องการให้แต่ละเดือนของงบประมาณเริ่มวันนั้นไหม คุณเปลี่ยนได้ในการตั้งค่า</string>

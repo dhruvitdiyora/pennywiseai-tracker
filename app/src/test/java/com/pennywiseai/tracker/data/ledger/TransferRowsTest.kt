@@ -164,6 +164,17 @@ class TransferRowsTest {
     }
 
     @Test
+    fun `a transfer SMS linked to your other account at the bank is minus in its own, plus in the other`() {
+        val linked = row(
+            1, TransactionType.TRANSFER, fromAccount = "5202", toBank = SOURCE_BANK, toAccount = "7300", smsBody = "synthetic",
+        )
+        val other = TransferRows.accountKey(SOURCE_BANK, "7300")
+        assertEquals("-", TransferRows.transferSign(linked, source))
+        assertEquals("+", TransferRows.transferSign(linked, other))
+        assertEquals(listOf(1L), ids(filterTransactionsByAccount(listOf(linked), other)))
+    }
+
+    @Test
     fun `an incoming row whose unknown source shares the target's last four still gets a plus`() {
         val incoming = row(
             1, TransactionType.TRANSFER, bank = TARGET_BANK, account = "0100", fromAccount = "0100", fromBank = null,
@@ -334,6 +345,16 @@ class TransferRowsTest {
             "Transfer ${iso("••5202")} → ${iso("Cash")}",
             TransferRows.routeTitle(transfer(toBank = "Cash", toAccount = ""), "Transfer")
         )
+    }
+
+    @Test
+    fun `a wallet saved without a number is named by its bank, not by the end of its marker`() {
+        assertEquals(
+            "Transfer ${iso("••5202")} → ${iso("GPay Wallet")}",
+            TransferRows.routeTitle(transfer(toBank = "GPay Wallet", toAccount = "WALLET"), "Transfer")
+        )
+        assertEquals(null, TransferRows.shortAccount("WALLET"))
+        assertEquals("0100", TransferRows.shortAccount("0100"))
     }
 
     @Test
