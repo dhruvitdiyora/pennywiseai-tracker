@@ -28,7 +28,8 @@ import java.io.File
  * The fork's 72, 73, 75 and 76 share their numbers with upstream's, so every way in is opened here
  * by the real database with the real migrations: Room checks the migrated tables against the
  * entities, and the stored identity hash is compared with the exported schema's. Fixtures in
- * `fork-schemas` are the fork's old 72, 73, 75 and 76, kept for this test only. The rows are made up.
+ * `fork-schemas` are the fork's old 72, 73, 75 and 76, and the split branch's 75 (fork 75 plus the
+ * split tables), kept for this test only. The rows are made up.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
@@ -152,6 +153,19 @@ class ForkUpgradeTest {
     )
 
     @Test
+    fun `split 75 (the split demo build) upgrades and keeps its groups and bills others paid`() = upgrades(
+        File(forkSchemas, "split-75.json"),
+        seed = {
+            seedFork72()
+            execSQL("UPDATE account_balances SET is_hidden = 1, account_group = 'Savings' WHERE id = 1")
+            seedSplit()
+        },
+        fork72 = true,
+        hidden = true,
+        split = true,
+    )
+
+    @Test
     fun `a fresh install opens`() = runBlocking {
         val room = open()
         assertEquals(0, room.transactionDao().getAllTransactions().first().size)
@@ -167,6 +181,7 @@ class ForkUpgradeTest {
         hidden: Boolean = false,
         trip: Boolean = false,
         refundLink: Boolean = false,
+        split: Boolean = false,
     ) = runBlocking {
         create(schema) {
             execSQL(
@@ -232,6 +247,16 @@ class ForkUpgradeTest {
                 db.row("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_%'"),
             )
             if (schema.name == "fork-76.json") assertEquals(listOf("s-1"), db.row("SELECT sync_id FROM sync_ids"))
+            // Split groups and bills others paid: kept from a split 75, empty tables everywhere else.
+            assertEquals(
+                if (split) listOf("g-1", "Example flat", "1", "1", "1", "1", "80.00", "240.00") else listOf(null, null, "0", "0", "0", null, null, null),
+                db.row(
+                    "SELECT MAX(g.uid), MAX(g.name), (SELECT COUNT(*) FROM people_group_members), " +
+                        "(SELECT COUNT(*) FROM people_group_bills), (SELECT COUNT(*) FROM borrowed_bills), " +
+                        "(SELECT MAX(loan_id) FROM borrowed_bills), (SELECT MAX(amount) FROM borrowed_bills), " +
+                        "(SELECT MAX(bill_total) FROM borrowed_bills) FROM people_groups g",
+                ),
+            )
             val migrated = db.structure()
             create(File(schemas, "$SCHEMA_VERSION.json"), EXPORTED) {
                 val exported = structure()
@@ -251,6 +276,16 @@ class ForkUpgradeTest {
             "INSERT INTO refund_links (id, purchase_id, refund_id, amount, created_at) " +
                 "VALUES (1, 1, 2, '40.00', '2026-01-04T10:00:00')",
         )
+    }
+
+    private fun SQLiteConnection.seedSplit() {
+        execSQL(
+            "INSERT INTO people_groups (id, uid, name, created_at, updated_at) " +
+                "VALUES (1, 'g-1', 'Example flat', '2026-01-02T10:15:30', '2026-01-02T10:15:30')",
+        )
+        execSQL("INSERT INTO people_group_members (group_id, person_id) VALUES (1, 1)")
+        execSQL("INSERT INTO people_group_bills (transaction_id, group_id) VALUES (1, 1)")
+        execSQL("INSERT INTO borrowed_bills (transaction_id, loan_id, amount, bill_total) VALUES (1, 1, '80.00', '240.00')")
     }
 
     private fun SQLiteConnection.seedFork72() {
