@@ -4,6 +4,8 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   devIndicators: false, // its badge covers the navigation
+  // The dev server would otherwise write AGENTS.md and CLAUDE.md into this folder.
+  agentRules: false,
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   // Migrations are read from disk at boot, so the standalone build must carry them.
   outputFileTracingIncludes: { "/*": ["./drizzle/**/*"] },
