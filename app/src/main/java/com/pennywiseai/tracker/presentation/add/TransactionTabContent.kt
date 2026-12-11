@@ -85,7 +85,8 @@ fun TransactionTabContent(
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val splitViewModel: com.pennywiseai.tracker.presentation.split.SplitBillViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
     val splitTotal = remember(uiState.amount) { uiState.amount.toBigDecimalOrNull()?.takeIf { it.signum() > 0 } }
-    val canSplitNew = uiState.transactionType == TransactionType.EXPENSE
+    // An expense or a card purchase (#1754): one split flow for both.
+    val canSplitNew = com.pennywiseai.tracker.domain.loan.SplitRules.isBill(uiState.transactionType)
     val addSplit = com.pennywiseai.tracker.presentation.split.rememberAddSplit(splitViewModel, splitTotal, uiState.currency)
     val splitBlocks = com.pennywiseai.tracker.presentation.split.addSplitBlocks(splitViewModel, splitTotal, uiState.currency)
 
@@ -267,7 +268,7 @@ fun TransactionTabContent(
 
             // ── Split ──
             if (canSplitNew) {
-                com.pennywiseai.tracker.presentation.split.AddSplitRow(splitViewModel, splitTotal, uiState.currency)
+                com.pennywiseai.tracker.presentation.split.AddSplitRow(splitViewModel, splitTotal, uiState.currency, uiState.transactionType)
             }
 
             // ── Receipt ──

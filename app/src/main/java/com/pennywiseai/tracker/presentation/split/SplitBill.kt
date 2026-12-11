@@ -307,7 +307,8 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
             )
 
             SplitGroupChips(groups, f.groupId, viewModel::toggleGroup)
-            if (transaction.id == 0L && f.people.isNotEmpty()) SplitPayerChips(f.people.map { it.name }, f.payer, viewModel::setPayer)
+            // Somebody else paid: an expense only, as a card purchase is on your own card.
+            if (transaction.id == 0L && transaction.transactionType == TransactionType.EXPENSE && f.people.isNotEmpty()) SplitPayerChips(f.people.map { it.name }, f.payer, viewModel::setPayer)
 
             // Everyone's part: read-only rows when equal, an amount field each when custom.
             if (f.mode == SplitMode.EQUAL) {

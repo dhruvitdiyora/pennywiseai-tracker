@@ -56,17 +56,21 @@ fun addSplitBlocks(viewModel: SplitBillViewModel, total: BigDecimal?, currency: 
     return draft?.let { total == null || !it.fits(total, currency) } ?: false
 }
 
-/** "Split" on the Add screen, for an expense. Opens the split sheet. */
+/**
+ * "Split" on the Add screen, for an expense or a card purchase ([type]). Opens the split sheet.
+ * Only an expense can be one somebody else paid: a card purchase is on your own card.
+ */
 @Composable
-fun AddSplitRow(viewModel: SplitBillViewModel, total: BigDecimal?, currency: String) {
+fun AddSplitRow(viewModel: SplitBillViewModel, total: BigDecimal?, currency: String, type: TransactionType = TransactionType.EXPENSE) {
     val draft by viewModel.draft.collectAsStateWithLifecycle()
-    val pending = remember(total, currency) {
+    LaunchedEffect(type) { if (type != TransactionType.EXPENSE) viewModel.dropDraftPayer() }
+    val pending = remember(total, currency, type) {
         total?.let {
             TransactionEntity(
                 amount = it,
                 merchantName = "",
                 category = "",
-                transactionType = TransactionType.EXPENSE,
+                transactionType = type,
                 dateTime = LocalDateTime.now(),
                 transactionHash = "",
                 currency = currency,

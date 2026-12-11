@@ -138,6 +138,9 @@ class SplitBillViewModel @Inject constructor(
 
     fun clearDraft() { _draft.value = null }
 
+    /** The draft's payer goes: the new transaction became a card purchase, which is on your own card. */
+    fun dropDraftPayer() = _draft.update { d -> d?.takeIf { it.form.payer != null }?.let { SplitDraft(it.form.copy(payer = null)) } ?: d }
+
     val upiId: StateFlow<String?> = preferences.upiId
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
