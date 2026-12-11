@@ -123,7 +123,8 @@ internal fun EditAccountSheet(
     val isValid = bankNameText.isNotBlank() &&
         balanceText.isNotBlank() &&
         balanceText.toDoubleOrNull() != null &&
-        (if (isCreditForm) creditLimitText.isNotBlank() && creditLimitText.toDoubleOrNull() != null else true)
+        // The limit is optional, as it is when adding a card (#1707).
+        (!isCreditForm || creditLimitText.isBlank() || creditLimitText.toDoubleOrNull() != null)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scheme = MaterialTheme.colorScheme
@@ -278,7 +279,7 @@ internal fun EditAccountSheet(
                         },
                         label = stringResource(R.string.manage_accounts_credit_limit),
                         placeholder = stringResource(R.string.manage_accounts_credit_limit_placeholder),
-                        supportingText = stringResource(R.string.manage_accounts_credit_limit_hint),
+                        supportingText = stringResource(R.string.add_account_credit_limit_hint),
                         prefix = { Text(symbol) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         position = ListItemPosition.from(5, fieldCount),
