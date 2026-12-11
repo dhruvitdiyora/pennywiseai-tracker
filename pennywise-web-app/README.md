@@ -54,6 +54,18 @@ are refused.
 
 Licence: AGPL-3.0, like PennyWise.
 
+## People and split groups
+
+**People** lists everyone you have loans with: what each owes you or you owe them, one line per
+currency (amounts in different currencies are never added). A person's page shows their loans, their
+shares of bills you split, and bills they paid for you; **Settle up** closes every open loan with them,
+as the phone's Settle up does, and the phone gets it on its next sync. **Split groups** shows each
+people group, who owes whom in it and its bills. Creating or editing splits stays on the phone. A
+transaction's page links to its split and shows money back.
+
+Totals count money back as the phone does: a purchase that was paid back counts net in its own month,
+and the part of the incoming payment that paid it back isn't income. A split bill counts only your part.
+
 ## Phones (two-way sync)
 
 On **Settings → Phones** a user pairs a phone: the page shows an 8-character code (10 minutes, once)

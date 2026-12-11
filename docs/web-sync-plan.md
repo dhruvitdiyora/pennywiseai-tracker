@@ -133,3 +133,15 @@ dark and 1440 px light.
 - Permission to start the `Api26_Migration` emulator for the migration check (phase 3).
 - Pairing on the phone happens on the user's Pixel (phase 5): I can do it only if phone driving beyond
   view-only is allowed for that step.
+
+## Stage 3: split in web sync (2026-12-11)
+
+Branch `feature/web-split` (from `feature/split-77`, not pushed):
+- **Phone:** the four split tables (`people_groups`, `people_group_members`, `people_group_bills`,
+  `borrowed_bills`) sync like the rest; their triggers come from `forkSync` in the 76→77 step (35 tables,
+  140 triggers). `SCHEMA_VERSION` stays 77.
+- **Server:** allow-list, keys and import seeding for them. Settle up from the site writes the loan rows the
+  phone's `LoanDao.settleLoans` writes (`SyncWebSettleTest` checks the phone lands where its own settle would).
+- **Site:** People, a person's page with Settle up, Split groups and a group's page; a transaction links to its split.
+- **Totals:** money back counts net (`refundedTotal` / `refundLinkedTotal`, migration 0004); split shares were
+  already left out. Golden fixtures regenerated from the app (`WebGoldenExportTest` now lives on this branch).
