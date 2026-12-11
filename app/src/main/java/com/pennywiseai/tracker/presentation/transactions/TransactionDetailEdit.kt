@@ -303,7 +303,9 @@ internal fun TxnDetailEditForm(
                 }
             }
 
-            if (isIncome) {
+            // A linked payment (#1745) already comes off its purchase: no budget impact of its own.
+            val hasMoneyBack by viewModel.hasMoneyBack.collectAsStateWithLifecycle()
+            if (isIncome && !hasMoneyBack) {
                 TxnEditBudgetImpact(viewModel = viewModel)
             }
         }
@@ -430,14 +432,27 @@ private fun TxnEditAmount(
     val refusals by viewModel.amountRefusals.collectAsStateWithLifecycle()
     val amountInView = remember { BringIntoViewRequester() }
     LaunchedEffect(refusals) { if (refusals > 0) amountInView.bringIntoView() }
-    Box(modifier = Modifier.bringIntoViewRequester(amountInView)) {
+    val accounts by viewModel.availableAccounts.collectAsStateWithLifecycle()
+    val rowCurrency = transaction.currency.ifEmpty { primaryCurrency }
+    // #1626: a manual account's balance counts only rows in its own currency, so say so.
+    val accountCurrency = accounts.matchFor(transaction.accountNumber, transaction.bankName)
+        ?.manualCurrency?.takeIf { it != rowCurrency }
+    Column(modifier = Modifier.bringIntoViewRequester(amountInView)) {
         TxnEditAmountField(
             transactionId = transaction.id,
             initialAmount = transaction.amount,
-            currency = transaction.currency.ifEmpty { primaryCurrency },
+            currency = rowCurrency,
             onAmountTextChange = { viewModel.updateAmount(it) },
             onCurrencyChange = { viewModel.updateCurrency(it) }
         )
+        if (accountCurrency != null) {
+            Text(
+                text = stringResource(R.string.txn_detail_currency_not_in_balance, rowCurrency, accountCurrency),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
+            )
+        }
     }
 }
 
