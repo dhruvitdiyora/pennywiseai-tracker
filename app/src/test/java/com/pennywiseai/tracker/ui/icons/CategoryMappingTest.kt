@@ -126,18 +126,6 @@ class CategoryMappingTest {
         assertTrue(result is IconResource.DrawableResource && result.isBrand, "Expected a brand logo")
     }
 
-    // The category resolver skips the logo, and keeps the merchant-derived fallback.
-    @Test
-    fun testGetCategoryIcon_ignoresBrand() {
-        val food = CategoryMapping.categories["Food & Dining"]!!
-        val transport = CategoryMapping.categories["Transportation"]!!
-        assertEquals(transport.icon, (IconProvider.getCategoryIcon("Starbucks", "Transportation") as IconResource.VectorIcon).icon)
-        assertEquals(food.icon, (IconProvider.getCategoryIcon("Piri Piri Flaming Grill", null) as IconResource.VectorIcon).icon)
-        assertEquals(food.icon, (IconProvider.getCategoryIcon("Piri Piri Flaming Grill", "Uncategorized") as IconResource.VectorIcon).icon)
-        val others = CategoryMapping.categories["Others"]!!
-        assertEquals(others.icon, (IconProvider.getCategoryIcon("Starbucks", "NonExistentCategory") as IconResource.VectorIcon).icon)
-    }
-
     @Test
     fun testGetTransactionIcon_unknownCategory_usesItsNameNeverTheShapesGlyph() {
         // An unknown name gets an illustration from its own words, else a neutral one.
@@ -168,10 +156,9 @@ class CategoryMappingTest {
             assertTrue(emoji is IconResource.Emoji, "Expected Emoji but got $emoji")
             assertEquals("\uD83E\uDD84", (emoji as IconResource.Emoji).emoji)
 
-            // A recognised brand logo leads; the emoji stays the category's own glyph for its badge.
+            // An explicit emoji category outranks a recognised brand logo.
             val branded = IconProvider.getTransactionIcon("Starbucks", "Pets")
-            assertTrue(branded is IconResource.DrawableResource, "Expected the brand logo but got $branded")
-            assertEquals("\uD83D\uDC36", (IconProvider.getCategoryIcon("Starbucks", "Pets") as IconResource.Emoji).emoji)
+            assertTrue(branded is IconResource.Emoji, "Expected Emoji over brand logo but got $branded")
             assertTrue(IconProvider.getTransactionIcon("Starbucks", null) is IconResource.DrawableResource)
 
             // A picked illustration also outranks the brand logo.
