@@ -73,6 +73,7 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.pennyWiseSwitchColors
 import com.pennywiseai.tracker.ui.components.pennyWiseWideButtonColors
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
@@ -552,7 +553,7 @@ fun TaughtTemplatesSheet(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(checked = sender.autoAdd, onCheckedChange = null)
+                            Switch(checked = sender.autoAdd, onCheckedChange = null, colors = pennyWiseSwitchColors())
                         }
                     }
                     itemsIndexed(group, key = { _, template -> template.id }) { index, template ->
