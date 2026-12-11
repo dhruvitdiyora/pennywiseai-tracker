@@ -1056,9 +1056,11 @@ object PennyWiseMigrations {
     }
 
     /**
-     * People groups to split bills with, and bills somebody else paid. New tables
-     * only, safe to run twice. Part of 74→75 on this branch only: a real install
-     * already on 75 lacks them, so this moves to its own 75→76 step before it ships.
+     * People groups to split bills with, and bills somebody else paid: new tables only,
+     * CREATE … IF NOT EXISTS, safe to run twice, valid on SQLite 3.18. Part of the fork
+     * step (76→77, through [forkSchema]); a fresh install gets the tables from the entities.
+     * The split branch's demo build folded these into its own 75, so a database at 75 may
+     * already have them: upstream's 75→76 leaves them alone and this step keeps their rows.
      */
     internal suspend fun forkSplitGroups(db: SQLiteConnection) {
         db.execSQL(
