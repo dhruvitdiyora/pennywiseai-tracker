@@ -185,11 +185,17 @@ interface TransactionGroupDao {
         touchGroup(groupId, now)
     }
 
-    /** Of [ids], the rows still in [groupId] that can become reimbursable: live spending with no reimbursement state. */
+    /**
+     * Of [ids], the rows still in [groupId] that can become reimbursable: live spending with no
+     * reimbursement state, not split, without money back and not paid by somebody else (one
+     * model per bill, as [com.pennywiseai.tracker.data.database.entity.canMarkReimbursable] and the detail menu have it).
+     */
     @Query("""
         SELECT id FROM transactions
         WHERE group_id = :groupId AND id IN (:ids) AND is_deleted = 0
         AND reimbursement_status IS NULL AND transaction_type IN ('EXPENSE', 'CREDIT')
+        AND lent_shares_total IS NULL AND refunded_total IS NULL
+        AND id NOT IN (SELECT transaction_id FROM borrowed_bills)
     """)
     suspend fun getMarkableForReimbursement(groupId: Long, ids: List<Long>): List<Long>
 

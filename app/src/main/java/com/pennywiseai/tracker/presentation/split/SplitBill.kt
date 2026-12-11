@@ -93,10 +93,14 @@ import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
-/** Can [txn] be split? Expenses and card purchases, and not one already marked as a loan. */
+/**
+ * Can [txn] be split? Expenses and card purchases, and not one already marked as a loan.
+ * A reimbursable bill or one with money back comes back whole, so it isn't shared out as
+ * loans as well ([splitBlock] says why).
+ */
 fun canSplit(txn: TransactionEntity): Boolean =
-    // A reimbursable expense comes back whole; it isn't shared out as loans as well.
-    SplitRules.isBill(txn.transactionType) && txn.loanId == null && txn.reimbursementStatus == null
+    SplitRules.isBill(txn.transactionType) && txn.loanId == null && txn.reimbursementStatus == null &&
+        txn.refundedTotal == null
 
 /**
  * What to ask [person] for: their share, but never more than their loan still

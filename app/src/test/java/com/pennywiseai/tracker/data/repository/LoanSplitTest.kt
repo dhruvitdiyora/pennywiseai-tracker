@@ -323,6 +323,22 @@ class LoanSplitTest {
     }
 
     @Test
+    fun `one model per bill - a reimbursable bill or one with money back isn't split or owed`() = runBlocking {
+        txn(1, "1000").let { txns[1] = it.copy(reimbursementStatus = com.pennywiseai.tracker.data.database.entity.ReimbursementStatus.PENDING) }
+        txn(2, "1000", TransactionType.CREDIT)
+        val links = database.refundLinkDao()
+        coEvery { links.hasLiveLinks(2) } returns true
+        assertTrue(runCatching { repo.saveSplit(1, listOf(SplitShare("Alex", d("10")))) }.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(runCatching { repo.saveSplit(2, listOf(SplitShare("Alex", d("10")))) }.exceptionOrNull() is IllegalStateException)
+        txn(3, "300")
+        coEvery { links.hasLiveLinks(3) } returns true
+        assertTrue(runCatching { repo.saveBorrowedBill(3, "Alex", d("900")) }.exceptionOrNull() is IllegalStateException)
+        assertTrue(runCatching { repo.saveBorrowedBill(1, "Alex", d("900")) }.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(loans.isEmpty())
+        assertTrue(shares.isEmpty())
+    }
+
+    @Test
     fun `only a valid split of an expense not marked as a loan saves`() = runBlocking {
         txn(1, "1000", TransactionType.INCOME)
         txn(2, "1000", loanId = 99)

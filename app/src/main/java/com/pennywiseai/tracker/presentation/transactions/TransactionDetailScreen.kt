@@ -336,6 +336,9 @@ fun TransactionDetailScreen(
                             onMarkReimbursable = transaction?.takeIf { canMarkReimbursable(it) && borrowedBill == null }?.let {
                                 { reimbursementViewModel.markPending() }
                             },
+                            // One model per bill: say what's in the way instead of leaving the action out.
+                            splitBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.splitBlock(it, borrowedBill != null) },
+                            reimburseBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.reimburseBlock(it, borrowedBill != null) },
                             related = { dismiss ->
                                 transaction?.let { txn ->
                                     val merchant = txn.merchantName.takeIf { it.isNotBlank() }
@@ -718,6 +721,8 @@ private fun TransactionOverflowMenu(
     @androidx.annotation.StringRes splitLabel: Int?,
     onSplit: () -> Unit,
     onMarkReimbursable: (() -> Unit)?,
+    splitBlocked: com.pennywiseai.tracker.presentation.split.BillBlock?,
+    reimburseBlocked: com.pennywiseai.tracker.presentation.split.BillBlock?,
     related: @Composable (dismiss: () -> Unit) -> Unit,
     onDuplicate: () -> Unit,
     onReportIssue: () -> Unit,
@@ -760,6 +765,10 @@ private fun TransactionOverflowMenu(
                         onSplit()
                     }
                 )
+            } else if (splitBlocked != null) {
+                com.pennywiseai.tracker.presentation.split.BlockedMenuItem(
+                    stringResource(R.string.split_menu_split), Iconax.Split, splitBlocked.splitReason
+                )
             }
             if (onMarkReimbursable != null) {
                 DropdownMenuItem(
@@ -769,6 +778,10 @@ private fun TransactionOverflowMenu(
                         expanded = false
                         onMarkReimbursable()
                     }
+                )
+            } else if (reimburseBlocked != null) {
+                com.pennywiseai.tracker.presentation.split.BlockedMenuItem(
+                    stringResource(R.string.reimburse_menu_mark), Iconax.ReceiptItem, reimburseBlocked.reimburseReason
                 )
             }
             DropdownMenuItem(

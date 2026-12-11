@@ -101,4 +101,12 @@
     <string name="payback_message">%1$s came in from %2$s, and %3$s is still owed. If this is the pay back, it won\'t count as income.</string>
     <string name="payback_confirm">Yes, pay back</string>
     <string name="payback_dismiss">No</string>
+
+    <!-- One model per bill: why split or reimbursable is unavailable -->
+    <string name="bill_block_split_reimbursable">Marked reimbursable: it comes back whole. Clear that to split it.</string>
+    <string name="bill_block_split_money_back">Money back is linked to it. Unlink that to split it.</string>
+    <string name="bill_block_split_paid_by_other">Somebody else paid this bill. You owe them your part.</string>
+    <string name="bill_block_reimburse_split">Split with people: their shares come back as loan repayments.</string>
+    <string name="bill_block_reimburse_money_back">Money back is already linked to it.</string>
+    <string name="bill_block_reimburse_paid_by_other">Somebody else paid this bill. You owe them your part.</string>
 </resources>

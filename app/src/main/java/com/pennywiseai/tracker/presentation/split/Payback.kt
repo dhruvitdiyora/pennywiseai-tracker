@@ -51,7 +51,10 @@ class PaybackViewModel @Inject constructor(
         val received = lent.map { it.currency }.distinct().map { loans.getRecentUnlinkedRepayments(LoanDirection.LENT, it) }
         combine(combine(received) { it.toList().flatten() }, dismissed) { money, no ->
             val shares = lent.associate { loan -> loan.id to loans.shareAmounts(loan.id) }
-            money.filter { it.id.toString() !in no }.mapNotNull { PaybackMatcher.match(it, lent, shares) }
+            money.filter { it.id.toString() !in no }
+                // Linked as money back (#1745), even to a row in the trash: not a loan's pay back.
+                .filterNot { loans.hasMoneyBack(it.id) }
+                .mapNotNull { PaybackMatcher.match(it, lent, shares) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 

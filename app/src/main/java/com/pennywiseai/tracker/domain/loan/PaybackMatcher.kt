@@ -29,6 +29,8 @@ object PaybackMatcher {
         sharesByLoan: Map<Long, List<BigDecimal>>,
     ): PaybackMatch? {
         if (transaction.transactionType != TransactionType.INCOME || transaction.loanId != null || transaction.isDeleted) return null
+        // Money back (#1745) already says what this paid for: a refund link, not a loan repayment.
+        if (transaction.refundLinkedTotal != null) return null
         val words = words("${transaction.merchantName} ${transaction.description.orEmpty()}")
         val fits = loans.filter { loan ->
             loan.direction == LoanDirection.LENT &&

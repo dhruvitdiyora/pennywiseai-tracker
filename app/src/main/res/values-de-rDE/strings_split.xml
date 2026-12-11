@@ -93,4 +93,12 @@
     <string name="payback_message">%1$s kam von %2$s, und %3$s sind noch offen. Wenn das die Rückzahlung ist, zählt sie nicht als Einnahme.</string>
     <string name="payback_confirm">Ja, Rückzahlung</string>
     <string name="payback_dismiss">Nein</string>
+
+    <!-- One model per bill: why split or reimbursable is unavailable -->
+    <string name="bill_block_split_reimbursable">Als erstattungsfähig markiert: kommt ganz zurück. Entferne das, um sie aufzuteilen.</string>
+    <string name="bill_block_split_money_back">Eine Rückzahlung ist verknüpft. Löse sie, um aufzuteilen.</string>
+    <string name="bill_block_split_paid_by_other">Jemand anderes hat diese Rechnung bezahlt. Du schuldest deinen Anteil.</string>
+    <string name="bill_block_reimburse_split">Mit Personen aufgeteilt: ihre Anteile kommen als Kreditrückzahlungen zurück.</string>
+    <string name="bill_block_reimburse_money_back">Eine Rückzahlung ist bereits verknüpft.</string>
+    <string name="bill_block_reimburse_paid_by_other">Jemand anderes hat diese Rechnung bezahlt. Du schuldest deinen Anteil.</string>
 </resources>

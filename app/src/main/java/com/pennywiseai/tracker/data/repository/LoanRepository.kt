@@ -678,6 +678,9 @@ class LoanRepository @Inject constructor(
 
     suspend fun shareAmounts(loanId: Long): List<BigDecimal> = loanDao.getSharesForLoan(loanId).map { it.amount }
 
+    /** Whether [transactionId] has money back linked (#1745), to any row, deleted ones included. */
+    suspend fun hasMoneyBack(transactionId: Long): Boolean = database.refundLinkDao().hasLinks(transactionId)
+
     /** Each person's share of [transactionId], with their loan (null if it's gone). */
     fun observeSplit(transactionId: Long): Flow<List<SplitPerson>> = combine(
         loanDao.observeSharesForTransaction(transactionId),
@@ -703,6 +706,8 @@ class LoanRepository @Inject constructor(
             require(txn.loanId == null) { "Unmark the loan before splitting" }
             requireNoMoneyBack(transactionId)
             require(!loanDao.hasBorrowedBill(transactionId)) { "Somebody else paid this bill" }
+            // One model per bill: a reimbursable one comes back whole, not as loan shares.
+            require(txn.reimbursementStatus == null) { "A reimbursable bill can't be split" }
             val error = SplitRules.validate(txn.amount, shares)
             require(error == null) { "Invalid split: $error" }
         }
@@ -767,6 +772,9 @@ class LoanRepository @Inject constructor(
         require(txn.transactionType == TransactionType.EXPENSE && txn.loanId == null) { "Only an unlinked expense can be owed" }
         require(loanDao.getSharesForTransaction(transactionId).isEmpty()) { "This bill is split" }
         require(!loanDao.hasBorrowedBill(transactionId)) { "Already recorded" }
+        // One model per bill: what you owe the payer isn't also money back or reimbursable.
+        requireNoMoneyBack(transactionId)
+        require(txn.reimbursementStatus == null) { "A reimbursable bill can't be owed" }
         val person = resolvePerson(payerName, null)
         val currency = normalizeCurrency(txn.currency)
         val existing = loanDao.getActiveLoanByPersonIdAndDirectionAndCurrency(person.id, LoanDirection.BORROWED.name, currency)

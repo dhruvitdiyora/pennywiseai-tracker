@@ -14,6 +14,9 @@ import com.pennywiseai.tracker.presentation.split.SplitDraft
 import com.pennywiseai.tracker.presentation.split.SplitForm
 import com.pennywiseai.tracker.presentation.split.SplitMode
 import com.pennywiseai.tracker.presentation.split.canSplit
+import com.pennywiseai.tracker.presentation.split.BillBlock
+import com.pennywiseai.tracker.presentation.split.reimburseBlock
+import com.pennywiseai.tracker.presentation.split.splitBlock
 import com.pennywiseai.tracker.presentation.split.withPerson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,6 +139,42 @@ class SplitGroupsTest {
         assertTrue(snapshot.peopleGroupMembers.isEmpty())
         assertTrue(snapshot.peopleGroupBills.isEmpty())
         assertTrue(snapshot.borrowedBills.isEmpty())
+    }
+
+    @Test
+    fun `money back on the incoming side is never offered as a pay back`() {
+        val asha = loan("Asha", "100")
+        assertEquals(asha, PaybackMatcher.match(received("100", "Asha"), listOf(asha), emptyMap())?.loan)
+        assertNull(PaybackMatcher.match(received("100", "Asha").copy(refundLinkedTotal = d("40")), listOf(asha), emptyMap()))
+    }
+
+    @Test
+    fun `one model per bill - split, reimbursable, money back or paid by somebody else`() {
+        val plain = txn("500")
+        val card = txn("500", type = TransactionType.CREDIT)
+        assertTrue(canSplit(card))
+        assertNull(splitBlock(plain, paidByOther = false))
+        // Money back linked: not split, not marked reimbursable, and the menu says why.
+        val withMoneyBack = plain.copy(refundedTotal = d("100"))
+        assertFalse(canSplit(withMoneyBack))
+        assertFalse(canMarkReimbursable(withMoneyBack))
+        assertEquals(BillBlock.MONEY_BACK, splitBlock(withMoneyBack, paidByOther = false))
+        assertEquals(BillBlock.MONEY_BACK, reimburseBlock(withMoneyBack, paidByOther = false))
+        // Reimbursable: the split item explains; the reimbursable item isn't offered again.
+        val pending = card.copy(reimbursementStatus = ReimbursementStatus.PENDING)
+        assertEquals(BillBlock.REIMBURSABLE, splitBlock(pending, paidByOther = false))
+        assertNull(reimburseBlock(pending, paidByOther = false))
+        // Split: "Edit split" stays, reimbursable explains.
+        val split = plain.copy(lentSharesTotal = d("400"))
+        assertTrue(canSplit(split))
+        assertEquals(BillBlock.SPLIT, reimburseBlock(split, paidByOther = false))
+        // Somebody else paid: neither, both explained.
+        assertEquals(BillBlock.PAID_BY_OTHER, splitBlock(plain, paidByOther = true))
+        assertEquals(BillBlock.PAID_BY_OTHER, reimburseBlock(plain, paidByOther = true))
+        // Not a bill at all: nothing offered, nothing to explain.
+        assertNull(splitBlock(txn("500", type = TransactionType.INCOME), paidByOther = false))
+        assertNull(reimburseBlock(txn("500", type = TransactionType.INCOME), paidByOther = false))
+        assertNull(splitBlock(plain.copy(loanId = 3), paidByOther = false))
     }
 
     @Test

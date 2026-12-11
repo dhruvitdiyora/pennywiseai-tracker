@@ -94,4 +94,12 @@
     <string name="payback_message">%1$s entrou de %2$s, e ainda faltam %3$s. Se for o pagamento, não conta como receita.</string>
     <string name="payback_confirm">Sim, pagamento</string>
     <string name="payback_dismiss">Não</string>
+
+    <!-- One model per bill: why split or reimbursable is unavailable -->
+    <string name="bill_block_split_reimbursable">Marcada como reembolsável: volta inteira. Desmarque para dividir.</string>
+    <string name="bill_block_split_money_back">Há um reembolso vinculado. Desvincule para dividir.</string>
+    <string name="bill_block_split_paid_by_other">Outra pessoa pagou esta conta. Você deve a sua parte.</string>
+    <string name="bill_block_reimburse_split">Dividida com pessoas: as partes voltam como pagamentos de empréstimo.</string>
+    <string name="bill_block_reimburse_money_back">Já há um reembolso vinculado.</string>
+    <string name="bill_block_reimburse_paid_by_other">Outra pessoa pagou esta conta. Você deve a sua parte.</string>
 </resources>

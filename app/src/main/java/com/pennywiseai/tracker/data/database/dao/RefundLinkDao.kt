@@ -126,6 +126,10 @@ interface RefundLinkDao {
     @Query("SELECT EXISTS(SELECT 1 FROM goal_contributions WHERE transaction_id = :transactionId)")
     suspend fun isGoalLinked(transactionId: Long): Boolean
 
+    /** Fork: whether somebody else paid [transactionId] (split groups' `borrowed_bills`): you owe them, so no money back. */
+    @Query("SELECT EXISTS(SELECT 1 FROM borrowed_bills WHERE transaction_id = :transactionId)")
+    suspend fun isBorrowedBill(transactionId: Long): Boolean
+
     @Query("SELECT EXISTS(SELECT 1 FROM refund_links WHERE purchase_id = :purchaseId AND refund_id = :refundId)")
     suspend fun isLinked(purchaseId: Long, refundId: Long): Boolean
 
@@ -196,9 +200,12 @@ interface RefundLinkDao {
     @Query("UPDATE transactions SET budget_impact_type = NULL, budget_category = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime') WHERE id = :refundId AND (budget_impact_type IS NOT NULL OR budget_category IS NOT NULL)")
     suspend fun clearBudgetImpact(refundId: Long)
 
-    /** Whether [purchase] may take money back: [MoneyBack.canBePurchase] and not put toward a goal. */
+    /**
+     * Whether [purchase] may take money back: [MoneyBack.canBePurchase], not put toward a goal,
+     * and (fork) not a bill somebody else paid.
+     */
     suspend fun canTakeMoneyBack(purchase: TransactionEntity): Boolean =
-        MoneyBack.canBePurchase(purchase) && !isGoalLinked(purchase.id)
+        MoneyBack.canBePurchase(purchase) && !isGoalLinked(purchase.id) && !isBorrowedBill(purchase.id)
 
     /**
      * Whether [refund] may pay money back: [MoneyBack.canBeRefund] and not put toward a goal.
