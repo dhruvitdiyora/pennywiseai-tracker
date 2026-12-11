@@ -14,12 +14,13 @@ import { importBackup } from "./seed";
 import { seedSyncId } from "./tables";
 import {
   EditError, addCategory, addPlain, addTransaction, conflictCount, conflictList, dismissConflict, editCategory, editTransaction,
-  findRow, javaLocalDateTime, localNow, manualHash, renamedRule, restoreTransaction, trashList, trashTransaction, useConflict,
+  findRow, javaLocalDateTime, localNow, manualHash, renamedRule, restoreTransaction, settlePerson, trashList, trashTransaction, useConflict,
 } from "./web";
 import {
   handleAddCategory, handleAddTransaction, handleDismissConflict, handleEditCategory, handleEditTransaction, handleRestoreTransaction,
-  handleTrashTransaction, handleUseConflict,
+  handleSettlePerson, handleTrashTransaction, handleUseConflict,
 } from "./web-api";
+import { personKey } from "@/core/people";
 
 const A = "user-a", B = "user-b";
 const T0 = 1_796_000_000_000; // 2026-11-30T00:53:20Z
@@ -337,6 +338,52 @@ describe("categories", () => {
     expect(renamedRule({ id: "r", conditions: "[]", actions: JSON.stringify([{ field: "CATEGORY", actionType: "SET", value: "food" }]) }, "Food", "Meals")).toBeNull();
     expect(addPlain("100.00", "50.5")).toBe("150.50");
     expect(addPlain("1", "2")).toBe("3");
+  });
+});
+
+describe("settle up", () => {
+  const loanRow = (db: Db, userId: string, id: number) => syncRow(db, userId, "loans", seedSyncId("loans", String(id)));
+  const keyOf = (id: number) => {
+    const l = goldenRow("loans", id);
+    return personKey(typeof l.personId === "number" ? l.personId : null, l.personName as string);
+  };
+
+  it("settles every open loan with the person as the phone's settleLoans does, and the pages and the phone follow", async () => {
+    const phone = await FakePhone.paired(db, A, "Pixel test");
+    await phone.pullAll(1000, true);
+    const open = golden().database.loans!.filter((l) => personKey(typeof l.personId === "number" ? l.personId : null, l.personName as string) === keyOf(1) && l.status !== "SETTLED");
+    expect(open.length).toBeGreaterThan(0);
+    expect(await settlePerson(db, A, keyOf(1), LOCAL, at())).toEqual({ settled: open.length });
+    for (const l of open) {
+      const row = (await loanRow(db, A, l.id as number))!;
+      // LoanDao.settleLoans: only status, the remainder, settledAt and updatedAt change.
+      expect(row.data).toEqual({ ...l, status: "SETTLED", remainingAmount: "0", settledAt: LOCAL, updatedAt: LOCAL });
+      expect(row).toMatchObject({ deleted: false, deviceId: null, changedAt: T0 });
+    }
+    // The pages' loans follow at once (net worth, forgiven loans).
+    const pages = await db.select().from(s.loans).where(and(eq(s.loans.userId, A), eq(s.loans.sourceId, 1)));
+    expect(pages[0]).toMatchObject({ status: "SETTLED", remainingAmount: "0" });
+    // Nothing else was written: no repayment, no balance row, no loan event.
+    const pulled = (await phone.pullOnce()).body.changes as Change[];
+    expect(pulled.map((c) => c.tbl)).toEqual(open.map(() => "loans"));
+    // Again: nothing is open any more.
+    expect((await err(settlePerson(db, A, keyOf(1), LOCAL, at(1)))).status).toBe(409);
+  });
+
+  it("refuses someone unknown and another user's people", async () => {
+    expect((await err(settlePerson(db, A, "~Nobody Example", LOCAL, at()))).status).toBe(404);
+    expect((await err(settlePerson(db, A, 42, LOCAL, at()))).status).toBe(404);
+    expect((await err(settlePerson(db, B, keyOf(1), LOCAL, at()))).status).toBe(404);
+  });
+
+  it("answers through its route, signed in and with the site's header", async () => {
+    const req = (body: unknown, headers: Record<string, string> = { "x-pennywise": "1" }) =>
+      new Request("http://localhost/api/edits/people/settle", { method: "POST", body: JSON.stringify(body), headers });
+    expect((await handleSettlePerson(req({ key: keyOf(1) }), db, null, at())).status).toBe(401);
+    expect((await handleSettlePerson(req({ key: keyOf(1) }, {}), db, as(A), at())).status).toBe(403);
+    const ok = await handleSettlePerson(req({ key: keyOf(1), localNow: LOCAL }), db, as(A), at());
+    expect(ok.status).toBe(200);
+    expect(((await loanRow(db, A, 1))!.data as { status: string }).status).toBe("SETTLED");
   });
 });
 

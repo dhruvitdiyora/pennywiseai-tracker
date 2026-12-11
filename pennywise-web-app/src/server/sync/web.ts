@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import { D } from "@/core/decimal";
+import { personKey } from "@/core/people";
 import type { Db } from "../db";
 import * as s from "../db/schema";
 import { localDateTimeType } from "../import/parse";
@@ -299,6 +300,33 @@ export async function addTransaction(db: Db, userId: string, input: NewTransacti
     const book = await BalanceBook.load(tx, userId, local);
     await book.added(syncId, data, account ? [account.bankName, account.last4] : null);
     return { changes: [{ tbl: "transactions", syncId, op: "upsert", data }, ...book.changes()], result: { id: webIdOf(syncId) } };
+  });
+}
+
+// ── Loans ────────────────────────────────────────────────────────────────────
+
+/** LoanDao.settleLoans on one loan row: SETTLED with nothing left (BigDecimal.ZERO, "0"), settled and updated now. */
+export const settledLoan = (data: Row, local: string): Row => ({ ...data, status: "SETTLED", remainingAmount: "0", settledAt: local, updatedAt: local });
+
+/**
+ * Settles up with a person as the phone's Settle up does (`LoansViewModel.settleUp` →
+ * `LoanRepository.settleLoans`): every open loan with them is settled, and what is still unpaid is
+ * forgiven. Nothing else is written, as on the phone: no repayment, no balance row, no loan
+ * event; split shares and bills others paid stay. [key] is the person's page key
+ * (`core/people.ts`, `personKey`: their phone id, else "~" and the loans' name).
+ */
+export async function settlePerson(db: Db, userId: string, key: unknown, local: string, now = new Date()) {
+  if (typeof key !== "string" || key.length === 0 || key.length > 300) throw NOT_FOUND();
+  return webWrite(db, userId, now, async (tx) => {
+    const id = (v: unknown) => (typeof v === "number" && Number.isSafeInteger(v) ? v : null);
+    const theirs = (await liveRows(tx, userId, "loans"))
+      .filter((l) => personKey(id(l.data.personId), typeof l.data.personName === "string" ? l.data.personName : "") === key);
+    if (theirs.length === 0) throw NOT_FOUND();
+    // The phone's activeLoans: status ACTIVE (a status it doesn't know reads as ACTIVE too).
+    const open = theirs.filter((l) => l.data.status !== "SETTLED");
+    if (open.length === 0) throw new EditError("Nothing is open with them any more. Reload the page.", 409);
+    const changes: WebChange[] = open.map((l) => ({ tbl: "loans", syncId: l.syncId, op: "upsert", data: settledLoan(l.data, local) }));
+    return { changes, result: { settled: open.length } };
   });
 }
 
