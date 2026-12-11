@@ -30,8 +30,9 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * Web sync's schema step: 75 → 76 keeps the rows and ends with the same sync tables, indices
- * and triggers as a fresh install, and the triggers record every allow-listed table's insert,
+ * Web sync's schema, in the fork's step 76 → 77: from upstream's 76 and from the fork's own old 76
+ * (sync builds, which already had the sync tables) it keeps the rows and ends with the same sync
+ * tables, indices and triggers as a fresh install, and the triggers record every allow-listed table's insert,
  * update and delete in the outbox — and nothing while sync is off or muted.
  */
 @RunWith(AndroidJUnit4::class)
@@ -50,9 +51,9 @@ class SyncSchemaTest {
     fun tearDown() = listOf(MIGRATED, FRESH).forEach { context.deleteDatabase(it) }
 
     @Test
-    fun `75 upgrades to 76 with the same sync schema as a fresh install`() = runBlocking {
-        assertEquals(76, SCHEMA_VERSION)
-        createFrom(File(schemas, "75.json"), MIGRATED) {
+    fun `upstream 76 upgrades to 77 with the same sync schema as a fresh install`() = runBlocking {
+        assertEquals(77, SCHEMA_VERSION)
+        createFrom(File(schemas, "76.json"), MIGRATED) {
             execSQL(
                 "INSERT INTO transactions (id, amount, merchant_name, category, transaction_type, date_time, " +
                     "transaction_hash, is_recurring, created_at, updated_at, currency) VALUES " +
@@ -71,10 +72,44 @@ class SyncSchemaTest {
         val freshSchema = fresh.useWriterConnection { it.usePrepared(SYNC_OBJECTS) { st -> st.rows() } }
         fresh.close()
 
-        assertEquals(76L, version)
-        // 3 tables, 2 indices, 4 triggers on each of the 30 tables.
+        assertEquals(77L, version)
+        // 3 tables, 2 indices, 4 triggers on each of the 31 tables.
         assertEquals(3 + 2 + 4 * SyncTables.ALL.size, freshSchema.size)
         assertEquals(freshSchema, migratedSchema)
+    }
+
+    @Test
+    fun `the fork's old 76 upgrades to 77, keeps its sync state and gains refund links' triggers`() = runBlocking {
+        createFrom(File("src/test/resources/fork-schemas/fork-76.json"), MIGRATED) {
+            // The old 76's own step: sync tables and the triggers of every table it synced.
+            SyncSchema.create(this, SyncTables.ALL.filter { it.name != "refund_links" })
+            execSQL(
+                "INSERT INTO transactions (id, amount, merchant_name, category, transaction_type, date_time, " +
+                    "transaction_hash, is_recurring, created_at, updated_at, currency) VALUES " +
+                    "(1, '250.00', 'Example Shop', 'Shopping', 'EXPENSE', '2026-01-02T10:15:30', 'h1', 0, " +
+                    "'2026-01-02T10:15:30', '2026-01-02T10:15:30', 'INR')",
+            )
+            execSQL("INSERT INTO sync_ids (tbl, local_key, sync_id) VALUES ('transactions', '1', 's-1')")
+            execSQL("INSERT INTO sync_state (name, value) VALUES ('capture', '1')")
+        }
+        val migrated = open(MIGRATED)
+        assertEquals("Example Shop", migrated.transactionDao().getAllTransactions().first().single().merchantName)
+        val migratedSchema = migrated.useWriterConnection { it.usePrepared(SYNC_OBJECTS) { st -> st.rows() } }
+        val kept = migrated.useWriterConnection { t ->
+            t.usePrepared("SELECT (SELECT sync_id FROM sync_ids), (SELECT value FROM sync_state WHERE name = 'capture')") { st ->
+                st.rows().single()
+            }
+        }
+        migrated.close()
+
+        val fresh = open(FRESH, callback = true)
+        fresh.transactionDao().getAllTransactions().first()
+        val freshSchema = fresh.useWriterConnection { it.usePrepared(SYNC_OBJECTS) { st -> st.rows() } }
+        fresh.close()
+
+        assertEquals(listOf("s-1", "1"), kept)
+        assertEquals(freshSchema, migratedSchema)
+        assertTrue(migratedSchema.any { it[1] == "sync_refund_links_ai" })
     }
 
     @Test

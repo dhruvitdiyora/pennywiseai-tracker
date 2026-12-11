@@ -8,6 +8,7 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
+import com.pennywiseai.tracker.data.sync.SyncTables
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -24,10 +25,10 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * The fork's 72 and 73 share their numbers with upstream's, so every way in is opened here by
- * the real database with the real migrations: Room checks the migrated tables against the
+ * The fork's 72, 73, 75 and 76 share their numbers with upstream's, so every way in is opened here
+ * by the real database with the real migrations: Room checks the migrated tables against the
  * entities, and the stored identity hash is compared with the exported schema's. Fixtures in
- * `fork-schemas` are the fork's old 72 and 73, kept for this test only.
+ * `fork-schemas` are the fork's old 72, 73, 75 and 76, kept for this test only. The rows are made up.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
@@ -87,6 +88,27 @@ class ForkUpgradeTest {
     )
 
     @Test
+    fun `upstream 75 upgrades and keeps a trip with its exclusion`() = upgrades(
+        File(schemas, "75.json"),
+        seed = {
+            execSQL("UPDATE transactions SET reimbursement_status = 'PENDING', reimbursed_by_id = 2 WHERE id = 1")
+            execSQL(
+                "UPDATE transaction_groups SET trip_start = '2026-01-01T00:00:00', trip_end = '2026-01-09T00:00:00'",
+            )
+            execSQL("INSERT INTO trip_exclusions (group_id, transaction_hash) VALUES (1, 'h2')")
+        },
+        reimbursement = ReimbursementStatus.PENDING to 2L,
+        trip = true,
+    )
+
+    @Test
+    fun `upstream 76 upgrades and keeps a refund link`() = upgrades(
+        File(schemas, "76.json"),
+        seed = { seedRefundLink() },
+        refundLink = true,
+    )
+
+    @Test
     fun `fork 72 upgrades`() = upgrades(
         File(forkSchemas, "fork-72.json"),
         seed = { seedFork72() },
@@ -99,6 +121,31 @@ class ForkUpgradeTest {
         seed = {
             seedFork72()
             execSQL("UPDATE account_balances SET is_hidden = 1, account_group = 'Savings' WHERE id = 1")
+        },
+        fork72 = true,
+        hidden = true,
+    )
+
+    @Test
+    fun `fork 75 (the real phone's) upgrades, keeps the fork rows and gains upstream 75 and 76`() = upgrades(
+        File(forkSchemas, "fork-75.json"),
+        seed = {
+            seedFork72()
+            execSQL("UPDATE transactions SET reimbursement_status = 'PENDING', reimbursed_by_id = 2 WHERE id = 1")
+            execSQL("UPDATE account_balances SET is_hidden = 1, account_group = 'Savings' WHERE id = 1")
+        },
+        reimbursement = ReimbursementStatus.PENDING to 2L,
+        fork72 = true,
+        hidden = true,
+    )
+
+    @Test
+    fun `fork 76 (sync builds) upgrades, keeps the fork rows and gains upstream 75 and 76`() = upgrades(
+        File(forkSchemas, "fork-76.json"),
+        seed = {
+            seedFork72()
+            execSQL("UPDATE account_balances SET is_hidden = 1, account_group = 'Savings' WHERE id = 1")
+            execSQL("INSERT INTO sync_ids (tbl, local_key, sync_id) VALUES ('transactions', '1', 's-1')")
         },
         fork72 = true,
         hidden = true,
@@ -119,6 +166,7 @@ class ForkUpgradeTest {
         fork72: Boolean = false,
         hidden: Boolean = false,
         trip: Boolean = false,
+        refundLink: Boolean = false,
     ) = runBlocking {
         create(schema) {
             execSQL(
@@ -166,6 +214,24 @@ class ForkUpgradeTest {
                 "SELECT l.person_name, l.person_id, (SELECT COUNT(*) FROM people) FROM loans l",
             ))
             if (fork72) assertEquals(listOf("u-1"), db.row("SELECT uid FROM loan_events"))
+            assertEquals(
+                if (refundLink) listOf("1", "2", "40.00", "40.00", "40.00") else listOf(null, null, null, null, null),
+                db.row(
+                    "SELECT MAX(l.purchase_id), MAX(l.refund_id), MAX(l.amount), " +
+                        "(SELECT refunded_total FROM transactions WHERE id = 1), " +
+                        "(SELECT refund_linked_total FROM transactions WHERE id = 2) FROM refund_links l",
+                ),
+            )
+            // Upstream 74→75's index, which a fork 75 or 76 never had (also in the structure check below).
+            assertEquals(listOf("index_transactions_date_time"), db.row(
+                "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'index_transactions_date_time'",
+            ))
+            // Web sync's outbox triggers on every synced table, refund links included.
+            assertEquals(
+                listOf("${4 * SyncTables.ALL.size}"),
+                db.row("SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_%'"),
+            )
+            if (schema.name == "fork-76.json") assertEquals(listOf("s-1"), db.row("SELECT sync_id FROM sync_ids"))
             val migrated = db.structure()
             create(File(schemas, "$SCHEMA_VERSION.json"), EXPORTED) {
                 val exported = structure()
@@ -176,6 +242,15 @@ class ForkUpgradeTest {
             db.close()
         }
         assertIdentity()
+    }
+
+    private fun SQLiteConnection.seedRefundLink() {
+        execSQL("UPDATE transactions SET refunded_total = '40.00' WHERE id = 1")
+        execSQL("UPDATE transactions SET refund_linked_total = '40.00' WHERE id = 2")
+        execSQL(
+            "INSERT INTO refund_links (id, purchase_id, refund_id, amount, created_at) " +
+                "VALUES (1, 1, 2, '40.00', '2026-01-04T10:00:00')",
+        )
     }
 
     private fun SQLiteConnection.seedFork72() {
