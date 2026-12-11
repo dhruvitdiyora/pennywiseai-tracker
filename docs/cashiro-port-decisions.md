@@ -1907,3 +1907,17 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Settings:** Learned categories and cash withdrawals rows; Join Discord and Rate under Help only.
 - **Left out:** Pro gates and billing, owl reactions, upstream's icon library picker, its donut and bar-chart rewrites (ours select instead), upstream look changes noted in the merge log.
 
+
+## Upstream merge, 2026-12-11 (upstream/main 869ff2df, 85 commits)
+
+Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
+
+- **Database:** upstream's 74→75 (`date_time` index) and 75→76 (refund links, #1745) as upstream wrote them, then one guarded fork step 76→77 (`healForkUpstream75And76`, `forkSchema`, `forkSync`). A fork 75 or 76 heals through it; see `docs/database-migrations.md`.
+- **Money back (#1745):** taken as upstream built it: `RefundLinkEntity`/`RefundLinkDao`, the "What paid it back?" sheet, the purchase and payment rows in the receipt, the struck-through amount with "after refunds" in lists. Icons and the sheet are ours (icon tiles, rounded icons, `PennyWiseBottomSheet`). Backups carry `refund_links`; web sync syncs it (stored only on the site, whose figures don't take money back off yet).
+- **Insights (#1733):** the income-and-spending chart sits under our cycle summary, in a glass card titled inside. Its helpers from upstream's bar chart rewrite (left out earlier) are in `analytics/ChartSupport.kt`; labels use our one-unit `chartFormatter`.
+- **Transactions:** an account's Transfer tile splits into Transfer in / Transfer out (#1640), as two of our tiles. A new search scrolls to the top; the keyboard opens once per visit (#1685).
+- **Accounts:** Wallet type (#1698) with our Iconax wallet icon; a card's limit is optional in our edit sheet (#1707).
+- **Quick add:** our full-sheet `QuickAddActivity` fills the category from rules (#1715), never over one the user picked.
+- **Rules:** saving a new rule offers to apply it to past transactions (#1645) on our Rules screen.
+- **Unrecognized SMS:** automatic adding for taught senders (#1650): the offer card and the per-sender switch, on our rows.
+- **Left out:** the category badge on merchant logos (#1611) — it builds on upstream's icon library, which this fork doesn't use (our illustrated icons and emoji lead instead); #1703 (our Home account rows already name the type).

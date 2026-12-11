@@ -88,13 +88,14 @@ ANDROID_SERIAL=emulator-5562 ./gradlew :app:connectedStandardDebugAndroidTest -P
 
 ## Fork: versions above upstream
 
-This fork's schema sits above upstream's: upstream is 74 here, the fork is 76.
+This fork's schema sits one version above upstream's: upstream is 76 here, the fork is 77.
 
 | From | Step |
 |---|---|
 | 71→72, 72→73, 73→74 | upstream's, with upstream's exported 72/73/74.json |
-| 74→75 | `forkSchema`: `forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions` |
-| 75→76 | `forkSync`: web sync's `sync_ids` / `sync_outbox` / `sync_state` and the outbox triggers (`data/sync/SyncSchema.kt`); a fresh install runs it from the create callback |
+| 74→75 | upstream's auto-migration (the `transactions.date_time` index) |
+| 75→76 | upstream's `MIGRATION_75_76` (refund links, #1745), guarded column by column |
+| 76→77 | the fork: `healForkUpstream75And76`, then `forkSchema` (`forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions`) and `forkSync` (web sync's `sync_ids` / `sync_outbox` / `sync_state` and the outbox triggers, `data/sync/SyncSchema.kt`); a fresh install runs `forkSync` from the create callback |
 
 The fork's old 72 and 73 used the same numbers as upstream's for other tables, so a
 database at 72 or 73 may be either. `MIGRATION_73_74` runs `healForkUpstreamSteps`
@@ -102,19 +103,29 @@ before upstream's body: it adds what a fork database lacks (reimbursement column
 trip columns, `trip_exclusions` and its indices), each step guarded. A fork 72 arrives
 there through upstream's 72→73 auto-migration; a fork 73 arrives directly. Upstream's
 73→74 body then rebases manual openings with the same balance sum the fork uses, so
-shown balances don't move. 74→75 is guarded throughout (`IF NOT EXISTS`, `hasColumn`),
-so a fork 73 that already holds the fork tables takes it safely.
+shown balances don't move.
 
-The split branch also wants 76: whichever of the two merges second moves its step to
-77, keeping its helper unchanged. `SyncSchemaTest` checks 75→76 against a fresh install
-(tables, indices and all 120 triggers, byte for byte).
+The same happened again at 75 and 76 (December 2026 merge): the fork's 75 was its
+schema step and its 76 web sync, upstream's 75 the `date_time` index and its 76 refund
+links. So a database at 75 or 76 may be either:
 
-`ForkUpgradeTest` opens upstream 71, 72, 73 and 74, fork 72 and 73 and a fresh install
-with the real migrations, checks the rows are kept, and compares the result with
-`75.json` and its identity hash. The old fork schemas are test fixtures only, in
-`app/src/test/resources/fork-schemas`. Version 75 is not frozen until a real install
-takes it; at the next collision (upstream reaches 75), heal again and move the fork
-step up one.
+- **Fork 75** (the real app): Room runs upstream's 75→76, which is guarded (`hasColumn`,
+  `IF NOT EXISTS`) and so safe on it, then 76→77, whose `healForkUpstream75And76`
+  adds the missing `date_time` index. The fork tables are already there; `forkSchema`
+  runs again harmlessly, and `forkSync` adds web sync.
+- **Fork 76** (sync test builds only): Room runs 76→77 straight away; the heal adds the
+  index and upstream's refund links (its body again), and `forkSync` adds the triggers
+  of tables new to sync (`refund_links`).
+- **Upstream 74/75/76**: upstream's steps, then 76→77 adds the whole fork schema.
+
+`SyncSchemaTest` checks upstream 76→77 and fork 76→77 against a fresh install (tables,
+indices and all 124 triggers, byte for byte). `ForkUpgradeTest` opens upstream 71–76, fork
+72, 73, 75 and 76 and a fresh install with the real migrations, checks the rows are kept
+(a refund link, fork people, loan events, account options, a sync id), and compares the
+result with `77.json` and its identity hash. The old fork schemas are test fixtures
+only, in `app/src/test/resources/fork-schemas`. Version 77 is not frozen until a real
+install takes it; at the next collision (upstream reaches 77), heal again and move the
+fork step up one. The split branch's tables join this 76→77 step when it lands.
 
 New fork tables and columns are added to the newest fork step as another
 `fork…()` helper instead of a new version, for as long as no real install has
