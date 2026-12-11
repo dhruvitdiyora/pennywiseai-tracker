@@ -31,7 +31,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const db = await getDb();
   const [methods, devices, conflicts] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id), conflictCount(db, user.id)]);
-  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: day(d.createdAt), lastSeen: d.lastSeenAt ? when(d.lastSeenAt) : null }));
+  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: day(d.createdAt), lastSeen: d.lastSeenAt ? when(d.lastSeenAt) : null, method: d.signInMethod }));
   const google = methods.includes("google");
   return (
     <>

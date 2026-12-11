@@ -8,7 +8,10 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./icons";
 import { Button, Card, CardHead } from "./ui";
 
-export interface PhoneRow { id: string; name: string; paired: string; lastSeen: string | null }
+export interface PhoneRow { id: string; name: string; paired: string; lastSeen: string | null; method: string }
+
+/** How a phone got its token, as the list says it. */
+const HOW: Record<string, string> = { code: "Paired with a code", password: "Signed in with email and password", google: "Signed in with Google" };
 interface Code { code: string; expiresAt: string; url: string }
 
 const message = (e: unknown) => (e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Couldn't reach the server. Try again.");
@@ -84,7 +87,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
         )}
       </CardHead>
       <p className="-mt-2 mb-4 text-sm text-muted">
-        A paired phone sends its changes here and gets the ones made elsewhere. While a phone is paired, backup files can&rsquo;t be imported.
+        A paired phone sends its changes here and gets the ones made elsewhere. In PennyWise on the phone, sign in to this site (email and password, or Google) or use a code from here. While a phone is paired, backup files can&rsquo;t be imported.
       </p>
       {code && !expired ? (
         <div className="mb-4 flex flex-col gap-4 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] p-4 sm:flex-row sm:items-center">
@@ -111,7 +114,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
             <li key={p.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{p.name}</span>
-                <span className="block text-xs text-muted">Paired {p.paired} · {p.lastSeen ? `last seen ${p.lastSeen}` : "not synced yet"}</span>
+                <span className="block text-xs text-muted">{HOW[p.method] ?? HOW.code} {p.paired} · {p.lastSeen ? `last seen ${p.lastSeen}` : "not synced yet"}</span>
               </span>
               <Button type="button" tone="danger" className="min-h-9 px-4 text-sm" onClick={() => { setDialogError(""); setTarget(p); }}>Unpair</Button>
             </li>

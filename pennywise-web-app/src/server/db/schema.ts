@@ -356,6 +356,8 @@ export const syncDevices = pgTable(
     userId: owner(),
     name: text().notNull(),
     tokenHash: text("token_hash").notNull().unique(),
+    /** How the phone got its token: "code" (a pairing code), "password" or "google" (signed in on the phone). */
+    signInMethod: text("sign_in_method").notNull().default("code"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     lastPushRev: bigint("last_push_rev", { mode: "number" }).notNull().default(0),

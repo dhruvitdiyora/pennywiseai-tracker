@@ -252,12 +252,14 @@ export async function status(db: Db, device: Device) {
     if (r.deleted) t.deleted = r.n; else t.live = r.n;
   }
   const [{ n: conflicts }] = (await db.select({ n: count() }).from(s.syncConflicts).where(eq(s.syncConflicts.userId, userId))) as [{ n: number }];
+  const [account] = await db.select({ email: s.user.email, name: s.user.name }).from(s.user).where(eq(s.user.id, userId)).limit(1);
   return {
     rev: await userRev(db, userId),
     device: {
       id: device.id, name: device.name, pairedAt: device.createdAt.toISOString(), lastSeenAt: device.lastSeenAt?.toISOString() ?? null,
-      lastPushRev: device.lastPushRev, lastPullRev: device.lastPullRev,
+      lastPushRev: device.lastPushRev, lastPullRev: device.lastPullRev, signInMethod: device.signInMethod,
     },
+    account: { email: account?.email ?? null, name: account?.name ?? null },
     tables, conflicts,
   };
 }

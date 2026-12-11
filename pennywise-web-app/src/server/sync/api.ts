@@ -11,10 +11,10 @@ import { CursorAhead, DEFAULT_PULL, MAX_CHANGES, MAX_PULL, MAX_PUSH_BYTES, pull,
  * (docs/sync-protocol.md, "Errors"); the site's own routes keep the site's `{ error }` text.
  */
 
-const NO_STORE = { "Cache-Control": "no-store" };
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+export const NO_STORE = { "Cache-Control": "no-store" };
+export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { ...NO_STORE, ...headers } });
-const err = (status: number, error: string, message: string, headers: Record<string, string> = {}) => json({ error, message }, status, headers);
+export const err = (status: number, error: string, message: string, headers: Record<string, string> = {}) => json({ error, message }, status, headers);
 const unauthorized = () => err(401, "unauthorized", "This phone isn't paired any more. Pair it again from the website.", { "WWW-Authenticate": "Bearer" });
 
 /** Counts attempts per key in a sliding window. In memory: one server process. */
@@ -33,6 +33,13 @@ export class RateLimiter {
     this.hits.set(key, recent);
     return { ok: true, retryAfter: 0 };
   }
+  /** Like [hit] without recording anything: whether [key] is over the limit now. */
+  peek(key: string, now = Date.now()): { ok: boolean; retryAfter: number } {
+    const recent = (this.hits.get(key) ?? []).filter((t) => t > now - this.windowMs);
+    return recent.length >= this.max ? { ok: false, retryAfter: Math.ceil((recent[0]! + this.windowMs - now) / 1000) } : { ok: true, retryAfter: 0 };
+  }
+  /** Forgets [key]'s attempts (a right password clears the wrong ones before it). */
+  clear(key: string) { this.hits.delete(key); }
 }
 
 /** Pairing attempts per IP: 10 in 15 minutes. */
@@ -49,11 +56,11 @@ export function clientIp(req: Request): string {
 }
 
 /** The body as text: null past [max], undefined when it isn't UTF-8. */
-async function body(req: Request, max: number): Promise<string | null | undefined> {
+export async function body(req: Request, max: number): Promise<string | null | undefined> {
   try { return await readCapped(req, max); } catch { return undefined; }
 }
 
-const cleanName = (v: unknown) => {
+export const cleanName = (v: unknown) => {
   const name = typeof v === "string" ? v.replaceAll("\0", "").toWellFormed().replace(/\s+/g, " ").trim().slice(0, 60) : "";
   return name || "Phone";
 };

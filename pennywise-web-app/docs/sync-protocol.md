@@ -11,18 +11,19 @@ otherwise. Every answer has `Cache-Control: no-store`.
 
 1. [Model](#model)
 2. [Pairing](#pairing)
-3. [Auth](#auth)
-4. [Push](#push)
-5. [Pull](#pull)
-6. [Status](#status)
-7. [Unpair](#unpair)
-8. [Conflicts](#conflicts)
-9. [Tables](#tables)
-10. [Ids](#ids)
-11. [Edits made on the site](#edits-made-on-the-site)
-12. [Limits](#limits)
-13. [Errors](#errors)
-14. [Worked example](#worked-example)
+3. [Sign in](#sign-in)
+4. [Auth](#auth)
+5. [Push](#push)
+6. [Pull](#pull)
+7. [Status](#status)
+8. [Unpair](#unpair)
+9. [Conflicts](#conflicts)
+10. [Tables](#tables)
+11. [Ids](#ids)
+12. [Edits made on the site](#edits-made-on-the-site)
+13. [Limits](#limits)
+14. [Errors](#errors)
+15. [Worked example](#worked-example)
 
 ## Model
 
@@ -79,9 +80,90 @@ address: `429 rate_limited` with `Retry-After` (seconds). An account with 10 pai
 From then on the token gets `401` on every call. A phone that gets `401` should stop syncing and show "pair again"; pairing again makes a new
 device with a new `deviceId`.
 
+## Sign in
+
+Instead of a code, the phone can sign in to the site with the user's **email and password** or their
+**Google account**, and gets the same device token pairing gives. From then on it syncs like a paired
+phone; [Auth](#auth), [Unpair](#unpair) and the 10-phone limit are the same. Signing in **never makes an
+account**: someone without one signs up on the website with an invite first, exactly as for the site.
+
+### Config
+
+```http
+GET <url>/api/sync/config
+```
+
+No session or token. What the phone shows before anyone signs in:
+
+```json
+{"server": "PennyWise", "version": "0.1.0", "protocol": 1,
+ "signIn": {"password": true, "google": true, "code": true},
+ "google": {"webClientId": "1234-abc.apps.googleusercontent.com"}}
+```
+
+- `google` is `null` (and `signIn.google` false) unless the site has Google sign-in set up
+  (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`).
+- `webClientId` is the site's **Web** OAuth client id. It is public (it is in every Google sign-in
+  link the site makes). The Android app passes it to Credential Manager as `serverClientId`, so the
+  ID token it gets is addressed (`aud`) to the site. No client id is built into the app.
+
+### Email and password
+
+```http
+POST <url>/api/sync/sign-in
+Content-Type: application/json
+
+{"email": "someone@example.test", "password": "…", "deviceName": "Pixel 8"}
+```
+
+- Checked with the site's own password hashing. A wrong password, an unknown email and an account
+  with no password (Google only) all answer the same `401 sign_in_failed`, in about the same time.
+- **Lockout:** 5 wrong passwords for one email within 15 minutes lock that email (any password, from
+  any address) until the oldest of them is 15 minutes old: `429 rate_limited` with `Retry-After`. A
+  right password clears the count.
+- The password is never stored or logged; only the token's sha256 is kept, as for pairing.
+
+### Google
+
+```http
+POST <url>/api/sync/sign-in/google
+Content-Type: application/json
+
+{"idToken": "<Google ID token (a JWT)>", "deviceName": "Pixel 8"}
+```
+
+The server checks the token itself: RS256 signature against Google's published keys
+(`https://www.googleapis.com/oauth2/v3/certs`, cached as long as Google's `Cache-Control` says, and
+fetched again for an unknown key id at most once a minute); `iss` is `accounts.google.com` or
+`https://accounts.google.com`; `aud` is the site's `GOOGLE_CLIENT_ID`; `exp` not passed (60 s of clock
+skew); `email_verified` true. Then it finds the user the way the site's own Google sign-in does:
+
+1. the user this Google account (`sub`) is already linked to; else
+2. the user with the token's email, and Google is linked to them (the site links Google to a
+   password account with the same confirmed address too); else
+3. nobody: `403 needs_invite`. No account is made.
+
+### Answer
+
+Both answer `200`:
+
+```json
+{"deviceId": "4f1d…-…", "token": "pws_<43 characters>", "account": {"email": "someone@example.test", "name": "Someone"}}
+```
+
+Keep the token as for pairing. The site's Settings → Phones lists the phone with how it signed in
+("Signed in with Google", "Signed in with email and password", "Paired with a code"), and Unpair works
+the same. Signing out on the phone is [Unpair](#unpair).
+
+Failures: `400 bad_request`; `401 sign_in_failed` (password); `401 google_token_invalid` (signature,
+issuer, audience, expiry or a malformed token: one answer); `401 google_email_unverified`;
+`403 needs_invite`; `404 google_off` (the site has no Google client); `409 too_many_devices`;
+`429 rate_limited` with `Retry-After` (10 tries per 15 minutes per address, password and Google
+together, or the email's lockout); `503 google_unavailable` (Google's keys couldn't be fetched; retry).
+
 ## Auth
 
-Every `/api/sync/*` call except `pair` needs:
+Every `/api/sync/*` call except `config`, `pair` and `sign-in` needs:
 
 ```http
 Authorization: Bearer pws_<43 characters>
@@ -219,7 +301,8 @@ Authorization: Bearer pws_…
 {
   "rev": 1842,
   "device": {"id": "…", "name": "Pixel 8", "pairedAt": "2026-12-09T08:37:12.000Z", "lastSeenAt": "2026-12-09T14:05:01.000Z",
-             "lastPushRev": 1842, "lastPullRev": 1705},
+             "lastPushRev": 1842, "lastPullRev": 1705, "signInMethod": "google"},
+  "account": {"email": "someone@example.test", "name": "Someone"},
   "tables": {"transactions": {"live": 20412, "deleted": 37}, "preferences": {"live": 1, "deleted": 0}},
   "conflicts": 2
 }
@@ -228,6 +311,8 @@ Authorization: Bearer pws_…
 - `rev`: the user's latest rev. `lastPushRev`: the user's rev after this device's last push.
   `lastPullRev`: the highest `since` this device has pulled from. `lastSeenAt`: the last authenticated
   call (updated at most once a minute).
+- `signInMethod`: `code`, `password` or `google`. `account`: whose data this is, for the phone's Sync
+  screen ("Signed in as …").
 - `tables`: rows on the server per table, for the phone's Sync screen. Tables with no rows are missing.
 - `conflicts`: losing versions kept on the server (last 30 days).
 
@@ -433,6 +518,8 @@ balance rows, so nothing is ever shifted twice.
 | Pull page | `limit` ≤ 1000 rows (default 500), and 8 MiB of row data | page ends early, `hasMore: true` |
 | Pairing body | 4 KiB | `400 bad_request` |
 | Pairing tries | 10 per 15 minutes per address (the last `X-Forwarded-For` entry, as the site's proxy sets it) | `429 rate_limited` |
+| Sign-in tries | 10 per 15 minutes per address (password and Google together); 5 wrong passwords per email per 15 minutes | `429 rate_limited` |
+| Sign-in body | 16 KiB | `400 bad_request` |
 | Working pairing codes | 3 per user, 10 minutes each, one use | the oldest stops working |
 | Paired phones | 10 per user | `409 too_many_devices` |
 | Conflict log | 30 days | deleted |
@@ -450,10 +537,15 @@ messages may change.
 | 400 | `bad_since` / `bad_limit` | Pull parameters aren't whole numbers |
 | 400 | `code_invalid` | Pairing code wrong, used or expired (one answer for all three) |
 | 401 | `unauthorized` | No token, a wrong one, or the phone was unpaired |
-| 409 | `too_many_devices` | 10 phones already paired |
+| 401 | `sign_in_failed` | Email and password don't match an account with a password |
+| 401 | `google_token_invalid` / `google_email_unverified` | Google's ID token didn't check out, or its email isn't confirmed |
+| 403 | `needs_invite` | No account for this Google account; sign up on the website with an invite |
+| 404 | `google_off` | The site has no Google sign-in |
+| 409 | `too_many_devices` | 10 phones already paired or signed in |
 | 409 | `cursor_ahead` | `since` is past the user's latest rev: pull from 0 |
 | 413 | `too_many_changes` / `too_large` | Over the push limits |
-| 429 | `rate_limited` | Too many pairing tries; see `Retry-After` |
+| 429 | `rate_limited` | Too many pairing or sign-in tries, or the email is locked; see `Retry-After` |
+| 503 | `google_unavailable` | Google's keys couldn't be fetched; retry after `Retry-After` |
 | 500 | — | Server error; nothing from that call was kept. Retry later (same `batchId` for a push). |
 
 The site's own routes (signed in, with the `x-pennywise: 1` header): `POST /api/sync/codes` → `{code,

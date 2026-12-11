@@ -47,10 +47,34 @@ export async function createPairCode(db: Db, userId: string, now = new Date()) {
   return { code, expiresAt };
 }
 
-export type PairResult = { ok: true; deviceId: string; token: string; userId: string } | { ok: false; reason: "code" | "too-many-devices" };
+/** How a phone got its device token. */
+export type SignInMethod = "code" | "password" | "google";
+
+export type DeviceResult = { ok: true; deviceId: string; token: string; userId: string } | { ok: false; reason: "too-many-devices" };
+export type PairResult = DeviceResult | { ok: false; reason: "code" };
 
 /** A device token: "pws_" and 32 random bytes. Shown to the phone once; only its sha256 is kept. */
 const newToken = () => `pws_${randomBytes(32).toString("base64url")}`;
+
+/**
+ * Makes a device (and its token) for [userId], unless they already have [MAX_DEVICES]. Every way
+ * a phone gets a token (pairing code, password, Google) ends here, under the user's sync lock.
+ */
+export async function addDevice(tx: Tx, userId: string, name: string, method: SignInMethod, now = new Date()): Promise<DeviceResult> {
+  await lockUserSync(tx, userId);
+  const [{ n }] = (await tx.select({ n: count() }).from(s.syncDevices)
+    .where(and(eq(s.syncDevices.userId, userId), isNull(s.syncDevices.revokedAt)))) as [{ n: number }];
+  if (n >= MAX_DEVICES) return { ok: false, reason: "too-many-devices" };
+  const token = newToken();
+  const deviceId = randomUUID();
+  await tx.insert(s.syncDevices).values({ id: deviceId, userId, name, tokenHash: sha256(token), signInMethod: method, createdAt: now });
+  return { ok: true, deviceId, token, userId };
+}
+
+/** A new device for a user who just signed in on the phone (password or Google). */
+export function signInDevice(db: Db, userId: string, name: string, method: SignInMethod, now = new Date()): Promise<DeviceResult> {
+  return db.transaction((tx) => addDevice(tx, userId, name, method, now));
+}
 
 /**
  * Uses a pairing code up and makes a device for its user. A wrong, used and expired code all
@@ -64,14 +88,7 @@ export async function pairDevice(db: Db, rawCode: unknown, name: string, now = n
       .where(and(eq(s.syncPairCodes.codeHash, sha256(code)), isNull(s.syncPairCodes.usedAt), gt(s.syncPairCodes.expiresAt, now)))
       .returning({ userId: s.syncPairCodes.userId });
     if (!claimed) return { ok: false, reason: "code" } as const;
-    await lockUserSync(tx, claimed.userId);
-    const [{ n }] = (await tx.select({ n: count() }).from(s.syncDevices)
-      .where(and(eq(s.syncDevices.userId, claimed.userId), isNull(s.syncDevices.revokedAt)))) as [{ n: number }];
-    if (n >= MAX_DEVICES) return { ok: false, reason: "too-many-devices" } as const;
-    const token = newToken();
-    const deviceId = randomUUID();
-    await tx.insert(s.syncDevices).values({ id: deviceId, userId: claimed.userId, name, tokenHash: sha256(token), createdAt: now });
-    return { ok: true, deviceId, token, userId: claimed.userId } as const;
+    return addDevice(tx, claimed.userId, name, "code", now);
   });
 }
 
@@ -94,7 +111,7 @@ export async function deviceFromToken(db: Db, header: string | null, now = new D
 
 /** This user's paired phones, oldest first. */
 export function listDevices(db: Db, userId: string) {
-  return db.select({ id: s.syncDevices.id, name: s.syncDevices.name, createdAt: s.syncDevices.createdAt, lastSeenAt: s.syncDevices.lastSeenAt })
+  return db.select({ id: s.syncDevices.id, name: s.syncDevices.name, signInMethod: s.syncDevices.signInMethod, createdAt: s.syncDevices.createdAt, lastSeenAt: s.syncDevices.lastSeenAt })
     .from(s.syncDevices).where(and(eq(s.syncDevices.userId, userId), isNull(s.syncDevices.revokedAt))).orderBy(asc(s.syncDevices.createdAt));
 }
 
