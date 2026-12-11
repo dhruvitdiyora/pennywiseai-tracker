@@ -714,7 +714,7 @@ object PennyWiseMigrations {
      * never got it. Every part is idempotent (IF NOT EXISTS, guarded ADD COLUMN), so it is
      * safe on a database that already has some or all of it. Valid on SQLite 3.18.
      */
-    private suspend fun forkSchema(db: SQLiteConnection) {
+    internal suspend fun forkSchema(db: SQLiteConnection) {
         healForkUpstreamSteps(db)
         forkPeople(db)
         forkCardRewards(db)
@@ -729,6 +729,15 @@ object PennyWiseMigrations {
      */
     internal fun healForkDateTimeIndex(db: SQLiteConnection) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date_time` ON `transactions` (`date_time`)")
+    }
+
+    /**
+     * Upstream's 74→75, manual here. Room's generated auto-migration rebuilt `transactions`
+     * from upstream's 74.json, which knows nothing of the fork's columns on it (card rewards),
+     * so a fork 72 or 73 on its way up lost them. The index is all upstream changed.
+     */
+    val MIGRATION_74_75 = object : Migration(74, 75) {
+        override suspend fun migrate(db: SQLiteConnection) = healForkDateTimeIndex(db)
     }
 
     /**
@@ -1086,6 +1095,7 @@ object PennyWiseMigrations {
         MIGRATION_70_71,
         MIGRATION_71_72,
         MIGRATION_73_74,
+        MIGRATION_74_75,
         MIGRATION_75_76,
         // Fork, last: every fork table and column on top of upstream (see the step).
         MIGRATION_76_77,

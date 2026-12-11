@@ -158,9 +158,10 @@ const val SCHEMA_VERSION = 77
         AutoMigration(from = 66, to = 67),
         // 72→73 adds transaction_groups.trip_start / trip_end and the trip_exclusions
         // table (#1463) — purely additive (ADD COLUMN + CREATE TABLE).
-        AutoMigration(from = 72, to = 73),
-        // 74→75 indexes transactions.date_time for period queries — purely additive (CREATE INDEX).
-        AutoMigration(from = 74, to = 75)
+        AutoMigration(from = 72, to = 73)
+        // 74→75 indexes transactions.date_time (upstream: an auto-migration). Fork: manual, as
+        // Room's generated one rebuilt the transactions table from 74.json and so dropped the
+        // fork's own transaction columns on a fork database passing through 74.
         // 67→68 adds transactions.transfer_pair_id and links existing pairs: manual.
         // 68→69 adds the card bill columns to account_balances: manual.
         // 69→70 adds the rollover setting to budgets: manual.
