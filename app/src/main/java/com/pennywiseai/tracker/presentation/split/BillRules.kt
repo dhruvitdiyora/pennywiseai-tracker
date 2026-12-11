@@ -25,7 +25,10 @@ import com.pennywiseai.tracker.ui.theme.Spacing
  * says which one is in the way instead of leaving the action out.
  */
 enum class BillBlock {
-    SPLIT, REIMBURSABLE, MONEY_BACK, PAID_BY_OTHER;
+    SPLIT,
+    REIMBURSABLE,
+    MONEY_BACK,
+    PAID_BY_OTHER;
 
     /** Shown under "Split with…" ([splitBlock] never gives [SPLIT]: a split bill offers "Edit split"). */
     @get:StringRes
