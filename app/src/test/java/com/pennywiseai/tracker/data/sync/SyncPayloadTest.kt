@@ -143,6 +143,7 @@ class SyncPayloadTest {
             "card_spend_goals" to """{"id":1,"cardId":1,"goalKey":"milestone"}""",
             "reward_hints" to """{"id":1,"cardId":1,"merchant":"Example Cafe"}""",
             "loan_events" to """{"id":1,"uid":"ev-1","subscriptionId":1,"date":"2026-12-01","createdAt":"$AT"}""",
+            "refund_links" to """{"id":1,"purchaseId":1,"refundId":1,"amount":"40.00","createdAt":"$AT"}""",
         )
     }
 }
