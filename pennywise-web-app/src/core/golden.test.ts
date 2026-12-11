@@ -1,8 +1,9 @@
 /**
  * The app's own figures, reproduced exactly.
  *
- * fixtures/golden/ is written by WebGoldenExportTest in the PennyWise app (branch
- * test/web-golden): a synthetic backup, and every figure the app's Kotlin computes from it,
+ * fixtures/golden/ is written by WebGoldenExportTest in the PennyWise app
+ * (app/src/test/java/com/pennywiseai/tracker/golden/; run it with PENNYWISE_GOLDEN_DIR set to
+ * this folder): a synthetic backup, and every figure the app's Kotlin computes from it,
  * keyed by case. Here the backup goes through the importer's parser, the TS core computes
  * each case, and every figure must match: decimals as strings at the app's scale, the rest
  * as text. Regenerate both files after any change to the app's money rules.
@@ -11,13 +12,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseBackup } from "@/server/import/parse";
 import { analyticsRowsFor, amountByCategory, defaultTypeFilter, expandWithChildren, netOf, parentNameOf, refundNetting, type TypeFilter } from "./analytics";
-import { currentCycle, currentCycleStartYearMonth, lastWorkingDayOfMonth, nextCycle, previousCycle } from "./cycle";
+import { currentCycle, lastWorkingDayOfMonth, nextCycleStart, previousCycle } from "./cycle";
 import { type Dec, dec, plainAtScale } from "./decimal";
 import { BANK_CURRENCIES, formatByCurrency, formatCurrency, supportedCurrencies } from "./format";
 import { homeCycle, homePreviousCycle } from "./home";
 import { allForTotals, combinedBreakdown, convertedSpent, countedAmount, countingTransferPairsOnce, forTotals, ledgerType, moneyInMotion, samePointCutoff, withSplitsForTotals } from "./ledger";
 import { settlementLoss } from "./loans";
 import { digits, fromPlain, toPlain } from "./minor-units";
+import { type LoanData, groupsList, summarize } from "./people";
 import { latestBalances, lentBorrowed, netWorth, netWorthHistory, type NetWorthRange, trendPoints } from "./networth";
 import { convertedEstimate, rateConverter } from "./rates";
 import type { TransactionRow, WithSplits } from "./rows";
@@ -104,11 +106,9 @@ function cycleCase(name: string, p: Record<string, string>): Figures {
   const start = Number(p.startDay), today = p.today!, country = p.country!;
   const current = currentCycle(today, start, country);
   const previous = previousCycle(current, start, country);
-  const next = nextCycle(current, start, country);
   out.current = `${current[0]}..${current[1]}`;
   out.previous = `${previous[0]}..${previous[1]}`;
-  out.next = `${next[0]}..${next[1]}`;
-  out.startYearMonth = currentCycleStartYearMonth(today, start, country);
+  out.nextStart = nextCycleStart(current[0], start, country);
   out.samePointCutoff = samePointCutoff(previous, current[0], today);
   return out;
 }
@@ -262,6 +262,29 @@ function categoriesCase(): Figures {
   return out;
 }
 
+// People and split groups, from the backup's own rows (the importer keeps no names or groups).
+function peopleCase(): Figures {
+  const raw = (JSON.parse(readFileSync("fixtures/golden/backup.json", "utf8")) as { database: Record<string, Record<string, unknown>[]> }).database;
+  const loans: LoanData[] = raw.loans!.map((l) => ({
+    id: l.id as number, personName: l.personName as string, personId: (l.personId as number | undefined) ?? null,
+    direction: l.direction as LoanData["direction"], originalAmount: l.originalAmount as string, remainingAmount: l.remainingAmount as string,
+    currency: (l.currency as string) ?? "INR", status: l.status === "SETTLED" ? "SETTLED" : "ACTIVE", note: null, createdAt: null, updatedAt: null, settledAt: null,
+  }));
+  const people = raw.people!.map((x) => ({ id: x.id as number, name: x.name as string, isArchived: x.isArchived === true }));
+  const out: Figures = {};
+  for (const person of people) {
+    const sum = summarize(loans.filter((l) => l.personId === person.id));
+    put(out, `person.${person.id}.lent`, sum.owesYou);
+    put(out, `person.${person.id}.borrowed`, sum.youOwe);
+    put(out, `person.${person.id}.net`, sum.net);
+    out[`person.${person.id}.open`] = String(sum.open);
+  }
+  const members = raw.people_group_members!.map((m) => ({ groupId: m.groupId as number, personId: m.personId as number }));
+  const groups = groupsList({ people, loans, groups: raw.people_groups!.map((g) => ({ id: g.id as number, name: g.name as string })), members });
+  put(out, "group.1.net", groups.find((g) => g.id === 1)!.net);
+  return out;
+}
+
 async function analyticsCase(p: Record<string, string>): Promise<Figures> {
   const unified = p.unified === "true";
   const [start, end] = currentCycle(p.today!, Number(p.cycleStartDay));
@@ -309,6 +332,7 @@ const KINDS: [RegExp, (name: string, p: Record<string, string>) => Figures | Pro
   [/^networthTrend\./, trendCase],
   [/^categories$/, categoriesCase],
   [/^analytics\./, (_, p) => analyticsCase(p)],
+  [/^people$/, () => peopleCase()],
 ];
 
 // ── Comparison ───────────────────────────────────────────────────────────────

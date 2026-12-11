@@ -180,7 +180,7 @@ describe("formatting the phone's way where the JVM golden can't", () => {
   });
 
   it("formats an unknown code with the code itself", () => {
-    expect(formatCurrency(dec("12.5"), "ABC")).toBe("ABC12.50");
+    expect(formatCurrency(dec("12.5"), "ABC")).toBe("ABC 12.50");
     expect(resolveAccountCurrency("MANUAL", "USD", "Any Bank")).toBe("USD");
     expect(resolveAccountCurrency(null, "USD", "Not A Parser")).toBe("USD");
   });

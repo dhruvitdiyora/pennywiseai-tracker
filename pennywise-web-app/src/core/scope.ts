@@ -124,7 +124,7 @@ export function analyticsScope<T extends TransactionRow>(
 
 /**
  * The app's date-range read: rows not deleted, from [start] (00:00) to [end] at 23:59:59,
- * newest first (ties keep their order). [currency] narrows it as Analytics' native mode does.
+ * newest first (ties newest id first). [currency] narrows it as Analytics' native mode does.
  */
 export function between<T extends TransactionRow>(rows: readonly T[], start: LocalDate, end: LocalDate, currency?: string): T[] {
   const from = startOfDay(start);
@@ -132,7 +132,9 @@ export function between<T extends TransactionRow>(rows: readonly T[], start: Loc
   return rows
     .map((tx) => [tx, localDateTime(tx.dateTime)] as const)
     .filter(([tx, at]) => !tx.isDeleted && at >= from && at <= to && (currency == null || tx.currency === currency))
-    .sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0))
+    // Rows at the same time come newest id first: the app reads them through the date_time
+    // index (upstream 74→75), which returns ties in descending row id.
+    .sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : b[0].sourceId - a[0].sourceId))
     .map(([tx]) => tx);
 }
 

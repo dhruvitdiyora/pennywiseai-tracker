@@ -25,7 +25,7 @@ export const MASK = "••••";
 const SYMBOLS: ReadonlyArray<readonly [string, string]> = [
   ["INR", "₹"], ["PKR", "Rs"], ["USD", "$"], ["EUR", "€"], ["GBP", "£"], ["AED", "AED"], ["SGD", "S$"], ["CAD", "C$"],
   ["MXN", "MX$"], ["AUD", "A$"], ["JPY", "¥"], ["CNY", "¥"], ["IRR", "﷼"], ["NPR", "₨"], ["ETB", "ብር"], ["THB", "฿"],
-  ["MYR", "RM"], ["KWD", "KD"], ["KRW", "₩"], ["NGN", "₦"], ["TZS", "TSh"], ["BRL", "R$"], ["EGP", "E£"], ["JOD", "JD"],
+  ["MYR", "RM"], ["KWD", "KD"], ["KRW", "₩"], ["IDR", "Rp"], ["NGN", "₦"], ["TZS", "TSh"], ["BRL", "R$"], ["EGP", "E£"], ["JOD", "JD"],
   ["BHD", "BD"], ["OMR", "RO"], ["LKR", "රු"], ["BDT", "৳"], ["CZK", "Kč"], ["RUB", "₽"], ["TRY", "₺"], ["MZN", "MT"],
   ["KES", "KSh"], ["SAR", "SR"], ["BYN", "Br"], ["COP", "COL$"], ["ARS", "AR$"], ["CLP", "CL$"], ["UYU", "$U"],
 ];
@@ -63,6 +63,7 @@ const LOCALES: Record<string, LocaleFormat> = {
   "en-KW": LATIN, "ko-KR": LATIN, "en-NG": LATIN, "en-TZ": LATIN, "en-EG": LATIN, "en-JO": LATIN, "en-BH": LATIN,
   "en-OM": LATIN, "en-LK": LATIN,
   "en-IN": { ...LATIN, indian: true },
+  "id-ID": COMMA_DECIMAL,
   "de-DE": { ...COMMA_DECIMAL, positive: "# ¤", negative: "-# ¤" },
   "pt-BR": { ...COMMA_DECIMAL, positive: "¤ #", negative: "-¤ #" },
   "es-AR": { ...COMMA_DECIMAL, positive: "¤ #", negative: "-¤ #" },
@@ -76,7 +77,7 @@ const LOCALES: Record<string, LocaleFormat> = {
 const CURRENCY_LOCALES: Record<string, string> = {
   INR: "en-IN", USD: "en-US", EUR: "de-DE", GBP: "en-GB", AED: "en-AE", SGD: "en-SG", CAD: "en-CA", MXN: "es-MX",
   AUD: "en-AU", JPY: "ja-JP", CNY: "zh-CN", PKR: "en-PK", IRR: "fa-IR", NPR: "ne-NP", ETB: "am-ET", THB: "th-TH",
-  MYR: "ms-MY", KWD: "en-KW", KRW: "ko-KR", NGN: "en-NG", TZS: "en-TZ", BRL: "pt-BR", EGP: "en-EG", JOD: "en-JO",
+  MYR: "ms-MY", KWD: "en-KW", KRW: "ko-KR", IDR: "id-ID", NGN: "en-NG", TZS: "en-TZ", BRL: "pt-BR", EGP: "en-EG", JOD: "en-JO",
   BHD: "en-BH", OMR: "en-OM", LKR: "en-LK", ARS: "es-AR", CLP: "es-CL", UYU: "es-UY",
 };
 
@@ -152,8 +153,26 @@ function formatAmount(amount: Dec, code: string): string {
   return (isNegative(amount) ? f.minus : "") + number(value, minFraction, f);
 }
 
+/**
+ * spaceAfterSymbol: one rule for the gap between a leading symbol and the number, whatever the
+ * locale data says: a space after a lettered symbol ("AED 15,234.50", "JD 241"), none after a
+ * sign-like one ("₹54,000", "$1,250"). A trailing symbol, or a bare minus, is left as it is.
+ */
+export function spaceAfterSymbol(formatted: string): string {
+  const digit = formatted.search(/\p{Nd}/u);
+  if (digit <= 0) return formatted;
+  const prefix = formatted.slice(0, digit).replace(/[\s\p{Zs}]+$/u, "");
+  if (prefix === "" || prefix === "-") return formatted;
+  const last = [...prefix].at(-1)!;
+  return prefix + (/[\p{L}\p{Mn}\p{Mc}]/u.test(last) ? " " : "") + formatted.slice(digit);
+}
+
 /** formatCurrency(amount, currencyCode, maskIfHidden = false). */
 export function formatCurrency(amount: Dec, code: string): string {
+  return spaceAfterSymbol(formatCurrencyRaw(amount, code));
+}
+
+function formatCurrencyRaw(amount: Dec, code: string): string {
   if (EXPLICIT_SYMBOL_CURRENCIES.has(code)) return `${SYMBOL.get(code)}${formatAmount(amount, code)}`;
   if (!isIsoCurrency(code)) return `${SYMBOL.get(code) ?? code}${formatAmount(amount, code)}`;
   const tag = groupingLocale(code);

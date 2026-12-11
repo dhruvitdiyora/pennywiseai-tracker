@@ -72,6 +72,6 @@ describe("home on the golden backup", () => {
     const v = (await homeView(db, U, { profile: "1" }))!;
     expect(v.accounts.map((a) => a.key).sort()).toEqual(goldenFigures("networth.1.withLoans").accounts!.split(",").sort());
     // 43 is dated after the backup was made; recent rows are simply the newest.
-    expect(v.recent.map((r) => r.id)).toEqual([43, 42, 45, 44, 41, 40, 10, 25]);
+    expect(v.recent.map((r) => r.id)).toEqual([43, 42, 45, 53, 44, 41, 40, 52]);
   });
 });

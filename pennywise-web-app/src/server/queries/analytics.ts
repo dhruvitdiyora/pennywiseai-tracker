@@ -72,7 +72,9 @@ export async function analyticsView(db: Db, userId: string, sp: SearchParams = {
   const unified = u === "1" ? true : u === "0" ? false : st.unified;
   const convert = rateConverter(snap.rates);
 
-  const inRange = inWindow(snap.transactions, window[0], window[1]);
+  // Ties newest id first, as the app's date_time index returns them (core/scope.ts, between).
+  const inRange = inWindow(snap.transactions, window[0], window[1])
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.sourceId - a.sourceId));
   const currencies = sortCurrencies(inRange.map((t) => t.currency));
   const asked = param(sp, "cur")?.toUpperCase();
   const currency = unified

@@ -33,7 +33,7 @@ describe("transaction list on the golden backup", () => {
     expect(ids).not.toContain(14); // deleted
     expect(ids).not.toContain(17); // Epsilon Bank_7777 is ignored
     expect(ids).not.toContain(18); // and so is its debit card, 7700
-    expect(view.count).toBe(42);
+    expect(view.count).toBe(50);
     const times = view.rows.map((r) => r.dateTime);
     expect(times).toEqual([...times].sort().reverse()); // newest first
   });
@@ -41,8 +41,8 @@ describe("transaction list on the golden backup", () => {
   it("filters by type, category, account, currency, search and date", async () => {
     const ids = async (sp: Record<string, string>) => (await transactionList(db, U, { profile: "all", period: "all", ...sp }))!.rows.map((r) => r.id).sort((a, b) => a - b);
     expect(await ids({ type: "CREDIT" })).toEqual([6, 37]);
-    expect(await ids({ currency: "USD" })).toEqual([3, 29, 30, 41]);
-    expect(await ids({ account: "Beta Bank_3333", type: "INCOME" })).toEqual([41]);
+    expect(await ids({ currency: "USD" })).toEqual([3, 29, 30, 41, 51, 52]);
+    expect(await ids({ account: "Beta Bank_3333", type: "INCOME" })).toEqual([41, 52]);
     expect(await ids({ from: "2026-11-20", to: "2026-11-20" })).toEqual([45]); // 23:59:59.5 is past the day's end
     expect(await ids({ type: "nonsense", currency: "JPY" })).toEqual([22, 23]);
     expect((await ids({ q: "1200.5" }))).toEqual([2]);
@@ -90,7 +90,7 @@ describe("transaction list on the golden backup", () => {
     const csv = await transactionsCsv(db, U, { profile: "all", period: "all", currency: "USD" });
     const lines = csv.trim().split("\r\n");
     expect(lines[0]).toBe("Date,Merchant,Category,Type,Amount,Currency,Account,Description,Reference,Tags");
-    expect(lines).toHaveLength(5);
+    expect(lines).toHaveLength(7);
     expect(lines.slice(1).every((l) => l.split(",")[5] === "USD")).toBe(true);
     expect(csv).toContain(",45.99,USD,");
   });

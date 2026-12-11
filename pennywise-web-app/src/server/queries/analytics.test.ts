@@ -43,7 +43,7 @@ describe("analytics on the golden backup", () => {
     // Category bars, the trend and the heatmap all come from the same counted rows.
     // Row 43 (100, dated after the backup) is in the cycle's total but past the trend's last day.
     const trendTotal = v.trend.reduce((s, t) => s.plus(t.amount), v.summary.total.minus(v.summary.total));
-    expect([trendTotal.toFixed(2), v.summary.total.toFixed(2)]).toEqual(["12825.94", "12925.94"]);
+    expect([trendTotal.toFixed(2), v.summary.total.toFixed(2)]).toEqual(["13515.94", "13615.94"]);
     expect(v.summary.categories.length).toBeGreaterThan(0);
     expect(v.summary.merchants.length).toBeGreaterThan(0);
   });
