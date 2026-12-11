@@ -634,10 +634,11 @@ fun isUnsortedCategory(category: String): Boolean =
 /** "↩ ₹550 after refunds", or "↩ +₹150 left as income" on money received (#1525). */
 @Composable
 private fun MoneyBackChip(label: String) {
-    val ink = MaterialTheme.colorScheme.onSecondaryContainer
+    // Our neutral tag colours (as the date tag), readable in both themes.
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
     androidx.compose.material3.Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs),
