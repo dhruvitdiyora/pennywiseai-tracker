@@ -342,7 +342,12 @@ fun ChatScreen(
                                             Text(stringResource(R.string.chat_cancel))
                                         }
                                     } else {
-                                        Button(onClick = { viewModel.startModelDownload() }) {
+                                        // A 32-bit phone can't run the model (#1759): say so, and don't download it.
+                                        com.pennywiseai.tracker.ui.components.ModelUnsupportedNote()
+                                        Button(
+                                            onClick = { viewModel.startModelDownload() },
+                                            enabled = com.pennywiseai.tracker.ui.components.canRunAiModel()
+                                        ) {
                                             Icon(
                                                 Iconax.DirectboxReceive,
                                                 contentDescription = null,
@@ -457,8 +462,10 @@ fun ChatScreen(
                                             text = stringResource(R.string.chat_model_size_hint),
                                             style = MaterialTheme.typography.bodySmall
                                         )
+                                        // On the card's own colour: error red is unreadable on this container.
+                                        com.pennywiseai.tracker.ui.components.ModelUnsupportedNote(color = androidx.compose.material3.LocalContentColor.current)
                                     }
-                                    Button(
+                                    if (com.pennywiseai.tracker.ui.components.canRunAiModel()) Button(
                                         onClick = { viewModel.startModelDownload() },
                                         modifier = Modifier.padding(start = Spacing.sm)
                                     ) {

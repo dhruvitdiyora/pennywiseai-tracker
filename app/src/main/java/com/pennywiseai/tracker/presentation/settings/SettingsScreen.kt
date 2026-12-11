@@ -1186,7 +1186,12 @@ internal fun AiChatSettingsItem(
 
             when (downloadState) {
                 DownloadState.NOT_DOWNLOADED -> {
-                    Button(onClick = onDownload, shapes = ButtonDefaults.shapes()) {
+                    Button(
+                        onClick = onDownload,
+                        // A 32-bit phone can't run the model (#1759); the note below says why.
+                        enabled = com.pennywiseai.tracker.ui.components.canRunAiModel(),
+                        shapes = ButtonDefaults.shapes()
+                    ) {
                         Icon(Iconax.ImportArrow01, contentDescription = null)
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(stringResource(R.string.settings_ai_download))
@@ -1242,6 +1247,10 @@ internal fun AiChatSettingsItem(
                     )
                 }
             }
+        }
+
+        if (downloadState == DownloadState.NOT_DOWNLOADED || downloadState == DownloadState.COMPLETED) {
+            com.pennywiseai.tracker.ui.components.ModelUnsupportedNote()
         }
 
         // Progress details during download
