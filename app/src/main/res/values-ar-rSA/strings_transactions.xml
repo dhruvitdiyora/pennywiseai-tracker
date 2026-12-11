@@ -639,4 +639,14 @@
     <string name="own_transfer_partner_message">%1$s · %2$s · %3$s. هل تُحتسبان معًا كنقلة واحدة بين حساباتك؟</string>
     <string name="own_transfer_partner_confirm">نعم، اربطهما</string>
     <string name="own_transfer_partner_decline">لا، سأختار الحسابات</string>
+    <!-- Fork translations kept through the December 2026 upstream merge -->
+    <string name="quick_add_received">دخل</string>
+    <string name="quick_add_spent">مصروف</string>
+    <string name="quick_add_title">مصروف نقدي</string>
+    <string name="quick_add_title_income">دخل نقدي</string>
+    <string name="txn_detail_label_bank">البنك</string>
+    <string name="txn_detail_label_description">الوصف</string>
+    <string name="txn_detail_mark_as_loan">اعتبارها قرضًا</string>
+    <string name="txn_list_more_options">خيارات أكثر</string>
+    <string name="txn_list_title">المعاملات</string>
 </resources>

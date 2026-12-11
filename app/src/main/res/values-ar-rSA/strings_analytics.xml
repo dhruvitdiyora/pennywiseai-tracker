@@ -466,4 +466,6 @@
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
     <string name="analytics_ask_why_higher">«لماذا كان %1$s أعلى من المعتاد؟»</string>
     <string name="analytics_ask_generic">«أين ذهب معظم مالي؟»</string>
+    <!-- Fork translations kept through the December 2026 upstream merge -->
+    <string name="category_edit_icon_label">أيقونة (إيموجي، اختياري)</string>
 </resources>

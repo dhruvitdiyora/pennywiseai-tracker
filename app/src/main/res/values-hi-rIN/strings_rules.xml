@@ -551,4 +551,9 @@
     <string name="rules_preview_action_clear">%1$s साफ़ करें</string>
     <!-- field, value -->
     <string name="rules_preview_action_set">%1$s को %2$s करें</string>
+    <!-- Fork translations kept through the December 2026 upstream merge -->
+    <string name="import_statement_balance_unknown">—</string>
+    <string name="onboarding_logo_cd">PennyWise</string>
+    <string name="chat_download_progress">%1$d MB / %2$d MB</string>
+    <string name="chat_context_percent">%1$d%%</string>
 </resources>

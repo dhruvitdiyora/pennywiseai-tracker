@@ -121,4 +121,8 @@
     <string name="widget_goal_config_title">اختر هدفًا</string>
     <string name="widget_goal_config_close">إغلاق</string>
     <!-- Sample content for the widget picker previews only -->
+    <!-- Fork translations kept through the December 2026 upstream merge -->
+    <string name="goal_detail_left">المتبقي</string>
+    <string name="goal_detail_over">تجاوزت الهدف بـ %1$s</string>
+    <string name="goal_detail_per_month">شهريًا</string>
 </resources>

@@ -572,4 +572,26 @@
     <string name="weekly_guess_note">مسجَّل من معاملاتك. النقد يُحتسب فقط عندما تضيفه.</string>
     <string name="weekly_guess_see_week">عرض الأسبوع</string>
     <string name="weekly_guess_done">تم</string>
+    <!-- Fork translations kept through the December 2026 upstream merge -->
+    <string name="home_section_recent_transactions">المعاملات الأخيرة</string>
+    <string name="home_section_subscriptions">الاشتراكات القادمة</string>
+    <string name="home_close">إغلاق</string>
+    <string name="home_menu_settings">الإعدادات</string>
+    <string name="home_version">v%1$s</string>
+    <string name="home_breakdown_title">تفصيل الحساب</string>
+    <string name="home_breakdown_period">%1$s 1-%2$d</string>
+    <string name="home_breakdown_formula">الصيغة: الدخل - المصروفات = صافي الثروة\nالأخضر (+) = المدخرات | الأحمر (-) = الإنفاق الزائد</string>
+    <string name="home_breakdown_income">الدخل</string>
+    <string name="home_breakdown_expenses">المصروفات</string>
+    <string name="home_breakdown_net_worth">صافي الثروة</string>
+    <string name="greeting_last_day_of_month">آخر يوم في %1$s</string>
+    <plurals name="greeting_days_left_in_month">
+        <item quantity="zero">لا أيام متبقية في %2$s</item>
+        <item quantity="one">%1$d يوم متبقٍ في %2$s</item>
+        <item quantity="two">يومان متبقيان في %2$s</item>
+        <item quantity="few">%1$d أيام متبقية في %2$s</item>
+        <item quantity="many">%1$d يومًا متبقيًا في %2$s</item>
+        <item quantity="other">%1$d يوم متبقٍ في %2$s</item>
+    </plurals>
+    <string name="sms_scan_indicator">جارٍ فحص الرسائل: %1$d/%2$d</string>
 </resources>
