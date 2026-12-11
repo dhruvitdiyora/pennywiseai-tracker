@@ -178,6 +178,18 @@ class SplitGroupsTest {
     }
 
     @Test
+    fun `a split group's net is per currency, never added across, and settled leaves nothing`() {
+        val net = com.pennywiseai.tracker.presentation.split.groupNet(
+            listOf(
+                com.pennywiseai.tracker.presentation.split.MemberBalance(1, "Person A", mapOf("INR" to d("300")), mapOf("USD" to d("10"))),
+                com.pennywiseai.tracker.presentation.split.MemberBalance(2, "Person B", mapOf("inr" to d("200"), "EUR" to d("5")), mapOf("EUR" to d("5"))),
+            ),
+        )
+        assertEquals(mapOf("INR" to d("500"), "USD" to d("-10")), net)
+        assertTrue(com.pennywiseai.tracker.presentation.split.groupNet(emptyList()).isEmpty())
+    }
+
+    @Test
     fun `a bill is either split or reimbursable, never both`() {
         val plain = txn("500")
         assertTrue(canSplit(plain))

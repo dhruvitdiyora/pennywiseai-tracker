@@ -81,6 +81,7 @@ class ScreenTitleConsistencyTest {
         assertEquals(s("home_recent_title"), s("home_section_recent_transactions"))
         assertEquals(s("cash_flow_title"), s("home_section_money_in_motion"))
         assertEquals(s("loans_title"), s("home_section_loans"))
+        assertEquals(s("people_groups_title"), s("home_section_split_groups"))
         assertEquals(s("subscriptions_title"), s("home_section_subscriptions"))
         assertEquals(s("budgets_title"), s("home_section_budgets"))
     }

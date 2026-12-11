@@ -417,6 +417,8 @@ fun MainScreen(
                 onNavigateToTransactionGroups = {
                     openRoot(TransactionGroups)
                 },
+                onNavigateToPeopleGroups = { openRoot(PeopleGroups) },
+                onPeopleGroupClick = { groupId -> openRoot(PeopleGroupDetail(groupId)) },
                 onGroupClick = { groupId ->
                     openRoot(TransactionGroupDetail(groupId))
                 },

@@ -50,6 +50,8 @@
     <string name="split_groups_label">Skupiny</string>
     <string name="split_paid_by">Zaplatil(a)</string>
     <string name="people_groups_title">Skupiny pro dělení</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Skupiny pro dělení</string>
     <string name="people_groups_empty_title">Zatím žádné skupiny</string>
     <string name="people_groups_empty_message">Uložte si lidi, se kterými často dělíte útraty, třeba spolubydlící nebo výlet.</string>
     <string name="people_group_new">Nová skupina</string>

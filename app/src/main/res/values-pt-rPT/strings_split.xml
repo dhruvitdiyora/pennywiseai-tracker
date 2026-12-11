@@ -50,6 +50,8 @@
     <string name="split_groups_label">Grupos</string>
     <string name="split_paid_by">Pago por</string>
     <string name="people_groups_title">Grupos de divisão</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Grupos de divisão</string>
     <string name="people_groups_empty_title">Ainda sem grupos</string>
     <string name="people_groups_empty_message">Guarde as pessoas com quem costuma dividir, como colegas de casa ou uma viagem.</string>
     <string name="people_group_new">Novo grupo</string>

@@ -50,6 +50,8 @@
     <string name="split_groups_label">Группы</string>
     <string name="split_paid_by">Заплатил(а)</string>
     <string name="people_groups_title">Группы для разделения</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Группы для разделения</string>
     <string name="people_groups_empty_title">Групп пока нет</string>
     <string name="people_groups_empty_message">Сохраните людей, с которыми часто делите расходы, например соседей или поездку.</string>
     <string name="people_group_new">Новая группа</string>

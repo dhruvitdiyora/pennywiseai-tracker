@@ -18,6 +18,9 @@ enum class HomeSection(val label: String, val visibleByDefault: Boolean = true) 
     ACCOUNTS("Accounts"),
     SUBSCRIPTIONS("Subscriptions"),
     LOANS("Loans"),
+    // People groups to split bills with (split feature), not the transaction-groups rail.
+    // Shown only once a group exists.
+    SPLIT_GROUPS("Split groups"),
     GOALS("Goals"),
     GROUPS("Groups"),
     MONEY_IN_MOTION("Money in motion"),
@@ -49,6 +52,7 @@ object HomeSectionLayout {
         HomeSection.BUDGETS,
         HomeSection.INSIGHTS,
         HomeSection.LOANS,
+        HomeSection.SPLIT_GROUPS,
         HomeSection.GROUPS,
         HomeSection.MONEY_IN_MOTION,
         HomeSection.ACTIVITY,

@@ -47,6 +47,8 @@
     <string name="split_groups_label">Groupes</string>
     <string name="split_paid_by">Payé par</string>
     <string name="people_groups_title">Groupes de partage</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Groupes de partage</string>
     <string name="people_groups_empty_title">Aucun groupe</string>
     <string name="people_groups_empty_message">Enregistrez les personnes avec qui vous partagez souvent, comme des colocataires ou un voyage.</string>
     <string name="people_group_new">Nouveau groupe</string>

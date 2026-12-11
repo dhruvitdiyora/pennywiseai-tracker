@@ -55,6 +55,8 @@
     <string name="split_groups_label">Groups</string>
     <string name="split_paid_by">Paid by</string>
     <string name="people_groups_title">Split groups</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Split groups</string>
     <string name="people_groups_empty_title">No groups yet</string>
     <string name="people_groups_empty_message">Save people you often split with, like flatmates or a trip.</string>
     <string name="people_group_new">New group</string>

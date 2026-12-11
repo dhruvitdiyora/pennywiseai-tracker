@@ -185,6 +185,9 @@ fun HomeScreen(
     onNavigateToBudgets: () -> Unit = {},
     onNavigateToLoans: () -> Unit = {},
     onNavigateToTransactionGroups: () -> Unit = {},
+    /** Split groups (people groups): the list, and one group's page. */
+    onNavigateToPeopleGroups: () -> Unit = {},
+    onPeopleGroupClick: (Long) -> Unit = {},
     onLoanClick: (Long) -> Unit = {},
     onNavigateToAddScreen: () -> Unit = {},
     onNavigateToManageAccounts: () -> Unit = {},
@@ -209,6 +212,9 @@ fun HomeScreen(
     val deletedTransaction by viewModel.deletedTransaction.collectAsState()
     val smsScanWorkInfo by viewModel.smsScanWorkInfo.collectAsState()
     val groupSummaries by viewModel.groupSummaries.collectAsState()
+    // Split groups (people groups) card: its own small ViewModel, so Home's stays as it is.
+    val splitGroupsViewModel: com.pennywiseai.tracker.presentation.split.HomeSplitGroupsViewModel = hiltViewModel()
+    val splitGroups by splitGroupsViewModel.summaries.collectAsStateWithLifecycle()
     // A split row's category is its parts: it doesn't need one of its own (#1544).
     val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
     // Moves on its own when a trip starts or ends by time, not only when the data changes.
@@ -895,6 +901,30 @@ fun HomeScreen(
                                             blurEffects = blurEffects,
                                             hazeState = hazeStateBanner,
                                             modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.SPLIT_GROUPS -> {
+                            // People groups to split bills with; absent until one exists.
+                            if (splitGroups.isNotEmpty()) {
+                                item(key = section.name) {
+                                    val visible = remember { mutableStateOf(hasAnimated) }
+                                    LaunchedEffect(Unit) {
+                                        if (!visible.value) { delay(delayMs); visible.value = true }
+                                    }
+                                    AnimatedVisibility(
+                                        visible = visible.value,
+                                        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(
+                                            initialOffsetY = { slideOffsetPx },
+                                            animationSpec = motion.defaultSpatialSpec()
+                                        )
+                                    ) {
+                                        com.pennywiseai.tracker.presentation.split.HomeSplitGroupsCard(
+                                            summaries = splitGroups,
+                                            onOpenGroup = onPeopleGroupClick,
+                                            onViewAll = onNavigateToPeopleGroups,
                                         )
                                     }
                                 }

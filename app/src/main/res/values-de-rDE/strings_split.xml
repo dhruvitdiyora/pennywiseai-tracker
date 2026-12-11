@@ -47,6 +47,8 @@
     <string name="split_groups_label">Gruppen</string>
     <string name="split_paid_by">Bezahlt von</string>
     <string name="people_groups_title">Teilgruppen</string>
+    <!-- Edit home: the same words as the card -->
+    <string name="home_section_split_groups">Teilgruppen</string>
     <string name="people_groups_empty_title">Noch keine Gruppen</string>
     <string name="people_groups_empty_message">Speichere Personen, mit denen du oft teilst, etwa Mitbewohner oder eine Reise.</string>
     <string name="people_group_new">Neue Gruppe</string>
