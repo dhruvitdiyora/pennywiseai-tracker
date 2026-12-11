@@ -2,18 +2,21 @@ package com.pennywiseai.tracker.presentation.split
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.domain.loan.SplitRules
+import com.pennywiseai.tracker.ui.theme.Spacing
 
 /**
  * One model per bill: split with people (their shares are loans, paid back as loan
@@ -73,9 +76,11 @@ fun reimburseBlock(txn: TransactionEntity, paidByOther: Boolean): BillBlock? = w
 @Composable
 fun BlockedMenuItem(label: String, icon: ImageVector, @StringRes reason: Int) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // The action itself reads as unavailable; the reason under it stays fully readable.
+    val dimmed = muted.copy(alpha = 0.6f)
     DropdownMenuItem(
         text = {
-            Column {
+            Column(Modifier.padding(vertical = Spacing.xs)) {
                 Text(label)
                 Text(stringResource(reason), style = MaterialTheme.typography.bodySmall, color = muted)
             }
@@ -83,6 +88,6 @@ fun BlockedMenuItem(label: String, icon: ImageVector, @StringRes reason: Int) {
         leadingIcon = { Icon(icon, contentDescription = null) },
         onClick = {},
         enabled = false,
-        colors = MenuDefaults.itemColors(disabledTextColor = muted, disabledLeadingIconColor = muted),
+        colors = MenuDefaults.itemColors(disabledTextColor = dimmed, disabledLeadingIconColor = dimmed),
     )
 }
