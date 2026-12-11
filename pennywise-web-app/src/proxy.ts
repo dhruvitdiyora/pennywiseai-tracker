@@ -10,6 +10,9 @@ export function proxy(req: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     `connect-src 'self'${dev ? " ws:" : ""}`,
+    // The service worker (public/sw.js) and the manifest: same origin only.
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

@@ -12,7 +12,7 @@ const config: NextConfig = {
   async headers() {
     return [
       {
-        source: "/((?!_next/static|icons/).*)",
+        source: "/((?!_next/static|icons/|pwa/).*)",
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -22,8 +22,8 @@ const config: NextConfig = {
         ],
       },
       {
-        // The app's logos and category pictures: public files, the same for everyone.
-        source: "/icons/:path*",
+        // The app's logos, category pictures and the installed app's icons: public files, the same for everyone.
+        source: "/:dir(icons|pwa)/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=604800" },
           { key: "X-Content-Type-Options", value: "nosniff" },
