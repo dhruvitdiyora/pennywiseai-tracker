@@ -40,6 +40,8 @@ internal object SyncState {
     const val PREFS_HASH = "prefs_hash"
     const val ORPHANS = "orphans"
     const val PAIRED_AT = "paired_at"
+    const val ACCOUNT_EMAIL = "account_email"
+    const val SIGN_IN_METHOD = "sign_in_method"
 
     const val PAIRED = "paired"
     const val REVOKED = "revoked"

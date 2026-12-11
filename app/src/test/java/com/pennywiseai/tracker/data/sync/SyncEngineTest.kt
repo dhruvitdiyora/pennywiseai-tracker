@@ -54,7 +54,7 @@ class SyncEngineTest {
             .addCallback(DatabaseCallback())
             .build()
         engine = SyncEngine(db, api, tokens, prefs, clock, "test")
-        repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true))
+        repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
     }
 
     @After

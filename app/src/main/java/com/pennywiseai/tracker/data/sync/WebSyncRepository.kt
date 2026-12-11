@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.data.sync
 
+import android.content.Context
 import android.util.Log
 import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.data.backup.BackupRestoreListener
@@ -39,7 +40,29 @@ data class WebSyncStatus(
     val lastError: String? = null,
     val pending: Int = 0,
     val firstSyncPending: Boolean = false,
+    /** The site account this phone syncs with, when the site told us. */
+    val accountEmail: String? = null,
+    /** How this phone got its token: [SyncSignIn.CODE], [SyncSignIn.PASSWORD] or [SyncSignIn.GOOGLE]. */
+    val signInMethod: String? = null,
 )
+
+/** How a phone got its device token (the server's `signInMethod`). */
+object SyncSignIn {
+    const val CODE = "code"
+    const val PASSWORD = "password"
+    const val GOOGLE = "google"
+}
+
+/** What the website offers, read from its `/api/sync/config` before signing in. */
+sealed interface SiteCheck {
+    /** [googleClientId] is set when the site has Google sign-in on (its public web client id). */
+    data class Ready(val url: String, val password: Boolean, val googleClientId: String?) : SiteCheck
+
+    /** A site from before sign-in on the phone: pairing codes only. */
+    data class CodeOnly(val url: String) : SiteCheck
+    data object BadUrl : SiteCheck
+    data object Unreachable : SiteCheck
+}
 
 sealed interface PairResult {
     data object Paired : PairResult
@@ -49,6 +72,24 @@ sealed interface PairResult {
     data object TooManyPhones : PairResult
     data object TryLater : PairResult
     data object Failed : PairResult
+
+    /** Email and password don't match (or the account has no password). */
+    data object WrongPassword : PairResult
+    data object BadEmail : PairResult
+
+    /** Too many tries (from this network, or for this email): wait. */
+    data object RateLimited : PairResult
+
+    /** No account for this Google address: sign up on the website with an invite. */
+    data object NeedsInvite : PairResult
+
+    /** The site turned Google sign-in off, or Google's token didn't check out there. */
+    data object GoogleRefused : PairResult
+    data object GoogleCancelled : PairResult
+    data object NoGoogleAccount : PairResult
+
+    /** Google refused this app: the site's owner hasn't registered the Android client. */
+    data object GoogleNotConfigured : PairResult
 }
 
 /** Server addresses and pairing codes as the user types them (or as the site's QR holds them). */
@@ -96,7 +137,11 @@ class WebSyncRepository @Inject internal constructor(
     private val api: SyncApi,
     private val tokens: SyncTokenStore,
     private val scheduler: WebSyncTrigger,
+    private val google: GoogleIdTokenSource,
 ) : BackupRestoreListener {
+    /** Whether this build can sign in with Google (not on F-Droid). */
+    val googleSignInAvailable: Boolean get() = google.isAvailable
+
     private val dao: SyncDao get() = database.syncDao()
 
     val status: Flow<WebSyncStatus> = combine(dao.observeState(), dao.observePending()) { rows, pending ->
@@ -110,7 +155,66 @@ class WebSyncRepository @Inject internal constructor(
             lastError = s[SyncState.LAST_ERROR],
             pending = pending,
             firstSyncPending = s[SyncState.FULL_RESYNC] == "1",
+            accountEmail = s[SyncState.ACCOUNT_EMAIL],
+            signInMethod = s[SyncState.SIGN_IN_METHOD],
         )
+    }
+
+    /** Reads the site's sign-in options. Nothing about this phone is sent. */
+    suspend fun checkSite(urlInput: String): SiteCheck {
+        val url = SyncPairingInput.url(urlInput) ?: return SiteCheck.BadUrl
+        val config = try {
+            api.config(url)
+        } catch (e: SyncException) {
+            return if (e.kind == SyncException.Kind.RETRY) SiteCheck.Unreachable else SiteCheck.CodeOnly(url)
+        }
+        val google = config.google?.webClientId?.takeIf { config.signIn.google && it.isNotBlank() }
+        return SiteCheck.Ready(url, password = config.signIn.password, googleClientId = google)
+    }
+
+    suspend fun signIn(urlInput: String, emailInput: String, password: String, deviceName: String): PairResult {
+        val url = SyncPairingInput.url(urlInput) ?: return PairResult.BadUrl
+        val email = emailInput.trim()
+        if (!email.contains('@') || email.length > 320) return PairResult.BadEmail
+        if (password.isEmpty()) return PairResult.WrongPassword
+        val name = deviceName.trim().take(60).ifEmpty { "Phone" }
+        val answer = try {
+            api.signIn(url, email, password, name)
+        } catch (e: SyncException) {
+            return signInFailure(e)
+        }
+        adopt(url, answer, name, SyncSignIn.PASSWORD)
+        return PairResult.Paired
+    }
+
+    /** [activityContext]: the screen's Activity, over which Android shows Google's account sheet. */
+    suspend fun signInWithGoogle(activityContext: Context, urlInput: String, webClientId: String, deviceName: String): PairResult {
+        val url = SyncPairingInput.url(urlInput) ?: return PairResult.BadUrl
+        if (!google.isAvailable) return PairResult.GoogleRefused
+        val idToken = when (val r = google.idToken(activityContext, webClientId)) {
+            is GoogleIdTokenResult.Token -> r.idToken
+            GoogleIdTokenResult.Cancelled -> return PairResult.GoogleCancelled
+            GoogleIdTokenResult.NoAccount -> return PairResult.NoGoogleAccount
+            GoogleIdTokenResult.NotConfigured -> return PairResult.GoogleNotConfigured
+            GoogleIdTokenResult.Failed -> return PairResult.Failed
+        }
+        val name = deviceName.trim().take(60).ifEmpty { "Phone" }
+        val answer = try {
+            api.signInWithGoogle(url, idToken, name)
+        } catch (e: SyncException) {
+            return signInFailure(e)
+        }
+        adopt(url, answer, name, SyncSignIn.GOOGLE)
+        return PairResult.Paired
+    }
+
+    private fun signInFailure(e: SyncException): PairResult = when (e.code) {
+        "sign_in_failed" -> PairResult.WrongPassword
+        "rate_limited" -> PairResult.RateLimited
+        "needs_invite" -> PairResult.NeedsInvite
+        "google_off", "google_token_invalid", "google_email_unverified" -> PairResult.GoogleRefused
+        "too_many_devices" -> PairResult.TooManyPhones
+        else -> if (e.kind == SyncException.Kind.RETRY) PairResult.TryLater else PairResult.Failed
     }
 
     suspend fun pair(urlInput: String, codeInput: String, deviceName: String): PairResult {
@@ -123,10 +227,23 @@ class WebSyncRepository @Inject internal constructor(
             return when {
                 e.code == "code_invalid" -> PairResult.CodeRefused
                 e.code == "too_many_devices" -> PairResult.TooManyPhones
+                e.code == "rate_limited" -> PairResult.RateLimited
                 e.kind == SyncException.Kind.RETRY -> PairResult.TryLater
                 else -> PairResult.Failed
             }
         }
+        // An older site doesn't name the account when pairing: ask it once (best effort).
+        val account = answer.account ?: try {
+            withTimeoutOrNull(UNPAIR_TIMEOUT_MS) { api.status(url, answer.token).account }
+        } catch (e: SyncException) {
+            null
+        }
+        adopt(url, answer.copy(account = account), name, SyncSignIn.CODE)
+        return PairResult.Paired
+    }
+
+    /** Keeps a new device token and starts syncing: the first run, a full sync, starts at once. */
+    private suspend fun adopt(url: String, answer: PairResponse, name: String, method: String) {
         tokens.set(answer.token)
         database.withTransaction {
             dao.clearIds()
@@ -138,10 +255,11 @@ class WebSyncRepository @Inject internal constructor(
             dao.setState(SyncState.STATUS, SyncState.PAIRED)
             dao.setState(SyncState.PAIRED_AT, System.currentTimeMillis().toString())
             dao.setState(SyncState.FULL_RESYNC, "1")
+            dao.setState(SyncState.SIGN_IN_METHOD, method)
+            answer.account?.email?.takeIf { it.isNotBlank() }?.let { dao.setState(SyncState.ACCOUNT_EMAIL, it) }
             dao.setState(SyncSchema.CAPTURE, "1")
         }
         scheduler.syncNow()
-        return PairResult.Paired
     }
 
     /**

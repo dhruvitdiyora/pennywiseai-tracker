@@ -68,7 +68,7 @@ class SyncWebSettleTest {
         db = database()
         twin = database()
         engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test")
-        repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true))
+        repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
     }
 
     @After

@@ -16,7 +16,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,15 +35,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.sync.SyncPairingInput
+import com.pennywiseai.tracker.data.sync.SyncSignIn
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.presentation.settings.GlassGroupedColumn
 import com.pennywiseai.tracker.ui.components.NoticeCard
@@ -52,16 +59,21 @@ import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
+import com.pennywiseai.tracker.ui.icons.iconax.Eye
+import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Link
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.blue_dark
 import com.pennywiseai.tracker.ui.theme.blue_light
+import com.pennywiseai.tracker.ui.theme.purple_dark
+import com.pennywiseai.tracker.ui.theme.purple_light
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
 import com.pennywiseai.tracker.utils.AppDates
@@ -74,6 +86,9 @@ fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hilt
     val status by viewModel.status.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
+    val site by viewModel.site.collectAsStateWithLifecycle()
+    // Credential Manager shows Google's account sheet over this Activity.
+    val activity = LocalContext.current
     // A confirmation passes; an error stays until the next try.
     LaunchedEffect(form.message) {
         if (form.message != null && !form.messageIsError) {
@@ -85,8 +100,14 @@ fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hilt
         status = status,
         running = running,
         form = form,
+        site = site,
+        googleAvailable = viewModel.googleAvailable,
         defaultDeviceName = viewModel.defaultDeviceName,
         onNavigateBack = onNavigateBack,
+        onCheckSite = viewModel::checkSite,
+        onChangeSite = viewModel::changeSite,
+        onSignIn = viewModel::signIn,
+        onGoogle = { name -> viewModel.signInWithGoogle(activity, name) },
         onPair = viewModel::pair,
         onSyncNow = viewModel::syncNow,
         onUnpair = viewModel::unpair,
@@ -99,13 +120,22 @@ fun WebSyncScreenContent(
     status: WebSyncStatus,
     running: Boolean,
     form: WebSyncFormState,
+    site: WebSyncSite?,
+    googleAvailable: Boolean,
     defaultDeviceName: String,
     onNavigateBack: () -> Unit,
+    onCheckSite: (url: String) -> Unit,
+    onChangeSite: () -> Unit,
+    onSignIn: (email: String, password: String, deviceName: String) -> Unit,
+    onGoogle: (deviceName: String) -> Unit,
     onPair: (url: String, code: String, deviceName: String) -> Unit,
     onSyncNow: () -> Unit,
     onUnpair: () -> Unit,
 ) {
     var confirmUnpair by remember { mutableStateOf(false) }
+    // The pairing code stays as the fallback (and the only way to sites from before sign-in).
+    var useCode by rememberSaveable { mutableStateOf(false) }
+    val signedIn = status.signInMethod == SyncSignIn.PASSWORD || status.signInMethod == SyncSignIn.GOOGLE
     PennyWiseScaffold(
         revealAmountsAction = false, // shows no amounts
         title = stringResource(R.string.web_sync_title),
@@ -139,7 +169,9 @@ fun WebSyncScreenContent(
                 }
             }
             if (status.paired) {
-                item { PairedCard(status, running, busy = form.busy, onSyncNow = onSyncNow, onUnpair = { confirmUnpair = true }) }
+                item {
+                    PairedCard(status, running, signedIn, busy = form.busy, onSyncNow = onSyncNow, onUnpair = { confirmUnpair = true })
+                }
             } else {
                 if (status.revoked) {
                     item {
@@ -151,13 +183,40 @@ fun WebSyncScreenContent(
                         )
                     }
                 }
-                item {
-                    PairCard(
-                        initialUrl = status.serverUrl.orEmpty(),
-                        defaultDeviceName = status.deviceName ?: defaultDeviceName,
-                        busy = form.busy,
-                        onPair = onPair,
-                    )
+                when {
+                    useCode || site?.codeOnly == true -> item {
+                        PairCard(
+                            initialUrl = site?.url ?: status.serverUrl.orEmpty(),
+                            defaultDeviceName = status.deviceName ?: defaultDeviceName,
+                            busy = form.busy,
+                            codeOnlySite = site?.codeOnly == true,
+                            onPair = onPair,
+                            onBack = {
+                                useCode = false
+                                if (site?.codeOnly == true) onChangeSite()
+                            },
+                        )
+                    }
+                    site == null -> item {
+                        SiteCard(
+                            initialUrl = status.serverUrl.orEmpty(),
+                            busy = form.busy,
+                            onContinue = onCheckSite,
+                            onUseCode = { useCode = true },
+                        )
+                    }
+                    else -> item {
+                        SignInCard(
+                            site = site,
+                            googleAvailable = googleAvailable,
+                            defaultDeviceName = status.deviceName ?: defaultDeviceName,
+                            busy = form.busy,
+                            onChangeSite = onChangeSite,
+                            onSignIn = onSignIn,
+                            onGoogle = onGoogle,
+                            onUseCode = { useCode = true },
+                        )
+                    }
                 }
             }
             item {
@@ -180,9 +239,9 @@ fun WebSyncScreenContent(
 
     if (confirmUnpair) {
         PennyWiseConfirmDialog(
-            title = stringResource(R.string.web_sync_unpair_title),
-            message = stringResource(R.string.web_sync_unpair_body),
-            confirmLabel = stringResource(R.string.web_sync_unpair),
+            title = stringResource(if (signedIn) R.string.web_sync_sign_out_title else R.string.web_sync_unpair_title),
+            message = stringResource(if (signedIn) R.string.web_sync_sign_out_body else R.string.web_sync_unpair_body),
+            confirmLabel = stringResource(if (signedIn) R.string.web_sync_sign_out else R.string.web_sync_unpair),
             onConfirm = { confirmUnpair = false; onUnpair() },
             dismissLabel = stringResource(android.R.string.cancel),
             onDismiss = { confirmUnpair = false },
@@ -192,25 +251,148 @@ fun WebSyncScreenContent(
     }
 }
 
+/** Step 1: the website's address. The app then reads which sign-ins it offers. */
+@Composable
+private fun SiteCard(initialUrl: String, busy: Boolean, onContinue: (String) -> Unit, onUseCode: () -> Unit) {
+    var url by rememberSaveable { mutableStateOf(initialUrl) }
+    GlassGroupedColumn(position = ListItemPosition.Single) {
+        BlockHeader(Iconax.Link, blue_light, blue_dark, stringResource(R.string.web_sync_site_title))
+        Text(stringResource(R.string.web_sync_site_steps), style = MaterialTheme.typography.bodyMedium)
+        Field(url, { url = it }, stringResource(R.string.web_sync_url_label), KeyboardType.Uri, ltr = true, imeAction = ImeAction.Go)
+        Button(
+            onClick = { onContinue(url) },
+            enabled = !busy && url.isNotBlank(),
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            BusyMark(busy)
+            Text(stringResource(R.string.web_sync_continue))
+        }
+        TextButton(onClick = onUseCode, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(R.string.web_sync_use_code))
+        }
+    }
+}
+
+/** Step 2: Google (when the site and this build have it), or email and password. */
+@Composable
+private fun SignInCard(
+    site: WebSyncSite,
+    googleAvailable: Boolean,
+    defaultDeviceName: String,
+    busy: Boolean,
+    onChangeSite: () -> Unit,
+    onSignIn: (String, String, String) -> Unit,
+    onGoogle: (String) -> Unit,
+    onUseCode: () -> Unit,
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    // Never saved across process death: a password stays in memory only while typed.
+    var password by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf(defaultDeviceName) }
+    val google = site.googleClientId != null && googleAvailable
+    GlassGroupedColumn(position = ListItemPosition.Single) {
+        BlockHeader(Iconax.User, purple_light, purple_dark, stringResource(R.string.web_sync_sign_in_title))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InfoLine(stringResource(R.string.web_sync_server), site.url, ltr = true, modifier = Modifier.weight(1f))
+            TextButton(onClick = onChangeSite, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.web_sync_change_site))
+            }
+        }
+        Text(stringResource(R.string.web_sync_sign_in_steps), style = MaterialTheme.typography.bodyMedium)
+        if (google) {
+            Button(
+                onClick = { onGoogle(name) },
+                enabled = !busy,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                BusyMark(busy)
+                Text(stringResource(R.string.web_sync_google))
+            }
+        } else if (site.googleClientId != null) {
+            Text(
+                stringResource(R.string.web_sync_google_not_in_build),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (site.password) {
+            if (google) OrDivider()
+            Field(email, { email = it }, stringResource(R.string.web_sync_email_label), KeyboardType.Email, ltr = true)
+            Field(
+                password,
+                { password = it },
+                stringResource(R.string.web_sync_password_label),
+                KeyboardType.Password,
+                ltr = true,
+                visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { showPassword = !showPassword }) {
+                        Icon(
+                            if (showPassword) Iconax.EyeSlash else Iconax.Eye,
+                            contentDescription = stringResource(
+                                if (showPassword) R.string.web_sync_hide_password else R.string.web_sync_show_password,
+                            ),
+                        )
+                    }
+                },
+            )
+        }
+        Field(name, { name = it }, stringResource(R.string.web_sync_name_label), KeyboardType.Text, imeAction = ImeAction.Done)
+        if (site.password) {
+            val emailButton: @Composable () -> Unit = {
+                if (!google) BusyMark(busy)
+                Text(stringResource(R.string.web_sync_sign_in))
+            }
+            val enabled = !busy && email.isNotBlank() && password.isNotEmpty()
+            val onClick = { onSignIn(email, password, name) }
+            if (google) {
+                FilledTonalButton(onClick = onClick, enabled = enabled, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+                    emailButton()
+                }
+            } else {
+                Button(onClick = onClick, enabled = enabled, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+                    emailButton()
+                }
+            }
+        }
+        TextButton(onClick = onUseCode, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(R.string.web_sync_use_code))
+        }
+    }
+}
+
+/** The fallback: a code made on the website (Settings → Phones → Pair a phone). */
 @Composable
 private fun PairCard(
     initialUrl: String,
     defaultDeviceName: String,
     busy: Boolean,
+    codeOnlySite: Boolean,
     onPair: (String, String, String) -> Unit,
+    onBack: () -> Unit,
 ) {
     var url by rememberSaveable { mutableStateOf(initialUrl) }
     var code by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf(defaultDeviceName) }
     GlassGroupedColumn(position = ListItemPosition.Single) {
         BlockHeader(Iconax.Link, blue_light, blue_dark, stringResource(R.string.web_sync_pair_title))
+        if (codeOnlySite) {
+            Text(
+                stringResource(R.string.web_sync_code_only),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(stringResource(R.string.web_sync_pair_steps), style = MaterialTheme.typography.bodyMedium)
         Field(url, { url = it }, stringResource(R.string.web_sync_url_label), KeyboardType.Uri, ltr = true)
         Field(
             code,
             { typed ->
                 // The site's QR text pasted here fills both fields.
-                val qr = com.pennywiseai.tracker.data.sync.SyncPairingInput.qr(typed)
+                val qr = SyncPairingInput.qr(typed)
                 if (qr != null) {
                     url = qr.first
                     code = qr.second
@@ -224,26 +406,40 @@ private fun PairCard(
             monospace = true,
             capitalization = KeyboardCapitalization.Characters,
         )
-        Field(name, { name = it }, stringResource(R.string.web_sync_name_label), KeyboardType.Text)
+        Field(name, { name = it }, stringResource(R.string.web_sync_name_label), KeyboardType.Text, imeAction = ImeAction.Done)
         Button(
             onClick = { onPair(url, code, name) },
             enabled = !busy && url.isNotBlank() && code.isNotBlank(),
             shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            if (busy) {
-                LoadingIndicator(modifier = Modifier.size(Dimensions.Icon.inline))
-                Spacer(Modifier.width(Spacing.sm))
-            }
+            BusyMark(busy)
             Text(stringResource(R.string.web_sync_pair))
+        }
+        TextButton(onClick = onBack, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(if (codeOnlySite) R.string.web_sync_change_site else R.string.web_sync_back_to_sign_in))
         }
     }
 }
 
 @Composable
-private fun PairedCard(status: WebSyncStatus, running: Boolean, busy: Boolean, onSyncNow: () -> Unit, onUnpair: () -> Unit) {
+private fun PairedCard(
+    status: WebSyncStatus,
+    running: Boolean,
+    signedIn: Boolean,
+    busy: Boolean,
+    onSyncNow: () -> Unit,
+    onUnpair: () -> Unit,
+) {
     GlassGroupedColumn(position = ListItemPosition.Single) {
-        BlockHeader(Iconax.Sync, teal_light, teal_dark, stringResource(R.string.web_sync_status_title))
+        BlockHeader(
+            Iconax.Sync,
+            teal_light,
+            teal_dark,
+            stringResource(if (signedIn) R.string.web_sync_signed_in_title else R.string.web_sync_status_title),
+        )
         InfoLine(stringResource(R.string.web_sync_server), status.serverUrl.orEmpty(), ltr = true)
+        status.accountEmail?.let { InfoLine(stringResource(R.string.web_sync_account), it, ltr = true) }
         InfoLine(stringResource(R.string.web_sync_device), status.deviceName.orEmpty())
         val last = when {
             running -> stringResource(R.string.web_sync_syncing)
@@ -277,7 +473,7 @@ private fun PairedCard(status: WebSyncStatus, running: Boolean, busy: Boolean, o
             ) {
                 Icon(Iconax.Trash, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
                 Spacer(Modifier.width(Spacing.sm))
-                Text(stringResource(R.string.web_sync_unpair))
+                Text(stringResource(if (signedIn) R.string.web_sync_sign_out else R.string.web_sync_unpair))
             }
         }
     }
@@ -291,8 +487,25 @@ private fun errorText(code: String): String = when {
 }
 
 @Composable
-private fun InfoLine(label: String, value: String, ltr: Boolean = false, isError: Boolean = false) {
-    Column {
+private fun BusyMark(busy: Boolean) {
+    if (busy) {
+        LoadingIndicator(modifier = Modifier.size(Dimensions.Icon.inline))
+        Spacer(Modifier.width(Spacing.sm))
+    }
+}
+
+@Composable
+private fun OrDivider() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.web_sync_or), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun InfoLine(label: String, value: String, modifier: Modifier = Modifier, ltr: Boolean = false, isError: Boolean = false) {
+    Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             value,
@@ -311,6 +524,9 @@ private fun Field(
     ltr: Boolean = false,
     monospace: Boolean = false,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    imeAction: ImeAction = ImeAction.Next,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     TextField(
         value = value,
@@ -323,7 +539,9 @@ private fun Field(
             if (monospace) s = s.copy(fontFamily = FontFamily.Monospace)
             s
         },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = capitalization, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = capitalization, imeAction = imeAction, autoCorrectEnabled = false),
+        visualTransformation = visualTransformation,
+        trailingIcon = trailingIcon,
         shape = MaterialTheme.shapes.large,
         colors = tonalTextFieldColors(MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth(),

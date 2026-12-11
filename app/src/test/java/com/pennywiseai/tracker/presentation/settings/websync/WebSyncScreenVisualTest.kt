@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -41,10 +43,14 @@ class WebSyncScreenVisualTest {
         lastError = "network",
     )
 
+    private val site = WebSyncSite(url = "https://pennywise.example.test", password = true, googleClientId = "test-web-client.apps.example.test")
+    private val signedIn = paired.copy(accountEmail = "owner@example.test", signInMethod = "google", lastError = null, pending = 0)
+
     @Test
     fun notPaired_light() {
         setContent(darkTheme = false) { Screen(WebSyncStatus()) }
-        composeTestRule.onNodeWithText("Pair this phone").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Your website").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Use a pairing code instead").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -52,6 +58,77 @@ class WebSyncScreenVisualTest {
     @Config(qualifiers = "+night")
     fun notPaired_dark() {
         setContent(darkTheme = true) { Screen(WebSyncStatus()) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun signIn_light() {
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), site = site) }
+        composeTestRule.onNodeWithText("Sign in with Google").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Email").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun signIn_dark() {
+        setContent(darkTheme = true) { Screen(WebSyncStatus(), site = site) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    /** F-Droid: no Google code in the app, so email and password (or a code) only. */
+    @Test
+    fun signIn_noGoogleInBuild_light() {
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), site = site, googleAvailable = false) }
+        composeTestRule.onNodeWithText("Sign in with Google").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Google sign-in isn't in this version of the app. Use your email and password, or a pairing code.").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun signInSendsWhatWasTyped() {
+        var sent: Triple<String, String, String>? = null
+        var google: String? = null
+        setContent(darkTheme = false) {
+            Screen(WebSyncStatus(), site = site, onSignIn = { e, p, n -> sent = Triple(e, p, n) }, onGoogle = { google = it })
+        }
+        composeTestRule.onNodeWithText("Email").performTextReplacement("owner@example.test")
+        composeTestRule.onNodeWithText("Password").performTextReplacement("test-password-123")
+        composeTestRule.onNode(hasText("Sign in") and hasClickAction()).performClick()
+        assertEquals(Triple("owner@example.test", "test-password-123", "Test phone"), sent)
+        composeTestRule.onNodeWithText("Sign in with Google").performClick()
+        assertEquals("Test phone", google)
+    }
+
+    @Test
+    fun continueChecksTheSite() {
+        var checked: String? = null
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), onCheckSite = { checked = it }) }
+        composeTestRule.onNodeWithText("Website address").performTextReplacement("https://pennywise.example.test")
+        composeTestRule.onNodeWithText("Continue").performClick()
+        assertEquals("https://pennywise.example.test", checked)
+    }
+
+    @Test
+    fun signedIn_light() {
+        setContent(darkTheme = false) { Screen(signedIn) }
+        composeTestRule.onNodeWithText("Signed in").assertIsDisplayed()
+        composeTestRule.onNodeWithText("owner@example.test").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sign out").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun signedIn_dark() {
+        setContent(darkTheme = true) { Screen(signedIn) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun codeOnlySite_light() {
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), site = WebSyncSite("https://pennywise.example.test", password = false, codeOnly = true)) }
+        composeTestRule.onNodeWithText("Pairing code").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -87,6 +164,7 @@ class WebSyncScreenVisualTest {
         setContent(darkTheme = false) {
             Screen(WebSyncStatus(), onPair = { u, c, n -> paired = Triple(u, c, n) })
         }
+        composeTestRule.onNodeWithText("Use a pairing code instead").performClick()
         composeTestRule.onNodeWithText("Website address").performTextReplacement("https://pennywise.example.test")
         composeTestRule.onNodeWithText("Pairing code").performTextReplacement("k7qm-4xrt")
         composeTestRule.onNodeWithText("Pair").performClick()
@@ -107,14 +185,25 @@ class WebSyncScreenVisualTest {
     private fun Screen(
         status: WebSyncStatus,
         running: Boolean = false,
+        site: WebSyncSite? = null,
+        googleAvailable: Boolean = true,
+        onCheckSite: (String) -> Unit = {},
+        onSignIn: (String, String, String) -> Unit = { _, _, _ -> },
+        onGoogle: (String) -> Unit = {},
         onPair: (String, String, String) -> Unit = { _, _, _ -> },
         onUnpair: () -> Unit = {},
     ) = WebSyncScreenContent(
         status = status,
         running = running,
         form = WebSyncFormState(),
+        site = site,
+        googleAvailable = googleAvailable,
         defaultDeviceName = "Test phone",
         onNavigateBack = {},
+        onCheckSite = onCheckSite,
+        onChangeSite = {},
+        onSignIn = onSignIn,
+        onGoogle = onGoogle,
         onPair = onPair,
         onSyncNow = {},
         onUnpair = onUnpair,

@@ -399,6 +399,12 @@ dependencies {
     // FLAVOR ONLY. F-Droid gets WebDAV only and binds UnavailableGoogleDriveFeature.
     "standardImplementation"(libs.play.services.auth)
 
+    // "Sign in with Google" for web sync (Credential Manager + Google ID) — STANDARD FLAVOR
+    // ONLY. F-Droid signs in with email and password or a pairing code, with no Google code.
+    "standardImplementation"(libs.androidx.credentials)
+    "standardImplementation"(libs.androidx.credentials.play.services.auth)
+    "standardImplementation"(libs.googleid)
+
     testImplementation(kotlin("test"))
 }
 

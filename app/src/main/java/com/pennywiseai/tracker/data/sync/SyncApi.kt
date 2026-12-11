@@ -43,8 +43,32 @@ internal class SyncException(val kind: Kind, val code: String) : Exception(code)
     }
 }
 
+/** Whose data a device token opens (the site's account), for the Sync screen. */
 @Serializable
-internal data class PairResponse(val deviceId: String, val token: String)
+internal data class SyncAccount(val email: String? = null, val name: String? = null)
+
+/** A device token, from a pairing code or a sign-in. */
+@Serializable
+internal data class PairResponse(val deviceId: String, val token: String, val account: SyncAccount? = null)
+
+@Serializable
+internal data class SignInMethods(val password: Boolean = false, val google: Boolean = false, val code: Boolean = true)
+
+@Serializable
+internal data class GoogleConfig(val webClientId: String = "")
+
+/** `GET /api/sync/config`: what the site offers before anyone signs in. Nothing secret. */
+@Serializable
+internal data class SiteConfig(
+    val server: String = "",
+    val version: String = "",
+    val protocol: Int = 0,
+    val signIn: SignInMethods = SignInMethods(),
+    val google: GoogleConfig? = null,
+)
+
+@Serializable
+internal data class StatusResponse(val account: SyncAccount? = null)
 
 @Serializable
 internal data class PushResult(val syncId: String = "", val status: String = "", val reason: String? = null)
@@ -68,6 +92,12 @@ internal data class PullResponse(val changes: List<PulledChange> = emptyList(), 
 
 @Serializable
 private data class PairRequest(val code: String, val deviceName: String)
+
+@Serializable
+private data class PasswordSignInRequest(val email: String, val password: String, val deviceName: String)
+
+@Serializable
+private data class GoogleSignInRequest(val idToken: String, val deviceName: String)
 
 @Serializable
 private data class ErrorBody(val error: String? = null)
@@ -98,6 +128,35 @@ internal class SyncApi(engine: HttpClientEngine) {
             setBody(json.encodeToString(PairRequest.serializer(), PairRequest(code, deviceName)))
         }
         json.decodeFromString(PairResponse.serializer(), response.okBody())
+    }
+
+    /** The site's sign-in options; a site too old to have them answers 404 (FATAL `http_404`). */
+    suspend fun config(url: String): SiteConfig = call {
+        json.decodeFromString(SiteConfig.serializer(), client.get("$url/api/sync/config").okBody())
+    }
+
+    /** Email and password → a device token. The password goes only in this request's body. */
+    suspend fun signIn(url: String, email: String, password: String, deviceName: String): PairResponse = call {
+        val response = client.post("$url/api/sync/sign-in") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(PasswordSignInRequest.serializer(), PasswordSignInRequest(email, password, deviceName)))
+        }
+        json.decodeFromString(PairResponse.serializer(), response.okBody())
+    }
+
+    /** A Google ID token (for the site's web client id) → a device token. */
+    suspend fun signInWithGoogle(url: String, idToken: String, deviceName: String): PairResponse = call {
+        val response = client.post("$url/api/sync/sign-in/google") {
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(GoogleSignInRequest.serializer(), GoogleSignInRequest(idToken, deviceName)))
+        }
+        json.decodeFromString(PairResponse.serializer(), response.okBody())
+    }
+
+    /** Only the account is read here (for a phone paired with a code). */
+    suspend fun status(url: String, token: String): StatusResponse = call {
+        val response = client.get("$url/api/sync/status") { header(HttpHeaders.Authorization, "Bearer $token") }
+        json.decodeFromString(StatusResponse.serializer(), response.okBody())
     }
 
     /** [body] is the push request's JSON, built by the engine so its batch id matches its bytes. */

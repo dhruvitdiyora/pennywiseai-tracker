@@ -85,6 +85,15 @@ internal class FakeSyncServer {
 
     fun revokeAll() = tokens.clear()
 
+    /** The site's Google web client id (made up); null: Google sign-in off. */
+    var googleClientId: String? = null
+
+    /** A site from before sign-in on the phone: no `/api/sync/config`, no account in answers. */
+    var oldServer = false
+
+    /** How each paired device got its token, as the server records it. */
+    val signInMethods = mutableMapOf<String, String>()
+
     /** The site made a new pairing code (the same text, for the tests). */
     fun newCode() = codes.add(CODE)
 
@@ -104,9 +113,29 @@ internal class FakeSyncServer {
             val o = Json.parseToJsonElement(body(request)).jsonObject
             val code = o.getValue("code").jsonPrimitive.content.uppercase().filter { it.isLetterOrDigit() }
             if (!codes.remove(code)) return error(HttpStatusCode.BadRequest, "code_invalid")
-            val token = "pws_test_" + tokens.size
-            tokens[token] = DEVICE
-            return json(HttpStatusCode.OK, """{"deviceId":"$DEVICE","token":"$token"}""")
+            return device("code", withAccount = !oldServer)
+        }
+        if (path.endsWith("/api/sync/config")) {
+            if (oldServer) return error(HttpStatusCode.NotFound, "not_found")
+            val google = googleClientId?.let { """{"webClientId":"$it"}""" } ?: "null"
+            return json(
+                HttpStatusCode.OK,
+                """{"server":"PennyWise","version":"0.1.0","protocol":1,"signIn":{"password":true,"google":${googleClientId != null},"code":true},"google":$google}""",
+            )
+        }
+        if (path.endsWith("/api/sync/sign-in")) {
+            val o = Json.parseToJsonElement(body(request)).jsonObject
+            val ok = o.getValue("email").jsonPrimitive.content.trim().lowercase() == EMAIL &&
+                o.getValue("password").jsonPrimitive.content == PASSWORD
+            return if (ok) device("password") else error(HttpStatusCode.Unauthorized, "sign_in_failed")
+        }
+        if (path.endsWith("/api/sync/sign-in/google")) {
+            if (googleClientId == null) return error(HttpStatusCode.NotFound, "google_off")
+            return when (Json.parseToJsonElement(body(request)).jsonObject.getValue("idToken").jsonPrimitive.content) {
+                GOOGLE_TOKEN -> device("google")
+                STRANGER_TOKEN -> error(HttpStatusCode.Forbidden, "needs_invite")
+                else -> error(HttpStatusCode.Unauthorized, "google_token_invalid")
+            }
         }
         val device = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.let { tokens[it] }
             ?: return error(HttpStatusCode.Unauthorized, "unauthorized")
@@ -118,12 +147,21 @@ internal class FakeSyncServer {
                 request.url.parameters["limit"]!!.toInt(),
                 request.url.parameters["includeOwn"] != null,
             )
+            path.endsWith("/api/sync/status") -> json(HttpStatusCode.OK, """{"rev":$rev,"account":{"email":"$EMAIL","name":"Test"}}""")
             path.endsWith("/api/sync/unpair") -> {
                 tokens.entries.removeAll { it.value == device }
                 json(HttpStatusCode.OK, """{"ok":true}""")
             }
             else -> error(HttpStatusCode.NotFound, "not_found")
         }
+    }
+
+    private fun MockRequestHandleScope.device(method: String, withAccount: Boolean = true): HttpResponseData {
+        val token = "pws_test_" + tokens.size
+        tokens[token] = DEVICE
+        signInMethods[DEVICE] = method
+        val account = if (withAccount) ""","account":{"email":"$EMAIL","name":"Test"}""" else ""
+        return json(HttpStatusCode.OK, """{"deviceId":"$DEVICE","token":"$token"$account}""")
     }
 
     private fun MockRequestHandleScope.push(device: String, body: JsonObject): HttpResponseData {
@@ -198,6 +236,10 @@ internal class FakeSyncServer {
     companion object {
         const val CODE = "K7QM4XRT"
         const val DEVICE = "aaaaaaaa-0000-4000-8000-000000000001"
+        const val EMAIL = "owner@example.test"
+        const val PASSWORD = "test-password-123"
+        const val GOOGLE_TOKEN = "made.up.google-id-token"
+        const val STRANGER_TOKEN = "made.up.stranger-token"
         val ALLOWED = SyncTables.ALL.map { it.name }.toSet() + SyncTables.PREFERENCES
 
         fun JsonObject.with(vararg pairs: Pair<String, JsonElement>) = JsonObject(this + pairs)
