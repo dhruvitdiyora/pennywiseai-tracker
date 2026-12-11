@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
 import { Money } from "@/components/money";
+import { PersonAvatar } from "@/components/People";
 import { NoData } from "@/components/states";
 import { TransactionEdit } from "@/components/TransactionEdit";
 import { BackLink, Card, CardHead, PageHeader, Pill } from "@/components/ui";
 import { formatDayTime, signOf, typeName } from "@/components/format";
 import { getDb } from "@/server/db";
 import { loadBase } from "@/server/queries/common";
+import { peopleData } from "@/server/queries/people";
 import { transactionDetail } from "@/server/queries/transactions";
+import { splitOf } from "@/core/people";
 import { amountsHidden } from "@/server/privacy";
 import { addOptions } from "@/server/sync/web";
 import { requireUser } from "@/server/session";
@@ -41,7 +44,11 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   const t = d.tx;
   const { categories } = await addOptions(db, user.id);
   const name = d.merchantAlias ?? t.merchantName;
-  const note = t.excludedFromAnalytics ? "excluded from analytics" : t.loanId != null ? "part of a loan" : t.lentSharesTotal != null ? "shares lent to others" : null;
+  const note = t.excludedFromAnalytics ? "excluded from analytics" : t.loanId != null ? "part of a loan" : t.lentSharesTotal != null ? "shares lent to others"
+    : t.refundedTotal != null ? "money back taken off" : t.refundLinkedTotal != null ? "paid purchases back" : null;
+  const people = await peopleData(db, user.id);
+  const split = people ? splitOf(people.data, t.sourceId) : null;
+  const side = d.splits.length > 0 || d.pair.length > 0 || split != null;
   return (
     <>
       <BackLink href="/transactions">Transactions</BackLink>
@@ -51,7 +58,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className={`space-y-4 ${d.splits.length > 0 || d.pair.length > 0 ? "xl:col-span-7" : "max-w-3xl xl:col-span-12"}`}>
+        <div className={`space-y-4 ${side ? "xl:col-span-7" : "max-w-3xl xl:col-span-12"}`}>
           <Card>
             <div className="flex items-center gap-4">
               <Avatar avatar={d.avatar} size={56} />
@@ -80,6 +87,8 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
               {t.description && <Row label="Description">{t.description}</Row>}
               {t.reference && <Row label="Reference">{t.reference}</Row>}
               {t.isRecurring && <Row label="Recurring">Yes</Row>}
+              {t.refundedTotal != null && <Row label="Money back"><Money amount={t.refundedTotal} currency={t.currency} tone="INCOME" /> came back for this: it counts net, in its own month</Row>}
+              {t.refundLinkedTotal != null && <Row label="Money back"><Money amount={t.refundLinkedTotal} currency={t.currency} /> of this paid purchases back, so it isn&apos;t counted as income</Row>}
               {t.budgetImpactType === "DEDUCT_SPENT" && <Row label="Budget">A refund: it lowers spending{t.budgetCategory ? ` in ${t.budgetCategory}` : ""}</Row>}
               {t.budgetImpactType === "ADD_TO_LIMIT" && <Row label="Budget">Extra budget{t.budgetCategory ? ` for ${t.budgetCategory}` : ""}</Row>}
               {t.transactionType === "TRANSFER" && (t.fromAccount || t.toAccount) && (
@@ -89,8 +98,34 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
           </Card>
         </div>
 
-        {(d.splits.length > 0 || d.pair.length > 0) && (
+        {side && (
           <div className="space-y-4 xl:col-span-5">
+            {split && (
+              <Card>
+                <CardHead title="Split">
+                  {split.group && <Link href={`/people/groups/${split.group.id}`} className="text-sm font-medium text-primary hover:underline">{split.group.name}</Link>}
+                </CardHead>
+                <ul>
+                  {split.paidBy && (
+                    <li>
+                      <Link href={`/people/${encodeURIComponent(split.paidBy.key)}`} className={rowLink}>
+                        <span className="flex min-w-0 items-center gap-3"><PersonAvatar name={split.paidBy.name} size={32} /><span className="min-w-0 truncate font-medium">Paid by {split.paidBy.name}<span className="block text-sm font-normal text-muted">the whole bill <Money amount={split.paidBy.billTotal} currency={t.currency} />{split.paidBy.settled ? " · settled" : ""}</span></span></span>
+                        <span className="text-right text-sm">You owe <Money amount={split.paidBy.amount} currency={t.currency} className="font-semibold text-credit" /></span>
+                      </Link>
+                    </li>
+                  )}
+                  {split.shares.map((x) => (
+                    <li key={x.key}>
+                      <Link href={`/people/${encodeURIComponent(x.key)}`} className={rowLink}>
+                        <span className="flex min-w-0 items-center gap-3"><PersonAvatar name={x.name} size={32} /><span className="min-w-0 truncate font-medium">{x.name}{x.settled && <span className="block text-sm font-normal text-muted">settled</span>}</span></span>
+                        <span className="text-right text-sm">Owes you <Money amount={x.amount} currency={t.currency} tone="INCOME" className="font-semibold" /></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {split.shares.length > 0 && <p className="mt-2 text-sm text-muted">Only your part counts as spending.</p>}
+              </Card>
+            )}
             {d.splits.length > 0 && (
               <Card>
                 <CardHead title="Category splits" />

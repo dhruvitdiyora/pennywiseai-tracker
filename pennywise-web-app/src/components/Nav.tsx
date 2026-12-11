@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./icons";
 
 const items: [string, string, IconName][] = [
   ["/", "Home", "home"], ["/transactions", "Transactions", "list"], ["/accounts", "Accounts", "bank"],
-  ["/analytics", "Analytics", "chart"], ["/import", "Import", "upload"],
+  ["/people", "People", "person"], ["/analytics", "Analytics", "chart"], ["/import", "Import", "upload"],
 ];
 
 const current = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
