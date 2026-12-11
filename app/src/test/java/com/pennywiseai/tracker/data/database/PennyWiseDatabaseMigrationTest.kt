@@ -154,10 +154,10 @@ class PennyWiseDatabaseMigrationTest {
 
         db.execSQL("CREATE TABLE `transaction_groups` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
 
-        // The heal a fork 72/73 takes before upstream's 73→74 body, then the fork step, each twice.
+        // The heal a fork 72/73 takes before upstream's 73→74 body, then the fork tables of the 76→77 step, each twice.
         repeat(2) {
             PennyWiseMigrations.healForkUpstreamSteps(db)
-            PennyWiseMigrations.MIGRATION_74_75.migrate(db)
+            PennyWiseMigrations.forkSchema(db)
         }
 
         for (table in listOf("people", "card_spend_goals", "reward_hints", "loan_events", "webhook_profiles", "trip_exclusions")) {
