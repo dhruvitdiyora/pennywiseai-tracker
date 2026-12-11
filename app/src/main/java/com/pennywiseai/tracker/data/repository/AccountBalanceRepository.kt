@@ -885,6 +885,14 @@ open class AccountBalanceRepository @Inject constructor(
                             } else BigDecimal.ZERO
                         }
                         shiftRowAndDerivedAfter(own, net)
+                    } else {
+                        // Fork (currency fix): a row in another currency never reached the account,
+                        // so it has no row there; corrected to the account's currency, it counts now, once.
+                        val latest = getLatestBalance(bank, acct)
+                        if (latest != null && !movesIn(latest, original!!.currency) && movesIn(latest, updated.currency)) {
+                            val effect = BalanceCalculator.signedBalanceEffect(latest.isLiability, updated.ledgerType(), updated.amount)
+                            if (effect.signum() != 0) insertBalanceDelta(bank, acct, effect, LocalDateTime.now(), updated.id)
+                        }
                     }
                 }
                 return@withTransaction
