@@ -24,6 +24,7 @@ import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
+import com.pennywiseai.tracker.data.database.entity.RefundLinkEntity
 import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
 import com.pennywiseai.tracker.data.database.entity.RuleApplicationEntity
 import com.pennywiseai.tracker.data.database.entity.RuleEntity
@@ -144,6 +145,7 @@ interface SyncDao {
     @Query("SELECT * FROM card_spend_goals WHERE id IN (:ids)") suspend fun cardSpendGoals(ids: List<Long>): List<CardSpendGoalEntity>
     @Query("SELECT * FROM reward_hints WHERE id IN (:ids)") suspend fun rewardHints(ids: List<Long>): List<RewardHintEntity>
     @Query("SELECT * FROM loan_events WHERE id IN (:ids)") suspend fun loanEvents(ids: List<Long>): List<LoanEventEntity>
+    @Query("SELECT * FROM refund_links WHERE id IN (:ids)") suspend fun refundLinks(ids: List<Long>): List<RefundLinkEntity>
 
     // ── rows from the server (each returns the new row id on insert, -1 when it updated) ──
     @Upsert suspend fun upsert(row: TransactionEntity): Long
@@ -176,4 +178,5 @@ interface SyncDao {
     @Upsert suspend fun upsert(row: CardSpendGoalEntity): Long
     @Upsert suspend fun upsert(row: RewardHintEntity): Long
     @Upsert suspend fun upsert(row: LoanEventEntity): Long
+    @Upsert suspend fun upsert(row: RefundLinkEntity): Long
 }

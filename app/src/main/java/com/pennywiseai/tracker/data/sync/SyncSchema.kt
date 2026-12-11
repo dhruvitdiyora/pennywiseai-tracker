@@ -49,6 +49,8 @@ internal object SyncTables {
         SyncTableSpec("card_spend_goals", "card_spend_goals"),
         SyncTableSpec("reward_hints", "reward_hints"),
         SyncTableSpec("loan_events", "loan_events"),
+        // Money back (upstream #1745): each links two transactions, so it goes after them.
+        SyncTableSpec("refund_links", "refund_links"),
     )
 
     private val byName = ALL.associateBy { it.name }
@@ -57,19 +59,19 @@ internal object SyncTables {
 }
 
 /**
- * Web sync's tables and outbox triggers, in one guarded, idempotent step: the 75→76
+ * Web sync's tables and outbox triggers, in one guarded, idempotent step: the fork's 76→77
  * migration and a fresh install's create callback both run it, so the two end up the same
  * (checked by SyncSchemaTest). Plain CREATE TABLE / INDEX / TRIGGER … IF NOT EXISTS with a
  * subquery in WHEN: valid on SQLite 3.18 (minSdk 26).
  *
- * Fork rule (docs/database-migrations.md): another fork branch also wants 76; whichever
- * merges second moves this call to its own next step, unchanged.
+ * Fork rule (docs/database-migrations.md): the call stays in the fork's one step on top of
+ * upstream (76→77 now), unchanged; a table added to [SyncTables.ALL] gets its triggers there.
  */
 internal object SyncSchema {
     /** The `sync_state` row whose value `1` turns the triggers on (paired, and not muted). */
     const val CAPTURE = "capture"
 
-    // Room's own CREATE statements for the sync entities (76.json), so a migrated database and
+    // Room's own CREATE statements for the sync entities (77.json), so a migrated database and
     // a fresh one hold byte-identical schema text.
     private val TABLES = listOf(
         "CREATE TABLE IF NOT EXISTS `sync_ids` (`tbl` TEXT NOT NULL, `local_key` TEXT NOT NULL, " +
@@ -108,8 +110,9 @@ internal object SyncSchema {
         )
     }
 
-    fun create(db: SQLiteConnection) {
+    /** The sync tables, and the triggers on each of [tables] (every synced table; a test passes fewer). */
+    fun create(db: SQLiteConnection, tables: List<SyncTableSpec> = SyncTables.ALL) {
         TABLES.forEach { db.execSQL(it) }
-        SyncTables.ALL.forEach { spec -> triggerSql(spec).forEach { db.execSQL(it) } }
+        tables.forEach { spec -> triggerSql(spec).forEach { db.execSQL(it) } }
     }
 }

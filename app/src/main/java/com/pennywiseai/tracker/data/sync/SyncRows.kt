@@ -23,6 +23,7 @@ import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
+import com.pennywiseai.tracker.data.database.entity.RefundLinkEntity
 import com.pennywiseai.tracker.data.database.entity.RewardHintEntity
 import com.pennywiseai.tracker.data.database.entity.RuleApplicationEntity
 import com.pennywiseai.tracker.data.database.entity.RuleEntity
@@ -173,6 +174,8 @@ internal object SyncRowTypes {
         SyncRowType(spec("reward_hints"), RewardHintEntity.serializer(), { it.id.toString() }, { rewardHints(it.ids()) },
             { upsert(it) }, needsId = { it.id == 0L }),
         SyncRowType(spec("loan_events"), LoanEventEntity.serializer(), { it.id.toString() }, { loanEvents(it.ids()) },
+            { upsert(it) }, needsId = { it.id == 0L }),
+        SyncRowType(spec("refund_links"), RefundLinkEntity.serializer(), { it.id.toString() }, { refundLinks(it.ids()) },
             { upsert(it) }, needsId = { it.id == 0L }),
     )
 
