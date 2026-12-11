@@ -42,4 +42,55 @@
     <string name="settings_upi_title">Ihre UPI-ID</string>
     <string name="settings_upi_subtitle">Wird verwendet, um andere um ihren Anteil an einer geteilten Rechnung zu bitten</string>
     <string name="settings_upi_not_set">Nicht festgelegt</string>
+    <!-- People groups -->
+    <string name="split_sheet_hint_other_paid">Nur dein Anteil wird als Ausgabe erfasst, und du schuldest ihn %1$s.</string>
+    <string name="split_groups_label">Gruppen</string>
+    <string name="split_paid_by">Bezahlt von</string>
+    <string name="people_groups_title">Teilgruppen</string>
+    <string name="people_groups_empty_title">Noch keine Gruppen</string>
+    <string name="people_groups_empty_message">Speichere Personen, mit denen du oft teilst, etwa Mitbewohner oder eine Reise.</string>
+    <string name="people_group_new">Neue Gruppe</string>
+    <string name="people_group_edit">Gruppe bearbeiten</string>
+    <string name="people_group_name">Gruppenname</string>
+    <string name="people_group_members">Mitglieder</string>
+    <string name="people_group_save">Speichern</string>
+    <string name="people_group_delete">Gruppe löschen</string>
+    <string name="people_group_delete_title">Gruppe löschen?</string>
+    <string name="people_group_delete_message">Ihre Rechnungen, Aufteilungen und Darlehen bleiben. Nur die Gruppe wird entfernt.</string>
+    <plurals name="people_group_member_count">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Personen</item>
+    </plurals>
+    <string name="people_group_balances">Offene Salden</string>
+    <string name="people_group_balances_note">Enthält alles zwischen euch, nicht nur diese Gruppe.</string>
+    <string name="people_group_owes_you">Schuldet dir %1$s</string>
+    <string name="people_group_you_owe">Du schuldest %1$s</string>
+    <string name="people_group_settled">Ausgeglichen</string>
+    <string name="people_group_bills">Rechnungen</string>
+    <string name="people_group_no_bills">Rechnungen, die du mit dieser Gruppe teilst, erscheinen hier.</string>
+    <string name="people_group_share_lent">%1$s verliehen</string>
+    <string name="people_group_share_borrowed">%1$s geliehen</string>
+    <string name="add_split_title">Aufteilen</string>
+    <string name="add_split_none">Nicht aufgeteilt</string>
+    <string name="add_split_summary">Du zahlst %1$s von %2$s</string>
+    <string name="add_split_invalid">Die Aufteilung passt nicht mehr zu diesem Betrag. Bearbeite sie.</string>
+    <string name="add_split_failed">Gespeichert, aber die Aufteilung konnte nicht hinzugefügt werden.</string>
+    <string name="bulk_split_title">Mit Personen teilen</string>
+    <string name="bulk_split_message">Jede ausgewählte Ausgabe wird gleichmäßig aufgeteilt. Überweisungen, Darlehen, erstattungsfähige Ausgaben und bereits geteilte Rechnungen werden übersprungen.</string>
+    <plurals name="bulk_split_done">
+        <item quantity="one">%1$d Transaktion aufgeteilt</item>
+        <item quantity="other">%1$d Transaktionen aufgeteilt</item>
+    </plurals>
+    <plurals name="bulk_split_done_skipped">
+        <item quantity="one">%1$d Transaktion aufgeteilt, %2$d übersprungen</item>
+        <item quantity="other">%1$d Transaktionen aufgeteilt, %2$d übersprungen</item>
+    </plurals>
+    <string name="borrowed_paid_by">Bezahlt von %1$s</string>
+    <string name="borrowed_of_total">Du schuldest %1$s von %2$s</string>
+    <string name="borrowed_update">Auf %1$s aktualisieren</string>
+    <string name="borrowed_remove">Schuld entfernen</string>
+    <string name="payback_title">Hat %1$s dir das Geld zurückgezahlt?</string>
+    <string name="payback_message">%1$s kam von %2$s, und %3$s sind noch offen. Wenn das die Rückzahlung ist, zählt sie nicht als Einnahme.</string>
+    <string name="payback_confirm">Ja, Rückzahlung</string>
+    <string name="payback_dismiss">Nein</string>
 </resources>

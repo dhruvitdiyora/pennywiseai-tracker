@@ -52,6 +52,7 @@ import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
 import com.pennywiseai.tracker.ui.icons.iconax.Balance
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
+import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -90,6 +91,7 @@ fun LoansScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToLoanDetail: (Long) -> Unit = {},
     onNavigateToContacts: () -> Unit = {},
+    onNavigateToPeopleGroups: () -> Unit = {},
     viewModel: LoansViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -113,6 +115,12 @@ fun LoansScreen(
         onNavigateBack = onNavigateBack,
         backContentDescription = stringResource(R.string.accounts_back),
         actions = {
+            PeopleTonalActionButton(
+                onClick = onNavigateToPeopleGroups,
+                icon = Iconax.ReceiptItem,
+                contentDescription = stringResource(R.string.people_groups_title),
+                endPadding = Spacing.sm,
+            )
             PeopleTonalActionButton(
                 onClick = onNavigateToContacts,
                 icon = Iconax.Profile2User,
@@ -203,6 +211,10 @@ fun LoansScreen(
                             lentFaces = lentFaces,
                             borrowedFaces = borrowedFaces,
                         )
+                    }
+
+                    item(key = "paybacks") {
+                        com.pennywiseai.tracker.presentation.split.PaybackSuggestions(Modifier.padding(top = Spacing.sm))
                     }
 
                     item(key = "filter") {

@@ -254,6 +254,15 @@ class BackupExporter @Inject constructor(
         val exportedLoanShares = if (privacy == ExportPrivacy.FULL) {
             loanShares.forTransactions(exportedTransactionIds) { it.transactionId }
         } else emptyList()
+        // People groups name people, and their links point at transaction and loan
+        // ids: FULL only, and only links whose bill is in the backup.
+        val fullExport = privacy == ExportPrivacy.FULL
+        val exportedBillIds = finalTransactions.mapTo(HashSet()) { it.id }
+        val groupDao = database.peopleGroupDao()
+        val exportedPeopleGroups = if (fullExport) groupDao.allGroups() else emptyList()
+        val exportedPeopleGroupMembers = if (fullExport) groupDao.allMembers() else emptyList()
+        val exportedPeopleGroupBills = if (fullExport) groupDao.allBills().filter { it.transactionId in exportedBillIds } else emptyList()
+        val exportedBorrowedBills = if (fullExport) groupDao.allBorrowed().filter { it.transactionId in exportedBillIds } else emptyList()
         // Card spend goals are targets and public card terms (no PII): kept in
         // all modes, like cards. Reward hints carry raw merchant names, so
         // they follow merchant aliases: FULL only.
@@ -313,6 +322,8 @@ class BackupExporter @Inject constructor(
                     totalRewardHints = exportedRewardHints.size,
                     totalLoanEvents = exportedLoanEvents.size,
                     totalRefundLinks = exportedRefundLinks.size,
+                    totalPeopleGroups = exportedPeopleGroups.size,
+                    totalBorrowedBills = exportedBorrowedBills.size,
                     dateRange = dateRange
                 )
             ),
@@ -352,7 +363,11 @@ class BackupExporter @Inject constructor(
                 cardSpendGoals = exportedCardSpendGoals,
                 rewardHints = exportedRewardHints,
                 loanEvents = exportedLoanEvents,
-                refundLinks = exportedRefundLinks
+                refundLinks = exportedRefundLinks,
+                peopleGroups = exportedPeopleGroups,
+                peopleGroupMembers = exportedPeopleGroupMembers,
+                peopleGroupBills = exportedPeopleGroupBills,
+                borrowedBills = exportedBorrowedBills
             ),
             preferences = PreferencesSnapshot(
                 theme = ThemePreferences(

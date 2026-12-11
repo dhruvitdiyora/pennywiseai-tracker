@@ -209,6 +209,12 @@ data object Reimbursements : NavKey
 data object Contacts : NavKey
 
 @Serializable
+data object PeopleGroups : NavKey
+
+@Serializable
+data class PeopleGroupDetail(val groupId: Long) : NavKey
+
+@Serializable
 data object PersonalDashboard : NavKey
 
 @Serializable

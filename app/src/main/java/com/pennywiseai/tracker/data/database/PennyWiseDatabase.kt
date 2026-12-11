@@ -97,7 +97,7 @@ const val SCHEMA_VERSION = 77
  * @property autoMigrations List of automatic migrations between versions.
  */
 @Database(
-    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class, TripExclusionEntity::class, SyncIdEntity::class, SyncOutboxEntity::class, SyncStateEntity::class, RefundLinkEntity::class],
+    entities = [TransactionEntity::class, SubscriptionEntity::class, ChatMessage::class, MerchantMappingEntity::class, MerchantAliasEntity::class, CategoryEntity::class, AccountBalanceEntity::class, UnrecognizedSmsEntity::class, CardEntity::class, RuleEntity::class, RuleApplicationEntity::class, ExchangeRateEntity::class, BudgetEntity::class, BudgetCategoryEntity::class, BudgetMonthSnapshotEntity::class, BudgetCategoryMonthSnapshotEntity::class, TransactionSplitEntity::class, BankNotificationEntity::class, LoanEntity::class, TransactionGroupEntity::class, ProfileEntity::class, PersonEntity::class, TagEntity::class, TransactionTagCrossRef::class, RecurringTransactionEntity::class, WebhookProfileEntity::class, WebhookLogEntity::class, WebhookCursorEntity::class, WebhookDeliveredTransactionEntity::class, GoalEntity::class, GoalContributionEntity::class, LoanShareEntity::class, CardSpendGoalEntity::class, RewardHintEntity::class, LoanEventEntity::class, TripExclusionEntity::class, SyncIdEntity::class, SyncOutboxEntity::class, SyncStateEntity::class, RefundLinkEntity::class, com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity::class, com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity::class, com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity::class, com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity::class],
     version = SCHEMA_VERSION,
     exportSchema = true,
     autoMigrations = [
@@ -206,6 +206,7 @@ abstract class PennyWiseDatabase : RoomDatabase() {
     abstract fun webhookCursorDao(): WebhookCursorDao
     abstract fun goalDao(): GoalDao
     abstract fun personDao(): PersonDao
+    abstract fun peopleGroupDao(): com.pennywiseai.tracker.data.database.dao.PeopleGroupDao
     abstract fun cardRewardsDao(): CardRewardsDao
     abstract fun syncDao(): SyncDao
     abstract fun refundLinkDao(): RefundLinkDao

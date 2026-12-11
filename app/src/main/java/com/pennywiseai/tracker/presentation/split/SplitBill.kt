@@ -94,7 +94,9 @@ import java.math.BigDecimal
 import kotlinx.coroutines.launch
 
 /** Can [txn] be split? Expenses and card purchases, and not one already marked as a loan. */
-fun canSplit(txn: TransactionEntity): Boolean = SplitRules.isBill(txn.transactionType) && txn.loanId == null
+fun canSplit(txn: TransactionEntity): Boolean =
+    // A reimbursable expense comes back whole; it isn't shared out as loans as well.
+    SplitRules.isBill(txn.transactionType) && txn.loanId == null && txn.reimbursementStatus == null
 
 /**
  * What to ask [person] for: their share, but never more than their loan still
@@ -250,6 +252,7 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
     val form by viewModel.form.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val saved by viewModel.split.collectAsStateWithLifecycle()
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
     val f = form ?: return
     val context = LocalContext.current
     val total = transaction.amount
@@ -288,7 +291,7 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                 stringResource(R.string.split_sheet_title, CurrencyFormatter.formatCurrency(total, currency)),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(stringResource(R.string.split_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(f.payer?.let { stringResource(R.string.split_sheet_hint_other_paid, it) } ?: stringResource(R.string.split_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             ConnectedChoiceRow(
                 options = SplitMode.entries,
@@ -298,6 +301,9 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                     stringResource(if (mode == SplitMode.EQUAL) R.string.split_mode_equal else R.string.split_mode_custom)
                 },
             )
+
+            SplitGroupChips(groups, f.groupId, viewModel::toggleGroup)
+            if (transaction.id == 0L && f.people.isNotEmpty()) SplitPayerChips(f.people.map { it.name }, f.payer, viewModel::setPayer)
 
             // Everyone's part: read-only rows when equal, an amount field each when custom.
             if (f.mode == SplitMode.EQUAL) {

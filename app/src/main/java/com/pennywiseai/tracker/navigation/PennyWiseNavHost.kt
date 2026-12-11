@@ -482,6 +482,7 @@ fun PennyWiseNavHost(
                             onNavigateToContacts = {
                                 backStack.navigate(Contacts)
                             },
+                            onNavigateToPeopleGroups = { backStack.navigate(PeopleGroups) },
                         )
                     }
 
@@ -905,6 +906,22 @@ fun PennyWiseNavHost(
                             onNavigateToHistory = { groupId, year, month ->
                                 backStack.navigate(BudgetHistory(groupId, year, month))
                             },
+                        )
+                    }
+
+                    entry<PeopleGroups> { key ->
+                        com.pennywiseai.tracker.presentation.split.PeopleGroupsScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenGroup = { backStack.navigate(PeopleGroupDetail(it)) },
+                        )
+                    }
+
+                    entry<PeopleGroupDetail> { key ->
+                        com.pennywiseai.tracker.presentation.split.PeopleGroupDetailScreen(
+                            groupId = key.groupId,
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenPerson = { backStack.navigate(PersonDetail(it)) },
+                            onOpenTransaction = { backStack.navigate(TransactionDetail(it)) },
                         )
                     }
 

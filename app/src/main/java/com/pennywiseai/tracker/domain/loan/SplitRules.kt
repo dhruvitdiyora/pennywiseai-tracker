@@ -25,7 +25,7 @@ enum class SplitError { NO_PEOPLE, TOO_MANY_PEOPLE, BLANK_NAME, DUPLICATE_PERSON
  * shares plus your part always add up to exactly the bill.
  */
 object SplitRules {
-    const val MAX_PEOPLE = 5
+    const val MAX_PEOPLE = 20
 
     /** A bill that can be split: money you paid from an account or on a card (#1751). */
     fun isBill(type: TransactionType): Boolean = type == TransactionType.EXPENSE || type == TransactionType.CREDIT

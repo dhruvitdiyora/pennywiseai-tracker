@@ -316,6 +316,9 @@ class LoanRepository @Inject constructor(
         return loanId
     }
 
+    /** The person called [name], added (or brought back) if needed. */
+    suspend fun ensurePerson(name: String): PersonEntity = database.withTransaction { resolvePerson(name, null) }
+
     private suspend fun resolvePerson(personName: String, personId: Long?): com.pennywiseai.tracker.data.database.entity.PersonEntity {
         if (personId != null) {
             val person = personDao.getPersonById(personId) ?: error("Person not found")
@@ -346,6 +349,7 @@ class LoanRepository @Inject constructor(
     /** A split bill's shares are already its loans (#346); it can't also be marked as one. */
     private suspend fun requireNotSplit(transactionId: Long) {
         check(loanDao.getSharesForTransaction(transactionId).isEmpty()) { "Transaction $transactionId is split; remove the split first" }
+        check(!loanDao.hasBorrowedBill(transactionId)) { "Somebody else paid transaction $transactionId; remove that debt first" }
         requireNoMoneyBack(transactionId)
     }
 
@@ -472,7 +476,7 @@ class LoanRepository @Inject constructor(
 
     /** [canFlip] minus the open check: undoing a turn may find the loan settled since. */
     private suspend fun canTurn(loan: LoanEntity): Boolean =
-        loanDao.getSharesForLoan(loan.id).isEmpty() &&
+        loanDao.getSharesForLoan(loan.id).isEmpty() && loanDao.borrowedBillAmounts(loan.id).isEmpty() &&
             loanDao.getActiveLoanByPersonAndDirectionAndCurrency(loan.personName, loan.direction.opposite().name, loan.currency) == null
 
     /**
@@ -672,6 +676,8 @@ class LoanRepository @Inject constructor(
 
     // ========== Split a bill (#346) ==========
 
+    suspend fun shareAmounts(loanId: Long): List<BigDecimal> = loanDao.getSharesForLoan(loanId).map { it.amount }
+
     /** Each person's share of [transactionId], with their loan (null if it's gone). */
     fun observeSplit(transactionId: Long): Flow<List<SplitPerson>> = combine(
         loanDao.observeSharesForTransaction(transactionId),
@@ -696,6 +702,7 @@ class LoanRepository @Inject constructor(
             require(SplitRules.isBill(txn.transactionType)) { "Only an expense or a card purchase can be split" }
             require(txn.loanId == null) { "Unmark the loan before splitting" }
             requireNoMoneyBack(transactionId)
+            require(!loanDao.hasBorrowedBill(transactionId)) { "Somebody else paid this bill" }
             val error = SplitRules.validate(txn.amount, shares)
             require(error == null) { "Invalid split: $error" }
         }
@@ -751,14 +758,81 @@ class LoanRepository @Inject constructor(
     }
 
     /**
+     * Records that [payerName] paid a bill of [billTotal] and [transactionId] is
+     * your part of it: the expense keeps counting as spending, and the same
+     * amount is owed to the payer.
+     */
+    suspend fun saveBorrowedBill(transactionId: Long, payerName: String, billTotal: BigDecimal) = database.withTransaction {
+        val txn = requireNotNull(transactionDao.getTransactionById(transactionId)) { "Transaction $transactionId not found" }
+        require(txn.transactionType == TransactionType.EXPENSE && txn.loanId == null) { "Only an unlinked expense can be owed" }
+        require(loanDao.getSharesForTransaction(transactionId).isEmpty()) { "This bill is split" }
+        require(!loanDao.hasBorrowedBill(transactionId)) { "Already recorded" }
+        val person = resolvePerson(payerName, null)
+        val currency = normalizeCurrency(txn.currency)
+        val existing = loanDao.getActiveLoanByPersonIdAndDirectionAndCurrency(person.id, LoanDirection.BORROWED.name, currency)
+            ?: loanDao.getActiveLoanByPersonAndDirectionAndCurrency(person.normalizedName, LoanDirection.BORROWED.name, currency)
+        val loanId = if (existing != null) {
+            loanDao.updateLoan(
+                existing.copy(
+                    personId = existing.personId ?: person.id,
+                    originalAmount = existing.originalAmount + txn.amount,
+                    remainingAmount = existing.remainingAmount + txn.amount,
+                    updatedAt = LocalDateTime.now(),
+                ),
+            )
+            existing.id
+        } else {
+            loanDao.insertLoan(
+                LoanEntity(
+                    personName = person.name,
+                    personId = person.id,
+                    direction = LoanDirection.BORROWED,
+                    originalAmount = txn.amount,
+                    remainingAmount = txn.amount,
+                    currency = currency,
+                ),
+            )
+        }
+        database.peopleGroupDao().insertBorrowed(
+            com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity(transactionId, loanId, txn.amount, billTotal),
+        )
+    }
+
+    /** Makes the debt follow an edited expense. A settled loan must be reopened first. */
+    suspend fun syncBorrowedBill(transactionId: Long) = database.withTransaction {
+        val dao = database.peopleGroupDao()
+        val bill = dao.borrowed(transactionId) ?: return@withTransaction
+        val txn = transactionDao.getTransactionById(transactionId) ?: return@withTransaction
+        val loan = loanDao.getLoanById(bill.loanId) ?: return@withTransaction
+        if (txn.amount.compareTo(bill.amount) == 0) return@withTransaction
+        require(txn.currency.equals(loan.currency, ignoreCase = true)) { "Currency differs from the loan" }
+        if (loan.status == LoanStatus.SETTLED) throw SettledShareException(loan.personName)
+        dao.updateBorrowed(bill.copy(amount = txn.amount))
+        setPrincipal(loan, loan.originalAmount + txn.amount - bill.amount)
+    }
+
+    /** Undoes [saveBorrowedBill]: the expense stays, nothing is owed for it. */
+    suspend fun removeBorrowedBill(transactionId: Long) = database.withTransaction {
+        val dao = database.peopleGroupDao()
+        val bill = dao.borrowed(transactionId) ?: return@withTransaction
+        dao.deleteBorrowed(transactionId)
+        dao.clearBill(transactionId)
+        val loan = loanDao.getLoanById(bill.loanId) ?: return@withTransaction
+        takeOffPrincipal(loan, bill.amount)
+    }
+
+    /**
      * Undoes one share: it comes off its loan's principal. The loan goes only
      * when that leaves nothing: principal kept without a bill (a deleted bill's
      * debt, a restored loan, an edited amount) or other linked money keeps it.
      */
     private suspend fun removeShare(share: LoanShareEntity, loan: LoanEntity?) {
         loanDao.deleteShare(share)
-        if (loan == null) return
-        val left = loan.originalAmount - share.amount
+        if (loan != null) takeOffPrincipal(loan, share.amount)
+    }
+
+    private suspend fun takeOffPrincipal(loan: LoanEntity, amount: BigDecimal) {
+        val left = loan.originalAmount - amount
         val otherPrincipal = LoanMath.principal(loan.direction, loanDao.getLinkedTransactions(loan.id)) + shareTotal(loan.id)
         val principal = when {
             left.signum() > 0 -> left
@@ -782,7 +856,7 @@ class LoanRepository @Inject constructor(
     // Every share, a soft-deleted bill's too: deleting a bill leaves its debt
     // standing (like a loan-linked bill), so the debt still holds the loan up.
     private suspend fun shareTotal(loanId: Long): BigDecimal =
-        loanDao.getSharesForLoan(loanId).fold(BigDecimal.ZERO) { sum, s -> sum + s.amount }
+        (loanDao.getSharesForLoan(loanId).map { it.amount } + loanDao.borrowedBillAmounts(loanId)).fold(BigDecimal.ZERO, BigDecimal::add)
 
     /** Recomputes [TransactionEntity.lentSharesTotal] from the transaction's share rows. */
     suspend fun syncLentSharesTotal(transactionId: Long) = transactionDao.syncLentSharesTotal(transactionId)

@@ -83,6 +83,11 @@ fun TransactionTabContent(
     // Non-null while the create dialog is open: its pre-filled name (#1058).
     var addCategoryName by remember { mutableStateOf<String?>(null) }
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val splitViewModel: com.pennywiseai.tracker.presentation.split.SplitBillViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
+    val splitTotal = remember(uiState.amount) { uiState.amount.toBigDecimalOrNull()?.takeIf { it.signum() > 0 } }
+    val canSplitNew = uiState.transactionType == TransactionType.EXPENSE
+    val addSplit = com.pennywiseai.tracker.presentation.split.rememberAddSplit(splitViewModel, splitTotal, uiState.currency)
+    val splitBlocks = com.pennywiseai.tracker.presentation.split.addSplitBlocks(splitViewModel, splitTotal, uiState.currency)
 
     var showDatePicker by remember { mutableStateOf(false) }
     // Closing the picker would hand focus back to a text field and pop its keyboard up again.
@@ -260,6 +265,11 @@ fun TransactionTabContent(
                 }
             }
 
+            // ── Split ──
+            if (canSplitNew) {
+                com.pennywiseai.tracker.presentation.split.AddSplitRow(splitViewModel, splitTotal, uiState.currency)
+            }
+
             // ── Receipt ──
             // Cashiro order: attachments follow the merchant / notes pair.
             ReceiptPickerSection(
@@ -308,10 +318,13 @@ fun TransactionTabContent(
         // ── Sticky Save Button ──
         AddSaveBar(
             // "120+" counts as 120 for the form, but saving it would drop the rest of the sum.
-            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt && !amountEntry.isUnfinished,
+            enabled = uiState.isValid && !uiState.isLoading && !uiState.checkingReceipt && !amountEntry.isUnfinished &&
+                !(canSplitNew && splitBlocks),
             isLoading = uiState.isLoading,
             // Read the field now: an operator typed in the same frame as the tap isn't drawn yet.
-            onClick = withCommittedText { if (!amountEntry.isUnfinished) viewModel.saveTransaction(onSuccess = onSave) }
+            onClick = withCommittedText {
+                if (!amountEntry.isUnfinished) viewModel.saveTransaction(split = addSplit.takeIf { canSplitNew }, onSuccess = onSave)
+            }
         )
     }
 

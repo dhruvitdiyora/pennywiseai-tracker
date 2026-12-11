@@ -618,6 +618,16 @@ class TransactionsViewModel @Inject constructor(
      * each row's previous groupId first so Undo can restore the original
      * membership (re-linking to the old group, or unlinking if it had none).
      */
+    /** Reports a bulk split (done by BulkSplitSheet) with Undo. */
+    fun bulkSplitDone(done: Int, skipped: Int, undo: () -> Unit) {
+        clearSelection()
+        _bulkSnack.value = BulkSnack(
+            message = if (skipped == 0) UiText.Plural(R.plurals.bulk_split_done, done)
+            else UiText.Plural(R.plurals.bulk_split_done_skipped, done, listOf(done, skipped)),
+            undo = undo.takeIf { done > 0 },
+        )
+    }
+
     fun bulkAddToGroup(groupId: Long, groupName: String) {
         val ids = _selectedIds.value
         if (ids.isEmpty()) return

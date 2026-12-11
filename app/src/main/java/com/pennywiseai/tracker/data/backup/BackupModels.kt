@@ -238,6 +238,12 @@ data class BackupStatistics(
     @SerialName("total_refund_links")
     val totalRefundLinks: Int = 0,
 
+    @SerialName("total_people_groups")
+    val totalPeopleGroups: Int = 0,
+
+    @SerialName("total_borrowed_bills")
+    val totalBorrowedBills: Int = 0,
+
     @SerialName("date_range")
     val dateRange: DateRange? = null
 )
@@ -369,7 +375,19 @@ data class DatabaseSnapshot(
     // Money back (#1525): each links a purchase and an incoming transaction by id; the
     // importer remaps both. Older backups carry reimbursedById on transactions instead.
     @SerialName("refund_links")
-    val refundLinks: List<RefundLinkEntity> = emptyList()
+    val refundLinks: List<RefundLinkEntity> = emptyList(),
+
+    @SerialName("people_groups")
+    val peopleGroups: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity> = emptyList(),
+
+    @SerialName("people_group_members")
+    val peopleGroupMembers: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity> = emptyList(),
+
+    @SerialName("people_group_bills")
+    val peopleGroupBills: List<com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity> = emptyList(),
+
+    @SerialName("borrowed_bills")
+    val borrowedBills: List<com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity> = emptyList()
 )
 
 /**

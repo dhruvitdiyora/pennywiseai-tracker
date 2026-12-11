@@ -298,6 +298,12 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun providePeopleGroupDao(database: PennyWiseDatabase): com.pennywiseai.tracker.data.database.dao.PeopleGroupDao {
+        return database.peopleGroupDao()
+    }
+
+    @Provides
+    @Singleton
     fun provideTagDao(database: PennyWiseDatabase): TagDao {
         return database.tagDao()
     }

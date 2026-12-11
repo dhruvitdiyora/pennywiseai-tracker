@@ -285,6 +285,7 @@ class BackupImporter @Inject constructor(
             database.exchangeRateDao().deleteAllRates()
             database.bankNotificationDao().deleteAllNotifications()
             database.loanDao().deleteAllLoans()
+            database.peopleGroupDao().deleteAllGroups() // cascades members and bill links
             // Loans reference people, so remove the children first.
             database.personDao().deleteAllPeople()
             database.transactionGroupDao().deleteAllGroups()
@@ -549,6 +550,7 @@ class BackupImporter @Inject constructor(
             // didn't restore is skipped. Then each bill's total is rebuilt.
             importLoanShares(backup.database.loanShares, { it.takeIf { id -> id in backupLoanIds } }, restoredTransactionIds) { skippedRows++ }
             importRefundLinks(backup.database.refundLinks, restoredTransactionIds, { true }) { skippedRows++ }
+            importPeopleGroups(database, backup.database, { sourcePersonIdMap[it] }, { it.takeIf { id -> id in backupLoanIds } }, restoredTransactionIds) { skippedRows++ }
 
             // Profiles were already imported earlier (before transactions /
             // account balances) so foreign-key remapping could happen.
@@ -837,6 +839,11 @@ class BackupImporter @Inject constructor(
             // Money back (#1525): a link between two matched local rows is the user's own already.
             importRefundLinks(
                 backup.database.refundLinks, oldToNewTransactionIdMap, { it in insertedTransactionIds }
+            ) { skippedRows++ }
+            importPeopleGroups(
+                database, backup.database, { personIdMap[it] },
+                { old -> oldToNewLoanIdMap[old]?.takeIf { it in insertedLoanIds } },
+                oldToNewTransactionIdMap
             ) { skippedRows++ }
 
             // Import new entities with correct ID mapping for splits and applications
