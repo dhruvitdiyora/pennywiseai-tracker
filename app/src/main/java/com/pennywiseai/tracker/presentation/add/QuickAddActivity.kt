@@ -72,6 +72,7 @@ import com.pennywiseai.tracker.core.ApplicationScope
 import com.pennywiseai.tracker.core.QuickAddIntent
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.VoiceEntry
@@ -84,6 +85,8 @@ import com.pennywiseai.tracker.data.repository.AppLockRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.ModelRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.domain.repository.RuleRepository
+import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
 import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.ui.components.AmountCalculatorSheet
@@ -119,6 +122,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -158,6 +162,8 @@ class QuickAddActivity : FragmentActivity() {
     @Inject lateinit var appLockRepository: AppLockRepository
     @Inject lateinit var modelRepository: ModelRepository
     @Inject lateinit var biometricAuthManager: BiometricAuthManager
+    @Inject lateinit var ruleRepository: RuleRepository
+    @Inject lateinit var ruleEngine: RuleEngine
 
     // The save outlives finish(): the sheet closes as soon as Save is tapped.
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
@@ -416,6 +422,8 @@ class QuickAddActivity : FragmentActivity() {
             }
         }
         var category by rememberSaveable { mutableStateOf(heard?.category) }
+        // The category the app filled from a rule: a rule may replace it, never one the user picked.
+        var filledCategory by rememberSaveable { mutableStateOf<String?>(null) }
         var income by rememberSaveable { mutableStateOf(heard?.type == TransactionType.INCOME) }
         val currency by rememberSaveable { mutableStateOf(heard?.currency ?: setup.baseCurrency) }
         // A day said out loud ("yesterday"); null is now.
@@ -443,6 +451,24 @@ class QuickAddActivity : FragmentActivity() {
         // Filled by voice: what's left is a tap on a category, not typing. The plain sheet
         // types, so its amount field takes focus again after a rotation too.
         LaunchedEffect(Unit) { if (!voiceMode || amountText.isEmpty()) focus.requestFocus() }
+        // Rules fill the category as in the full Add form (#1641, #1715), once there is an
+        // amount and a "where". A category the user picked is never replaced.
+        LaunchedEffect(Unit) {
+            snapshotFlow { listOf(where, amountText, income, currency, accountKey, day) }
+                .collectLatest {
+                    val typed = amountText.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
+                    if (where.isBlank() || typed == null || (category != null && category != filledCategory)) return@collectLatest
+                    delay(MerchantSuggestions.DEBOUNCE_MS)
+                    val typeNow = if (income) TransactionType.INCOME else TransactionType.EXPENSE
+                    val accountNow = accounts(setup.balances, currency, setup.profileId).firstOrNull { keyOf(it) == accountKey }
+                    val ruled = ruledCategory(where, typed, category, typeNow, currency, accountNow, day)
+                    val ofTypeNow = if (income) setup.incomeCategories else setup.expenseCategories
+                    if (ruled != null && (category == null || category == filledCategory) && ofTypeNow.any { it.name == ruled }) {
+                        category = ruled
+                        filledCategory = ruled
+                    }
+                }
+        }
 
         // Sums typed into the amount ("120+35"), with + − × ÷ = above the keyboard while it
         // has focus (upstream's form sheets). The host pads for the keyboard itself.
@@ -651,6 +677,7 @@ class QuickAddActivity : FragmentActivity() {
                         colors = pennyWiseChipColors(),
                         onClick = {
                             category = c.name
+                            filledCategory = null
                             // Typing is done once the category is picked; on a short phone the keyboard hides Save.
                             focusManager.clearFocus()
                         },
@@ -671,6 +698,40 @@ class QuickAddActivity : FragmentActivity() {
             }
         }
         }
+    }
+
+    /**
+     * The category the user's rules give this entry, as the full Add form fills it (#1641, #1715);
+     * none when no rule sets one or the lookup fails. Only the category is taken from a rule.
+     */
+    private suspend fun ruledCategory(
+        where: String,
+        amount: BigDecimal,
+        filled: String?,
+        type: TransactionType,
+        currency: String,
+        account: AccountBalanceEntity?,
+        day: LocalDate?,
+    ): String? = try {
+        val entry = TransactionEntity(
+            amount = amount,
+            merchantName = where.trim(),
+            // The category the app filled, as the Add form passes its own: a rule may read it.
+            category = filled.orEmpty(),
+            transactionType = type,
+            dateTime = day?.atTime(LocalTime.now()) ?: LocalDateTime.now(),
+            bankName = account?.bankName,
+            accountNumber = account?.accountLast4,
+            transactionHash = "",
+            currency = currency
+        )
+        val rules = ruleRepository.getActiveRulesByType(type)
+        ruleEngine.evaluateRules(entry, null, rules, ruleRepository.getMerchantAliases()).first.category.ifEmpty { null }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Rule category lookup failed", e)
+        null
     }
 
     // A second tap lands before finish() takes effect; one sheet saves one row.
