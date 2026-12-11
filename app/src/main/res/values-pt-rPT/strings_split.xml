@@ -43,4 +43,66 @@
     <string name="settings_upi_title">O seu ID UPI</string>
     <string name="settings_upi_subtitle">Usado para pedir às pessoas que paguem a parte delas de uma conta dividida</string>
     <string name="settings_upi_not_set">Não definido</string>
+
+    <!-- Split with people and groups -->
+    <string name="split_error_currency_locked">Esta conta está dividida. Remova a divisão antes de mudar a moeda.</string>
+    <string name="split_sheet_hint_other_paid">Só a sua parte é adicionada como despesa, e deve-a a %1$s.</string>
+    <string name="split_groups_label">Grupos</string>
+    <string name="split_paid_by">Pago por</string>
+    <string name="people_groups_title">Grupos de divisão</string>
+    <string name="people_groups_empty_title">Ainda sem grupos</string>
+    <string name="people_groups_empty_message">Guarde as pessoas com quem costuma dividir, como colegas de casa ou uma viagem.</string>
+    <string name="people_group_new">Novo grupo</string>
+    <string name="people_group_edit">Editar grupo</string>
+    <string name="people_group_name">Nome do grupo</string>
+    <string name="people_group_members">Membros</string>
+    <string name="people_group_save">Guardar</string>
+    <string name="people_group_delete">Eliminar grupo</string>
+    <string name="people_group_delete_title">Eliminar o grupo?</string>
+    <string name="people_group_delete_message">As contas, divisões e empréstimos ficam. Só o grupo é removido.</string>
+    <plurals name="people_group_member_count">
+        <item quantity="one">%1$d pessoa</item>
+        <item quantity="many">%1$d pessoas</item>
+        <item quantity="other">%1$d pessoas</item>
+    </plurals>
+    <string name="people_group_balances">Saldos em aberto</string>
+    <string name="people_group_balances_note">Inclui tudo entre vocês, não só este grupo.</string>
+    <string name="people_group_owes_you">Deve-lhe %1$s</string>
+    <string name="people_group_you_owe">Deve %1$s</string>
+    <string name="people_group_settled">Tudo acertado</string>
+    <string name="people_group_bills">Contas</string>
+    <string name="people_group_no_bills">As contas que dividir com este grupo aparecem aqui.</string>
+    <string name="people_group_share_lent">%1$s emprestado</string>
+    <string name="people_group_share_borrowed">%1$s pedido emprestado</string>
+    <string name="add_split_title">Dividir</string>
+    <string name="add_split_none">Não dividida</string>
+    <string name="add_split_summary">Paga %1$s de %2$s</string>
+    <string name="add_split_invalid">A divisão já não corresponde a este valor. Edite-a.</string>
+    <string name="add_split_failed">Guardado, mas não foi possível adicionar a divisão.</string>
+    <string name="bulk_split_title">Dividir com pessoas</string>
+    <string name="bulk_split_message">Cada despesa selecionada é dividida em partes iguais. Transferências, empréstimos, despesas reembolsáveis e contas já divididas são ignoradas.</string>
+    <plurals name="bulk_split_done">
+        <item quantity="one">%1$d transação dividida</item>
+        <item quantity="many">%1$d transações divididas</item>
+        <item quantity="other">%1$d transações divididas</item>
+    </plurals>
+    <plurals name="bulk_split_done_skipped">
+        <item quantity="one">%1$d transação dividida, %2$d ignoradas</item>
+        <item quantity="many">%1$d transações divididas, %2$d ignoradas</item>
+        <item quantity="other">%1$d transações divididas, %2$d ignoradas</item>
+    </plurals>
+    <string name="borrowed_paid_by">Pago por %1$s</string>
+    <string name="borrowed_of_total">Deve %1$s de %2$s</string>
+    <string name="borrowed_update">Atualizar para %1$s</string>
+    <string name="borrowed_remove">Remover dívida</string>
+    <string name="payback_title">%1$s pagou-lhe de volta?</string>
+    <string name="payback_message">Entraram %1$s de %2$s e ainda faltam %3$s. Se for o pagamento, não conta como rendimento.</string>
+    <string name="payback_confirm">Sim, foi pago</string>
+    <string name="payback_dismiss">Não</string>
+    <string name="bill_block_split_reimbursable">Marcada como reembolsável: volta por inteiro. Desmarque para a dividir.</string>
+    <string name="bill_block_split_money_back">Tem um reembolso associado. Desassocie-o para a dividir.</string>
+    <string name="bill_block_split_paid_by_other">Outra pessoa pagou esta conta. Deve-lhe a sua parte.</string>
+    <string name="bill_block_reimburse_split">Dividida com pessoas: as partes voltam como pagamentos de empréstimos.</string>
+    <string name="bill_block_reimburse_money_back">Já tem um reembolso associado.</string>
+    <string name="bill_block_reimburse_paid_by_other">Outra pessoa pagou esta conta. Deve-lhe a sua parte.</string>
 </resources>

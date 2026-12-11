@@ -42,4 +42,70 @@
     <string name="settings_upi_title">Ваш UPI ID</string>
     <string name="settings_upi_subtitle">Нужен, чтобы просить людей оплатить их долю разделенного счета</string>
     <string name="settings_upi_not_set">Не задан</string>
+
+    <!-- Split with people and groups -->
+    <string name="split_error_currency_locked">Этот счет разделен. Удалите разделение, прежде чем менять валюту.</string>
+    <string name="split_upi_hint">imya@bank</string>
+    <string name="split_sheet_hint_other_paid">В расходы добавляется только ваша часть, и вы должны ее %1$s.</string>
+    <string name="split_groups_label">Группы</string>
+    <string name="split_paid_by">Заплатил(а)</string>
+    <string name="people_groups_title">Группы для разделения</string>
+    <string name="people_groups_empty_title">Групп пока нет</string>
+    <string name="people_groups_empty_message">Сохраните людей, с которыми часто делите расходы, например соседей или поездку.</string>
+    <string name="people_group_new">Новая группа</string>
+    <string name="people_group_edit">Изменить группу</string>
+    <string name="people_group_name">Название группы</string>
+    <string name="people_group_members">Участники</string>
+    <string name="people_group_save">Сохранить</string>
+    <string name="people_group_delete">Удалить группу</string>
+    <string name="people_group_delete_title">Удалить группу?</string>
+    <string name="people_group_delete_message">Ее счета, разделения и долги останутся. Удалится только группа.</string>
+    <plurals name="people_group_member_count">
+        <item quantity="one">%1$d человек</item>
+        <item quantity="few">%1$d человека</item>
+        <item quantity="many">%1$d человек</item>
+        <item quantity="other">%1$d человека</item>
+    </plurals>
+    <string name="people_group_balances">Открытые балансы</string>
+    <string name="people_group_balances_note">Включает все между вами, а не только эту группу.</string>
+    <string name="people_group_owes_you">Должен вам %1$s</string>
+    <string name="people_group_you_owe">Вы должны %1$s</string>
+    <string name="people_group_settled">Все рассчитались</string>
+    <string name="people_group_bills">Счета</string>
+    <string name="people_group_no_bills">Здесь появятся счета, которые вы разделите с этой группой.</string>
+    <string name="people_group_share_lent">%1$s дали в долг</string>
+    <string name="people_group_share_borrowed">%1$s взяли в долг</string>
+    <string name="add_split_title">Разделить</string>
+    <string name="add_split_none">Не разделен</string>
+    <string name="add_split_summary">Вы платите %1$s из %2$s</string>
+    <string name="add_split_invalid">Разделение больше не подходит к этой сумме. Измените его.</string>
+    <string name="add_split_failed">Сохранено, но разделение добавить не удалось.</string>
+    <string name="bulk_split_title">Разделить с людьми</string>
+    <string name="bulk_split_message">Каждый выбранный расход делится поровну. Переводы, долги, возмещаемые расходы и уже разделенные счета пропускаются.</string>
+    <plurals name="bulk_split_done">
+        <item quantity="one">Разделена %1$d операция</item>
+        <item quantity="few">Разделены %1$d операции</item>
+        <item quantity="many">Разделено %1$d операций</item>
+        <item quantity="other">Разделено %1$d операции</item>
+    </plurals>
+    <plurals name="bulk_split_done_skipped">
+        <item quantity="one">Разделена %1$d операция, пропущено %2$d</item>
+        <item quantity="few">Разделены %1$d операции, пропущено %2$d</item>
+        <item quantity="many">Разделено %1$d операций, пропущено %2$d</item>
+        <item quantity="other">Разделено %1$d операции, пропущено %2$d</item>
+    </plurals>
+    <string name="borrowed_paid_by">Заплатил(а) %1$s</string>
+    <string name="borrowed_of_total">Вы должны %1$s из %2$s</string>
+    <string name="borrowed_update">Изменить на %1$s</string>
+    <string name="borrowed_remove">Удалить долг</string>
+    <string name="payback_title">%1$s вернул(а) вам деньги?</string>
+    <string name="payback_message">От %2$s пришло %1$s, а долг еще %3$s. Если это возврат, он не будет считаться доходом.</string>
+    <string name="payback_confirm">Да, это возврат</string>
+    <string name="payback_dismiss">Нет</string>
+    <string name="bill_block_split_reimbursable">Отмечен как возмещаемый: вернется целиком. Снимите отметку, чтобы разделить.</string>
+    <string name="bill_block_split_money_back">К нему привязан возврат денег. Отвяжите его, чтобы разделить.</string>
+    <string name="bill_block_split_paid_by_other">Этот счет оплатил кто-то другой. Вы должны ему свою часть.</string>
+    <string name="bill_block_reimburse_split">Разделен с людьми: их доли вернутся как погашения долгов.</string>
+    <string name="bill_block_reimburse_money_back">Возврат денег уже привязан.</string>
+    <string name="bill_block_reimburse_paid_by_other">Этот счет оплатил кто-то другой. Вы должны ему свою часть.</string>
 </resources>
