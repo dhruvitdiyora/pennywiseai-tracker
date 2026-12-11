@@ -11,7 +11,8 @@ export const SYNC_TABLES = [
   "budget_categories", "transaction_splits", "loans", "transaction_groups", "trip_exclusions", "profiles",
   "people", "budget_month_snapshots", "budget_category_month_snapshots", "tags", "transaction_tag_cross_refs",
   "recurring_transactions", "goals", "goal_contributions", "loan_shares", "card_spend_goals", "reward_hints",
-  "loan_events", "refund_links", "preferences",
+  "loan_events", "refund_links", "people_groups", "people_group_members", "people_group_bills", "borrowed_bills",
+  "preferences",
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
@@ -36,6 +37,10 @@ const KEY_FIELDS: Partial<Record<SyncTable, string[]>> = {
   merchant_aliases: ["merchantName"],
   transaction_tag_cross_refs: ["transactionId", "tagId"],
   trip_exclusions: ["groupId", "transactionHash"],
+  // Split groups (phone schema 77): a member is a (group, person) pair; a bill row is keyed by its transaction.
+  people_group_members: ["groupId", "personId"],
+  people_group_bills: ["transactionId"],
+  borrowed_bills: ["transactionId"],
 };
 
 /** The phone-side key of a row, as text ("12", "Shop", "3:7"), or null when it has none. */

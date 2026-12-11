@@ -18,7 +18,7 @@ import { RateLimiter, clientIp, handleCreateCode, handlePair, handlePull, handle
 import { CODE_ALPHABET, MAX_ACTIVE_CODES, MAX_DEVICES, createPairCode, listDevices } from "./devices";
 import { type Change, FakePhone, backupChanges } from "./fake-phone";
 import { MAX_CHANGES, wins } from "./sync";
-import { MAX_ROW_BYTES, SYNC_TABLES, seedSyncId, uuidV5 } from "./tables";
+import { MAX_ROW_BYTES, SEED_NAMESPACE, SYNC_TABLES, localKey, seedSyncId, uuidV5 } from "./tables";
 
 const A = "user-a", B = "user-b";
 const golden = () => JSON.parse(readFileSync("fixtures/golden/backup.json", "utf8")) as { _created: string; database: Record<string, Record<string, unknown>[]> };
@@ -83,6 +83,16 @@ describe("ids", () => {
 
   it("syncs money back links (upstream #1745), newer than the golden backup", () => {
     expect(SYNC_TABLES).toContain("refund_links");
+  });
+
+  it("syncs split groups and bills others paid, with the phone's keys", () => {
+    for (const t of ["people_groups", "people_group_members", "people_group_bills", "borrowed_bills"] as const) expect(SYNC_TABLES).toContain(t);
+    expect(localKey("people_groups", { id: 4 })).toBe("4");
+    expect(localKey("people_group_members", { groupId: 4, personId: 9 })).toBe("4:9");
+    expect(localKey("people_group_bills", { transactionId: 12, groupId: 4 })).toBe("12");
+    expect(localKey("borrowed_bills", { transactionId: 12, loanId: 3 })).toBe("12");
+    // The phone (SyncIds.seed) gives a member the same id.
+    expect(seedSyncId("people_group_members", "4:9")).toBe(uuidV5(SEED_NAMESPACE, "people_group_members:4:9"));
   });
 });
 

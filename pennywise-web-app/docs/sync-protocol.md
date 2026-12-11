@@ -270,7 +270,8 @@ Synced (`src/server/sync/tables.ts`, `SYNC_TABLES`; the backup's `database` keys
 `budget_categories`, `transaction_splits`, `loans`, `transaction_groups`, `trip_exclusions`, `profiles`,
 `people`, `budget_month_snapshots`, `budget_category_month_snapshots`, `tags`,
 `transaction_tag_cross_refs`, `recurring_transactions`, `goals`, `goal_contributions`, `loan_shares`,
-`card_spend_goals`, `reward_hints`, `loan_events`, `refund_links`, and `preferences` (below).
+`card_spend_goals`, `reward_hints`, `loan_events`, `refund_links`, `people_groups`, `people_group_members`,
+`people_group_bills`, `borrowed_bills`, and `preferences` (below).
 
 Not synced (a change to these is `rejected: unknown_table`):
 
@@ -295,6 +296,13 @@ in an import. The other tables are stored only, for phones.
 `refund_links` (money back, upstream #1745) is stored only. A transaction's `refundedTotal` and
 `refundLinkedTotal` (each side's sum of its links) arrive with the transaction row and are kept as sent; the
 site's figures don't take money back off yet, so a linked purchase and its refund still count gross there.
+
+**Split groups** (phone schema 77): `people_groups` (a saved list of people, with a `uid`), `people_group_members`
+(group, person), `people_group_bills` (the group a split bill belongs to) and `borrowed_bills` (a bill somebody else
+paid: the expense is your part, `amount` of it is owed on the BORROWED loan `loanId`, `billTotal` is the whole bill).
+They are stored only, like `people` and `loan_events`; the site's People and Groups pages read them, with `people`,
+`loans` and `loan_shares`, straight from the stored rows. A split bill's shares are `loan_shares` rows and its
+`lentSharesTotal`, which the site's figures already take off (only your part counts).
 
 **`preferences`** is one row with the fixed sync id `seedSyncId("preferences", "settings")`
 = `9b870277-b289-5ddb-996f-505968dd296c` (see [Ids](#ids)). Its data has the backup's `preferences` shape, and the server keeps only:
@@ -340,6 +348,8 @@ uuidV5(namespace = 3b0f6d0e-6b5a-4f43-9c1e-6e2f5d7a8c41, name = "<table>:<local 
 | `merchant_mappings`, `merchant_aliases` | `merchantName` |
 | `transaction_tag_cross_refs` | `transactionId:tagId`, e.g. `12:3` |
 | `trip_exclusions` | `groupId:transactionHash` |
+| `people_group_members` | `groupId:personId`, e.g. `4:9` |
+| `people_group_bills`, `borrowed_bills` | `transactionId` |
 | `rules`, `rule_applications` | their text `id` |
 | `preferences` | `settings` |
 

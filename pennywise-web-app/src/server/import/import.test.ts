@@ -7,6 +7,7 @@ import * as schema from "../db/schema";
 import { addUser, testDb } from "../testing";
 import { handleImport } from "./handler";
 import { BackupError, parseBackup } from "./parse";
+import { seedSyncId } from "../sync/tables";
 import { getImportInfo, replaceSnapshot } from "./store";
 
 const fixture = (v: string) => readFileSync(`fixtures/v${v}.json`, "utf8");
@@ -132,7 +133,7 @@ describe("importing", () => {
     expect(synced.find((r) => r.tbl === "transactions" && (r.data as { id: number }).id === 1)?.data).toMatchObject({ refundedTotal: "2" });
   });
 
-  it("takes a backup with split groups and bills others paid, and leaves those tables out for now", async () => {
+  it("takes a backup with split groups and bills others paid, and seeds them for phones with the phone's keys", async () => {
     const loan = { id: 3, direction: "BORROWED", originalAmount: "40", remainingAmount: "40", status: "ACTIVE" };
     const split = {
       people_groups: [{ id: 1, uid: "g-1", name: "Example flat", createdAt: "2026-01-02T00:00:00", updatedAt: "2026-01-02T00:00:00" }],
@@ -143,8 +144,13 @@ describe("importing", () => {
     expect((await upload(backup({ transactions: [row], loans: [loan], ...split }))).status).toBe(200);
     expect(await db.select().from(schema.transactions)).toHaveLength(1);
     expect(await db.select().from(schema.loans)).toHaveLength(1);
-    const synced = (await db.select().from(schema.syncRows)).map((r) => r.tbl);
-    for (const table of Object.keys(split)) expect(synced).not.toContain(table);
+    const synced = await db.select().from(schema.syncRows);
+    const id = (tbl: string) => synced.find((r) => r.tbl === tbl)?.syncId;
+    expect(id("people_groups")).toBe(seedSyncId("people_groups", "1"));
+    expect(id("people_group_members")).toBe(seedSyncId("people_group_members", "1:1"));
+    expect(id("people_group_bills")).toBe(seedSyncId("people_group_bills", "1"));
+    expect(id("borrowed_bills")).toBe(seedSyncId("borrowed_bills", "1"));
+    expect(synced.find((r) => r.tbl === "borrowed_bills")?.data).toMatchObject(split.borrowed_bills[0]!);
   });
 
   it("replaces the previous import", async () => {

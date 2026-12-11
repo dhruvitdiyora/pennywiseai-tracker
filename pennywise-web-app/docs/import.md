@@ -13,8 +13,10 @@ The app's plain `.pennywisebackup` (v1.x). Encrypted cloud backups (`.pwenc`) ar
   id a phone's first sync gives it, so a phone paired later starts from them
   ([sync-protocol.md](sync-protocol.md), "Seeding from an import").
 - Split groups and bills others paid (`people_groups`, `people_group_members`, `people_group_bills`,
-  `borrowed_bills`, phone schema 77) are read past and not stored yet, in either place; the rest of the
-  file imports as usual. Syncing them is planned.
+  `borrowed_bills`, phone schema 77) are stored in `sync_rows` only, with the phone's keys
+  ([sync-protocol.md](sync-protocol.md), "Ids"); the People and Groups pages read them from there, with
+  `people`, `loans` (names included) and `loan_shares`. A backup imported before this change needs importing
+  again for those pages.
 - While a phone is paired, an import (and "Delete all data") is refused: "Sync is on; unpair your phone
   to import a file."
 - An import replaces everything in one database transaction. If it fails, nothing changes.
