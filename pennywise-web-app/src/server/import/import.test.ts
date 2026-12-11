@@ -121,6 +121,17 @@ describe("importing", () => {
     expect(await db.select().from(schema.loanShares)).toEqual([]);
   });
 
+  it("takes a backup with money back links (upstream #1745) and keeps them for phones", async () => {
+    const refund = { ...row, id: 2, transactionType: "INCOME", transactionHash: "h2", refundLinkedTotal: "2" };
+    const link = { id: 1, purchaseId: 1, refundId: 2, amount: "2", createdAt: "2026-01-02T00:00:00" };
+    expect((await upload(backup({ transactions: [{ ...row, refundedTotal: "2" }, refund], refund_links: [link] }))).status).toBe(200);
+    expect(await db.select().from(schema.transactions)).toHaveLength(2);
+    const synced = await db.select().from(schema.syncRows);
+    const stored = synced.find((r) => r.tbl === "refund_links");
+    expect(stored?.data).toMatchObject(link);
+    expect(synced.find((r) => r.tbl === "transactions" && (r.data as { id: number }).id === 1)?.data).toMatchObject({ refundedTotal: "2" });
+  });
+
   it("replaces the previous import", async () => {
     await upload(backup({ transactions: [row, { ...row, id: 2 }] }));
     await upload(backup({ transactions: [{ ...row, id: 7 }] }));

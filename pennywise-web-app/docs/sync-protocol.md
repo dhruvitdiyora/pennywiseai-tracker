@@ -270,7 +270,7 @@ Synced (`src/server/sync/tables.ts`, `SYNC_TABLES`; the backup's `database` keys
 `budget_categories`, `transaction_splits`, `loans`, `transaction_groups`, `trip_exclusions`, `profiles`,
 `people`, `budget_month_snapshots`, `budget_category_month_snapshots`, `tags`,
 `transaction_tag_cross_refs`, `recurring_transactions`, `goals`, `goal_contributions`, `loan_shares`,
-`card_spend_goals`, `reward_hints`, `loan_events`, and `preferences` (below).
+`card_spend_goals`, `reward_hints`, `loan_events`, `refund_links`, and `preferences` (below).
 
 Not synced (a change to these is `rejected: unknown_table`):
 
@@ -291,6 +291,10 @@ A new phone table must be added to the allow-list on the server before phones se
 pages are brought up to date from the stored rows and show them exactly as an import of the same rows would.
 Splits, tag links and loan shares show only while the transaction (and tag, loan) they point at exists, as
 in an import. The other tables are stored only, for phones.
+
+`refund_links` (money back, upstream #1745) is stored only. A transaction's `refundedTotal` and
+`refundLinkedTotal` (each side's sum of its links) arrive with the transaction row and are kept as sent; the
+site's figures don't take money back off yet, so a linked purchase and its refund still count gross there.
 
 **`preferences`** is one row with the fixed sync id `seedSyncId("preferences", "settings")`
 = `9b870277-b289-5ddb-996f-505968dd296c` (see [Ids](#ids)). Its data has the backup's `preferences` shape, and the server keeps only:

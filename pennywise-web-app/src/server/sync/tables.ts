@@ -11,7 +11,7 @@ export const SYNC_TABLES = [
   "budget_categories", "transaction_splits", "loans", "transaction_groups", "trip_exclusions", "profiles",
   "people", "budget_month_snapshots", "budget_category_month_snapshots", "tags", "transaction_tag_cross_refs",
   "recurring_transactions", "goals", "goal_contributions", "loan_shares", "card_spend_goals", "reward_hints",
-  "loan_events", "preferences",
+  "loan_events", "refund_links", "preferences",
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 

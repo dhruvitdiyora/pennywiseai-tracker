@@ -80,6 +80,10 @@ describe("ids", () => {
     for (const t of ["chat_messages", "bank_notifications"]) expect(SYNC_TABLES).not.toContain(t);
     for (const t of tables.filter((t) => !["chat_messages", "bank_notifications"].includes(t))) expect(SYNC_TABLES).toContain(t);
   });
+
+  it("syncs money back links (upstream #1745), newer than the golden backup", () => {
+    expect(SYNC_TABLES).toContain("refund_links");
+  });
 });
 
 describe("pairing", () => {
