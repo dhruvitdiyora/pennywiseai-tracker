@@ -10,6 +10,7 @@ import com.pennywiseai.tracker.data.database.entity.BudgetCategoryEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetCategoryMonthSnapshotEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetMonthSnapshotEntity
+import com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardSpendGoalEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
@@ -21,6 +22,9 @@ import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.entity.LoanShareEntity
 import com.pennywiseai.tracker.data.database.entity.MerchantAliasEntity
 import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
@@ -146,6 +150,11 @@ interface SyncDao {
     @Query("SELECT * FROM reward_hints WHERE id IN (:ids)") suspend fun rewardHints(ids: List<Long>): List<RewardHintEntity>
     @Query("SELECT * FROM loan_events WHERE id IN (:ids)") suspend fun loanEvents(ids: List<Long>): List<LoanEventEntity>
     @Query("SELECT * FROM refund_links WHERE id IN (:ids)") suspend fun refundLinks(ids: List<Long>): List<RefundLinkEntity>
+    @Query("SELECT * FROM people_groups WHERE id IN (:ids)") suspend fun peopleGroups(ids: List<Long>): List<PeopleGroupEntity>
+    @Query("SELECT * FROM people_group_members WHERE group_id IN (:groupIds)")
+    suspend fun peopleGroupMembers(groupIds: List<Long>): List<PeopleGroupMemberEntity>
+    @Query("SELECT * FROM people_group_bills WHERE transaction_id IN (:ids)") suspend fun peopleGroupBills(ids: List<Long>): List<PeopleGroupBillEntity>
+    @Query("SELECT * FROM borrowed_bills WHERE transaction_id IN (:ids)") suspend fun borrowedBills(ids: List<Long>): List<BorrowedBillEntity>
 
     // ── rows from the server (each returns the new row id on insert, -1 when it updated) ──
     @Upsert suspend fun upsert(row: TransactionEntity): Long
@@ -179,4 +188,8 @@ interface SyncDao {
     @Upsert suspend fun upsert(row: RewardHintEntity): Long
     @Upsert suspend fun upsert(row: LoanEventEntity): Long
     @Upsert suspend fun upsert(row: RefundLinkEntity): Long
+    @Upsert suspend fun upsert(row: PeopleGroupEntity): Long
+    @Upsert suspend fun upsert(row: PeopleGroupMemberEntity): Long
+    @Upsert suspend fun upsert(row: PeopleGroupBillEntity): Long
+    @Upsert suspend fun upsert(row: BorrowedBillEntity): Long
 }

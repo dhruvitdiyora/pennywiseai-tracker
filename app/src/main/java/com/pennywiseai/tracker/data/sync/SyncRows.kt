@@ -9,6 +9,7 @@ import com.pennywiseai.tracker.data.database.entity.BudgetCategoryEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetCategoryMonthSnapshotEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetMonthSnapshotEntity
+import com.pennywiseai.tracker.data.database.entity.BorrowedBillEntity
 import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardSpendGoalEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
@@ -20,6 +21,9 @@ import com.pennywiseai.tracker.data.database.entity.LoanEventEntity
 import com.pennywiseai.tracker.data.database.entity.LoanShareEntity
 import com.pennywiseai.tracker.data.database.entity.MerchantAliasEntity
 import com.pennywiseai.tracker.data.database.entity.MerchantMappingEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupBillEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupEntity
+import com.pennywiseai.tracker.data.database.entity.PeopleGroupMemberEntity
 import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.RecurringTransactionEntity
@@ -177,6 +181,14 @@ internal object SyncRowTypes {
             { upsert(it) }, needsId = { it.id == 0L }),
         SyncRowType(spec("refund_links"), RefundLinkEntity.serializer(), { it.id.toString() }, { refundLinks(it.ids()) },
             { upsert(it) }, needsId = { it.id == 0L }),
+        SyncRowType(spec("people_groups"), PeopleGroupEntity.serializer(), { it.id.toString() }, { peopleGroups(it.ids()) },
+            { upsert(it) }, needsId = { it.id == 0L }),
+        SyncRowType(spec("people_group_members"), PeopleGroupMemberEntity.serializer(), { "${it.groupId}:${it.personId}" },
+            { peopleGroupMembers(it.firstParts()) }, { upsert(it) }),
+        SyncRowType(spec("people_group_bills"), PeopleGroupBillEntity.serializer(), { it.transactionId.toString() },
+            { peopleGroupBills(it.ids()) }, { upsert(it) }),
+        SyncRowType(spec("borrowed_bills"), BorrowedBillEntity.serializer(), { it.transactionId.toString() },
+            { borrowedBills(it.ids()) }, { upsert(it) }),
     )
 
     private val byName = ALL.associateBy { it.name }

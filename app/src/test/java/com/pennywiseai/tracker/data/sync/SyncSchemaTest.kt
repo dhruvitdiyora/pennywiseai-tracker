@@ -73,16 +73,16 @@ class SyncSchemaTest {
         fresh.close()
 
         assertEquals(77L, version)
-        // 3 tables, 2 indices, 4 triggers on each of the 31 tables.
+        // 3 tables, 2 indices, 4 triggers on each of the 35 tables.
         assertEquals(3 + 2 + 4 * SyncTables.ALL.size, freshSchema.size)
         assertEquals(freshSchema, migratedSchema)
     }
 
     @Test
-    fun `the fork's old 76 upgrades to 77, keeps its sync state and gains refund links' triggers`() = runBlocking {
+    fun `the fork's old 76 upgrades to 77, keeps its sync state and gains refund links' and split's triggers`() = runBlocking {
         createFrom(File("src/test/resources/fork-schemas/fork-76.json"), MIGRATED) {
             // The old 76's own step: sync tables and the triggers of every table it synced.
-            SyncSchema.create(this, SyncTables.ALL.filter { it.name != "refund_links" })
+            SyncSchema.create(this, SyncTables.ALL.filter { it.name !in NEW_IN_77 })
             execSQL(
                 "INSERT INTO transactions (id, amount, merchant_name, category, transaction_type, date_time, " +
                     "transaction_hash, is_recurring, created_at, updated_at, currency) VALUES " +
@@ -110,6 +110,8 @@ class SyncSchemaTest {
         assertEquals(listOf("s-1", "1"), kept)
         assertEquals(freshSchema, migratedSchema)
         assertTrue(migratedSchema.any { it[1] == "sync_refund_links_ai" })
+        assertTrue(migratedSchema.any { it[1] == "sync_people_group_members_ai" })
+        assertTrue(migratedSchema.any { it[1] == "sync_borrowed_bills_ad" })
     }
 
     @Test
@@ -258,6 +260,9 @@ class SyncSchemaTest {
     private companion object {
         const val MIGRATED = "sync-schema-migrated.db"
         const val FRESH = "sync-schema-fresh.db"
+
+        /** Synced from 77 on: the old fork 76 had no triggers on these (and no split tables). */
+        val NEW_IN_77 = setOf("refund_links", "people_groups", "people_group_members", "people_group_bills", "borrowed_bills")
         const val SYNC_OBJECTS = "SELECT type, name, tbl_name, sql FROM sqlite_master " +
             "WHERE name LIKE 'sync%' OR name LIKE 'index_sync%' ORDER BY type, name"
     }

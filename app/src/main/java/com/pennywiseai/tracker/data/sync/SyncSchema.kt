@@ -51,6 +51,11 @@ internal object SyncTables {
         SyncTableSpec("loan_events", "loan_events"),
         // Money back (upstream #1745): each links two transactions, so it goes after them.
         SyncTableSpec("refund_links", "refund_links"),
+        // Split groups (fork, schema 77): after people, transactions and loans, which they point at.
+        SyncTableSpec("people_groups", "people_groups"),
+        SyncTableSpec("people_group_members", "people_group_members", listOf("group_id", "person_id")),
+        SyncTableSpec("people_group_bills", "people_group_bills", listOf("transaction_id")),
+        SyncTableSpec("borrowed_bills", "borrowed_bills", listOf("transaction_id")),
     )
 
     private val byName = ALL.associateBy { it.name }
