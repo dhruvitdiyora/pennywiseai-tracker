@@ -31,6 +31,10 @@ export interface TransactionRow {
   loanId: number | null;
   loanContribution: string | null;
   lentSharesTotal: string | null;
+  /** Money back (#1525), on a purchase: what came back for it. Missing or null when none. */
+  refundedTotal?: string | null;
+  /** Money back, on an incoming row: the part that paid purchases back, so isn't income. */
+  refundLinkedTotal?: string | null;
   budgetCategory: string | null;
   budgetImpactType: string | null;
   profileId: number | null;

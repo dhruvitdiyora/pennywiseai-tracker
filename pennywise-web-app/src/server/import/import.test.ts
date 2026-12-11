@@ -122,11 +122,13 @@ describe("importing", () => {
     expect(await db.select().from(schema.loanShares)).toEqual([]);
   });
 
-  it("takes a backup with money back links (upstream #1745) and keeps them for phones", async () => {
+  it("takes a backup with money back links (upstream #1745): totals for the pages, links for phones", async () => {
     const refund = { ...row, id: 2, transactionType: "INCOME", transactionHash: "h2", refundLinkedTotal: "2" };
     const link = { id: 1, purchaseId: 1, refundId: 2, amount: "2", createdAt: "2026-01-02T00:00:00" };
     expect((await upload(backup({ transactions: [{ ...row, refundedTotal: "2" }, refund], refund_links: [link] }))).status).toBe(200);
-    expect(await db.select().from(schema.transactions)).toHaveLength(2);
+    const pages = (await db.select().from(schema.transactions)).sort((x, y) => x.sourceId - y.sourceId);
+    // The pages keep each side's total, so their figures take money back off as the phone does.
+    expect(pages.map((t) => [t.refundedTotal, t.refundLinkedTotal])).toEqual([["2", null], [null, "2"]]);
     const synced = await db.select().from(schema.syncRows);
     const stored = synced.find((r) => r.tbl === "refund_links");
     expect(stored?.data).toMatchObject(link);

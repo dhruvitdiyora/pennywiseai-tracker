@@ -66,6 +66,7 @@ const transaction = z.object({
   reference: opt(str), loanId: opt(id), loanContribution: opt(decimal), lentSharesTotal: opt(decimal),
   budgetCategory: opt(str), budgetImpactType: optEnum(["DEDUCT_SPENT", "ADD_TO_LIMIT"]),
   groupId: opt(id), profileId: opt(id), transferPairId: opt(str),
+  refundedTotal: opt(decimal), refundLinkedTotal: opt(decimal),
 });
 
 const split = z.object({ id, transactionId: id, category: str, amount: decimal });

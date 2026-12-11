@@ -4,7 +4,7 @@ import { analyticsSummary } from "./analytics";
 import { formatCurrency, resolveAccountCurrency } from "./format";
 import { daysBetween, dayOfWeek, localDateTime, ofEpochDay, plusDays, toEpochDay } from "./dates";
 import { dec, divideToScale, setScale } from "./decimal";
-import { breakdownByCurrency, countingTransferPairsOnce, withSplitsForTotals } from "./ledger";
+import { allForTotals, breakdownByCurrency, countedAmount, countingTransferPairsOnce, forTotals, withSplitsForTotals } from "./ledger";
 import { addMoney, sumByCurrency } from "./money";
 import { netWorthTotals, trendPoints } from "./networth";
 import { convertedEstimate, rateConverter } from "./rates";
@@ -114,6 +114,22 @@ describe("ledger edges", () => {
     // Nothing cut: the same object back.
     const whole = { transaction: tx({ amount: "5" }), splits: [] };
     expect(withSplitsForTotals(whole)).toBe(whole);
+  });
+
+  it("takes money back off both sides (#1525), and a cut row drops it", () => {
+    const purchase = tx({ amount: "100", refundedTotal: "30" });
+    const refund = tx({ sourceId: 2, amount: "50", transactionType: "INCOME", refundLinkedTotal: "30" });
+    expect(countedAmount(purchase).toFixed()).toBe("70");
+    expect(countedAmount(refund).toFixed()).toBe("20");
+    const cut = forTotals(purchase)!;
+    expect(cut).toMatchObject({ amount: "70", refundedTotal: null, refundLinkedTotal: null });
+    expect(forTotals(cut)).toBe(cut);
+    // Fully refunded: nothing counts. Over-refunded: never below zero.
+    expect(forTotals(tx({ amount: "40", refundedTotal: "40" }))).toBeNull();
+    expect(countedAmount(tx({ amount: "40", refundedTotal: "45", lentSharesTotal: "5" })).toFixed()).toBe("0");
+    const b = breakdownByCurrency(allForTotals([purchase, refund]), false);
+    expect(b.get("INR")!.expenses.toFixed()).toBe("70");
+    expect(b.get("INR")!.income.toFixed()).toBe("20");
   });
 });
 

@@ -21,29 +21,31 @@ import { CREDIT, DEDUCT_SPENT, EXPENSE, INCOME, INVESTMENT, TRANSFER, type Trans
 
 /**
  * countedAmount: nothing when excluded from analytics; else the amount less the loan part
- * (the loan contribution, or all of it when linked without one) and less the split shares
- * lent to others, never below zero.
+ * (the loan contribution, or all of it when linked without one), less the split shares
+ * lent to others, and less money back (#1525: a purchase's refunded part, in its own month,
+ * and an incoming row's linked part), never below zero.
  */
 export function countedAmount(tx: TransactionRow): Dec {
   if (tx.excludedFromAnalytics) return ZERO;
   const amount = dec(tx.amount);
   const loanPart = tx.loanId == null ? ZERO : tx.loanContribution != null ? dec(tx.loanContribution) : amount;
   const sharesPart = tx.lentSharesTotal != null ? dec(tx.lentSharesTotal) : ZERO;
-  return atLeastZero(amount.minus(loanPart).minus(sharesPart));
+  const moneyBack = (tx.refundedTotal != null ? dec(tx.refundedTotal) : ZERO).plus(tx.refundLinkedTotal != null ? dec(tx.refundLinkedTotal) : ZERO);
+  return atLeastZero(amount.minus(loanPart).minus(sharesPart).minus(moneyBack));
 }
 
 /**
  * forTotals: the row as a total sees it, or null when none of it counts. A cut row loses
- * its loan link and shares, so passing it through again changes nothing. Never display it.
+ * its loan link, shares and money back, so passing it through again changes nothing. Never display it.
  * Returns [tx] itself when nothing was cut.
  */
 export function forTotals<T extends TransactionRow>(tx: T): T | null {
   // The common case, without arithmetic: nothing cut from a positive amount.
-  if (!tx.excludedFromAnalytics && tx.loanId == null && tx.lentSharesTotal == null && !tx.amount.startsWith("-") && !ZERO_TEXT.test(tx.amount)) return tx;
+  if (!tx.excludedFromAnalytics && tx.loanId == null && tx.lentSharesTotal == null && tx.refundedTotal == null && tx.refundLinkedTotal == null && !tx.amount.startsWith("-") && !ZERO_TEXT.test(tx.amount)) return tx;
   const counted = countedAmount(tx);
   if (counted.isZero()) return null;
   if (counted.eq(dec(tx.amount))) return tx;
-  return { ...tx, amount: counted.toFixed(), loanId: null, loanContribution: null, lentSharesTotal: null };
+  return { ...tx, amount: counted.toFixed(), loanId: null, loanContribution: null, lentSharesTotal: null, refundedTotal: null, refundLinkedTotal: null };
 }
 
 const ZERO_TEXT = /^0+(\.0+)?$/;

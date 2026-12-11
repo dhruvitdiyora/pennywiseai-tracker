@@ -294,8 +294,10 @@ Splits, tag links and loan shares show only while the transaction (and tag, loan
 in an import. The other tables are stored only, for phones.
 
 `refund_links` (money back, upstream #1745) is stored only. A transaction's `refundedTotal` and
-`refundLinkedTotal` (each side's sum of its links) arrive with the transaction row and are kept as sent; the
-site's figures don't take money back off yet, so a linked purchase and its refund still count gross there.
+`refundLinkedTotal` (each side's sum of its live links, kept in step by the phone) arrive with the transaction
+row and are kept as sent, and the site's figures use them as the phone's `countedAmount()` does: a linked
+purchase counts net of its money back in its own month, and the linked part of the incoming row isn't income.
+The site doesn't re-derive them from the links.
 
 **Split groups** (phone schema 77): `people_groups` (a saved list of people, with a `uid`), `people_group_members`
 (group, person), `people_group_bills` (the group a split bill belongs to) and `borrowed_bills` (a bill somebody else

@@ -169,7 +169,7 @@ describe("adding a transaction", () => {
       currency: "INR", fromAccount: null, toAccount: null, fromBankName: null, toBankName: null, reference: null, loanId: null,
       loanContribution: null, lentSharesTotal: null, receiptPath: null, budgetCategory: null, budgetImpactType: null, groupId: null,
       profileId: null, transferPairId: null, rewardTierId: null, rewardChannel: null, rewardExcluded: null, reimbursementStatus: null,
-      reimbursedById: null,
+      reimbursedById: null, refundedTotal: null, refundLinkedTotal: null,
     });
     expect(held.data.id).toBeUndefined();
     // Listed, with its detail page, and counted.

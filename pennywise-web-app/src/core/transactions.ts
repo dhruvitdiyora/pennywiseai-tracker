@@ -69,7 +69,7 @@ export class CategorySplitShares {
     const counted = withSplitsForTotals({ transaction: tx, splits });
     if (counted == null) return null;
     const share = sum(counted.splits.filter((s) => hasCategory(this.categories, s.category)).map((s) => dec(s.amount)));
-    return forTotals({ ...tx, amount: share.toFixed(), loanId: null, loanContribution: null, lentSharesTotal: null });
+    return forTotals({ ...tx, amount: share.toFixed(), loanId: null, loanContribution: null, lentSharesTotal: null, refundedTotal: null, refundLinkedTotal: null });
   }
 }
 

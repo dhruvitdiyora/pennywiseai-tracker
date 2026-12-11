@@ -294,7 +294,7 @@ export async function addTransaction(db: Db, userId: string, input: NewTransacti
       currency, fromAccount: null, toAccount: null, fromBankName: null, toBankName: null, reference: null, loanId: null,
       loanContribution: null, lentSharesTotal: null, receiptPath: null, budgetCategory: null, budgetImpactType: null,
       groupId: null, profileId: null, transferPairId: null, rewardTierId: null, rewardChannel: null, rewardExcluded: null,
-      reimbursementStatus: null, reimbursedById: null,
+      reimbursementStatus: null, reimbursedById: null, refundedTotal: null, refundLinkedTotal: null,
     };
     const book = await BalanceBook.load(tx, userId, local);
     await book.added(syncId, data, account ? [account.bankName, account.last4] : null);

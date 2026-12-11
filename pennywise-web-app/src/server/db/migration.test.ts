@@ -109,3 +109,26 @@ describe("migration 0003 (sync)", () => {
     expect(await one(pg, `select user_id from sync_rows`)).toEqual([{ user_id: "owner" }]);
   });
 });
+
+describe("migration 0004 (money back)", () => {
+  it("fills each stored transaction's money back from its synced row", async () => {
+    const pg = await before();
+    await run(pg, "0002_multi_user.sql");
+    await run(pg, "0003_sync.sql");
+    await pg.exec(`insert into "user" (id, name, email) values ('u', 'U', 'u@example.test');
+      insert into transactions (user_id, source_id, transaction_hash, amount, currency, merchant_name, category, transaction_type, date_time, is_recurring, is_deleted, excluded_from_analytics)
+      values ('u', 1, 'h1', '100', 'EUR', 'Example Shop', 'Shopping', 'EXPENSE', '2026-11-01 10:00:00', false, false, false),
+             ('u', 2, 'h2', '30', 'EUR', 'Example Shop', 'Refund', 'INCOME', '2026-11-03 10:00:00', false, false, false),
+             ('u', 3, 'h3', '5', 'EUR', 'Example Cafe', 'Food', 'EXPENSE', '2026-11-04 10:00:00', false, false, false);
+      insert into sync_rows (user_id, tbl, sync_id, data, deleted, changed_at, rev) values
+        ('u', 'transactions', gen_random_uuid(), '{"id": 1, "refundedTotal": "30.00"}', false, 0, 1),
+        ('u', 'transactions', gen_random_uuid(), '{"id": 2, "refundLinkedTotal": "30.00"}', false, 0, 2),
+        ('u', 'transactions', gen_random_uuid(), '{"id": 3, "refundedTotal": "not a number"}', false, 0, 3);`);
+    await run(pg, "0004_money_back.sql");
+    expect(await one(pg, `select source_id::int as source_id, refunded_total, refund_linked_total from transactions order by source_id`)).toEqual([
+      { source_id: 1, refunded_total: "30.00", refund_linked_total: null },
+      { source_id: 2, refunded_total: null, refund_linked_total: "30.00" },
+      { source_id: 3, refunded_total: null, refund_linked_total: null },
+    ]);
+  });
+});

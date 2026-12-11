@@ -128,6 +128,9 @@ export const transactions = pgTable(
     groupId: ref("group_id"),
     profileId: ref("profile_id"),
     transferPairId: text("transfer_pair_id"),
+    // Money back (phone #1525): each side's sum of its live refund links, as the phone keeps them.
+    refundedTotal: numeric("refunded_total"),
+    refundLinkedTotal: numeric("refund_linked_total"),
   },
   (t) => [primaryKey({ columns: [t.userId, t.sourceId] }), index("transactions_date").on(t.userId, t.dateTime)],
 );
