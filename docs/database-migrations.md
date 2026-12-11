@@ -95,7 +95,7 @@ This fork's schema sits one version above upstream's: upstream is 76 here, the f
 | 71→72, 72→73, 73→74 | upstream's, with upstream's exported 72/73/74.json |
 | 74→75 | upstream's auto-migration (the `transactions.date_time` index) |
 | 75→76 | upstream's `MIGRATION_75_76` (refund links, #1745), guarded column by column |
-| 76→77 | the fork: `healForkUpstream75And76`, then `forkSchema` (`forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions`) and `forkSync` (web sync's `sync_ids` / `sync_outbox` / `sync_state` and the outbox triggers, `data/sync/SyncSchema.kt`); a fresh install runs `forkSync` from the create callback |
+| 76→77 | the fork: `healForkUpstream75And76`, then `forkSchema` (`forkPeople`, `forkCardRewards`, `forkLoanTerms`, `forkLoanEvents`, `forkAccountOptions`, `forkSplitGroups`) and `forkSync` (web sync's `sync_ids` / `sync_outbox` / `sync_state` and the outbox triggers, `data/sync/SyncSchema.kt`); a fresh install runs `forkSync` from the create callback |
 
 The fork's old 72 and 73 used the same numbers as upstream's for other tables, so a
 database at 72 or 73 may be either. `MIGRATION_73_74` runs `healForkUpstreamSteps`
@@ -125,7 +125,10 @@ indices and all 124 triggers, byte for byte). `ForkUpgradeTest` opens upstream 7
 result with `77.json` and its identity hash. The old fork schemas are test fixtures
 only, in `app/src/test/resources/fork-schemas`. Version 77 is not frozen until a real
 install takes it; at the next collision (upstream reaches 77), heal again and move the
-fork step up one. The split branch's tables join this 76→77 step when it lands.
+fork step up one. The split tables (`forkSplitGroups`, people groups and bills others
+paid) are part of `forkSchema` in this step. The split demo build's own 75 already has
+them: it upgrades like a fork 75 and keeps their rows (`ForkUpgradeTest`, fixture
+`fork-schemas/split-75.json`).
 
 New fork tables and columns are added to the newest fork step as another
 `fork…()` helper instead of a new version, for as long as no real install has

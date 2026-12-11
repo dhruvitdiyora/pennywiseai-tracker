@@ -24,11 +24,13 @@ each, and only 100 counts as your spending (`countedAmount()`).
 - Entry points: split sheet, Add screen, multi-select in the list, group page.
   The detail screen keeps its menu item.
 
-## Schema (73 to 74, `forkSplitGroups()`)
-73 is on a real install, so it is frozen. This is a new guarded step with new
-tables only: `people_groups`, `people_group_members`, `people_group_bills`,
-`borrowed_bills`. At the next upstream merge (upstream is at 74 already) it is
-renumbered on top of upstream with the other fork steps.
+## Schema (`forkSplitGroups()`, in the fork step 76 to 77)
+New tables only: `people_groups`, `people_group_members`, `people_group_bills`,
+`borrowed_bills`, all `CREATE ... IF NOT EXISTS`. Since the December 2026 merge
+they are part of `forkSchema`, which the fork step 76 to 77 runs; the schema
+stays 77. The split demo build folded them into its own 75; that database
+upgrades through upstream's 75 to 76 and the same step and keeps its rows
+(`ForkUpgradeTest`, `fork-schemas/split-75.json`).
 
 ## Backup
 All four tables, FULL export only (people's names). Merge: a group is matched on
@@ -37,3 +39,15 @@ did not restore are skipped. REPLACE_ALL clears groups first.
 
 ## Merge safety
 New code lives in new files. Existing files get a few lines each.
+
+## Split vs money back (#1745), one model per bill
+- Split with people: shares are loans; a friend paying their share back is a
+  loan repayment. Such a bill can't take money back or be reimbursable.
+- Reimbursable, or with money back linked: comes back whole through the
+  money-back picker. It can't be split or be a bill somebody else paid.
+- Paid by somebody else: you owe the payer; no money back, not reimbursable.
+- The repository refuses each mix (`saveSplit`, `saveBorrowedBill`,
+  `RefundLinkDao.canTakeMoneyBack`); the detail menu shows the blocked action
+  with the reason. Pay-back suggestions skip money with money back linked.
+- Card purchases (upstream #1754) split like expenses everywhere; "paid by"
+  stays expense-only.

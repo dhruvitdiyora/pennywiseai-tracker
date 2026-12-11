@@ -1921,3 +1921,25 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Rules:** saving a new rule offers to apply it to past transactions (#1645) on our Rules screen.
 - **Unrecognized SMS:** automatic adding for taught senders (#1650): the offer card and the per-sender switch, on our rows.
 - **Left out:** the category badge on merchant logos (#1611) — it builds on upstream's icon library, which this fork doesn't use (our illustrated icons and emoji lead instead); #1703 (our Home account rows already name the type).
+
+
+## Split with people and groups on the merged fork (schema 77), 2026-12-11
+
+`feature/split-cashiro` (people groups, bills others paid, pay-back suggestions) merged on top of the upstream merge above.
+
+- **Database:** the four split tables (`people_groups`, `people_group_members`, `people_group_bills`, `borrowed_bills`) come from `forkSplitGroups`, part of `forkSchema` in the fork step 76→77. `SCHEMA_VERSION` stays 77. The split demo build's own 75 (with the tables) upgrades through upstream's 75→76 and the same step, keeping its rows (`ForkUpgradeTest`, fixture `fork-schemas/split-75.json`). No split transaction columns.
+- **Backup:** all four tables, every field with a default. The web app's import reads past them (not stored yet); sync and site pages come later.
+- **One model per bill.** A bill is exactly one of:
+  - **split with people**: each share is a loan; a friend paying their share back is a **loan repayment**, never money back;
+  - **reimbursable** or **with money back linked** (#1745): it comes back whole, through the money-back picker ("Waiting to be paid back" opens it);
+  - **paid by somebody else**: your part is the expense and you owe the payer (a BORROWED loan).
+- **How each entry point keeps it:**
+  - `LoanRepository.saveSplit` refuses a bill with money back, a reimbursable one and one somebody else paid. Every way to split goes through it: detail ⋮ "Split with…", Add, multi-select bulk split. The group page only lists bills and opens their detail.
+  - `saveBorrowedBill` (Add with "Paid by") refuses money back and reimbursable bills.
+  - Upstream's money back already refuses split bills and loan rows (`MoneyBack.canBePurchase`/`canBeRefund`, `RefundLinkDao.link`). The fork adds bills somebody else paid (`RefundLinkDao.canTakeMoneyBack`).
+  - Marking a trip's bills reimbursable skips split bills, money back and bills others paid.
+  - Pay-back suggestions skip incoming money with money back linked (its live total and `RefundLinkDao.hasLinks`). Money that repaid a loan never appears in the money-back picker (upstream's `loan_id IS NULL`).
+  - The detail menu shows "Split with…" and "Mark as reimbursable" greyed out, with the reason under them, instead of leaving them out.
+  - Bulk split counts such bills as skipped.
+- **Card purchases (#1754):** upstream widened splitting to card purchases. Our sheet, groups, bulk split and the Add screen all follow `SplitRules.isBill`: one split flow. "Paid by somebody else" stays an expense-only choice, because a card purchase is on your own card.
+- **Home:** the split feature adds no Home card. "Owed to you" / "You owe" stay the Loans card's two tiles; people groups live under Loans.
