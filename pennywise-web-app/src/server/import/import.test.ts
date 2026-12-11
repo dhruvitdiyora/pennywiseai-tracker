@@ -132,6 +132,21 @@ describe("importing", () => {
     expect(synced.find((r) => r.tbl === "transactions" && (r.data as { id: number }).id === 1)?.data).toMatchObject({ refundedTotal: "2" });
   });
 
+  it("takes a backup with split groups and bills others paid, and leaves those tables out for now", async () => {
+    const loan = { id: 3, direction: "BORROWED", originalAmount: "40", remainingAmount: "40", status: "ACTIVE" };
+    const split = {
+      people_groups: [{ id: 1, uid: "g-1", name: "Example flat", createdAt: "2026-01-02T00:00:00", updatedAt: "2026-01-02T00:00:00" }],
+      people_group_members: [{ groupId: 1, personId: 1 }],
+      people_group_bills: [{ transactionId: 1, groupId: 1 }],
+      borrowed_bills: [{ transactionId: 1, loanId: 3, amount: "5", billTotal: "15" }],
+    };
+    expect((await upload(backup({ transactions: [row], loans: [loan], ...split }))).status).toBe(200);
+    expect(await db.select().from(schema.transactions)).toHaveLength(1);
+    expect(await db.select().from(schema.loans)).toHaveLength(1);
+    const synced = (await db.select().from(schema.syncRows)).map((r) => r.tbl);
+    for (const table of Object.keys(split)) expect(synced).not.toContain(table);
+  });
+
   it("replaces the previous import", async () => {
     await upload(backup({ transactions: [row, { ...row, id: 2 }] }));
     await upload(backup({ transactions: [{ ...row, id: 7 }] }));
