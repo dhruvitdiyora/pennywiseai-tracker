@@ -6,6 +6,11 @@ export const formatDayTime = (local: string) => new Intl.DateTimeFormat("en-GB",
 export const formatMonth = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(at(`${date.slice(0, 10)}T00:00:00`));
 export const formatShortDay = (date: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(at(`${date.slice(0, 10)}T00:00:00`));
 
+/** A moment (an ISO time with its zone) in [timeZone], or the viewer's own without one; "UTC" is said, as it's nobody's clock. */
+export const formatInstant = (iso: string, dayOnly = false, timeZone?: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", ...(dayOnly ? {} : { hour: "2-digit", minute: "2-digit" }), timeZone }).format(new Date(iso))
+  + (timeZone === "UTC" && !dayOnly ? " UTC" : "");
+
 export const TYPE_LABELS: Record<string, string> = {
   ALL: "All types", INCOME: "Income", EXPENSE: "Expense", CREDIT: "Card spend", SPENDING: "Spending (expense and card)",
   TRANSFER: "Transfer", INVESTMENT: "Investment",

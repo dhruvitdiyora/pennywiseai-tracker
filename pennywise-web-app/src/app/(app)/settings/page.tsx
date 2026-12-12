@@ -12,9 +12,6 @@ import { signInMethods } from "@/server/users";
 
 export const metadata = { title: "Settings · PennyWise" };
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
-const when = (d: Date) => `${day(d)}, ${new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(d)} UTC`;
-
 function Method({ name, linked, note }: { name: string; linked: boolean; note: string }) {
   return (
     <li className="flex min-h-14 items-center gap-3 py-2">
@@ -31,7 +28,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const db = await getDb();
   const [methods, devices, conflicts] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id), conflictCount(db, user.id)]);
-  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: day(d.createdAt), lastSeen: d.lastSeenAt ? when(d.lastSeenAt) : null, method: d.signInMethod }));
+  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: d.createdAt.toISOString(), lastSeen: d.lastSeenAt?.toISOString() ?? null, method: d.signInMethod }));
   const google = methods.includes("google");
   return (
     <>

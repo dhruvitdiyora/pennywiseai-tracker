@@ -1,4 +1,5 @@
 import { ConflictActions } from "@/components/ConflictActions";
+import { LocalTime } from "@/components/LocalTime";
 import { Empty } from "@/components/states";
 import { BackLink, Card, PageHeader, Pill } from "@/components/ui";
 import { formatMoney } from "@/components/money";
@@ -22,8 +23,6 @@ const tableName = (tbl: string) => TABLES[tbl] ?? tbl.replaceAll("_", " ").repla
 
 /** "merchantName" → "Merchant name". */
 const fieldName = (k: string) => k.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase());
-
-const when = (d: Date) => `${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(d)} UTC`;
 
 /** Who wrote a version: the phone's name, the site, or an imported backup. */
 const by = (device: string | null, deviceId: string | null, changedAt: number) =>
@@ -75,7 +74,7 @@ export default async function ConflictsPage() {
               <Card key={c.id}>
                 <h2 className="text-lg font-semibold break-words">{title(c.tbl, c.data ?? kept)}</h2>
                 <p className="mt-1 text-sm text-muted">
-                  From <span className="text-text">{by(c.device, c.deviceId, c.changedAt)}</span>, made {when(new Date(c.changedAt))}; lost {when(c.lostAt)}
+                  From <span className="text-text">{by(c.device, c.deviceId, c.changedAt)}</span>, made <LocalTime at={new Date(c.changedAt).toISOString()} />; lost <LocalTime at={c.lostAt.toISOString()} />
                   {keptBy && <> to the version from <span className="text-text">{keptBy}</span></>}.
                 </p>
                 {c.deleted || !kept ? (

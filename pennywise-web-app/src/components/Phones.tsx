@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./icons";
+import { LocalTime } from "./LocalTime";
 import { Button, Card, CardHead } from "./ui";
 
+/** [paired] and [lastSeen] are ISO times. */
 export interface PhoneRow { id: string; name: string; paired: string; lastSeen: string | null; method: string }
 
 /** How a phone got its token, as the list says it. */
@@ -114,7 +116,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
             <li key={p.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{p.name}</span>
-                <span className="block text-xs text-muted">{HOW[p.method] ?? HOW.code} {p.paired} · {p.lastSeen ? `last seen ${p.lastSeen}` : "not synced yet"}</span>
+                <span className="block text-xs text-muted">{HOW[p.method] ?? HOW.code} <LocalTime at={p.paired} dayOnly /> · {p.lastSeen ? <>last seen <LocalTime at={p.lastSeen} /></> : "not synced yet"}</span>
               </span>
               <Button type="button" tone="danger" className="min-h-9 px-4 text-sm" onClick={() => { setDialogError(""); setTarget(p); }}>Unpair</Button>
             </li>
