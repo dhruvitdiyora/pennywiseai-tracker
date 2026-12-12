@@ -130,11 +130,12 @@ export async function applyChanges(
     if (writer.web && was && c.changedAt <= was.changedAt) c = { ...c, changedAt: was.changedAt + 1 };
     if (c.deleted && !c.data) c = { ...c, data: trashedRow(c.tbl, was?.data ?? null) };
     const incoming = { ...c, deviceId: writer.deviceId };
+    const same = !!was && sameContent(was, c);
     if (was && !wins(incoming, was)) {
-      lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: c.data, deleted: c.deleted, changedAt: c.changedAt, deviceId: writer.deviceId, lostAt: now });
+      // The same content under an earlier time loses nothing.
+      if (!same) lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: c.data, deleted: c.deleted, changedAt: c.changedAt, deviceId: writer.deviceId, lostAt: now });
       return results.push({ syncId: c.syncId, status: "stale" });
     }
-    const same = !!was && sameContent(was, c);
     // The other version is lost if someone else wrote it and this writer hadn't seen it yet.
     if (!writer.web && was && !same && was.deviceId !== writer.deviceId && was.rev > writer.lastPullRev && !(was.changedAt === 0 && was.deviceId === null)) {
       lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: was.data, deleted: was.deleted, changedAt: was.changedAt, deviceId: was.deviceId, lostAt: now });
@@ -176,19 +177,22 @@ export async function applyChanges(
 
 /**
  * Applies a device's batch of changes through [applyChanges]. A batch already seen gets its
- * first answer again and writes nothing.
+ * first answer again and writes nothing. [seenRev]: the cursor the phone sent with the batch,
+ * unchecked; one that can't be right is ignored.
  */
-export async function push(db: Db, device: Device, batchId: string, changes: unknown[], meta: PushMeta, now = new Date()): Promise<PushAnswer> {
+export async function push(db: Db, device: Device, batchId: string, changes: unknown[], meta: PushMeta, now = new Date(), seenRev?: unknown): Promise<PushAnswer> {
   const userId = device.userId;
   return db.transaction(async (tx) => {
     await lockUserSync(tx, userId);
-    const [seen] = await tx.select({ response: s.syncBatches.response }).from(s.syncBatches)
+    const [answered] = await tx.select({ response: s.syncBatches.response }).from(s.syncBatches)
       .where(and(eq(s.syncBatches.deviceId, device.id), eq(s.syncBatches.batchId, batchId))).limit(1);
-    if (seen) return seen.response as PushAnswer;
+    if (answered) return answered.response as PushAnswer;
 
     const checked = changes.map((c) => validate(c, now.getTime()));
     const ids = changes.map((c) => (c as Row | null)?.syncId);
-    const results = await applyChanges(tx, userId, { deviceId: device.id, lastPullRev: device.lastPullRev }, checked, ids, meta, now);
+    const seen = typeof seenRev === "number" && Number.isSafeInteger(seenRev) && seenRev >= 0 && seenRev <= await userRev(tx, userId) ? seenRev : 0;
+    const lastPullRev = Math.max(device.lastPullRev, seen);
+    const results = await applyChanges(tx, userId, { deviceId: device.id, lastPullRev }, checked, ids, meta, now);
 
     const rev = await userRev(tx, userId);
     const answer: PushAnswer = { rev, results };
@@ -236,7 +240,7 @@ export async function pull(db: Db, device: Device, since: number, limit: number,
     const nextSince = hasMore ? out[out.length - 1]!.rev : Math.max(since, top);
     return { changes: out, nextSince, hasMore };
   }, { isolationLevel: "repeatable read", accessMode: "read only" });
-  // What the device asked from is what it has: the base for telling a conflict (sync.ts, push).
+  // What the device asked from is what it has: the base for telling a conflict, with the cursor its push sends (push, above).
   if (since > device.lastPullRev) await db.update(s.syncDevices).set({ lastPullRev: since }).where(eq(s.syncDevices.id, device.id));
   return answer;
 }

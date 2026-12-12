@@ -100,7 +100,7 @@ export async function handlePush(req: Request, db: Db, now = new Date()): Promis
   if (typeof batch.batchId !== "string" || !BATCH_ID.test(batch.batchId)) return err(400, "bad_batch_id", "batchId must be 1–100 letters, digits or . _ : -");
   if (!Array.isArray(batch.changes)) return err(400, "bad_request", "changes must be a list.");
   if (batch.changes.length > MAX_CHANGES) return err(413, "too_many_changes", `A batch can hold at most ${MAX_CHANGES} changes.`);
-  const answer = await push(db, d, batch.batchId, batch.changes, { clientTime: batch.clientTime, appVersion: batch.appVersion, databaseVersion: batch.databaseVersion }, now);
+  const answer = await push(db, d, batch.batchId, batch.changes, { clientTime: batch.clientTime, appVersion: batch.appVersion, databaseVersion: batch.databaseVersion }, now, batch.seenRev);
   return json(answer);
 }
 

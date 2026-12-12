@@ -26,7 +26,8 @@ import kotlinx.serialization.json.put
 /**
  * An in-memory stand-in for the web app's sync API, following docs/sync-protocol.md: one global
  * rev, tombstones, last write wins per row (then the larger device id), idempotent batches,
- * own changes left out of pulls, `cursor_ahead`, 401 after unpairing.
+ * own changes left out of pulls, `cursor_ahead`, 401 after unpairing, and the log of versions that
+ * lost.
  */
 internal class FakeSyncServer {
     data class Row(
@@ -51,6 +52,13 @@ internal class FakeSyncServer {
     var requests = 0
         private set
     val pushedBodies = mutableListOf<JsonObject>()
+
+    /** The versions that lost, as the site's Conflicts page lists them. */
+    val conflicts = mutableListOf<Row>()
+    private val lastPullRev = mutableMapOf<String, Long>()
+
+    /** Runs once while the next pull's answer is on its way to the phone. */
+    var duringNextPull: (() -> Unit)? = null
 
     /** The next push is applied, but its answer is lost (a 500 after commit). */
     var loseNextAnswer = false
@@ -83,6 +91,7 @@ internal class FakeSyncServer {
     /** The server restored from an older copy: everything gone, revs start again. */
     fun reset() {
         rows.clear()
+        lastPullRev.clear()
         rev = 0
     }
 
@@ -175,6 +184,8 @@ internal class FakeSyncServer {
         pushedBodies += body
         val batchId = body.getValue("batchId").jsonPrimitive.content
         batches["$device/$batchId"]?.let { return json(HttpStatusCode.OK, it) }
+        val seenRev = body["seenRev"]?.jsonPrimitive?.long?.takeIf { it in 0..rev } ?: 0
+        val seen = maxOf(seenRev, lastPullRev[device] ?: 0)
         val results = buildJsonArray {
             for (change in body.getValue("changes").jsonArray.map { it.jsonObject }) {
                 val tbl = change.getValue("tbl").jsonPrimitive.content
@@ -189,12 +200,16 @@ internal class FakeSyncServer {
                 val old = rows[syncId]
                 val wins = old == null || changedAt > old.changedAt ||
                     (changedAt == old.changedAt && device >= (old.deviceId ?: ""))
+                val same = old != null && old.data == data && !old.tombstone
                 if (!wins) {
+                    if (!same) conflicts += Row(tbl, syncId, data, changedAt, device, 0)
                     add(buildJsonObject { put("syncId", syncId); put("status", "stale") })
                     continue
                 }
-                if (old == null || old.data != data || old.tombstone) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev)
-                else rows[syncId] = old.copy(changedAt = changedAt, deviceId = device)
+                val seed = old?.deviceId == null && old?.changedAt == 0L
+                if (old != null && !same && !seed && old.deviceId != device && old.rev > seen) conflicts += old
+                if (!same) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev)
+                else rows[syncId] = old!!.copy(changedAt = changedAt, deviceId = device)
                 add(buildJsonObject { put("syncId", syncId); put("status", "applied") })
             }
         }
@@ -209,6 +224,7 @@ internal class FakeSyncServer {
 
     private fun MockRequestHandleScope.pull(device: String, since: Long, limit: Int, includeOwn: Boolean): HttpResponseData {
         if (since > rev) return error(HttpStatusCode.Conflict, "cursor_ahead")
+        lastPullRev[device] = maxOf(since, lastPullRev[device] ?: 0)
         val after = rows.values.filter { it.rev > since }.sortedBy { it.rev }
         val page = mutableListOf<Row>()
         var next = since
@@ -233,6 +249,7 @@ internal class FakeSyncServer {
                 })
             }
         }
+        duringNextPull?.also { duringNextPull = null }?.invoke()
         return json(HttpStatusCode.OK, buildJsonObject { put("changes", changes); put("nextSince", next); put("hasMore", hasMore) }.toString())
     }
 

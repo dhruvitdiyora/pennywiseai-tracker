@@ -41,6 +41,7 @@ internal object SyncState {
     const val LAST_ERROR = "last_error"
     const val PREFS_HASH = "prefs_hash"
     const val ORPHANS = "orphans"
+    const val KEPT = "kept"
     const val PAIRED_AT = "paired_at"
     const val ACCOUNT_EMAIL = "account_email"
     const val SIGN_IN_METHOD = "sign_in_method"
@@ -54,9 +55,10 @@ internal object SyncState {
  *
  * A run pushes the outbox (many changes of one row go up once, as the row is now), then pulls
  * from the stored cursor and writes the pulled rows with the triggers muted, so they don't
- * bounce back. The first run after pairing, a restore or a `cursor_ahead` is a full sync: it
- * matches what the server already holds by local key, gives every other row its seed id, and
- * pushes everything. One run at a time.
+ * bounce back. Each push says how far this phone has read (`seenRev`), so the server can tell an
+ * edit of what it sent from one that crosses it. The first run after pairing, a restore or a
+ * `cursor_ahead` is a full sync: it matches what the server already holds by local key, gives
+ * every other row its seed id, and pushes everything. One run at a time.
  */
 @Singleton
 internal class SyncEngine(
@@ -96,6 +98,20 @@ internal class SyncEngine(
     private var pulled = 0
     private var rejected = 0
 
+    /** The rev up to which this phone has written what the server holds; null until this run knows. */
+    private var seenRev: Long? = null
+
+    /** A full sync is matching and pushing everything. */
+    private var full = false
+
+    /**
+     * Sync ids of the rows whose pulled version wasn't written here: this phone keeps its own (a
+     * newer edit) or couldn't write it. [seenRev] isn't true of them, so they go up without it and
+     * the server can still log the version they replace. Stored, as the push may be a later run's;
+     * a full sync works it out again.
+     */
+    private val kept = mutableSetOf<String>()
+
     /** Pulled transactions, and both ends of pulled money-back links, until [settleMoneyBack]; a failed run keeps them. */
     private val pulledTransactions = mutableSetOf<Long>()
     private val pulledLinkEnds = mutableSetOf<Long>()
@@ -110,9 +126,13 @@ internal class SyncEngine(
         pushed = 0
         pulled = 0
         rejected = 0
+        full = false
+        seenRev = dao.state(SyncState.CURSOR)?.toLongOrNull()
+        kept.clear()
+        dao.state(SyncState.KEPT)?.split(",")?.let { kept += it }
         try {
-            val full = dao.state(SyncState.FULL_RESYNC) == "1" || dao.state(SyncState.CURSOR) == null
-            val worked = if (full) {
+            val needsFull = dao.state(SyncState.FULL_RESYNC) == "1" || dao.state(SyncState.CURSOR) == null
+            val worked = if (needsFull) {
                 fullSync(url, token)
                 true
             } else {
@@ -272,12 +292,14 @@ internal class SyncEngine(
     }
 
     private suspend fun send(url: String, token: String, planned: List<Planned>) {
-        val ordered = planned.sortedBy { SyncRowTypes.order(it.tbl) }
+        // A batch says once what this phone has seen, so the kept rows go in batches of their own.
+        val ordered = planned.sortedWith(compareBy({ SyncRowTypes.order(it.tbl) }, { it.syncId in kept }))
         var batch = mutableListOf<Planned>()
         var bytes = 0
         for (p in ordered) {
             val size = p.json().toString().length
-            if (batch.isNotEmpty() && (batch.size >= BATCH_CHANGES || bytes + size > BATCH_BYTES)) {
+            val noRoom = batch.size >= BATCH_CHANGES || bytes + size > BATCH_BYTES
+            if (batch.isNotEmpty() && (noRoom || (p.syncId in kept) != (batch[0].syncId in kept))) {
                 sendBatch(url, token, batch)
                 batch = mutableListOf()
                 bytes = 0
@@ -298,6 +320,7 @@ internal class SyncEngine(
             put("clientTime", clock.localNow().format(CLIENT_TIME))
             put("appVersion", appVersion.take(60))
             put("databaseVersion", SCHEMA_VERSION)
+            if (batch[0].syncId !in kept) seenRev?.let { put("seenRev", it) }
             put("changes", changes)
         }.toString()
         val response = try {
@@ -332,6 +355,7 @@ internal class SyncEngine(
                 }
             }
             if (doneOrphans.isNotEmpty()) setOrphans(orphans().filterNot { "${it.first}|${it.second}" in doneOrphans })
+            if (kept.removeAll(batch.map { it.syncId }.toSet())) saveKept()
         }
     }
 
@@ -346,6 +370,7 @@ internal class SyncEngine(
             since = page.nextSince
         } while (page.hasMore)
         retryFailed(failed)
+        if (failed.isNotEmpty()) saveKept()
         settleMoneyBack()
         if (pulledMoney) balances.settleManualBalances()
         pulledMoney = false
@@ -401,24 +426,40 @@ internal class SyncEngine(
     private suspend fun applyPage(changes: List<PulledChange>, nextSince: Long?): List<PulledChange> {
         val prefs = changes.lastOrNull { it.tbl == SyncTables.PREFERENCES }
         val rows = ordered(changes)
+        val ids = rows.map { it.syncId.lowercase() }
+        kept += ids
         val failed = try {
             database.withWriteTransaction {
                 muted { rows.forEach { applyOne(this, it) } }
-                nextSince?.let { dao.setState(SyncState.CURSOR, it.toString()) }
+                nextSince?.let { saveCursor(it) }
             }
             emptyList()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Pulled page failed as a whole (${e.javaClass.simpleName}); writing its rows one by one")
-            applyEach(rows).also { nextSince?.let { dao.setState(SyncState.CURSOR, it.toString()) } }
+            kept += ids
+            applyEach(rows).also { if (nextSince != null) database.withWriteTransaction { saveCursor(nextSince) } }
         }
+        if (nextSince != null) seenRev = nextSince
         if (prefs?.op == "upsert" && prefs.data != null) {
             preferences.apply(prefs.data)
             dao.setState(SyncState.PREFS_HASH, hash(preferences.current().toString()))
             pulled++
         }
         return failed
+    }
+
+    private suspend fun saveCursor(cursor: Long) {
+        dao.setState(SyncState.CURSOR, cursor.toString())
+        saveKept()
+    }
+
+    /** Only rows this phone has can go up over the version it didn't take. */
+    private suspend fun saveKept() {
+        if (full) return
+        kept.retainAll(kept.filter { dao.bySyncId(it) != null }.toSet())
+        if (kept.isEmpty()) dao.clearState(SyncState.KEPT) else dao.setState(SyncState.KEPT, kept.joinToString(","))
     }
 
     private suspend fun applyEach(rows: List<PulledChange>): List<PulledChange> = rows.filter { change ->
@@ -461,6 +502,7 @@ internal class SyncEngine(
             type.delete(database, connection, bound.localKey)
             if (type.load(dao, listOf(bound.localKey)).isEmpty()) dao.unbind(tbl, bound.localKey)
             dao.dropOutboxOlder(tbl, bound.localKey, change.changedAt)
+            kept -= syncId
             pulled++
             return
         }
@@ -510,6 +552,7 @@ internal class SyncEngine(
         if (result == -1L && type.load(dao, listOf(key)).isEmpty()) return
         dao.bind(SyncIdEntity(tbl, key, syncId))
         dao.dropOutboxOlder(tbl, key, change.changedAt)
+        kept -= syncId
         noteMoney(tbl, key)
         if (newId) {
             // The web's row, now with this phone's id: it goes back up with it (protocol, Ids).
@@ -525,6 +568,9 @@ internal class SyncEngine(
     // ── full sync ──
 
     private suspend fun fullSync(url: String, token: String) {
+        full = true
+        kept.clear()
+        dao.clearState(SyncState.KEPT)
         dao.setState(SyncSchema.CAPTURE, "1")
         val startSeq = dao.maxOutboxSeq()
         val phoneIsEmpty = database.useWriterConnection { it.texts("SELECT COUNT(*) FROM transactions").single() == "0" }
@@ -540,14 +586,20 @@ internal class SyncEngine(
             val page = api.pull(url, token, since, PULL_PAGE, includeOwn = true)
             page.changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data?.let { accountSettings = it }
             sharesAccount = sharesAccount || page.changes.any { it.deviceId != null && it.deviceId != dao.state(SyncState.DEVICE_ID) }
+            // Until it is written below: what this phone keeps of its own replaces a version it didn't take.
+            kept += page.changes.map { it.syncId.lowercase() }
             val rest = database.withWriteTransaction { match(page.changes, phoneIsEmpty, seedDeletes) }
             failed += applyPage(rest, null)
             since = page.nextSince
         } while (page.hasMore)
         retryFailed(failed)
+        seenRev = since
         settleMoneyBack()
         // A new install's settings are the app's defaults: it takes the account's.
-        if (phoneIsEmpty) accountSettings?.let { preferences.apply(it) }
+        if (phoneIsEmpty) {
+            accountSettings?.let { preferences.apply(it) }
+            kept -= SyncIds.PREFERENCES_ID
+        }
         if (sharesAccount) reserveIds()
         // It had nothing the pulled balances could have crossed with.
         if (phoneIsEmpty) pulledMoney = false
@@ -591,6 +643,8 @@ internal class SyncEngine(
             dao.setState(SyncState.CURSOR, since.toString())
             dao.clearState(SyncState.FULL_RESYNC)
         }
+        full = false
+        kept.clear()
         pushPending(url, token, emptyList(), null)
         pull(url, token)
     }
@@ -647,7 +701,11 @@ internal class SyncEngine(
         for ((tbl, group) in live.groupBy { it.tbl }) {
             val type = SyncRowTypes.of(tbl)!!
             val decoded = group.mapNotNull { c ->
-                if (dao.bySyncId(c.syncId.lowercase()) != null) return@mapNotNull null
+                dao.bySyncId(c.syncId.lowercase())?.let { bound ->
+                    // A site's new row that a first sync cut short already wrote here, with an id.
+                    if (bound.tbl == tbl && writtenHere(type, bound.localKey, c.data!!)) kept -= bound.syncId
+                    return@mapNotNull null
+                }
                 val row = runCatching { type.decode(c.data!!) as Any }.getOrNull() ?: return@mapNotNull null
                 Triple(c, row, if (type.needsIdAny(row)) null else type.keyOfAny(row))
             }
@@ -666,6 +724,13 @@ internal class SyncEngine(
             }
         }
         return rest
+    }
+
+    /** [data], a row without this phone's id, is the row [key] here in everything else. */
+    private suspend fun writtenHere(type: SyncRowType<*>, key: String, data: JsonObject): Boolean {
+        val row = runCatching { type.decode(data) as Any }.getOrNull() ?: return false
+        if (!type.needsIdAny(row)) return false
+        return type.decode(JsonObject(data + ("id" to idValue(key)))) == type.load(dao, listOf(key))[key]
     }
 
     private val PulledChange.fromSite get() = deviceId == null && changedAt > 0L

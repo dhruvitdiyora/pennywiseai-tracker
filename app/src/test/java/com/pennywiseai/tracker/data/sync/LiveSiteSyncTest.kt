@@ -567,6 +567,8 @@ class LiveSiteSyncTest {
         assertTrue(phone.tx(id("taxi")).excludedFromAnalytics)
         val florist = phone.named("Example Florist")
         assertTrue(florist.id > 0)
+        phone.sync()
+        assertEquals("giving the site's rows their ids is no conflict", 0, conflicts(phone))
         assertAmount("7.125", florist.amount)
         assertEquals("JOD", florist.currency)
         assertEquals("Typed on the site", florist.description)
@@ -674,6 +676,31 @@ class LiveSiteSyncTest {
         assertSameFigures(phone)
     }
 
+    @Test
+    fun `4b - only an edit that crosses the site's is a conflict`() = runBlocking {
+        val phone = Phone("Phone one")
+        seed(phone)
+        phone.signIn()
+        phone.sync()
+        suspend fun siteNotes(text: String) = site.edit("PATCH", "transactions/${id("taxi")}", "description" to JsonPrimitive(text))
+
+        siteNotes("Seen by the phone")
+        phone.sync()
+        assertEquals("Seen by the phone", phone.tx(id("taxi")).description)
+        phone.edit(id("taxi")) { it.copy(description = "After seeing it") }
+        settle(phone)
+        assertEquals("After seeing it", phone.tx(id("taxi")).description)
+        assertEquals(0, conflicts(phone))
+
+        siteNotes("Not seen by the phone")
+        later()
+        phone.edit(id("taxi")) { it.copy(description = "Without seeing it") }
+        settle(phone)
+        assertEquals("Without seeing it", phone.tx(id("taxi")).description)
+        assertEquals(1, conflicts(phone))
+        assertTrue("Not seen by the phone" in site.text("/settings/conflicts"))
+    }
+
     // ── 5. A second phone ──
 
     @Test
@@ -687,6 +714,11 @@ class LiveSiteSyncTest {
         one.pair()
         one.sync()
         site.edit("PATCH", "transactions/${id("taxi")}", "description" to JsonPrimitive("Between the two phones"))
+        site.edit(
+            "POST", "transactions", "amount" to JsonPrimitive("7.50"), "currency" to JsonPrimitive("INR"), "type" to JsonPrimitive("EXPENSE"),
+            "merchant" to JsonPrimitive("Example Florist"), "category" to JsonPrimitive("Shopping"),
+            "dateTime" to JsonPrimitive(today.atTime(0, 5).toString() + ":00"),
+        )
 
         val two = Phone("Phone two")
         two.signIn()
@@ -776,11 +808,12 @@ class LiveSiteSyncTest {
             assertFalse(p.name, p.tx(id("plain")).isDeleted)
             assertEquals("Still wanted", p.tx(id("plain")).description)
         }
-        // Kept to look at: the delete that lost, and the balance that went with it.
-        assertEquals(2, conflicts(one))
+        // Kept to look at: the delete that lost. The balance that went with it is no conflict: phone
+        // two had it before working it out again.
+        assertEquals(1, conflicts(one))
         val page = site.text("/settings/conflicts")
         assertTrue("This version deleted it" in page && "Example Kiosk" in page)
-        assertTrue("Account balance" in page && money(before + BigDecimal("75.25"), "INR") in page)
+        assertFalse("Account balance" in page)
         for (p in listOf(one, two)) assertAmount(before.toPlainString(), p.balance(inr))
     }
 

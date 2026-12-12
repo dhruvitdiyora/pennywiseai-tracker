@@ -232,6 +232,126 @@ class SyncEngineTest {
         assertEquals(0L, outboxSize())
     }
 
+    // ── what counts as a conflict ──
+
+    private val webId = "11111111-2222-4333-8444-555555555555"
+
+    /** A transaction made on the site: no local id. */
+    private fun webAdds(like: Long = 1) = server.webWrite(
+        "transactions", webId,
+        JsonObject(serverTx(like)!!.data!! - "id").with("merchantName" to JsonPrimitive("Web Shop"), "transactionHash" to JsonPrimitive("web-1")),
+        clock.now,
+    )
+
+    private suspend fun webShop() = db.transactionDao().getAllTransactions().first().single { it.merchantName == "Web Shop" }
+
+    private fun seenRevs() = server.pushedBodies.map { it["seenRev"]?.jsonPrimitive?.content?.toLong() }
+
+    @Test
+    fun `a row made on the site gets its id here without a conflict, and can be edited`() = runBlocking {
+        addTransaction(1)
+        pair()
+        run()
+        webAdds()
+        val made = server.rev
+        server.pushedBodies.clear()
+        run()
+        assertEquals("the cursor stored with the page it came in", listOf(made), seenRevs())
+        run()
+        db.transactionDao().updateCategoryById(webShop().id, "Phone", LocalDateTime.of(2026, 12, 9, 10, 30))
+        run(SyncEngine.Reason.CHANGES)
+        assertEquals("Phone", server.row(webId)!!.data!!["category"]!!.jsonPrimitive.content)
+        assertEquals(emptyList<FakeSyncServer.Row>(), server.conflicts)
+    }
+
+    @Test
+    fun `editing a row right after its site edit came down is no conflict, crossing it is one`() = runBlocking {
+        addTransaction(1)
+        pair()
+        run()
+        val t1 = serverTx(1)!!
+        server.webWrite("transactions", t1.syncId, t1.data!!.with("category" to JsonPrimitive("Web")), clock.now)
+        run()
+        db.transactionDao().updateCategoryById(1, "Phone", LocalDateTime.of(2026, 12, 9, 10, 30))
+        run()
+        assertEquals("Phone", serverTx(1)!!.data!!["category"]!!.jsonPrimitive.content)
+        assertEquals(emptyList<FakeSyncServer.Row>(), server.conflicts)
+
+        server.webWrite("transactions", t1.syncId, t1.data!!.with("category" to JsonPrimitive("Web again")), System.currentTimeMillis() - 1_800_000)
+        db.transactionDao().updateCategoryById(1, "Phone again", LocalDateTime.of(2026, 12, 9, 10, 31))
+        // A push that fails first is sent again with what was true all along.
+        server.failNextPush = true
+        assertTrue(run() is SyncEngine.Outcome.Retry)
+        run()
+        run()
+        assertEquals("Phone again", serverTx(1)!!.data!!["category"]!!.jsonPrimitive.content)
+        assertEquals(listOf("Web again"), server.conflicts.map { it.data!!["category"]!!.jsonPrimitive.content })
+    }
+
+    @Test
+    fun `an edit made here while the site's is on its way down is a conflict, also when its push is a later run's`() = runBlocking {
+        addTransaction(1)
+        pair()
+        run()
+        val t1 = serverTx(1)!!
+        webAdds()
+        server.webWrite("transactions", t1.syncId, t1.data!!.with("category" to JsonPrimitive("Web")), System.currentTimeMillis() - 1_800_000)
+        server.duringNextPull = {
+            runBlocking { db.transactionDao().updateCategoryById(1, "Phone", LocalDateTime.of(2026, 12, 9, 10, 30)) }
+            server.failNextPush = true
+        }
+        assertTrue(run() is SyncEngine.Outcome.Retry)
+        assertEquals("Phone", db.transactionDao().getTransactionById(1)!!.category)
+
+        // The app was closed in between: only what is stored is left to go by.
+        engine = SyncEngine(db, api, tokens, prefs, clock, "test", balancesOf(db))
+        run()
+        run()
+        assertEquals("Phone", serverTx(1)!!.data!!["category"]!!.jsonPrimitive.content)
+        assertEquals("only the row that crossed", listOf("Web"), server.conflicts.map { it.data!!["category"]!!.jsonPrimitive.content })
+        assertNull(db.syncDao().state(SyncState.KEPT))
+    }
+
+    @Test
+    fun `a first sync logs the versions it replaces, not the rows it takes`() = runBlocking {
+        val type = SyncRowTypes.of("transactions")!!
+        addTransaction(1)
+        addTransaction(2)
+        // Another phone's version of row 1, and a row made on the site.
+        val one = type.encodeAny(db.transactionDao().getTransactionById(1)!!)
+        server.webWrite("transactions", SyncIds.seed("transactions", "1"), one.with("category" to JsonPrimitive("Theirs")), clock.now - 60_000)
+        server.giveToOtherPhone()
+        webAdds()
+        pair()
+        // Cut short after the pull: the next run starts over, with the site's row already here.
+        server.failNextPush = true
+        assertTrue(run() is SyncEngine.Outcome.Retry)
+        assertTrue(webShop().id > 0)
+        run()
+        run()
+        assertEquals(webShop().id, server.row(webId)!!.data!!["id"]!!.jsonPrimitive.content.toLong())
+        assertEquals(listOf("Example Cafe" to "Theirs"), server.conflicts.map { c ->
+            c.data!!["merchantName"]!!.jsonPrimitive.content to c.data["category"]!!.jsonPrimitive.content
+        })
+    }
+
+    @Test
+    fun `after a resync the cursor sent is the new server's`() = runBlocking {
+        addTransaction(1)
+        pair()
+        run()
+        repeat(5) { webAdds() }
+        run()
+        server.reset()
+        server.pushedBodies.clear()
+        run()
+        assertTrue("${seenRevs()}", seenRevs().all { it == 0L })
+        webAdds()
+        run()
+        run()
+        assertEquals(emptyList<FakeSyncServer.Row>(), server.conflicts)
+    }
+
     @Test
     fun `unpaired on the site - stop and ask to pair again`() = runBlocking {
         addTransaction(1)

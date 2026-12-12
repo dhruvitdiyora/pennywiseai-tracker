@@ -185,6 +185,7 @@ Content-Type: application/json
   "clientTime": "2026-12-09T14:05:00",
   "appVersion": "2.28.0",
   "databaseVersion": 76,
+  "seenRev": 1705,
   "changes": [
     {"tbl": "transactions", "syncId": "…", "op": "upsert", "changedAt": 1796831100000, "data": { … }},
     {"tbl": "transactions", "syncId": "…", "op": "delete", "changedAt": 1796831100000}
@@ -199,6 +200,7 @@ Content-Type: application/json
 | `clientTime` | no | The phone's local date-time (`yyyy-MM-ddTHH:mm[:ss[.ffffff]]`, no zone). The site's figures are "as of" this day, as with a backup's `_created`. Send it on every push. |
 | `appVersion` | no | Shown on the site's Import page. At most 60 characters kept. |
 | `databaseVersion` | no | The phone's Room version (an integer). Informational. |
+| `seenRev` | no | The cursor the phone has stored: it has written everything up to this rev. It tells an edit of what the phone was sent from one that crosses it ([Conflicts](#conflicts)). Leave it out when it isn't true of every row in the batch. A value that isn't a whole number from 0 to the user's latest rev is ignored; the push still applies. |
 
 Each change:
 
@@ -222,7 +224,7 @@ Answer `200`:
 - `status`:
   - `applied`: the change is now the row's version (or was already: same content, see below).
   - `stale`: the server holds a newer version ([conflict rule](#conflicts)); the change was logged as a
-    conflict and not applied. The phone should pull to get the winner.
+    conflict (unless it holds the same content) and not applied. The phone should pull to get the winner.
   - `rejected`: the change was bad; `reason` says why. Nothing was stored for it. Other changes in the
     batch are unaffected. Reasons: `unknown_table`, `bad_sync_id`, `bad_op`, `bad_changed_at`,
     `missing_data`, `too_large` (row over 64 KB as JSON), `invalid_row` (not an object, nested deeper
@@ -283,8 +285,8 @@ Answer `200`:
 - A page stops early once it holds 8 MiB of row data (always at least one row).
 - `hasMore: true` → pull again at once with `since = nextSince`. `hasMore: false` → `nextSince` is the
   user's latest rev; store it and use it next time.
-- Store the cursor **after** writing the page's rows. The next pull's `since` tells the server what the
-  phone has; the server uses it to tell conflicts (below).
+- Store the cursor **after** writing the page's rows. A push's `seenRev` and the next pull's `since` tell the
+  server what the phone has; the server uses them to tell conflicts (below).
 - `since` beyond the user's latest rev (the server was restored from an older backup) answers
   `409 cursor_ahead`: pull again from `since=0`.
 - Applying a pulled change on the phone: `upsert` → insert or replace the row with this `syncId` (map the
@@ -338,10 +340,23 @@ write always replaces its earlier one on a tie.
 The version that loses is kept in `sync_conflicts` for 30 days (table, sync id, data, `changedAt`, device,
 when it lost), so nothing is lost silently:
 
-- a `stale` change (it lost on arrival) is logged;
+- a `stale` change (it lost on arrival) is logged, unless it holds the same content as the winner;
 - a winning change that overwrites a **different device's** version that this device hadn't pulled yet
-  (its rev is above the device's last `since`) logs that overwritten version — unless the two hold the
-  same content, or the overwritten version is an import's seed row.
+  (its rev is above both the device's highest `since` and the push's `seenRev`) logs that overwritten
+  version — unless the two hold the same content, or the overwritten version is an import's seed row.
+
+**What the phone sends as `seenRev`.** The cursor alone lags: `since` only moves with the *next* pull, so
+without `seenRev` (an older phone) a row the phone was just sent counts as unseen, and giving a site-made row its
+id is logged as a conflict. The phone (`SyncEngine`) sends:
+
+- in a normal run, the stored cursor: before the pull the last run's, after it the one stored with the last page;
+- in a full sync (first sign-in, a restore, `cursor_ahead`), where no cursor is stored yet, the `nextSince` its
+  pull ended at, once every page is written;
+- **nothing for a row whose pulled version it didn't take**: a newer edit here was waiting, the row couldn't be
+  written, or a first sync kept the phone's own row. Those go in batches of their own, also when a later run sends
+  them, so the version they replace is still logged.
+
+The batch id covers only the changes, so a retry after a lost answer gets the first answer whatever its `seenRev`.
 
 There is no merge of fields: the whole row wins or loses. The site lists the log on **Settings → Phones →
 Conflicts**, where a losing version can be used (it is written again as an edit made on the site) or

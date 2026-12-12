@@ -277,6 +277,69 @@ describe("push", () => {
     expect(((await phone.status()).body as { conflicts: number }).conflicts).toBe(2);
   });
 
+  it("doesn't log a late copy of what it holds", async () => {
+    const id = randomUUID();
+    await phone.push([up("transactions", id, T0 + 100, tx(1))]);
+    expect(results((await phone.push([up("transactions", id, T0, tx(1))])).body)[0]!.status).toBe("stale");
+    expect(await conflicts(db, A)).toEqual([]);
+  });
+
+  describe("seenRev, the cursor sent with a push", () => {
+    const id = randomUUID();
+    let other: FakePhone;
+    const amounts = async () => (await conflicts(db, A)).map((c) => c.data?.amount);
+    beforeEach(async () => {
+      other = await FakePhone.paired(db, A, "Phone B");
+      await other.push([up("transactions", id, T0, tx(1, { amount: "1" }))]);
+      await phone.pullAll();
+    });
+
+    it("says what the phone had seen, before its next pull does", async () => {
+      await phone.push([up("transactions", id, T0 + 1, tx(1, { amount: "2" }))], { seenRev: phone.since });
+      expect(await amounts()).toEqual([]);
+    });
+
+    it("leaves a phone that doesn't send it as before", async () => {
+      await phone.push([up("transactions", id, T0 + 1, tx(1, { amount: "2" }))]);
+      expect(await amounts()).toEqual(["1"]);
+    });
+
+    it("still logs a version written after it, once, also between two phones", async () => {
+      const seenRev = phone.since;
+      await other.push([up("transactions", id, T0 + 1, tx(1, { amount: "2" }))], { seenRev: other.since });
+      const mine = [up("transactions", id, T0 + 2, tx(1, { amount: "3" }))];
+      const first = await phone.push(mine, { seenRev }, "crossing");
+      expect(await amounts()).toEqual(["2"]);
+      // The same batch again, now with a later cursor: the first answer, nothing logged.
+      await phone.pullAll();
+      expect(await phone.push(mine, { seenRev: phone.since }, "crossing")).toEqual(first);
+      expect(await amounts()).toEqual(["2"]);
+      // The other phone hasn't pulled that: its late edit replaces it and logs it.
+      await other.push([up("transactions", id, T0 + 3, tx(1, { amount: "4" }))], { seenRev: other.since });
+      expect(await amounts()).toEqual(["2", "3"]);
+    });
+
+    it("never counts for less than the device's last pull", async () => {
+      await phone.pullAll();
+      await phone.push([up("transactions", id, T0 + 1, tx(1, { amount: "2" }))], { seenRev: 0 });
+      expect(await amounts()).toEqual([]);
+    });
+
+    it("is ignored when it can't be right, and the push still applies", async () => {
+      const top = ((await phone.status()).body as { rev: number }).rev;
+      for (const seenRev of [top + 1, -1, top + 0.5, String(top), null, true, 1e300]) {
+        const row = randomUUID();
+        await other.push([up("transactions", row, T0, tx(9, { amount: "1" }))]);
+        // Past the latest rev by one after that push.
+        const bad = seenRev === top + 1 ? ((await phone.status()).body as { rev: number }).rev + 1 : seenRev;
+        const before = (await conflicts(db, A)).length;
+        const r = await phone.push([up("transactions", row, T0 + 1, tx(9, { amount: "2" }))], { seenRev: bad });
+        expect([r.status, results(r.body)[0]!.status], String(bad)).toEqual([200, "applied"]);
+        expect(await conflicts(db, A), String(bad)).toHaveLength(before + 1);
+      }
+    });
+  });
+
   it("drops conflicts after 30 days", async () => {
     const other = await FakePhone.paired(db, A, "Phone B");
     const id = randomUUID();
