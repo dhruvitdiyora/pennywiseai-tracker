@@ -524,7 +524,9 @@ both sides of its links, as the phone's `RefundLinkDao.syncWithCounterparts` doe
   `refund_links` row): the two rows' currencies differ, either side has another type, a loan, a split, a transfer
   pair, a budget impact or a goal, or a row's live links add up to more than its amount.
 
-A phone writes these rows as they come.
+A phone writes these rows as they come. A phone's own newer edit of one side can beat the site's version of it
+and bring an older total along, so after a pull the phone re-derives the totals of every pulled transaction with
+links, and of their other sides (`SyncEngine.settleMoneyBack`). That writes, and pushes, only a total that differs.
 
 ## Limits
 

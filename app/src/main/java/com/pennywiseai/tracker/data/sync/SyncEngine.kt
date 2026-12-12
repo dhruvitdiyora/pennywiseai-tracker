@@ -9,6 +9,7 @@ import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.SCHEMA_VERSION
 import com.pennywiseai.tracker.data.database.dao.SyncDao
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.RefundLinkEntity
 import com.pennywiseai.tracker.data.database.entity.SyncIdEntity
 import com.pennywiseai.tracker.data.database.entity.SyncOutboxEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -91,6 +92,10 @@ internal class SyncEngine(
     private var pushed = 0
     private var pulled = 0
     private var rejected = 0
+
+    /** Pulled transactions, and both ends of pulled money-back links, until [settleMoneyBack]; a failed run keeps them. */
+    private val pulledTransactions = mutableSetOf<Long>()
+    private val pulledLinkEnds = mutableSetOf<Long>()
 
     suspend fun run(reason: Reason): Outcome = mutex.withLock {
         val url = dao.state(SyncState.URL) ?: return@withLock Outcome.NotPaired
@@ -335,7 +340,41 @@ internal class SyncEngine(
             since = page.nextSince
         } while (page.hasMore)
         retryFailed(failed)
+        settleMoneyBack()
         dao.setState(SyncState.LAST_PULL, clock.nowMillis().toString())
+    }
+
+    /**
+     * Money back (#1525) after a pull: a row is trashed or restored with the totals of its links'
+     * other sides in changes of their own, and a newer edit here can win over one of those and
+     * keep a total from before. So the totals of every pulled row with links, and of their other
+     * sides, are worked out from the links again, as after the app's own delete. A no-op when
+     * they agree, as they do unless the two crossed; a live row's corrected total goes up.
+     */
+    private suspend fun settleMoneyBack() {
+        if (pulledTransactions.isEmpty() && pulledLinkEnds.isEmpty()) return
+        val refundLinks = database.refundLinkDao()
+        database.withWriteTransaction {
+            val linked = refundLinks.getAllLinks()
+                .filter { it.purchaseId in pulledTransactions || it.refundId in pulledTransactions }
+                .flatMap { listOf(it.purchaseId, it.refundId) }
+            for (id in pulledLinkEnds + linked) {
+                val row = refundLinks.getTransaction(id) ?: continue
+                // A row in the trash goes up as a bare delete: its totals are this phone's own business.
+                if (row.isDeleted) muted { refundLinks.syncRefundTotals(id) } else refundLinks.syncRefundTotals(id)
+            }
+        }
+        pulledTransactions.clear()
+        pulledLinkEnds.clear()
+    }
+
+    /** Remembers for [settleMoneyBack] what writing or deleting the [tbl] row [key] touches. */
+    private suspend fun noteMoneyBack(tbl: String, key: String) {
+        if (tbl == "transactions") key.toLongOrNull()?.let { pulledTransactions += it }
+        if (tbl == "refund_links") {
+            val link = SyncRowTypes.of(tbl)?.load(dao, listOf(key))?.get(key) as? RefundLinkEntity ?: return
+            pulledLinkEnds += listOf(link.purchaseId, link.refundId)
+        }
     }
 
     /** A child that came before its parent: once more now that every page is in, then skipped. */
@@ -409,6 +448,7 @@ internal class SyncEngine(
         val bound = dao.bySyncId(syncId)?.takeIf { it.tbl == tbl }
         if (change.op == "delete") {
             if (bound == null || localIsNewer(tbl, bound.localKey, change.changedAt)) return
+            noteMoneyBack(tbl, bound.localKey)
             type.delete(database, connection, bound.localKey)
             if (type.load(dao, listOf(bound.localKey)).isEmpty()) dao.unbind(tbl, bound.localKey)
             dao.dropOutboxOlder(tbl, bound.localKey, change.changedAt)
@@ -461,6 +501,7 @@ internal class SyncEngine(
         if (result == -1L && type.load(dao, listOf(key)).isEmpty()) return
         dao.bind(SyncIdEntity(tbl, key, syncId))
         dao.dropOutboxOlder(tbl, key, change.changedAt)
+        noteMoneyBack(tbl, key)
         if (newId) {
             // The web's row, now with this phone's id: it goes back up with it (protocol, Ids).
             // Later than the web's version, or the server would keep that one (and its missing id).
@@ -491,6 +532,7 @@ internal class SyncEngine(
             since = page.nextSince
         } while (page.hasMore)
         retryFailed(failed)
+        settleMoneyBack()
 
         // 2. Every other row here gets its seed id, so a server seeded from a backup meets it.
         database.withWriteTransaction {
