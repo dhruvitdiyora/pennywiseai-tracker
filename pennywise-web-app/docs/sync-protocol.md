@@ -382,7 +382,7 @@ in an import. The other tables are stored only, for phones.
 `refundLinkedTotal` (each side's sum of its live links, kept in step by the phone) arrive with the transaction
 row and are kept as sent, and the site's figures use them as the phone's `countedAmount()` does: a linked
 purchase counts net of its money back in its own month, and the linked part of the incoming row isn't income.
-The site doesn't re-derive them from the links.
+A push isn't checked against the links; only the site's own edits re-derive the totals ([Money back](#money-back)).
 
 **Split groups** (phone schema 77): `people_groups` (a saved list of people, with a `uid`), `people_group_members`
 (group, person), `people_group_bills` (the group a split bill belongs to) and `borrowed_bills` (a bill somebody else
@@ -472,13 +472,13 @@ site can't edit those until the backup is imported again or a phone has synced.
 | Edit | What is written (as the phone does) |
 |---|---|
 | Transaction category, note, "exclude from analytics" | The transaction with only those fields and `updatedAt` changed (`updateCategoryById`, `updateTransaction`, `setExcludedFromAnalytics`) |
-| Move to trash | A `delete` whose tombstone keeps the row with `isDeleted: true`, the hash prefixed `DELETED_<id>_` and `updatedAt` (`softDeleteTransaction`); the phone applies it as a move to its trash. Plus its [balance rows](#balance-rows) (`deleteWithBalanceShift`) |
-| Restore | An `upsert` of that row with `isDeleted: false`, its hash kept (`undoDeleteTransaction`). Plus its [balance rows](#balance-rows) (`restoreWithBalanceShift`) |
+| Move to trash | A `delete` whose tombstone keeps the row with `isDeleted: true`, the hash prefixed `DELETED_<id>_` and `updatedAt` (`softDeleteTransaction`); the phone applies it as a move to its trash. Plus its [balance rows](#balance-rows) (`deleteWithBalanceShift`) and the [money back](#money-back) on the other side of its links |
+| Restore | An `upsert` of that row with `isDeleted: false`, its hash kept (`undoDeleteTransaction`). Plus its [balance rows](#balance-rows) (`restoreWithBalanceShift`) and its [money back](#money-back) |
 | Add a transaction | A manual entry with no `id`: `bankName` "Manual Entry" unless an account is picked, `transactionHash` = MD5 of `MANUAL_<amount>_<merchant>_<date-time as LocalDateTime.toString()>` (`AddTransactionUseCase`), refused if that hash exists. With an account picked, plus its [balance rows](#balance-rows) (`insertTransactionWithBalance`) |
 | Add a category | No `id`, not built in, `displayOrder` 999 (`createCategory`) |
 | Edit a category | Name, colour, kind (a built-in keeps its kind and gets `systemName` pinned). A new name also rewrites, each as its own change, every row naming the old one (`renameReferences`, `RuleRepository.renameCategory`): transactions' `category` and `budgetCategory` (with `updatedAt`), splits, budget allocations (merged into one already named the new name in the same budget), budget month snapshots, merchant mappings, recurring entries, subscriptions and rules. Trashed transactions are renamed in their tombstones, with no new rev |
 | Settle up with a person (People → a person → Settle up) | Each of their open loans (`personId`, or the loans' `personName` when they have none) with `status: "SETTLED"`, `remainingAmount: "0"`, `settledAt` and `updatedAt` now, nothing else changed (`LoansViewModel.settleUp` → `LoanDao.settleLoans`). No repayment, balance row or loan event, as on the phone; split shares and bills others paid stay. What was still owed to you is forgiven and counts as spent in the cycle it was settled in, as on the phone (#938) |
-| Use a conflict's version | That version, as an edit made now |
+| Use a conflict's version | That version, as an edit made now. For a transaction or a `refund_links` row, plus its [money back](#money-back) |
 
 Times the site writes (`updatedAt`, `createdAt`) are the browser's local time, as the phone writes its own.
 
@@ -507,6 +507,24 @@ balance rows, so nothing is ever shifted twice.
   (`movesIn`): the amount isn't converted, and money in different currencies is never summed.
 - Category, note and "exclude from analytics" edits move no balance, as on the phone. Neither does "Use
   this version" on a conflict: it writes the version as it was.
+
+### Money back
+
+Trashing, restoring or "Use this version" on a transaction with `refund_links` re-derives the totals on
+both sides of its links, as the phone's `RefundLinkDao.syncWithCounterparts` does (the site's port is
+`src/server/sync/money-back.ts`), in the **same batch**:
+
+- `refundedTotal` (a purchase) and `refundLinkedTotal` (an incoming row) are the sum of the row's links whose
+  other side is live, and null when there are none. They are always worked out from the links, never added to
+  or taken from.
+- A trashed row has neither (null in its tombstone). Its links stay, and count again once it is restored.
+- The other side is an `upsert` with only its total and `updatedAt` changed, and only when the total differs. One
+  that is in the trash itself isn't written; its own restore works it out.
+- A restored row first loses the links that no longer fit, as in `dropBrokenLinks` (a `delete` of the
+  `refund_links` row): the two rows' currencies differ, either side has another type, a loan, a split, a transfer
+  pair, a budget impact or a goal, or a row's live links add up to more than its amount.
+
+A phone writes these rows as they come.
 
 ## Limits
 

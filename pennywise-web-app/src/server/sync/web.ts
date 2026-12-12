@@ -9,6 +9,7 @@ import { localDateTimeType } from "../import/parse";
 import type { Tx } from "../import/store";
 import { BalanceBook } from "./balances";
 import { lockUserSync } from "./devices";
+import { withMoneyBack } from "./money-back";
 import { WEB_MADE, lacksId, webIdOf, webIdPrefix } from "./projection";
 import { type Valid, applyChanges, trashedRow, validate } from "./sync";
 import { type SyncTable, isSyncTable } from "./tables";
@@ -31,7 +32,7 @@ const NOT_FOUND = () => new EditError("That isn't there any more. Reload the pag
 const NOT_SYNCED = () => new EditError("This can't be changed here yet: it came from an import made before sync. Import the backup again, or pair your phone.", 409);
 
 /** One change the site makes: as a push change, without `changedAt` (the server's now). */
-interface WebChange { tbl: SyncTable; syncId: string; op: "upsert" | "delete"; data?: Row }
+export interface WebChange { tbl: SyncTable; syncId: string; op: "upsert" | "delete"; data?: Row }
 
 /** A conflict log entry used or dismissed while writing: removed in the same transaction. */
 type Extra = (tx: Tx) => Promise<void>;
@@ -162,7 +163,8 @@ export async function editTransaction(db: Db, userId: string, pageId: number, pa
 /**
  * Moves a transaction to the trash: a delete, as the phone sends for its own trash, whose
  * tombstone keeps the row as `softDeleteTransaction` leaves it (so Trash can list and restore it).
- * Its account's balance gives the money back, as `deleteWithBalanceShift` does ([BalanceBook]).
+ * Its account's balance gives the money back, as `deleteWithBalanceShift` does ([BalanceBook]),
+ * and money back linked to it stops counting on the other side ([withMoneyBack]).
  */
 export async function trashTransaction(db: Db, userId: string, pageId: number, local: string, now = new Date()) {
   return webWrite(db, userId, now, async (tx) => {
@@ -170,13 +172,15 @@ export async function trashTransaction(db: Db, userId: string, pageId: number, l
     const data = { ...trashedRow("transactions", row.data)!, updatedAt: local };
     const book = await BalanceBook.load(tx, userId, local);
     await book.trashed(row.syncId, row.data, data);
-    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "delete", data }, ...book.changes()], result: undefined };
+    const changes = await withMoneyBack(tx, userId, [{ tbl: "transactions", syncId: row.syncId, op: "delete", data }], local);
+    return { changes: [...changes, ...book.changes()], result: undefined };
   });
 }
 
 /**
  * Puts a trashed transaction back, as the phone's `undoDeleteTransaction` does: not deleted, its
- * hash kept; its account's balance takes the money again (`restoreWithBalanceShift`).
+ * hash kept; its account's balance takes the money again (`restoreWithBalanceShift`), and its
+ * money back counts again where it still fits ([withMoneyBack]).
  */
 export async function restoreTransaction(db: Db, userId: string, pageId: number, local: string, now = new Date()) {
   return webWrite(db, userId, now, async (tx) => {
@@ -184,7 +188,8 @@ export async function restoreTransaction(db: Db, userId: string, pageId: number,
     const data = { ...row.data, isDeleted: false, updatedAt: local };
     const book = await BalanceBook.load(tx, userId, local);
     await book.restored(row.syncId, row.data, data);
-    return { changes: [{ tbl: "transactions", syncId: row.syncId, op: "upsert", data }, ...book.changes()], result: undefined };
+    const changes = await withMoneyBack(tx, userId, [{ tbl: "transactions", syncId: row.syncId, op: "upsert", data }], local);
+    return { changes: [...changes, ...book.changes()], result: undefined };
   });
 }
 
@@ -513,8 +518,12 @@ export async function conflictCount(db: Db, userId: string, now = new Date()) {
   return n;
 }
 
-/** "Use this version": the losing version is written again as a change made now on the site, and leaves the log. */
-export async function useConflict(db: Db, userId: string, id: number, now = new Date()) {
+/**
+ * "Use this version": the losing version is written again as a change made now on the site, and
+ * leaves the log. It can trash or restore a transaction, and holds the money-back totals of its
+ * own time, so those are worked out again ([withMoneyBack]).
+ */
+export async function useConflict(db: Db, userId: string, id: number, now = new Date(), local = localNow(null, now)) {
   return webWrite(db, userId, now, async (tx) => {
     const [lost] = await tx.select().from(s.syncConflicts).where(and(eq(s.syncConflicts.id, id), eq(s.syncConflicts.userId, userId))).limit(1);
     if (!lost || !isSyncTable(lost.tbl)) throw NOT_FOUND();
@@ -523,7 +532,8 @@ export async function useConflict(db: Db, userId: string, id: number, now = new 
       ? { tbl, syncId: lost.syncId, op: "delete", ...(tbl === "transactions" && lost.data ? { data: lost.data } : {}) }
       : { tbl, syncId: lost.syncId, op: "upsert", data: lost.data };
     return {
-      changes: [change], result: undefined,
+      changes: tbl === "transactions" || tbl === "refund_links" ? await withMoneyBack(tx, userId, [change], local) : [change],
+      result: undefined,
       after: async (t) => { await t.delete(s.syncConflicts).where(and(eq(s.syncConflicts.id, id), eq(s.syncConflicts.userId, userId))); },
     };
   });

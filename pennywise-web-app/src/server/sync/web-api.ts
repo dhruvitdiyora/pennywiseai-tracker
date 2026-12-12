@@ -75,7 +75,7 @@ export const handleEditCategory = (req: Request, db: Db, user: SignedIn | null, 
 
 /** POST /api/edits/conflicts/<id>: "Use this version". DELETE: "Dismiss". */
 export const handleUseConflict = (req: Request, db: Db, user: SignedIn | null, id: string, now = new Date()) =>
-  run(req, user, (u, _b, t) => withId(id, (n) => useConflict(db, u, n, t)), now);
+  run(req, user, (u, b, t) => withId(id, (n) => useConflict(db, u, n, t, localNow(b.localNow, t))), now);
 
 export const handleDismissConflict = (req: Request, db: Db, user: SignedIn | null, id: string, now = new Date()) =>
   run(req, user, (u) => withId(id, (n) => dismissConflict(db, u, n)), now);
