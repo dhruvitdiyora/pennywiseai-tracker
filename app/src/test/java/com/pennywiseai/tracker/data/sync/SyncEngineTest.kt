@@ -381,6 +381,39 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a phone joining an account another phone syncs with numbers its rows from a range of its own`() = runBlocking {
+        val type = SyncRowTypes.of("transactions")!!
+        addTransaction(1)
+        val row = db.transactionDao().getTransactionById(1)!!
+        server.webWrite("transactions", SyncIds.seed("transactions", "1"), type.encodeAny(row), clock.now - 60_000)
+        db.transactionDao().deleteAllTransactions()
+        server.giveToOtherPhone()
+        pair()
+        run()
+        assertEquals("pulled rows keep their ids", "Example Cafe", db.transactionDao().getTransactionById(1)!!.merchantName)
+        val id = db.transactionDao().insertTransaction(row.copy(id = 0, transactionHash = "new"))
+        assertTrue("$id", id > SyncEngine.ID_RANGE && id < Int.MAX_VALUE)
+        val category = db.categoryDao().insertCategory(CategoryEntity(name = "Made-up category", color = "#4caf50"))
+        assertTrue("$category", category > SyncEngine.ID_RANGE)
+
+        // Signing in again doesn't move it.
+        repository.unpair()
+        server.newCode()
+        pair()
+        run()
+        assertEquals(id + 1, db.transactionDao().insertTransaction(row.copy(id = 0, transactionHash = "newer")))
+    }
+
+    @Test
+    fun `the only phone of an account keeps counting as before`() = runBlocking {
+        addTransaction(1)
+        pair()
+        run()
+        val row = db.transactionDao().getTransactionById(1)!!
+        assertEquals(2, db.transactionDao().insertTransaction(row.copy(id = 0, transactionHash = "new")))
+    }
+
+    @Test
     fun `settings go up as the one preferences row and come down from another phone`() = runBlocking {
         pair()
         run()

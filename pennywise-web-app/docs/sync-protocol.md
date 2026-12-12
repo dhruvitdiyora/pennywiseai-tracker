@@ -414,6 +414,10 @@ never renumbers them. So:
 - **One phone is the id authority** for a user. Its local ids are the ids in every row.
 - A second phone that applies pulled rows must keep the rows' `id` values (or map them consistently and map
   every reference the same way). The simplest client keeps the pulled `id`.
+- A phone whose first sync finds another phone's rows keeps their ids and numbers **its own new rows from a range
+  of its own** (a random whole million below 2^31, `SyncEngine.reserveIds`), so two phones never give two new
+  rows the same id. Rows it already had before joining are not renumbered: a phone with data of its own must not
+  join an account that holds another phone's (rows with the same id would be taken for the same row).
 - Rows made on the site (a new transaction, category or [balance row](#balance-rows)) carry **no** local `id`. The id-authority phone
   gives each one an id when it pulls it and pushes the row back with that id, under the same sync id; until
   then the row's references can only point at existing rows. The site shows such a row under

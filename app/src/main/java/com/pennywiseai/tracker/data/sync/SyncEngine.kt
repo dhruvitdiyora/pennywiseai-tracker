@@ -526,9 +526,11 @@ internal class SyncEngine(
         //    are written here, except an imported backup's rows this phone has since deleted.
         var since = 0L
         var accountSettings: JsonObject? = null
+        var sharesAccount = false
         do {
             val page = api.pull(url, token, since, PULL_PAGE, includeOwn = true)
             page.changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data?.let { accountSettings = it }
+            sharesAccount = sharesAccount || page.changes.any { it.deviceId != null && it.deviceId != dao.state(SyncState.DEVICE_ID) }
             val rest = database.withWriteTransaction { match(page.changes, phoneIsEmpty, seedDeletes) }
             failed += applyPage(rest, null)
             since = page.nextSince
@@ -537,6 +539,7 @@ internal class SyncEngine(
         settleMoneyBack()
         // A new install's settings are the app's defaults: it takes the account's.
         if (phoneIsEmpty) accountSettings?.let { preferences.apply(it) }
+        if (sharesAccount) reserveIds()
 
         // 2. Every other row here gets its seed id, so a server seeded from a backup meets it.
         database.withWriteTransaction {
@@ -579,6 +582,31 @@ internal class SyncEngine(
         }
         pushPending(url, token, emptyList(), null)
         pull(url, token)
+    }
+
+    /**
+     * Another phone has synced to this account: from here on this one numbers its new rows from a
+     * range of its own. Local ids travel with the rows (protocol, Ids), so two phones counting up
+     * from the same number would give two new rows the same id, and one would replace the other.
+     * The ranges start at a random whole [ID_RANGE] and stay within an Int.
+     */
+    private suspend fun reserveIds() = database.withWriteTransaction {
+        val base = (1..Int.MAX_VALUE / ID_RANGE - 1).random() * ID_RANGE
+        for (spec in SyncTables.ALL) {
+            val counted = texts("SELECT name FROM sqlite_master WHERE name = ? AND sql LIKE '%AUTOINCREMENT%'", spec.sqlTable)
+            if (counted.isEmpty()) continue
+            val next = texts("SELECT seq FROM sqlite_sequence WHERE name = ?", spec.sqlTable).firstOrNull()?.toLongOrNull()
+            val sql = when {
+                next == null -> "INSERT INTO sqlite_sequence (seq, name) VALUES (?, ?)"
+                next < ID_RANGE -> "UPDATE sqlite_sequence SET seq = ? WHERE name = ?"
+                else -> continue // it has one
+            }
+            usePrepared(sql) { st ->
+                st.bindLong(1, base.toLong())
+                st.bindText(2, spec.sqlTable)
+                st.step()
+            }
+        }
     }
 
     /**
@@ -671,6 +699,7 @@ internal class SyncEngine(
         const val BATCH_BYTES = 4 * 1024 * 1024
         private const val OUTBOX_READ = 5_000
         private const val PUSH_CHUNK = 500
+        const val ID_RANGE = 1_000_000
         const val APP_OPEN_PULL_AFTER_MS = 15 * 60 * 1000L
         private val CLIENT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
 
