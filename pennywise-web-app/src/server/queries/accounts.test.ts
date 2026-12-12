@@ -2,6 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db";
 import { GOLDEN_USER as U, goldenDb, goldenFigures } from "../testing";
 import { accountDetail, accountsView } from "./accounts";
+import { accountLabel } from "./common";
+
+it("names an account by its alias, its digits, or the bank alone when there are none", () => {
+  expect(accountLabel({ bankName: "Alpha Bank", accountLast4: "1111" })).toBe("Alpha Bank ••1111");
+  expect(accountLabel({ bankName: "Alpha Bank", accountLast4: "1111", alias: "Daily" })).toBe("Daily");
+  for (const accountLast4 of ["", " ", "WALLET"]) expect(accountLabel({ bankName: "Manual Entry", accountLast4 })).toBe("Manual Entry");
+});
 
 describe("accounts on the golden backup", () => {
   let db: Db;

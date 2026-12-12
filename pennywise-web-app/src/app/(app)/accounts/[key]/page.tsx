@@ -13,7 +13,7 @@ import { dec } from "@/core/decimal";
 import { accountAvatar } from "@/core/icons";
 import { getDb } from "@/server/db";
 import { accountDetail, typeLabel } from "@/server/queries/accounts";
-import { loadBase } from "@/server/queries/common";
+import { accountLabel, loadBase } from "@/server/queries/common";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 import { decodeSegment } from "@/lib/params";
@@ -34,7 +34,8 @@ export default async function AccountPage({ params, searchParams }: {
   }
   const a = d.account;
   const path = `/accounts/${encodeURIComponent(a.key)}`;
-  const sub = [typeLabel(a.type), a.label !== `${a.bankName} ••${a.last4}` ? `${a.bankName} ••${a.last4}` : null, a.group, a.profile].filter(Boolean).join(" · ");
+  const name = accountLabel({ bankName: a.bankName, accountLast4: a.last4 });
+  const sub = [typeLabel(a.type), a.label !== name ? name : null, a.group, a.profile].filter(Boolean).join(" · ");
   const used = a.isCard && a.creditLimit && dec(a.creditLimit).gt(0) ? Math.min(100, Math.max(0, Number(dec(a.balance).div(dec(a.creditLimit)).times(100).toFixed(1)))) : null;
   return (
     <>

@@ -197,9 +197,9 @@ export interface AccountSummary<T extends BalanceRow = BalanceDbRow> {
   row: T;
 }
 
-/** An account's name as the app shows it: its alias, else bank and last digits. */
+/** An account's name as the app shows it: its alias, else bank and last digits (the bank alone without any). */
 export const accountLabel = (a: { bankName: string; accountLast4: string; alias?: string | null }) =>
-  a.alias?.trim() || (a.accountLast4 === "WALLET" ? a.bankName : `${a.bankName} ••${a.accountLast4}`);
+  a.alias?.trim() || (a.accountLast4 === "WALLET" || !a.accountLast4.trim() ? a.bankName : `${a.bankName} ••${a.accountLast4}`);
 
 /** Every account once (its newest row), currency resolved, with no scope applied. */
 export function everyAccount(balances: readonly BalanceDbRow[]): AccountSummary[] {
