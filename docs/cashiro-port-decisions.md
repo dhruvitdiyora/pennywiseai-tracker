@@ -1943,3 +1943,12 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
   - Bulk split counts such bills as skipped.
 - **Card purchases (#1754):** upstream widened splitting to card purchases. Our sheet, groups, bulk split and the Add screen all follow `SplitRules.isBill`: one split flow. "Paid by somebody else" stays an expense-only choice, because a card purchase is on your own card.
 - **Home:** the split feature adds no Home card. "Owed to you" / "You owe" stay the Loans card's two tiles; people groups live under Loans.
+
+
+## Split fixes from the Pixel check, 2026-12-12
+
+- **A bill somebody else paid** (a `borrowed_bills` row) is answered: no "What was this?", no "Mark as loan", and neither shows until it's known whether the bill is one (`SplitBillViewModel.paidByOther` is null while loading). `TransactionRepository.markAsTransferPair` refuses it; the editor refuses a new type or currency; rules and every other whole-row write keep its type and currency (`SplitRules.keepOwedBill`); a split duplicate's shares never move onto it. Loans and `saveSplit` already refused it.
+- **"Mark as transfer"** is never suggested for a row that is already something else: money back, a split, a loan, a reimbursement (either side), a transfer pair, a bill somebody else paid. Such a row doesn't take the income another expense could pair with either.
+- **Split groups** use the Loans avatars (`LoanAvatarStack`) everywhere; Home's card and the groups list draw one row (`SplitGroupContent`). Owed in the income colour, owing in the debt colour, one line per currency.
+- **Split sheets** use `TonalTextField` and the full-width tonal button (`LoanSheetButton`).
+- **Typed amounts** take the formatter's gap after a lettered symbol (`CurrencyFormatter.symbolPrefix`).
