@@ -37,6 +37,17 @@ const sameAmount = (a: string | null, b: unknown) => {
   return a === null || held === null ? a === held : new D(a).eq(new D(held));
 };
 
+/** A bill's `lentSharesTotal` from its `loan_shares` rows, as `{ lentSharesTotal }`, or nothing when it already agrees. */
+export async function splitTotal(tx: Tx, userId: string, data: Row): Promise<Row> {
+  const id = idOf(data.id);
+  if (id === null) return {}; // made on the site: no share can point at it yet
+  const r = s.syncRows;
+  const shares = await tx.select({ data: r.data }).from(r)
+    .where(and(eq(r.userId, userId), eq(r.tbl, "loan_shares"), eq(r.deleted, false), sql`${r.data}->>'transactionId' = ${String(id)}`));
+  const total = sumOrNull(shares.flatMap((x) => numeric(x.data?.amount) ?? []));
+  return sameAmount(total, data.lentSharesTotal) ? {} : { lentSharesTotal: total };
+}
+
 /**
  * [changes] with the money back they move: what `syncWithCounterparts` writes for each
  * transaction among them, and for one that is live, `dropBrokenLinks` first (a link that its two

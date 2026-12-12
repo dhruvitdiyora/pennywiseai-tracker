@@ -9,7 +9,7 @@ import { localDateTimeType } from "../import/parse";
 import type { Tx } from "../import/store";
 import { BalanceBook } from "./balances";
 import { lockUserSync } from "./devices";
-import { withMoneyBack } from "./money-back";
+import { splitTotal, withMoneyBack } from "./money-back";
 import { WEB_MADE, lacksId, webIdOf, webIdPrefix } from "./projection";
 import { type Valid, applyChanges, trashedRow, validate } from "./sync";
 import { type SyncTable, isSyncTable } from "./tables";
@@ -180,12 +180,13 @@ export async function trashTransaction(db: Db, userId: string, pageId: number, l
 /**
  * Puts a trashed transaction back, as the phone's `undoDeleteTransaction` does: not deleted, its
  * hash kept; its account's balance takes the money again (`restoreWithBalanceShift`), and its
- * money back counts again where it still fits ([withMoneyBack]).
+ * money back counts again where it still fits ([withMoneyBack]). What is split with people is worked
+ * out again too (`writeKeepingSplit`): a loan deleted meanwhile takes its shares with it.
  */
 export async function restoreTransaction(db: Db, userId: string, pageId: number, local: string, now = new Date()) {
   return webWrite(db, userId, now, async (tx) => {
     const row = await mustFind(tx, userId, "transactions", pageId, true);
-    const data = { ...row.data, isDeleted: false, updatedAt: local };
+    const data = { ...row.data, ...(await splitTotal(tx, userId, row.data)), isDeleted: false, updatedAt: local };
     const book = await BalanceBook.load(tx, userId, local);
     await book.restored(row.syncId, row.data, data);
     const changes = await withMoneyBack(tx, userId, [{ tbl: "transactions", syncId: row.syncId, op: "upsert", data }], local);

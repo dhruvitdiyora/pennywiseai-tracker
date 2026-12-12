@@ -48,6 +48,8 @@ async function held(tbl: string, id: number, user = A) {
   const r = s.syncRows;
   return (await db.select().from(r).where(and(eq(r.userId, user), eq(r.tbl, tbl), eq(r.syncId, seedSyncId(tbl as never, String(id))))))[0]!;
 }
+const syncOf = async (tbl: string, key: string) =>
+  (await db.select().from(s.syncRows).where(and(eq(s.syncRows.userId, A), eq(s.syncRows.syncId, seedSyncId(tbl as never, key)))))[0]!;
 /** A row's two totals as stored for sync: [refundedTotal, refundLinkedTotal]. */
 const totals = async (id: number) => { const d = (await held("transactions", id)).data!; return [d.refundedTotal, d.refundLinkedTotal]; };
 /** The same two as the pages read them. */
@@ -212,6 +214,41 @@ describe("a restore whose link no longer fits (dropBrokenLinks)", () => {
     await restore(47, 20);
     expect((await held("refund_links", 1)).deleted).toBe(false);
     expect(await totals(46)).toEqual(["360", null]);
+  });
+});
+
+describe("a split bill (11, 400 of it lent on loan 2)", () => {
+  it("is restored as it was; with its loan deleted meanwhile, the whole bill is yours again", async () => {
+    const before = (await held("transactions", 11)).data!;
+    const loan = await held("loans", 2), share = await held("loan_shares", 1);
+    await trash(11);
+    // Trashing a bill leaves the debt standing, as on the phone.
+    expect((await held("loans", 2)).rev).toBe(loan.rev);
+    expect((await held("loan_shares", 1)).rev).toBe(share.rev);
+    await restore(11, 1);
+    expect((await held("transactions", 11)).data).toMatchObject({ lentSharesTotal: before.lentSharesTotal });
+
+    await trash(11, 2);
+    const phone = await FakePhone.paired(db, A);
+    await phone.pullAll();
+    await phone.push(["loan_shares", "loans"].map((tbl) => ({
+      tbl, syncId: (tbl === "loans" ? loan : share).syncId, op: "delete", changedAt: T0 + 5,
+    })), {}, undefined, at(5));
+    await restore(11, 10);
+    expect((await held("transactions", 11)).data!.lentSharesTotal).toBeNull();
+    expect((await transactionDetail(db, A, 11))!.tx.lentSharesTotal).toBeNull();
+  });
+});
+
+describe("what a trash leaves alone, as on the phone", () => {
+  it("a bill somebody else paid keeps its debt, and a bill paid back keeps its mark", async () => {
+    const r = root();
+    Object.assign(txIn(r)(45), { reimbursementStatus: "REIMBURSED", reimbursedById: 52 });
+    await importBackup(db, A, r, at(-500));
+    const owed = [await held("loans", 12), await syncOf("borrowed_bills", "53"), await held("transactions", 45)];
+    await trash(53);
+    await trash(52, 1);
+    expect([await held("loans", 12), await syncOf("borrowed_bills", "53"), await held("transactions", 45)]).toEqual(owed);
   });
 });
 
