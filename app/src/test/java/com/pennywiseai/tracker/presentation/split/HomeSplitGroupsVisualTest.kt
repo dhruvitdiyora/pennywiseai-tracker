@@ -23,7 +23,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.math.BigDecimal
 
-/** Home's "Split groups" card: owed to you, you owe in two currencies, settled. Made-up names. */
+/**
+ * Home's "Split groups" card: owed to you, you owe in two currencies, settled; three, six
+ * and two members, one of them (Person B) in a colour picked for them. Made-up names.
+ */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel5)
@@ -44,7 +47,9 @@ class HomeSplitGroupsVisualTest {
         composeTestRule.onRoot().captureRoboImage()
     }
 
-    private fun people(vararg names: String) = names.mapIndexed { i, n -> PersonEntity(id = i + 1L, name = n) }
+    private fun people(vararg names: String) = names.mapIndexed { i, n ->
+        PersonEntity(id = i + 1L, name = n).let { if (n == "Person B") it.copy(color = "#7E57C2") else it }
+    }
 
     private fun setContent(darkTheme: Boolean) {
         val summaries = listOf(

@@ -132,7 +132,7 @@ internal data class LoanAvatarFace(
 
 /**
  * Cashiro's overlapping avatar stack (its `PersonIconsStack`): up to [maxFaces]
- * small avatars, each ringed in the surface colour, then a "+n" chip.
+ * small avatars, each in a ring of [ringColor] (the surface it sits on), then a "+n" chip.
  */
 @Composable
 internal fun LoanAvatarStack(
@@ -140,6 +140,7 @@ internal fun LoanAvatarStack(
     modifier: Modifier = Modifier,
     faceSize: Dp = Dimensions.Icon.medium,
     maxFaces: Int = 4,
+    ringColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     if (faces.isEmpty()) return
     val shown = faces.take(maxFaces)
@@ -148,7 +149,6 @@ internal fun LoanAvatarStack(
     val outer = faceSize + ring * 2
     val step = faceSize * AVATAR_STACK_STEP
     val circles = shown.size + if (extra > 0) 1 else 0
-    val surface = MaterialTheme.colorScheme.surface
 
     Box(modifier = modifier.width(step * (circles - 1) + outer)) {
         shown.forEachIndexed { index, face ->
@@ -158,7 +158,7 @@ internal fun LoanAvatarStack(
                     .zIndex(index.toFloat())
                     .size(outer)
                     .shadow(Spacing.xxs, CircleShape)
-                    .background(surface, CircleShape),
+                    .background(ringColor, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 LoanPersonAvatar(
@@ -175,7 +175,7 @@ internal fun LoanAvatarStack(
                     .offset(x = step * shown.size)
                     .zIndex(shown.size.toFloat())
                     .size(outer)
-                    .background(surface, CircleShape)
+                    .background(ringColor, CircleShape)
                     .padding(ring)
                     .clip(CircleShape)
                     .background(neutralDiscFill()),

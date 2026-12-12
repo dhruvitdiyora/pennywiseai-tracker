@@ -1,17 +1,12 @@
 package com.pennywiseai.tracker.presentation.split
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -29,15 +24,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.PeopleGroup
 import com.pennywiseai.tracker.data.repository.PeopleGroupRepository
+import com.pennywiseai.tracker.presentation.loans.LoanAvatarFace
+import com.pennywiseai.tracker.presentation.loans.LoanAvatarStack
+import com.pennywiseai.tracker.presentation.loans.contactStyle
 import com.pennywiseai.tracker.ui.components.AmountText
-import com.pennywiseai.tracker.ui.components.IdentityAvatar
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -163,7 +160,7 @@ private fun SplitGroupRow(summary: SplitGroupSummary, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                MemberStack(summary.group.members.map { it.name })
+                MemberStack(summary.group.members)
                 Text(
                     pluralStringResource(R.plurals.people_group_member_count, summary.group.members.size, summary.group.members.size),
                     style = MaterialTheme.typography.labelMedium,
@@ -196,49 +193,18 @@ private fun SplitGroupRow(summary: SplitGroupSummary, onClick: () -> Unit) {
     }
 }
 
-/** Up to four overlapping member avatars, then "+N", each in a ring of the card's surface. */
+/**
+ * The members as the stack Home's lend & borrow cards and Loans use, each in their own
+ * colour. Four circles at most, the "+N" included, so the count beside it keeps its room.
+ */
 @Composable
-private fun MemberStack(names: List<String>) {
-    if (names.isEmpty()) return
-    val shown = names.take(MEMBER_STACK_MAX)
-    val extra = names.size - shown.size
-    val circles = shown.size + if (extra > 0) 1 else 0
-    val step = MEMBER_SIZE * 0.7f
-    val ring = MaterialTheme.colorScheme.surfaceContainerLow
-    Box(Modifier.width(step * (circles - 1) + MEMBER_SIZE + 2.dp)) {
-        shown.forEachIndexed { index, name ->
-            Box(
-                Modifier
-                    .offset(x = step * index)
-                    .clip(CircleShape)
-                    .background(ring)
-                    .padding(1.dp),
-            ) {
-                IdentityAvatar(name = name, size = MEMBER_SIZE, shape = CircleShape)
-            }
-        }
-        if (extra > 0) {
-            Box(
-                Modifier
-                    .offset(x = step * shown.size)
-                    .clip(CircleShape)
-                    .background(ring)
-                    .padding(1.dp)
-                    .size(MEMBER_SIZE)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "+$extra",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+private fun MemberStack(members: List<PersonEntity>) {
+    LoanAvatarStack(
+        faces = members.map { LoanAvatarFace(it.name, it.contactStyle()) },
+        maxFaces = if (members.size > MEMBER_STACK_MAX) MEMBER_STACK_MAX - 1 else MEMBER_STACK_MAX,
+        ringColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    )
 }
 
 private const val HOME_SPLIT_GROUPS_MAX = 3
 private const val MEMBER_STACK_MAX = 4
-private val MEMBER_SIZE = 24.dp

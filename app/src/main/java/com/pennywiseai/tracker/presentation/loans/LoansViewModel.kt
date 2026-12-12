@@ -7,6 +7,7 @@ import com.pennywiseai.tracker.data.currency.CurrencyConversionService
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.LoanStatus
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
+import com.pennywiseai.tracker.data.database.entity.PersonEntity
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.PersonRepository
@@ -49,6 +50,9 @@ data class LoanContactStyle(
     val category: String?,
 )
 
+/** This contact's look on the lend & borrow and split screens. */
+internal fun PersonEntity.contactStyle() = LoanContactStyle(color = color, category = category?.takeIf { it.isNotBlank() })
+
 enum class LoanEntryError {
     PERSON_REQUIRED,
     AMOUNT_REQUIRED,
@@ -78,12 +82,7 @@ class LoansViewModel @Inject constructor(
     private fun loadContacts() {
         viewModelScope.launch {
             personRepository.observePeople(includeArchived = true).collect { rows ->
-                val contacts = rows.associate { row ->
-                    row.person.id to LoanContactStyle(
-                        color = row.person.color,
-                        category = row.person.category?.takeIf { it.isNotBlank() },
-                    )
-                }
+                val contacts = rows.associate { row -> row.person.id to row.person.contactStyle() }
                 _uiState.update { it.copy(contacts = contacts) }
             }
         }
