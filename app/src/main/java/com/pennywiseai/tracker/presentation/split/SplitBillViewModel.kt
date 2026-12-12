@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -126,6 +127,20 @@ class SplitBillViewModel @Inject constructor(
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * Whether somebody else paid this bill, so it can't also be split, lent or moved. Null
+     * until that's known: callers offer nothing meanwhile rather than flash a wrong action.
+     */
+    val paidByOther: StateFlow<Boolean?> = transaction.map { it?.id }.distinctUntilChanged()
+        .flatMapLatest { id ->
+            if (id == null) {
+                flowOf(null)
+            } else {
+                peopleGroups.observeBorrowedBill(id).map<_, Boolean?> { it != null }.onStart { emit(null) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun syncBorrowed() = changeBorrowed { loanRepository.syncBorrowedBill(it) }
 

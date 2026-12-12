@@ -92,6 +92,17 @@ object SplitRules {
         )
     }
 
+    /**
+     * [updated] as it may be written over [persisted], a bill somebody else paid: you owe
+     * them your part of it, so it stays the spending it was, in the debt's currency, and
+     * never becomes a transfer leg. Its amount may change: the debt follows when asked.
+     */
+    fun keepOwedBill(persisted: TransactionEntity, updated: TransactionEntity): TransactionEntity = updated.copy(
+        transactionType = persisted.transactionType,
+        currency = persisted.currency,
+        transferPairId = persisted.transferPairId,
+    )
+
     private fun List<BigDecimal>.sum(): BigDecimal = fold(BigDecimal.ZERO, BigDecimal::add)
 }
 

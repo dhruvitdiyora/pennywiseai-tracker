@@ -156,12 +156,14 @@ open class TransactionRepository @Inject constructor(
      * same from/to and a shared [TransactionEntity.transferPairId], so each stays one leg.
      * Balances stay untouched: the money moved when the two SMS arrived. Refused (false,
      * nothing written) while either row has money back linked (#1525): becoming a transfer
-     * would drop those links, and Undo restores only the rows.
+     * would drop those links, and Undo restores only the rows. Refused too when somebody
+     * else paid either row ([isPaidByOther]): you owe them for it, it isn't your own money moving.
      */
     // ponytail: NonCancellable covers leaving the screen mid-write, not a crash between the
     // two writes; move both into one database transaction if that ever shows up.
     suspend fun markAsTransferPair(expense: TransactionEntity, income: TransactionEntity): Boolean = withContext(NonCancellable) {
         if (refundLinkDao.hasLiveLinks(expense.id) || refundLinkDao.hasLiveLinks(income.id)) return@withContext false
+        if (isPaidByOther(expense.id) || isPaidByOther(income.id)) return@withContext false
         val now = LocalDateTime.now()
         val pairId = java.util.UUID.randomUUID().toString()
         listOf(expense, income).forEach { row ->
@@ -179,6 +181,12 @@ open class TransactionRepository @Inject constructor(
         }
         true
     }
+
+    /** Whether somebody else paid [transactionId] and you owe them your part (`borrowed_bills`). */
+    suspend fun isPaidByOther(transactionId: Long): Boolean = refundLinkDao.isBorrowedBill(transactionId)
+
+    /** Ids of every bill somebody else paid ([isPaidByOther]). */
+    suspend fun getPaidByOtherIds(): Set<Long> = refundLinkDao.getBorrowedBillIds().toHashSet()
 
     /** Ids of every row with money back linked to a live row (#1525), as [RefundLinkDao.hasLiveLinks] counts them. */
     suspend fun getMoneyBackLinkedIds(): Set<Long> = refundLinkDao.getLiveLinkedIds().toHashSet()
@@ -200,13 +208,19 @@ open class TransactionRepository @Inject constructor(
      * `lent_shares_total` is written from those same rows. Its reimbursement
      * (#1389) survives too: see [keepReimbursement]. Money back (#1525) keeps the
      * stored totals, which only its links write; a link the new row can't hold
-     * any more is dropped ([RefundLinkDao.dropBrokenLinks]).
+     * any more is dropped ([RefundLinkDao.dropBrokenLinks]). A bill somebody else paid stays
+     * spending in the debt's currency ([com.pennywiseai.tracker.domain.loan.SplitRules.keepOwedBill]).
      */
     private suspend fun writeKeepingSplit(transaction: TransactionEntity) {
         val amounts = transactionDao.getShareAmounts(transaction.id)
         val shares = if (amounts.isEmpty()) null else amounts.fold(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)
         val persisted = transactionDao.getTransactionById(transaction.id)
-        val safe = com.pennywiseai.tracker.domain.loan.SplitRules.keepSplitBill(persisted.takeIf { shares != null }, transaction, shares)
+        val kept = com.pennywiseai.tracker.domain.loan.SplitRules.keepSplitBill(persisted.takeIf { shares != null }, transaction, shares)
+        val safe = if (persisted != null && isPaidByOther(persisted.id)) {
+            com.pennywiseai.tracker.domain.loan.SplitRules.keepOwedBill(persisted, kept)
+        } else {
+            kept
+        }
         transactionDao.updateTransaction(
             keepReimbursement(persisted, safe).copy(
                 lentSharesTotal = shares,

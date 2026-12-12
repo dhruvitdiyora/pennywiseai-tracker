@@ -62,15 +62,18 @@ class ApplyRulesToPastTransactionsUseCase @Inject constructor(
      * What a rule's result may write over [transaction]: a split bill (#346) keeps its
      * type and currency (SplitRules.keepSplitBill), a loan-linked row its money
      * direction (#876, LoanMath.keepLoanDirection), a paired transfer leg its type
-     * (keepTransferLeg). Apply and preview both go through here so they agree.
+     * (keepTransferLeg), a bill somebody else paid ([paidByOther]) its type and currency
+     * (SplitRules.keepOwedBill). Apply and preview both go through here so they agree.
      * A row moved to another account drops its SMS balance, which was the old account's,
      * as a live SMS a rule moves does (ParsedTransactionMapper.withBalanceOf).
      */
-    private fun guarded(transaction: TransactionEntity, ruleResult: TransactionEntity): TransactionEntity =
+    private fun guarded(transaction: TransactionEntity, ruleResult: TransactionEntity, paidByOther: Set<Long>): TransactionEntity =
         LoanMath.keepLoanDirection(
             transaction,
             keepTransferLeg(transaction, SplitRules.keepSplitBill(transaction, ruleResult))
         ).let {
+            if (transaction.id in paidByOther) SplitRules.keepOwedBill(transaction, it) else it
+        }.let {
             val moved = it.bankName != transaction.bankName || it.accountNumber != transaction.accountNumber
             if (moved && it.balanceAfter != null) it.copy(balanceAfter = null) else it
         }
@@ -114,6 +117,7 @@ class ApplyRulesToPastTransactionsUseCase @Inject constructor(
         val upTo = transactionRepository.maxLiveTransactionId() ?: return BatchApplyResult(0, 0)
         val total = transactionRepository.countLiveTransactions()
         val merchantAliases = ruleRepository.getMerchantAliases()
+        val paidByOther = transactionRepository.getPaidByOtherIds()
         var scanned = 0
         var totalProcessed = 0
         var totalUpdated = 0
@@ -198,7 +202,7 @@ class ApplyRulesToPastTransactionsUseCase @Inject constructor(
                         // even when it changes nothing, so ask the tag write whether it did.
                         // Otherwise the completion count disagrees with the preview.
                         // What a guard undid isn't recorded as applied.
-                        val updatedTransaction = guarded(transaction, ruleResult)
+                        val updatedTransaction = guarded(transaction, ruleResult, paidByOther)
                         val ruleApplications = rawApplications.landedOn(updatedTransaction, ruleResult)
                         val entityChanged = ruleApplications.isNotEmpty() && updatedTransaction != transaction
                         // Same test as the preview. Most rows have nothing to write, and a
@@ -256,6 +260,7 @@ class ApplyRulesToPastTransactionsUseCase @Inject constructor(
         val upTo = transactionRepository.maxLiveTransactionId()
             ?: return DryRunResult(0, 0, 0, 0, emptyList())
         val merchantAliases = ruleRepository.getMerchantAliases()
+        val paidByOther = transactionRepository.getPaidByOtherIds()
         val diffs = mutableListOf<TransactionDiff>()
         var totalScanned = 0
         var totalMatched = 0
@@ -294,7 +299,7 @@ class ApplyRulesToPastTransactionsUseCase @Inject constructor(
                     transaction, smsBody, listOf(rule), merchantAliases
                 )
                 // Preview what apply will really write.
-                val updated = guarded(transaction, ruleResult)
+                val updated = guarded(transaction, ruleResult, paidByOther)
                 val applications = rawApplications.landedOn(updated, ruleResult)
 
                 // A field change is a real change by construction (the engine only records

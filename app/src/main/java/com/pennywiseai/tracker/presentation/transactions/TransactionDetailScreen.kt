@@ -200,7 +200,8 @@ fun TransactionDetailScreen(
     val merchantDisplay = LocalMerchantDisplay.current
     val merchantAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { splitViewModel.changed.collect { viewModel.loadTransaction(transactionId) } }
-    val borrowedBill by splitViewModel.borrowed.collectAsStateWithLifecycle()
+    // Null until known: the actions a bill somebody else paid can't take stay hidden, not flashed.
+    val paidByOther by splitViewModel.paidByOther.collectAsStateWithLifecycle()
     fun closeAddToGoal() { showAddToGoal = false; goalsViewModel.closeSheet() }
     // Bumped by each confirmed user action that settles the receipt: Save, Add to goal.
     var settleRequests by remember { mutableIntStateOf(0) }
@@ -329,16 +330,16 @@ fun TransactionDetailScreen(
                             onAddToGroup = { viewModel.showGroupSheet() },
                             onAddToGoal = { showAddToGoal = true },
                             // Split a bill (#346): only an expense that isn't a loan.
-                            splitLabel = transaction?.takeIf { canSplit(it) && borrowedBill == null }?.let {
+                            splitLabel = transaction?.takeIf { canSplit(it) && paidByOther == false }?.let {
                                 if (it.lentSharesTotal != null) R.string.split_menu_edit else R.string.split_menu_split
                             },
                             onSplit = { splitViewModel.openSheet() },
-                            onMarkReimbursable = transaction?.takeIf { canMarkReimbursable(it) && borrowedBill == null }?.let {
+                            onMarkReimbursable = transaction?.takeIf { canMarkReimbursable(it) && paidByOther == false }?.let {
                                 { reimbursementViewModel.markPending() }
                             },
                             // One model per bill: say what's in the way instead of leaving the action out.
-                            splitBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.splitBlock(it, borrowedBill != null) },
-                            reimburseBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.reimburseBlock(it, borrowedBill != null) },
+                            splitBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.splitBlock(it, paidByOther == true) },
+                            reimburseBlocked = transaction?.let { com.pennywiseai.tracker.presentation.split.reimburseBlock(it, paidByOther == true) },
                             related = { dismiss ->
                                 transaction?.let { txn ->
                                     val merchant = txn.merchantName.takeIf { it.isNotBlank() }
@@ -403,6 +404,7 @@ fun TransactionDetailScreen(
                     showSplitEditor = showSplitEditor,
                     hasSplits = hasSplits == true,
                     loan = loan,
+                    canMarkAsLoan = paidByOther == false,
                     onNavigateToLoanDetail = onNavigateToLoanDetail,
                     onUnmarkLoanClick = {
                         viewModel.loadUnlinkReversal()
@@ -415,7 +417,7 @@ fun TransactionDetailScreen(
                         TowardGoalsSection(linkedGoals, onOpenGoal = onNavigateToGoal, onRemove = goalsViewModel::remove)
                     },
                     whatWasThis = {
-                        if (transaction?.let { whatWasThisOptions(it, loan != null, hasMoneyBack) }?.isNotEmpty() == true) {
+                        if (transaction?.let { whatWasThisOptions(it, loan != null, hasMoneyBack, paidByOther) }?.isNotEmpty() == true) {
                             WhatWasThisRow(onClick = { showWhatWasThis = true })
                         }
                     },
@@ -481,7 +483,7 @@ fun TransactionDetailScreen(
                 onWhatWasThis = {
                     showCategoryPicker = false
                     showWhatWasThis = true
-                }.takeIf { whatWasThisOptions(txn, loan != null, hasMoneyBack).isNotEmpty() }
+                }.takeIf { whatWasThisOptions(txn, loan != null, hasMoneyBack, paidByOther).isNotEmpty() }
             )
         }
     }
@@ -489,7 +491,7 @@ fun TransactionDetailScreen(
     if (showWhatWasThis) {
         transaction?.let { txn ->
             WhatWasThisSheet(
-                options = whatWasThisOptions(txn, loan != null, hasMoneyBack),
+                options = whatWasThisOptions(txn, loan != null, hasMoneyBack, paidByOther),
                 onDismiss = { showWhatWasThis = false },
                 onPick = { option ->
                     showWhatWasThis = false
@@ -849,6 +851,7 @@ private fun TransactionDetailContent(
     showSplitEditor: Boolean,
     hasSplits: Boolean,
     loan: LoanEntity?,
+    canMarkAsLoan: Boolean,
     onNavigateToLoanDetail: (Long) -> Unit,
     onUnmarkLoanClick: () -> Unit,
     accountProfileId: Long?,
@@ -907,6 +910,7 @@ private fun TransactionDetailContent(
                 splits = splits,
                 hasSplits = hasSplits,
                 loan = loan,
+                canMarkAsLoan = canMarkAsLoan,
                 onNavigateToLoanDetail = onNavigateToLoanDetail,
                 onUnmarkLoanClick = onUnmarkLoanClick,
                 accountProfileId = accountProfileId,

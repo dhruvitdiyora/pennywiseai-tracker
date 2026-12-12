@@ -177,6 +177,32 @@ class TransactionDetailStaleSaveTest {
     }
 
     @Test
+    fun `a bill somebody else paid can't change type, and its note still saves`() {
+        coEvery { transactions.isPaidByOther(1) } returns true
+        val vm = viewModel()
+        vm.enterEditMode()
+        vm.updateTransactionType(TransactionType.INVESTMENT)
+        vm.saveChanges()
+        assertTrue(written.isEmpty())
+        assertEquals(UiText.Res(R.string.bill_block_split_paid_by_other), vm.errorMessage.value)
+        vm.cancelEdit()
+        vm.enterEditMode()
+        vm.updateDescription("new note")
+        vm.saveChanges()
+        assertEquals("new note", written.single().description)
+    }
+
+    @Test
+    fun `a bill somebody else paid isn't a move between my accounts`() {
+        coEvery { transactions.isPaidByOther(1) } returns true
+        val vm = viewModel()
+        vm.answerOwnTransfer()
+        assertEquals(UiText.Res(R.string.bill_block_split_paid_by_other), vm.errorMessage.value)
+        assertEquals(false, vm.isEditMode.value)
+        assertEquals(null, vm.proposedTransferPartner.value)
+    }
+
+    @Test
     fun `an inferred bank does not override an account changed elsewhere`() {
         stored = stored.copy(accountNumber = "1234", bankName = null)
         val vm = viewModel()

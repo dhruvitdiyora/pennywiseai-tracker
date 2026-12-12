@@ -530,6 +530,12 @@ class TransactionsViewModel @Inject constructor(
                 return@launch
             }
 
+            // Nor is a bill somebody else paid: you owe them your part of it.
+            if (fresh.keys.any { transactionRepository.isPaidByOther(it) }) {
+                _bulkSnack.value = BulkSnack(UiText.Res(R.string.bill_block_split_paid_by_other))
+                return@launch
+            }
+
             val (expense, income) = if (a.transactionType == TransactionType.EXPENSE) a to b else b to a
 
             // Snapshot for Undo: type + the two account fields per row, and the reimbursement

@@ -144,6 +144,22 @@ class WhatWasThisTest {
     }
 
     @Test
+    fun `a bill somebody else paid offers nothing, nor does one not known yet`() {
+        val bill = txn(TransactionType.EXPENSE)
+        assertEquals(emptyList<WhatWasThis>(), whatWasThisOptions(bill, hasLoan = false, paidByOther = true))
+        assertEquals(emptyList<WhatWasThis>(), whatWasThisOptions(bill, hasLoan = false, paidByOther = null))
+        assertEquals(listOf(LOAN, SPLIT, SAVING, OWN_TRANSFER), whatWasThisOptions(bill, hasLoan = false, paidByOther = false))
+    }
+
+    @Test
+    fun `a bill somebody else paid is never taken as the other leg`() {
+        val into = txn(TransactionType.INCOME).copy(id = 2, accountNumber = "2222")
+        val out = txn(TransactionType.EXPENSE).copy(id = 1, dateTime = into.dateTime.minusMinutes(5))
+        val nearerOwed = out.copy(id = 3, dateTime = into.dateTime.minusMinutes(1))
+        assertEquals(out, ownTransferPartner(into, listOf(out, nearerOwed, into), emptyMap(), paidByOtherIds = setOf(3L)))
+    }
+
+    @Test
     fun `the same amount at another scale still pairs`() {
         val out = txn(TransactionType.EXPENSE).copy(id = 1, amount = BigDecimal("100.00"))
         val into = txn(TransactionType.INCOME).copy(

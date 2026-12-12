@@ -1368,6 +1368,9 @@ class TransactionDetailViewModel @Inject constructor(
             if (merged.transactionType != fresh.transactionType) return res(R.string.split_error_type_locked)
             if (merged.amount < shares) return res(R.string.split_error_amount_below_shares)
         }
+        // A bill somebody else paid is owed to them: it stays spending, in the debt's currency.
+        val retyped = merged.transactionType != fresh.transactionType || !fresh.currency.equals(merged.currency, ignoreCase = true)
+        if (retyped && transactionRepository.isPaidByOther(fresh.id)) return res(R.string.bill_block_split_paid_by_other)
         // Money back (#1525) stays on a row that can still hold it.
         if (com.pennywiseai.tracker.domain.refund.MoneyBack.editBreaksLinks(fresh, merged, transactionRepository.moneyBackLinkSides(fresh.id))) {
             return res(R.string.money_back_error_unlink_first)
@@ -1397,6 +1400,10 @@ class TransactionDetailViewModel @Inject constructor(
         val txn = _transaction.value ?: return
         viewModelScope.launch {
             try {
+                if (transactionRepository.isPaidByOther(txn.id)) {
+                    _errorMessage.value = UiText.Res(R.string.bill_block_split_paid_by_other)
+                    return@launch
+                }
                 findOwnTransferPartner(txn)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -1423,7 +1430,8 @@ class TransactionDetailViewModel @Inject constructor(
             transactionRepository.getTransactionsBetweenDatesList(txn.dateTime.minus(window), txn.dateTime.plus(window)),
             com.pennywiseai.tracker.domain.model.buildProfileAccountKeys(accountBalanceRepository.getAllLatestBalancesOnce()),
             transactionRepository.observeSplitsForActiveTransactions().first().mapTo(HashSet()) { it.transactionId },
-            transactionRepository.getMoneyBackLinkedIds()
+            transactionRepository.getMoneyBackLinkedIds(),
+            transactionRepository.getPaidByOtherIds()
         )
     }
 
@@ -1467,6 +1475,10 @@ class TransactionDetailViewModel @Inject constructor(
 
     private suspend fun pairAsTransfer(txn: TransactionEntity, partner: TransactionEntity) {
         val (expense, income) = if (txn.transactionType == TransactionType.EXPENSE) txn to partner else partner to txn
+        if (transactionRepository.isPaidByOther(expense.id)) {
+            _errorMessage.value = UiText.Res(R.string.bill_block_split_paid_by_other)
+            return
+        }
         if (!transactionRepository.markAsTransferPair(expense, income)) {
             _errorMessage.value = UiText.Res(R.string.money_back_error_unlink_first)
             return
@@ -1989,17 +2001,18 @@ internal fun ownTransferPartner(
     nearby: List<TransactionEntity>,
     profileAccountKeys: Map<Long, Set<String>>,
     categorySplitIds: Set<Long> = emptySet(),
-    moneyBackIds: Set<Long> = emptySet()
+    moneyBackIds: Set<Long> = emptySet(),
+    paidByOtherIds: Set<Long> = emptySet()
 ): TransactionEntity? {
-    // Rows already answered (a loan, a split bill, a refund, money back, a split across
-    // categories) are dropped before matching, so a nearer one can't take the match or be
+    // Rows already answered (a loan, a split bill, a bill somebody else paid, a refund, money
+    // back, a split across categories) are dropped before matching, so a nearer one can't take the match or be
     // turned into a transfer. [moneyBackIds] counts links to deleted rows, which the totals skip.
     val candidates = com.pennywiseai.tracker.domain.model.filterTransactionsByProfile(
         nearby.filter {
             it.id == txn.id || (
                 it.loanId == null && it.lentSharesTotal == null &&
                     it.budgetImpactType == null && it.refundedTotal == null && it.refundLinkedTotal == null &&
-                    it.id !in categorySplitIds && it.id !in moneyBackIds
+                    it.id !in categorySplitIds && it.id !in moneyBackIds && it.id !in paidByOtherIds
                 )
         },
         txn.effectiveProfileId(profileAccountKeys),

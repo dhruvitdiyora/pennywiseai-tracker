@@ -130,6 +130,10 @@ interface RefundLinkDao {
     @Query("SELECT EXISTS(SELECT 1 FROM borrowed_bills WHERE transaction_id = :transactionId)")
     suspend fun isBorrowedBill(transactionId: Long): Boolean
 
+    /** Fork: every bill somebody else paid ([isBorrowedBill]). */
+    @Query("SELECT transaction_id FROM borrowed_bills")
+    suspend fun getBorrowedBillIds(): List<Long>
+
     @Query("SELECT EXISTS(SELECT 1 FROM refund_links WHERE purchase_id = :purchaseId AND refund_id = :refundId)")
     suspend fun isLinked(purchaseId: Long, refundId: Long): Boolean
 

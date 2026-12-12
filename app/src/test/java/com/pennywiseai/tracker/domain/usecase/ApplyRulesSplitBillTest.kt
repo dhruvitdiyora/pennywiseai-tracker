@@ -72,6 +72,18 @@ class ApplyRulesSplitBillTest {
         assertEquals(0, preview.samples.size)
     }
 
+    /** A bill somebody else paid keeps its type the same way: you owe them for it. */
+    @Test
+    fun aBillSomebodyElsePaidIsLeftAloneToo() = runBlocking {
+        val owed = bill.copy(lentSharesTotal = null)
+        coEvery { transactions.getPaidByOtherIds() } returns setOf(1L)
+        coEvery { transactions.getTransactionsPageAfter(any(), any(), any()) } answers { if (firstArg<Long>() < 1) listOf(owed) else emptyList() }
+        every { engine.evaluateRules(any(), any(), any()) } returns (owed.copy(transactionType = TransactionType.INCOME) to listOf(typeOnly))
+        assertEquals(0, useCase.previewRuleApplication(rule).totalMatched)
+        assertEquals(0, useCase.applyAllActiveRulesToTransactions().totalUpdated)
+        coVerify(exactly = 0) { transactions.updateTransaction(any()) }
+    }
+
     @Test
     fun applyWritesAndRecordsNothing() = runBlocking {
         val result = useCase.applyAllActiveRulesToTransactions()

@@ -143,6 +143,10 @@ interface TransactionDao {
     @Query("UPDATE transactions SET lent_shares_total = :total, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime') WHERE id = :transactionId")
     suspend fun setLentSharesTotal(transactionId: Long, total: BigDecimal?)
 
+    /** Whether somebody else paid [transactionId] (`borrowed_bills`): you owe them, so it can't be split too. */
+    @Query("SELECT EXISTS(SELECT 1 FROM borrowed_bills WHERE transaction_id = :transactionId)")
+    suspend fun isBorrowedBill(transactionId: Long): Boolean
+
     @Query("UPDATE loan_shares SET transaction_id = :toId WHERE transaction_id = :fromId")
     suspend fun repointShares(fromId: Long, toId: Long)
 
@@ -163,7 +167,8 @@ interface TransactionDao {
     /**
      * Moves a duplicate's split shares to the row that survives it, when that
      * row can take them: an expense in the same currency, not marked as a loan,
-     * not split itself, and at least as large. Returns whether they moved.
+     * not split itself, not paid by somebody else, and at least as large. Returns
+     * whether they moved.
      */
     @androidx.room3.Transaction
     suspend fun moveSharesToKeeper(fromId: Long, toId: Long): Boolean {
@@ -173,7 +178,7 @@ interface TransactionDao {
         val from = getTransactionById(fromId) ?: return false
         val keeper = getTransactionById(toId) ?: return false
         val fits = keeper.transactionType == TransactionType.EXPENSE && keeper.loanId == null &&
-            getShareAmounts(toId).isEmpty() && keeper.currency.equals(from.currency, ignoreCase = true) &&
+            getShareAmounts(toId).isEmpty() && !isBorrowedBill(toId) && keeper.currency.equals(from.currency, ignoreCase = true) &&
             moving.fold(BigDecimal.ZERO, BigDecimal::add) <= keeper.amount
         if (!fits) return false
         repointShares(fromId, toId)

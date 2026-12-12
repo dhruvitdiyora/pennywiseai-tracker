@@ -147,6 +147,8 @@ internal fun TxnDetailReadOnlyBody(
     splits: List<SplitItem>,
     hasSplits: Boolean,
     loan: LoanEntity?,
+    /** False for a bill somebody else paid, and until that's known. */
+    canMarkAsLoan: Boolean,
     onNavigateToLoanDetail: (Long) -> Unit,
     onUnmarkLoanClick: () -> Unit,
     accountProfileId: Long?,
@@ -230,8 +232,9 @@ internal fun TxnDetailReadOnlyBody(
         }
 
         // A split bill (#346) is already on Loans, one share per person, so it
-        // can't also be marked as a loan.
-        val showLoanRow = loan != null || transaction.lentSharesTotal == null
+        // can't also be marked as a loan; nor can a bill somebody else paid, which
+        // says "Paid by …" above.
+        val showLoanRow = loan != null || (canMarkAsLoan && transaction.lentSharesTotal == null)
         // Each its own card with the page's gap, like "What was this?" above: as a
         // grouped pair they nearly touched under a wider gap.
         if (showLoanRow) {

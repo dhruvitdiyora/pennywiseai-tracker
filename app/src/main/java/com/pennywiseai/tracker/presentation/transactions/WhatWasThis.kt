@@ -39,7 +39,18 @@ import com.pennywiseai.tracker.ui.theme.Spacing
 /** The "this isn't plain spending" answers that apply to [txn] (#1050). */
 enum class WhatWasThis { LOAN, SPLIT, SAVING, REFUND, OWN_TRANSFER }
 
-fun whatWasThisOptions(txn: TransactionEntity, hasLoan: Boolean, hasMoneyBack: Boolean = false): List<WhatWasThis> = buildList {
+/**
+ * [paidByOther]: whether somebody else paid the bill, null while that isn't known yet. Nothing
+ * is offered until it is, so a bill you already owe for never flashes an answer it can't take.
+ */
+fun whatWasThisOptions(
+    txn: TransactionEntity,
+    hasLoan: Boolean,
+    hasMoneyBack: Boolean = false,
+    paidByOther: Boolean? = false,
+): List<WhatWasThis> = buildList {
+    // A bill somebody else paid is answered too: you owe them your part.
+    if (paidByOther != false) return@buildList
     // Already on a loan or split (a split bill is on Loans, one share per person):
     // answered, and the editor won't let its type change anyway. A paired transfer
     // leg is answered too: it's one side of a move between the user's own accounts.

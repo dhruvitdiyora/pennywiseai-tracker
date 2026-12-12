@@ -380,6 +380,7 @@ class TransactionsViewModelListTest {
         start(rows = listOf(expense, income))
         var stored = mapOf(1L to expense.copy(reimbursementStatus = ReimbursementStatus.PENDING), 2L to income)
         coEvery { repo.getTransactionById(any()) } answers { stored[firstArg()] }
+        coEvery { repo.isPaidByOther(any()) } returns false
         // Becoming a transfer clears the mark; the rows also leave an Expense-filtered list.
         coEvery { repo.markAsTransferPair(any(), any()) } answers {
             stored = stored.mapValues { (_, t) -> t.copy(transactionType = TransactionType.TRANSFER, reimbursementStatus = null) }
@@ -398,5 +399,19 @@ class TransactionsViewModelListTest {
         coVerify { repo.restoreTransaction(match { it.id == 1L && it.transactionType == TransactionType.EXPENSE }, ReimbursementStatus.PENDING, null) }
         coVerify { repo.restoreTransaction(match { it.id == 2L && it.transactionType == TransactionType.INCOME }, null, null) }
         unmockkObject(WidgetRefresher)
+    }
+
+    @Test
+    fun `a bill somebody else paid isn't paired, and the snack says why`() = runTest(dispatcher) {
+        start(rows = listOf(row(1), row(2, type = TransactionType.INCOME)))
+        coEvery { repo.getTransactionById(any()) } returns null
+        coEvery { repo.isPaidByOther(any()) } answers { firstArg<Long>() == 1L }
+        assertListed(listOf(1, 2))
+
+        viewModel.markPairAsTransfer(1, 2)
+        advanceUntilIdle()
+
+        assertEquals(com.pennywiseai.tracker.ui.UiText.Res(com.pennywiseai.tracker.R.string.bill_block_split_paid_by_other), viewModel.bulkSnack.value?.message)
+        coVerify(exactly = 0) { repo.markAsTransferPair(any(), any()) }
     }
 }
