@@ -64,9 +64,10 @@ import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Link
+import com.pennywiseai.tracker.ui.icons.iconax.Logout
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
-import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.Unlink
 import com.pennywiseai.tracker.ui.icons.iconax.User
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -245,7 +246,7 @@ fun WebSyncScreenContent(
             onConfirm = { confirmUnpair = false; onUnpair() },
             dismissLabel = stringResource(android.R.string.cancel),
             onDismiss = { confirmUnpair = false },
-            icon = Iconax.Trash,
+            icon = if (signedIn) Iconax.Logout else Iconax.Unlink,
             destructive = true,
         )
     }
@@ -471,7 +472,7 @@ private fun PairedCard(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Icon(Iconax.Trash, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+                Icon(if (signedIn) Iconax.Logout else Iconax.Unlink, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
                 Spacer(Modifier.width(Spacing.sm))
                 Text(stringResource(if (signedIn) R.string.web_sync_sign_out else R.string.web_sync_unpair))
             }

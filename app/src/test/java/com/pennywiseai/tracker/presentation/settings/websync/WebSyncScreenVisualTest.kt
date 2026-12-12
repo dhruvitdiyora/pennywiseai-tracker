@@ -9,7 +9,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -179,6 +181,17 @@ class WebSyncScreenVisualTest {
         composeTestRule.onNodeWithText("Unpair this phone?").assertIsDisplayed()
         assertEquals(0, unpaired)
         composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun signOutAsksFirst_dark() {
+        var signedOut = 0
+        setContent(darkTheme = true) { Screen(signedIn, onUnpair = { signedOut++ }) }
+        composeTestRule.onNodeWithText("Sign out").performClick()
+        assertEquals(0, signedOut)
+        // The dialog is the last window opened.
+        composeTestRule.onAllNodes(isRoot()).onLast().captureRoboImage()
     }
 
     @Composable
