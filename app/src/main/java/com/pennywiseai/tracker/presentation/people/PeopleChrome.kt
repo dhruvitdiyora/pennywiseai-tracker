@@ -195,7 +195,8 @@ internal fun PeopleExtendedFab(
 /**
  * A rounded, borderless field. [position] gives stacked fields the grouped-list
  * corner treatment (outer corners round, the seam between two fields nearly
- * square); the default is a single, fully rounded field.
+ * square); the default is a single, fully rounded field. [containerColor] is the
+ * fill: on a sheet, one tonal step up, like the rows beside it.
  */
 @Composable
 internal fun TonalTextField(
@@ -217,6 +218,8 @@ internal fun TonalTextField(
     prefix: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
 ) {
     TextField(
         value = value,
@@ -233,11 +236,12 @@ internal fun TonalTextField(
         supportingText = supportingText?.let { message -> { Text(message) } },
         isError = isError,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         singleLine = singleLine,
         minLines = minLines,
         maxLines = maxLines,
         shape = position.toShape(),
-        colors = tonalTextFieldColors(),
+        colors = tonalTextFieldColors(containerColor),
     )
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +69,7 @@ internal fun PeoplePicker(people: List<String>, suggestions: List<String>, onCha
                     onValueChange = { name = it },
                     label = stringResource(R.string.split_person_name),
                     modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
                 IconButton(
                     onClick = {

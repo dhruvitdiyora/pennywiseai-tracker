@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import com.pennywiseai.tracker.data.repository.PeopleGroupRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.loan.SplitRules
 import com.pennywiseai.tracker.domain.loan.SplitShare
+import com.pennywiseai.tracker.presentation.loans.LoanSheetButton
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -125,14 +125,14 @@ fun BulkSplitSheet(
                 }
             }
             PeoplePicker(people, known) { people = ArrayList(it) }
-            Button(
+            LoanSheetButton(
+                label = stringResource(R.string.split_mode_equal),
                 onClick = {
                     saving = true
                     viewModel.split(ids, people, groupId, onDone)
                 },
                 enabled = people.isNotEmpty() && !saving,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.split_mode_equal)) }
+            )
         }
     }
 }

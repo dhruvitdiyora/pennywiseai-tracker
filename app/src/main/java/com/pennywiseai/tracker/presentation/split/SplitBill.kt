@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -41,12 +40,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -75,6 +73,8 @@ import com.pennywiseai.tracker.domain.loan.SplitError
 import com.pennywiseai.tracker.domain.loan.SplitPerson
 import com.pennywiseai.tracker.domain.loan.SplitRules
 import com.pennywiseai.tracker.domain.loan.UpiRequest
+import com.pennywiseai.tracker.presentation.loans.LoanSheetButton
+import com.pennywiseai.tracker.presentation.people.TonalTextField
 import com.pennywiseai.tracker.presentation.settings.glassDialog
 import com.pennywiseai.tracker.ui.components.ConnectedChoiceRow
 import com.pennywiseai.tracker.ui.components.FormSheetButtons
@@ -235,8 +235,9 @@ fun UpiIdDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Bool
             )
         },
     ) {
-        OutlinedTextField(
+        TextField(
             shape = RoundedField.shape,
+            colors = RoundedField.colors(MaterialTheme.colorScheme.surfaceContainerHigh),
             state = rememberSyncedTextFieldState(value) { value = it; invalid = false },
             inputTransformation = trimInput,
             placeholder = { Text(stringResource(R.string.split_upi_hint)) },
@@ -328,27 +329,30 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                 }
             } else {
                 val symbol = CurrencyFormatter.getCurrencySymbol(currency)
-                f.people.forEachIndexed { i, person ->
-                    OutlinedTextField(
-                        value = person.amount,
-                        onValueChange = { if (it.matches(amountInput)) viewModel.setShare(i, it) },
-                        label = { Text(person.name) },
+                val rows = f.people.size + 1
+                GroupedList {
+                    f.people.forEachIndexed { i, person ->
+                        TonalTextField(
+                            value = person.amount,
+                            onValueChange = { if (it.matches(amountInput)) viewModel.setShare(i, it) },
+                            label = person.name,
+                            position = ListItemPosition.from(i, rows),
+                            prefix = { Text(symbol) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            trailingIcon = { RemoveButton(person.name) { viewModel.removePerson(i) } },
+                            containerColor = sheetRow,
+                        )
+                    }
+                    TonalTextField(
+                        value = f.yourPart,
+                        onValueChange = { if (it.matches(amountInput)) viewModel.setYourPart(it) },
+                        label = stringResource(R.string.split_your_part),
+                        position = ListItemPosition.from(f.people.size, rows),
                         prefix = { Text(symbol) },
-                        singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        trailingIcon = { RemoveButton(person.name) { viewModel.removePerson(i) } },
-                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = sheetRow,
                     )
                 }
-                OutlinedTextField(
-                    value = f.yourPart,
-                    onValueChange = { if (it.matches(amountInput)) viewModel.setYourPart(it) },
-                    label = { Text(stringResource(R.string.split_your_part)) },
-                    prefix = { Text(symbol) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                )
                 val r = preview.remainder
                 Text(
                     when {
@@ -370,11 +374,10 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
             )
             if (!full) {
                 fun add() { if (viewModel.addPerson(name)) name = "" }
-                OutlinedTextField(
+                TonalTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.split_person_name)) },
-                    singleLine = true,
+                    label = stringResource(R.string.split_person_name),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { add() }),
                     trailingIcon = {
@@ -382,7 +385,7 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                             Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.split_add_person))
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = sheetRow,
                 )
                 val unused = suggestions.filter { s -> f.people.none { it.name.equals(s, ignoreCase = true) } }
                 if (unused.isNotEmpty()) {
@@ -416,6 +419,11 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
 
+            LoanSheetButton(
+                label = stringResource(R.string.split_save),
+                onClick = viewModel::save,
+                enabled = !f.saving && preview.error == null,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 if (saved.isNotEmpty()) {
                     TextButton(onClick = { confirmRemove = true }, enabled = !f.saving, shapes = ButtonDefaults.shapes()) {
@@ -423,8 +431,7 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                     }
                 }
                 Box(Modifier.weight(1f))
-                OutlinedButton(onClick = viewModel::closeSheet, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.txn_detail_action_cancel)) }
-                Button(onClick = viewModel::save, enabled = !f.saving && preview.error == null, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.split_save)) }
+                TextButton(onClick = viewModel::closeSheet, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.txn_detail_action_cancel)) }
             }
         }
     }

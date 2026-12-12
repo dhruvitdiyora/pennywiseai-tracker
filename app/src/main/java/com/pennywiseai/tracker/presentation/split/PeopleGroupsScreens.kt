@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -15,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +37,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.repository.PeopleGroup
 import com.pennywiseai.tracker.presentation.loans.LoanPersonAvatar
+import com.pennywiseai.tracker.presentation.loans.LoanSheetButton
 import com.pennywiseai.tracker.presentation.loans.contactStyle
 import com.pennywiseai.tracker.presentation.loans.loanDirectionColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
@@ -250,20 +249,23 @@ internal fun PeopleGroupEditor(group: PeopleGroup?, viewModel: PeopleGroupsViewM
                 stringResource(if (group == null) R.string.people_group_new else R.string.people_group_edit),
                 style = MaterialTheme.typography.titleMedium,
             )
-            TonalTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.people_group_name), modifier = Modifier.fillMaxWidth())
+            TonalTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = stringResource(R.string.people_group_name),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
             Text(stringResource(R.string.people_group_members), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             PeoplePicker(members, known) { members = ArrayList(it) }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (group != null) {
-                    TextButton(onClick = { confirmDelete = true }) {
-                        Text(stringResource(R.string.people_group_delete), color = MaterialTheme.colorScheme.error)
-                    }
+            LoanSheetButton(
+                label = stringResource(R.string.people_group_save),
+                onClick = { viewModel.save(group?.id, name, members, onClose) },
+                enabled = name.isNotBlank() && members.isNotEmpty(),
+            )
+            if (group != null) {
+                TextButton(onClick = { confirmDelete = true }) {
+                    Text(stringResource(R.string.people_group_delete), color = MaterialTheme.colorScheme.error)
                 }
-                Box(Modifier.weight(1f))
-                Button(
-                    onClick = { viewModel.save(group?.id, name, members, onClose) },
-                    enabled = name.isNotBlank() && members.isNotEmpty(),
-                ) { Text(stringResource(R.string.people_group_save)) }
             }
         }
     }
