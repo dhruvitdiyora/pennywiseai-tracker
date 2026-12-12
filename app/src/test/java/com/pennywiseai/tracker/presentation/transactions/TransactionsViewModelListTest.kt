@@ -135,6 +135,7 @@ class TransactionsViewModelListTest {
             // Only for the VM's first run, on its default period, which selectPeriod below replaces.
             every { getTransactionsBetweenDates(any<LocalDateTime>(), any<LocalDateTime>()) } returns afterFiltersSet { rows }
             every { observeSplitsForActiveTransactions() } returns ledgerSplits.onStart { splitCollections++ }
+            every { observeLinkedElsewhereIds() } returns flowOf(emptySet())
             every { getAllCurrencies() } returns flowOf(rows.map { it.currency }.distinct())
             every { observeRecentCategoryUsage() } returns flowOf(emptyList())
             every { getCurrenciesForPeriod(any(), any()) } returns flowOf(rows.map { it.currency }.distinct())

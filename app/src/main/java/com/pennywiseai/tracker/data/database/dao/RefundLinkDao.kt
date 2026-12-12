@@ -134,6 +134,17 @@ interface RefundLinkDao {
     @Query("SELECT transaction_id FROM borrowed_bills")
     suspend fun getBorrowedBillIds(): List<Long>
 
+    /**
+     * Fork: the rows spoken for by a link the row itself doesn't carry: bills somebody else
+     * paid, and payments that paid a live reimbursable expense back.
+     */
+    @Query("""
+        SELECT transaction_id FROM borrowed_bills
+        UNION
+        SELECT reimbursed_by_id FROM transactions WHERE reimbursed_by_id IS NOT NULL AND is_deleted = 0
+    """)
+    fun observeLinkedElsewhereIds(): Flow<List<Long>>
+
     @Query("SELECT EXISTS(SELECT 1 FROM refund_links WHERE purchase_id = :purchaseId AND refund_id = :refundId)")
     suspend fun isLinked(purchaseId: Long, refundId: Long): Boolean
 

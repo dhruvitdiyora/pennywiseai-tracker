@@ -10,6 +10,7 @@ import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionGroupEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -81,6 +82,16 @@ class SplitMoneyBackRulesTest {
         assertFalse(links.canTakeMoneyBack(owed))
         assertTrue(links.link(owed.id, listOf(refund.id to null)).isEmpty())
         assertEquals(1, links.link(plain.id, listOf(refund.id to null)).size)
+    }
+
+    @Test
+    fun `bills others paid and payments that paid an expense back are linked elsewhere`() = runTest {
+        bill("h1")
+        val owed = bill("h2").also { paidByOther(it) }
+        val payment = bill("h3", TransactionType.INCOME)
+        val expense = bill("h4")
+        database.transactionDao().setReimbursement(expense.id, "REIMBURSED", payment.id, at)
+        assertEquals(setOf(owed.id, payment.id), database.refundLinkDao().observeLinkedElsewhereIds().first().toSet())
     }
 
     @Test

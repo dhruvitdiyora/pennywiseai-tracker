@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import org.junit.Assert.assertEquals
@@ -92,6 +93,47 @@ class ComputeSelfTransferPairsTest {
         val pairs = computeSelfTransferPairs(listOf(expense, income))
 
         assertTrue(pairs.isEmpty())
+    }
+
+    private val out = tx(1, TransactionType.EXPENSE, bankName = "Bank A", accountNumber = "1111")
+    private val into = tx(2, TransactionType.INCOME, minutesFromBase = 5, bankName = "Bank B", accountNumber = "2222")
+
+    /** A row that is already something else is never one side of a suggested transfer. */
+    @Test
+    fun `a row already spoken for is not paired`() {
+        val ten = BigDecimal.TEN
+        val expenses = mapOf(
+            "money back" to out.copy(refundedTotal = ten),
+            "split" to out.copy(lentSharesTotal = ten),
+            "loan" to out.copy(loanId = 7),
+            "reimbursable" to out.copy(reimbursementStatus = ReimbursementStatus.PENDING),
+            "reimbursed" to out.copy(reimbursementStatus = ReimbursementStatus.REIMBURSED, reimbursedById = 9),
+            "pair" to out.copy(transferPairId = "p"),
+        )
+        expenses.forEach { (why, expense) -> assertTrue(why, computeSelfTransferPairs(listOf(expense, into)).isEmpty()) }
+        val incomes = mapOf(
+            "paid a purchase back" to into.copy(refundLinkedTotal = ten),
+            "loan" to into.copy(loanId = 7),
+            "pair" to into.copy(transferPairId = "p"),
+        )
+        incomes.forEach { (why, income) -> assertTrue(why, computeSelfTransferPairs(listOf(out, income)).isEmpty()) }
+    }
+
+    /** A bill somebody else paid, and a payment that paid an expense back, are known by id only. */
+    @Test
+    fun `a row linked elsewhere is not paired`() {
+        assertTrue(computeSelfTransferPairs(listOf(out, into), linkedElsewhere = setOf(1L)).isEmpty())
+        assertTrue(computeSelfTransferPairs(listOf(out, into), linkedElsewhere = setOf(2L)).isEmpty())
+        assertEquals(2L, computeSelfTransferPairs(listOf(out, into), linkedElsewhere = setOf(3L))[1L])
+    }
+
+    /** The excluded row is nearer and listed first, and still doesn't take the other side of the real pair. */
+    @Test
+    fun `an excluded row leaves the real pair alone`() {
+        val owed = out.copy(id = 3, dateTime = into.dateTime)
+        assertEquals(mapOf(1L to 2L, 2L to 1L), computeSelfTransferPairs(listOf(owed, out, into), linkedElsewhere = setOf(3L)))
+        val refund = into.copy(id = 4, refundLinkedTotal = BigDecimal.ONE, dateTime = out.dateTime)
+        assertEquals(mapOf(1L to 2L, 2L to 1L), computeSelfTransferPairs(listOf(refund, out, into)))
     }
 
     /** Amount mismatch → not suggested. */

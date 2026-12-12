@@ -91,6 +91,7 @@ class TransactionsViewModelPinTest {
                 afterFiltersSet { rows.filter { it.dateTime in range } }
             }
             every { observeSplitsForActiveTransactions() } returns flowOf(emptyList())
+            every { observeLinkedElsewhereIds() } returns flowOf(emptySet())
             every { getAllCurrencies() } returns flowOf(listOf("USD"))
             every { observeRecentCategoryUsage() } returns flowOf(emptyList())
             every { getCurrenciesForPeriod(any(), any()) } returns flowOf(listOf("USD"))

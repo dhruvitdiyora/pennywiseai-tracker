@@ -188,6 +188,9 @@ open class TransactionRepository @Inject constructor(
     /** Ids of every bill somebody else paid ([isPaidByOther]). */
     suspend fun getPaidByOtherIds(): Set<Long> = refundLinkDao.getBorrowedBillIds().toHashSet()
 
+    /** See [RefundLinkDao.observeLinkedElsewhereIds]. */
+    fun observeLinkedElsewhereIds(): Flow<Set<Long>> = refundLinkDao.observeLinkedElsewhereIds().map { it.toHashSet() }
+
     /** Ids of every row with money back linked to a live row (#1525), as [RefundLinkDao.hasLiveLinks] counts them. */
     suspend fun getMoneyBackLinkedIds(): Set<Long> = refundLinkDao.getLiveLinkedIds().toHashSet()
 

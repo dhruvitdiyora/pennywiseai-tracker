@@ -469,8 +469,10 @@ class TransactionsViewModel @Inject constructor(
     // confirms with one tap. Confirming flips both rows' transactionType to
     // TRANSFER (which already excludes them from Net), with Undo restoring
     // the originals.
-    val suggestedTransferPartnerOf: StateFlow<Map<Long, Long>> = _uiState
-        .map { state -> computeSelfTransferPairs(state.transactions) }
+    val suggestedTransferPartnerOf: StateFlow<Map<Long, Long>> =
+        combine(_uiState, transactionRepository.observeLinkedElsewhereIds()) { state, linkedElsewhere ->
+            computeSelfTransferPairs(state.transactions, linkedElsewhere)
+        }
         .flowOn(defaultDispatcher)
         .stateIn(
             scope = viewModelScope,
@@ -1690,9 +1692,15 @@ internal fun listedCategories(
  * so a pair is rejected only when BOTH legs are on the same *known* account;
  * account-less manual rows (no accountNumber) are still allowed to pair — without
  * this they'd all share one key and never pair (#611).
+ *
+ * A row that is already something else ([isSpokenFor]) is left out before matching, so
+ * it is neither suggested nor takes the income another expense could rightly pair with.
+ * [linkedElsewhere]: rows whose own columns don't say so, i.e. bills somebody else paid
+ * and payments that paid a reimbursable expense back.
  */
 internal fun computeSelfTransferPairs(
     txns: List<TransactionEntity>,
+    linkedElsewhere: Set<Long> = emptySet(),
     matchWindowMinutes: Long = 60L
 ): Map<Long, Long> {
     if (txns.size < 2) return emptyMap()
@@ -1704,7 +1712,7 @@ internal fun computeSelfTransferPairs(
     // Bucket INCOME rows by (currency, amount) for O(1) lookup per EXPENSE.
     val incomesByKey = HashMap<Pair<String, BigDecimal>, MutableList<TransactionEntity>>()
     for (tx in txns) {
-        if (tx.transactionType == TransactionType.INCOME) {
+        if (tx.transactionType == TransactionType.INCOME && tx.id !in linkedElsewhere && !tx.isSpokenFor()) {
             // Scale-free key: one bank sends 100.00, another 100.000 (3-decimal currencies).
             incomesByKey.getOrPut(tx.currency to tx.amount.stripTrailingZeros()) { mutableListOf() }.add(tx)
         }
@@ -1714,7 +1722,7 @@ internal fun computeSelfTransferPairs(
     val pair = HashMap<Long, Long>(txns.size / 8)
     val claimedIncome = HashSet<Long>()
     for (expense in txns) {
-        if (expense.transactionType != TransactionType.EXPENSE) continue
+        if (expense.transactionType != TransactionType.EXPENSE || expense.id in linkedElsewhere || expense.isSpokenFor()) continue
         val candidates = incomesByKey[expense.currency to expense.amount.stripTrailingZeros()] ?: continue
         // Closest in time within the window, not on the same known account, not
         // already claimed by another expense.
@@ -1742,6 +1750,11 @@ internal fun computeSelfTransferPairs(
     }
     return pair
 }
+
+/** Money back, a split, a loan, a reimbursement or a transfer pair already says what this row is. */
+private fun TransactionEntity.isSpokenFor(): Boolean =
+    refundedTotal != null || refundLinkedTotal != null || lentSharesTotal != null || loanId != null ||
+        reimbursementStatus != null || reimbursedById != null || transferPairId != null
 
 /** Rows as the totals should count them under [this] category filter; unchanged without one. */
 private fun CategorySplitShares?.forTotals(rows: List<TransactionEntity>): List<TransactionEntity> =
