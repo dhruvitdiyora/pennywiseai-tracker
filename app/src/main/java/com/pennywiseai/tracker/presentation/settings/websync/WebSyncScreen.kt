@@ -82,6 +82,9 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 
+/** The card being filled in keeps what was typed when a message comes in above it. */
+private const val FORM_KEY = "form"
+
 @Composable
 fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hiltViewModel()) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -185,7 +188,7 @@ fun WebSyncScreenContent(
                     }
                 }
                 when {
-                    useCode || site?.codeOnly == true -> item {
+                    useCode || site?.codeOnly == true -> item(key = FORM_KEY) {
                         PairCard(
                             initialUrl = site?.url ?: status.serverUrl.orEmpty(),
                             defaultDeviceName = status.deviceName ?: defaultDeviceName,
@@ -198,7 +201,7 @@ fun WebSyncScreenContent(
                             },
                         )
                     }
-                    site == null -> item {
+                    site == null -> item(key = FORM_KEY) {
                         SiteCard(
                             initialUrl = status.serverUrl.orEmpty(),
                             busy = form.busy,
@@ -206,12 +209,13 @@ fun WebSyncScreenContent(
                             onUseCode = { useCode = true },
                         )
                     }
-                    else -> item {
+                    else -> item(key = FORM_KEY) {
                         SignInCard(
                             site = site,
                             googleAvailable = googleAvailable,
                             defaultDeviceName = status.deviceName ?: defaultDeviceName,
                             busy = form.busy,
+                            wrongPassword = form.message == R.string.web_sync_error_wrong_password,
                             onChangeSite = onChangeSite,
                             onSignIn = onSignIn,
                             onGoogle = onGoogle,
@@ -282,6 +286,7 @@ private fun SignInCard(
     googleAvailable: Boolean,
     defaultDeviceName: String,
     busy: Boolean,
+    wrongPassword: Boolean,
     onChangeSite: () -> Unit,
     onSignIn: (String, String, String) -> Unit,
     onGoogle: (String) -> Unit,
@@ -290,6 +295,7 @@ private fun SignInCard(
     var email by rememberSaveable { mutableStateOf("") }
     // Never saved across process death: a password stays in memory only while typed.
     var password by remember { mutableStateOf("") }
+    LaunchedEffect(wrongPassword) { if (wrongPassword) password = "" }
     var showPassword by remember { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf(defaultDeviceName) }
     val google = site.googleClientId != null && googleAvailable

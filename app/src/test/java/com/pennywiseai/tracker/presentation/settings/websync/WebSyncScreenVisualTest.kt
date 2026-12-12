@@ -4,9 +4,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -19,6 +24,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
@@ -100,6 +106,28 @@ class WebSyncScreenVisualTest {
         assertEquals(Triple("owner@example.test", "test-password-123", "Test phone"), sent)
         composeTestRule.onNodeWithText("Sign in with Google").performClick()
         assertEquals("Test phone", google)
+    }
+
+    @Test
+    fun aWrongPasswordKeepsTheEmailAndClearsOnlyThePassword() {
+        var form by mutableStateOf(WebSyncFormState())
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), form = form, site = site.copy(googleClientId = null)) }
+        composeTestRule.onNodeWithText("Email").performTextReplacement("owner@example.test")
+        composeTestRule.onNodeWithText("This phone's name").performTextReplacement("My phone")
+        repeat(2) {
+            composeTestRule.onNodeWithText("Password").performTextReplacement("wrong-password")
+            form = WebSyncFormState(busy = true)
+            composeTestRule.waitForIdle()
+            form = WebSyncFormState(message = R.string.web_sync_error_wrong_password, messageIsError = true)
+            composeTestRule.onNodeWithText("That email and password don't match an account on this website.").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Email").assertTextContains("owner@example.test")
+            composeTestRule.onNodeWithText("This phone's name").assertTextContains("My phone")
+            composeTestRule.onNode(hasText("Sign in") and hasClickAction()).assertIsNotEnabled()
+        }
+        // Only a wrong password clears it: no connection keeps both.
+        composeTestRule.onNodeWithText("Password").performTextReplacement("test-password-123")
+        form = WebSyncFormState(message = R.string.web_sync_error_try_later, messageIsError = true)
+        composeTestRule.onNode(hasText("Sign in") and hasClickAction()).assertIsEnabled()
     }
 
     @Test
@@ -198,6 +226,7 @@ class WebSyncScreenVisualTest {
     private fun Screen(
         status: WebSyncStatus,
         running: Boolean = false,
+        form: WebSyncFormState = WebSyncFormState(),
         site: WebSyncSite? = null,
         googleAvailable: Boolean = true,
         onCheckSite: (String) -> Unit = {},
@@ -208,7 +237,7 @@ class WebSyncScreenVisualTest {
     ) = WebSyncScreenContent(
         status = status,
         running = running,
-        form = WebSyncFormState(),
+        form = form,
         site = site,
         googleAvailable = googleAvailable,
         defaultDeviceName = "Test phone",
