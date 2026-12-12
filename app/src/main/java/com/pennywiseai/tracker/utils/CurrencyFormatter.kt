@@ -408,6 +408,12 @@ object CurrencyFormatter {
     }
 
     /**
+     * [getCurrencySymbol] as it goes before an amount the user is typing, with the same gap
+     * as a formatted one ([spaceAfterSymbol]): "JD " and "AED ", but "₹" and "$".
+     */
+    fun symbolPrefix(currencyCode: String): String = getCurrencySymbol(currencyCode).let { it + symbolGap(it) }
+
+    /**
      * Returns all supported currency codes
      */
     fun getSupportedCurrencies(): List<String> = CURRENCY_SYMBOLS.keys.toList()

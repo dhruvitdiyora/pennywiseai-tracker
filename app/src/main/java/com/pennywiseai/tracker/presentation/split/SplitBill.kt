@@ -328,7 +328,7 @@ fun SplitBillSheet(viewModel: SplitBillViewModel, transaction: TransactionEntity
                     }
                 }
             } else {
-                val symbol = CurrencyFormatter.getCurrencySymbol(currency)
+                val symbol = CurrencyFormatter.symbolPrefix(currency)
                 val rows = f.people.size + 1
                 GroupedList {
                     f.people.forEachIndexed { i, person ->

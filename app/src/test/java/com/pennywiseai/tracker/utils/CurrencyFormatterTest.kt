@@ -345,6 +345,14 @@ class CurrencyFormatterTest {
     }
 
     @Test
+    fun `the symbol before a typed amount has the same gap`() {
+        assertEquals("JD ", CurrencyFormatter.symbolPrefix("JOD"))
+        assertEquals("AED ", CurrencyFormatter.symbolPrefix("AED"))
+        assertEquals("₹", CurrencyFormatter.symbolPrefix("INR"))
+        assertEquals("$", CurrencyFormatter.symbolPrefix("USD"))
+    }
+
+    @Test
     fun `fractional amounts show every minor-unit digit`() {
         assertEquals("₹398.60", CurrencyFormatter.formatCurrency(BigDecimal("398.6"), "INR"))
         assertEquals("₹10,000", CurrencyFormatter.formatCurrency(BigDecimal("10000.00"), "INR"))

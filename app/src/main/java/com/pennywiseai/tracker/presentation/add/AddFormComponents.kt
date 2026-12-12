@@ -230,7 +230,7 @@ internal fun AddAmountHero(
 ) {
     val amount = entry.state.text.toString()
     val sumHint = entry.sumHint
-    val symbol = CurrencyFormatter.getCurrencySymbol(currency)
+    val symbol = CurrencyFormatter.symbolPrefix(currency)
     val isPlaceholder = amount.isEmpty() || amount.toBigDecimalOrNull()?.signum() == 0
     val contentColor = when {
         sumHint?.isError == true || (sumHint == null && error != null) -> MaterialTheme.colorScheme.error
@@ -299,7 +299,7 @@ private fun heroAmountStyle(displayLength: Int): TextStyle {
 }
 
 /**
- * Prefixes the field's text with the currency symbol. An empty field renders a
+ * Prefixes the field's text with the currency symbol, its gap included ("JD 10"). An empty field renders a
  * muted "₹0"-style placeholder after the symbol.
  */
 private fun currencyPrefix(symbol: String) = OutputTransformation {
