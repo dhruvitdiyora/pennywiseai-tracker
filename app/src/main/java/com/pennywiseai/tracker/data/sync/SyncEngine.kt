@@ -13,6 +13,7 @@ import com.pennywiseai.tracker.data.database.entity.RefundLinkEntity
 import com.pennywiseai.tracker.data.database.entity.SyncIdEntity
 import com.pennywiseai.tracker.data.database.entity.SyncOutboxEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -65,13 +66,15 @@ internal class SyncEngine(
     private val preferences: SyncPreferences,
     private val clock: SyncClock,
     private val appVersion: String,
+    private val balances: AccountBalanceRepository,
 ) {
     @Inject constructor(
         database: PennyWiseDatabase,
         api: SyncApi,
         tokens: SyncTokenStore,
         preferences: SyncPreferences,
-    ) : this(database, api, tokens, preferences, SyncClock.System, BuildConfig.VERSION_NAME)
+        balances: AccountBalanceRepository,
+    ) : this(database, api, tokens, preferences, SyncClock.System, BuildConfig.VERSION_NAME, balances)
 
     enum class Reason { CHANGES, APP_OPEN, PERIODIC, MANUAL }
 
@@ -96,6 +99,9 @@ internal class SyncEngine(
     /** Pulled transactions, and both ends of pulled money-back links, until [settleMoneyBack]; a failed run keeps them. */
     private val pulledTransactions = mutableSetOf<Long>()
     private val pulledLinkEnds = mutableSetOf<Long>()
+
+    /** A pulled change touched a transaction or a balance row; kept like the sets above. */
+    private var pulledMoney = false
 
     suspend fun run(reason: Reason): Outcome = mutex.withLock {
         val url = dao.state(SyncState.URL) ?: return@withLock Outcome.NotPaired
@@ -341,6 +347,8 @@ internal class SyncEngine(
         } while (page.hasMore)
         retryFailed(failed)
         settleMoneyBack()
+        if (pulledMoney) balances.settleManualBalances()
+        pulledMoney = false
         dao.setState(SyncState.LAST_PULL, clock.nowMillis().toString())
     }
 
@@ -368,8 +376,9 @@ internal class SyncEngine(
         pulledLinkEnds.clear()
     }
 
-    /** Remembers for [settleMoneyBack] what writing or deleting the [tbl] row [key] touches. */
-    private suspend fun noteMoneyBack(tbl: String, key: String) {
+    /** Remembers for [settleMoneyBack] and the hand-kept balances what writing or deleting the [tbl] row [key] touches. */
+    private suspend fun noteMoney(tbl: String, key: String) {
+        if (tbl == "transactions" || tbl == "account_balances") pulledMoney = true
         if (tbl == "transactions") key.toLongOrNull()?.let { pulledTransactions += it }
         if (tbl == "refund_links") {
             val link = SyncRowTypes.of(tbl)?.load(dao, listOf(key))?.get(key) as? RefundLinkEntity ?: return
@@ -448,7 +457,7 @@ internal class SyncEngine(
         val bound = dao.bySyncId(syncId)?.takeIf { it.tbl == tbl }
         if (change.op == "delete") {
             if (bound == null || localIsNewer(tbl, bound.localKey, change.changedAt)) return
-            noteMoneyBack(tbl, bound.localKey)
+            noteMoney(tbl, bound.localKey)
             type.delete(database, connection, bound.localKey)
             if (type.load(dao, listOf(bound.localKey)).isEmpty()) dao.unbind(tbl, bound.localKey)
             dao.dropOutboxOlder(tbl, bound.localKey, change.changedAt)
@@ -501,7 +510,7 @@ internal class SyncEngine(
         if (result == -1L && type.load(dao, listOf(key)).isEmpty()) return
         dao.bind(SyncIdEntity(tbl, key, syncId))
         dao.dropOutboxOlder(tbl, key, change.changedAt)
-        noteMoneyBack(tbl, key)
+        noteMoney(tbl, key)
         if (newId) {
             // The web's row, now with this phone's id: it goes back up with it (protocol, Ids).
             // Later than the web's version, or the server would keep that one (and its missing id).
@@ -540,6 +549,8 @@ internal class SyncEngine(
         // A new install's settings are the app's defaults: it takes the account's.
         if (phoneIsEmpty) accountSettings?.let { preferences.apply(it) }
         if (sharesAccount) reserveIds()
+        // It had nothing the pulled balances could have crossed with.
+        if (phoneIsEmpty) pulledMoney = false
 
         // 2. Every other row here gets its seed id, so a server seeded from a backup meets it.
         database.withWriteTransaction {

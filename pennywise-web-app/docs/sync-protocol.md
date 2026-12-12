@@ -516,6 +516,12 @@ balance rows, so nothing is ever shifted twice.
 - Category, note and "exclude from analytics" edits move no balance, as on the phone. Neither does "Use
   this version" on a conflict: it writes the version as it was.
 
+- **Two sides add to one account before seeing each other:** both write the account's balance, and the later write
+  wins, so it counts only one of the two transactions. After a pull that brought transactions or balance rows the
+  phone puts each manual account with an `OPENING` row back to opening + the signed sum
+  (`AccountBalanceRepository.settleManualBalances`) and pushes the row if that changed it. An SMS-tracked
+  account's balance can't be worked out again: it stays off by that transaction until the bank's next stated balance.
+
 ### Money back
 
 Trashing, restoring or "Use this version" on a transaction with `refund_links` re-derives the totals on

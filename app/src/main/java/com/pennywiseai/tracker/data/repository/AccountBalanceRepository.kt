@@ -1653,6 +1653,21 @@ open class AccountBalanceRepository @Inject constructor(
     }
 
     /**
+     * After web sync pulled rows: an account kept by hand has one balance row, so when two sides
+     * each added a transaction before seeing the other's, the row that won counts only one of
+     * them. Puts such balances back to opening + Σ transactions, and writes only where that differs
+     * (a write goes back up).
+     */
+    suspend fun settleManualBalances() = database.withTransaction {
+        for (account in getAllLatestBalancesOnce()) {
+            val opening = accountBalanceDao.getOpeningRow(account.bankName, account.accountLast4)?.takeUnless { it.isLiability } ?: continue
+            val held = accountBalanceDao.getManualCurrentRow(account.bankName, account.accountLast4) ?: continue
+            val current = opening.balance + signedTransactionSum(account.bankName, account.accountLast4, opening.currency)
+            if (held.balance.compareTo(current) != 0) writeManualCurrentRow(account.bankName, account.accountLast4, opening, current)
+        }
+    }
+
+    /**
      * True when the account is kept by hand and [smsCurrency] can't be its balance: the
      * account is a card or loan, or holds another currency. The caller must then not store
      * the SMS balance at all, or that row becomes the account's newest and replaces the

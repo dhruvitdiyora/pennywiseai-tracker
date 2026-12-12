@@ -62,7 +62,7 @@ class SyncWebMoneyBackTest {
     fun setUp() = runBlocking {
         db = database()
         twin = database()
-        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test")
+        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test", balancesOf(db))
         repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
         for (d in listOf(db, twin)) {
             d.transactionDao().insertTransaction(tx(1, "800", TransactionType.EXPENSE))

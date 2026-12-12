@@ -53,7 +53,7 @@ class SyncWebEditsTest {
             .setDriver(AndroidSQLiteDriver())
             .addCallback(DatabaseCallback())
             .build()
-        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test")
+        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test", balancesOf(db))
         repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
     }
 

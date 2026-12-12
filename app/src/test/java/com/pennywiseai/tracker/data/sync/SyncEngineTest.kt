@@ -10,9 +10,12 @@ import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.sync.FakeSyncServer.Companion.with
 import com.pennywiseai.tracker.di.DatabaseCallback
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
@@ -53,7 +56,7 @@ class SyncEngineTest {
             .setDriver(AndroidSQLiteDriver())
             .addCallback(DatabaseCallback())
             .build()
-        engine = SyncEngine(db, api, tokens, prefs, clock, "test")
+        engine = SyncEngine(db, api, tokens, prefs, clock, "test", balancesOf(db))
         repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
     }
 
@@ -458,6 +461,10 @@ class SyncEngineTest {
         assertEquals(SyncEngine.Outcome.NotPaired, run())
     }
 }
+
+internal fun balancesOf(db: PennyWiseDatabase) = AccountBalanceRepository(
+    db.accountBalanceDao(), db.transactionDao(), db, mockk(relaxed = true), CoroutineScope(Dispatchers.Unconfined),
+)
 
 internal class FakeTokens : SyncTokenStore {
     var token: String? = null

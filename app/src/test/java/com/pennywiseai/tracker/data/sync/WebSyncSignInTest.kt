@@ -51,7 +51,7 @@ class WebSyncSignInTest {
             .addCallback(DatabaseCallback())
             .build()
         every { google.isAvailable } returns true
-        engine = SyncEngine(db, api, tokens, FakePreferences(), FakeClock(), "test")
+        engine = SyncEngine(db, api, tokens, FakePreferences(), FakeClock(), "test", balancesOf(db))
         repository = WebSyncRepository(db, api, tokens, trigger, google)
     }
 

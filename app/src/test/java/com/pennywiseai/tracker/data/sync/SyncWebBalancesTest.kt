@@ -72,7 +72,7 @@ class SyncWebBalancesTest {
     fun setUp() {
         db = database()
         twin = database()
-        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test")
+        engine = SyncEngine(db, api, tokens, FakePreferences(), clock, "test", balancesOf(db))
         repository = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
     }
 
@@ -133,6 +133,31 @@ class SyncWebBalancesTest {
         val pushes = server.pushedBodies.size
         run()
         assertEquals(pushes, server.pushedBodies.size)
+    }
+
+    @Test
+    fun `an add here and an add on the site that crossed both count in a hand-kept balance`() = runBlocking {
+        balances(db).seedManualAccount(
+            AccountBalanceEntity(bankName = bank, accountLast4 = "0009", balance = BigDecimal.ZERO, timestamp = opened, currency = "INR"),
+            BigDecimal("500.00"),
+        )
+        pairAndSync()
+        val held = server.row(server.syncIdOf("account_balances", latest(db, "0009").id)!!)!!
+        fun expense(amount: String, hash: String) = TransactionEntity(
+            amount = BigDecimal(amount), merchantName = "Corner Shop", category = "Groceries", transactionType = TransactionType.EXPENSE,
+            dateTime = LocalDateTime.of(2026, 12, 9, 14, 30), transactionHash = hash, bankName = bank, accountNumber = "0009", currency = "INR",
+        )
+        // The site's add and its balance, then this phone's own before it has seen them: its balance row is the newer.
+        val webTx = "3c0ffee0-1234-4abc-8def-0000000000b1"
+        server.webWrite("transactions", webTx, JsonObject(txType.encodeAny(expense("7.50", "web")) - "id"), clock.now - 1)
+        server.webWrite("account_balances", held.syncId, balanceRow(held.data!!, false, "balance" to "492.50"), clock.now - 1)
+        assertTrue(balances(db).insertTransactionWithBalance(expense("10.00", "here"), bank, "0009") > 0)
+        run()
+
+        assertEquals(0, BigDecimal("482.50").compareTo(latest(db, "0009").balance))
+        val onServer = server.row(held.syncId)!!.data!!.getValue("balance").jsonPrimitive.content
+        assertEquals("the site has it too", 0, BigDecimal("482.50").compareTo(BigDecimal(onServer)))
+        assertSettled(siteRows = emptyList(), newRows = listOf(webTx))
     }
 
     @Test
