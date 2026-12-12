@@ -139,6 +139,12 @@ fun WebSyncScreenContent(
     var confirmUnpair by remember { mutableStateOf(false) }
     // The pairing code stays as the fallback (and the only way to sites from before sign-in).
     var useCode by rememberSaveable { mutableStateOf(false) }
+    // The address "Change" was pressed on: it comes back filled in, to edit.
+    var changedFrom by rememberSaveable { mutableStateOf<String?>(null) }
+    val changeSite = {
+        changedFrom = site?.url
+        onChangeSite()
+    }
     val signedIn = status.signInMethod == SyncSignIn.PASSWORD || status.signInMethod == SyncSignIn.GOOGLE
     PennyWiseScaffold(
         revealAmountsAction = false, // shows no amounts
@@ -197,15 +203,18 @@ fun WebSyncScreenContent(
                             onPair = onPair,
                             onBack = {
                                 useCode = false
-                                if (site?.codeOnly == true) onChangeSite()
+                                if (site?.codeOnly == true) changeSite()
                             },
                         )
                     }
                     site == null -> item(key = FORM_KEY) {
                         SiteCard(
-                            initialUrl = status.serverUrl.orEmpty(),
+                            initialUrl = changedFrom ?: status.serverUrl.orEmpty(),
                             busy = form.busy,
-                            onContinue = onCheckSite,
+                            onContinue = {
+                                changedFrom = null
+                                onCheckSite(it)
+                            },
                             onUseCode = { useCode = true },
                         )
                     }
@@ -216,7 +225,7 @@ fun WebSyncScreenContent(
                             defaultDeviceName = status.deviceName ?: defaultDeviceName,
                             busy = form.busy,
                             wrongPassword = form.message == R.string.web_sync_error_wrong_password,
-                            onChangeSite = onChangeSite,
+                            onChangeSite = changeSite,
                             onSignIn = onSignIn,
                             onGoogle = onGoogle,
                             onUseCode = { useCode = true },

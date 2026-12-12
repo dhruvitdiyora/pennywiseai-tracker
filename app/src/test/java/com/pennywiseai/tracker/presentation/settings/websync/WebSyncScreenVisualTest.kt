@@ -131,6 +131,17 @@ class WebSyncScreenVisualTest {
     }
 
     @Test
+    fun changeBringsTheAddressBackToEdit() {
+        var shown by mutableStateOf<WebSyncSite?>(site)
+        var checked: String? = null
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), site = shown, onCheckSite = { checked = it }, onChangeSite = { shown = null }) }
+        composeTestRule.onNodeWithText("Change").performClick()
+        composeTestRule.onNodeWithText("Website address").assertTextContains("https://pennywise.example.test")
+        composeTestRule.onNodeWithText("Continue").performClick()
+        assertEquals("https://pennywise.example.test", checked)
+    }
+
+    @Test
     fun continueChecksTheSite() {
         var checked: String? = null
         setContent(darkTheme = false) { Screen(WebSyncStatus(), onCheckSite = { checked = it }) }
@@ -230,6 +241,7 @@ class WebSyncScreenVisualTest {
         site: WebSyncSite? = null,
         googleAvailable: Boolean = true,
         onCheckSite: (String) -> Unit = {},
+        onChangeSite: () -> Unit = {},
         onSignIn: (String, String, String) -> Unit = { _, _, _ -> },
         onGoogle: (String) -> Unit = {},
         onPair: (String, String, String) -> Unit = { _, _, _ -> },
@@ -243,7 +255,7 @@ class WebSyncScreenVisualTest {
         defaultDeviceName = "Test phone",
         onNavigateBack = {},
         onCheckSite = onCheckSite,
-        onChangeSite = {},
+        onChangeSite = onChangeSite,
         onSignIn = onSignIn,
         onGoogle = onGoogle,
         onPair = onPair,
