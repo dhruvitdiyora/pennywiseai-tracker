@@ -457,6 +457,10 @@ copies, and any change from the phone wins.
 4. Rows pulled in step 3 that the phone doesn't have came from an older import (or another phone). If this
    phone should be the truth, push a `delete` for each (with `changedAt` = now); otherwise insert them.
 
+A phone with **no transactions** (a new install) is the exception: its categories, profiles and settings are
+only the app's defaults, so before pushing it takes the account's version of every row it has under the same
+key, and the account's `preferences`. Pushing its own as "now" would undo what another phone changed.
+
 ## Edits made on the site
 
 A signed-in user can change some data on the site itself (routes under `/api/edits/`, signed in and with

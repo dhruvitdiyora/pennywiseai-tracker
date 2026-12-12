@@ -72,6 +72,9 @@ internal class FakeSyncServer {
         rows[syncId] = Row(tbl, syncId, data, changedAt, null, ++rev)
     }
 
+    /** Everything here was pushed by another phone. */
+    fun giveToOtherPhone() = rows.replaceAll { _, row -> row.copy(deviceId = OTHER_DEVICE) }
+
     /** A delete made on the site: a transaction's tombstone keeps its data, trashed as the phone trashes it. */
     fun webDelete(tbl: String, syncId: String, data: JsonObject, changedAt: Long) {
         rows[syncId] = Row(tbl, syncId, data, changedAt, null, ++rev, tombstone = true)
@@ -236,6 +239,7 @@ internal class FakeSyncServer {
     companion object {
         const val CODE = "K7QM4XRT"
         const val DEVICE = "aaaaaaaa-0000-4000-8000-000000000001"
+        const val OTHER_DEVICE = "aaaaaaaa-0000-4000-8000-000000000002"
         const val EMAIL = "owner@example.test"
         const val PASSWORD = "test-password-123"
         const val GOOGLE_TOKEN = "made.up.google-id-token"

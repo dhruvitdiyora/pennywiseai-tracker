@@ -357,6 +357,30 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a new install takes the account's categories, profiles and settings, not its own defaults`() = runBlocking {
+        // What another phone holds: a default category and profile renamed, and its currency.
+        val category = db.categoryDao().getAllCategories().first().first()
+        val theirs = SyncRowTypes.of("categories")!!.encodeAny(category.copy(name = "Renamed elsewhere", color = "#123456"))
+        server.webWrite("categories", SyncIds.seed("categories", "${category.id}"), theirs, clock.now - 60_000)
+        val profile = db.profileDao().getAllProfiles().first { it.id == 1L }
+        server.webWrite(
+            "profiles", SyncIds.seed("profiles", "1"),
+            SyncRowTypes.of("profiles")!!.encodeAny(profile.copy(name = "Renamed profile")), clock.now - 60_000,
+        )
+        // As another phone's rows, not the site's.
+        server.giveToOtherPhone()
+        server.webWrite("preferences", SyncIds.PREFERENCES_ID, FakePreferences().apply { baseCurrency = "JOD" }.current(), clock.now - 60_000)
+        pair()
+        run()
+
+        assertEquals("Renamed elsewhere", db.categoryDao().getAllCategories().first().single { it.id == category.id }.name)
+        assertEquals("Renamed profile", db.profileDao().getAllProfiles().single { it.id == 1L }.name)
+        assertEquals("JOD", prefs.baseCurrency)
+        assertEquals("Renamed elsewhere", server.row(SyncIds.seed("categories", "${category.id}"))!!.data!!["name"]!!.jsonPrimitive.content)
+        assertEquals("Renamed profile", server.row(SyncIds.seed("profiles", "1"))!!.data!!["name"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun `settings go up as the one preferences row and come down from another phone`() = runBlocking {
         pair()
         run()
@@ -418,7 +442,10 @@ internal class FakePreferences : SyncPreferences {
             "app" to JsonObject(mapOf("ignored_accounts" to FakeSyncServer.strings())),
         ),
     )
-    override suspend fun apply(data: JsonObject) { applied++ }
+    override suspend fun apply(data: JsonObject) {
+        applied++
+        data["settings"]?.jsonObject?.get("strings")?.jsonObject?.get("base_currency")?.let { baseCurrency = it.jsonPrimitive.content }
+    }
 }
 
 internal class FakeClock : SyncClock {

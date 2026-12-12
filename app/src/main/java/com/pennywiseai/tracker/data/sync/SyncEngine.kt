@@ -525,14 +525,18 @@ internal class SyncEngine(
         // 1. What the server holds: rows this phone has (same local key) are matched; the rest
         //    are written here, except an imported backup's rows this phone has since deleted.
         var since = 0L
+        var accountSettings: JsonObject? = null
         do {
             val page = api.pull(url, token, since, PULL_PAGE, includeOwn = true)
+            page.changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data?.let { accountSettings = it }
             val rest = database.withWriteTransaction { match(page.changes, phoneIsEmpty, seedDeletes) }
             failed += applyPage(rest, null)
             since = page.nextSince
         } while (page.hasMore)
         retryFailed(failed)
         settleMoneyBack()
+        // A new install's settings are the app's defaults: it takes the account's.
+        if (phoneIsEmpty) accountSettings?.let { preferences.apply(it) }
 
         // 2. Every other row here gets its seed id, so a server seeded from a backup meets it.
         database.withWriteTransaction {
@@ -587,6 +591,10 @@ internal class SyncEngine(
      * bound and also written here, so edits made there before this phone paired aren't lost to
      * the push that follows; a delete made there moves the row to the trash. The phone's own
      * row wins only when it changed later (its `updatedAt`).
+     *
+     * An empty phone (a new install) has only what the app itself puts there, such as the default
+     * categories and profiles: it takes the account's version of those, whoever wrote it. Pushing
+     * its own would undo what another phone renamed or recoloured.
      */
     private suspend fun match(
         changes: List<PulledChange>,
@@ -609,7 +617,7 @@ internal class SyncEngine(
                 when {
                     key != null && key in existing && dao.syncIdOf(tbl, key) == null -> {
                         dao.bind(SyncIdEntity(tbl, key, c.syncId.lowercase()))
-                        if (c.fromSite && !changedLater(existing.getValue(key), c.changedAt)) rest += c
+                        if (phoneIsEmpty || (c.fromSite && !changedLater(existing.getValue(key), c.changedAt))) rest += c
                     }
                     c.op == "delete" -> Unit
                     key != null && key !in existing && c.deviceId == null && c.changedAt == 0L && !phoneIsEmpty ->
