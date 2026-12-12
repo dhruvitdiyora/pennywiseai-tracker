@@ -24,6 +24,7 @@ otherwise. Every answer has `Cache-Control: no-store`.
 13. [Limits](#limits)
 14. [Errors](#errors)
 15. [Worked example](#worked-example)
+16. [Checking against a real site](#checking-against-a-real-site)
 
 ## Model
 
@@ -636,3 +637,18 @@ at 10:45. Q pushes first:
 (status shows `"conflicts": 1`), the server keeps "Eating out", and P's next pull (`since=4`) brings it.
 Had P's change been later (say 10:50), it would have won, and Q's "Eating out" — written after P's last
 pull — would have been the one logged.
+
+## Checking against a real site
+
+The app's sync tests use a fake server. `LiveSiteSyncTest` (beside them) runs the same phone code over real HTTP
+against this site, and is skipped unless it's given one. `scripts/live-site.mjs` starts the standalone production
+build on a free localhost port with an empty temporary database, random secrets and a made-up first account, runs
+a command with the address and account in its environment, then stops the site and deletes the data. From
+`pennywise-web-app/` (`--build` makes the production build first; leave it out to reuse the last one):
+
+```sh
+node scripts/live-site.mjs --build "cd .. && ./gradlew :app:testStandardDebugUnitTest --tests *LiveSiteSyncTest --rerun"
+```
+
+On Windows write `.\gradlew.bat` for `./gradlew`. Production takes only a Postgres address, so the script serves
+PGlite on one; the database engine is therefore not the deployed Postgres.
