@@ -625,7 +625,7 @@ class AccountBalanceRepositoryAccountTypeTest {
 
     @Test
     fun `fix 3 - the account takes the currency its SMS are in, not a fallback`() = runBlocking {
-        // A bank no parser knows: getBankBaseCurrency would fall back to INR.
+        // A bank no parser knows: there is no market currency to fall back to.
         cardTransactions += cardTxn(1, daysAgo = 1, TransactionType.EXPENSE, "40.00", currency = "AED", bankName = "Unknown Test Bank")
 
         repository.ensureCreditCardAccount("Unknown Test Bank", "4321", cardCreatedAt)

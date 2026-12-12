@@ -480,6 +480,8 @@ class TransactionDetailViewModel @Inject constructor(
      * changes; [keepBudgetPicks] leaves the budget picks alone while an edit is open.
      */
     private suspend fun refreshDerivedState(it: TransactionEntity, keepBudgetPicks: Boolean) {
+        // First: the "≈" line converts into the account's currency.
+        loadAccountProfileId(it)
         determinePrimaryCurrency(it)
         calculateConvertedAmount(it)
         loadReceiptUri(it)
@@ -492,7 +494,6 @@ class TransactionDetailViewModel @Inject constructor(
             _budgetImpactType.value = it.budgetImpactType
             _budgetCategory.value = it.budgetCategory
         }
-        loadAccountProfileId(it)
         _balanceDiscrepancy.value = runCatching { detectBalanceDiscrepancy.execute(it) }.getOrNull()
     }
 
@@ -584,12 +585,7 @@ class TransactionDetailViewModel @Inject constructor(
         val primaryCurrency = if (isUnified) {
             userPreferencesRepository.displayCurrency.first()
         } else {
-            val bankName = transaction.bankName
-            if (!bankName.isNullOrEmpty()) {
-                com.pennywiseai.tracker.utils.CurrencyFormatter.getBankBaseCurrency(bankName)
-            } else {
-                transaction.currency.takeIf { it.isNotEmpty() } ?: "INR"
-            }
+            ownCurrencyOf(transaction, _accountCurrency.value)
         }
         _primaryCurrency.value = primaryCurrency
     }
@@ -1983,6 +1979,18 @@ internal fun mergeEditOntoFresh(start: TransactionEntity, edited: TransactionEnt
         currency = pick(start.currency, edited.currency, fresh.currency),
     )
 }
+
+/**
+ * The currency [transaction]'s account is kept in, which the "≈" line converts a foreign spend
+ * into: [accountCurrency] when the account is known, else the spend's own when one of the bank's
+ * markets uses it (a JOD bill at Arab Bank is Jordan's, not foreign), else the bank's.
+ */
+internal fun ownCurrencyOf(transaction: TransactionEntity, accountCurrency: String?): String =
+    accountCurrency ?: CurrencyFormatter.resolveAccountCurrency(
+        sourceType = null,
+        storedCurrency = transaction.currency.ifEmpty { "INR" },
+        bankName = transaction.bankName?.ifEmpty { null }
+    )
 
 /** [updated] turned [original] into a standalone transfer that moves no account. */
 internal fun transferWithoutLegs(original: TransactionEntity, updated: TransactionEntity): Boolean =
