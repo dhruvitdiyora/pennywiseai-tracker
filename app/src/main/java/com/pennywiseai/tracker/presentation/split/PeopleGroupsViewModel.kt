@@ -6,16 +6,15 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.repository.LoanRepository
 import com.pennywiseai.tracker.data.repository.PeopleGroup
 import com.pennywiseai.tracker.data.repository.PeopleGroupRepository
+import com.pennywiseai.tracker.utils.Money
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -27,7 +26,12 @@ data class MemberBalance(
     val name: String,
     val owesYou: Map<String, BigDecimal>,
     val youOwe: Map<String, BigDecimal>,
-)
+) {
+    /** Both directions as signed money: what they owe you, then what you owe (negative). */
+    val lines: List<Money>
+        get() = owesYou.map { (currency, amount) -> Money(amount, currency) } +
+            youOwe.map { (currency, amount) -> Money(amount.negate(), currency) }
+}
 
 /** A group's bill: what others owe you for it ([lent]), or what you owe. */
 data class GroupBill(val transaction: TransactionEntity, val amount: BigDecimal, val lent: Boolean)
@@ -40,8 +44,8 @@ class PeopleGroupsViewModel @Inject constructor(
     private val repository: PeopleGroupRepository,
     private val loans: LoanRepository,
 ) : ViewModel() {
-    /** Null until loaded. */
-    val groups: StateFlow<List<PeopleGroup>?> = repository.groups
+    /** Every group with what's open with it; null until loaded. */
+    val groups: StateFlow<List<SplitGroupSummary>?> = splitGroupSummaries(repository, loans)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val knownNames: StateFlow<List<String>> = repository.knownNames
@@ -57,7 +61,7 @@ class PeopleGroupsViewModel @Inject constructor(
         .flatMapLatest { group ->
             if (group == null) return@flatMapLatest flowOf(null)
             combine(
-                balances(group),
+                loans.memberBalances(group),
                 repository.observeShares(group.id),
                 repository.observeBorrowed(group.id),
             ) { balances, shares, borrowed ->
@@ -70,16 +74,6 @@ class PeopleGroupsViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    private fun balances(group: PeopleGroup): Flow<List<MemberBalance>> {
-        if (group.members.isEmpty()) return flowOf(emptyList())
-        val each = group.members.map { person ->
-            loans.observePersonSummary(person.id, person.name).map { s ->
-                MemberBalance(person.id, person.name, s.lentByCurrency, s.borrowedByCurrency)
-            }
-        }
-        return combine(each) { it.toList() }
-    }
 
     fun save(id: Long?, name: String, members: List<String>, onSaved: () -> Unit) {
         viewModelScope.launch {

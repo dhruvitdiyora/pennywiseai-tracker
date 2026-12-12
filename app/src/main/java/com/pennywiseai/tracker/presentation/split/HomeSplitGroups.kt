@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,16 +35,18 @@ import com.pennywiseai.tracker.data.repository.PeopleGroupRepository
 import com.pennywiseai.tracker.presentation.loans.LoanAvatarFace
 import com.pennywiseai.tracker.presentation.loans.LoanAvatarStack
 import com.pennywiseai.tracker.presentation.loans.contactStyle
+import com.pennywiseai.tracker.presentation.loans.isOwedToYou
+import com.pennywiseai.tracker.presentation.loans.loanBalanceColor
 import com.pennywiseai.tracker.ui.components.AmountText
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.debt
-import com.pennywiseai.tracker.ui.theme.income
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -72,29 +75,32 @@ fun groupNet(balances: List<MemberBalance>): Map<String, BigDecimal> {
 }
 
 /** The Home "Split groups" card's data: every people group with its open balances. */
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeSplitGroupsViewModel @Inject constructor(
     groups: PeopleGroupRepository,
-    private val loans: LoanRepository,
+    loans: LoanRepository,
 ) : ViewModel() {
-    val summaries: StateFlow<List<SplitGroupSummary>> = groups.groups.flatMapLatest { all ->
-        if (all.isEmpty()) return@flatMapLatest flowOf(emptyList())
-        combine(all.map { group -> balances(group).map { SplitGroupSummary(group, groupNet(it)) } }) { it.toList() }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val summaries: StateFlow<List<SplitGroupSummary>> = splitGroupSummaries(groups, loans)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+}
 
-    private fun balances(group: PeopleGroup) =
-        if (group.members.isEmpty()) {
-            flowOf(emptyList())
-        } else {
-            combine(
-                group.members.map { person ->
-                    loans.observePersonSummary(person.id, person.name).map { s ->
-                        MemberBalance(person.id, person.name, s.lentByCurrency, s.borrowedByCurrency)
-                    }
-                },
-            ) { it.toList() }
+/** Every people group with its open balances, for Home's card and the groups list. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun splitGroupSummaries(groups: PeopleGroupRepository, loans: LoanRepository): Flow<List<SplitGroupSummary>> =
+    groups.groups.flatMapLatest { all ->
+        if (all.isEmpty()) return@flatMapLatest flowOf(emptyList())
+        combine(all.map { group -> loans.memberBalances(group).map { SplitGroupSummary(group, groupNet(it)) } }) { it.toList() }
+    }
+
+/** What's open between you and each of [group]'s members. */
+internal fun LoanRepository.memberBalances(group: PeopleGroup): Flow<List<MemberBalance>> {
+    if (group.members.isEmpty()) return flowOf(emptyList())
+    val each = group.members.map { person ->
+        observePersonSummary(person.id, person.name).map { s ->
+            MemberBalance(person.id, person.name, s.lentByCurrency, s.borrowedByCurrency)
         }
+    }
+    return combine(each) { it.toList() }
 }
 
 /**
@@ -149,46 +155,58 @@ private fun SplitGroupRow(summary: SplitGroupSummary, onClick: () -> Unit) {
             .padding(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    ) { SplitGroupContent(summary) }
+}
+
+/** A group's name, members and what's open with them: Home's card and the groups list draw the same row. */
+@Composable
+internal fun RowScope.SplitGroupContent(summary: SplitGroupSummary) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(
+            summary.group.name,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            MemberStack(summary.group.members)
             Text(
-                summary.group.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                pluralStringResource(R.plurals.people_group_member_count, summary.group.members.size, summary.group.members.size),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                MemberStack(summary.group.members)
-                Text(
-                    pluralStringResource(R.plurals.people_group_member_count, summary.group.members.size, summary.group.members.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            }
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            if (summary.net.isEmpty()) {
-                Text(
-                    stringResource(R.string.people_group_settled),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            // One line per currency, never added across currencies.
-            summary.net.forEach { (currency, amount) ->
-                val owed = amount.signum() > 0
-                val formatted = CurrencyFormatter.formatCurrency(amount.abs(), currency)
-                AmountText(
-                    text = stringResource(if (owed) R.string.people_group_owes_you else R.string.people_group_you_owe, formatted),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (owed) MaterialTheme.colorScheme.income else MaterialTheme.colorScheme.debt,
-                    textAlign = TextAlign.End,
-                )
-            }
+    }
+    OpenBalances(summary.net.map { (currency, amount) -> Money(amount, currency) })
+}
+
+/**
+ * [balances] at the end of a row: "Owes you" (positive) in the income colour, "You owe" in
+ * the debt colour, one line per balance and never added across currencies; else "Settled up".
+ */
+@Composable
+internal fun OpenBalances(balances: List<Money>) {
+    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        if (balances.isEmpty()) {
+            Text(
+                stringResource(R.string.people_group_settled),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        balances.forEach { money ->
+            val formatted = CurrencyFormatter.formatCurrency(money.amount.abs(), money.currency)
+            AmountText(
+                text = stringResource(if (money.isOwedToYou) R.string.people_group_owes_you else R.string.people_group_you_owe, formatted),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = loanBalanceColor(money),
+                textAlign = TextAlign.End,
+            )
         }
     }
 }

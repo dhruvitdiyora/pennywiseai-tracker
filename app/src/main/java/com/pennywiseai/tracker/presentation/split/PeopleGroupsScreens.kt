@@ -31,15 +31,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.repository.PeopleGroup
+import com.pennywiseai.tracker.presentation.loans.LoanPersonAvatar
+import com.pennywiseai.tracker.presentation.loans.contactStyle
+import com.pennywiseai.tracker.presentation.loans.loanDirectionColor
 import com.pennywiseai.tracker.presentation.people.PeopleExtendedFab
 import com.pennywiseai.tracker.presentation.people.PeopleTonalActionButton
 import com.pennywiseai.tracker.presentation.people.TonalTextField
+import com.pennywiseai.tracker.ui.components.AmountText
+import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
@@ -51,7 +57,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.theme.Dimensions
-import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import dev.chrisbanes.haze.HazeState
@@ -93,23 +98,36 @@ fun PeopleGroupsScreen(
                 )
             }
         } else {
-            LazyColumn(
-                Modifier.fillMaxSize().hazeSource(hazeState).background(MaterialTheme.colorScheme.background),
-                contentPadding = listPadding(padding),
-                verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
-            ) {
-                itemsIndexed(all, key = { _, g -> g.id }) { i, group ->
-                    GroupedRow(position = ListItemPosition.from(i, all.size), onClick = { onOpenGroup(group.id) }) {
-                        RowLabels(
-                            title = group.name,
-                            subtitle = pluralStringResource(R.plurals.people_group_member_count, group.members.size, group.members.size),
-                        )
-                    }
-                }
-            }
+            PeopleGroupsList(
+                all,
+                onOpenGroup,
+                Modifier.hazeSource(hazeState),
+                listPadding(padding),
+            )
         }
     }
     if (creating) PeopleGroupEditor(null, viewModel, onClose = { creating = false }, onDeleted = {})
+}
+
+/** The groups as rows, each like its row on Home's "Split groups" card. */
+@Composable
+internal fun PeopleGroupsList(
+    groups: List<SplitGroupSummary>,
+    onOpenGroup: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(Dimensions.Padding.content),
+) {
+    LazyColumn(
+        modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+    ) {
+        itemsIndexed(groups, key = { _, g -> g.group.id }) { i, summary ->
+            GroupedRow(position = ListItemPosition.from(i, groups.size), onClick = { onOpenGroup(summary.group.id) }) {
+                SplitGroupContent(summary)
+            }
+        }
+    }
 }
 
 /** One group: what's open with each member per currency, and the bills split with it. */
@@ -125,7 +143,6 @@ fun PeopleGroupDetailScreen(
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
     val hazeState = remember { HazeState() }
-    val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     val d = detail
     PennyWiseScaffold(
         containerColor = Color.Transparent,
@@ -141,42 +158,59 @@ fun PeopleGroupDetailScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().hazeSource(hazeState).background(MaterialTheme.colorScheme.background),
-            contentPadding = listPadding(padding),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
-        ) {
-            if (d == null) return@LazyColumn
-            item(key = "balances") {
-                Section(stringResource(R.string.people_group_balances), stringResource(R.string.people_group_balances_note))
-            }
-            itemsIndexed(d.balances, key = { _, b -> "p${b.personId}" }) { i, b ->
-                GroupedRow(position = ListItemPosition.from(i, d.balances.size), onClick = { onOpenPerson(b.personId) }) {
-                    val owesYou = b.owesYou.map { (c, a) -> stringResource(R.string.people_group_owes_you, CurrencyFormatter.formatCurrency(a, c)) }
-                    val youOwe = b.youOwe.map { (c, a) -> stringResource(R.string.people_group_you_owe, CurrencyFormatter.formatCurrency(a, c)) }
-                    val lines = (owesYou + youOwe).ifEmpty { listOf(stringResource(R.string.people_group_settled)) }
-                    RowLabels(title = b.name, subtitle = lines.joinToString("\n"))
-                }
-            }
-            item(key = "bills") {
-                Section(
-                    stringResource(R.string.people_group_bills),
-                    if (d.bills.isEmpty()) stringResource(R.string.people_group_no_bills) else null,
-                )
-            }
-            itemsIndexed(d.bills, key = { _, b -> "b${b.transaction.id}" }) { i, bill ->
-                GroupedRow(position = ListItemPosition.from(i, d.bills.size), onClick = { onOpenTransaction(bill.transaction.id) }) {
-                    val amount = CurrencyFormatter.formatCurrency(bill.amount, bill.transaction.currency)
-                    RowLabels(title = bill.transaction.merchantName, subtitle = bill.transaction.dateTime.format(dates))
-                    Text(
-                        stringResource(if (bill.lent) R.string.people_group_share_lent else R.string.people_group_share_borrowed, amount),
-                        style = PennyWiseText.amountRow,
-                    )
-                }
-            }
+        Box(Modifier.fillMaxSize().hazeSource(hazeState).background(MaterialTheme.colorScheme.background)) {
+            if (d != null) PeopleGroupDetailList(d, onOpenPerson, onOpenTransaction, contentPadding = listPadding(padding))
         }
     }
     if (editing && d != null) PeopleGroupEditor(d.group, viewModel, onClose = { editing = false }, onDeleted = onNavigateBack)
+}
+
+/** [detail]'s members with what's open with each, then the group's bills. */
+@Composable
+internal fun PeopleGroupDetailList(
+    detail: PeopleGroupDetail,
+    onOpenPerson: (Long) -> Unit,
+    onOpenTransaction: (Long) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(Dimensions.Padding.content),
+) {
+    val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    val contacts = remember(detail.group) { detail.group.members.associate { it.id to it.contactStyle() } }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
+    ) {
+        item(key = "balances") {
+            Section(stringResource(R.string.people_group_balances), stringResource(R.string.people_group_balances_note))
+        }
+        itemsIndexed(detail.balances, key = { _, b -> "p${b.personId}" }) { i, b ->
+            GroupedRow(position = ListItemPosition.from(i, detail.balances.size), onClick = { onOpenPerson(b.personId) }) {
+                LoanPersonAvatar(name = b.name, contact = contacts[b.personId])
+                RowLabels(title = b.name)
+                OpenBalances(b.lines)
+            }
+        }
+        item(key = "bills") {
+            Section(
+                stringResource(R.string.people_group_bills),
+                if (detail.bills.isEmpty()) stringResource(R.string.people_group_no_bills) else null,
+            )
+        }
+        itemsIndexed(detail.bills, key = { _, b -> "b${b.transaction.id}" }) { i, bill ->
+            GroupedRow(position = ListItemPosition.from(i, detail.bills.size), onClick = { onOpenTransaction(bill.transaction.id) }) {
+                val amount = CurrencyFormatter.formatCurrency(bill.amount, bill.transaction.currency)
+                BrandIcon(merchantName = bill.transaction.merchantName, category = bill.transaction.category, size = Dimensions.Icon.list)
+                RowLabels(title = bill.transaction.merchantName, subtitle = bill.transaction.dateTime.format(dates))
+                AmountText(
+                    stringResource(if (bill.lent) R.string.people_group_share_lent else R.string.people_group_share_borrowed, amount),
+                    // The balances' size: a longer one took the merchant's room.
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = loanDirectionColor(if (bill.lent) LoanDirection.LENT else LoanDirection.BORROWED),
+                )
+            }
+        }
+    }
 }
 
 private fun listPadding(padding: PaddingValues) = PaddingValues(
@@ -196,7 +230,7 @@ private fun Section(title: String, note: String?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PeopleGroupEditor(group: PeopleGroup?, viewModel: PeopleGroupsViewModel, onClose: () -> Unit, onDeleted: () -> Unit) {
+internal fun PeopleGroupEditor(group: PeopleGroup?, viewModel: PeopleGroupsViewModel, onClose: () -> Unit, onDeleted: () -> Unit) {
     val known by viewModel.knownNames.collectAsStateWithLifecycle()
     var name by rememberSaveable { mutableStateOf(group?.name.orEmpty()) }
     var members by rememberSaveable { mutableStateOf(ArrayList(group?.members.orEmpty().map { it.name })) }
