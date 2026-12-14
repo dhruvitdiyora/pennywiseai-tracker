@@ -3,23 +3,25 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { addVisible } from "./add-visible";
 import { AppMark } from "./AppMark";
 import { Icon, type IconName } from "./icons";
 import { DOCK, RAIL, isCurrent } from "./nav-items";
 
 /**
- * The phone's "+" above the dock. As in the app (FabStackVisibility.kt) it shows only where nothing
- * lies under it, at the end of the page or on a page too short to scroll, so it never covers a
- * row's amount; the tops of Home and Transactions have their own. It is always there for a keyboard
- * or a screen reader, and shows when focused.
+ * The phone's "+" above the dock. As in the app it shows at the top, on scroll up and at the end,
+ * and hides only while scrolling down ([addVisible]). It is always there for a keyboard or a
+ * screen reader, and shows when focused.
  */
 function AddButton() {
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     let frame = 0;
+    let at = { from: scrollY, shown: true };
     const set = () => {
       frame = 0;
-      if (ref.current) ref.current.dataset.show = String(scrollY + innerHeight >= document.documentElement.scrollHeight - 12);
+      at = addVisible(scrollY, document.documentElement.scrollHeight - innerHeight, at.from, at.shown);
+      if (ref.current) ref.current.dataset.show = String(at.shown);
     };
     const later = () => { frame ||= requestAnimationFrame(set); };
     set();

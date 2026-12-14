@@ -40,9 +40,9 @@ backup was made.
 ## Getting around
 
 - On a phone a floating dock has the four tabs: Home, Transactions, Accounts, Analytics (`nav-items.ts`). The other
-  pages have a way back in their bar instead, as in the app. "+" floats above the dock only where nothing is under
-  it, at the end of the page; Home's shortcuts and the bars of Home and Transactions have it too, and it shows
-  whenever the keyboard reaches it.
+  pages have a way back in their bar instead, as in the app. "+" floats above the dock at the top of a page, after
+  any scroll up and at the end; it hides only while scrolling down (`add-visible.ts`, the app's own rule). Home's
+  shortcuts and the bars of Home and Transactions have it too, and it shows whenever the keyboard reaches it.
 - People opens from Home. Importing a backup, phones, sign-in methods, users and signing out are in Settings.
 - From 1024px a rail down the left has the same places, and pages use two columns.
 - A page has one header (`PageHeader`): its big title shrinks into the bar as the page scrolls. Home has the
