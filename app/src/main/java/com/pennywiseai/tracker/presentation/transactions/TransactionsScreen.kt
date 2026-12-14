@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Deselect
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SelectAll
@@ -53,7 +54,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,9 +74,12 @@ import com.pennywiseai.tracker.presentation.common.chipLabel
 import com.pennywiseai.tracker.presentation.common.label
 import com.pennywiseai.tracker.ui.components.*
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.HideNavBar
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseDropdownMenu
+import com.pennywiseai.tracker.ui.components.SelectionAction
+import com.pennywiseai.tracker.ui.components.SelectionActionBar
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
@@ -502,7 +506,9 @@ fun TransactionsScreen(
     // When the app bottom nav is overlaid on this screen (#635), it sits over an
     // 80.dp strip the Scaffold inset here doesn't know about, so the list + FAB
     // stack need matching bottom clearance (whether or not a back arrow shows).
-    val bottomBarClearance = if (reserveBottomBarSpace) Dimensions.Component.bottomBarHeight else 0.dp
+    // While selecting, the nav bar steps aside for the selection bar, which the Scaffold knows.
+    val bottomBarClearance = if (reserveBottomBarSpace && !selectionMode) Dimensions.Component.bottomBarHeight else 0.dp
+    if (selectionMode) HideNavBar()
 
     // As a tab under the floating nav bar, Add docks beside the bar and Export
     // moves to the top bar instead of a FAB stack.
@@ -533,8 +539,8 @@ fun TransactionsScreen(
         topBar = {
             if (selectionMode) {
                 // Contextual top bar for bulk-edit (#369), Cashiro-style: back on the
-                // left, select-all and delete as round tonal buttons on the right.
-                // The other bulk actions live behind the floating "Edit" pill.
+                // left, select all (or none) on the right. What to do with the picked rows
+                // is in the bar at the bottom.
                 CustomTitleTopAppBar(
                     scrollBehaviorSmall = scrollBehavior,
                     scrollBehaviorLarge = scrollBehavior,
@@ -552,29 +558,19 @@ fun TransactionsScreen(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                             modifier = Modifier.padding(end = Dimensions.Padding.content)
                         ) {
+                            val allPicked = uiState.transactions.all { it.id in selectedIds }
                             IconButton(
-                                onClick = { viewModel.selectAllVisible() },
+                                onClick = { if (allPicked) viewModel.clearSelection() else viewModel.selectAllVisible() },
                                 colors = IconButtonDefaults.iconButtonColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                     contentColor = MaterialTheme.colorScheme.onBackground,
                                 ),
                             ) {
                                 Icon(
-                                    Icons.Rounded.SelectAll,
-                                    contentDescription = stringResource(R.string.txn_list_select_all),
-                                    modifier = Modifier.size(Dimensions.Icon.inline)
-                                )
-                            }
-                            IconButton(
-                                onClick = { viewModel.bulkDelete() },
-                                colors = IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = MaterialTheme.colorScheme.error,
-                                ),
-                            ) {
-                                Icon(
-                                    Iconax.Trash,
-                                    contentDescription = stringResource(R.string.txn_list_delete_selected),
+                                    if (allPicked) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
+                                    contentDescription = stringResource(
+                                        if (allPicked) R.string.txn_list_unselect_all else R.string.txn_list_select_all
+                                    ),
                                     modifier = Modifier.size(Dimensions.Icon.inline)
                                 )
                             }
@@ -611,60 +607,42 @@ fun TransactionsScreen(
                 )
             }
         },
-        floatingActionButton = {
-            if (selectionMode) {
-                // Cashiro's "Edit - N" pill. It opens the bulk actions PennyWise
-                // already has: category, add to group, mark as transfer.
-                var editMenuOpen by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.padding(bottom = bottomBarClearance)) {
-                    ExtendedFloatingActionButton(
-                        onClick = { editMenuOpen = true },
-                        containerColor = pennyWiseFabContainerColor,
-                        contentColor = pennyWiseFabContentColor,
-                        icon = { Icon(Iconax.Edit2, contentDescription = null) },
-                        text = {
-                            Text(
-                                text = stringResource(R.string.txn_list_edit_selected, selectedIds.size),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        },
-                    )
-                    PennyWiseDropdownMenu(
-                        expanded = editMenuOpen,
-                        onDismissRequest = { editMenuOpen = false },
-                    ) {
-                        // Multi-field batch edit: category, date, time, note, tags.
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.batch_edit_menu)) },
-                            leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
-                            onClick = { editMenuOpen = false; showBatchEditSheet = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.txn_list_change_category)) },
-                            leadingIcon = { Icon(Iconax.Category2, contentDescription = null) },
-                            onClick = { editMenuOpen = false; showBulkCategorySheet = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.txn_list_add_to_group)) },
-                            leadingIcon = { Icon(Iconax.Folder2, contentDescription = null) },
-                            onClick = { editMenuOpen = false; showBulkGroupSheet = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.bulk_split_title)) },
-                            leadingIcon = { Icon(Iconax.Profile2User, contentDescription = null) },
-                            onClick = { editMenuOpen = false; showBulkSplitSheet = true },
-                        )
-                        // Link exactly two selected rows as a transfer (#614).
-                        if (selectedIds.size == 2) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.txn_list_mark_as_transfer)) },
-                                leadingIcon = { Icon(Iconax.Transfer, contentDescription = null) },
-                                onClick = { editMenuOpen = false; viewModel.bulkMarkAsTransfer() },
-                            )
+        bottomBar = {
+            SelectionActionBar(
+                visible = selectionMode,
+                hazeState = hazeState,
+                actions = listOf(
+                    SelectionAction(Iconax.Category2, stringResource(R.string.txn_detail_label_category)) { showBulkCategorySheet = true },
+                    SelectionAction(Iconax.Folder2, stringResource(R.string.group_detail_title_fallback)) { showBulkGroupSheet = true },
+                    SelectionAction(Iconax.Profile2User, stringResource(R.string.add_split_title)) { showBulkSplitSheet = true },
+                    SelectionAction(Iconax.Trash, stringResource(R.string.txn_detail_action_delete), destructive = true) { viewModel.bulkDelete() },
+                ),
+            ) { close ->
+                // Multi-field batch edit: category, date, time, note, tags.
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.batch_edit_menu)) },
+                    leadingIcon = { Icon(Iconax.Edit2, contentDescription = null) },
+                    onClick = { close(); showBatchEditSheet = true },
+                )
+                // Link exactly two selected rows as a transfer (#614).
+                val twoPicked = selectedIds.size == 2
+                DropdownMenuItem(
+                    enabled = twoPicked,
+                    text = {
+                        Column {
+                            Text(stringResource(R.string.txn_list_mark_as_transfer))
+                            if (!twoPicked) {
+                                Text(stringResource(R.string.txn_list_transfer_pick_two), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
-                    }
-                }
-            } else
+                    },
+                    leadingIcon = { Icon(Iconax.Transfer, contentDescription = null) },
+                    onClick = { close(); viewModel.bulkMarkAsTransfer() },
+                )
+            }
+        },
+        floatingActionButton = {
+            if (!selectionMode) {
                 AnimatedVisibility(
                     visible = showFabStack,
                     enter = fadeIn() + scaleIn(),
@@ -705,6 +683,7 @@ fun TransactionsScreen(
                         }
                     }
                 }
+            }
         }
     ) { paddingValues ->
         val today = rememberToday()
@@ -725,47 +704,54 @@ fun TransactionsScreen(
                 .hazeSource(hazeState)
                 .padding(top = paddingValues.calculateTopPadding())
         ) {
-            UnifiedTransactionFilterHeader(
-                searchQuery = searchQuery,
-                selectedPeriod = selectedPeriod,
-                customDateRangeSelected = customDateRange != null,
-                customRangeLabel = customRangeLabel,
-                budgetCycleStartDay = budgetCycleStartDay,
-                // The period has its own inline chips, so "More Filters" counts
-                // everything else the unified sheet can narrow by, the drill-down's
-                // second tag included.
-                moreFilterCount = committedFilterDraft.activeFilterCount -
-                    (if (periodFilterActive) 1 else 0) +
-                    (if (alsoTagFilter != null) 1 else 0),
-                hasAnyActiveFilter = hasAnyActiveFilter,
-                showSortMenu = showSortMenu,
-                collapsed = collapseTransactionHeader,
-                sortOption = sortOption,
-                onSearchQueryChange = viewModel::updateSearchQuery,
-                onSortClick = { showSortMenu = true },
-                onSortDismiss = { showSortMenu = false },
-                onSortSelected = { option ->
-                    viewModel.setSortOption(option)
-                    showSortMenu = false
-                },
-                onPeriodSelected = { period ->
-                    if (period == TimePeriod.CUSTOM) {
-                        // Keep the current period until the user confirms dates.
-                        showCustomRangePicker = true
-                    } else {
-                        viewModel.selectPeriod(period)
-                        // Drop a leftover custom range so it no longer counts as an
-                        // active filter once a preset period is chosen again.
-                        if (customDateRange != null) viewModel.clearCustomDateRange()
-                    }
-                },
-                onFiltersClick = { showFiltersSheet = true },
-                onResetFilters = viewModel::resetFilters,
-                focusRequester = searchFocusRequester,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.sm)
-            )
+            // Folded away while selecting, so there are more rows to pick from; the filters stay.
+            AnimatedVisibility(
+                visible = !selectionMode,
+                enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
+            ) {
+                UnifiedTransactionFilterHeader(
+                    searchQuery = searchQuery,
+                    selectedPeriod = selectedPeriod,
+                    customDateRangeSelected = customDateRange != null,
+                    customRangeLabel = customRangeLabel,
+                    budgetCycleStartDay = budgetCycleStartDay,
+                    // The period has its own inline chips, so "More Filters" counts
+                    // everything else the unified sheet can narrow by, the drill-down's
+                    // second tag included.
+                    moreFilterCount = committedFilterDraft.activeFilterCount -
+                        (if (periodFilterActive) 1 else 0) +
+                        (if (alsoTagFilter != null) 1 else 0),
+                    hasAnyActiveFilter = hasAnyActiveFilter,
+                    showSortMenu = showSortMenu,
+                    collapsed = collapseTransactionHeader,
+                    sortOption = sortOption,
+                    onSearchQueryChange = viewModel::updateSearchQuery,
+                    onSortClick = { showSortMenu = true },
+                    onSortDismiss = { showSortMenu = false },
+                    onSortSelected = { option ->
+                        viewModel.setSortOption(option)
+                        showSortMenu = false
+                    },
+                    onPeriodSelected = { period ->
+                        if (period == TimePeriod.CUSTOM) {
+                            // Keep the current period until the user confirms dates.
+                            showCustomRangePicker = true
+                        } else {
+                            viewModel.selectPeriod(period)
+                            // Drop a leftover custom range so it no longer counts as an
+                            // active filter once a preset period is chosen again.
+                            if (customDateRange != null) viewModel.clearCustomDateRange()
+                        }
+                    },
+                    onFiltersClick = { showFiltersSheet = true },
+                    onResetFilters = viewModel::resetFilters,
+                    focusRequester = searchFocusRequester,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Spacing.sm)
+                )
+            }
 
             // What's in force, under the header and so always in view: each removable
             // on its own, or all at once.
@@ -850,11 +836,6 @@ fun TransactionsScreen(
                                     expenses = cardTotals.expenses,
                                     netBalance = cardTotals.netBalance,
                                     extra = extraTotalFor(cardTotals, transactionTypeFilter, selectionMode),
-                                    title = if (selectionMode) {
-                                        stringResource(R.string.txn_list_selected_count, selectedIds.size)
-                                    } else {
-                                        null
-                                    },
                                     currency = selectedCurrency,
                                     availableCurrencies = availableCurrencies,
                                     onCurrencySelected = { viewModel.selectCurrency(it) },
@@ -891,7 +872,9 @@ fun TransactionsScreen(
                                         key = "day_$day",
                                         title = { dayTitle(day, today) },
                                         net = subtotals?.net,
-                                        listState = listState
+                                        listState = listState,
+                                        selection = if (selectionMode) pickedState(transactions, selectedIds) else null,
+                                        onToggle = { viewModel.toggleSelection(transactions.map { it.id }) },
                                     )
                                     // A plain item, not part of the sticky header, so a tall
                                     // breakdown scrolls away instead of covering the day's rows.
@@ -1389,7 +1372,10 @@ internal fun LazyListScope.transactionDateHeader(
     key: String,
     title: @Composable () -> String,
     net: List<Money>?,
-    listState: LazyListState
+    listState: LazyListState,
+    /** While picking rows, how much of the day is picked; null shows the plain heading. */
+    selection: ToggleableState? = null,
+    onToggle: () -> Unit = {},
 ) {
     stickyHeader(key = key, contentType = "dayHeader") {
         val pageBg = MaterialTheme.colorScheme.background
@@ -1397,6 +1383,8 @@ internal fun LazyListScope.transactionDateHeader(
         ActivityDayHeader(
             title = title(),
             net = net,
+            selection = selection,
+            onToggle = onToggle,
             modifier = Modifier
                 // Rows are laid out after the header; without this they draw over it.
                 .zIndex(1f)

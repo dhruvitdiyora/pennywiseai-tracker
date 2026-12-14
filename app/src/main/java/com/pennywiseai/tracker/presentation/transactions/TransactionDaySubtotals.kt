@@ -1,16 +1,24 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +37,13 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 
+/** How much of [rows] is in [selected], for a day heading's check mark. */
+internal fun pickedState(rows: List<TransactionEntity>, selected: Set<Long>): ToggleableState = when (rows.count { it.id in selected }) {
+    0 -> ToggleableState.Off
+    rows.size -> ToggleableState.On
+    else -> ToggleableState.Indeterminate
+}
+
 /**
  * A day's heading in the Transactions list: "Today", "Yesterday" or "Mon, Nov 17"
  * on the left, the day's [net] (money in less spent, per currency, see
@@ -41,7 +56,10 @@ import java.time.LocalDate
 internal fun ActivityDayHeader(
     title: String,
     net: List<Money>?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** While picking rows, how much of the day is picked: a tap picks or clears all of it. */
+    selection: ToggleableState? = null,
+    onToggle: () -> Unit = {},
 ) {
     val netText = net?.let { formatDayNet(it) }
     // `background`, not `surface`: an AMOLED-style theme has a true-black page and a
@@ -53,18 +71,32 @@ internal fun ActivityDayHeader(
         modifier = modifier
             .fillMaxWidth()
             .background(pageBg)
+            .then(if (selection != null) Modifier.triStateToggleable(selection, role = Role.Checkbox, onClick = onToggle) else Modifier)
             .padding(start = Spacing.md, end = Spacing.md, top = Spacing.md, bottom = Spacing.sm)
             // One heading node, so TalkBack reads the date and its net together.
             .semantics(mergeDescendants = true) { heading() }
     ) {
-        Box(
-            modifier = Modifier
-                .size(
-                    width = Dimensions.Component.headerAccentBarWidth,
-                    height = Dimensions.Component.headerAccentBarHeight,
-                )
-                .background(MaterialTheme.colorScheme.primary, CircleShape)
-        )
+        if (selection != null) {
+            Icon(
+                imageVector = when (selection) {
+                    ToggleableState.On -> Icons.Rounded.CheckCircle
+                    ToggleableState.Indeterminate -> Icons.Rounded.RemoveCircleOutline
+                    ToggleableState.Off -> Icons.Rounded.RadioButtonUnchecked
+                },
+                contentDescription = null,
+                tint = if (selection == ToggleableState.Off) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(Dimensions.Icon.medium),
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(
+                        width = Dimensions.Component.headerAccentBarWidth,
+                        height = Dimensions.Component.headerAccentBarHeight,
+                    )
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+            )
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

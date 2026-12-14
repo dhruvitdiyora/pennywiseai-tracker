@@ -395,6 +395,8 @@
     <string name="split_editor_total">कुल:</string>
     <string name="txn_export_date_range_value">%1$s - %2$s</string>
     <string name="txn_list_select_all">सभी चुनें</string>
+    <string name="txn_list_unselect_all">सभी चयन हटाएँ</string>
+    <string name="txn_list_transfer_pick_two">ठीक 2 चुनें</string>
     <string name="txn_list_edit_selected">संपादित करें — %1$d</string>
     <string name="split_editor_remaining">%1$s बाकी</string>
     <string name="split_editor_over">%1$s ज़्यादा</string>

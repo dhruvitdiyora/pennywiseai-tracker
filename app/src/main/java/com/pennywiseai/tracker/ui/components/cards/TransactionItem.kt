@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
@@ -441,6 +440,9 @@ fun TransactionItem(
             shape = rowShape,
             blurEffects = LocalBlurEffects.current,
             tint = rowBackground,
+        ).then(
+            // The grey fill alone is hard to tell from the other glass rows.
+            if (isSelected) Modifier.border(Dimensions.Glass.selectedRimWidth, MaterialTheme.colorScheme.primary, rowShape) else Modifier
         ),
         leadingContent = {
             if (isSelectionMode) {

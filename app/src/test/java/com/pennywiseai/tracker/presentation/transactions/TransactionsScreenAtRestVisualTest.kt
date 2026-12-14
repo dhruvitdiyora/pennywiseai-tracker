@@ -5,15 +5,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +50,7 @@ import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.navigation.PennyWiseBottomNavigation
 import com.pennywiseai.tracker.presentation.common.TimePeriod
+import com.pennywiseai.tracker.ui.components.LocalHideNavBar
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
 import io.mockk.coEvery
 import io.mockk.every
@@ -46,6 +58,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,6 +97,64 @@ class TransactionsScreenAtRestVisualTest {
 
     @Test @Config(qualifiers = "+night")
     fun nothingMatches_dark() = nothingMatches(dark = true)
+
+    @Test fun selecting_light() = selecting(dark = false, NavBarStyle.NORMAL)
+
+    @Test @Config(qualifiers = "+night")
+    fun selecting_dark() = selecting(dark = true, NavBarStyle.FLOATING)
+
+    @Test @Config(fontScale = 2f)
+    fun selecting_largeFont() = selecting(dark = false, NavBarStyle.NORMAL)
+
+    /** Long press picks a row: the bar takes the nav bar's place and the filters fold away. */
+    private fun selecting(dark: Boolean, style: NavBarStyle) {
+        val viewModel = show(dark, style)
+        rule.onAllNodesWithText("Corner Cafe", substring = true, useUnmergedTree = true).onFirst().performTouchInput { longClick() }
+        settle()
+        assertEquals(setOf(2L), viewModel.selectedIds.value)
+        assertTrue(navBarHidden.value)
+        rule.onNodeWithText(context.getString(R.string.txn_detail_action_delete)).assertIsDisplayed()
+        assertEquals(0, rule.onAllNodesWithText(context.getString(R.string.filter_row_more)).fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithContentDescription(context.getString(R.string.txn_list_add_transaction)).fetchSemanticsNodes().size)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun aDayHeadingPicksTheWholeDay_andSelectAllTurnsIntoUnselectAll() {
+        val viewModel = show(dark = false, NavBarStyle.NORMAL) { it.toggleSelection(2L) }
+        val day = rule.onNode(isToggleable() and hasText(context.getString(R.string.txn_list_group_today), ignoreCase = true))
+        day.performClick()
+        settle()
+        assertEquals(setOf(1L, 2L, 3L, 4L), viewModel.selectedIds.value)
+        viewModel.toggleSelection(5L)
+        settle()
+        day.performClick()
+        settle()
+        assertEquals("only that day is cleared", setOf(5L), viewModel.selectedIds.value)
+
+        rule.onNodeWithContentDescription(context.getString(R.string.txn_list_select_all)).performClick()
+        settle()
+        assertEquals(ROWS, viewModel.selectedIds.value.size)
+        rule.onNodeWithContentDescription(context.getString(R.string.txn_list_unselect_all)).performClick()
+        settle()
+        assertEquals(emptySet<Long>(), viewModel.selectedIds.value)
+        assertFalse("the nav bar is back", navBarHidden.value)
+    }
+
+    @Test fun moreMenu_onePicked() = moreMenu(2L)
+
+    @Test fun moreMenu_twoPicked() = moreMenu(2L, 3L)
+
+    private fun moreMenu(vararg ids: Long) {
+        show(dark = false, NavBarStyle.NORMAL) { viewModel -> ids.forEach(viewModel::toggleSelection) }
+        rule.onNodeWithText(context.getString(R.string.group_detail_more)).performClick()
+        settle()
+        val transfer = rule.onNodeWithText(context.getString(R.string.txn_list_mark_as_transfer), substring = true)
+        if (ids.size == 2) transfer.assertIsEnabled() else transfer.assertIsNotEnabled()
+        rule.onNode(isPopup()).captureRoboImage()
+    }
+
+    private val navBarHidden = mutableStateOf(false)
 
     private fun atRest(dark: Boolean, style: NavBarStyle) {
         show(dark, style)
@@ -181,11 +253,14 @@ class TransactionsScreenAtRestVisualTest {
             PennyWiseTheme(darkTheme = dark, dynamicColor = false, themeStyle = ThemeStyle.BRANDED, blurEffects = false) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box {
-                        TransactionsScreen(viewModel = viewModel, showBackButton = false, reserveBottomBarSpace = true)
+                        CompositionLocalProvider(LocalHideNavBar provides navBarHidden) {
+                            TransactionsScreen(viewModel = viewModel, showBackButton = false, reserveBottomBarSpace = true)
+                        }
                         PennyWiseBottomNavigation(
                             selectedRoute = BottomNavItem.Transactions.route,
                             onTabSelected = {},
                             navBarStyle = style,
+                            visible = !navBarHidden.value,
                             blurEffects = false,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
