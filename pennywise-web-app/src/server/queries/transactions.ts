@@ -3,7 +3,7 @@ import type { Avatar, Tone } from "@/core/icons";
 import { and, eq } from "drizzle-orm";
 import { type TypeFilter, TYPE_FILTERS, parentNameOf } from "@/core/analytics";
 import { type Dec, dec } from "@/core/decimal";
-import { forTotals, withSplitsForTotals } from "@/core/ledger";
+import { allForTotals, forTotals, withSplitsForTotals } from "@/core/ledger";
 import { currentCycle, previousCycle } from "@/core/cycle";
 import type { LocalDate } from "@/core/dates";
 import { trackedRowsFilter } from "@/core/scope";
@@ -104,8 +104,8 @@ function filtered(snap: Snapshot, base: Base, f: TransactionFilters) {
   const currencies = sortCurrencies(list.map((t) => t.currency));
   if (f.currency) list = list.filter((t) => t.currency.toUpperCase() === f.currency!.toUpperCase());
   // The snapshot is already newest first.
-  const totalsOf = (some: LiveTx[]) => currencyGroupedTotals(shares ? some.map((t) => shares.forTotals(t)).filter((t): t is LiveTx => t != null) : some);
-  return { list, totals: totalsOf(list), totalsOf, currencies, shownAmount, rows };
+  const cut = (some: LiveTx[]) => (shares ? some.map((t) => shares.forTotals(t)).filter((t): t is LiveTx => t != null) : some);
+  return { list, totals: currencyGroupedTotals(cut(list)), dayTotalOf: (day: LiveTx[]) => dayTotal(cut(day)), currencies, shownAmount, rows };
 }
 
 export interface ListRow {
@@ -128,16 +128,25 @@ export interface ListRow {
 export interface DayTotal { net: [string, Dec][]; inOut: { currency: string; moneyIn: Dec; moneyOut: Dec }[] }
 
 /**
- * The phone's day subtotals (TransactionDaySubtotals.kt, daySubtotals) from a day's own totals: net
- * largest first with balanced currencies left out, in and out busiest first. Card spend, transfers
- * and investments stay out, as they do of the list's Net. Currencies are never added together.
+ * The phone's day subtotals (TransactionDaySubtotals.kt, daySubtotals): everything that came in less
+ * what was spent, over the counted part of each row; net largest first with balanced currencies left
+ * out, in and out busiest first. A refund is money in here, so a day with only a refund shows it; the
+ * list's own totals take refunds off spending instead. Card spend, transfers and investments stay
+ * out. Currencies are never added together.
  */
-export function dayTotal(t: CurrencyGroupedTotals): DayTotal {
-  const all = t.currencies.map((c) => t.byCurrency.get(c)!);
+export function dayTotal(rows: LiveTx[]): DayTotal {
+  const flows = new Map<string, { currency: string; moneyIn: Dec; moneyOut: Dec }>();
+  for (const t of allForTotals(rows)) {
+    if (t.transactionType !== "INCOME" && t.transactionType !== "EXPENSE") continue;
+    const flow = flows.get(t.currency) ?? { currency: t.currency, moneyIn: dec("0"), moneyOut: dec("0") };
+    if (t.transactionType === "INCOME") flow.moneyIn = flow.moneyIn.plus(dec(t.amount));
+    else flow.moneyOut = flow.moneyOut.plus(dec(t.amount));
+    flows.set(t.currency, flow);
+  }
+  const all = [...flows.values()];
   return {
-    net: all.filter((x) => !x.net.isZero()).sort((a, b) => b.net.abs().cmp(a.net.abs())).map((x) => [x.currency, x.net]),
-    inOut: all.filter((x) => x.income.gt(0) && x.expenses.gt(0)).sort((a, b) => b.income.plus(b.expenses).cmp(a.income.plus(a.expenses)))
-      .map((x) => ({ currency: x.currency, moneyIn: x.income, moneyOut: x.expenses })),
+    net: all.map((x): [string, Dec] => [x.currency, x.moneyIn.minus(x.moneyOut)]).filter(([, net]) => !net.isZero()).sort(([, a], [, b]) => b.abs().cmp(a.abs())),
+    inOut: all.filter((x) => x.moneyIn.gt(0) && x.moneyOut.gt(0)).sort((a, b) => b.moneyIn.plus(b.moneyOut).cmp(a.moneyIn.plus(a.moneyOut))),
   };
 }
 
@@ -193,7 +202,7 @@ export async function transactionList(db: Db, userId: string, sp: SearchParams):
     base,
     filters: { ...filters, page },
     rows,
-    days: new Map([...shownDays].map(([day, list]) => [day, dayTotal(r.totalsOf(list))])),
+    days: new Map([...shownDays].map(([day, list]) => [day, r.dayTotalOf(list)])),
     count: r.list.length,
     pages,
     totals: r.totals,
