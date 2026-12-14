@@ -55,9 +55,7 @@ export function Dock() {
             <Link key={href} href={href} aria-label={label} aria-current={isCurrent(path, href) ? "page" : undefined}
               className="group press flex h-11 min-w-13 items-center justify-center rounded-full bg-(--tab) px-3.5 text-text aria-[current=page]:bg-(--tab-on) min-[360px]:min-w-14 min-[360px]:px-4">
               <Icon name={icon} className="size-6" />
-              <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 ease-[cubic-bezier(.2,1.2,.4,1)] min-[360px]:group-aria-[current=page]:grid-cols-[1fr]">
-                <span className="overflow-hidden text-sm font-semibold whitespace-nowrap opacity-0 transition-opacity duration-200 group-aria-[current=page]:opacity-100"><span className="pl-2">{label}</span></span>
-              </span>
+              <span className="max-w-0 overflow-hidden text-sm font-semibold whitespace-nowrap opacity-0 transition-[max-width,opacity] duration-300 group-aria-[current=page]:opacity-100 min-[360px]:group-aria-[current=page]:max-w-32"><span className="pl-2">{label}</span></span>
             </Link>
           ))}
         </nav>

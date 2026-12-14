@@ -3,28 +3,23 @@ import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
 import { Chips } from "@/components/Chips";
 import { Donut, Heatmap } from "@/components/charts";
-import { BarChart } from "@/components/plot";
+import { BarChart, LineChart } from "@/components/plot";
+import { sliceColors } from "@/components/chart-math";
+import { Icon } from "@/components/icons";
 import { Menu } from "@/components/Menu";
 import { Money, formatMoney } from "@/components/money";
-import { NoData } from "@/components/states";
-import { Card, CardHead, PageHeader } from "@/components/ui";
+import { Empty, NoData } from "@/components/states";
+import { rowLink } from "@/components/People";
+import { Button, Card, PageHeader, Pill, SectionHead } from "@/components/ui";
 import { TYPE_LABELS, formatDay, formatMonth, formatShortDay, hrefWith } from "@/components/format";
 import { TYPE_FILTERS } from "@/core/analytics";
 import { dayOfWeek } from "@/core/dates";
-import type { Avatar as AvatarData } from "@/core/icons";
 import { getDb } from "@/server/db";
 import { PERIODS, type Period, analyticsView } from "@/server/queries/analytics";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Analytics · Kharcha Paani" };
-
-const field = "mt-1 block min-h-11 w-full min-w-0 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-3 text-text";
-const rowLink = "-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]";
-
-/** A category's colour in both themes, as the phone draws it; grey when it has none. */
-const colorOf = (a: AvatarData | undefined) =>
-  a && a.kind !== "brand" ? `light-dark(${a.tone.light}, ${a.tone.dark})` : "var(--neutral)";
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser();
@@ -39,125 +34,141 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const bucketLabel = (d: string) => (v.bucket === "DAY" ? formatShortDay(d) : v.bucket === "MONTH" ? formatMonth(d) : d.slice(0, 4));
   const windowText = `${formatShortDay(v.window[0])} – ${formatDay(v.window[1])}`;
   const view = TYPE_LABELS[v.type]!.toLowerCase();
-  const color = v.type === "INCOME" ? "var(--income)" : v.type === "TRANSFER" ? "var(--transfer)" : v.type === "INVESTMENT" ? "var(--investment)" : "var(--expense)";
   const profileName = v.profile == null ? "All" : v.profiles.find((p) => p.id === v.profile)?.name ?? "All";
+  const colors = sliceColors(s.categories.length);
+  const top = s.categories[0];
+  const trend = v.trend.map((p) => ({ label: bucketLabel(p.date), value: Number(p.amount.toFixed()), text: money(p.amount) }));
+  const trendHead: [string, string] = [v.bucket === "DAY" ? "Day" : v.bucket === "MONTH" ? "Month" : "Year", "Amount"];
+  const trendTitle = `${TYPE_LABELS[v.type]} by ${v.bucket.toLowerCase()}, ${windowText}`;
+  const categoryRow = (c: (typeof s.categories)[number], i: number) => (
+    <li key={c.name}>
+      <Link href={href({ category: c.name })} aria-label={`${c.name}: ${money(c.amount)}, ${c.percentage.toFixed(1)}%. Show only this category`} className={rowLink}>
+        <span className="shrink-0 rounded-full p-0.5 ring-2" style={{ "--tw-ring-color": colors[i] } as React.CSSProperties}><Avatar avatar={v.categoryAvatars[c.name]!} size={40} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-3"><span className="min-w-0 truncate font-medium">{c.name}</span><Money amount={c.amount} currency={cur} fit={13} className="shrink-0 font-semibold" /></span>
+          <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-high"><span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, c.percentage))}%`, background: colors[i] }} /></span>
+            <span className="w-11 text-right tabular-nums">{c.percentage.toFixed(1)}%</span>
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+  const SHOWN = 7;
   return (
     <>
-      <PageHeader title="Analytics" sub={asOfText(v.base)}>
-        {v.profiles.length > 1 && (
-          <Menu label="Profile" value={profileName} items={[
-            { href: href({ profile: "all" }), text: "All profiles", current: v.profile == null },
-            ...v.profiles.map((p) => ({ href: href({ profile: String(p.id) }), text: p.name, current: v.profile === p.id })),
-          ]} />
-        )}
-        <Menu label="Currency" value={v.unified ? `All in ${cur}` : cur} groups={[
-          { label: "Show figures in", items: [...new Set([...v.currencies, cur])].map((c) => ({ href: href({ cur: c }), text: c, current: c === cur })) },
-          { label: "Totals", items: [
-            { href: href({ unified: "0" }), text: `Only ${cur} transactions`, current: !v.unified },
-            { href: href({ unified: "1" }), text: `Everything converted to ${cur}`, current: v.unified },
-          ] },
-        ]} />
-      </PageHeader>
+      <PageHeader title="Analytics" sub={asOfText(v.base) ?? undefined} />
 
-      <div className="mb-4 space-y-2">
+      <div className="mb-4">
         <Chips label="Period" items={(Object.keys(PERIODS) as Period[]).map((p) => ({ href: href({ period: p }), text: PERIODS[p], current: v.period === p }))} />
         <Chips label="Type" items={TYPE_FILTERS.map((t) => ({ href: href({ type: t, category: null }), text: TYPE_LABELS[t]!.replace(" (expense and card)", ""), current: v.type === t }))} />
+        <div className="mt-1 flex flex-wrap gap-2">
+          {v.profiles.length > 1 && (
+            <Menu label="Profile" value={profileName} items={[
+              { href: href({ profile: "all" }), text: "All profiles", current: v.profile == null },
+              ...v.profiles.map((p) => ({ href: href({ profile: String(p.id) }), text: p.name, current: v.profile === p.id })),
+            ]} />
+          )}
+          <Menu label="Currency" value={v.unified ? `All in ${cur}` : cur} groups={[
+            { label: "Show figures in", items: [...new Set([...v.currencies, cur])].map((c) => ({ href: href({ cur: c }), text: c, current: c === cur })) },
+            { label: "Totals", items: [
+              { href: href({ unified: "0" }), text: `Only ${cur} transactions`, current: !v.unified },
+              { href: href({ unified: "1" }), text: `Everything converted to ${cur}`, current: v.unified },
+            ] },
+          ]} />
+          {v.category && (
+            <Link href={href({ category: null })} aria-label={`Remove filter: ${v.category}`} className="press inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-fill pr-3 pl-4 text-sm font-semibold"><span className="truncate">{v.category}</span><Icon name="close" className="size-4" /></Link>
+          )}
+        </div>
         {v.period === "custom" && (
-          <Card className="!p-4">
-            <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Custom period">
-              {Object.entries(sp).filter(([k]) => !["from", "to", "page"].includes(k)).map(([k, val]) => <input key={k} type="hidden" name={k} value={Array.isArray(val) ? val[0] : val} />)}
-              <label className="min-w-0 text-sm text-muted">From<input type="date" name="from" defaultValue={v.window[0]} className={field} /></label>
-              <label className="min-w-0 text-sm text-muted">To<input type="date" name="to" defaultValue={v.window[1]} className={field} /></label>
-              <button className="min-h-11 cursor-pointer rounded-full bg-primary px-5 font-semibold text-on-primary">Show</button>
-            </form>
-          </Card>
+          <form method="get" className="mt-3 max-w-xl" aria-label="Custom period">
+            {Object.entries(sp).filter(([k]) => !["from", "to", "page"].includes(k)).map(([k, val]) => <input key={k} type="hidden" name={k} value={Array.isArray(val) ? val[0] : val} />)}
+            <div className="rows grid-cols-2! *:rounded-lg!">
+              <label className="field"><span className="label">From</span><input type="date" name="from" defaultValue={v.window[0]} /></label>
+              <label className="field"><span className="label">To</span><input type="date" name="to" defaultValue={v.window[1]} /></label>
+            </div>
+            <p className="mt-2 text-right"><Button>Show</Button></p>
+          </form>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <Card className="flex flex-col xl:col-span-5">
-          <h2 className="text-sm font-medium text-muted">{TYPE_LABELS[v.type]} · {windowText}{v.unified ? `, all in ${cur}` : ""}</h2>
-          <p className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl"><Money amount={s.total} currency={cur} /></p>
-          <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-            <div className="rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-3 py-2">
-              <p className="text-xs text-muted">Transactions</p><p className="font-semibold">{s.transactionCount.toLocaleString("en-IN")}</p>
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 xl:grid-cols-2">
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+            <div className="min-w-0">
+              <h2 className="text-xs font-bold tracking-widest text-muted uppercase">Total{v.unified ? `, all in ${cur}` : ""}</h2>
+              <p className="rounded-type text-[clamp(22px,6.6vw,30px)] leading-10 font-bold"><Money amount={s.total} currency={cur} fit={15} /></p>
             </div>
-            <div className="rounded-2xl bg-[color-mix(in_srgb,var(--text)_5%,transparent)] px-3 py-2">
-              <p className="text-xs text-muted">Average</p><p className="font-semibold">{s.transactionCount > 0 ? <Money amount={s.average} currency={cur} /> : "–"}</p>
-            </div>
+            <span className="inline-flex min-h-10 items-center gap-2 rounded-[14px] bg-high px-3 text-sm font-semibold"><Icon name="receipt" className="text-muted" />{s.transactionCount.toLocaleString("en-IN")} {s.transactionCount === 1 ? "transaction" : "transactions"}</span>
           </div>
+          <p className="mt-1 text-sm text-muted">{TYPE_LABELS[v.type]}, {windowText}</p>
+          {s.transactionCount > 0 && (
+            <div className="mt-4 flex items-end justify-between gap-4 border-t border-line/60 pt-4">
+              <div className="min-w-0"><h3 className="text-xs font-bold tracking-widest text-muted uppercase">Average</h3><p className="text-sm text-muted"><Money amount={s.average} currency={cur} className="block text-lg leading-6 font-bold text-text" />per transaction</p></div>
+              {top && !v.category && (
+                <p className="min-w-0 text-right text-xs text-muted">
+                  <span className="mb-1 inline-flex max-w-full items-center gap-2 rounded-xl bg-high px-2.5 py-1.5 text-sm font-medium text-text"><Avatar avatar={v.categoryAvatars[top.name]!} size={22} /><span className="truncate">{top.name}</span></span>
+                  <span className="block">{top.percentage.toFixed(1)}% of total</span>
+                </p>
+              )}
+            </div>
+          )}
           {!s.refundNettedFromTotal.isZero() && (
             <p className="mt-3 text-sm text-muted">Refunds of <Money amount={s.refundNettedFromTotal} currency={cur} /> are taken off the total, so the categories add up to more.</p>
           )}
           {v.leftOut.length > 0 && <p className="mt-2 text-sm text-muted">Left out for lack of a rate to {cur}: {v.leftOut.join(", ")}.</p>}
-          {v.category && (
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              <span className="rounded-full bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] px-3 py-1 font-medium">{v.category}</span>
-              <Link href={href({ category: null })} className="text-primary hover:underline">Show every category</Link>
-            </p>
-          )}
         </Card>
 
-        <Card className="xl:col-span-7">
-          <CardHead title="Trend" />
-          {s.transactionCount === 0 ? <p className="text-muted">No {view} in this period.</p> : (
-            <BarChart title={`${TYPE_LABELS[v.type]} by ${v.bucket.toLowerCase()}, ${windowText}`} head={[v.bucket === "DAY" ? "Day" : v.bucket === "MONTH" ? "Month" : "Year", "Amount"]}
-              color={color} axis={hidden ? null : { currency: cur }} points={v.trend.map((p) => ({ label: bucketLabel(p.date), value: Number(p.amount.toFixed()), text: money(p.amount) }))} />
-          )}
-        </Card>
-
-        {s.transactionCount === 0 ? (
-          <Card className="text-muted xl:col-span-12">No {view} in this period. Try another period, type or currency.</Card>
-        ) : (
+        {s.transactionCount === 0 ? <Empty>No {view} in this period.<br />Try another period, type or currency.</Empty> : (
           <>
-            <Card className="xl:col-span-6">
-              <CardHead title="Categories" />
-              <div className="flex flex-col gap-5">
-                <Donut title={`${TYPE_LABELS[v.type]} by category`} center={`${s.categories.length} ${s.categories.length === 1 ? "category" : "categories"}`}
-                  slices={s.categories.map((c) => ({ label: c.name, value: Number(c.amount.toFixed()), text: money(c.amount), color: colorOf(v.categoryAvatars[c.name]) }))} />
-                <ul className="min-w-0 flex-1">
-                  {s.categories.map((c) => (
-                    <li key={c.name}>
-                      <Link href={href({ category: c.name })} className={rowLink}>
-                        <Avatar avatar={v.categoryAvatars[c.name]!} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{c.name}</span>
-                          <span className="mt-1 flex items-center gap-2 text-xs text-muted">
-                            <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text)_10%,transparent)]">
-                              <span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, c.percentage))}%`, background: colorOf(v.categoryAvatars[c.name]) }} />
-                            </span>
-                            {c.percentage.toFixed(1)}% · {c.transactionCount}
-                          </span>
-                        </span>
-                        <Money amount={c.amount} currency={cur} className="shrink-0 font-semibold" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+            <section className="min-w-0">
+              <SectionHead title="Trend" />
+              <Card>
+                {v.bucket === "DAY" ? <LineChart title={trendTitle} head={trendHead} axis={hidden ? null : { currency: cur }} points={trend} />
+                  : <BarChart title={trendTitle} head={trendHead} axis={hidden ? null : { currency: cur }} points={trend} />}
+              </Card>
+            </section>
+
+            <section className="min-w-0">
+              <SectionHead title="Top categories" />
+              <div className="space-y-2">
+                <Card className="px-2! sm:px-5!">
+                  <Donut title={`${TYPE_LABELS[v.type]} by category`} center={{ label: v.category ?? "All", text: money(s.total) }}
+                    slices={s.categories.map((c, i) => ({ label: c.name, value: Number(c.amount.toFixed()), text: money(c.amount), color: colors[i]! }))} />
+                </Card>
+                <ul className="rows" aria-label="Categories">{s.categories.slice(0, SHOWN).map(categoryRow)}</ul>
+                {s.categories.length > SHOWN && (
+                  <details className="fold group">
+                    <summary className="press mx-auto flex min-h-11 w-fit items-center gap-1 rounded-full bg-card pr-3 pl-5 text-sm group-open:mb-2">{s.categories.length - SHOWN} more<Icon name="chevron" className="transition-transform group-open:rotate-180" /></summary>
+                    <ul className="rows" aria-label="More categories">{s.categories.slice(SHOWN).map((c, i) => categoryRow(c, i + SHOWN))}</ul>
+                  </details>
+                )}
               </div>
-            </Card>
-            <Card className="xl:col-span-6">
-              <CardHead title="Top merchants" />
-              <ol>
+            </section>
+
+            <section className="min-w-0">
+              <SectionHead title="Top merchants" />
+              <ol className="rows">
                 {s.merchants.map((m) => (
-                  <li key={m.name} className="-mx-2 flex min-h-16 items-center gap-3 px-2 py-2">
+                  <li key={m.name} className="flex min-h-18 items-center gap-3 p-3">
                     <Avatar avatar={v.merchantAvatars[m.name]!} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{m.name}</span>
-                      <span className="block text-xs text-muted">{m.transactionCount} {m.transactionCount === 1 ? "time" : "times"}{m.isSubscription ? " · recurring" : ""}</span>
+                      <span className="mt-0.5 flex gap-1"><Pill>{m.transactionCount} {m.transactionCount === 1 ? "time" : "times"}</Pill>{m.isSubscription && <Pill>Recurring</Pill>}</span>
                     </span>
-                    <Money amount={m.amount} currency={cur} className="shrink-0 font-semibold" />
+                    <Money amount={m.amount} currency={cur} fit={13} className="shrink-0 font-semibold tracking-[.02em]" />
                   </li>
                 ))}
               </ol>
-            </Card>
+            </section>
 
-            <Card className="xl:col-span-12">
-              <CardHead title="By day" />
-              <Heatmap title={`${TYPE_LABELS[v.type]} per day, ${windowText}; days with none are left out`}
-                color={v.type === "INCOME" ? "var(--income)" : "var(--expense)"}
-                days={v.days.map((d) => ({ date: d.date, weekday: dayOfWeek(d.date), label: formatDay(d.date), value: Number(d.amount.toFixed()), text: money(d.amount) }))} />
-            </Card>
+            <section className="min-w-0 xl:col-span-2">
+              <SectionHead title="By day" />
+              <Card>
+                <Heatmap title={`${TYPE_LABELS[v.type]} per day, ${windowText}; days with none are left out`} color={v.type === "INCOME" ? "var(--income)" : "var(--heat)"}
+                  days={v.days.map((d) => ({ date: d.date, weekday: dayOfWeek(d.date), label: formatDay(d.date), value: Number(d.amount.toFixed()), text: money(d.amount) }))} />
+              </Card>
+            </section>
           </>
         )}
       </div>

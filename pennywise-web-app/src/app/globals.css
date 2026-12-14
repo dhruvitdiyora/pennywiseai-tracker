@@ -13,7 +13,7 @@
   --fill: #d4d4d4; --chip: #e4e4e4; --sheet: #eeeeee; --tab: #efefef; --tab-on: #ababab;
   /* Kinds of money (Color.kt's semantic pairs). */
   --income: #1b6e2a; --expense: #b42318; --credit: #a3410a; --transfer: #5b45b0;
-  --neutral: #5f6368; --investment: #00695c; --loan: #2f55a4; --heat: #b36200;
+  --neutral: #5f6368; --investment: #00695c; --loan: #2f55a4; --heat: #b36200; --on-heat: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -21,7 +21,7 @@
     --line: #474747; --outline: #919191; --primary: #ffffff; --on-primary: #1b1b1b; --error: #ffb4ab;
     --fill: #474747; --chip: #3e3e3e; --sheet: #131313; --tab: #2e2d2d; --tab-on: #636363;
     --income: #81c784; --expense: #ff9c92; --credit: #ff9e64; --transfer: #b7a6f5;
-    --neutral: #b0b3ba; --investment: #5cc5ba; --loan: #8fb0ff; --heat: #ffb547;
+    --neutral: #b0b3ba; --investment: #5cc5ba; --loan: #8fb0ff; --heat: #ffb547; --on-heat: #1b1b1b;
   }
 }
 @theme inline {
@@ -214,3 +214,6 @@ dialog.sheet.confirm[open] { opacity: 1; scale: 1; }
 @media (max-width: 1023px) { .rise { animation: rise .34s cubic-bezier(.2, .9, .3, 1); } }
 @keyframes rise { from { translate: 0 18vh; opacity: 0; } }
 .field .field-select select { background: var(--chevron) right 0 center / 20px no-repeat; }
+
+/* The Add form's amount is drawn as one row: the row shows the focus, not the number in it as well. */
+.field :is(input, select, textarea):focus-visible { outline: none; }

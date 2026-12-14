@@ -1,3 +1,5 @@
+import { ownSlices, spread } from "./chart-math";
+
 /**
  * The ring and the day grid, drawn on the server (the line and bar charts are in plot.tsx). Each is a <figure>: the drawing is hidden from
  * screen readers, and a caption plus a table give the same figures as text. Values come in
@@ -22,24 +24,57 @@ function TextTable({ caption, head, rows }: { caption: string; head: [string, st
 
 export interface Slice extends Point { color: string }
 
-/** A ring of shares. The list beside it (drawn by the caller) is its legend and text. */
-export function Donut({ title, slices, center }: { title: string; slices: Slice[]; center?: string }) {
-  const total = slices.reduce((t, s) => t + Math.max(0, s.value), 0);
+const short = (name: string, most = 14) => (name.length > most ? `${name.slice(0, most - 1).trimEnd()}…` : name);
+
+/**
+ * A ring of shares, largest first, each slice's name and share beside it on a thin line, and the
+ * total in the middle (RankedDonut.kt). Past eight, the smallest are one grey "Other". The list
+ * under it (drawn by the caller) has every row; so does the table.
+ */
+export function Donut({ title, slices, center }: { title: string; slices: Slice[]; center: { label: string; text: string } }) {
+  const positive = slices.filter((s) => s.value > 0);
+  const total = positive.reduce((t, s) => t + s.value, 0);
   if (total <= 0) return null;
-  const r = 15.9155; // circumference 100
-  const shares = slices.map((s) => (Math.max(0, s.value) / total) * 100);
-  const starts = shares.map((_, i) => shares.slice(0, i).reduce((a, b) => a + b, 0));
+  const own = ownSlices(positive.length);
+  const rest = positive.slice(own);
+  const shown = [...positive.slice(0, own), ...(rest.length ? [{ label: "Other", value: rest.reduce((t, s) => t + s.value, 0), text: "", color: rest[0]!.color }] : [])];
+  const W = 360, H = 236, cx = W / 2, cy = H / 2, r = 62, thick = 17, around = 2 * Math.PI * r;
+  const shares = shown.map((s) => s.value / total);
+  const mids = shares.map((share, i) => (shares.slice(0, i).reduce((a, b) => a + b, 0) + share / 2) * 2 * Math.PI - Math.PI / 2);
+  const gap = shown.length > 1 ? 2 : 0;
+  const rows = shown.map((s, i) => ({ ...s, share: shares[i]!, mid: mids[i]!, right: Math.cos(mids[i]!) >= 0, y: cy + (r + 26) * Math.sin(mids[i]!) }));
+  // Each side's names, top to bottom, kept apart; a slice too thin to name is in the list below.
+  const labels = [true, false].flatMap((right) => {
+    const side = rows.filter((x) => x.right === right && x.share >= 0.03).sort((a, b) => a.y - b.y);
+    const ys = spread(side.map((x) => x.y), 32, 18, H - 20);
+    return side.map((x, i) => ({ ...x, at: ys[i]! }));
+  });
+  const size = Math.min(17, (2 * (r - thick / 2) - 12) / (center.text.length * 0.6));
   return (
-    <figure className="mx-auto w-44 shrink-0">
-      <svg viewBox="0 0 42 42" className="block w-full" aria-hidden="true" focusable="false">
-        <circle cx={21} cy={21} r={r} fill="none" stroke="var(--high)" strokeWidth={6} />
-        {slices.map((s, i) => (
-          <circle key={i} cx={21} cy={21} r={r} fill="none" style={{ stroke: s.color }} strokeWidth={6}
-            strokeDasharray={`${shares[i]} ${100 - shares[i]!}`} strokeDashoffset={25 - starts[i]!}>
-            <title>{`${s.label}: ${s.text}`}</title>
+    <figure className="mx-auto w-full max-w-md">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden="true" focusable="false">
+        {rows.map((s, i) => (
+          <circle key={s.label} cx={cx} cy={cy} r={r} fill="none" style={{ stroke: s.color }} strokeWidth={thick}
+            strokeDasharray={`${Math.max(0.5, shares[i]! * around - gap)} ${around}`} transform={`rotate(${((s.mid - shares[i]! * Math.PI) * 180) / Math.PI} ${cx} ${cy})`}>
+            <title>{s.text ? `${s.label}: ${s.text}` : s.label}</title>
           </circle>
         ))}
-        {center && <text x={21} y={22.5} textAnchor="middle" fontSize={4} fill="var(--text)" fontWeight={600}>{center}</text>}
+        {labels.map((s) => {
+          const way = s.right ? 1 : -1;
+          const edge = cx + way * (r + 36);
+          return (
+            <g key={s.label}>
+              <polyline fill="none" stroke="var(--outline)" strokeWidth={1}
+                points={`${cx + (r + thick / 2 + 3) * Math.cos(s.mid)},${cy + (r + thick / 2 + 3) * Math.sin(s.mid)} ${edge - way * 12},${s.at} ${edge},${s.at}`} />
+              <text x={edge + way * 5} y={s.at} textAnchor={s.right ? "start" : "end"} fontSize={11.5}>
+                <tspan fill="var(--text)" fontWeight={500}>{short(s.label, 12)}</tspan>
+                <tspan x={edge + way * 5} dy={14} fill="var(--muted)">{(s.share * 100).toFixed(1)}%</tspan>
+              </text>
+            </g>
+          );
+        })}
+        <text x={cx} y={cy - 8} textAnchor="middle" fontSize={12} fill="var(--muted)">{center.label}</text>
+        <text x={cx} y={cy + 12} textAnchor="middle" fontSize={size} fill="var(--text)" fontWeight={700}>{center.text}</text>
       </svg>
       <figcaption className="sr-only">{title}</figcaption>
       <TextTable caption={title} head={["Category", "Amount"]} rows={slices.map((s) => [s.label, s.text])} />
@@ -47,8 +82,8 @@ export function Donut({ title, slices, center }: { title: string; slices: Slice[
   );
 }
 
-const SHADE = [0, 28, 48, 70, 92];
-const shade = (color: string, level: number) => (level === 0 ? "var(--high)" : `color-mix(in srgb, ${color} ${SHADE[level]}%, transparent)`);
+const SHADE = [0, 38, 58, 79, 100];
+const shade = (color: string, level: number) => (level === 0 ? "var(--high)" : `color-mix(in srgb, ${color} ${SHADE[level]}%, var(--card))`);
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function Legend({ color }: { color: string }) {
@@ -100,7 +135,7 @@ export function ActivityGrid({ title, days }: { title: string; days: Day[] }) {
  * Monday first, each day numbered; longer windows are a column per week with the months
  * above. Each day's figure shows on hover; the table gives them as text.
  */
-export function Heatmap({ title, days, color = "var(--expense)" }: { title: string; days: Day[]; color?: string }) {
+export function Heatmap({ title, days, color = "var(--heat)" }: { title: string; days: Day[]; color?: string }) {
   if (days.length === 0) return null;
   const max = Math.max(...days.map((d) => d.value), 0);
   const level = (v: number) => (max <= 0 || v <= 0 ? 0 : Math.max(1, Math.ceil((v / max) * 4)));
@@ -123,7 +158,7 @@ export function Heatmap({ title, days, color = "var(--expense)" }: { title: stri
                   const l = level(d.value);
                   return (
                     <span key={d.date} title={tip(d)}
-                      className={`grid aspect-square max-h-12 place-items-center rounded-lg font-medium ${l >= 3 ? "text-white" : "text-text"}`}
+                      className={`grid aspect-square max-h-12 place-items-center rounded-[28%] text-xs font-medium ${l >= 3 ? "text-(--on-heat)" : "text-text"}`}
                       style={{ background: shade(color, l) }}>
                       {Number(d.date.slice(8))}
                     </span>
@@ -134,7 +169,7 @@ export function Heatmap({ title, days, color = "var(--expense)" }: { title: stri
           ))}
         </div>
         <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-          <span>Hover a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
+          <span>Point at a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
         </figcaption>
         {table}
       </figure>
@@ -167,7 +202,7 @@ export function Heatmap({ title, days, color = "var(--expense)" }: { title: stri
         </svg>
       </div>
       <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <span>A column a week, Monday at the top. Hover a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
+        <span>A column a week, Monday at the top. Point at a day for its total.<span className="sr-only"> {title}</span></span><Legend color={color} />
       </figcaption>
       {table}
     </figure>
