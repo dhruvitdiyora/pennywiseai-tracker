@@ -1257,9 +1257,10 @@ class HomeViewModel @Inject constructor(
                     upcomingSubscriptions = subscriptions,
                     upcomingSubscriptionsTotal = totalAmount,
                     upcomingSubscriptionsByCurrency = totalByCurrency,
-                    nextDueSubscription = subscriptions
+                    nextDueSubscriptions = subscriptions
                         .filter { it.nextPaymentDate != null }
-                        .minByOrNull { it.nextPaymentDate!! }
+                        .sortedBy { it.nextPaymentDate }
+                        .take(HOME_NEXT_BILLS)
                 )
             }
         }
@@ -2120,8 +2121,8 @@ data class HomeUiState(
     val upcomingSubscriptionsTotal: BigDecimal = BigDecimal.ZERO,
     /** Native-mode totals, kept per-currency so a ₹ + $ mix isn't summed. */
     val upcomingSubscriptionsByCurrency: Map<String, Money> = emptyMap(),
-    /** The soonest-due active EXPENSE subscription, for the card's "Next:" line. */
-    val nextDueSubscription: SubscriptionEntity? = null,
+    /** The soonest-due active EXPENSE subscriptions, at most [HOME_NEXT_BILLS], each a line on the card. */
+    val nextDueSubscriptions: List<SubscriptionEntity> = emptyList(),
     /** Null until the budgets load; with no budget it's a summary with no groups. */
     val budgetSummary: BudgetOverallSummary? = null,
     val accountBalances: List<AccountBalanceEntity> = emptyList(),
@@ -2305,6 +2306,9 @@ private data class BalanceTrendInputs(
     val endDate: LocalDate,
     val hiddenAccounts: Set<String> = emptySet(),
 )
+
+/** Bills the Home card names; the rest are behind its header. */
+private const val HOME_NEXT_BILLS = 3
 
 /** Longest we sleep between date checks, see [currentDateFlow]. */
 private const val CURRENT_DATE_MAX_STEP_MILLIS = 60_000L

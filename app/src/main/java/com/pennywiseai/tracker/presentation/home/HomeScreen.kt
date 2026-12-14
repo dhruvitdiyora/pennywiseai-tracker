@@ -86,6 +86,7 @@ import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.data.trip.runningTripOf
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.domain.review.ReviewKind
+import com.pennywiseai.tracker.domain.spending.CardTotals
 import com.pennywiseai.tracker.presentation.people.initialsOf
 import com.pennywiseai.tracker.presentation.review.ReviewPromptBanner
 import com.pennywiseai.tracker.presentation.settings.BackgroundAccessViewModel
@@ -139,6 +140,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Gallery
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.MedalStar
+import com.pennywiseai.tracker.ui.icons.iconax.Receipt1
 import com.pennywiseai.tracker.ui.icons.iconax.RefreshCircle
 import com.pennywiseai.tracker.ui.icons.iconax.Search
 import com.pennywiseai.tracker.ui.icons.iconax.Setting2
@@ -167,6 +169,9 @@ private val ENTRANCE_SLIDE_DISTANCE = Spacing.lg
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
+    splitGroupsViewModel: com.pennywiseai.tracker.presentation.split.HomeSplitGroupsViewModel = hiltViewModel(),
+    backgroundAccess: BackgroundAccessViewModel = hiltViewModel(),
+    insightsViewModel: com.pennywiseai.tracker.presentation.insights.InsightsViewModel = hiltViewModel(),
     onAccountClick: (bankName: String, accountLast4: String) -> Unit,
     coverStyle: CoverStyle = CoverStyle.AURORA,
     blurEffects: Boolean = false,
@@ -213,7 +218,6 @@ fun HomeScreen(
     val smsScanWorkInfo by viewModel.smsScanWorkInfo.collectAsState()
     val groupSummaries by viewModel.groupSummaries.collectAsState()
     // Split groups (people groups) card: its own small ViewModel, so Home's stays as it is.
-    val splitGroupsViewModel: com.pennywiseai.tracker.presentation.split.HomeSplitGroupsViewModel = hiltViewModel()
     val splitGroups by splitGroupsViewModel.summaries.collectAsStateWithLifecycle()
     // A split row's category is its parts: it doesn't need one of its own (#1544).
     val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
@@ -297,8 +301,6 @@ fun HomeScreen(
     }
 
     // Fixes happen in system Settings, so every check reruns on return.
-    val backgroundAccess: BackgroundAccessViewModel = hiltViewModel()
-    val insightsViewModel: com.pennywiseai.tracker.presentation.insights.InsightsViewModel = hiltViewModel()
     // Only loaded while the section is shown: hidden, it costs nothing.
     val topInsights = if (homeSectionLayout.contains(HomeSection.INSIGHTS to true)) {
         com.pennywiseai.tracker.presentation.insights.homeInsights(
@@ -853,7 +855,7 @@ fun HomeScreen(
                                                 title = stringResource(R.string.home_section_goals),
                                                 modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                                 action = {
-                                                    TextButton(onClick = onNavigateToBudgets, shapes = ButtonDefaults.shapes()) {
+                                                    TextButton(onClick = onNavigateToGoals, shapes = ButtonDefaults.shapes()) {
                                                         Text(stringResource(R.string.home_view_all))
                                                         Icon(
                                                             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
@@ -1016,6 +1018,12 @@ fun HomeScreen(
                                                     )
                                                 }
                                             }
+                                            // The card above asks for SMS access and has the button: don't ask twice.
+                                            uiState.recentItems.isEmpty() && !smsAccess.granted -> PennyWiseEmptyState(
+                                                icon = Iconax.Receipt1,
+                                                headline = stringResource(R.string.home_empty_headline),
+                                                description = stringResource(R.string.sms_access_empty_body)
+                                            )
                                             uiState.recentItems.isEmpty() -> PennyWiseEmptyState(
                                                 icon = Iconax.Sync,
                                                 headline = stringResource(R.string.home_empty_headline),
@@ -1113,8 +1121,9 @@ fun HomeScreen(
                                         )
                                     }
                                 }
-                                // The cards' unused limit, per currency (#1393), under the cards.
-                                item(key = "unused_card_limit") {
+                                // The cards' unused limit, per currency (#1393), under the cards. No item
+                                // without one: an empty item still leaves a gap in the list.
+                                if (uiState.creditCards.any(CardTotals::hasLimit)) item(key = "unused_card_limit") {
                                     HomeUnusedCardLimitRow(
                                         creditCards = uiState.creditCards,
                                         onOpen = onNavigateToManageAccounts,
@@ -1145,15 +1154,13 @@ fun HomeScreen(
                                         Box(modifier = Modifier.padding(horizontal = Dimensions.Padding.content)) {
                                             UpcomingSubscriptionsCard(
                                                 subscriptions = uiState.upcomingSubscriptions,
-                                                nextDue = uiState.nextDueSubscription,
+                                                nextDue = uiState.nextDueSubscriptions,
+                                                onBillClick = onBillClick,
                                                 totalAmount = uiState.upcomingSubscriptionsTotal,
                                                 totalByCurrency = uiState.upcomingSubscriptionsByCurrency,
                                                 isUnified = uiState.isUnifiedMode,
                                                 currency = uiState.selectedCurrency,
-                                                // The card names the next bill due: open Bills on it.
-                                                onClick = uiState.nextDueSubscription
-                                                    ?.let { next -> { onBillClick(next.id) } }
-                                                    ?: onNavigateToSubscriptions,
+                                                onClick = onNavigateToSubscriptions,
                                                 blurEffects = blurEffects,
                                                 hazeState = hazeStateBanner
                                             )
@@ -1637,16 +1644,11 @@ private fun BreakdownRow(
     }
 }
 
-/** Longest merchant name the "Next: …" line shows before shortening it. */
-private const val NEXT_DUE_NAME_MAX = 14
-
-private fun String.shortenedTo(max: Int): String =
-    if (length <= max) this else take(max - 1).trimEnd() + "…"
-
 /**
  * "2 active subscriptions · ₹198 / month" with the brands' logos stacked on
- * the right — Cashiro's subscriptions card. The whole card opens the
- * Subscriptions screen, so it needs no section header or "View" link of its own.
+ * the right — Cashiro's subscriptions card. It opens the Subscriptions screen, so it
+ * needs no section header or "View" link of its own; the next few bills under the
+ * total ([nextDue]) each open their own.
  *
  * The total is never summed across currencies: unified mode shows the single
  * converted figure, native mode lists one figure per currency.
@@ -1656,7 +1658,8 @@ internal fun UpcomingSubscriptionsCard(
     subscriptions: List<SubscriptionEntity>,
     totalAmount: BigDecimal,
     totalByCurrency: Map<String, com.pennywiseai.tracker.utils.Money> = emptyMap(),
-    nextDue: SubscriptionEntity? = null,
+    nextDue: List<SubscriptionEntity> = emptyList(),
+    onBillClick: (Long) -> Unit = {},
     isUnified: Boolean = false,
     currency: String,
     onClick: () -> Unit = {},
@@ -1725,32 +1728,6 @@ internal fun UpcomingSubscriptionsCard(
                         modifier = Modifier.padding(bottom = Spacing.xxs)
                     )
                 }
-                // Its own line under the amount: in the amount's row it was
-                // measured first and squeezed the total to one character wide.
-                val nextDate = nextDue?.nextPaymentDate
-                if (nextDue != null && nextDate != null) {
-                    val days = ChronoUnit.DAYS.between(LocalDate.now(), nextDate).toInt()
-                    val due = when {
-                        days < 0 -> stringResource(R.string.home_subscriptions_due_overdue)
-                        days == 0 -> stringResource(R.string.home_subscriptions_due_today)
-                        days == 1 -> stringResource(R.string.home_subscriptions_due_tomorrow)
-                        else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
-                    }
-                    Text(
-                        // One line: a long merchant name is shortened first, so the
-                        // line never wraps and the "when" it is there to say stays.
-                        text = stringResource(
-                            R.string.home_subscriptions_next_due,
-                            nextDue.merchantName.withoutLeadingSymbols().shortenedTo(NEXT_DUE_NAME_MAX),
-                            due
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (days < 0) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
 
             if (subscriptions.isNotEmpty()) {
@@ -1770,6 +1747,53 @@ internal fun UpcomingSubscriptionsCard(
                 )
             }
         }
+        if (nextDue.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.sm))
+            nextDue.forEach { bill -> UpcomingBillRow(bill = bill, onClick = { onBillClick(bill.id) }) }
+        }
+    }
+}
+
+/** One of the next bills on the card: its name, when it is due and what it costs. Opens that bill. */
+@Composable
+private fun UpcomingBillRow(bill: SubscriptionEntity, onClick: () -> Unit) {
+    val date = bill.nextPaymentDate ?: return
+    val days = ChronoUnit.DAYS.between(LocalDate.now(), date).toInt()
+    val due = when {
+        days < 0 -> stringResource(R.string.home_subscriptions_due_overdue)
+        days == 0 -> stringResource(R.string.home_subscriptions_due_today)
+        days == 1 -> stringResource(R.string.home_subscriptions_due_tomorrow)
+        else -> pluralStringResource(R.plurals.home_subscriptions_due_in_days, days, days)
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = Dimensions.Component.minTouchTarget)
+            .padding(horizontal = Spacing.smd, vertical = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = bill.merchantName.withoutLeadingSymbols(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = due,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (days < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+        AmountText(
+            text = CurrencyFormatter.formatCurrency(bill.amount, bill.currency),
+            style = PennyWiseText.amountRow,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

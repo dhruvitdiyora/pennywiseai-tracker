@@ -229,7 +229,7 @@ class LookPassEightVisualTest {
         UpcomingSubscriptionsCard(
             subscriptions = subscriptions,
             totalAmount = d("75000"),
-            nextDue = subscriptions.first(),
+            nextDue = subscriptions.take(3),
             isUnified = true,
             currency = "INR",
         )
