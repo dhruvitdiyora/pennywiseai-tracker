@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-PKG = "com.pennywiseai.tracker.debug"
+PKG = "com.kharchapaani.app.debug"
 EXPENSE = "Food & Dining, Groceries, Transportation, Shopping, Bills & Utilities, Entertainment, Healthcare, Investments, Banking, Personal Care, Education, Mobile, Fitness, Insurance, Travel, Others"
 
 

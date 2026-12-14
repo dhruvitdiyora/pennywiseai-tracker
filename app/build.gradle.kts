@@ -28,7 +28,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pennywiseai.tracker"
+        // Kharcha Paani's own id, so it installs beside PennyWise. The namespace (and every class
+        // name, intent action and file path under it) stays upstream's.
+        applicationId = "com.kharchapaani.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 112

@@ -34,8 +34,8 @@ ls app/build/outputs/apk/standard/debug/
 Build `standard`, not `fdroid`. fdroid's `abiFilters` are ARM-only, so it won't
 install on an x86_64 emulator. CI's upgrade test uses `standard` for the same
 reason. Install `app-standard-universal-debug.apk`, which works on any ABI. Debug
-package: `com.pennywiseai.tracker.debug`. Launcher: `com.pennywiseai.tracker.MainActivity`.
-A release install (`com.pennywiseai.tracker`) is a separate app. Leave it alone.
+package: `com.kharchapaani.app.debug`. Launcher: `com.pennywiseai.tracker.MainActivity`.
+A release install (`com.kharchapaani.app`) is a separate app. Leave it alone.
 
 ## 2. Pick the device
 
@@ -55,7 +55,7 @@ record that you started it.
 ```bash
 T0=$(adb -s "$SERIAL" shell "date '+%m-%d %H:%M:%S.000'")   # quote the whole remote command; adb drops host quotes
 adb -s "$SERIAL" install -r app/build/outputs/apk/standard/debug/app-standard-universal-debug.apk
-adb -s "$SERIAL" shell am start -n com.pennywiseai.tracker.debug/com.pennywiseai.tracker.MainActivity
+adb -s "$SERIAL" shell am start -n com.kharchapaani.app.debug/com.pennywiseai.tracker.MainActivity
 ```
 
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the existing `.debug` install was
@@ -72,7 +72,7 @@ Never use real SMS or personal data. The debug-only `SmsProbeReceiver`
 path. Launch the app once first, then:
 
 ```bash
-PROBE=com.pennywiseai.tracker.debug/com.pennywiseai.tracker.debug.SmsProbeReceiver
+PROBE=com.kharchapaani.app.debug/com.pennywiseai.tracker.debug.SmsProbeReceiver
 adb -s "$SERIAL" shell "am broadcast -n $PROBE --es sender CP-HDFCBK-S --es body 'Rs.500.00 debited from A/c XX1234 on 20-Oct-25 to merchant@upi (UPI Ref No 123456789012)'"
 adb -s "$SERIAL" shell "am broadcast -n $PROBE --es sender ENBD --es body 'AED 500.00 debited from A/C xxxx1234 on 24-Dec-25. Avl Bal is AED 15,234.50'"
 ```
@@ -112,7 +112,7 @@ Save screenshots to the harness scratchpad, or to gitignored `build/emulator-ver
 mkdir -p build/emulator-verify
 adb -s "$SERIAL" exec-out screencap -p > build/emulator-verify/<flow>-<step>-<light|dark>.png
 adb -s "$SERIAL" logcat -d -b crash -T "$T0"
-adb -s "$SERIAL" logcat -d -T "$T0" --pid="$(adb -s "$SERIAL" shell pidof com.pennywiseai.tracker.debug)" | tail -n 200
+adb -s "$SERIAL" logcat -d -T "$T0" --pid="$(adb -s "$SERIAL" shell pidof com.kharchapaani.app.debug)" | tail -n 200
 ```
 
 Any `FATAL EXCEPTION` from the app since `$T0` is a FAIL. Look at every

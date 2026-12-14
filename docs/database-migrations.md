@@ -1,6 +1,6 @@
 # Database Migrations Guide
 
-PennyWise's current Room schema lives in `app/src/main/java/com/pennywiseai/tracker/data/database/PennyWiseDatabase.kt`: `SCHEMA_VERSION`, the entities and the `@Database` `autoMigrations` list. How older files reach it lives next door in `PennyWiseMigrations.kt`: every manual migration, `ALL_MIGRATIONS` and the auto-migration specs. Start with those two when you touch the schema; this doc explains how they are organized and which rules keep upgrades safe.
+Kharcha Paani's current Room schema lives in `app/src/main/java/com/pennywiseai/tracker/data/database/PennyWiseDatabase.kt`: `SCHEMA_VERSION`, the entities and the `@Database` `autoMigrations` list. How older files reach it lives next door in `PennyWiseMigrations.kt`: every manual migration, `ALL_MIGRATIONS` and the auto-migration specs. Start with those two when you touch the schema; this doc explains how they are organized and which rules keep upgrades safe.
 
 ## The one rule: ALL_MIGRATIONS
 
@@ -75,7 +75,7 @@ Avoid features newer than 3.18 in migration SQL — e.g. `HAVING` without `GROUP
 2. Real upgrade: install the last released build (`git worktree add` at its tag, `:app:assembleFdroidDebug`) with `adb -s emulator-5562 install -r <apk>`, open it once, then `adb -s emulator-5562 install -r` the new build and launch it.
 3. Pass = no `FATAL` in `adb -s emulator-5562 logcat -b crash`, and this prints the new `SCHEMA_VERSION`:
    ```bash
-   adb -s emulator-5562 shell "run-as com.pennywiseai.tracker.debug sqlite3 databases/pennywise_database 'PRAGMA user_version'"
+   adb -s emulator-5562 shell "run-as com.kharchapaani.app.debug sqlite3 databases/pennywise_database 'PRAGMA user_version'"
    ```
 
 If the AVD is missing: `sdkmanager "system-images;android-26;google_apis;arm64-v8a"` then `avdmanager create avd -n Api26_Migration -k "system-images;android-26;google_apis;arm64-v8a" -d pixel_2`.

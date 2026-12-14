@@ -22,7 +22,7 @@ in-app *Settings → Language & formats → Language* row opens that screen). An
 follow the device language.
 
 **Checking a screen for hardcoded text:** debug builds enable pseudo-locales.
-`adb shell cmd locale set-app-locales com.pennywiseai.tracker.debug --locales en-XA`
+`adb shell cmd locale set-app-locales com.kharchapaani.app.debug --locales en-XA`
 renders every extracted string as `[Šéţţîñĝš one two]`; anything still plain
 English is hardcoded. `ar-XB` checks RTL. Reset with `--locales ""`.
 
