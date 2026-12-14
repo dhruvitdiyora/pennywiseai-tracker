@@ -40,18 +40,19 @@ export const Field = ({ label, hint, ...p }: ComponentProps<"input"> & { label: 
 /**
  * The top of a page, as the app draws it: a bar that stays, with the way back and the page's round
  * buttons, and the big title under it, which shrinks into the bar's middle as the page scrolls. A
- * page without a way back (a tab) has its title in the bar's own row, so no height is wasted.
+ * page without a way back (a tab) has its title in the bar's own row, so no height is wasted; so
+ * has one the rail leads to ([inRail]), where there is a rail.
  */
 export function PageHeader({ title, sub, back, children }: {
-  title: string; sub?: React.ReactNode; back?: { href: string; label: string }; children?: React.ReactNode;
+  title: string; sub?: React.ReactNode; back?: { href: string; label: string; inRail?: boolean }; children?: React.ReactNode;
 }) {
   return (
     <>
-      <PageBar title={title} start={back ? 44 : 14}>
-        {back && <Link href={back.href} aria-label={`Back to ${back.label}`} title={back.label} className={roundClass}><Icon name="back" /></Link>}
+      <PageBar title={title} start={back ? 44 : 14} actions={children != null}>
+        {back && <Link href={back.href} aria-label={`Back to ${back.label}`} title={back.label} className={`${roundClass} ${back.inRail ? "lg:hidden" : ""}`}><Icon name="back" /></Link>}
         {children && <div className="ml-auto flex items-center gap-2">{children}</div>}
       </PageBar>
-      <header className={`mb-5 px-3 ${back ? "pt-1" : "-mt-14"}`}>
+      <header className={`mb-5 px-3 ${back ? "pt-1" : "-mt-14"} ${back?.inRail ? "lg:-mt-14 lg:pt-0 lg:*:first:min-h-14" : ""}`}>
         <h1 className={`flex items-center text-[28px] leading-9 font-bold tracking-[-.01em] break-words ${back ? "" : `min-h-14 ${Children.count(children) > 1 ? "pr-26" : children ? "pr-12" : ""}`}`}>{title}</h1>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </header>

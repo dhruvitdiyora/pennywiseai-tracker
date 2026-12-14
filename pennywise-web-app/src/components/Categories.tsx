@@ -26,9 +26,8 @@ function Group({ title, items, onEdit }: { title: string; items: CategoryItem[];
               className="tap flex min-h-18 w-full items-center gap-3 p-3 text-left -outline-offset-2">
               <Avatar avatar={c.avatar} />
               <span className="min-w-0 flex-1">
-                <span className="block font-medium break-words">{c.name}</span>
-                <span className="flex flex-wrap gap-1.5 pt-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted"><span className="size-2.5 rounded-full" style={{ background: c.color }} />{c.color.toUpperCase()}</span>
+                <span className="flex items-center gap-2 font-medium"><span className="min-w-0 break-words">{c.name}</span><span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: c.color }} /></span>
+                <span className="flex flex-wrap gap-1.5 empty:hidden">
                   {c.isSystem && <Pill>Built in</Pill>}
                   {c.pending && <Pill>Waiting for your phone</Pill>}
                 </span>

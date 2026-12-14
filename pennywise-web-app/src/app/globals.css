@@ -174,7 +174,7 @@ dialog.sheet[open]::backdrop { opacity: 1; }
 }
 @media (min-width: 640px) {
   dialog.sheet { inset: 0; width: min(32rem, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border-radius: 28px; translate: 0 0; opacity: 0; scale: .97; }
-  dialog.sheet.popover { inset: 0 auto auto 0; width: max-content; min-width: 15rem; max-width: 24rem; margin: 0; border-radius: 24px; transform-origin: top right; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
+  dialog.sheet.popover { inset: 0 auto auto 0; width: max-content; min-width: 15rem; max-width: 24rem; margin: 0; border-radius: 24px; transform-origin: top; box-shadow: 0 12px 40px rgb(0 0 0 / .35); }
   dialog.sheet.popover::backdrop { background: transparent; }
   dialog.sheet[open] { opacity: 1; scale: 1; }
   @starting-style { dialog.sheet[open] { translate: 0 0; opacity: 0; scale: .97; } }

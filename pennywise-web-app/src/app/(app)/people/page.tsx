@@ -14,7 +14,7 @@ import { peopleData } from "@/server/queries/people";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "People · Kharcha Paani" };
-const BACK = { href: "/", label: "Home" };
+const BACK = { href: "/", label: "Home", inRail: true };
 
 const SHOW = { all: "All", owed: "Owed to you", owe: "You owe", settled: "Settled" } as const;
 type Show = keyof typeof SHOW;

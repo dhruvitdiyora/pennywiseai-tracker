@@ -17,7 +17,7 @@ export default async function AdminPage() {
   const [users, invites] = await Promise.all([listUsers(db), listInvites(db)]);
   return (
     <>
-      <PageHeader title="Users and invites" back={{ href: "/settings", label: "Settings" }} sub={`${users.length} ${users.length === 1 ? "user" : "users"} on this site`} />
+      <PageHeader title="Users and invites" back={{ href: "/settings", label: "Settings", inRail: true }} sub={`${users.length} ${users.length === 1 ? "user" : "users"} on this site`} />
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 xl:grid-cols-12">
         <div className="xl:col-span-7">
           <Users users={users.map((u) => ({

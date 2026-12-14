@@ -58,7 +58,7 @@ function OwedTile({ owed, amounts, names }: { owed: boolean; amounts: ByCurrency
         {amounts.size === 0 ? <p className="text-xl font-bold">Nothing</p>
           : [...amounts].map(([c, a], i) => <p key={c} className={i === 0 ? "text-[clamp(16px,5.1vw,20px)] leading-7 font-bold" : "text-sm font-semibold"}><Money amount={a} currency={c} fit={i === 0 ? 10 : 16} /></p>)}
       </div>
-      <div className="mt-auto flex justify-end"><Faces names={names} ring="ring-page" /></div>
+      <div className="mt-auto"><Faces names={names} ring="ring-page" /></div>
     </div>
   );
 }

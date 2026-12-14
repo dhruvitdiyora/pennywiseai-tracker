@@ -23,9 +23,10 @@ describe("placeMenu", () => {
     }
   });
 
-  it("lines up with its button's right edge when there is room, and opens upwards near the bottom", () => {
+  it("lines up with its button's nearer edge when there is room, and opens upwards near the bottom", () => {
     const view = { width: 1440, height: 900 };
     expect(placeMenu(button(900, 40), { width: 240, height: 200 }, view)).toMatchObject({ left: 780, top: 92 });
+    expect(placeMenu(button(300, 40), { width: 240, height: 200 }, view).left).toBe(300);
     expect(placeMenu(button(900, 840), { width: 240, height: 200 }, view).top).toBe(632);
   });
 });

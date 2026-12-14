@@ -21,7 +21,7 @@ export const LoadingRows = ({ count = 5 }: { count?: number }) => (
 );
 
 /** The placeholder a page shows while its data loads. */
-export function Loading({ title, back }: { title: string; back?: { href: string; label: string } }) {
+export function Loading({ title, back }: { title: string; back?: { href: string; label: string; inRail?: boolean } }) {
   return (
     <div aria-busy="true" aria-live="polite">
       <PageHeader title={title} back={back} />

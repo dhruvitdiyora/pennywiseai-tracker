@@ -39,7 +39,7 @@ export default async function SettingsPage() {
   const name = user.name || user.email.split("@")[0]!;
   return (
     <>
-      <PageHeader title="Settings" back={{ href: "/", label: "Home" }} />
+      <PageHeader title="Settings" back={{ href: "/", label: "Home", inRail: true }} />
       <div className="max-w-2xl space-y-4">
         <section aria-label="Your account" className="flex items-center gap-4 rounded-[28px] bg-card p-4">
           <Avatar avatar={initials(name)} size={64} round />

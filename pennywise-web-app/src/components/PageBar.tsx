@@ -8,7 +8,11 @@ import { useEffect, useRef } from "react";
  * small title repeats the page's heading, so screen readers skip it. An [overlay] bar (Home's)
  * takes no room and is not there at all until the page has scrolled.
  */
-export function PageBar({ title, start, children, overlay = false }: { title: string; start: number; children?: React.ReactNode; overlay?: boolean }) {
+export function PageBar({ title, start, children, overlay = false, actions = true }: {
+  title: string; start: number; children?: React.ReactNode; overlay?: boolean;
+  /** Buttons on the right, which the small title keeps clear of. */
+  actions?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let frame = 0;
@@ -27,7 +31,7 @@ export function PageBar({ title, start, children, overlay = false }: { title: st
     <div ref={ref} className={`bar ${overlay ? "bar-over" : ""}`} inert={overlay}>
       <div className="relative flex h-14 items-center gap-2">
         {children}
-        <span aria-hidden="true" className={`bar-title rounded-type pointer-events-none absolute inset-x-26 truncate text-center text-lg font-semibold min-[360px]:text-xl`}>{title}</span>
+        <span aria-hidden="true" className={`bar-title rounded-type pointer-events-none absolute ${actions ? "inset-x-26" : "inset-x-14"} truncate text-center text-lg font-semibold min-[360px]:text-xl`}>{title}</span>
       </div>
     </div>
   );

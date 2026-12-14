@@ -135,7 +135,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             </div>
           )}
 
-          <section aria-label={`Totals, ${windowText}`} className="mt-4">
+          {view.rows.length > 0 && <section aria-label={`Totals, ${windowText}`} className="mt-4">
             {currencies.length === 0 ? <Card className="text-sm text-muted">Nothing counted in {windowText === "All time" ? "any period" : windowText}.</Card> : (
               <>
                 <CurrencyTotals t={view.totals.byCurrency.get(currencies[0]!)!} named={currencies.length > 1} />
@@ -148,7 +148,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                 <p className="mt-2 px-4 text-xs text-muted">{windowText}. {currencies.length > 1 && "Each currency on its own. "}Loans, lent shares and excluded rows are listed but not counted.</p>
               </>
             )}
-          </section>
+          </section>}
         </div>
 
         <div className="min-w-0 max-xl:mt-1 xl:col-span-7">

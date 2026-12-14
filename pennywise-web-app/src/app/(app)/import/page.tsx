@@ -17,6 +17,9 @@ const LABELS: Record<string, string> = {
   merchant_aliases: "Merchant names", exchange_rates: "Exchange rates", loans: "Loans", loan_shares: "Shares lent",
 };
 
+/** Where the data came from, in plain words: the stored format keeps the name the files have always had. */
+const source = (format: string) => (format === "PennyWise Sync" ? "Kept in sync" : format.replace(/^PennyWise Backup v/, "Backup format "));
+
 export default async function ImportPage() {
   const user = await requireUser();
   const db = await getDb();
@@ -38,7 +41,7 @@ export default async function ImportPage() {
         <Card className="xl:col-span-7">
           <CardHead title="On this site" />
           <p className="-mt-1 mb-3 text-sm text-muted">
-            {info.format === "PennyWise Sync" ? "Kept in sync" : info.format}{info.appVersion && `, app ${info.appVersion}`}
+            {source(info.format)}{info.appVersion && `, app version ${info.appVersion}`}
             {skipped > 0 && `. ${skipped} ${skipped === 1 ? "row" : "rows"} couldn’t be read and ${skipped === 1 ? "was" : "were"} left out`}
           </p>
           <table className="w-full text-sm">
