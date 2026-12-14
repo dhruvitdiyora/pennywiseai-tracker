@@ -307,8 +307,13 @@ fun RulesScreen(
                         SettingsSection(title = stringResource(titleRes)) {
                             GroupedList {
                                 groupRules.forEachIndexed { index, rule ->
+                                    // Counted again once the rule has run over past transactions.
+                                    val usageCount by remember(rule.id, batchApplyResult) {
+                                        viewModel.getRuleApplicationCount(rule.id)
+                                    }.collectAsStateWithLifecycle(initialValue = null)
                                     RuleRow(
                                         rule = rule,
+                                        usageCount = usageCount,
                                         baseCurrency = baseCurrency,
                                         position = ListItemPosition.from(index, groupRules.size),
                                         onToggle = { isActive ->
@@ -515,7 +520,9 @@ internal fun RuleRow(
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
-    onApplyToPast: () -> Unit
+    onApplyToPast: () -> Unit,
+    /** Transactions the rule has changed; null until counted. */
+    usageCount: Int? = null
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
@@ -580,12 +587,25 @@ internal fun RuleRow(
                 }
             }
 
-            // Priority tag (only shown for a non-default priority)
-            if (rule.priority != 100) {
-                SubtitleTag(
-                    text = stringResource(R.string.rules_priority_badge, rule.priority),
-                    color = MaterialTheme.colorScheme.primary
-                )
+            // How often it has run, and its priority when that isn't the default.
+            if (usageCount != null || rule.priority != 100) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                ) {
+                    usageCount?.let { count ->
+                        SubtitleTag(
+                            text = pluralStringResource(R.plurals.rules_used_times, count, count),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (rule.priority != 100) {
+                        SubtitleTag(
+                            text = stringResource(R.string.rules_priority_badge, rule.priority),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
 
