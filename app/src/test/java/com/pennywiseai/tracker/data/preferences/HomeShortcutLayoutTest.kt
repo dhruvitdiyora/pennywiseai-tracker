@@ -26,12 +26,29 @@ class HomeShortcutLayoutTest {
     }
 
     @Test
-    fun `toggle adds at the end, removes, and never pushes one out of a full row`() {
+    fun `add goes at the end, and never pushes one out of a full row`() {
         val three = listOf(HomeShortcut.UNSORTED, HomeShortcut.SEARCH, HomeShortcut.BILLS)
-        assertEquals(three + HomeShortcut.GOALS, HomeShortcutLayout.toggle(three, HomeShortcut.GOALS))
-        assertEquals(listOf(HomeShortcut.UNSORTED, HomeShortcut.BILLS), HomeShortcutLayout.toggle(three, HomeShortcut.SEARCH))
+        assertEquals(three + HomeShortcut.GOALS, HomeShortcutLayout.add(three, HomeShortcut.GOALS))
+        assertEquals(three, HomeShortcutLayout.add(three, HomeShortcut.BILLS))
         val full = HomeShortcutLayout.DEFAULT
-        assertEquals(full, HomeShortcutLayout.toggle(full, HomeShortcut.GOALS))
+        assertEquals(full, HomeShortcutLayout.add(full, HomeShortcut.GOALS))
+    }
+
+    @Test
+    fun `replace keeps the place, move stops at the ends`() {
+        val row = listOf(HomeShortcut.UNSORTED, HomeShortcut.SEARCH, HomeShortcut.BILLS)
+        assertEquals(
+            listOf(HomeShortcut.UNSORTED, HomeShortcut.GOALS, HomeShortcut.BILLS),
+            HomeShortcutLayout.replace(row, HomeShortcut.SEARCH, HomeShortcut.GOALS)
+        )
+        assertEquals(row, HomeShortcutLayout.replace(row, HomeShortcut.SEARCH, HomeShortcut.BILLS))
+        assertEquals(
+            listOf(HomeShortcut.SEARCH, HomeShortcut.BILLS, HomeShortcut.UNSORTED),
+            HomeShortcutLayout.move(row, HomeShortcut.UNSORTED, 2)
+        )
+        assertEquals(row, HomeShortcutLayout.move(row, HomeShortcut.UNSORTED, -1))
+        assertEquals(row, HomeShortcutLayout.move(row, HomeShortcut.BILLS, 1))
+        assertEquals(row, HomeShortcutLayout.move(row, HomeShortcut.GOALS, 1))
     }
 
     @Test

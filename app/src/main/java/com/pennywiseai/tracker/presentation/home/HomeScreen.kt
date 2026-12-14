@@ -77,7 +77,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.preferences.CoverStyle
 import com.pennywiseai.tracker.data.preferences.HomeSection
@@ -260,16 +259,17 @@ fun HomeScreen(
     // Haptic feedback
     val view = LocalView.current
 
-    // Home's shortcut row (upstream #1370). Unsorted is a queue: with nothing to sort
-    // it steps out of the row, and while it's shown the "Needs a category" card
-    // steps aside so the count isn't on Home twice.
-    val shownShortcuts = homeShortcuts.filter { it != HomeShortcut.UNSORTED || unsorted.isNotEmpty() }
+    // Home's shortcut row (upstream #1370). While Unsorted is in it, the "Needs a
+    // category" card steps aside so the count isn't on Home twice.
+    val nothingToSort = stringResource(R.string.home_shortcut_nothing_to_sort)
     val unsortedInShortcuts = HomeShortcut.UNSORTED in homeShortcuts &&
         homeSectionLayout.any { it.first == HomeSection.SHORTCUTS && it.second }
     val openShortcut: (HomeShortcut) -> Unit = { shortcut ->
         when (shortcut) {
             HomeShortcut.UNSORTED -> if (unsorted.isNotEmpty()) {
                 context.startActivity(QuickCategoryPickerActivity.walk(context, unsorted, fromHome = true))
+            } else {
+                scope.launch { snackbarHostState.showSnackbar(nothingToSort, duration = SnackbarDuration.Short) }
             }
             HomeShortcut.SEARCH -> onNavigateToTransactionsWithSearch()
             HomeShortcut.BILLS -> onNavigateToSubscriptions()
@@ -725,20 +725,15 @@ fun HomeScreen(
                     val delayMs = 50L * (index + 1)
                     when (section) {
                         HomeSection.SHORTCUTS -> {
-                            if (shownShortcuts.isNotEmpty()) {
-                                item(key = section.name) {
-                                    StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
-                                        HomeShortcuts(
-                                            shortcuts = shownShortcuts,
-                                            unsortedCount = unsorted.size,
-                                            onOpen = openShortcut,
-                                            onEdit = {
-                                                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                                                showEditWidgetsSheet = true
-                                            },
-                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
-                                        )
-                                    }
+                            item(key = section.name) {
+                                StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
+                                    HomeShortcuts(
+                                        shortcuts = homeShortcuts,
+                                        unsortedCount = unsorted.size,
+                                        onOpen = openShortcut,
+                                        onEdit = viewModel::editHomeShortcuts,
+                                        modifier = Modifier.padding(horizontal = Dimensions.Padding.content)
+                                    )
                                 }
                             }
                         }
@@ -1506,7 +1501,7 @@ fun HomeScreen(
             onReorderSections = viewModel::reorderHomeSections,
             onSetSectionVisible = viewModel::setHomeSectionVisible,
             shortcuts = homeShortcuts,
-            onToggleShortcut = viewModel::toggleHomeShortcut
+            onEditShortcuts = viewModel::editHomeShortcuts
         )
     }
 }

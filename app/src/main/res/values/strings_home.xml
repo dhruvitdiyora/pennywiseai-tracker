@@ -51,7 +51,6 @@
     <string name="home_section_shortcuts">Shortcuts</string>
     <string name="home_edit_shortcuts_title">Shortcuts</string>
     <!-- %1$d is the most shortcuts the row holds (4) -->
-    <string name="home_edit_shortcuts_description">Pick up to %1$d. Unsorted shows only while something needs a category.</string>
     <string name="home_resync_scan_again">Scan all messages again</string>
     <string name="home_resync_scan_again_desc">Adds anything that was missed. Your edits and all existing transactions stay as they are.</string>
     <string name="home_resync_rebuild">Rebuild from scratch</string>
@@ -500,4 +499,12 @@
     <string name="home_due_today">Today</string>
     <string name="home_due_tomorrow">Tomorrow</string>
     <string name="home_due_overdue">Overdue</string>
+    <string name="home_shortcut_add">Add</string>
+    <string name="home_shortcut_add_title">Add a shortcut</string>
+    <string name="home_shortcut_replace_title">Which one should %1$s replace?</string>
+    <string name="home_shortcut_edit">Edit shortcuts</string>
+    <string name="home_shortcut_edit_hint">Drag to reorder. On Home, hold a shortcut to change the row there.</string>
+    <string name="home_shortcut_nothing_to_sort">Nothing to sort</string>
+    <string name="home_shortcut_move_left">Move left</string>
+    <string name="home_shortcut_move_right">Move right</string>
 </resources>

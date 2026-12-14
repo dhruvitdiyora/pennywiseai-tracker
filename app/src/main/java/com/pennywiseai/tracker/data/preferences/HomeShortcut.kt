@@ -52,13 +52,19 @@ object HomeShortcutLayout {
             .take(MAX)
     }
 
-    /**
-     * [shortcut] added at the end or taken out. Adding to a full row changes nothing:
-     * the user takes one out first, so a pick never silently drops another.
-     */
-    fun toggle(shortcuts: List<HomeShortcut>, shortcut: HomeShortcut): List<HomeShortcut> = when {
-        shortcut in shortcuts -> shortcuts - shortcut
-        shortcuts.size >= MAX -> shortcuts
-        else -> shortcuts + shortcut
+    /** [shortcut] at the end. A full row stays as it is: a pick never silently drops another. */
+    fun add(shortcuts: List<HomeShortcut>, shortcut: HomeShortcut): List<HomeShortcut> =
+        if (shortcut in shortcuts || shortcuts.size >= MAX) shortcuts else shortcuts + shortcut
+
+    /** [new] in [old]'s place. */
+    fun replace(shortcuts: List<HomeShortcut>, old: HomeShortcut, new: HomeShortcut): List<HomeShortcut> =
+        if (new in shortcuts) shortcuts else shortcuts.map { if (it == old) new else it }
+
+    /** [shortcut] moved [by] places, or the same list when it can't go there. */
+    fun move(shortcuts: List<HomeShortcut>, shortcut: HomeShortcut, by: Int): List<HomeShortcut> {
+        val from = shortcuts.indexOf(shortcut)
+        val to = from + by
+        if (from < 0 || to !in shortcuts.indices) return shortcuts
+        return shortcuts.toMutableList().apply { add(to, removeAt(from)) }
     }
 }

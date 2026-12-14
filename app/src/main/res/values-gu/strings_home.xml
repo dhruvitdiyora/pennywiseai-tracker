@@ -246,4 +246,12 @@
     <string name="notif_txn_public_title">%1$s નવો વ્યવહાર</string>
     <string name="notif_txn_public_text">%1$s • બેલેન્સ તપાસવાની જરૂર છે</string>
     <string name="balance_chart_label">બેલેન્સનું વલણ</string>
+    <string name="home_shortcut_add">ઉમેરો</string>
+    <string name="home_shortcut_add_title">શૉર્ટકટ ઉમેરો</string>
+    <string name="home_shortcut_replace_title">%1$s કોની જગ્યાએ મૂકવું?</string>
+    <string name="home_shortcut_edit">શૉર્ટકટ બદલો</string>
+    <string name="home_shortcut_edit_hint">ક્રમ બદલવા ખેંચો. હોમ પર શૉર્ટકટ દબાવી રાખીને ત્યાં જ બદલી શકાય.</string>
+    <string name="home_shortcut_nothing_to_sort">ગોઠવવા જેવું કંઈ નથી</string>
+    <string name="home_shortcut_move_left">ડાબે ખસેડો</string>
+    <string name="home_shortcut_move_right">જમણે ખસેડો</string>
 </resources>

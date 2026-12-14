@@ -99,10 +99,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -112,7 +109,6 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 import com.pennywiseai.tracker.domain.usecase.NetWorth
 import com.pennywiseai.tracker.domain.usecase.NetWorthCalculator
 import java.util.concurrent.TimeUnit
@@ -199,10 +195,8 @@ class HomeViewModel @Inject constructor(
         userPreferencesRepository.homeShortcuts
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeShortcutLayout.DEFAULT)
 
-    fun toggleHomeShortcut(shortcut: HomeShortcut) {
-        viewModelScope.launch {
-            userPreferencesRepository.updateHomeShortcuts { HomeShortcutLayout.toggle(it, shortcut) }
-        }
+    fun editHomeShortcuts(edit: (List<HomeShortcut>) -> List<HomeShortcut>) {
+        viewModelScope.launch { userPreferencesRepository.updateHomeShortcuts(edit) }
     }
 
     /**

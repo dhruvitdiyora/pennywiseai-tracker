@@ -346,6 +346,23 @@ badge on a `BrandIcon` (account history, suggested bills).
 `TransactionItemSkeleton` derives its geometry from the same tokens, so rows
 don't shift or change height when data arrives.
 
+### `SelectionActionBar` — picking several rows
+
+While rows are picked the bar takes the nav bar's place (`HideNavBar()`), the
+floating buttons and the search and filter rows step aside, and the top bar holds
+the count and Select all / Unselect all. Four actions by name plus More; an action
+that needs a certain number of picks stays in More, greyed, saying what it needs.
+A picked row has a 2dp `primary` outline, and a day heading picks its whole day.
+
+### Home's shortcut row — `HomeShortcuts`
+
+Up to four tiles, changed where they are: a faint "+" in the next free place, long
+press to remove or drag, Change to swap when full. Edit home shows the same row,
+always open. Each shortcut has its own tile pair from `Color.kt`. Unsorted keeps its
+place at zero (dimmed, check mark) so the row never jumps.
+
+Words under icons in both use `iconLabelAutoSize`: they shrink before they are cut.
+
 ### `SectionHeaderV2`
 
 `titleSmall`/SemiBold on **`onSurface`**, not `primary` — when every heading is
