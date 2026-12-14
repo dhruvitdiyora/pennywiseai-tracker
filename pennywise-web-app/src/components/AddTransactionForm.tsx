@@ -19,7 +19,7 @@ const TYPES = [["EXPENSE", "Expense"], ["INCOME", "Income"], ["CREDIT", "Card sp
  * currency first), type, merchant, category, when, account and note. The amount shows as typed,
  * as on the phone's Add screen: it is what the person is entering.
  */
-export function AddTransactionForm({ options }: { options: AddOptions }) {
+export function AddTransactionForm({ options, syncOn }: { options: AddOptions; syncOn: boolean }) {
   const router = useRouter();
   const [type, setType] = useState<(typeof TYPES)[number][0]>("EXPENSE");
   const [currency, setCurrency] = useState(options.baseCurrency);
@@ -70,7 +70,7 @@ export function AddTransactionForm({ options }: { options: AddOptions }) {
             </select>
           </Labelled>
         </div>
-        <Labelled label="Merchant" hint="Left empty, the category's name is used, as on the phone.">
+        <Labelled label="Merchant" hint="Left empty, the category's name is used.">
           <input name="merchant" maxLength={200} autoComplete="off" className={inputClass} />
         </Labelled>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export function AddTransactionForm({ options }: { options: AddOptions }) {
             <input ref={whenRef} name="dateTime" type="datetime-local" required className={inputClass} />
           </Labelled>
         </div>
-        <Labelled label="Account" hint={accounts.length === 0 ? `None of your accounts is in ${currency}.` : undefined}>
+        <Labelled label="Account" hint={options.accounts.length > 0 && accounts.length === 0 ? `None of your accounts is in ${currency}.` : undefined}>
           <select className={inputClass} value={account} onChange={(e) => setAccount(e.target.value)}>
             <option value="">No account (manual entry)</option>
             {accounts.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
@@ -92,7 +92,7 @@ export function AddTransactionForm({ options }: { options: AddOptions }) {
         <Labelled label="Note (optional)">
           <textarea name="note" maxLength={2000} className={`${inputClass} min-h-20 py-3`} />
         </Labelled>
-        <p className="text-xs text-muted">It shows here at once and reaches your phone at its next sync. With an account picked, that account&rsquo;s balance moves as it would for an entry made on your phone.</p>
+        <p className="text-xs text-muted">{syncOn && "It shows here at once and reaches your phone at its next sync. "}With an account picked, that account&rsquo;s balance moves too.</p>
         <p role="alert" className="text-sm text-error empty:hidden">{error}</p>
         <div className="flex flex-wrap justify-end gap-3">
           <Button type="button" tone="plain" disabled={busy} onClick={() => router.back()}>Cancel</Button>

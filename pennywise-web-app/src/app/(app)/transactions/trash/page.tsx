@@ -11,7 +11,7 @@ import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 import { trashList } from "@/server/sync/web";
 
-export const metadata = { title: "Trash · PennyWise" };
+export const metadata = { title: "Trash · Kharcha Paani" };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const deletedOn = (ms: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(ms));

@@ -7,7 +7,7 @@ import { getImportInfo } from "@/server/import/store";
 import { requireUser } from "@/server/session";
 import { hasPairedDevice } from "@/server/sync/devices";
 
-export const metadata = { title: "Import · PennyWise" };
+export const metadata = { title: "Import · Kharcha Paani" };
 
 const LABELS: Record<string, string> = {
   transactions: "Transactions", transaction_splits: "Category splits", transaction_groups: "Groups",
@@ -37,7 +37,7 @@ export default async function ImportPage() {
         <Card className="xl:col-span-7">
           <CardHead title="On this site" />
           <p className="-mt-2 mb-3 text-sm text-muted">
-            {info.format}{info.appVersion && `, app ${info.appVersion}`}
+            {info.format === "PennyWise Sync" ? "Kept in sync" : info.format}{info.appVersion && `, app ${info.appVersion}`}
             {skipped > 0 && `. ${skipped} ${skipped === 1 ? "row" : "rows"} couldn’t be read and ${skipped === 1 ? "was" : "were"} left out`}
           </p>
           <table className="w-full text-sm">

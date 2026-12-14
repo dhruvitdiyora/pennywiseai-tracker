@@ -1,15 +1,8 @@
-import Link from "next/link";
+import { StartFresh } from "./StartFresh";
 import { Card } from "./ui";
 
-/** No backup imported yet. */
-export function NoData() {
-  return (
-    <Card>
-      <p className="mb-4">No data yet. Import a backup from your phone to start.</p>
-      <Link href="/import" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-medium text-on-primary">Import a backup</Link>
-    </Card>
-  );
-}
+/** Nothing on this account yet: how to begin. */
+export const NoData = () => <StartFresh />;
 
 /** Nothing matches: say so, and how to widen it. */
 export function Empty({ children }: { children: React.ReactNode }) {

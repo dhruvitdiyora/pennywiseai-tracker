@@ -5,9 +5,10 @@ import { Card } from "@/components/ui";
 import { googleEnabled, userFrom } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { usableInvite } from "@/server/invites";
+import { AppMark } from "@/components/AppMark";
 
 // The token is in the address: don't hand it to Google (or anyone) as a referrer.
-export const metadata = { title: "Invite · PennyWise", referrer: "no-referrer" };
+export const metadata = { title: "Invite · Kharcha Paani", referrer: "no-referrer" };
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -15,7 +16,7 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
       <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 -z-10" />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-primary text-2xl font-black text-on-primary" aria-hidden="true">₹</span>
+          <AppMark className="size-14" />
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         </div>
         <Card className="space-y-4 text-center">{children}</Card>
@@ -33,7 +34,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
     return (
       <Notice title="You’re signed in">
         <p className="text-muted">This invite is for someone new. Sign out first if you want to make another account with it.</p>
-        <Link href="/" className={linkClass}>Go to PennyWise</Link>
+        <Link href="/" className={linkClass}>Go to Kharcha Paani</Link>
       </Notice>
     );
   }

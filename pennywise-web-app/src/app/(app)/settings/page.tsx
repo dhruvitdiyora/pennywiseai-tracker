@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { InstallApp } from "@/components/InstallApp";
 import { Phones } from "@/components/Phones";
 import { Icon } from "@/components/icons";
 import { Card, CardHead, PageHeader, Pill } from "@/components/ui";
@@ -10,7 +11,7 @@ import { listDevices } from "@/server/sync/devices";
 import { conflictCount } from "@/server/sync/web";
 import { signInMethods } from "@/server/users";
 
-export const metadata = { title: "Settings · PennyWise" };
+export const metadata = { title: "Settings · Kharcha Paani" };
 
 function Method({ name, linked, note }: { name: string; linked: boolean; note: string }) {
   return (
@@ -56,10 +57,11 @@ export default async function SettingsPage() {
             )}
           </ul>
         </Card>
+        <InstallApp className="xl:col-span-2" />
         <Phones phones={phones} conflicts={conflicts} />
         <Card className="xl:col-span-2">
           <CardHead title="Categories" />
-          <p className="-mt-2 mb-4 text-sm text-muted">Add a category, or change one&rsquo;s name, colour or kind. Your phone gets the change at its next sync.</p>
+          <p className="-mt-2 mb-4 text-sm text-muted">Add a category, or change one&rsquo;s name, colour or kind. A connected phone gets the change at its next sync.</p>
           <Link href="/settings/categories" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
             <Icon name="tag" />Manage categories
           </Link>
@@ -76,6 +78,9 @@ export default async function SettingsPage() {
           )}
         </Card>
       </div>
+      <p className="mt-6 text-center text-sm text-muted">
+        Kharcha Paani is open source (AGPL-3.0). <a href="https://github.com/dhruvitdiyora/pennywiseai-tracker" target="_blank" rel="noreferrer" className="font-medium text-primary">See the source code</a>
+      </p>
     </>
   );
 }

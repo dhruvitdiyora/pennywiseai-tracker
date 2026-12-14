@@ -13,7 +13,7 @@ import { amountsHidden } from "@/server/privacy";
 import { peopleData } from "@/server/queries/people";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Person · PennyWise" };
+export const metadata = { title: "Person · Kharcha Paani" };
 
 const day = (v: string | null) => (v ? formatDay(v.slice(0, 10)) : null);
 

@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-/** The installable app (PWA): /manifest.webmanifest. Icons are the phone app's owl. */
+/** The installable app (PWA): /manifest.webmanifest. Icons are the phone app's chai glass. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "PennyWise",
-    short_name: "PennyWise",
-    description: "Your PennyWise money, synced from your phone.",
+    name: "Kharcha Paani",
+    short_name: "Kharcha Paani",
+    description: "Track what you spend, with or without the Android app.",
     start_url: "/",
     scope: "/",
     display: "standalone",

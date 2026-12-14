@@ -17,7 +17,7 @@ import { PERIODS, type Period, analyticsView } from "@/server/queries/analytics"
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Analytics · PennyWise" };
+export const metadata = { title: "Analytics · Kharcha Paani" };
 
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-3 text-text";
 const rowLink = "-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]";

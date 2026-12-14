@@ -7,6 +7,7 @@ import {
   EditError, addCategory, addTransaction, dismissConflict, editCategory, editTransaction, localNow, restoreTransaction,
   settlePerson, trashTransaction, useConflict,
 } from "./web";
+import { addAccount, startFresh } from "./start";
 
 /**
  * The site's edit routes (/api/edits/…) as plain functions of the request, so tests can call
@@ -44,6 +45,16 @@ const withId = (id: string, then: (n: number) => Promise<unknown>) => {
   if (Number.isNaN(n)) throw new EditError("That isn't there any more. Reload the page.", 404);
   return then(n);
 };
+
+/** POST /api/edits/start: an empty account begins here, without a phone or a backup. */
+export const handleStart = (req: Request, db: Db, user: SignedIn | null, now = new Date()) =>
+  run(req, user, (userId, body, at) => startFresh(db, userId, { currency: body.currency, timeZone: body.timeZone }, localNow(body.localNow, at), at), now);
+
+/** POST /api/edits/accounts: a new account kept by hand. */
+export const handleAddAccount = (req: Request, db: Db, user: SignedIn | null, now = new Date()) =>
+  run(req, user, (userId, body, at) => addAccount(db, userId, {
+    type: body.type, bankName: body.bankName, last4: body.last4, balance: body.balance, currency: body.currency,
+  }, localNow(body.localNow, at), at), now);
 
 /** POST /api/edits/transactions: a new transaction; answers the id the pages show it under. */
 export const handleAddTransaction = (req: Request, db: Db, user: SignedIn | null, now = new Date()) =>

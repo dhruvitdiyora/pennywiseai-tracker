@@ -351,7 +351,7 @@ function asApp(actual: Dec | string, want: string): string {
   }
 }
 
-describe("golden figures from the PennyWise app", () => {
+describe("golden figures from the Kharcha Paani app", () => {
   it("knows every top-level key and case in expected.json", () => {
     expect(Object.keys(expected).sort()).toEqual(["_note", "bankCurrencies", "cases", "today"]);
     const unknown = Object.keys(expected.cases).filter((name) => !KINDS.some(([re]) => re.test(name)));

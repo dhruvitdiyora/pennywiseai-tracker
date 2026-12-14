@@ -41,7 +41,7 @@ type Extra = (tx: Tx) => Promise<void>;
  * The one way the site writes: [make] reads under the user's sync lock and returns its changes,
  * which are checked with the pushes' own row checks and written as a change with no device.
  */
-async function webWrite<T>(db: Db, userId: string, now: Date, make: (tx: Tx) => Promise<{ changes: WebChange[]; result: T; after?: Extra }>): Promise<T> {
+export async function webWrite<T>(db: Db, userId: string, now: Date, make: (tx: Tx) => Promise<{ changes: WebChange[]; result: T; after?: Extra }>): Promise<T> {
   return db.transaction(async (tx) => {
     await lockUserSync(tx, userId);
     const { changes, result, after } = await make(tx);
@@ -227,7 +227,7 @@ export const manualHash = (amount: string, merchant: string, dateTime: string) =
   createHash("md5").update(`MANUAL_${amount}_${merchant}_${javaLocalDateTime(dateTime)}`, "utf8").digest("hex");
 
 /** A plain positive decimal as BigDecimal(text).toString() writes it: no leading zeros, scale kept. */
-function plainAmount(v: unknown): string | null {
+export function plainAmount(v: unknown): string | null {
   if (typeof v !== "string") return null;
   const m = /^0*(\d+)(?:\.(\d{1,8}))?$/.exec(v.trim());
   if (!m) return null;

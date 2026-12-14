@@ -5,7 +5,7 @@ import { listInvites } from "@/server/invites";
 import { requireAdmin } from "@/server/session";
 import { listUsers } from "@/server/users";
 
-export const metadata = { title: "Admin · PennyWise" };
+export const metadata = { title: "Admin · Kharcha Paani" };
 
 const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
 

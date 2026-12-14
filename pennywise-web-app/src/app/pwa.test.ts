@@ -5,7 +5,7 @@ import manifest from "./manifest";
 describe("installable app", () => {
   it("has a standalone manifest whose icons exist", () => {
     const m = manifest();
-    expect(m).toMatchObject({ name: "PennyWise", display: "standalone", start_url: "/" });
+    expect(m).toMatchObject({ name: "Kharcha Paani", display: "standalone", start_url: "/" });
     for (const icon of m.icons ?? []) expect(existsSync(`public${icon.src}`), icon.src).toBe(true);
     expect(m.icons?.some((i) => i.purpose === "maskable" && i.sizes === "512x512")).toBe(true);
   });

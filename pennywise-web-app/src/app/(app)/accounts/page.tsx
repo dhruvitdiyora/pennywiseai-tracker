@@ -1,4 +1,5 @@
 import { asOfText } from "@/components/AsOf";
+import { AddAccount } from "@/components/AddAccount";
 import { AccountRow } from "@/components/AccountRow";
 import { Money } from "@/components/money";
 import { Empty, NoData } from "@/components/states";
@@ -8,7 +9,7 @@ import { type AccountItem, accountsView } from "@/server/queries/accounts";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Accounts · PennyWise" };
+export const metadata = { title: "Accounts · Kharcha Paani" };
 
 function Section({ title, note, accounts }: { title: string; note?: string; accounts: AccountItem[] }) {
   if (accounts.length === 0) return null;
@@ -28,8 +29,10 @@ export default async function AccountsPage() {
   if (!view) return (<><PageHeader title="Accounts" /><NoData /></>);
   return (
     <>
-      <PageHeader title="Accounts" sub={`${asOfText(view.base.backupCreated)} · ${view.count} accounts`} />
-      {view.count === 0 ? <Empty>This backup has no accounts.</Empty> : (
+      <PageHeader title="Accounts" sub={`${asOfText(view.base.backupCreated)} · ${view.count} ${view.count === 1 ? "account" : "accounts"}`}>
+        <AddAccount currency={view.base.settings.baseCurrency} />
+      </PageHeader>
+      {view.count === 0 ? <Empty>No accounts yet. Add one to keep its balance here.</Empty> : (
         <>
           {view.totals.length > 0 && (
             <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -89,13 +89,13 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
         )}
       </CardHead>
       <p className="-mt-2 mb-4 text-sm text-muted">
-        A paired phone sends its changes here and gets the ones made elsewhere. In PennyWise on the phone, sign in to this site (email and password, or Google) or use a code from here. While a phone is paired, backup files can&rsquo;t be imported.
+        A paired phone sends its changes here and gets the ones made elsewhere. In Kharcha Paani on the phone, sign in to this site (email and password, or Google) or use a code from here. While a phone is paired, backup files can&rsquo;t be imported.
       </p>
       {code && !expired ? (
         <div className="mb-4 flex flex-col gap-4 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] p-4 sm:flex-row sm:items-center">
           <Qr text={JSON.stringify({ url: code.url, code: code.code })} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted">In PennyWise on your phone, open Settings → Sync and scan this, or type:</p>
+            <p className="text-sm text-muted">In Kharcha Paani on your phone, open Settings → Sync and scan this, or type:</p>
             <p className="mt-2 font-mono text-3xl font-semibold tracking-[0.15em]" aria-label={`Code ${code.code.split("").join(" ")}`}>{spaced(code.code)}</p>
             <p className="mt-2 text-sm text-muted">Site: <span className="break-all text-text">{code.url}</span></p>
             <p className="mt-1 text-xs text-muted">Works once, for {left} more {left === 1 ? "minute" : "minutes"}.</p>

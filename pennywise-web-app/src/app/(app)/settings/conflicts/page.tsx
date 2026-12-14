@@ -9,7 +9,7 @@ import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 import { conflictList } from "@/server/sync/web";
 
-export const metadata = { title: "Conflicts · PennyWise" };
+export const metadata = { title: "Conflicts · Kharcha Paani" };
 
 type Row = Record<string, unknown>;
 

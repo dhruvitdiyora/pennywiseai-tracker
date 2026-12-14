@@ -14,10 +14,11 @@ import { peopleData } from "@/server/queries/people";
 import { transactionDetail } from "@/server/queries/transactions";
 import { splitOf } from "@/core/people";
 import { amountsHidden } from "@/server/privacy";
+import { hasPairedDevice } from "@/server/sync/devices";
 import { addOptions } from "@/server/sync/web";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Transaction · PennyWise" };
+export const metadata = { title: "Transaction · Kharcha Paani" };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -36,6 +37,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   await amountsHidden();
   const db = await getDb();
   // A row made on the site that no phone has numbered yet has a negative id (sync/projection.ts, webIdOf).
+  const syncOn = await hasPairedDevice(db, user.id);
   const d = /^-?\d{1,16}$/.test(id) ? await transactionDetail(db, user.id, Number(id)) : null;
   if (!d) {
     if (!(await loadBase(db, user.id))) return (<><PageHeader title="Transaction" /><NoData /></>);
@@ -73,7 +75,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                 {note && <Pill>{note}</Pill>}
               </div>
             )}
-            {t.sourceId < 0 && <p className="mt-3"><Pill>Added on this site · not on your phone yet</Pill></p>}
+            {t.sourceId < 0 && syncOn && <p className="mt-3"><Pill>Added on this site · not on your phone yet</Pill></p>}
           </Card>
 
           <Card>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./icons";
+import { AppMark } from "./AppMark";
 
 const items: [string, string, IconName][] = [
   ["/", "Home", "home"], ["/transactions", "Transactions", "list"], ["/accounts", "Accounts", "bank"],
@@ -17,8 +18,8 @@ export function Nav({ hidden, admin }: { hidden: boolean; admin: boolean }) {
   return (
     <nav aria-label="Main" className="glass fixed inset-x-3 bottom-3 z-20 flex justify-around gap-1 rounded-[28px] p-1.5 shadow-lg shadow-black/10 lg:inset-y-4 lg:right-auto lg:left-4 lg:w-60 lg:flex-col lg:justify-start lg:p-3 lg:shadow-none">
       <Link href="/" className="mb-4 hidden items-center gap-3 px-3 pt-2 lg:flex">
-        <span className="grid size-9 place-items-center rounded-xl bg-primary text-lg font-black text-on-primary" aria-hidden="true">₹</span>
-        <span className="text-lg font-bold tracking-tight">PennyWise</span>
+        <AppMark className="size-9" />
+        <span className="text-lg font-bold tracking-tight">Kharcha Paani</span>
       </Link>
       {items.map(([href, label, icon]) => (
         <Link key={href} href={href} aria-current={current(path, href) ? "page" : undefined}

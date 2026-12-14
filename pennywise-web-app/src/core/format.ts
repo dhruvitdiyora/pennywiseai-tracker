@@ -30,6 +30,8 @@ const SYMBOLS: ReadonlyArray<readonly [string, string]> = [
   ["KES", "KSh"], ["SAR", "SR"], ["BYN", "Br"], ["COP", "COL$"], ["ARS", "AR$"], ["CLP", "CL$"], ["UYU", "$U"],
 ];
 const SYMBOL = new Map(SYMBOLS);
+/** The currencies the app offers, in its order. */
+export const CURRENCIES: readonly string[] = SYMBOLS.map(([code]) => code);
 
 /**
  * How java.text formats numbers in one locale: separators, digits, Indian grouping, and

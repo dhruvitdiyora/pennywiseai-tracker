@@ -3,7 +3,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { NEEDS_INVITE, NEEDS_INVITE_CODE, googleEnabled, hasUsers } from "@/server/auth";
 import { getDb } from "@/server/db";
 
-export const metadata = { title: "Sign in · PennyWise" };
+export const metadata = { title: "Sign in · Kharcha Paani" };
 
 /** What a failed Google sign-in comes back with (`?error=`), in plain words. */
 function googleError(code: string | undefined): string | undefined {

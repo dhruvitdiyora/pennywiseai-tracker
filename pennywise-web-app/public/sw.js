@@ -2,7 +2,7 @@
 // offline. It caches the app shell only (the offline page, icons and Next's hashed static
 // files). Pages and /api answers are never cached: the money stays on the server.
 // Bump the version when offline.html or the icons change, so installed copies fetch them again.
-const CACHE = "pennywise-shell-v1";
+const CACHE = "kharcha-paani-shell-v2";
 const SHELL = ["/offline.html", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/favicon-32.png"];
 
 self.addEventListener("install", (event) => {

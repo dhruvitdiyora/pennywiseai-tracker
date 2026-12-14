@@ -1,6 +1,6 @@
-# PennyWise web
+# Kharcha Paani web
 
-A web view of PennyWise data, on a server you run: from a backup file or kept up to date by a paired phone. Several people can use one site, each
+A web view of Kharcha Paani data, on a server you run: from a backup file or kept up to date by a paired phone. Several people can use one site, each
 seeing only their own data; sign-up is by invite only. No third-party requests, except Google's sign-in
 when you turn it on.
 
@@ -36,7 +36,7 @@ own data. On **Settings** a member sees their sign-in methods and can delete the
 ## Google sign-in setup
 
 Optional: with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` set, the sign-in and invite pages
-show a Google button, and the PennyWise app can **Sign in with Google** to sync (standard build;
+show a Google button, and the Kharcha Paani app can **Sign in with Google** to sync (standard build;
 the F-Droid build signs in with email and password or a pairing code). Without them it's hidden.
 
 What to create in the [Google Cloud console](https://console.cloud.google.com/), in one project:
@@ -45,7 +45,7 @@ What to create in the [Google Cloud console](https://console.cloud.google.com/),
 |---|---|---|
 | OAuth consent screen | External; scopes `openid`, `email`, `profile`; test users or published | — |
 | **Web** OAuth client | Origin `https://<site>`; redirect URI `https://<site>/api/auth/callback/google` | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the site's `.env` |
-| **Android** OAuth client | Package `com.pennywiseai.tracker`; SHA-1 of the key the app is signed with | Nowhere: it only has to exist |
+| **Android** OAuth client | Package `com.kharchapaani.app`; SHA-1 of the key the app is signed with | Nowhere: it only has to exist |
 
 Step by step:
 
@@ -57,7 +57,7 @@ Step by step:
    `BETTER_AUTH_URL` (e.g. `https://money.example.org`). Authorised redirect URI:
    `<BETTER_AUTH_URL>/api/auth/callback/google`, exactly.
 3. Put the client ID and secret in `.env` and restart the app.
-4. For the phone: Clients → Create client → "Android". Package name `com.pennywiseai.tracker`;
+4. For the phone: Clients → Create client → "Android". Package name `com.kharchapaani.app`;
    SHA-1 certificate fingerprint of the key that signs the APK you install. For a build signed with
    the default debug keystore, print it with (default password `android`):
 
@@ -96,7 +96,7 @@ and the part of the incoming payment that paid it back isn't income. A split bil
 
 ## Phones (two-way sync)
 
-In PennyWise on the phone (Settings → Backup & import → Sync with web app), type the site's address
+In Kharcha Paani on the phone (Settings → Backup & import → Sync with web app), type the site's address
 and **sign in** with the same email and password or Google account as on the site. Signing in never
 makes an account: someone without one signs up on the site with an invite first. Or, on **Settings →
 Phones**, make an 8-character pairing code (10 minutes, once; also shown as a QR with the site's
@@ -111,10 +111,18 @@ Synced rows are stored whole, as the phone's backup writes them (SMS text includ
 restores from them. Not synced: the AI chat, the bank notification log, webhooks, receipt files and
 device-local settings. An imported backup is stored the same way, so a phone paired later starts from it.
 
+## Start without a phone
+
+A new account with nothing in it can start on the site itself: Home asks for a currency and stores the
+app's built-in categories, as a fresh install of the app does. Accounts kept by hand are added on the
+Accounts page. Such data is "as of" now, on the clock of the time zone the browser gave. A phone that
+signs in to the account later finds these rows like any other synced ones.
+
 ## Install as an app
 
 The site is installable (a PWA): Chrome on Android shows "Install app" / "Add to Home screen", desktop
 Chrome and Edge an install button in the address bar, and on iPhone use Share → Add to Home Screen.
+Home (on a new account) and Settings show these steps, or an Install button where the browser offers one.
 It opens in its own window and signs in the same way as the site. The service worker
 (`public/sw.js`) keeps only the app shell (an offline page, icons and Next's static files); pages and
 API answers are never cached, so your data stays on the server and offline you get a "You're

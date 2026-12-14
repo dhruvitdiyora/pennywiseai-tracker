@@ -5,7 +5,9 @@ import { LineChart } from "@/components/plot";
 import { Icon, type IconName } from "@/components/icons";
 import { Menu } from "@/components/Menu";
 import { Money, formatMoney } from "@/components/money";
+import { InstallApp } from "@/components/InstallApp";
 import { NoData } from "@/components/states";
+import { AddAccount } from "@/components/AddAccount";
 import { TxList } from "@/components/TxList";
 import { Card, CardHead, PageHeader } from "@/components/ui";
 import { formatMonth, formatShortDay, hrefWith } from "@/components/format";
@@ -15,7 +17,7 @@ import { homeView } from "@/server/queries/home";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Home · PennyWise" };
+export const metadata = { title: "Home · Kharcha Paani" };
 
 const RANGE_LABELS = { "6m": "6M", "1y": "1Y", all: "All" } as const;
 const RANGE_NAMES = { "6m": "6 months", "1y": "1 year", all: "all time" } as const;
@@ -56,7 +58,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const hidden = await amountsHidden();
   const v = await homeView(await getDb(), user.id, sp);
-  if (!v) return (<><PageHeader title="Home" /><NoData /></>);
+  if (!v) return (<><PageHeader title="Home" sub="Welcome to Kharcha Paani" /><NoData /><InstallApp className="mt-4 max-w-4xl" /></>);
   const href = (changes: Record<string, string | null>) => hrefWith("/", sp, changes);
   const cur = v.currency;
   const nw = v.netWorth;
@@ -81,7 +83,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             { href: href({ unified: "1" }), text: `Everything converted to ${cur}`, current: v.unified },
           ] },
         ]} />
+        {v.recent.length > 0 && (
+          <Link href="/transactions/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"><Icon name="plus" className="size-4" />Add transaction</Link>
+        )}
       </PageHeader>
+
+      {v.recent.length === 0 && (
+        <Card className="mb-4">
+          <h2 className="text-lg font-semibold">Add your first expense</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">Add an account too if you want its balance kept for you. You can also leave accounts out and only note what you spend.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/transactions/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"><Icon name="plus" className="size-4" />Add transaction</Link>
+            <AddAccount currency={cur} tone="plain" />
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-7">

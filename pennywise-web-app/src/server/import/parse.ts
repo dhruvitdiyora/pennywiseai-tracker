@@ -11,7 +11,7 @@ import { z } from "zod";
 export class BackupError extends Error {}
 
 const FORMAT_PREFIX = "PennyWise Backup v1";
-const NAME = "That isn't a PennyWise backup file.";
+const NAME = "That isn't a Kharcha Paani backup file.";
 
 // Postgres text can't hold NUL or half of a surrogate pair.
 const clean = (s: string) => s.replaceAll("\0", "").toWellFormed();
@@ -182,7 +182,7 @@ export function parseBackupValue(root: unknown) {
   const format = root._format;
   if (typeof format !== "string" || !/^PennyWise Backup v\d/.test(format)) throw new BackupError(NAME);
   if (!/^PennyWise Backup v1(?!\d)/.test(format) || !format.startsWith(FORMAT_PREFIX)) {
-    throw new BackupError("This backup is from a newer PennyWise than this site understands.");
+    throw new BackupError("This backup is from a newer Kharcha Paani than this site understands.");
   }
   if (!isObj(root.database)) throw new BackupError("This backup has no data in it.");
   const database = root.database;

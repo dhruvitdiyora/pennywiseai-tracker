@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Button, Card, Field } from "./ui";
+import { AppMark } from "./AppMark";
 
 type Mode = "sign-in" | "setup" | "invite";
 
 const HEAD: Record<Mode, [string, string]> = {
-  "sign-in": ["PennyWise", "Sign in to see your money."],
-  setup: ["Set up PennyWise", "Create the first account. It runs this site and can invite others."],
-  invite: ["You’ve been invited", "Create your account on this PennyWise site. Only you will see your data."],
+  "sign-in": ["Kharcha Paani", "Sign in to see your money."],
+  setup: ["Set up Kharcha Paani", "Create the first account. It runs this site and can invite others."],
+  invite: ["You’ve been invited", "Create your account on this Kharcha Paani site. Only you will see your data."],
 };
 
 /** Google's own "G", in its colours (its sign-in button guidelines). */
@@ -90,7 +91,7 @@ export function AuthForm({ mode, google = false, inviteToken, notice }: { mode: 
       <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 -z-10" />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-primary text-2xl font-black text-on-primary" aria-hidden="true">₹</span>
+          <AppMark className="size-14" />
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           <p className="text-sm text-muted">{sub}</p>
         </div>

@@ -9,7 +9,7 @@ import { amountsHidden } from "@/server/privacy";
 import { peopleData } from "@/server/queries/people";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "People · PennyWise" };
+export const metadata = { title: "People · Kharcha Paani" };
 
 
 export default async function PeoplePage() {

@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   return new Response(`﻿${csv}`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="pennywise-transactions.csv"',
+      "Content-Disposition": 'attachment; filename="kharcha-paani-transactions.csv"',
       "Cache-Control": "private, no-store",
     },
   });

@@ -60,14 +60,18 @@ async function replaceSyncRows(tx: Tx, userId: string, rows: { tbl: string; sync
  * a later first sync starts from it. Refused with [SyncOnError] while a phone is paired. All or nothing.
  */
 export async function importBackup(db: Db, userId: string, root: unknown, now = new Date()) {
-  const backup = parseBackupValue(root);
-  const rows = seedRows(root);
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockUserSync(tx, userId);
     if (await hasPairedDevice(tx, userId)) throw new SyncOnError();
-    await replaceSnapshotIn(tx, userId, backup, now);
-    await replaceSyncRows(tx, userId, rows);
+    return importBackupIn(tx, userId, root, now);
   });
+}
+
+/** [importBackup] inside a transaction that holds the user's sync lock. */
+export async function importBackupIn(tx: Tx, userId: string, root: unknown, now: Date) {
+  const backup = parseBackupValue(root);
+  await replaceSnapshotIn(tx, userId, backup, now);
+  await replaceSyncRows(tx, userId, seedRows(root));
   return backup;
 }
 

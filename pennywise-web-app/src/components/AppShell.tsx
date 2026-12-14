@@ -1,6 +1,7 @@
 import type { SignedIn } from "@/server/auth";
 import { amountsHidden } from "@/server/privacy";
 import { HideAmounts, Nav, SettingsButton, SignOut } from "./Nav";
+import { AppMark } from "./AppMark";
 
 /** The signed-in frame: the nav rail or dock, the phone's top bar, and the page. */
 export async function AppShell({ user, children }: { user: SignedIn; children: React.ReactNode }) {
@@ -11,8 +12,8 @@ export async function AppShell({ user, children }: { user: SignedIn; children: R
       <Nav hidden={hidden} admin={user.role === "admin"} />
       <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
         <span className="flex items-center gap-2 font-bold tracking-tight">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary font-black text-on-primary" aria-hidden="true">₹</span>
-          PennyWise
+          <AppMark className="size-8" />
+          Kharcha Paani
         </span>
         <span className="flex gap-2"><HideAmounts hidden={hidden} /><SettingsButton /><SignOut /></span>
       </div>

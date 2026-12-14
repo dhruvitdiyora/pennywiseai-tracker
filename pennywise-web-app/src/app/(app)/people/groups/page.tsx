@@ -9,7 +9,7 @@ import { amountsHidden } from "@/server/privacy";
 import { peopleData } from "@/server/queries/people";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Split groups · PennyWise" };
+export const metadata = { title: "Split groups · Kharcha Paani" };
 
 export default async function GroupsPage() {
   const user = await requireUser();

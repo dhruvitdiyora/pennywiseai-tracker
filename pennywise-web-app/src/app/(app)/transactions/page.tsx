@@ -14,7 +14,7 @@ import { TX_PERIODS, type TxPeriod, transactionList } from "@/server/queries/tra
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
-export const metadata = { title: "Transactions · PennyWise" };
+export const metadata = { title: "Transactions · Kharcha Paani" };
 
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-3 text-text";
 const pill = "glass inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium";

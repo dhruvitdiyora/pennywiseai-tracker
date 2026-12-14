@@ -45,7 +45,7 @@ export async function handleImport(req: Request, db: Db, userId: string | null, 
   } catch (e) {
     if (e instanceof BackupError) return fail(422, e.message);
     if (e instanceof SyncOnError) return fail(409, e.message);
-    if (e instanceof TypeError && (e as { code?: string }).code === "ERR_ENCODING_INVALID_ENCODED_DATA") return fail(422, "That isn't a PennyWise backup file.");
+    if (e instanceof TypeError && (e as { code?: string }).code === "ERR_ENCODING_INVALID_ENCODED_DATA") return fail(422, "That isn't a Kharcha Paani backup file.");
     // A database error's message and parameters quote rows, so only its code is logged.
     const cause = (e as { cause?: { code?: unknown } })?.cause;
     console.error("import failed", String(cause?.code ?? "unknown").slice(0, 20));

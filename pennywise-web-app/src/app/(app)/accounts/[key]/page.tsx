@@ -18,7 +18,7 @@ import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 import { decodeSegment } from "@/lib/params";
 
-export const metadata = { title: "Account · PennyWise" };
+export const metadata = { title: "Account · Kharcha Paani" };
 
 export default async function AccountPage({ params, searchParams }: {
   params: Promise<{ key: string }>; searchParams: Promise<Record<string, string | string[] | undefined>>;

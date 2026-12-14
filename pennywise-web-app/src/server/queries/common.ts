@@ -55,16 +55,29 @@ export interface Base {
   today: LocalDate;
 }
 
+/** "Now" on the clock of an IANA time zone, as the phone writes a local time; null when the zone isn't one. */
+export function nowIn(zone: unknown, now: Date): string | null {
+  if (typeof zone !== "string" || !zone) return null;
+  try {
+    // Swedish dates are ISO: "2026-12-14 13:05:09".
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: zone, dateStyle: "short", timeStyle: "medium" }).format(now).replace(" ", "T");
+  } catch {
+    return null;
+  }
+}
+
 /** The signed-in user's import, or null when they have none. Every screen starts here. */
 export async function loadBase(db: Db, userId: string, now = new Date()): Promise<Base | null> {
   const info = await getImportInfo(db, userId);
   if (!info) return null;
+  // Data started on the site has no phone to say when it is from: it is always as of now, where the person is.
+  const asOf = info.backupCreated ?? nowIn(info.settings.web_time_zone, now);
   return {
     userId,
     importedAt: info.importedAt,
-    backupCreated: info.backupCreated,
+    backupCreated: asOf,
     settings: readSettings(info.settings),
-    today: info.backupCreated?.slice(0, 10) ?? now.toISOString().slice(0, 10),
+    today: asOf?.slice(0, 10) ?? now.toISOString().slice(0, 10),
   };
 }
 
