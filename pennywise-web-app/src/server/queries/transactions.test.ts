@@ -27,6 +27,16 @@ describe("transaction list on the golden backup", () => {
     expect([...view.totals.currencies].sort()).toEqual(golden.sort());
   });
 
+  it("gives each day its own net, which add up to the list's, per currency", async () => {
+    const view = (await transactionList(db, U, { period: "all", profile: "all" }))!;
+    expect([view.pages, view.days.size > 10]).toEqual([1, true]);
+    const days = new Map([...view.days].flatMap(([day, t]) => t.net.map(([c, net]): [string, Dec] => [`${day} ${c}`, net])));
+    for (const c of view.totals.currencies) {
+      const sum = [...days].filter(([k]) => k.endsWith(` ${c}`)).reduce((t, [, net]) => t.plus(net), dec("0"));
+      expect(sum.toFixed(), c).toBe(view.totals.byCurrency.get(c)!.net.toFixed());
+    }
+  });
+
   it("never shows deleted rows, and keeps ignored accounts out", async () => {
     const view = (await transactionList(db, U, { profile: "all", period: "all" }))!;
     const ids = view.rows.map((r) => r.id);

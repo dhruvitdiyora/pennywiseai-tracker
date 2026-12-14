@@ -40,7 +40,7 @@ export default async function AccountPage({ params, searchParams }: {
   return (
     <>
       <BackLink href="/accounts">Accounts</BackLink>
-      <PageHeader title={a.label} sub={asOfText(d.base.backupCreated)} />
+      <PageHeader title={a.label} sub={asOfText(d.base)} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-5">
@@ -86,7 +86,7 @@ export default async function AccountPage({ params, searchParams }: {
         <Card className="xl:col-span-12">
           <CardHead title="Transactions">
             <Link className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]" href={`/transactions?account=${encodeURIComponent(a.key)}&period=all&profile=all`}>
-              Filter and total all {d.count} <Icon name="arrowRight" className="size-4" />
+              Filter and total all {d.count} <Icon name="chevronRight" className="size-4" />
             </Link>
           </CardHead>
           {d.rows.length === 0 ? <Empty>No transactions on this account.</Empty> : (

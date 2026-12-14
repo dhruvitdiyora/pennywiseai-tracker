@@ -35,7 +35,7 @@ export default async function PersonPage({ params }: { params: Promise<{ key: st
   return (
     <>
       <BackLink href="/people">People</BackLink>
-      <PageHeader title={p.name} sub={asOfText(view.base.backupCreated)}>
+      <PageHeader title={p.name} sub={asOfText(view.base)}>
         {p.open > 0 && <SettleUp personKey={p.key} name={p.name} balances={open} />}
       </PageHeader>
 

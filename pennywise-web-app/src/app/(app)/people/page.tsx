@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asOfText } from "@/components/AsOf";
+import { asOfText, subline } from "@/components/AsOf";
 import { Balances, PeopleTabs, PersonAvatar, rowLink } from "@/components/People";
 import { Empty, NoData } from "@/components/states";
 import { Card, PageHeader, Pill } from "@/components/ui";
@@ -36,7 +36,7 @@ export default async function PeoplePage() {
   );
   return (
     <>
-      <PageHeader title="People" sub={`${asOfText(view.base.backupCreated)} · who owes whom, per currency`} />
+      <PageHeader title="People" sub={subline(asOfText(view.base), `who owes whom, per currency`)} />
       <PeopleTabs current="people" />
       {people.length === 0 ? <Empty>No loans or split bills yet. Lend, borrow or split a bill on your phone and it shows here.</Empty> : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

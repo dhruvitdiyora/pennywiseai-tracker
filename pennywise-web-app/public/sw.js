@@ -1,9 +1,9 @@
-// PennyWise's service worker: it makes the site installable and shows a friendly page when
+// Kharcha Paani’s service worker: it makes the site installable and shows a friendly page when
 // offline. It caches the app shell only (the offline page, icons and Next's hashed static
 // files). Pages and /api answers are never cached: the money stays on the server.
-// Bump the version when offline.html or the icons change, so installed copies fetch them again.
+// Bump the version when offline.html, the icons or the font change, so installed copies fetch them again.
 const CACHE = "kharcha-paani-shell-v3";
-const SHELL = ["/offline.html", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/favicon-32.png"];
+const SHELL = ["/offline.html", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/favicon-32.png", "/pwa/google-sans-flex.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

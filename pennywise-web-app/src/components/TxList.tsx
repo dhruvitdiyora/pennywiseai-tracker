@@ -1,8 +1,14 @@
 import Link from "next/link";
-import type { Avatar as AvatarData } from "@/core/icons";
+import type { Dec } from "@/core/decimal";
+import type { Avatar as AvatarData, Tone } from "@/core/icons";
 import { Avatar } from "./Avatar";
-import { Money } from "./money";
-import { dayHeading, formatDay, formatTime, signOf, typeName } from "./format";
+import { Icon, type IconName } from "./icons";
+import { Money, formatMoney } from "./money";
+import { dayHeading, formatShortDay, formatTime, signOf, typeName } from "./format";
+import { toneVars } from "./tone";
+import { hiddenForRequest } from "@/server/privacy";
+import { MASK } from "@/core/format";
+import { buttonClass } from "./ui";
 
 export interface TxItem {
   id: number;
@@ -15,34 +21,88 @@ export interface TxItem {
   account?: string | null;
   partlyCounted: boolean;
   avatar: AvatarData;
+  tone: Tone;
 }
+
+/** Each kind of money's icon (TransactionItem.kt, transactionTypeIcon). */
+export const TYPE_ICON: Record<string, IconName> = { INCOME: "income", EXPENSE: "expense", CREDIT: "card", TRANSFER: "transfer", INVESTMENT: "invest" };
+export const typeIcon = (type: string): IconName => TYPE_ICON[type] ?? "receipt";
+
+const chip = "inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap";
+export const NeutralChip = ({ icon, children, className = "" }: { icon?: IconName; children: React.ReactNode; className?: string }) => (
+  <span className={`${chip} shrink-0 bg-chip text-muted ${className}`}>{icon && <Icon name={icon} className="size-3 max-[359px]:hidden" />}{children}</span>
+);
+/** A category's name in its own colour. */
+export const CategoryChip = ({ name, tone }: { name: string; tone: Tone }) => (
+  <span className={`${chip} tone min-w-0 bg-[color-mix(in_srgb,var(--t)_20%,transparent)] text-(--c)`} style={toneVars(tone)}><span className="truncate">{name}</span></span>
+);
+
+/** A transaction's amount with its kind's icon before it, in that kind's colour. */
+export function TxAmount({ type, amount, currency }: { type: string; amount: string; currency: string }) {
+  return (
+    <span className="flex max-w-[46%] shrink-0 items-center justify-end gap-2 text-right">
+      <span className={`max-[359px]:hidden ${TONE_OF[type] ?? ""}`}><Icon name={typeIcon(type)} className="size-[18px]" /></span>
+      <Money amount={amount} currency={currency} tone={type} sign={signOf(type)} fit={12} className="font-semibold tracking-[.02em]" />
+    </span>
+  );
+}
+const TONE_OF: Record<string, string> = { INCOME: "text-income", EXPENSE: "text-expense", CREDIT: "text-credit", TRANSFER: "text-transfer", INVESTMENT: "text-investment" };
 
 function Row({ t, showDate }: { t: TxItem; showDate: boolean }) {
   const kind = t.type !== "EXPENSE" && t.type !== "INCOME" ? typeName(t.type) : null;
   return (
     <li>
-      <Link href={`/transactions/${t.id}`} className="-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]">
+      <Link href={`/transactions/${t.id}`} className="tap flex min-h-18 items-center gap-3 px-3 py-3 -outline-offset-2">
         <Avatar avatar={t.avatar} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{t.merchant}</span>
-          <span className="block truncate text-sm text-muted">
-            {showDate ? formatDay(t.dateTime) : formatTime(t.dateTime)} · {t.category}
-            {t.account ? ` · ${t.account}` : ""}{kind ? ` · ${kind}` : ""}{t.partlyCounted ? " · not all counted" : ""}
+          {/* One line, as in the app: a chip with no room left falls to a second line that is cut off. Screen readers get them all. */}
+          <span className="mt-0.5 flex h-5 flex-wrap gap-x-1 gap-y-2 overflow-hidden">
+            <span className="flex max-w-full min-w-0 items-center gap-1">
+              <NeutralChip icon={showDate ? "calendar" : "clock"}>{showDate ? formatShortDay(t.dateTime) : formatTime(t.dateTime)}</NeutralChip>
+              <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-muted" />
+              <CategoryChip name={t.category} tone={t.tone} />
+            </span>
+            {kind && <span className="sr-only">{kind}</span>}
+            {t.partlyCounted && <NeutralChip>Not all counted</NeutralChip>}
+            {t.account && <NeutralChip>{t.account}</NeutralChip>}
           </span>
         </span>
-        <Money amount={t.amount} currency={t.currency} tone={t.type} sign={signOf(t.type)} className="shrink-0 text-right font-semibold" />
+        <TxAmount type={t.type} amount={t.amount} currency={t.currency} />
       </Link>
     </li>
   );
 }
 
+/** What a day's heading says on the right: its net per currency ("-₹500 · +$10"), or nothing when it nets to nothing. */
+export interface DayTotalProps { net: [string, Dec][]; inOut: { currency: string; moneyIn: Dec; moneyOut: Dec }[] }
+
+function DayHead({ title, total }: { title: string; total?: DayTotalProps }) {
+  const hidden = hiddenForRequest();
+  const net = !total?.net.length ? null : hidden ? MASK : total.net.map(([c, a]) => `${a.isNegative() ? "−" : "+"}${formatMoney(false, a.abs(), c)}`).join(" · ");
+  // Hidden, one masked line: a line per currency would still say how many there are.
+  const inOut = !total?.inOut.length ? [] : hidden ? [`In ${MASK} · Out ${MASK}`]
+    : total.inOut.map((x) => `In ${formatMoney(false, x.moneyIn, x.currency)} · Out ${formatMoney(false, x.moneyOut, x.currency)}`);
+  return (
+    <div className="px-4 pt-4 pb-2">
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full bg-primary" />
+        <h3 className="shrink-0 font-semibold">{title}</h3>
+        {net && <p className="ml-auto min-w-0 text-right text-sm text-muted tabular-nums"><span className="sr-only">Total </span>{net}</p>}
+      </div>
+      {inOut.map((line) => <p key={line} className="text-right text-xs text-muted tabular-nums">{line}</p>)}
+    </div>
+  );
+}
+
 /**
- * Transactions as links to their detail pages, each with the app's avatar. With [today],
- * rows are grouped under day headings (Today, Yesterday, …) and show their time.
+ * Transactions as links to their detail pages, in the app's joined rows. With [today], they are
+ * grouped under day headings (Today, Yesterday, …), with each day's total from [days] when given,
+ * and show their time; without, each shows its date.
  */
-export function TxList({ rows, label, today }: { rows: TxItem[]; label: string; today?: string }) {
+export function TxList({ rows, label, today, days: totals }: { rows: TxItem[]; label: string; today?: string; days?: Map<string, DayTotalProps> }) {
   if (!today) {
-    return <ul aria-label={label}>{rows.map((t) => <Row key={t.id} t={t} showDate />)}</ul>;
+    return <ul aria-label={label} className="rows">{rows.map((t) => <Row key={t.id} t={t} showDate />)}</ul>;
   }
   const days: { day: string; rows: TxItem[] }[] = [];
   for (const t of rows) {
@@ -53,9 +113,9 @@ export function TxList({ rows, label, today }: { rows: TxItem[]; label: string; 
   return (
     <div aria-label={label} role="group">
       {days.map((d) => (
-        <section key={d.day} aria-label={dayHeading(d.day, today)} className="not-first:mt-2">
-          <h3 className="pt-1 pb-0.5 text-xs font-semibold tracking-wide text-muted uppercase">{dayHeading(d.day, today)}</h3>
-          <ul>{d.rows.map((t) => <Row key={t.id} t={t} showDate={false} />)}</ul>
+        <section key={d.day} aria-label={dayHeading(d.day, today)}>
+          <DayHead title={dayHeading(d.day, today)} total={totals?.get(d.day)} />
+          <ul className="rows">{d.rows.map((t) => <Row key={t.id} t={t} showDate={false} />)}</ul>
         </section>
       ))}
     </div>
@@ -65,12 +125,11 @@ export function TxList({ rows, label, today }: { rows: TxItem[]; label: string; 
 /** Previous and next page links. */
 export function Pager({ page, pages, href }: { page: number; pages: number; href: (page: number) => string }) {
   if (pages <= 1) return null;
-  const link = "glass inline-flex min-h-11 items-center rounded-full px-5 font-medium";
   return (
     <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-2 text-sm">
-      {page > 1 ? <Link className={link} href={href(page - 1)} rel="prev">Previous</Link> : <span />}
+      {page > 1 ? <Link className={buttonClass("plain")} href={href(page - 1)} rel="prev">Previous</Link> : <span />}
       <span className="text-muted">Page {page} of {pages}</span>
-      {page < pages ? <Link className={link} href={href(page + 1)} rel="next">Next</Link> : <span />}
+      {page < pages ? <Link className={buttonClass("plain")} href={href(page + 1)} rel="next">Next</Link> : <span />}
     </nav>
   );
 }

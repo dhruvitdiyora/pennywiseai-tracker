@@ -43,7 +43,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const profileName = v.profile == null ? "All" : v.profiles.find((p) => p.id === v.profile)?.name ?? "All";
   return (
     <>
-      <PageHeader title="Analytics" sub={asOfText(v.base.backupCreated)}>
+      <PageHeader title="Analytics" sub={asOfText(v.base)}>
         {v.profiles.length > 1 && (
           <Menu label="Profile" value={profileName} items={[
             { href: href({ profile: "all" }), text: "All profiles", current: v.profile == null },

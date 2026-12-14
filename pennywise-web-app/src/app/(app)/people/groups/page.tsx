@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asOfText } from "@/components/AsOf";
+import { asOfText, subline } from "@/components/AsOf";
 import { Balances, Faces, PeopleTabs, rowLink } from "@/components/People";
 import { Empty, NoData } from "@/components/states";
 import { Card, PageHeader } from "@/components/ui";
@@ -19,7 +19,7 @@ export default async function GroupsPage() {
   const groups = groupsList(view.data);
   return (
     <>
-      <PageHeader title="People" sub={`${asOfText(view.base.backupCreated)} · split groups and what is open with them`} />
+      <PageHeader title="People" sub={subline(asOfText(view.base), `split groups and what is open with them`)} />
       <PeopleTabs current="groups" />
       {groups.length === 0 ? <Empty>No split groups yet. Make one on your phone (Loans → Split groups) and it shows here.</Empty> : (
         <Card className="max-w-3xl">

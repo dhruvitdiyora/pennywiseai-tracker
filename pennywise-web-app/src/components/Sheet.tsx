@@ -23,14 +23,13 @@ export function Sheet({ open, title, children, onClose }: { open: boolean; title
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} onClick={onBackdrop} aria-labelledby={titleId} className="sheet bg-card text-text">
+    <dialog ref={ref} onClose={onClose} onClick={onBackdrop} aria-labelledby={titleId} className="sheet">
       <SheetHandle />
-      <div className="px-5 pb-5 sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close"
-            className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-full text-muted hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)]">
-            <span className="rotate-45"><Icon name="plus" /></span>
+      <div className="px-4 pb-5 sm:p-6">
+        <div className="mb-3 flex items-center justify-between gap-3 pl-1">
+          <h2 id={titleId} className="min-w-0 text-[22px] leading-7 font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="tap -mr-1 grid size-11 shrink-0 place-items-center rounded-full text-muted">
+            <Icon name="close" />
           </button>
         </div>
         {children}
@@ -39,18 +38,15 @@ export function Sheet({ open, title, children, onClose }: { open: boolean; title
   );
 }
 
-/** A labelled control in a sheet or form. */
+/** A labelled control in a sheet or form (globals.css, .field): one filled block, the label on top. */
 export function Labelled({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <label className="block min-w-0">
-      <span className="text-sm text-muted">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-    </label>
+    <div className="min-w-0">
+      <label className="field"><span className="label">{label}</span>{children}</label>
+      {hint && <p className="mt-1.5 px-4 text-xs text-muted">{hint}</p>}
+    </div>
   );
 }
-
-export const inputClass = "mt-1 block min-h-12 w-full min-w-0 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-4 text-text";
 
 /** An on/off switch with its label, the whole row tappable. */
 export function Switch({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
@@ -62,7 +58,7 @@ export function Switch({ label, hint, checked, onChange, disabled }: { label: st
       </span>
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span aria-hidden="true"
-        className="relative h-8 w-13 shrink-0 rounded-full bg-high ring-1 ring-line transition-colors peer-checked:bg-primary peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-muted after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary" />
+        className="relative h-8 w-13 shrink-0 rounded-full bg-high ring-2 ring-outline transition-colors ring-inset peer-checked:bg-outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:top-1 after:left-1 after:size-6 after:scale-75 after:rounded-full after:bg-outline after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:scale-100 peer-checked:after:bg-white" />
     </label>
   );
 }
@@ -90,3 +86,4 @@ export async function edit<T = Record<string, unknown>>(url: string, method: str
 }
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : "That didn't work. Try again.");
+export const inputClass = "";

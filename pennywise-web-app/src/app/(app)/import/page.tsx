@@ -4,6 +4,7 @@ import { ImportForm } from "@/components/ImportForm";
 import { BackLink, Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
+import { loadBase } from "@/server/queries/common";
 import { requireUser } from "@/server/session";
 import { hasPairedDevice } from "@/server/sync/devices";
 
@@ -19,12 +20,12 @@ const LABELS: Record<string, string> = {
 export default async function ImportPage() {
   const user = await requireUser();
   const db = await getDb();
-  const [info, syncOn] = await Promise.all([getImportInfo(db, user.id), hasPairedDevice(db, user.id)]);
+  const [info, base, syncOn] = await Promise.all([getImportInfo(db, user.id), loadBase(db, user.id), hasPairedDevice(db, user.id)]);
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
       <BackLink href="/settings">Settings</BackLink>
-      <PageHeader title="Import" sub={info ? asOfText(info.backupCreated) : "Nothing imported yet"} />
+      <PageHeader title="Import" sub={base ? asOfText(base) : "Nothing imported yet"} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
       <div className="xl:col-span-5">
         {syncOn ? (

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Avatar } from "@/core/icons";
+import type { Avatar, Tone } from "@/core/icons";
 import { type NetWorthTotal, netWorth, netWorthGroup } from "@/core/networth";
 import { isIgnored, keyFor } from "@/core/scope";
 import { filterByAccount } from "@/core/transactions";
@@ -128,7 +128,7 @@ export interface AccountDetailView {
   account: AccountItem & { group: string | null; note: string | null; archived: boolean; ignored: boolean };
   /** Every balance snapshot, oldest first. */
   history: { at: string; balance: string }[];
-  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar }[];
+  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone }[];
   count: number;
   page: number;
   pages: number;
@@ -168,7 +168,7 @@ export async function accountDetail(db: Db, userId: string, key: string, sp: Sea
       return {
         id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
         type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
-        avatar: snap.styles.transaction(merchant, t.category),
+        avatar: snap.styles.transaction(merchant, t.category), tone: snap.styles.tone(t.category),
       };
     }),
     count: list.length,

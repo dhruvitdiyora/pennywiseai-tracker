@@ -53,26 +53,28 @@ export function Menu({ label, value, items, groups }: { label: string; value: st
   return (
     <>
       <button ref={button} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={show}
-        className="glass inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full pr-3 pl-4 text-sm">
+        className="press glass inline-flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-full pr-3 pl-4 text-sm">
         <span className="text-muted">{label}</span>
-        <span className="font-semibold">{value}</span>
-        <Icon name="chevron" className="size-4 text-muted" />
+        <span className="min-w-0 truncate font-semibold">{value}</span>
+        <Icon name="chevron" className="size-5 text-muted" />
       </button>
       <dialog ref={dialog} aria-label={label} onClose={() => setOpen(false)} onClick={onBackdrop} onKeyDown={keys}
-        className="sheet popover bg-card text-text">
+        className="sheet popover">
         <SheetHandle />
-        <p className="px-5 pb-2 text-lg font-semibold sm:hidden">{label}</p>
-        <div className="p-2 max-sm:px-4">
+        <p className="rounded-type px-5 pb-3 text-[22px] leading-7 font-semibold sm:hidden">{label}</p>
+        <div className="space-y-3 p-3 max-sm:px-4 max-sm:pt-0">
           {all.map((g) => (
-            <div key={g.label} role="group" aria-label={g.label || label} className="not-first:mt-1 not-first:border-t not-first:border-line not-first:pt-1">
-              {g.label && <p className="px-3 pt-2 pb-1 text-xs font-medium text-muted">{g.label}</p>}
-              {g.items.map((i) => (
-                <Link key={i.href + i.text} href={i.href} scroll={false} aria-current={i.current ? "true" : undefined} onClick={() => dialog.current?.close()}
-                  className="flex min-h-12 items-center justify-between gap-4 rounded-2xl px-3 text-sm hover:bg-high aria-[current=true]:font-semibold aria-[current=true]:text-primary">
-                  {i.text}
-                  {i.current && <span aria-hidden="true">✓</span>}
-                </Link>
-              ))}
+            <div key={g.label} role="group" aria-label={g.label || label}>
+              {g.label && <p className="px-4 pt-1 pb-2 text-sm font-semibold text-muted">{g.label}</p>}
+              <div className="rows">
+                {g.items.map((i) => (
+                  <Link key={i.href + i.text} href={i.href} scroll={false} aria-current={i.current ? "true" : undefined} onClick={() => dialog.current?.close()}
+                    className="tap flex min-h-13 items-center justify-between gap-4 px-4 text-[15px] -outline-offset-2 aria-[current=true]:bg-fill aria-[current=true]:font-semibold">
+                    {i.text}
+                    {i.current && <Icon name="check" />}
+                  </Link>
+                ))}
+              </div>
             </div>
           ))}
         </div>

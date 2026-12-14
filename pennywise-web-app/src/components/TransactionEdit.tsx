@@ -4,12 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./icons";
-import { Labelled, Sheet, Switch, edit, errorText, inputClass } from "./Sheet";
-import { Button } from "./ui";
+import { Labelled, Sheet, Switch, edit, errorText } from "./Sheet";
+import { Button, roundClass } from "./ui";
 
 export interface EditableTransaction { id: number; category: string; description: string | null; excludedFromAnalytics: boolean }
-
-const pill = "glass inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium";
 
 /** A transaction's Edit sheet (category, note, "exclude from analytics") and Move to trash. */
 export function TransactionEdit({ tx, categories }: { tx: EditableTransaction; categories: string[] }) {
@@ -46,22 +44,22 @@ export function TransactionEdit({ tx, categories }: { tx: EditableTransaction; c
 
   return (
     <>
-      <button type="button" className={pill} onClick={start}><Icon name="pencil" className="size-4" />Edit</button>
-      <button type="button" className={`${pill} text-error`} onClick={() => { setError(""); setTrashing(true); }}><Icon name="trash" className="size-4" />Move to trash</button>
+      <button type="button" aria-label="Edit" title="Edit" className={roundClass} onClick={start}><Icon name="pencil" className="size-[22px]" /></button>
+      <button type="button" aria-label="Move to trash" title="Move to trash" className={roundClass} onClick={() => { setError(""); setTrashing(true); }}><Icon name="trash" className="size-[22px]" /></button>
 
       <Sheet open={open} title="Edit transaction" onClose={() => { if (!busy) setOpen(false); }}>
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <Labelled label="Category">
-            <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
               {options.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </Labelled>
           <Labelled label="Note" hint="Shown as the description on your phone too.">
-            <textarea className={`${inputClass} min-h-24 py-3`} value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
+            <textarea className="min-h-20!" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
           </Labelled>
-          <Switch label="Exclude from analytics" hint="It stays listed but isn't counted in totals." checked={excluded} onChange={setExcluded} />
+          <div className="rounded-2xl bg-card px-4 py-2"><Switch label="Exclude from analytics" hint="It stays listed but isn't counted in totals." checked={excluded} onChange={setExcluded} /></div>
           <p role="alert" className="text-sm text-error empty:hidden">{error}</p>
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button type="button" tone="plain" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
           </div>
@@ -88,9 +86,9 @@ export function RestoreButton({ id, label }: { id: number; label: string }) {
   }
   return (
     <span className="flex shrink-0 flex-col items-end gap-1">
-      <Button type="button" tone="plain" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 text-sm sm:px-4" disabled={busy}
+      <Button type="button" tone="plain" className="min-w-11 max-sm:px-0" disabled={busy}
         aria-label={`Restore ${label}`} onClick={() => void restore()}>
-        <Icon name="undo" className="size-4" /><span className="max-sm:sr-only">{busy ? "Restoring…" : "Restore"}</span>
+        <Icon name="undo" /><span className="max-sm:sr-only">{busy ? "Restoring…" : "Restore"}</span>
       </Button>
       <span role="alert" className="max-w-48 text-right text-xs text-error empty:hidden">{error}</span>
     </span>

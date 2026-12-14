@@ -61,6 +61,40 @@ function Legend({ color }: { color: string }) {
 
 type Day = Point & { date: string; weekday: number };
 
+const month = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+
+/**
+ * Home's Activity card: a column a week, Monday at the top, each day in one of four steps of amber.
+ * The steps split the days that have spending into quarters, so one big day doesn't pale the rest.
+ */
+export function ActivityGrid({ title, days }: { title: string; days: Day[] }) {
+  if (days.length === 0) return null;
+  const spent = days.map((d) => d.value).filter((v) => v > 0).sort((a, b) => a - b);
+  const level = (v: number) => (v <= 0 ? 0 : Math.min(4, 1 + Math.floor((spent.filter((x) => x < v).length / spent.length) * 4)));
+  const fill = (l: number) => (l === 0 ? "var(--high)" : `color-mix(in srgb, var(--heat) ${[0, 38, 58, 79, 100][l]}%, var(--card))`);
+  const weeks = Math.ceil((days[0]!.weekday - 1 + days.length) / 7);
+  const column = (i: number) => Math.floor((days[0]!.weekday - 1 + i) / 7) + 2;
+  // A month's name under the week its first day is in, unless it would touch the one before.
+  const months: [number, string][] = [];
+  days.forEach((d, i) => { if (d.date.endsWith("-01") && column(i) - (months.at(-1)?.[0] ?? -9) >= 3 && column(i) <= weeks) months.push([column(i), month(d.date)]); });
+  return (
+    <figure>
+      <div aria-hidden="true" className="grid max-w-3xl gap-1" style={{ gridTemplateColumns: `1.1rem repeat(${weeks}, minmax(0, 1fr))` }}>
+        {["M", "W", "F"].map((w, i) => <span key={w} className="self-center text-[11px] leading-none text-muted" style={{ gridColumn: 1, gridRow: i * 2 + 1 }}>{w}</span>)}
+        {days.map((d, i) => (
+          <span key={d.date} title={`${d.label}: ${d.value > 0 ? d.text : "none"}`} className="aspect-square rounded-[28%]" style={{ gridColumn: column(i), gridRow: d.weekday, background: fill(level(d.value)) }} />
+        ))}
+        {months.map(([c, m]) => <span key={m} className="pt-1 text-[11px] whitespace-nowrap text-muted" style={{ gridRow: 8, gridColumn: `${c} / span 3` }}>{m}</span>)}
+      </div>
+      <figcaption className="mt-2 flex max-w-3xl items-center justify-end gap-1 text-xs text-muted">
+        <span className="sr-only">{title}</span>
+        <span aria-hidden="true" className="flex items-center gap-1">Spent less{[0, 1, 2, 3, 4].map((l) => <span key={l} className="size-2.5 rounded-[3px]" style={{ background: fill(l) }} />)}Spent more</span>
+      </figcaption>
+      <TextTable caption={title} head={["Day", "Amount"]} rows={days.filter((d) => d.value > 0).map((d) => [d.label, d.text])} />
+    </figure>
+  );
+}
+
 /**
  * Days shaded by amount, darker for more. Up to 62 days is a calendar a month at a time,
  * Monday first, each day numbered; longer windows are a column per week with the months

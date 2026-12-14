@@ -47,6 +47,8 @@ export interface Base {
   /** When this snapshot was imported: it keys the in-memory copy ([snapshot]). */
   importedAt: Date;
   backupCreated: string | null;
+  /** The data came from a phone or a backup file, so it is from a moment worth saying. Data kept on the site alone is from now. */
+  fromElsewhere: boolean;
   settings: Settings;
   /**
    * The day the figures are "as of": the backup's own date, so "this cycle" is the cycle
@@ -76,6 +78,7 @@ export async function loadBase(db: Db, userId: string, now = new Date()): Promis
     userId,
     importedAt: info.importedAt,
     backupCreated: asOf,
+    fromElsewhere: info.backupCreated !== null || info.settings.web_time_zone === undefined,
     settings: readSettings(info.settings),
     today: asOf?.slice(0, 10) ?? now.toISOString().slice(0, 10),
   };

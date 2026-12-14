@@ -43,6 +43,7 @@ describe("starting from zero", () => {
     expect((await addOptions(db, A)).categories).toHaveLength(DEFAULT_CATEGORIES.length);
     await addTransaction(db, A, spend, LOCAL, NOW);
     expect((await loadBase(db, A, NOW))!.today).toBe("2026-12-01");
+    expect((await loadBase(db, A, NOW))!.fromElsewhere).toBe(false); // so no page says "As of"
     // The day still moves on by itself after an edit, and Home counts the expense in the new month.
     expect((await loadBase(db, A, new Date("2026-12-02T19:00:00Z")))!.today).toBe("2026-12-03");
     expect((await homeView(db, A, {}))!.recent.map((r) => r.merchant)).toEqual(["Tea stall"]);

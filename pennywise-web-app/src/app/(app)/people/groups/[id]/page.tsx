@@ -26,7 +26,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <BackLink href="/people/groups">Split groups</BackLink>
-      <PageHeader title={g.name} sub={asOfText(view.base.backupCreated)} />
+      <PageHeader title={g.name} sub={asOfText(view.base)} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-5">
           <Card>

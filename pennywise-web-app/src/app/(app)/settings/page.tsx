@@ -74,7 +74,7 @@ export default async function SettingsPage() {
             <Icon name="upload" />Import a backup
           </Link>
         </Card>
-        <Card className="lg:hidden"><SignOut wide /></Card>
+        <Card className="lg:hidden"><SignOut className="flex min-h-11 items-center gap-3" /></Card>
         <Card className="xl:col-span-2">
           <CardHead title="Delete account" />
           {user.role === "admin" ? (

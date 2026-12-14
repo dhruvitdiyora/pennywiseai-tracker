@@ -1,4 +1,4 @@
-import { asOfText } from "@/components/AsOf";
+import { asOfText, subline } from "@/components/AsOf";
 import { AddAccount } from "@/components/AddAccount";
 import { AccountRow } from "@/components/AccountRow";
 import { Money } from "@/components/money";
@@ -29,7 +29,7 @@ export default async function AccountsPage() {
   if (!view) return (<><PageHeader title="Accounts" /><NoData /></>);
   return (
     <>
-      <PageHeader title="Accounts" sub={`${asOfText(view.base.backupCreated)} · ${view.count} ${view.count === 1 ? "account" : "accounts"}`}>
+      <PageHeader title="Accounts" sub={subline(asOfText(view.base), `${view.count} ${view.count === 1 ? "account" : "accounts"}`)}>
         <AddAccount currency={view.base.settings.baseCurrency} />
       </PageHeader>
       {view.count === 0 ? <Empty>No accounts yet. Add one to keep its balance here.</Empty> : (

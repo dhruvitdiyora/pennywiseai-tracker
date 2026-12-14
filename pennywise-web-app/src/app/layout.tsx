@@ -20,8 +20,8 @@ export const viewport: Viewport = {
   // keeps to the safe-area insets (--safe-*, globals.css), which are 0 in a browser tab.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e2e2e9" },
-    { media: "(prefers-color-scheme: dark)", color: "#111318" },
+    { media: "(prefers-color-scheme: light)", color: "#e2e2e2" },
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
   ],
 };
 
@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await connection(); // every page is rendered per request, so each gets its own CSP nonce
   return (
     <html lang="en">
+      <head><link rel="preload" href="/pwa/google-sans-flex.woff2" as="font" type="font/woff2" crossOrigin="anonymous" /></head>
       <body className="min-h-dvh antialiased">
         <div aria-hidden="true" className="status-fade" />
         {children}
