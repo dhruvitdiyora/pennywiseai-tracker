@@ -120,7 +120,7 @@ fun LoanDetailScreen(
     val lazyListState = rememberLazyListState()
     // The record-payment button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
 
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) onNavigateBack()
@@ -156,8 +156,7 @@ fun LoanDetailScreen(
         },
         hazeState = hazeState,
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = loan?.status == LoanStatus.ACTIVE && fabVisible,
                 enter = fadeIn() + scaleIn(),

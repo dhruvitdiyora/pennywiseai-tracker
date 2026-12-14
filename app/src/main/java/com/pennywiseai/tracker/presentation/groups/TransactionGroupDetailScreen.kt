@@ -118,7 +118,7 @@ fun TransactionGroupDetailScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
     var showExportDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.isDeleted) {
@@ -214,8 +214,7 @@ fun TransactionGroupDetailScreen(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),

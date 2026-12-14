@@ -7,31 +7,19 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 
 /**
- * Whether a floating FAB stack should show over [listState]'s list. Hide the
- * whole stack together, never one button of it.
+ * Whether a floating FAB stack should show over [listState]'s list: at the top, after
+ * any scroll up, and at the end. It hides while the user scrolls down, so the rows can
+ * be read, and one small scroll up brings it back: adding never needs the end of a list.
+ * Hide the whole stack together, never one button of it.
  *
- * With [overRows] (the default, for dashboards whose cards carry no trailing
- * figure) it hides while the user scrolls forward and comes back on any scroll
- * up, at the top, and at the end.
- *
- * Without it (lists whose rows end in an amount or a control) it shows only
- * where nothing sits under it: at the end of the list, where the bottom padding
- * (`Dimensions.Component.fabStackScrollClearance`) leaves the band below the last
- * row empty, or on a list too short to reach the band. So it never rests on a
- * row's trailing amount, not even at the top of a long list.
+ * The list still pads its end by the stack (`Dimensions.Component.fabScrollClearance`,
+ * or `fabStackScrollClearance` for two buttons), so the last row scrolls clear of it.
  */
 @Composable
-fun rememberFabStackVisible(
-    listState: ScrollableState,
-    overRows: Boolean = true,
-): State<Boolean> = remember(listState, overRows) {
+fun rememberFabStackVisible(listState: ScrollableState): State<Boolean> = remember(listState) {
     derivedStateOf {
-        if (overRows) {
-            !listState.canScrollBackward ||
-                !listState.canScrollForward ||
-                !listState.lastScrolledForward
-        } else {
-            !listState.canScrollForward
-        }
+        !listState.canScrollBackward ||
+            !listState.canScrollForward ||
+            !listState.lastScrolledForward
     }
 }

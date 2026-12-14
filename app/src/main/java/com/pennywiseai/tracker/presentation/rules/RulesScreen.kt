@@ -159,7 +159,7 @@ fun RulesScreen(
     val lazyListState = rememberLazyListState()
     // The create button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
 
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -240,8 +240,7 @@ fun RulesScreen(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),

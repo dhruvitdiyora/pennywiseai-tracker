@@ -160,7 +160,7 @@ fun RecurringTransactionsScreen(
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
 
@@ -183,7 +183,7 @@ fun RecurringTransactionsScreen(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list so it never rests on a row's amount.
+            // Hides while scrolling down (see rememberFabStackVisible).
             // The empty state carries the same action as a button, centred where the eye is.
             AnimatedVisibility(
                 visible = fabVisible && templates.isNotEmpty(),

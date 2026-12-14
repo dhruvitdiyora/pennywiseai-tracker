@@ -1,5 +1,10 @@
 package com.pennywiseai.tracker.presentation.split
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +16,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +59,7 @@ import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.rememberFabStackVisible
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
@@ -73,6 +81,8 @@ fun PeopleGroupsScreen(
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     val hazeState = remember { HazeState() }
+    val listState = rememberLazyListState()
+    val fabVisible by rememberFabStackVisible(listState)
     PennyWiseScaffold(
         containerColor = Color.Transparent,
         title = stringResource(R.string.people_groups_title),
@@ -80,7 +90,12 @@ fun PeopleGroupsScreen(
         backContentDescription = stringResource(R.string.people_back),
         hazeState = hazeState,
         floatingActionButton = {
-            if (!groups.isNullOrEmpty()) {
+            // Hides while scrolling down (see rememberFabStackVisible).
+            AnimatedVisibility(
+                visible = !groups.isNullOrEmpty() && fabVisible,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
                 PeopleExtendedFab(label = stringResource(R.string.people_group_new), onClick = { creating = true }, expanded = true)
             }
         },
@@ -102,6 +117,7 @@ fun PeopleGroupsScreen(
                 onOpenGroup,
                 Modifier.hazeSource(hazeState),
                 listPadding(padding),
+                listState,
             )
         }
     }
@@ -115,9 +131,11 @@ internal fun PeopleGroupsList(
     onOpenGroup: (Long) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(Dimensions.Padding.content),
+    listState: LazyListState = rememberLazyListState(),
 ) {
     LazyColumn(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(Spacing.Layout.groupedListGap),
     ) {

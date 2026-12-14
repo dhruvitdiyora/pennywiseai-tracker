@@ -191,7 +191,7 @@ internal fun PersonDetailScreenContent(
     val listState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(listState, overRows = false)
+    val fabVisible by rememberFabStackVisible(listState)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -227,8 +227,7 @@ internal fun PersonDetailScreenContent(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = state.person?.isArchived == false && fabVisible,
                 enter = fadeIn() + scaleIn(),

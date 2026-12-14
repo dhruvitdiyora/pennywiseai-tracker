@@ -166,10 +166,10 @@ fun BudgetGroupsScreen(
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
-    // Hoisted so the New Budget button can tell whether anything sits under it.
+    // Hoisted so the New Budget button can follow the list's scrolling.
     val groupsListState = rememberLazyListState()
     val emptyScrollState = rememberScrollState()
-    val listFabVisible by rememberFabStackVisible(groupsListState, overRows = false)
+    val listFabVisible by rememberFabStackVisible(groupsListState)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -192,9 +192,8 @@ fun BudgetGroupsScreen(
         },
         floatingActionButton = {
             // As in Cashiro: the empty state offers the smart-defaults shortcut,
-            // the FAB is the one place to add a budget. It shows only at the end
-            // of the list, where the bottom padding leaves room, so it never rests
-            // on a card's figures. The label is the action ("New Budget"), so the
+            // the FAB is the one place to add a budget. It hides while scrolling down
+            // (see rememberFabStackVisible). The label is the action ("New Budget"), so the
             // icon is decorative.
             val newBudgetLabel = stringResource(R.string.budget_edit_title_new)
             AnimatedVisibility(
@@ -270,6 +269,7 @@ fun BudgetGroupsScreen(
             BudgetGroupsContent(
                 modifier = Modifier.hazeSource(hazeState).background(MaterialTheme.colorScheme.background),
                 topPadding = paddingValues.calculateTopPadding(),
+                bottomPadding = paddingValues.calculateBottomPadding(),
                 listState = groupsListState,
                 uiState = uiState,
                 header = header,
@@ -439,6 +439,7 @@ private val EMPTY_STATE_TEXT_MAX_WIDTH = 280.dp
 private fun BudgetGroupsContent(
     modifier: Modifier = Modifier,
     topPadding: Dp = Spacing.none,
+    bottomPadding: Dp = Spacing.none,
     listState: LazyListState = rememberLazyListState(),
     uiState: BudgetGroupsUiState,
     header: @Composable () -> Unit = {},
@@ -517,7 +518,7 @@ private fun BudgetGroupsContent(
             end = Dimensions.Padding.content,
             top = Dimensions.Padding.content + topPadding,
             // Lets the last card scroll clear of the New Budget FAB.
-            bottom = Dimensions.Component.fabScrollClearance + Spacing.md
+            bottom = bottomPadding + Dimensions.Component.fabScrollClearance + Spacing.md
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
         flingBehavior = rememberOverscrollFlingBehavior { lazyListState }

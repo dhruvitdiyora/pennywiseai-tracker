@@ -517,10 +517,9 @@ fun TransactionsScreen(
         )
     }
 
-    // The floating Export + Add stack shows only where no row sits under it (see
-    // rememberFabStackVisible): at the end of the list, which reserves room for
-    // it, so it never rests on a row's amount.
-    val showFabStack by rememberFabStackVisible(listState, overRows = false)
+    // The floating Export + Add stack hides while scrolling down (see
+    // rememberFabStackVisible). The list reserves room for it at its end.
+    val showFabStack by rememberFabStackVisible(listState)
     val fabStackClearance = if (selectionMode) 0.dp else Dimensions.Component.fabStackScrollClearance
 
     Scaffold(

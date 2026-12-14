@@ -99,7 +99,7 @@ fun LoansScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
     val openAddEntry = { viewModel.showAddEntrySheet(true) }
 
     var expandedPeople by remember { mutableStateOf(setOf<String>()) }
@@ -129,7 +129,7 @@ fun LoansScreen(
         },
         hazeState = hazeState,
         floatingActionButton = {
-            // Shown only at the end of the list so it never rests on a row's amount.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = !uiState.isLoading && !isEmpty && fabVisible,
                 enter = fadeIn() + scaleIn(),

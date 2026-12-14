@@ -1242,12 +1242,10 @@ fun HomeScreen(
             val scanRotation = if (uiState.isScanning) continuousRotation else 0f
 
             // FABs - Direct access (no speed dial). A small Sync FAB stacked above
-            // the large primary Add FAB. Home's Recent rows end in an amount, so the
-            // stack follows the other lists' strict rule: it shows only where nothing
-            // sits under it - at the end, where the list's bottom padding
-            // (homeListBottomPadding) leaves the band empty, or on a short list -
-            // never resting on a row's trailing figure, not even at the top.
-            val showFabStack by rememberFabStackVisible(lazyListState, overRows = false)
+            // the large primary Add FAB. The stack hides while scrolling down and is back
+            // on any scroll up, at the top and at the end, where the list's bottom
+            // padding (homeListBottomPadding) keeps the last card clear of it.
+            val showFabStack by rememberFabStackVisible(lazyListState)
             AnimatedVisibility(
                 visible = showFabStack,
                 modifier = Modifier
