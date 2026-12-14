@@ -348,6 +348,11 @@ fun TransactionItem(
                 itemVerticalAlignment = Alignment.CenterVertically,
                 maxLines = 1,
             ) {
+                // Why the amount is not the whole payment's: first, so it is never dropped,
+                // and instead of the row's own category, which isn't the one filtered by.
+                splitLabel?.let {
+                    SubtitleTag(text = it, color = colors.onSurfaceVariant, textColor = chipText(colors.onSurfaceVariant))
+                }
                 // Date, category and the recurring glyph travel together so they
                 // are never dropped and the dot is never stranded.
                 Row(
@@ -360,7 +365,7 @@ fun TransactionItem(
                         textColor = dateChipTextColor,
                         icon = if (showDate) Iconax.Calendar else Iconax.Clock,
                     )
-                    run {
+                    if (splitLabel == null) {
                         Text(
                             text = "•",
                             style = MaterialTheme.typography.labelSmall,
@@ -381,10 +386,6 @@ fun TransactionItem(
                     if (transaction.isRecurring) {
                         RecurringGlyph(tint = colors.primary)
                     }
-                }
-                // Why the amount is not the whole payment's.
-                splitLabel?.let {
-                    SubtitleTag(text = it, color = colors.onSurfaceVariant, textColor = chipText(colors.onSurfaceVariant))
                 }
                 // Credit is already marked by the card icon beside the amount, so
                 // its chip is left out to keep the row on one line (Cashiro-style);

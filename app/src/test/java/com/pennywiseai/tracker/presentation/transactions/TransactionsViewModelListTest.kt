@@ -281,6 +281,41 @@ class TransactionsViewModelListTest {
         assertEquals("Groceries", viewModel.categoryFilter.value)
     }
 
+    @Test
+    fun `under a category filter each split row carries only its share, converted as the share`() = runTest(dispatcher) {
+        val conversions = mockk<CurrencyConversionService> {
+            coEvery { convertAmountOrNull(any(), any(), any(), any()) } answers {
+                val fromRupees = secondArg<String>() == "INR" && thirdArg<String>() == "USD"
+                if (fromRupees) firstArg<BigDecimal>().divide(BigDecimal(83)) else null
+            }
+        }
+        start(
+            rows = listOf(row(1, amount = "40"), row(2, amount = "8300", currency = "INR"), row(3, category = "Groceries")),
+            splits = listOf(
+                TransactionSplitEntity(transactionId = 1, category = "Groceries", amount = BigDecimal("15")),
+                TransactionSplitEntity(transactionId = 1, category = "Food", amount = BigDecimal("25")),
+                TransactionSplitEntity(transactionId = 2, category = "Groceries", amount = BigDecimal("830")),
+                TransactionSplitEntity(transactionId = 2, category = "Food", amount = BigDecimal("7470")),
+            ),
+            unified = true,
+            conversions = conversions,
+        )
+        viewModel.setCategoryFilter("Groceries")
+
+        filtersSet.value = true
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertEquals(setOf(1L, 2L, 3L), state.transactions.map { it.id }.toSet())
+        val shares = state.transactions.associate { it.id to state.splitShares?.shareOf(it) }
+        assertSameAmount("15", shares.getValue(1L)!!)
+        assertSameAmount("830", shares.getValue(2L)!!)
+        // Not split: the row keeps its own amount.
+        assertEquals(null, shares.getValue(3L))
+        // The converted amount beside the row is the share's too, not the whole payment's.
+        val converted = withTimeout(10_000) { viewModel.convertedAmounts.first { it.isNotEmpty() } }
+        assertSameAmount("10", converted.getValue(2L))
+    }
+
     // A navigation sets the period and the currency or category in one go. Main runs ahead of
     // the background here, as on a device, so those filters reach the list before the new
     // period's rows: matched against the old period's rows they'd be lost.
