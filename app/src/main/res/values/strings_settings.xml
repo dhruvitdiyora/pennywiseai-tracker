@@ -181,6 +181,11 @@
     <string name="settings_import_data_subtitle">Bring your data back from a backup file</string>
     <!-- Subtitle of Restore data while a restore runs; it can't be tapped then -->
     <string name="settings_import_running_subtitle">Restoring backup…</string>
+    <string name="restore_choice_title">Restore this backup?</string>
+    <string name="restore_choice_body">This app already has transactions. Choose what happens to them.</string>
+    <string name="restore_choice_merge_body">Adds what\'s missing. Transactions already here stay as they are, even if you edited or deleted them in the backup.</string>
+    <string name="restore_choice_replace_body">Makes this app match the backup. Best after a message scan or on a new phone.</string>
+    <string name="restore_replace_confirm_body">Every transaction, account and budget here is deleted and replaced by the backup. Anything you added by hand since the backup is lost.</string>
     <string name="settings_import_already_running">A backup is already being restored. Wait for it to finish, then try again.</string>
     <string name="settings_import_csv_title">Import transactions (CSV)</string>
     <string name="settings_import_csv_subtitle">Import from a Kharcha Paani CSV export</string>

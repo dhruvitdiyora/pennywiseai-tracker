@@ -1,6 +1,7 @@
 package com.pennywiseai.tracker.presentation.onboarding
 
 import android.content.Context
+import android.net.Uri
 import android.os.Looper
 import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,15 +27,23 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.pennywiseai.tracker.data.backup.BackupImporter
+import com.pennywiseai.tracker.data.backup.ImportResult
+import com.pennywiseai.tracker.data.backup.ImportStrategy
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
+import com.pennywiseai.tracker.data.preferences.UserPreferences
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
 import com.pennywiseai.tracker.worker.SmsScanManager
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -63,6 +72,7 @@ class OnBoardingScreenTest {
 
     private lateinit var database: PennyWiseDatabase
     private lateinit var viewModel: OnBoardingViewModel
+    private val importer = mockk<BackupImporter>(relaxed = true)
 
     @Before
     fun setUp() {
@@ -82,6 +92,7 @@ class OnBoardingScreenTest {
                 scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined),
             ),
             transactionRepository = io.mockk.mockk(relaxed = true),
+            backupImporter = importer,
             context = context,
         )
     }
@@ -218,6 +229,69 @@ class OnBoardingScreenTest {
         composeTestRule.onNodeWithText("Your name").performTextInput("A")
         composeTestRule.onNodeWithText("Save & continue").assertIsEnabled().performClick()
         composeTestRule.onNodeWithText("Enable automatic detection").assertIsDisplayed()
+    }
+
+    @Test
+    fun restoredBackup_replacesWhatAScanStored_andGoesOnWithSetup() {
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.Success(1, 0, 0)
+        seedAccounts()
+        setContent()
+        composeTestRule.onNodeWithText("I have a backup").assertIsDisplayed()
+
+        viewModel.restoreBackup(Uri.EMPTY)
+
+        waitUntilAsyncWorkCompletes {
+            viewModel.uiState.value.currentStep != OnBoardingStep.WELCOME && viewModel.uiState.value.accounts.size == 2
+        }
+        coVerify(exactly = 1) { importer.importBackup(Uri.EMPTY, ImportStrategy.REPLACE_ALL, null) }
+        // This backup had no name, so setup asks for one.
+        assertEquals(OnBoardingStep.PROFILE, viewModel.uiState.value.currentStep)
+    }
+
+    @Test
+    fun failedRestore_saysWhy_andStaysOnWelcome() {
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.Error("Incompatible backup version")
+        setContent()
+
+        viewModel.restoreBackup(Uri.EMPTY)
+
+        waitUntilAsyncWorkCompletes { viewModel.uiState.value.restoreError != null }
+        composeTestRule.onNodeWithText("Incompatible backup version", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Get started").assertIsEnabled()
+    }
+
+    @Test
+    fun encryptedRestore_asksForThePassphrase_andWipesIt() {
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.WrongPassphrase
+        val passphrase = "synthetic".toCharArray()
+
+        viewModel.restoreBackup(Uri.EMPTY, passphrase)
+
+        waitUntilAsyncWorkCompletes { viewModel.uiState.value.restorePrompt != null && !viewModel.uiState.value.isRestoring }
+        assertTrue(viewModel.uiState.value.restorePrompt!!.wrongPassphrase)
+        assertTrue(passphrase.all { it == '\u0000' })
+    }
+
+    @Test
+    fun restoredProfile_fillsTheSetupChoices() {
+        val colors = listOf(1, 2, 3)
+        val restored = UserPreferences(
+            userName = "Sample",
+            profileImageUri = "avatar://4",
+            profileBackgroundColor = 3,
+            baseCurrency = "EUR",
+            mainAccountKey = "Primary Bank_2468",
+        )
+
+        val state = OnBoardingUiState().withRestoredProfile(restored, colors)
+
+        assertEquals(
+            listOf("Sample", 4, 2, "EUR", true, "Primary Bank_2468"),
+            listOf(
+                state.userName, state.selectedAvatarIndex, state.selectedBackgroundColor,
+                state.selectedCurrency, state.currencyPicked, state.selectedAccountKey,
+            ),
+        )
     }
 
     @Test

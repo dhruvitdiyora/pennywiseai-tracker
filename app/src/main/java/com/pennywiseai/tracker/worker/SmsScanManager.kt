@@ -6,8 +6,10 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.pennywiseai.tracker.core.SmsScanRunning
+import com.pennywiseai.tracker.utils.canReadSms
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -57,8 +59,38 @@ class SmsScanManager @Inject constructor(
         workManager.enqueueUniqueWork(OptimizedSmsReaderWorker.WORK_NAME, ExistingWorkPolicy.KEEP, smsReaderWork)
     }
 
+    /**
+     * Stops a queued or running scan and waits until it has stopped, so it can't write among a
+     * restore's rows. True if there was one; see [withScanStopped].
+     */
+    suspend fun stopScan(): Boolean {
+        if (!isScanRunning().first()) return false
+        workManager.cancelUniqueWork(OptimizedSmsReaderWorker.WORK_NAME)
+        isScanRunning().first { !it }
+        return true
+    }
+
+    /** [startScanUnlessRunning], for when messages may not be readable at all. */
+    fun catchUpIfAllowed() {
+        if (context.canReadSms()) startScanUnlessRunning()
+    }
+
     /** Whether a scan is queued or running, whoever started it. */
     override fun isScanRunning(): Flow<Boolean> =
         workManager.getWorkInfosForUniqueWorkFlow(OptimizedSmsReaderWorker.WORK_NAME)
             .map { infos -> infos.any { !it.state.isFinished } }
+}
+
+/**
+ * Runs a restore with no scan writing beside it. Scanning goes on afterwards, from the last scan
+ * the backup knows, when one was stopped or the [restore]'s result [needsScan]: replacing the
+ * data also drops what was read since the backup.
+ */
+suspend fun <T> SmsScanManager.withScanStopped(needsScan: (T) -> Boolean, restore: suspend () -> T): T {
+    var scanAfter = stopScan()
+    try {
+        return restore().also { scanAfter = scanAfter || needsScan(it) }
+    } finally {
+        if (scanAfter) catchUpIfAllowed()
+    }
 }

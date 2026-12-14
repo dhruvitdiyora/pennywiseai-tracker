@@ -68,6 +68,7 @@ class BudgetConversionPromptTest {
             budgetGroupRepository = budgets,
             currencyConversionService = conversion,
             mascotMoments = mockk(relaxed = true),
+            smsScanManager = mockk(relaxed = true),
             applicationScope = mockk(relaxed = true),
         )
     }

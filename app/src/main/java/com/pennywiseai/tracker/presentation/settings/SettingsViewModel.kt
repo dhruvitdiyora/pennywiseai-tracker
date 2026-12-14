@@ -34,6 +34,7 @@ import com.pennywiseai.tracker.data.repository.ModelState
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.usecase.DeleteAllTransactionsUseCase
 import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.worker.withScanStopped
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.CurrencyUtils
@@ -87,6 +88,7 @@ class SettingsViewModel @Inject constructor(
     private val budgetGroupRepository: com.pennywiseai.tracker.data.repository.BudgetGroupRepository,
     private val currencyConversionService: com.pennywiseai.tracker.data.currency.CurrencyConversionService,
     private val mascotMoments: MascotMoments,
+    private val smsScanManager: com.pennywiseai.tracker.worker.SmsScanManager,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -155,6 +157,10 @@ class SettingsViewModel @Inject constructor(
     private val _backupPassphrasePrompt = MutableStateFlow<BackupPassphrasePrompt?>(null)
     val backupPassphrasePrompt: StateFlow<BackupPassphrasePrompt?> = _backupPassphrasePrompt.asStateFlow()
     private var backupPassphraseAttempt = 0
+
+    // A backup picked while the app has transactions, waiting for Replace or Merge.
+    private val _restoreChoice = MutableStateFlow<Uri?>(null)
+    val restoreChoice: StateFlow<Uri?> = _restoreChoice.asStateFlow()
 
     // "Delete all transactions": null while the confirmation isn't open, else the
     // number of rows the delete would remove — observed, not snapshotted, so the
@@ -777,7 +783,12 @@ class SettingsViewModel @Inject constructor(
      * An encrypted backup asks for its [passphrase] first; the array is cleared once it's used.
      * Refused while another restore runs, so an older one can't replace a newer pick's prompt.
      */
-    fun importBackup(uri: android.net.Uri, passphrase: CharArray? = null) {
+    fun importBackup(
+        uri: android.net.Uri,
+        passphrase: CharArray? = null,
+        strategy: ImportStrategy = ImportStrategy.MERGE
+    ) {
+        _restoreChoice.value = null
         if (restoreJob?.isActive == true) {
             passphrase?.fill('\u0000')
             // Import Data is disabled meanwhile; a pick that slips through is told, not dropped.
@@ -789,7 +800,9 @@ class SettingsViewModel @Inject constructor(
         val job = viewModelScope.launch {
             try {
                 val baseBefore = userPreferencesRepository.baseCurrency.first()
-                val result = backupImporter.importBackup(uri, ImportStrategy.MERGE, passphrase)
+                val result = smsScanManager.withScanStopped(
+                    needsScan = { it is ImportResult.Success && strategy == ImportStrategy.REPLACE_ALL }
+                ) { backupImporter.importBackup(uri, strategy, passphrase) }
                 when (result) {
                     ImportResult.PassphraseRequired, ImportResult.WrongPassphrase -> {
                         // Nothing was imported: ask (again), with the error on a retry.
@@ -797,7 +810,8 @@ class SettingsViewModel @Inject constructor(
                         _backupPassphrasePrompt.value = BackupPassphrasePrompt(
                             uri,
                             wrongPassphrase = result == ImportResult.WrongPassphrase,
-                            attempt = ++backupPassphraseAttempt
+                            attempt = ++backupPassphraseAttempt,
+                            strategy = strategy
                         )
                     }
                     is ImportResult.Success -> {
@@ -847,6 +861,24 @@ class SettingsViewModel @Inject constructor(
             passphrase?.fill('\u0000')
             if (restoreJob === job) _isRestoringBackup.value = false
         }
+    }
+
+    /**
+     * A backup picked in Settings. With transactions already here (a message scan is enough),
+     * the user chooses between replacing them and merging; an empty app just restores.
+     */
+    fun pickBackup(uri: android.net.Uri) {
+        viewModelScope.launch {
+            if (transactionRepository.observeActiveTransactionCount().first() > 0) {
+                _restoreChoice.value = uri
+            } else {
+                importBackup(uri)
+            }
+        }
+    }
+
+    fun cancelRestoreChoice() {
+        _restoreChoice.value = null
     }
 
     fun cancelBackupPassphrase() {
@@ -1141,7 +1173,12 @@ data class BudgetConversionPrompt(val from: String, val to: String, val rate: ja
  * An encrypted backup at [uri] waiting for its passphrase; [wrongPassphrase] after a failed try.
  * [attempt] is new for every prompt, so two wrong tries in a row never look like the same one.
  */
-data class BackupPassphrasePrompt(val uri: Uri, val wrongPassphrase: Boolean = false, val attempt: Int = 0)
+data class BackupPassphrasePrompt(
+    val uri: Uri,
+    val wrongPassphrase: Boolean = false,
+    val attempt: Int = 0,
+    val strategy: ImportStrategy = ImportStrategy.MERGE
+)
 
 enum class DownloadState {
     NOT_DOWNLOADED,

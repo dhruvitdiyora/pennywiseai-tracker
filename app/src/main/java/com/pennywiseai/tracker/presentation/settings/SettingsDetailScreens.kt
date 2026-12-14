@@ -721,6 +721,7 @@ fun BackupImportSettingsScreen(
     val isExportingBackup by settingsViewModel.isExportingBackup.collectAsStateWithLifecycle()
     val isRestoringBackup by settingsViewModel.isRestoringBackup.collectAsStateWithLifecycle()
     val backupPassphrasePrompt by settingsViewModel.backupPassphrasePrompt.collectAsStateWithLifecycle()
+    val restoreChoice by settingsViewModel.restoreChoice.collectAsStateWithLifecycle()
     var showEncryptedExportDialog by remember { mutableStateOf(false) }
     val folderBackupEncryption by settingsViewModel.folderBackupEncryption.collectAsStateWithLifecycle()
     val savingFolderBackupPassphrase by settingsViewModel.savingFolderBackupPassphrase.collectAsStateWithLifecycle()
@@ -737,7 +738,7 @@ fun BackupImportSettingsScreen(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             uri?.let {
-                settingsViewModel.importBackup(it)
+                settingsViewModel.pickBackup(it)
             }
         }
     )
@@ -1187,10 +1188,17 @@ fun BackupImportSettingsScreen(
         key(prompt.attempt) {
             BackupPassphraseDialog(
                 wrongPassphrase = prompt.wrongPassphrase,
-                onRestore = { passphrase -> settingsViewModel.importBackup(prompt.uri, passphrase) },
+                onRestore = { passphrase -> settingsViewModel.importBackup(prompt.uri, passphrase, prompt.strategy) },
                 onDismiss = { settingsViewModel.cancelBackupPassphrase() }
             )
         }
+    }
+
+    restoreChoice?.let { uri ->
+        LocalRestoreChoice(
+            onChoose = { strategy -> settingsViewModel.importBackup(uri, strategy = strategy) },
+            onDismiss = settingsViewModel::cancelRestoreChoice
+        )
     }
 }
 

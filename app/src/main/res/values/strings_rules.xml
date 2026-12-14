@@ -197,6 +197,7 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_save_continue">Save &amp; continue</string>
+    <string name="onboarding_restore_backup">I have a backup</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_start_scanning">Start scanning</string>

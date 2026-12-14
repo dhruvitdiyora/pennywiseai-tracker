@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextAlign
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.core.content.ContextCompat
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.presentation.settings.BackupPassphraseDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.rememberSmsAccess
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -101,11 +103,26 @@ fun OnboardingRefreshLayout(
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
         PackageManager.PERMISSION_GRANTED
 
+    // Restoring before the scan keeps a scan's rows from mixing with the backup's.
+    val backupPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let { viewModel.restoreBackup(it) }
+    }
+    uiState.restorePrompt?.let { prompt ->
+        // A fresh dialog per attempt: a second wrong passphrase shows its error again.
+        key(prompt.attempt) {
+            BackupPassphraseDialog(
+                wrongPassphrase = prompt.wrongPassphrase,
+                onRestore = { passphrase -> viewModel.restoreBackup(prompt.uri, passphrase) },
+                onDismiss = viewModel::cancelRestorePrompt
+            )
+        }
+    }
+
     // Onboarding is a single back-stack entry, so without this system Back on any step
     // finished the activity instead of returning to the previous step.
     // A running scan is a WorkManager job that Start would REPLACE if the user came back to it,
     // so Back is swallowed (not forwarded) until it finishes.
-    BackHandler(enabled = uiState.canGoBack || uiState.isScanning) {
+    BackHandler(enabled = uiState.canGoBack || uiState.isScanning || uiState.isRestoring) {
         if (uiState.canGoBack) viewModel.goToPreviousStep()
     }
     PennyWiseScaffold(
@@ -143,6 +160,7 @@ fun OnboardingRefreshLayout(
                     }
                 },
                 onStartScan = viewModel::startSmsScan,
+                onRestoreBackup = { backupPicker.launch("*/*") },
                 onRequestPermissions = smsAccess.request,
                 smsBlocked = smsAccess.blocked
             )
@@ -240,8 +258,10 @@ private fun primaryActionFor(
     smsBlocked: Boolean = false,
 ): PrimaryActionSpec? = when (uiState.currentStep) {
     OnBoardingStep.WELCOME -> PrimaryActionSpec(
-        label = stringResource(R.string.onboarding_get_started),
-        onClick = onNext
+        label = stringResource(if (uiState.isRestoring) R.string.settings_import_running_subtitle else R.string.onboarding_get_started),
+        onClick = onNext,
+        enabled = !uiState.isRestoring,
+        loading = uiState.isRestoring
     )
     OnBoardingStep.PROFILE -> PrimaryActionSpec(
         label = stringResource(R.string.onboarding_save_continue),
@@ -303,6 +323,7 @@ private fun OnboardingBottomBar(
     onNext: () -> Unit,
     onSkip: () -> Unit,
     onStartScan: () -> Unit,
+    onRestoreBackup: () -> Unit,
     onRequestPermissions: () -> Unit,
     smsBlocked: Boolean = false,
 ) {
@@ -345,6 +366,21 @@ private fun OnboardingBottomBar(
                     trailingIcon = primary.icon
                 )
             }
+        }
+        if (uiState.currentStep == OnBoardingStep.WELCOME && !uiState.isRestoring) {
+            uiState.restoreError?.let { error ->
+                Text(
+                    text = error.asString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            FirstRunSecondaryButton(
+                text = stringResource(R.string.onboarding_restore_backup),
+                onClick = onRestoreBackup
+            )
         }
         if (showsSkip(uiState)) {
             FirstRunSecondaryButton(

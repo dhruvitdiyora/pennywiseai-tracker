@@ -393,7 +393,10 @@ fun CloudBackupScreen(
 
     restoreChoice?.let { snapshot ->
         RestoreChoiceDialog(
-            snapshot = snapshot,
+            title = stringResource(R.string.cloud_backup_restore_choice_title, formatInstant(snapshot.createdAt)),
+            body = stringResource(R.string.cloud_backup_restore_choice_body),
+            mergeBody = stringResource(R.string.cloud_backup_restore_merge_body),
+            replaceBody = stringResource(R.string.cloud_backup_restore_replace_body),
             onMerge = {
                 restoreChoice = null
                 viewModel.restore(snapshot, ImportStrategy.MERGE)
@@ -759,8 +762,11 @@ private fun PassphrasePromptDialog(wrongAttempt: Boolean, onDismiss: () -> Unit,
 }
 
 @Composable
-private fun RestoreChoiceDialog(
-    snapshot: RemoteSnapshot,
+internal fun RestoreChoiceDialog(
+    title: String,
+    body: String,
+    mergeBody: String,
+    replaceBody: String,
     onMerge: () -> Unit,
     onReplace: () -> Unit,
     onDismiss: () -> Unit,
@@ -768,18 +774,18 @@ private fun RestoreChoiceDialog(
     PennyWiseAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Iconax.History, contentDescription = null) },
-        title = { Text(stringResource(R.string.cloud_backup_restore_choice_title, formatInstant(snapshot.createdAt))) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                Text(stringResource(R.string.cloud_backup_restore_choice_body))
+                Text(body)
                 ChoiceBlock(
                     title = stringResource(R.string.cloud_backup_restore_merge),
-                    body = stringResource(R.string.cloud_backup_restore_merge_body),
+                    body = mergeBody,
                     onClick = onMerge,
                 )
                 ChoiceBlock(
                     title = stringResource(R.string.cloud_backup_restore_replace),
-                    body = stringResource(R.string.cloud_backup_restore_replace_body),
+                    body = replaceBody,
                     onClick = onReplace,
                     destructive = true,
                 )
@@ -917,7 +923,7 @@ private fun <T> ChoiceDialog(
 }
 
 @Composable
-private fun ConfirmDialog(
+internal fun ConfirmDialog(
     title: String,
     body: String,
     confirm: String,

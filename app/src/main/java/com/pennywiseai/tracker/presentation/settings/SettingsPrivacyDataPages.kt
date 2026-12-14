@@ -202,13 +202,14 @@ internal fun DataPage(
     var showFolderPassphraseDialog by remember { mutableStateOf(false) }
     var showFolderEncryptionOffDialog by remember { mutableStateOf(false) }
     val backupPassphrasePrompt by settingsViewModel.backupPassphrasePrompt.collectAsStateWithLifecycle()
+    val restoreChoice by settingsViewModel.restoreChoice.collectAsStateWithLifecycle()
 
     // File picker for import
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             uri?.let {
-                settingsViewModel.importBackup(it)
+                settingsViewModel.pickBackup(it)
             }
         }
     )
@@ -673,10 +674,17 @@ internal fun DataPage(
         key(prompt.attempt) {
             BackupPassphraseDialog(
                 wrongPassphrase = prompt.wrongPassphrase,
-                onRestore = { passphrase -> settingsViewModel.importBackup(prompt.uri, passphrase) },
+                onRestore = { passphrase -> settingsViewModel.importBackup(prompt.uri, passphrase, prompt.strategy) },
                 onDismiss = { settingsViewModel.cancelBackupPassphrase() }
             )
         }
+    }
+
+    restoreChoice?.let { uri ->
+        LocalRestoreChoice(
+            onChoose = { strategy -> settingsViewModel.importBackup(uri, strategy = strategy) },
+            onDismiss = settingsViewModel::cancelRestoreChoice
+        )
     }
 }
 

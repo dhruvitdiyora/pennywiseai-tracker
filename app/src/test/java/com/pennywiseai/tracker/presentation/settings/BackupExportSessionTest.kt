@@ -9,13 +9,18 @@ import com.pennywiseai.tracker.data.backup.BackupExporter
 import com.pennywiseai.tracker.data.backup.BackupImporter
 import com.pennywiseai.tracker.data.backup.ExportResult
 import com.pennywiseai.tracker.data.backup.ImportResult
+import com.pennywiseai.tracker.data.backup.ImportStrategy
 import com.pennywiseai.tracker.data.events.MascotMoments
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.worker.SmsScanManager
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +38,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -50,6 +56,8 @@ class BackupExportSessionTest {
     private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
     private val exporter = mockk<BackupExporter>()
     private val importer = mockk<BackupImporter>()
+    private val transactions = mockk<TransactionRepository>(relaxed = true)
+    private val scans = mockk<SmsScanManager>(relaxed = true)
     private lateinit var viewModel: SettingsViewModel
     private lateinit var plainFile: File
     private lateinit var encryptedFile: File
@@ -65,7 +73,7 @@ class BackupExportSessionTest {
             context = context,
             modelRepository = mockk(relaxed = true),
             userPreferencesRepository = preferences,
-            transactionRepository = mockk(relaxed = true),
+            transactionRepository = transactions,
             deleteAllTransactionsUseCase = mockk(relaxed = true),
             accountBalanceRepository = mockk(relaxed = true),
             backupExporter = exporter,
@@ -81,6 +89,7 @@ class BackupExportSessionTest {
             budgetGroupRepository = mockk(relaxed = true),
             currencyConversionService = mockk(relaxed = true),
             mascotMoments = MascotMoments(AppForegroundState { true }),
+            smsScanManager = scans,
             applicationScope = mockk(relaxed = true),
         )
     }
@@ -249,6 +258,58 @@ class BackupExportSessionTest {
         assertArrayEquals(CharArray(restorePassphrase.size), restorePassphrase)
         assertFalse(viewModel.isExportingBackup.value)
         assertFalse(viewModel.isRestoringBackup.value)
+    }
+
+    @Test
+    fun `a backup picked over existing transactions waits for replace or merge`() {
+        every { transactions.observeActiveTransactionCount() } returns flowOf(3)
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.Success(1, 0, 0)
+        val uri = mockk<Uri>()
+
+        viewModel.pickBackup(uri)
+        assertEquals(uri, viewModel.restoreChoice.value)
+        coVerify(exactly = 0) { importer.importBackup(any(), any(), any()) }
+
+        viewModel.importBackup(uri, strategy = ImportStrategy.REPLACE_ALL)
+        assertNull(viewModel.restoreChoice.value)
+        coVerify(exactly = 1) { importer.importBackup(uri, ImportStrategy.REPLACE_ALL, null) }
+        // Messages read since the backup were replaced too: they are read again.
+        verify(exactly = 1) { scans.catchUpIfAllowed() }
+    }
+
+    @Test
+    fun `a backup picked in an empty app restores straight away`() {
+        every { transactions.observeActiveTransactionCount() } returns flowOf(0)
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.Success(1, 0, 0)
+
+        viewModel.pickBackup(mockk())
+
+        assertNull(viewModel.restoreChoice.value)
+        coVerify(exactly = 1) { importer.importBackup(any(), ImportStrategy.MERGE, null) }
+        verify(exactly = 0) { scans.catchUpIfAllowed() }
+    }
+
+    @Test
+    fun `a running scan stops before the restore and goes on after it`() {
+        coEvery { scans.stopScan() } returns true
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.Error("Incompatible backup version")
+
+        viewModel.importBackup(mockk())
+
+        coVerifyOrder {
+            scans.stopScan()
+            importer.importBackup(any(), any(), any())
+            scans.catchUpIfAllowed()
+        }
+    }
+
+    @Test
+    fun `an encrypted backup keeps the choice while it asks for the passphrase`() {
+        coEvery { importer.importBackup(any(), any(), any()) } returns ImportResult.PassphraseRequired
+
+        viewModel.importBackup(mockk(), strategy = ImportStrategy.REPLACE_ALL)
+
+        assertEquals(ImportStrategy.REPLACE_ALL, viewModel.backupPassphrasePrompt.value?.strategy)
     }
 
     @Test

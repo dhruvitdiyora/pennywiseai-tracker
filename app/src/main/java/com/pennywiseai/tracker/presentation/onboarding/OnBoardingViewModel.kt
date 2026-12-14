@@ -13,12 +13,18 @@ import androidx.lifecycle.viewModelScope
 import androidx.work.Data
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.backup.BackupImporter
+import com.pennywiseai.tracker.data.backup.ImportResult
+import com.pennywiseai.tracker.data.backup.ImportStrategy
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.preferences.OnboardingProgress
 import com.pennywiseai.tracker.data.preferences.UserPreferences
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.presentation.settings.BackupPassphrasePrompt
+import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.AvatarHelper
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.CurrencyUtils
@@ -81,10 +87,14 @@ data class OnBoardingUiState(
     val scanCompleted: Boolean = false,
     val accounts: List<AccountBalanceEntity> = emptyList(),
     val selectedAccountKey: String? = null,
-    val isCompleting: Boolean = false
+    val isCompleting: Boolean = false,
+    val isRestoring: Boolean = false,
+    /** An encrypted backup waiting for its passphrase. */
+    val restorePrompt: BackupPassphrasePrompt? = null,
+    val restoreError: UiText? = null
 ) {
     /** Back (the on-screen arrow and system Back) returns a step; on the first step it leaves the app. */
-    val canGoBack: Boolean get() = currentStep != OnBoardingStep.WELCOME && !isScanning
+    val canGoBack: Boolean get() = currentStep != OnBoardingStep.WELCOME && !isScanning && !isRestoring
 }
 
 @HiltViewModel
@@ -93,6 +103,7 @@ class OnBoardingViewModel @Inject constructor(
     private val smsScanManager: SmsScanManager,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val transactionRepository: TransactionRepository,
+    private val backupImporter: BackupImporter,
     @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -209,6 +220,69 @@ class OnBoardingViewModel @Inject constructor(
             countries = listOf(telephony?.simCountryIso, telephony?.networkCountryIso, Locale.getDefault().country),
             supported = currencies
         )
+    }
+
+    /**
+     * Restores a backup before any scan, then goes on to the SMS step with the backup's profile
+     * filled in; a later scan starts where the backup's last one ended. Nothing here is the
+     * user's own yet, so rows an earlier scan stored are replaced, never merged with.
+     */
+    fun restoreBackup(uri: Uri, passphrase: CharArray? = null) {
+        if (_uiState.value.isRestoring) {
+            passphrase?.fill('\u0000')
+            return
+        }
+        _uiState.update { it.copy(isRestoring = true, restorePrompt = null, restoreError = null) }
+        val job = viewModelScope.launch {
+            try {
+                smsScanManager.stopScan()
+                when (val result = backupImporter.importBackup(uri, ImportStrategy.REPLACE_ALL, passphrase)) {
+                    ImportResult.PassphraseRequired, ImportResult.WrongPassphrase -> _uiState.update {
+                        it.copy(
+                            restorePrompt = BackupPassphrasePrompt(
+                                uri,
+                                wrongPassphrase = result == ImportResult.WrongPassphrase,
+                                attempt = ++restoreAttempt,
+                                strategy = ImportStrategy.REPLACE_ALL
+                            )
+                        )
+                    }
+                    is ImportResult.Error -> _uiState.update {
+                        it.copy(
+                            restoreError = result.userMessageRes?.let { id -> UiText.Res(id) }
+                                ?: UiText.Res(R.string.settings_import_failed, listOf(result.message))
+                        )
+                    }
+                    is ImportResult.Success -> onRestored()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(restoreError = UiText.Res(R.string.settings_import_error, listOf("${e.message}"))) }
+            }
+        }
+        // On completion, not in a finally: a job cancelled before it starts never runs its body.
+        job.invokeOnCompletion {
+            passphrase?.fill('\u0000')
+            _uiState.update { it.copy(isRestoring = false) }
+        }
+    }
+
+    private var restoreAttempt = 0
+
+    fun cancelRestorePrompt() {
+        _uiState.update { it.copy(restorePrompt = null) }
+    }
+
+    private suspend fun onRestored() {
+        val restored = userPreferencesRepository.userPreferences.first()
+        // The restored switches only saved; schedule what they turn on.
+        com.pennywiseai.tracker.worker.DailySummaryWorker.sync(context, userPreferencesRepository.dailySummaryEnabled.first())
+        com.pennywiseai.tracker.worker.WeeklySummaryWorker.sync(context, userPreferencesRepository.weeklySummaryEnabled.first())
+        _uiState.update { it.withRestoredProfile(restored, backgroundColors) }
+        loadAccounts()
+        // A backup without a name still needs one.
+        navigateToStep(if (_uiState.value.userName.isBlank()) OnBoardingStep.PROFILE else OnBoardingStep.PERMISSIONS)
     }
 
     fun onSmsPermissionResult(granted: Boolean) {
@@ -413,6 +487,24 @@ internal fun OnBoardingUiState.completedWith(out: Data): OnBoardingUiState = cop
     scanParsed = out.getInt(OptimizedSmsReaderWorker.PROGRESS_PARSED, scanParsed),
     scanSaved = out.getInt(OptimizedSmsReaderWorker.PROGRESS_SAVED, scanSaved)
 )
+
+/** The backup's profile, currency and main account, so finishing setup writes them back unchanged. */
+internal fun OnBoardingUiState.withRestoredProfile(
+    restored: UserPreferences,
+    backgroundColors: List<Int>
+): OnBoardingUiState {
+    val avatar = restored.profileImageUri?.removePrefix("avatar://")?.toIntOrNull()
+    return copy(
+        userName = restored.userName.takeIf { it != UserPreferences().userName }.orEmpty().ifEmpty { userName },
+        selectedAvatarIndex = avatar ?: selectedAvatarIndex,
+        profileImageUri = if (avatar != null) null else profileImageUri,
+        selectedBackgroundColor = backgroundColors.indexOf(restored.profileBackgroundColor).takeIf { it >= 0 }
+            ?: selectedBackgroundColor,
+        selectedCurrency = restored.baseCurrency,
+        currencyPicked = true,
+        selectedAccountKey = restored.mainAccountKey ?: selectedAccountKey
+    )
+}
 
 /**
  * The step to reopen at for a saved step name. Steps from the background-access step on

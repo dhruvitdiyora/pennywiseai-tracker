@@ -112,6 +112,7 @@ class BackupMomentsTest {
             budgetGroupRepository = mockk(relaxed = true),
             currencyConversionService = mockk(relaxed = true),
             mascotMoments = moments,
+            smsScanManager = mockk(relaxed = true),
             applicationScope = appScope,
         )
     }

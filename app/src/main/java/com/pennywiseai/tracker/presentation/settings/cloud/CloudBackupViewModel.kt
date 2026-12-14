@@ -16,6 +16,8 @@ import com.pennywiseai.tracker.backup.cloud.DriveConnectResult
 import com.pennywiseai.tracker.backup.cloud.RemoteSnapshot
 import com.pennywiseai.tracker.data.backup.ImportResult
 import com.pennywiseai.tracker.data.backup.ImportStrategy
+import com.pennywiseai.tracker.worker.SmsScanManager
+import com.pennywiseai.tracker.worker.withScanStopped
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +66,7 @@ class CloudBackupViewModel @Inject constructor(
     private val manager: CloudBackupManager,
     private val settings: CloudBackupSettings,
     private val scheduler: CloudBackupScheduler,
+    private val smsScanManager: SmsScanManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -203,7 +206,9 @@ class CloudBackupViewModel @Inject constructor(
                 false
             }
         }) {
-            val result = manager.restore(snapshot, strategy, passphrase)
+            val result = smsScanManager.withScanStopped(needsScan = { strategy == ImportStrategy.REPLACE_ALL }) {
+                manager.restore(snapshot, strategy, passphrase)
+            }
             _state.update { it.copy(snapshots = null, passphrasePrompt = null, message = CloudMessage.Restored(result)) }
         }
     }
