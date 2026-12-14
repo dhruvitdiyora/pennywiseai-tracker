@@ -79,6 +79,27 @@ class BudgetGroupsOverviewCardVisualTest {
     }
 
     @Test
+    fun limitWithoutAnExchangeRate_light() = limitWithoutAnExchangeRate(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun limitWithoutAnExchangeRate_dark() = limitWithoutAnExchangeRate(darkTheme = true)
+
+    /** A dollar limit no rate turns into rupees: the card says so, and doesn't claim there is no limit. */
+    private fun limitWithoutAnExchangeRate(darkTheme: Boolean) {
+        val inRupees = spending(remaining = "0", percentageUsed = 0f)
+        val inDollars = inRupees.group.copy(budget = inRupees.group.budget.copy(currency = "USD"))
+        setCard(darkTheme = darkTheme, spending = inRupees.copy(group = inDollars, totalBudget = BigDecimal.ZERO))
+
+        composeTestRule.mainClock.advanceTimeBy(1_000)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Missing exchange rate").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Add exchange rate").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Tracking all expenses").assertDoesNotExist()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun overflowActionsKeepTheirCallbacksAndDisabledState() {
         var editCalls = 0
         var historyCalls = 0

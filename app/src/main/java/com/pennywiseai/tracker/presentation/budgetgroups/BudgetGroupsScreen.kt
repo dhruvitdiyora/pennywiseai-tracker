@@ -87,6 +87,7 @@ import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
 import com.pennywiseai.tracker.ui.components.cards.BudgetHeroFigures
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.MissingRateLine
 import com.pennywiseai.tracker.ui.components.cards.PaceInfo
 import com.pennywiseai.tracker.ui.components.cards.RolloverLine
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
@@ -94,6 +95,7 @@ import com.pennywiseai.tracker.ui.components.cards.budgetBarColor
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
+import com.pennywiseai.tracker.ui.components.cards.limitNeedsRate
 import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
@@ -813,7 +815,7 @@ internal fun BudgetOverviewCard(
                     modifier = Modifier.fillMaxWidth()
                 )
                 RolloverLine(groupSpending, currency, onAddRate = onAddRate)
-            } else if (groupSpending.isTrackingAllExpenses) {
+            } else if (groupSpending.isTrackingAllExpenses || groupSpending.limitNeedsRate(currency)) {
                 Spacer(modifier = Modifier.height(Spacing.xs))
                 BudgetCardCaption(text = stringResource(R.string.budgets_card_spent_label))
                 Text(
@@ -826,11 +828,15 @@ internal fun BudgetOverviewCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(Spacing.xs))
-                Text(
-                    text = stringResource(R.string.budgets_tracking_all),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (groupSpending.limitNeedsRate(currency)) {
+                    MissingRateLine(onAddRate = onAddRate)
+                } else {
+                    Text(
+                        text = stringResource(R.string.budgets_tracking_all),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             // Actions: the breakdown affordance (the whole card toggles it) on

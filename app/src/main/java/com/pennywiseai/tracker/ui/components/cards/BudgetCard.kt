@@ -471,11 +471,15 @@ fun BudgetCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(Spacing.xs))
-                Text(
-                    text = stringResource(R.string.budget_card_tracking_all),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (groupSpending.limitNeedsRate(currency)) {
+                    MissingRateLine()
+                } else {
+                    Text(
+                        text = stringResource(R.string.budget_card_tracking_all),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -610,6 +614,29 @@ fun RolloverLine(
             color = color
         )
         if (gap == CarryGap.NO_RATE && onAddRate != null) {
+            TextButton(onClick = onAddRate, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Text(stringResource(R.string.budget_rollover_add_rate))
+            }
+        }
+    }
+}
+
+/** The budget has a limit, but no exchange rate turns it into [currency], so the card can't show it. */
+internal fun BudgetGroupSpending.limitNeedsRate(currency: String): Boolean =
+    !hasLimit && group.totalBudgetAmount.signum() > 0 &&
+        !currency.equals(group.budget.currency, ignoreCase = true)
+
+/** Says why a budget with a limit shows none ([limitNeedsRate]). [onAddRate] opens Exchange Rates. */
+@Composable
+fun MissingRateLine(modifier: Modifier = Modifier, onAddRate: (() -> Unit)? = null) {
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.plan_budget_missing_rate),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.warning
+        )
+        if (onAddRate != null) {
             TextButton(onClick = onAddRate, contentPadding = PaddingValues(horizontal = 0.dp)) {
                 Text(stringResource(R.string.budget_rollover_add_rate))
             }
