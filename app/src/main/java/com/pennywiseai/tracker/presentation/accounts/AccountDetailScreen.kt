@@ -73,10 +73,15 @@ fun AccountDetailScreen(
     onTransactionClick: (Long) -> Unit,
     viewModel: AccountDetailViewModel = hiltViewModel(),
     rewardsViewModel: CardRewardsViewModel = hiltViewModel(),
+    /** Behind the "…" menu: the actions Manage accounts has. */
+    accountsViewModel: ManageAccountsViewModel = hiltViewModel(),
     /** Opens the card's bills (statement cycles); credit cards only. */
     onOpenCardBills: ((bankName: String, accountLast4: String) -> Unit)? = null,
     /** This account's transactions from the first day to the last, in the currency given (a chart point's). */
     onOpenTransactions: (accountKey: String, start: LocalDate, end: LocalDate, currency: String) -> Unit = { _, _, _, _ -> },
+    onOpenBalanceHistory: (bankName: String, accountLast4: String) -> Unit = { _, _ -> },
+    /** The account was given another bank name here, so this page's own name for it is gone. */
+    onAccountRenamed: (bankName: String, accountLast4: String) -> Unit = { _, _ -> onNavigateBack() },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val splitCounts by viewModel.splitCounts.collectAsStateWithLifecycle()
@@ -122,6 +127,17 @@ fun AccountDetailScreen(
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
+    val snackbarHostState = remember { SnackbarHostState() }
+    // Kept once the account is gone (deleted, renamed), so its menu is still there to leave the page.
+    var lastAccount by remember { mutableStateOf<AccountBalanceEntity?>(null) }
+    LaunchedEffect(uiState.currentBalance) { uiState.currentBalance?.let { lastAccount = it } }
+    val openRewards = {
+        rewardsSheet = RewardsSheetTarget(
+            uiState.bankName,
+            uiState.accountLast4,
+            uiState.currentBalance?.currency ?: uiState.primaryCurrency,
+        )
+    }
 
     // The user's own name for the account wins; the masked number lives on the
     // balance card, so the title does not need to repeat it.
@@ -137,6 +153,7 @@ fun AccountDetailScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CustomTitleTopAppBar(
                 scrollBehaviorSmall = scrollBehaviorSmall,
@@ -150,12 +167,29 @@ fun AccountDetailScreen(
                     )
                 },
                 actionContent = {
-                    if (isCardAccount && onOpenCardBills != null) {
-                        PeopleTonalActionButton(
-                            onClick = { onOpenCardBills(uiState.bankName, uiState.accountLast4) },
-                            icon = Iconax.Receipt1,
-                            contentDescription = stringResource(R.string.card_bills_title),
-                        )
+                    Row {
+                        if (isCardAccount && onOpenCardBills != null) {
+                            PeopleTonalActionButton(
+                                onClick = { onOpenCardBills(uiState.bankName, uiState.accountLast4) },
+                                icon = Iconax.Receipt1,
+                                contentDescription = stringResource(R.string.card_bills_title),
+                                endPadding = Spacing.xs,
+                            )
+                        }
+                        // What Manage accounts offers for this account, without going back to find it.
+                        (uiState.currentBalance ?: lastAccount)?.let { account ->
+                            AccountPageMenu(
+                                account = account,
+                                snackbarHostState = snackbarHostState,
+                                onViewHistory = { onOpenBalanceHistory(account.bankName, account.accountLast4) },
+                                onPickRewardsCard = openRewards,
+                                onRenamed = { newName -> onAccountRenamed(newName, account.accountLast4) },
+                                onDeleted = onNavigateBack,
+                                rewardsViewModel = rewardsViewModel,
+                                viewModel = accountsViewModel,
+                                modifier = Modifier.padding(end = Dimensions.Padding.content),
+                            )
+                        }
                     }
                 },
                 hazeState = hazeState
@@ -301,13 +335,7 @@ fun AccountDetailScreen(
                 item(key = "card_rewards") {
                     CardRewardsDetailSection(
                         rewards = cardRewards,
-                        onOpenSettings = {
-                            rewardsSheet = RewardsSheetTarget(
-                                uiState.bankName,
-                                uiState.accountLast4,
-                                uiState.currentBalance?.currency ?: uiState.primaryCurrency,
-                            )
-                        },
+                        onOpenSettings = openRewards,
                         onAnswer = rewardsViewModel::answer,
                         onForget = rewardsViewModel::forget,
                         modifier = Modifier

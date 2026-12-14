@@ -374,6 +374,14 @@ fun PennyWiseNavHost(
                             onOpenCardBills = { bankName, accountLast4 ->
                                 backStack.navigate(CardBills(bankName, accountLast4))
                             },
+                            onOpenBalanceHistory = { bankName, accountLast4 ->
+                                backStack.navigate(BalanceHistory(bankName, accountLast4))
+                            },
+                            // The same account under its new name, in place of this page.
+                            onAccountRenamed = { bankName, accountLast4 ->
+                                val at = backStack.lastIndexOf(key)
+                                if (at >= 0) backStack[at] = AccountDetail(bankName, accountLast4)
+                            },
                             // A balance chart point: this account's rows on its days, in its currency.
                             onOpenTransactions = { account, start, end, currency ->
                                 backStack.navigate(
