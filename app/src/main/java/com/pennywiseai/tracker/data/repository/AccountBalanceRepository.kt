@@ -10,9 +10,11 @@ import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.BalanceCalculator
+import com.pennywiseai.tracker.data.ledger.BalanceMove
 import com.pennywiseai.tracker.data.ledger.TransferRows
 import com.pennywiseai.tracker.data.ledger.isPairedTransferLeg
 import com.pennywiseai.tracker.data.ledger.ledgerType
+import com.pennywiseai.tracker.data.ledger.manualBalanceHistory
 import com.pennywiseai.tracker.data.ledger.signedAccountSum
 import com.pennywiseai.tracker.data.preferences.NotificationPreferences
 import com.pennywiseai.tracker.data.trip.withTripGroup
@@ -270,11 +272,35 @@ open class AccountBalanceRepository @Inject constructor(
         return accountBalanceDao.getAllLatestBalances()
     }
 
+    /**
+     * Every account's balance rows for a trend over the window, plus its newest one before it.
+     * Accounts kept by hand have their past worked out; see [manualBalanceHistory].
+     */
     fun getBalanceTrendRows(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-    ): Flow<List<AccountBalanceEntity>> {
-        return accountBalanceDao.getBalanceTrendRows(startDate, endDate)
+    ): Flow<List<AccountBalanceEntity>> =
+        accountBalanceDao.getBalanceTrendRows(startDate, endDate).map { rows ->
+            val openings = accountBalanceDao.getOpeningRows()
+                .filterNot { it.isLiability }
+                .associateBy { it.bankName to it.accountLast4 }
+            if (openings.isEmpty()) return@map rows
+            rows.groupBy { it.bankName to it.accountLast4 }
+                .flatMap { (account, own) ->
+                    val opening = openings[account] ?: return@flatMap own
+                    manualBalanceHistory(own, balanceMoves(opening), startDate)
+                }
+                .sortedBy { it.timestamp }
+        }
+
+    /** The transactions [signedTransactionSum] adds up, one by one. */
+    private suspend fun balanceMoves(account: AccountBalanceEntity): List<BalanceMove> {
+        val (bank, last4) = account.bankName to account.accountLast4
+        val direct = transactionDao.getTransactionsForAccountStrict(bank, last4)
+            .map { tx -> BalanceMove(tx.dateTime, signedAccountSum(bank, last4, listOf(tx), emptyList()) { it.currency == account.currency }) }
+        val transfers = transactionDao.getTransfersForAccount(last4)
+            .map { tx -> BalanceMove(tx.dateTime, signedAccountSum(bank, last4, emptyList(), listOf(tx)) { it.currency == account.currency }) }
+        return (direct + transfers).filter { it.amount.signum() != 0 }
     }
 
     /** (bankName, last4) of accounts with no real balance yet; see [BalanceCalculator.unanchoredAccounts]. */

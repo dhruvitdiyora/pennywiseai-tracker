@@ -414,6 +414,10 @@ interface AccountBalanceDao {
     """)
     suspend fun getOpeningRow(bankName: String, accountLast4: String): AccountBalanceEntity?
 
+    /** The OPENING row of every account that has one. */
+    @Query("SELECT * FROM account_balances WHERE source_type = 'OPENING' ORDER BY timestamp DESC")
+    suspend fun getOpeningRows(): List<AccountBalanceEntity>
+
     @Query("""
         SELECT * FROM account_balances
         WHERE bank_name = :bankName AND account_last4 = :accountLast4
