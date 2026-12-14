@@ -1,4 +1,4 @@
-# PennyWise
+# Kharcha Paani
 
 A privacy-first expense tracker that reads transactions from bank SMS on the device and helps people plan what they spend and save.
 
@@ -59,15 +59,15 @@ _Avoid_: Deleted, closed
 ## AI access
 
 **AI connection**:
-The lasting link between one PennyWise install and one AI app (for example Claude or ChatGPT), created once by pairing and removed by revoking it in PennyWise.
+The lasting link between one Kharcha Paani install and one AI app (for example Claude or ChatGPT), created once by pairing and removed by revoking it in Kharcha Paani.
 _Avoid_: token, MCP, integration
 
 **AI session**:
-A time-limited window, started by the user on the phone, during which connected AI apps can read PennyWise data. Outside an AI session no AI app can reach the data.
+A time-limited window, started by the user on the phone, during which connected AI apps can read Kharcha Paani data. Outside an AI session no AI app can reach the data.
 _Avoid_: web access, server on, live mode
 
 **Pairing code**:
-A short-lived 6-digit code shown in PennyWise that the user enters in an AI app's sign-in step to create an AI connection.
+A short-lived 6-digit code shown in Kharcha Paani that the user enters in an AI app's sign-in step to create an AI connection.
 _Avoid_: token, password, API key
 
 **Relay**:

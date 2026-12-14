@@ -7,7 +7,7 @@
     <string name="ai_access_back">Назад</string>
     <string name="ai_access_intro">Спрашивайте Claude, ChatGPT или другое AI-приложение о своих расходах или откройте панель на компьютере. Они видят ваши транзакции, балансы и подписки только во время AI-сессии. Изменить они ничего не могут.</string>
     <string name="ai_access_session_title">AI-сессия</string>
-    <string name="ai_access_session_off">Выключена. Выберите, на сколько подключить PennyWise, или используйте плитку PennyWise AI в быстрых настройках.</string>
+    <string name="ai_access_session_off">Выключена. Выберите, на сколько подключить Kharcha Paani, или используйте плитку Kharcha Paani AI в быстрых настройках.</string>
     <string name="ai_access_session_minutes">%d мин</string>
     <string name="ai_access_session_on">Включена · осталось %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">Подключение… · осталось %1$d:%2$02d</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnect">Отключить</string>
     <string name="ai_access_disconnected">Отключено.</string>
     <string name="ai_access_relay_title">Свой ретранслятор</string>
-    <string name="ai_access_relay_body">Для полного контроля разверните открытый ретранслятор (relay/ в GitHub-репозитории PennyWise) в своем аккаунте Cloudflare и введите его адрес. При смене ретранслятора отключаются все AI-приложения.</string>
+    <string name="ai_access_relay_body">Для полного контроля разверните открытый ретранслятор (relay/ в GitHub-репозитории Kharcha Paani) в своем аккаунте Cloudflare и введите его адрес. При смене ретранслятора отключаются все AI-приложения.</string>
     <string name="ai_access_relay_label">Адрес ретранслятора</string>
     <string name="ai_access_relay_save">Использовать этот</string>
-    <string name="ai_access_relay_reset">Ретранслятор PennyWise</string>
     <string name="ai_access_relay_busy">Остановите AI-сессию, прежде чем менять ретранслятор.</string>
     <string name="ai_access_relay_invalid">Введите адрес https://, например https://relay.example.com</string>
     <string name="ai_access_relay_saved">Ретранслятор изменен. Подключите AI-приложения заново.</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">Все AI-приложения отключены.</string>
     <string name="ai_access_offline">Не удалось связаться с ретранслятором. Проверьте интернет и попробуйте снова.</string>
     <string name="ai_session_channel">AI-сессия</string>
-    <string name="ai_session_channel_description">Показывается, пока подключенные AI-приложения могут читать данные PennyWise</string>
-    <string name="ai_session_notification_title">AI-приложения могут читать данные PennyWise</string>
+    <string name="ai_session_channel_description">Показывается, пока подключенные AI-приложения могут читать данные Kharcha Paani</string>
+    <string name="ai_session_notification_title">AI-приложения могут читать данные Kharcha Paani</string>
     <string name="ai_session_notification_connected">Подключено · только чтение</string>
     <string name="ai_session_notification_connecting">Подключение…</string>
     <string name="ai_session_tile_on">Вкл</string>

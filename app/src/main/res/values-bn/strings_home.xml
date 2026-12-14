@@ -34,8 +34,6 @@
     <string name="home_menu_show_banner">ব্যানার ছবি দেখান</string>
     <string name="home_menu_settings">সেটিংস</string>
     <string name="home_menu_edit_home">হোম স্ক্রিন সম্পাদনা করুন</string>
-    <string name="home_menu_discord">মতামতের জন্য Discord এ যোগ দিন</string>
-    <string name="home_menu_rate">Play Store এ রেটিং দিন</string>
     <string name="home_version">v%1$s</string>
     <string name="home_edit_title">হোম স্ক্রিন সম্পাদনা করুন</string>
     <string name="home_edit_description">আপনার হোম স্ক্রিনের বিভাগগুলোর ক্রম বদলান বা লুকান।</string>

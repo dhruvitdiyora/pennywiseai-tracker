@@ -30,7 +30,7 @@ struct OpenQuickAddControlIntent: OpenIntent {
     enum Destination: String, AppEnum {
         case addTransaction
 
-        static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "PennyWise screen")
+        static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Kharcha Paani screen")
         static let caseDisplayRepresentations: [Destination: DisplayRepresentation] = [
             .addTransaction: DisplayRepresentation(title: "Add transaction")
         ]

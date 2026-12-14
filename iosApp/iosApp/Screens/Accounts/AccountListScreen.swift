@@ -288,7 +288,7 @@ private struct MergeAccountsSheet: View {
                     Section {
                         Toggle("Route future bank messages to the destination", isOn: $routeFutureMessages)
                     } footer: {
-                        Text("PennyWise uses the source bank, account suffix and currency to match new bank messages.")
+                        Text("Kharcha Paani uses the source bank, account suffix and currency to match new bank messages.")
                     }
                 }
                 if let error { Text(error).foregroundStyle(.red) }

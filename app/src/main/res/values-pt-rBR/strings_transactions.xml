@@ -20,7 +20,7 @@
     <string name="txn_export_action_cancel">cancelar</string>
     <string name="txn_export_action_export">Exportação</string>
     <string name="txn_export_action_done">Concluído</string>
-    <string name="txn_export_share_subject">Exportação de Transações PennyWise</string>
+    <string name="txn_export_share_subject">Exportação de Transações Kharcha Paani</string>
     <string name="txn_export_share_chooser_title">Compartilhar CSV</string>
     <string name="txn_export_action_share">Compartilhar</string>
     <string name="txn_export_action_close">FECHAR</string>
@@ -368,7 +368,7 @@
     <string name="recurring_field_active">ativo</string>
     <!-- %1$s = month name -->
     <string name="share_banner_title">%1$s, resumido</string>
-    <string name="share_banner_subtitle">Veja o que o PennyWise monitorou para você</string>
+    <string name="share_banner_subtitle">Veja o que o Kharcha Paani monitorou para você</string>
     <string name="share_banner_dismiss">Descartar</string>
     <!-- Shared transaction components -->
     <string name="quick_category_title">Alterar categoria</string>

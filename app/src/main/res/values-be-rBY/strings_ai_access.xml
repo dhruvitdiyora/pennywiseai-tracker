@@ -7,7 +7,7 @@
     <string name="ai_access_back">Назад</string>
     <string name="ai_access_intro">Спытайце Claude, ChatGPT ці іншую AI-праграму пра свае выдаткі або адкрыйце панэль на камп\'ютары. Яны могуць чытаць вашы транзакцыі, балансы і падпіскі толькі пакуль уключаны AI-сеанс. Змяніць яны нічога не могуць.</string>
     <string name="ai_access_session_title">AI-сеанс</string>
-    <string name="ai_access_session_off">Выключаны. Выберыце, як доўга PennyWise будзе падключаны, або скарыстайцеся пліткай PennyWise AI у хуткіх наладах.</string>
+    <string name="ai_access_session_off">Выключаны. Выберыце, як доўга Kharcha Paani будзе падключаны, або скарыстайцеся пліткай Kharcha Paani AI у хуткіх наладах.</string>
     <string name="ai_access_session_minutes">%d хв</string>
     <string name="ai_access_session_on">Уключаны · засталося %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">Падключэнне… · засталося %1$d:%2$02d</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnect">Адключыць</string>
     <string name="ai_access_disconnected">Адключана.</string>
     <string name="ai_access_relay_title">Свой рэтранслятар</string>
-    <string name="ai_access_relay_body">Для поўнага кантролю разгарніце рэтранслятар з адкрытым кодам (relay/ у GitHub-рэпазіторыі PennyWise) на сваім акаўнце Cloudflare і ўвядзіце яго адрас. Пры змене рэтранслятара ўсе AI-праграмы адключацца.</string>
+    <string name="ai_access_relay_body">Для поўнага кантролю разгарніце рэтранслятар з адкрытым кодам (relay/ у GitHub-рэпазіторыі Kharcha Paani) на сваім акаўнце Cloudflare і ўвядзіце яго адрас. Пры змене рэтранслятара ўсе AI-праграмы адключацца.</string>
     <string name="ai_access_relay_label">Адрас рэтранслятара</string>
     <string name="ai_access_relay_save">Выкарыстаць гэты рэтранслятар</string>
-    <string name="ai_access_relay_reset">Рэтранслятар PennyWise</string>
     <string name="ai_access_relay_busy">Спыніце AI-сеанс, перш чым мяняць рэтранслятар.</string>
     <string name="ai_access_relay_invalid">Увядзіце адрас https://, напрыклад https://relay.example.com</string>
     <string name="ai_access_relay_saved">Рэтранслятар зменены. Падключыце AI-праграмы нанова.</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">Усе AI-праграмы адключаны.</string>
     <string name="ai_access_offline">Не ўдалося звязацца з рэтранслятарам. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.</string>
     <string name="ai_session_channel">AI-сеанс</string>
-    <string name="ai_session_channel_description">Паказваецца, пакуль падключаныя AI-праграмы могуць чытаць вашы даныя PennyWise</string>
-    <string name="ai_session_notification_title">AI-праграмы могуць чытаць вашы даныя PennyWise</string>
+    <string name="ai_session_channel_description">Паказваецца, пакуль падключаныя AI-праграмы могуць чытаць вашы даныя Kharcha Paani</string>
+    <string name="ai_session_notification_title">AI-праграмы могуць чытаць вашы даныя Kharcha Paani</string>
     <string name="ai_session_notification_connected">Падключана · толькі чытанне</string>
     <string name="ai_session_notification_connecting">Падключэнне…</string>
     <string name="ai_session_tile_on">Укл.</string>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ App lock ══ -->
-    <string name="applock_prompt_title">Разблокировать PennyWise</string>
+    <string name="applock_prompt_title">Разблокировать Kharcha Paani</string>
     <string name="applock_prompt_subtitle">Аутентифицируйтесь, чтобы получить доступ к данным о расходах</string>
     <string name="applock_prompt_description">Используйте ваши биометрические данные или PIN-код устройства</string>
     <string name="applock_icon_cd">Приложение заблокировано</string>
-    <string name="applock_title">PennyWise заблокирован</string>
+    <string name="applock_title">Kharcha Paani заблокирован</string>
     <string name="applock_subtitle">Аутентифицируйтесь, чтобы получить доступ к данным о расходах</string>
     <string name="applock_unlock">Разблокировать</string>
     <string name="applock_no_screen_lock_notice">Для блокировки приложения нужна блокировка экрана. Настройте ее в настройках устройства.</string>
@@ -26,10 +26,10 @@
     <string name="biometric_error_unknown">Неизвестный биометрический статус</string>
     <!-- ══ SMS permission screen ══ -->
     <string name="permission_title">Включить автоматическое обнаружение транзакций</string>
-    <string name="permission_description">PennyWise может автоматически определять и классифицировать Ваши банковские операции из SMS сообщений, что экономит Ваше время и усилия.</string>
+    <string name="permission_description">Kharcha Paani может автоматически определять и классифицировать Ваши банковские операции из SMS сообщений, что экономит Ваше время и усилия.</string>
     <string name="permission_privacy_title">Ваши личные вопросы</string>
     <string name="permission_notification_title">Разрешить доступ к банковским уведомлениям</string>
-    <string name="permission_notification_description">Разрешить PennyWise читать уведомления о транзакциях из поддерживаемых банковских приложений. Это помогает захватывать покупки, когда SMS отложен или недоступен.</string>
+    <string name="permission_notification_description">Разрешить Kharcha Paani читать уведомления о транзакциях из поддерживаемых банковских приложений. Это помогает захватывать покупки, когда SMS отложен или недоступен.</string>
     <string name="permission_notification_enabled">Доступ к уведомлениям включен</string>
     <string name="permission_notification_open_settings">Открыть настройки доступа к уведомлениям</string>
     <string name="permission_rationale">Без SMS-доступа вам нужно вручную добавить все ваши транзакции. Мы только читаем сообщения о банковских транзакциях, а не личные разговоры.</string>
@@ -38,19 +38,11 @@
     <string name="unrecognized_title">Нераспознанные СМС</string>
     <string name="unrecognized_back">Назад</string>
     <string name="unrecognized_header_title">Неопознанные банковские сообщения</string>
-    <string name="unrecognized_header_body">Эти сообщения от потенциальных банков не удалось автоматически распознать. Помогите улучшить PennyWise, сообщая о них, чтобы мы могли добавить поддержку большего числа банков.</string>
-    <string name="unrecognized_show_reported">Показать отправленные отчеты</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d новых</item>
         <item quantity="few">%1$d новых</item>
         <item quantity="many">%1$d новых</item>
         <item quantity="other">%1$d новых</item>
-    </plurals>
-    <plurals name="unrecognized_reported_count">
-        <item quantity="one">%1$d сообщил</item>
-        <item quantity="few">%1$d сообщил</item>
-        <item quantity="many">%1$d сообщил</item>
-        <item quantity="other">%1$d сообщил</item>
     </plurals>
     <string name="unrecognized_empty_title">Все сообщения распознаны</string>
     <string name="unrecognized_empty_body">Не найдено нераспознанных банковских сообщений</string>
@@ -58,8 +50,6 @@
     <string name="unrecognized_delete_body">Вы уверены, что хотите удалить это неопознанное сообщение? Это действие нельзя отменить.</string>
     <string name="unrecognized_delete">Удалить</string>
     <string name="unrecognized_cancel">Отмена</string>
-    <string name="unrecognized_reported_badge">Сообщено</string>
-    <string name="unrecognized_report">Пожаловаться</string>
     <string name="unrecognized_suggestion">Похоже на: %1$s</string>
     <string name="unrecognized_suggestion_debit">%1$s списание</string>
     <string name="unrecognized_suggestion_credit">%1$s зачисление</string>
@@ -100,7 +90,7 @@
     <string name="import_statement_select_spreadsheet">Выберите выписку Excel или CSV</string>
     <string name="import_statement_xls_hint">Старый файл .xls? Сначала сохраните его как .xlsx или .csv.</string>
     <string name="import_statement_map_title">Сопоставьте столбцы</string>
-    <string name="import_statement_map_body">Укажите PennyWise, какой столбец что означает. Приложение запомнит это для следующей выписки с такими же столбцами.</string>
+    <string name="import_statement_map_body">Укажите Kharcha Paani, какой столбец что означает. Приложение запомнит это для следующей выписки с такими же столбцами.</string>
     <string name="import_statement_header_row">Строка заголовков: %1$d</string>
     <string name="import_statement_header_row_up">Предыдущая строка</string>
     <string name="import_statement_header_row_down">Следующая строка</string>
@@ -129,11 +119,11 @@
     <string name="import_statement_cancel">Отмена</string>
     <string name="import_statement_preview_title">Проверьте перед импортом</string>
     <string name="import_statement_preview_new">Новые</string>
-    <string name="import_statement_preview_matched">Уже есть в PennyWise</string>
+    <string name="import_statement_preview_matched">Уже есть в Kharcha Paani</string>
     <string name="import_statement_preview_account">Счет: %1$s</string>
     <string name="import_statement_preview_new_rows">Новые транзакции</string>
     <string name="import_statement_preview_new_rows_hint">Снимите отметку с тех, которые не нужно добавлять.</string>
-    <string name="import_statement_preview_all_matched">Все строки этой выписки уже есть в PennyWise.</string>
+    <string name="import_statement_preview_all_matched">Все строки этой выписки уже есть в Kharcha Paani.</string>
     <plurals name="import_statement_confirm">
         <item quantity="one">Импортировать %1$d транзакцию</item>
         <item quantity="few">Импортировать %1$d транзакции</item>
@@ -145,21 +135,21 @@
     <string name="import_statement_balance_title">Проверка конечного баланса</string>
     <string name="import_statement_balance_subtitle">%1$s на %2$s</string>
     <string name="import_statement_balance_statement">По выписке</string>
-    <string name="import_statement_balance_app">По PennyWise</string>
+    <string name="import_statement_balance_app">По Kharcha Paani</string>
     <string name="import_statement_balance_difference">Разница</string>
-    <string name="import_statement_balance_unknown_note">У PennyWise нет баланса по этому счету на %1$s или раньше, поэтому сравнивать пока не с чем.</string>
+    <string name="import_statement_balance_unknown_note">У Kharcha Paani нет баланса по этому счету на %1$s или раньше, поэтому сравнивать пока не с чем.</string>
     <string name="import_statement_balance_match">Балансы совпадают.</string>
     <string name="import_statement_balance_set">Установить баланс %1$s</string>
-    <string name="import_statement_balance_set_note">Баланс по выписке плюс то, что PennyWise записал после ее окончания.</string>
+    <string name="import_statement_balance_set_note">Баланс по выписке плюс то, что Kharcha Paani записал после ее окончания.</string>
     <string name="import_statement_balance_applied">Баланс обновлен до %1$s.</string>
-    <string name="import_statement_balance_newer">После этой выписки банк уже сообщил более свежий баланс, поэтому PennyWise оставляет его.</string>
+    <string name="import_statement_balance_newer">После этой выписки банк уже сообщил более свежий баланс, поэтому Kharcha Paani оставляет его.</string>
     <!-- ══ Upgrade sheet (Pro) — wording is Play-policy reviewed (#802); keep as-is ══ -->
-    <string name="upgrade_title">PennyWise Pro</string>
+    <string name="upgrade_title">Kharcha Paani Pro</string>
     <string name="upgrade_subtitle_member">Все возможности Pro активны</string>
     <string name="upgrade_subtitle_upgrade">Всё разблокировано с лицензионным ключом</string>
     <string name="upgrade_enter_license_key">Введите лицензионный ключ</string>
     <string name="upgrade_support_note">Сделано сольным девом — Pro funds что дальше. Спасибо.</string>
-    <string name="upgrade_available_at">PennyWise Pro доступен на %1$s</string>
+    <string name="upgrade_available_at">Kharcha Paani Pro доступен на %1$s</string>
     <string name="upgrade_copied">Скопировано</string>
     <string name="upgrade_copy_address">Копировать адрес</string>
     <string name="upgrade_includes">Включает</string>
@@ -172,7 +162,7 @@
     <string name="upgrade_get_help">Получить помощь</string>
     <string name="upgrade_welcome_eyebrow">ДОБРО ПОЖАЛОСЬ</string>
     <string name="upgrade_celebration_title">Вы являетесь участником Pro</string>
-    <string name="upgrade_celebration_body">Спасибо за поддержку PennyWise — все функции в списке теперь ваш.</string>
+    <string name="upgrade_celebration_body">Спасибо за поддержку Kharcha Paani — все функции в списке теперь ваш.</string>
     <string name="upgrade_continue">Продолжить</string>
     <string name="upgrade_active_eyebrow">АКТИВНЫЙ</string>
     <string name="upgrade_active_title">Все функции Pro разблокированы</string>
@@ -192,8 +182,8 @@
     <string name="upgrade_license_error_active_elsewhere">Этот ключ уже активен на другом устройстве.</string>
     <string name="upgrade_license_error_offline">Не удалось подключиться к серверу лицензии. Проверьте подключение и повторите попытку.</string>
     <!-- ══ Onboarding ══ -->
-    <string name="onboarding_logo_cd">PennyWise</string>
-    <string name="onboarding_welcome_title">Добро пожаловать в PennyWise</string>
+    <string name="onboarding_logo_cd">Kharcha Paani</string>
+    <string name="onboarding_welcome_title">Добро пожаловать в Kharcha Paani</string>
     <string name="onboarding_welcome_body">Ваш AI-мощный трекер расходов, который автоматически определяет транзакции из SMS-сообщений.</string>
     <string name="onboarding_setup_heading">Что вы настраиваете:</string>
     <string name="onboarding_setup_steps">1. Ваш профиль\n2. разрешения SMS для автоопределения\n3. Начальные транзакции сканируют\n4. Ваш основной банковский счет</string>
@@ -208,7 +198,7 @@
     <string name="onboarding_background_color_title">Выбрать цвет фона</string>
     <string name="onboarding_selected_cd">Выбрано</string>
     <string name="onboarding_permission_title">Включить автоматическое обнаружение</string>
-    <string name="onboarding_permission_body">PennyWise может автоматически определять и классифицировать Ваши банковские операции из SMS-сообщений.</string>
+    <string name="onboarding_permission_body">Kharcha Paani может автоматически определять и классифицировать Ваши банковские операции из SMS-сообщений.</string>
     <string name="onboarding_scan_in_progress">Сканирование сообщений...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">Обработано %1$d / %2$d сообщение</item>
@@ -246,7 +236,7 @@
     <string name="onboarding_start_scanning">Начать сканирование</string>
     <string name="onboarding_finish">Закончить</string>
     <string name="onboarding_bank_missing_title">Не нашли ваш банк?</string>
-    <string name="onboarding_bank_missing_body">Запросите поддержку вашего банка, и мы добавим его в PennyWise.</string>
+    <string name="onboarding_bank_missing_body">Запросите поддержку вашего банка, и мы добавим его в Kharcha Paani.</string>
     <string name="onboarding_bank_missing_action">Запросить банк</string>
     <!-- ══ Chat (PennyWise AI) ══ -->
     <string name="chat_downloading_model">Загрузка модели...</string>
@@ -315,7 +305,7 @@
     <string name="chat_error_download_failed">Не удалось загрузить. Попробуйте еще раз.</string>
     <string name="chat_error_download_roaming">В роуминге загрузка не выполняется. Подключитесь к Wi-Fi или выключите роуминг и попробуйте снова.</string>
     <string name="chat_download_notification_title">Модель чата ИИ</string>
-    <string name="chat_download_notification_description">Загрузка помощника AI для PennyWise</string>
+    <string name="chat_download_notification_description">Загрузка помощника AI для Kharcha Paani</string>
     <!-- ══ Smart Rules list ══ -->
     <string name="rules_title">Умные правила</string>
     <string name="rules_navigate_back">Назад</string>

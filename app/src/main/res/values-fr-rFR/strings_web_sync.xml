@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Synchroniser avec l\'appli web</string>
-    <string name="web_sync_entry_subtitle">Gardez votre site PennyWise à jour avec ce téléphone</string>
+    <string name="web_sync_entry_subtitle">Gardez votre site Kharcha Paani à jour avec ce téléphone</string>
     <string name="web_sync_back">Retour</string>
-    <string name="web_sync_intro">Associez ce téléphone à votre propre site PennyWise pour y voir votre argent. Les modifications vont dans les deux sens. Rien n\'est envoyé avant l\'association.</string>
+    <string name="web_sync_intro">Associez ce téléphone à votre propre site Kharcha Paani pour y voir votre argent. Les modifications vont dans les deux sens. Rien n\'est envoyé avant l\'association.</string>
     <string name="web_sync_privacy">Tout est synchronisé, y compris le texte des SMS, sauf le chat IA et les photos de reçus. Qui gère le site peut le lire.</string>
     <string name="web_sync_pair_title">Associer ce téléphone</string>
     <string name="web_sync_pair_steps">Sur le site, ouvrez Settings → Phones → Pair a phone, puis saisissez l\'adresse et le code affichés.</string>
@@ -38,7 +38,7 @@
     <string name="web_sync_paired_message">Associé. Synchronisation en arrière-plan.</string>
     <string name="web_sync_signed_in_message">Connecté. Synchronisation en arrière-plan.</string>
     <string name="web_sync_site_title">Votre site</string>
-    <string name="web_sync_site_steps">Saisissez l\'adresse de votre site PennyWise.</string>
+    <string name="web_sync_site_steps">Saisissez l\'adresse de votre site Kharcha Paani.</string>
     <string name="web_sync_continue">Continuer</string>
     <string name="web_sync_use_code">Utiliser plutôt un code d\'association</string>
     <string name="web_sync_back_to_sign_in">Se connecter plutôt</string>

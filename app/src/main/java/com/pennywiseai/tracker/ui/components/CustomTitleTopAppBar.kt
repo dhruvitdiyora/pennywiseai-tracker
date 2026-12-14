@@ -472,7 +472,7 @@ private fun HomeBarTitle(
         }
         Spacer(modifier = Modifier.width(Spacing.smd))
         Text(
-            text = userName.ifBlank { "PennyWise" },
+            text = userName.ifBlank { "Kharcha Paani" },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Start,
         )

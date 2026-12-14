@@ -136,6 +136,6 @@ class ScreenTitleConsistencyTest {
         )
 
         /** Names and products that keep their capitals mid-title. */
-        val PROPER = setOf("PennyWise", "Claude", "ChatGPT", "WebDAV", "Google", "Drive", "Discord", "Play", "Store")
+        val PROPER = setOf("Kharcha", "Paani", "Claude", "ChatGPT", "WebDAV", "Google", "Drive", "Discord", "Play", "Store")
     }
 }

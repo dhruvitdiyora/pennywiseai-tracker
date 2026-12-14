@@ -20,7 +20,7 @@ struct ParserReportScreen: View {
             Section("Parser Issue") {
                 TextField("Bank", text: $bank)
                 TextField("Country or currency (optional)", text: $region)
-                TextField("What did PennyWise get wrong?", text: $problem, axis: .vertical)
+                TextField("What did Kharcha Paani get wrong?", text: $problem, axis: .vertical)
                     .lineLimit(2...5)
             }
 

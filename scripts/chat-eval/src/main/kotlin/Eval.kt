@@ -46,7 +46,7 @@ private val INCOME = listOf("Salary", "Income")
 /** Same text as LlmRepository.composeSystemPrompt. */
 internal fun systemPrompt(hint: String): String {
     return """
-    You are PennyWise AI, a friendly assistant inside an expense tracker. Today is $TODAY.
+    You are Kharcha Paani AI, a friendly assistant inside an expense tracker. Today is $TODAY.
 
     When the user tells you about money they spent, paid, bought or received, call addTransaction. Use EXPENSE unless they clearly received money.
     When the user asks how much they spent on something, call spendingByCategory; for this month's overall totals call monthSummary. Never state a spending or income total yourself: only the tools have the figures.

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">ซิงค์กับเว็บแอป</string>
-    <string name="web_sync_entry_subtitle">ให้เว็บไซต์ PennyWise ของคุณตรงกับโทรศัพท์เครื่องนี้</string>
+    <string name="web_sync_entry_subtitle">ให้เว็บไซต์ Kharcha Paani ของคุณตรงกับโทรศัพท์เครื่องนี้</string>
     <string name="web_sync_back">กลับ</string>
-    <string name="web_sync_intro">จับคู่โทรศัพท์เครื่องนี้กับเว็บไซต์ PennyWise ของคุณเองเพื่อดูการเงินของคุณที่นั่น การเปลี่ยนแปลงไปได้ทั้งสองทาง จะไม่มีการส่งข้อมูลใดจนกว่าจะจับคู่</string>
+    <string name="web_sync_intro">จับคู่โทรศัพท์เครื่องนี้กับเว็บไซต์ Kharcha Paani ของคุณเองเพื่อดูการเงินของคุณที่นั่น การเปลี่ยนแปลงไปได้ทั้งสองทาง จะไม่มีการส่งข้อมูลใดจนกว่าจะจับคู่</string>
     <string name="web_sync_privacy">ทุกอย่างถูกซิงค์ รวมถึงข้อความ SMS ยกเว้นแชท AI และรูปใบเสร็จ ผู้ที่ดูแลเว็บไซต์สามารถอ่านได้</string>
     <string name="web_sync_pair_title">จับคู่โทรศัพท์เครื่องนี้</string>
     <string name="web_sync_pair_steps">บนเว็บไซต์ เปิด Settings → Phones → Pair a phone แล้วพิมพ์ที่อยู่และรหัสที่แสดง</string>

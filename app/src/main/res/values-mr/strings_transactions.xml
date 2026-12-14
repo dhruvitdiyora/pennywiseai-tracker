@@ -19,7 +19,7 @@
     <string name="txn_export_action_cancel">रद्द करा</string>
     <string name="txn_export_action_export">एक्सपोर्ट करा</string>
     <string name="txn_export_action_done">झाले</string>
-    <string name="txn_export_share_subject">PennyWise व्यवहार एक्सपोर्ट</string>
+    <string name="txn_export_share_subject">Kharcha Paani व्यवहार एक्सपोर्ट</string>
     <string name="txn_export_share_chooser_title">CSV शेअर करा</string>
     <string name="txn_export_action_share">शेअर करा</string>
     <string name="txn_export_action_close">बंद करा</string>
@@ -62,7 +62,6 @@
     <string name="txn_detail_more_actions">आणखी कृती</string>
     <string name="txn_detail_menu_add_to_group">गटात जोडा</string>
     <string name="txn_detail_menu_duplicate">प्रत बनवा</string>
-    <string name="txn_detail_menu_report_issue">समस्या कळवा</string>
     <string name="txn_detail_delete_title">व्यवहार हटवा</string>
     <string name="txn_detail_delete_message">तुम्हाला खात्री आहे की हा व्यवहार हटवायचा आहे? ही कृती पूर्ववत करता येणार नाही.</string>
     <string name="txn_detail_unmark_loan_title">कर्ज चिन्ह काढायचे?</string>
@@ -368,13 +367,13 @@
     <string name="share_sheet_show">दाखवा</string>
     <string name="share_sheet_transactions">व्यवहार</string>
     <string name="share_sheet_subscriptions">सदस्यता</string>
-    <string name="share_sheet_no_subscriptions">अद्याप कोणत्याही सदस्यता आढळल्या नाहीत — PennyWise त्या तुमच्या SMS मधील आवर्ती पेमेंटमधून शोधते.</string>
+    <string name="share_sheet_no_subscriptions">अद्याप कोणत्याही सदस्यता आढळल्या नाहीत — Kharcha Paani त्या तुमच्या SMS मधील आवर्ती पेमेंटमधून शोधते.</string>
     <string name="share_sheet_period">कालावधी</string>
     <string name="share_sheet_this_month">हा महिना</string>
     <string name="share_sheet_last_month">मागील महिना</string>
     <string name="share_sheet_all_time">सर्व काळ</string>
     <string name="share_banner_title">%1$s, थोडक्यात</string>
-    <string name="share_banner_subtitle">PennyWise ने तुमच्यासाठी काय ट्रॅक केले ते पाहा</string>
+    <string name="share_banner_subtitle">Kharcha Paani ने तुमच्यासाठी काय ट्रॅक केले ते पाहा</string>
     <string name="share_banner_dismiss">डिसमिस करा</string>
     <string name="quick_category_title">श्रेणी बदला</string>
     <string name="date_range_title">तारीख श्रेणी निवडा</string>

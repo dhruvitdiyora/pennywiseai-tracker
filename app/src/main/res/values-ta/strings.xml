@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PennyWise AI - செலவு டிராக்கர்</string>
+    <string name="app_name">Kharcha Paani</string>
     <string name="widget_name_budget">பட்ஜெட் கண்ணோட்டம்</string>
     <string name="widget_description_budget">உங்கள் மாதாந்திர பட்ஜெட் முன்னேற்றம், சேமிப்பு மற்றும் தினசரி வரம்பை ஒரே பார்வையில் காட்டுகிறது.</string>
     <string name="widget_loading">விட்ஜெட் ஏற்றப்படுகிறது…</string>
@@ -11,7 +11,7 @@
     <string name="widget_name_add_transaction">பரிவர்த்தனையைச் சேர்</string>
     <string name="widget_description_add_transaction">ஆப்ஸைத் திறக்காமல் விரைவாக கைமுறை பரிவர்த்தனையைச் சேர்க்கத் தட்டவும்.</string>
     <string name="tile_add_transaction">பரிவர்த்தனையைச் சேர்</string>
-    <string name="ai_session_tile">PennyWise AI</string>
+    <string name="ai_session_tile">Kharcha Paani AI</string>
     <string name="shortcut_add_transaction_short">சேர்</string>
     <string name="shortcut_add_transaction_long">பரிவர்த்தனையைச் சேர்</string>
     <string name="chat_waiting_for_response">பதிலுக்காகக் காத்திருக்கிறது</string>
@@ -102,10 +102,8 @@
     <string name="about_privacy_section">தனியுரிமை ஒரே பார்வையில்</string>
     <string name="about_privacy_title">உங்கள் பதிவுகள் இயல்பாகச் சாதனத்திலேயே இருக்கும்</string>
     <string name="about_privacy_summary">முக்கிய நிதிப் பதிவுகள் உங்கள் சாதனத்திலேயே சேமிக்கப்பட்டுச் செயலாக்கப்படுகின்றன. கிளவுட் கணக்கு தேவையில்லை.</string>
-    <string name="about_privacy_exceptions">நிதிப் பதிவுகளை வேறு எங்காவது அனுப்பும் செயலை நீங்கள் தேர்ந்தெடுக்கும்போது மட்டுமே அவை ஆப்ஸை விட்டு வெளியேறும். அடையாளம் காணப்படாத SMS ஐப் புகாரளித்தால், அதன் செய்தி, அனுப்புநர் மற்றும் மறையாக்கப்பட்ட சாதன அடையாளங்காட்டி வெப் பார்சருக்கு அனுப்பப்படும். ஏற்றுமதிகள், காப்புப்பிரதிகள் மற்றும் பகிர்வுகள் நீங்கள் தேர்ந்தெடுக்கும் இடத்திற்குச் செல்லும்.</string>
     <string name="about_project_section">திட்டம்</string>
     <string name="about_source_code">மூலக் குறியீடு</string>
-    <string name="about_source_code_subtitle">அசல் PennyWise திட்டத்தை GitHub இல் காண்க</string>
     <string name="about_selected_dependencies">தேர்ந்தெடுத்த சார்புகள்</string>
     <string name="about_selected_dependencies_subtitle">முக்கிய ஓப்பன் சோர்ஸ் லைப்ரரிகளின் சிறு பட்டியல்</string>
     <string name="about_credits_section">நன்றிகள்</string>
@@ -181,7 +179,7 @@
     <string name="data_privacy_back">பின்செல்</string>
     <string name="data_privacy_settings_subtitle">எது சாதனத்திலேயே இருக்கும், தரவு எப்போது வெளியேறலாம் என்பதைப் பாருங்கள்</string>
     <string name="data_privacy_hero_title">முக்கியக் கண்காணிப்பு உங்கள் சாதனத்திலேயே இருக்கும்</string>
-    <string name="data_privacy_hero_body">கிளவுட் கணக்கு தேவையில்லை. PennyWise உங்கள் நிதிப் பதிவுகளை ஆப்ஸின் தனிப்பட்ட உள்ளூர் சேமிப்பகத்தில் சேமித்துச் செயலாக்குகிறது.</string>
+    <string name="data_privacy_hero_body">கிளவுட் கணக்கு தேவையில்லை. Kharcha Paani உங்கள் நிதிப் பதிவுகளை ஆப்ஸின் தனிப்பட்ட உள்ளூர் சேமிப்பகத்தில் சேமித்துச் செயலாக்குகிறது.</string>
     <string name="data_privacy_local_section">சாதனத்திலேயே இருப்பவை</string>
     <string name="data_privacy_records_title">நிதிப் பதிவுகள்</string>
     <string name="data_privacy_records_body">பரிவர்த்தனைகள், கணக்குகள், வகைகள், பட்ஜெட்கள், தொடர்புகள், விருப்பங்கள் மற்றும் ரசீது படங்கள் ஆப்ஸின் தனிப்பட்ட சேமிப்பகத்தில் இருக்கும்.</string>
@@ -195,8 +193,6 @@
     <string name="data_privacy_contacts_access_title">தொடர்புகள்</string>
     <string name="data_privacy_contacts_access_body">ஆதரிக்கப்படும் UPI அடையாளங்காட்டிகளுக்குத் தொடர்புப் பெயர்களை இயக்கும்போது மட்டுமே பயன்படுத்தப்படும்.</string>
     <string name="data_privacy_leaves_section">தரவு உங்கள் சாதனத்தை விட்டு எப்போது வெளியேறலாம்</string>
-    <string name="data_privacy_reports_title">அடையாளம் காணப்படாத SMS புகார்கள்</string>
-    <string name="data_privacy_reports_body">நீங்கள் புகாரளி என்பதைத் தேர்ந்தெடுக்கும்போது மட்டுமே, PennyWise செய்தி உள்ளடக்கம், அனுப்புநர் மற்றும் ஆப்ஸ்/சாதனச் சூழலை உள்ளமைக்கப்பட்ட பார்சர் சேவைக்கு அனுப்புகிறது.</string>
     <string name="data_privacy_exports_title">காப்புப்பிரதிகள், ஏற்றுமதிகள் மற்றும் பகிர்வுகள்</string>
     <string name="data_privacy_exports_body">நீங்கள் ஒரு இலக்கு அல்லது பகிர்வுச் செயலைத் தேர்ந்தெடுத்த பின்னரே கோப்புகள் அல்லது ரசீது படங்கள் தனிப்பட்ட சேமிப்பகத்தை விட்டு வெளியேறும்.</string>
     <string name="data_privacy_downloads_title">பொதுப் பதிவிறக்கங்கள்</string>
@@ -332,7 +328,7 @@
         <item quantity="other">%1$d செயலில் உள்ள பட்ஜெட்கள்</item>
     </plurals>
     <string name="onboarding_setup_title">நீங்கள் அமைப்பவை</string>
-    <string name="onboarding_profile_title">PennyWise ஐ உங்களுடையதாக்குங்கள்</string>
+    <string name="onboarding_profile_title">Kharcha Paani ஐ உங்களுடையதாக்குங்கள்</string>
     <string name="onboarding_profile_body">உங்கள் தனிப்பட்ட பண இடத்திற்கு ஒரு பெயர், அவதார் மற்றும் நிறத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="onboarding_profile_name_label">உங்கள் பெயர்</string>
     <string name="onboarding_profile_avatar">அவதாரைத் தேர்ந்தெடு</string>
@@ -344,7 +340,7 @@
     <string name="onboarding_photo_selected">சுயவிவரப் படம் தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="onboarding_selected">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="onboarding_permissions_title">தானியங்கு கண்டறிதலை இயக்கு</string>
-    <string name="onboarding_permissions_body">PennyWise SMS செய்திகளிலிருந்து வங்கிப் பரிவர்த்தனைகளைக் கண்டறிந்து வகைப்படுத்தும், இதனால் உங்கள் பதிவுகள் புதுப்பித்த நிலையில் இருக்கும்.</string>
+    <string name="onboarding_permissions_body">Kharcha Paani SMS செய்திகளிலிருந்து வங்கிப் பரிவர்த்தனைகளைக் கண்டறிந்து வகைப்படுத்தும், இதனால் உங்கள் பதிவுகள் புதுப்பித்த நிலையில் இருக்கும்.</string>
     <string name="onboarding_privacy_title">உங்கள் தனியுரிமை முக்கியம்</string>
     <string name="onboarding_privacy_body">• SMS ஸ்கேனிங் உங்கள் சாதனத்திலேயே நடக்கும்\n• முக்கிய நிதிப் பதிவுகள் உங்கள் சாதனத்திலேயே இருக்கும்\n• நீங்கள் தேர்ந்தெடுக்கும் செயல்கள் மூலம் மட்டுமே தரவு அனுப்பப்படும்\n• அமைப்புகளில் எப்போது வேண்டுமானாலும் அணுகலைத் திரும்பப் பெறலாம்</string>
     <string name="onboarding_permissions_granted">அனுமதிகள் வழங்கப்பட்டன. தயாரானதும் தொடரவும்.</string>
@@ -475,7 +471,7 @@
     <string name="cloud_backup_hero_body">ஒரு வழங்குநரை இணைக்கும் வரை கிளவுட் காப்புப்பிரதி முடக்கத்தில் இருக்கும். ஒவ்வொரு காப்புப்பிரதியும் இந்தச் சாதனத்தில் உங்கள் கடவுச்சொற்றொடரால் (AES-256-GCM) மறையாக்கப்படுவதால், வழங்குநர் தன்னால் படிக்க முடியாத கோப்புகளை மட்டுமே சேமிக்கும்.</string>
     <string name="cloud_backup_provider_section">சேமிப்பு வழங்குநர்</string>
     <string name="cloud_backup_drive_title">Google Drive</string>
-    <string name="cloud_backup_drive_subtitle">உங்கள் Drive இல் ஒரு மறைக்கப்பட்ட ஆப்ஸ் கோப்புறை. PennyWise உங்கள் மற்ற கோப்புகளைப் பார்க்க முடியாது.</string>
+    <string name="cloud_backup_drive_subtitle">உங்கள் Drive இல் ஒரு மறைக்கப்பட்ட ஆப்ஸ் கோப்புறை. Kharcha Paani உங்கள் மற்ற கோப்புகளைப் பார்க்க முடியாது.</string>
     <string name="cloud_backup_drive_connected_as">%1$s ஆக இணைக்கப்பட்டது</string>
     <string name="cloud_backup_connected">இணைக்கப்பட்டது</string>
     <string name="cloud_backup_webdav_title">WebDAV</string>
@@ -488,7 +484,7 @@
     <string name="cloud_backup_passphrase_set">இந்தச் சாதனத்தில் அமைக்கப்பட்டது</string>
     <string name="cloud_backup_passphrase_not_set">அமைக்கப்படவில்லை. காப்புப்பிரதிக்கு முன் தேவை.</string>
     <string name="cloud_backup_passphrase_warning_title">உங்கள் கடவுச்சொற்றொடரைப் பாதுகாப்பாக வையுங்கள்</string>
-    <string name="cloud_backup_passphrase_warning_body">அதை இழந்தால் உங்கள் கிளவுட் காப்புப்பிரதிகளை மீட்டமைக்க முடியாது. PennyWise உட்பட யாராலும் அதை மீட்க முடியாது. தானியங்கு காப்புப்பிரதிகள் இயங்க அது இந்தத் தொலைபேசியில் Android Keystore ஆல் பாதுகாக்கப்படுகிறது: இது உங்கள் காப்புப்பிரதிகளை வழங்குநரிடமிருந்து பாதுகாக்கிறது, திறக்கப்பட்ட உங்கள் தொலைபேசியைப் பயன்படுத்தும் ஒருவரிடமிருந்து அல்ல.</string>
+    <string name="cloud_backup_passphrase_warning_body">அதை இழந்தால் உங்கள் கிளவுட் காப்புப்பிரதிகளை மீட்டமைக்க முடியாது. Kharcha Paani உட்பட யாராலும் அதை மீட்க முடியாது. தானியங்கு காப்புப்பிரதிகள் இயங்க அது இந்தத் தொலைபேசியில் Android Keystore ஆல் பாதுகாக்கப்படுகிறது: இது உங்கள் காப்புப்பிரதிகளை வழங்குநரிடமிருந்து பாதுகாக்கிறது, திறக்கப்பட்ட உங்கள் தொலைபேசியைப் பயன்படுத்தும் ஒருவரிடமிருந்து அல்ல.</string>
     <string name="cloud_backup_backup_section">காப்புப்பிரதி</string>
     <string name="cloud_backup_now_title">இப்போது காப்புப்பிரதி எடு</string>
     <string name="cloud_backup_never">இதுவரை கிளவுட் காப்புப்பிரதி இல்லை</string>
@@ -500,7 +496,7 @@
     <string name="cloud_backup_frequency_daily">தினசரி</string>
     <string name="cloud_backup_frequency_weekly">வாராந்திர</string>
     <string name="cloud_backup_keep_title">வைக்க வேண்டிய ஸ்னாப்ஷாட்கள்</string>
-    <string name="cloud_backup_keep_subtitle">ஒவ்வொரு காப்புப்பிரதிக்குப் பின்னும் பழைய PennyWise ஸ்னாப்ஷாட்கள் நீக்கப்படும்</string>
+    <string name="cloud_backup_keep_subtitle">ஒவ்வொரு காப்புப்பிரதிக்குப் பின்னும் பழைய Kharcha Paani ஸ்னாப்ஷாட்கள் நீக்கப்படும்</string>
     <string name="cloud_backup_receipts_title">ரசீது படங்களைச் சேர்</string>
     <string name="cloud_backup_receipts_subtitle">காப்புப்பிரதிகளைப் பெரிதாக்கி, பதிவேற்றத்தை மெதுவாக்கும்</string>
     <string name="cloud_backup_restore_section">மீட்டமைப்பு</string>
@@ -513,7 +509,7 @@
     <string name="cloud_backup_busy_working">செயல்படுகிறது…</string>
     <string name="cloud_backup_webdav_dialog_title">WebDAV ஐ இணை</string>
     <string name="cloud_backup_webdav_url">கோப்புறை முகவரி (https://)</string>
-    <string name="cloud_backup_webdav_url_hint">காப்புப்பிரதிகள் அதனுள் உள்ள “PennyWise” கோப்புறைக்குச் செல்லும்.</string>
+    <string name="cloud_backup_webdav_url_hint">காப்புப்பிரதிகள் அதனுள் உள்ள “KharchaPaani” கோப்புறைக்குச் செல்லும்.</string>
     <string name="cloud_backup_webdav_username">பயனர்பெயர்</string>
     <string name="cloud_backup_webdav_password">கடவுச்சொல் அல்லது ஆப்ஸ் கடவுச்சொல்</string>
     <string name="cloud_backup_passphrase_dialog_title">காப்புப்பிரதிக் கடவுச்சொற்றொடர்</string>
@@ -527,7 +523,7 @@
     <string name="cloud_backup_passphrase_remove_confirm_title">கடவுச்சொற்றொடரை அகற்றவா?</string>
     <string name="cloud_backup_passphrase_remove_confirm_body">மீண்டும் அமைக்கும் வரை தானியங்கு காப்புப்பிரதிகள் நிற்கும். உங்கள் கிளவுட் காப்புப்பிரதிகள் மறையாக்கத்தில் இருக்கும்; அவற்றை மீட்டமைக்கக் கடவுச்சொற்றொடரைத் தட்டச்சு செய்ய வேண்டும்.</string>
     <string name="cloud_backup_snapshots_title">கிளவுட் ஸ்னாப்ஷாட்கள்</string>
-    <string name="cloud_backup_snapshots_empty">இந்த வழங்குநரிடம் PennyWise காப்புப்பிரதிகள் எதுவும் இல்லை.</string>
+    <string name="cloud_backup_snapshots_empty">இந்த வழங்குநரிடம் Kharcha Paani காப்புப்பிரதிகள் எதுவும் இல்லை.</string>
     <string name="cloud_backup_snapshot_delete">ஸ்னாப்ஷாட்டை நீக்கு</string>
     <string name="cloud_backup_snapshot_delete_title">இந்த ஸ்னாப்ஷாட்டை நீக்கவா?</string>
     <string name="cloud_backup_snapshot_delete_body">%1$s இன் மறையாக்கப்பட்ட காப்புப்பிரதி வழங்குநரிடமிருந்து நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.</string>
@@ -545,7 +541,7 @@
     <string name="cloud_backup_passphrase_prompt_wrong">அந்தக் கடவுச்சொற்றொடர் இந்தக் காப்புப்பிரதியைத் திறக்கவில்லை. சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="cloud_backup_action_restore">மீட்டமை</string>
     <string name="cloud_backup_disconnect_title">%1$s ஐத் துண்டிக்கவா?</string>
-    <string name="cloud_backup_disconnect_body">PennyWise இந்தத் தொலைபேசியில் உள்நுழைவை மறந்து, தானியங்கு காப்புப்பிரதிகளை நிறுத்தும். ஏற்கனவே பதிவேற்றிய காப்புப்பிரதிகள் வழங்குநரிடம் இருக்கும்.</string>
+    <string name="cloud_backup_disconnect_body">Kharcha Paani இந்தத் தொலைபேசியில் உள்நுழைவை மறந்து, தானியங்கு காப்புப்பிரதிகளை நிறுத்தும். ஏற்கனவே பதிவேற்றிய காப்புப்பிரதிகள் வழங்குநரிடம் இருக்கும்.</string>
     <string name="cloud_backup_result_title">கிளவுட் காப்புப்பிரதி</string>
     <string name="cloud_backup_result_backup_done">காப்புப்பிரதி மறையாக்கப்பட்டுப் பதிவேற்றப்பட்டது.</string>
     <string name="cloud_backup_result_connected">இணைக்கப்பட்டது. கடவுச்சொற்றொடரை அமைத்து, பின் காப்புப்பிரதி எடுக்கவும்.</string>
@@ -558,7 +554,7 @@
     <string name="cloud_backup_auto_needs_setup">முதலில் ஒரு வழங்குநரை இணைத்துக் கடவுச்சொற்றொடரை அமைக்கவும்.</string>
     <string name="cloud_backup_error_not_connected">கிளவுட் வழங்குநர் எதுவும் இணைக்கப்படவில்லை.</string>
     <string name="cloud_backup_error_provider_unavailable">இந்த வழங்குநர் இந்தச் சாதனத்தில் கிடைக்காது.</string>
-    <string name="cloud_backup_error_drive_not_configured">PennyWise இன் இந்த பில்டுக்கு Google Drive காப்புப்பிரதி அமைக்கப்படவில்லை.</string>
+    <string name="cloud_backup_error_drive_not_configured">Kharcha Paani இன் இந்த பில்டுக்கு Google Drive காப்புப்பிரதி அமைக்கப்படவில்லை.</string>
     <string name="cloud_backup_error_auth_required">உள்நுழைவு காலாவதியானது அல்லது அணுகல் அகற்றப்பட்டது. மீண்டும் இணைக்கவும்.</string>
     <string name="cloud_backup_error_auth_failed">சேவையகம் பயனர்பெயரையோ கடவுச்சொல்லையோ நிராகரித்தது.</string>
     <string name="cloud_backup_error_insecure_url">பயனர்பெயர் அல்லது கடவுச்சொல் இல்லாத முழு https:// முகவரியை உள்ளிடவும். வெறும் http அனுமதிக்கப்படாது.</string>
@@ -566,7 +562,7 @@
     <string name="cloud_backup_error_passphrase_too_short">கடவுச்சொற்றொடர் மிகக் குறுகியது.</string>
     <string name="cloud_backup_error_secure_storage">இந்தத் தொலைபேசியில் பாதுகாப்பான சேமிப்பகம் கிடைக்கவில்லை, எனவே எதுவும் சேமிக்கப்படவில்லை. மீண்டும் இணைக்கவும் அல்லது கடவுச்சொற்றொடரை மீண்டும் அமைக்கவும்.</string>
     <string name="cloud_backup_error_wrong_passphrase">கடவுச்சொற்றொடர் தவறு, அல்லது காப்புப்பிரதிக் கோப்பு சேதமடைந்துள்ளது. எதுவும் இறக்குமதி செய்யப்படவில்லை.</string>
-    <string name="cloud_backup_error_unsupported">இந்தக் கோப்பு இந்தப் பதிப்பு படிக்கக்கூடிய PennyWise கிளவுட் காப்புப்பிரதி அல்ல. எதுவும் இறக்குமதி செய்யப்படவில்லை.</string>
+    <string name="cloud_backup_error_unsupported">இந்தக் கோப்பு இந்தப் பதிப்பு படிக்கக்கூடிய Kharcha Paani கிளவுட் காப்புப்பிரதி அல்ல. எதுவும் இறக்குமதி செய்யப்படவில்லை.</string>
     <string name="cloud_backup_error_too_large">காப்புப்பிரதி மிகப் பெரியது. ரசீது படங்களை முடக்கிப் பாருங்கள்.</string>
     <string name="cloud_backup_error_storage_full">வழங்குநரிடம் இடம் இல்லை.</string>
     <string name="cloud_backup_error_not_found">சேவையகத்தில் கோப்புறை அல்லது கோப்பு கிடைக்கவில்லை.</string>

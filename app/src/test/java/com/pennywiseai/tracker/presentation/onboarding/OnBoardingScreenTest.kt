@@ -95,7 +95,7 @@ class OnBoardingScreenTest {
     fun welcome_light() {
         setContent()
 
-        composeTestRule.onNodeWithText("Welcome to PennyWise").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome to Kharcha Paani").assertIsDisplayed()
         composeTestRule.onNodeWithText("Get started").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
@@ -104,7 +104,7 @@ class OnBoardingScreenTest {
     fun welcome_largeFont() {
         setContent(fontScale = 1.3f)
 
-        composeTestRule.onNodeWithText("Welcome to PennyWise").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome to Kharcha Paani").assertIsDisplayed()
         composeTestRule.onNodeWithText("Get started").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
@@ -116,7 +116,7 @@ class OnBoardingScreenTest {
         viewModel.updateUserName("A")
         setContent(darkTheme = true)
 
-        composeTestRule.onNodeWithText("Make PennyWise yours").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Make Kharcha Paani yours").assertIsDisplayed()
         composeTestRule.onNodeWithText("Choose an avatar").assertIsDisplayed()
         composeTestRule.onNodeWithText("Pick a background colour").assertExists()
         composeTestRule.onRoot().captureRoboImage()
@@ -179,9 +179,9 @@ class OnBoardingScreenTest {
         composeTestRule.onNodeWithContentDescription("Step 1 of 6").assertIsDisplayed()
         composeTestRule.onNodeWithText("Get started").performClick()
         composeTestRule.onNodeWithContentDescription("Step 2 of 6").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Make PennyWise yours").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Make Kharcha Paani yours").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Back").assertIsDisplayed().performClick()
-        composeTestRule.onNodeWithText("Welcome to PennyWise").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome to Kharcha Paani").assertIsDisplayed()
     }
 
     @Test
@@ -198,8 +198,8 @@ class OnBoardingScreenTest {
             setContent()
 
             composeTestRule.onNodeWithText("Get started").performClick()
-            composeTestRule.onNodeWithText("Make PennyWise yours").assertIsDisplayed()
-            composeTestRule.onNodeWithText("Welcome to PennyWise").assertDoesNotExist()
+            composeTestRule.onNodeWithText("Make Kharcha Paani yours").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Welcome to Kharcha Paani").assertDoesNotExist()
         } finally {
             Settings.Global.putFloat(
                 resolver,

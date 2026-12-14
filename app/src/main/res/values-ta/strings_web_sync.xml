@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">இணையச் செயலியுடன் ஒத்திசை</string>
-    <string name="web_sync_entry_subtitle">உங்கள் PennyWise இணையதளத்தை இந்த ஃபோனுடன் ஒத்ததாக வைத்திருங்கள்</string>
+    <string name="web_sync_entry_subtitle">உங்கள் Kharcha Paani இணையதளத்தை இந்த ஃபோனுடன் ஒத்ததாக வைத்திருங்கள்</string>
     <string name="web_sync_back">பின்செல்</string>
-    <string name="web_sync_intro">உங்கள் பணத்தை அங்கே பார்க்க இந்த ஃபோனை உங்கள் சொந்த PennyWise இணையதளத்துடன் இணைக்கவும். மாற்றங்கள் இரு திசையிலும் செல்லும். இணைக்கும் வரை எதுவும் அனுப்பப்படாது.</string>
+    <string name="web_sync_intro">உங்கள் பணத்தை அங்கே பார்க்க இந்த ஃபோனை உங்கள் சொந்த Kharcha Paani இணையதளத்துடன் இணைக்கவும். மாற்றங்கள் இரு திசையிலும் செல்லும். இணைக்கும் வரை எதுவும் அனுப்பப்படாது.</string>
     <string name="web_sync_privacy">AI அரட்டை மற்றும் ரசீது படங்கள் தவிர அனைத்தும் ஒத்திசைக்கப்படும், SMS உரையும் கூட. இணையதளத்தை இயக்குபவர் அதைப் படிக்க முடியும்.</string>
     <string name="web_sync_pair_title">இந்த ஃபோனை இணை</string>
     <string name="web_sync_pair_steps">இணையதளத்தில் Settings → Phones → Pair a phone திறந்து, காட்டப்படும் முகவரியையும் குறியீட்டையும் உள்ளிடவும்.</string>

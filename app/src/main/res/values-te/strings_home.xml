@@ -34,8 +34,6 @@
     <string name="home_menu_show_banner">బ్యానర్ చిత్రాన్ని చూపించండి</string>
     <string name="home_menu_settings">సెట్టింగ్‌లు</string>
     <string name="home_menu_edit_home">హోమ్ స్క్రీన్‌ను సవరించండి</string>
-    <string name="home_menu_discord">ఫీడ్‌బ్యాక్ కోసం Discord లో చేరండి</string>
-    <string name="home_menu_rate">Play Store లో రేట్ చేయండి</string>
     <string name="home_version">v%1$s</string>
     <string name="home_edit_title">హోమ్ స్క్రీన్‌ను సవరించండి</string>
     <string name="home_edit_description">మీ హోమ్ స్క్రీన్‌లోని విభాగాల క్రమాన్ని మార్చండి లేదా దాచండి.</string>

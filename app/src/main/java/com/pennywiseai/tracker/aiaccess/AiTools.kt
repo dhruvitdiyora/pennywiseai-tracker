@@ -123,14 +123,14 @@ class AiTools @Inject constructor(
                 "update_rule" -> updateRule(args)
                 "preview_rule" -> previewRule(args)
                 "delete_rule" -> deleteRule(args.string("id") ?: return error("Give the id of the rule, from list_rules."))
-                else -> return error("PennyWise doesn't know the tool $name.")
+                else -> return error("Kharcha Paani doesn't know the tool $name.")
             }
             text(body.toString(), isError = false)
         } catch (e: Refused) {
             error(e.message!!)
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            error(if (name in WRITE_TOOLS) "PennyWise couldn't save that just now. Try again." else "PennyWise couldn't read that just now. Try again.")
+            error(if (name in WRITE_TOOLS) "Kharcha Paani couldn't save that just now. Try again." else "Kharcha Paani couldn't read that just now. Try again.")
         }
     }
 
@@ -220,7 +220,7 @@ class AiTools @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                throw Refused("PennyWise couldn't save these. Nothing was changed. Try again.")
+                throw Refused("Kharcha Paani couldn't save these. Nothing was changed. Try again.")
             }
             if (results.any { it["result"]?.jsonPrimitive?.content == "updated" }) {
                 // The rows are committed: a widget that fails to redraw must not turn the answer into "couldn't save".
@@ -269,7 +269,7 @@ class AiTools @Inject constructor(
                 throw Refused("\"${category.name}\" is an ${if (category.isIncome) "income" else "expense"} category and doesn't fit this ${txn.transactionType.name} transaction")
             }
             // A split's categories live in its splits; the app's quick pick isn't offered for it either.
-            if (transactions.hasSplits(txn.id)) throw Refused("this transaction is split across categories; change it in PennyWise")
+            if (transactions.hasSplits(txn.id)) throw Refused("this transaction is split across categories; change it in Kharcha Paani")
         }
         // Deduplicated first the way setTagsForTransaction does, or a list with both "Café" and "CAFÉ" would never read as unchanged.
         val wantedKeys = wantedTags?.distinctBy { it.lowercase() }?.map { tagKey(it) }?.toSet()
@@ -352,13 +352,13 @@ class AiTools @Inject constructor(
     /** What update_rule would save for [id] and [args]; throws the refusal update_rule would give. */
     private suspend fun updatedRule(id: String, args: JsonObject): TransactionRule {
         val existing = rules.getRuleById(id) ?: throw Refused("No rule with id \"$id\". Use list_rules for the current ids.")
-        if (existing.isSystemTemplate) throw Refused("\"${existing.name}\" is a built-in rule, which can't be changed from here. It can be switched off or edited in PennyWise → Rules.")
-        if (existing.actions.any { it.actionType == ActionType.BLOCK }) throw Refused("\"${existing.name}\" blocks transactions, so it can only be changed in PennyWise → Rules.")
+        if (existing.isSystemTemplate) throw Refused("\"${existing.name}\" is a built-in rule, which can't be changed from here. It can be switched off or edited in Kharcha Paani → Rules.")
+        if (existing.actions.any { it.actionType == ActionType.BLOCK }) throw Refused("\"${existing.name}\" blocks transactions, so it can only be changed in Kharcha Paani → Rules.")
         val updated = try {
             AiToolLogic.ruleUpdated(existing, args)
         } catch (e: IllegalArgumentException) {
             // Nothing the caller sent is wrong when it sent neither list: the stored rule is the problem.
-            if ("conditions" !in args && "actions" !in args) throw Refused("This rule uses a condition that can't be written from here. Edit it in PennyWise → Rules.")
+            if ("conditions" !in args && "actions" !in args) throw Refused("This rule uses a condition that can't be written from here. Edit it in Kharcha Paani → Rules.")
             throw Refused(e.message ?: "That rule isn't valid.")
         }
         if (rules.getAllRules().first().any { it.id != id && it.name.equals(updated.name, ignoreCase = true) }) throw Refused("A rule named \"${updated.name}\" already exists.")
@@ -408,8 +408,8 @@ class AiTools @Inject constructor(
     /** Built-in rules can be switched off in the app but not deleted, so they can't be here. Past transactions keep what the rule did. */
     private suspend fun deleteRule(id: String): JsonObject = lockedWrite {
         val rule = rules.getRuleById(id) ?: throw Refused("No rule with id \"$id\". It may already be deleted; use list_rules for the current ids.")
-        if (rule.isSystemTemplate) throw Refused("\"${rule.name}\" is a built-in rule, which can't be deleted. It can be switched off in PennyWise → Rules.")
-        if (rule.actions.any { it.actionType == ActionType.BLOCK }) throw Refused("\"${rule.name}\" blocks transactions, so it can only be deleted in PennyWise → Rules.")
+        if (rule.isSystemTemplate) throw Refused("\"${rule.name}\" is a built-in rule, which can't be deleted. It can be switched off in Kharcha Paani → Rules.")
+        if (rule.actions.any { it.actionType == ActionType.BLOCK }) throw Refused("\"${rule.name}\" blocks transactions, so it can only be deleted in Kharcha Paani → Rules.")
         rules.deleteRule(id)
         buildJsonObject { put("deleted", rule.name) }
     }
@@ -485,7 +485,7 @@ class AiTools @Inject constructor(
         const val NO_CATEGORY = "No category named \"%s\". Use list_categories, or create_category first."
         const val MAX_TAGS = 10
         const val MAX_TAG_LENGTH = 40
-        const val WRITES_OFF = "Changes from AI apps are off. Ask the user to turn on \"Let AI apps make changes\" in PennyWise → Settings → Connect Claude / ChatGPT, then try again. Nothing was changed."
+        const val WRITES_OFF = "Changes from AI apps are off. Ask the user to turn on \"Let AI apps make changes\" in Kharcha Paani → Settings → Connect Claude / ChatGPT, then try again. Nothing was changed."
         const val DEFAULT_CATEGORY_COLOR = "#4CAF50" // the category editor's default
     }
 

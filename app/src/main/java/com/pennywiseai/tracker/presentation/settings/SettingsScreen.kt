@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.Image
@@ -21,13 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,12 +35,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -86,7 +80,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.DollarCircle
 import com.pennywiseai.tracker.ui.icons.iconax.DriverRefresh
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
 import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow01
-import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
 import com.pennywiseai.tracker.ui.icons.iconax.Folder2
 import com.pennywiseai.tracker.ui.icons.iconax.Grid2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -172,7 +165,6 @@ fun SettingsScreen(
     var showEditProfile by rememberSaveable { mutableStateOf(false) }
     // F-Droid builds show a "Support development" tip jar at the top of Settings.
     val isFdroidBuild = com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD
-    val context = LocalContext.current
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
     // Search takes over the bar and the page; Back closes it before it leaves Settings.
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -438,62 +430,6 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_help_faq_subtitle),
                         onClick = onNavigateToFaq,
                         position = ListItemPosition.Top
-                    )
-                    SettingsNavItem(
-                        icon = Iconax.DocumentText2,
-                        iconBgColor = blue_light,
-                        iconTint = blue_dark,
-                        title = stringResource(R.string.settings_user_guide_title),
-                        subtitle = stringResource(R.string.settings_user_guide_subtitle),
-                        onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.USER_GUIDE_URL)))
-                        },
-                        position = ListItemPosition.Middle,
-                        trailingIcon = Iconax.ExportArrow02
-                    )
-                    SettingsNavItem(
-                        icon = Icons.Rounded.BugReport,
-                        iconBgColor = teal_light,
-                        iconTint = teal_dark,
-                        title = stringResource(R.string.settings_report_issue_title),
-                        subtitle = stringResource(R.string.settings_report_issue_subtitle),
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose"))
-                            context.startActivity(intent)
-                        },
-                        position = ListItemPosition.Middle,
-                        trailingIcon = Iconax.ExportArrow02
-                    )
-                    // Upstream moved these two here from Home's overflow sheet.
-                    SettingsNavItem(
-                        icon = ImageVector.vectorResource(R.drawable.ic_discord),
-                        iconBgColor = purple_light,
-                        iconTint = purple_dark,
-                        title = stringResource(R.string.home_menu_discord),
-                        subtitle = stringResource(R.string.settings_help_community_subtitle),
-                        onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.Links.DISCORD_URL)))
-                        },
-                        position = ListItemPosition.Middle,
-                        trailingIcon = Iconax.ExportArrow02
-                    )
-                    SettingsNavItem(
-                        icon = Icons.Rounded.Star,
-                        iconBgColor = orange_light,
-                        iconTint = orange_dark,
-                        title = stringResource(R.string.home_menu_rate),
-                        subtitle = stringResource(R.string.settings_help_rate_subtitle),
-                        onClick = {
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
-                            } catch (_: android.content.ActivityNotFoundException) {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"))
-                                )
-                            }
-                        },
-                        position = ListItemPosition.Middle,
-                        trailingIcon = Iconax.ExportArrow02
                     )
                     SettingsNavItem(
                         // An "i", not Iconsax's badge, which read as an alert.

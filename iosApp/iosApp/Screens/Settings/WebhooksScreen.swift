@@ -102,7 +102,7 @@ struct WebhooksScreen: View {
             if action.kind == .send {
                 let host = action.destination.endpoint.host ?? ""
                 let labels = ListFormatter.localizedString(byJoining: action.destination.sections.map(\.label).sorted())
-                Text("PennyWise will send \(labels) in \(action.destination.currency) to \(host). The receiver can retain what it receives.")
+                Text("Kharcha Paani will send \(labels) in \(action.destination.currency) to \(host). The receiver can retain what it receives.")
             } else if action.kind == .test {
                 let host = action.destination.endpoint.host ?? ""
                 Text("Send a sample batch with the configured headers to \(host).")
@@ -241,7 +241,7 @@ private struct WebhookDestinationEditor: View {
                         ForEach(1...24, id: \.self) { Text("\($0) hours").tag($0) }
                     }
                 } footer: {
-                    Text("Automatic sync runs only while PennyWise is open and this profile is unlocked.")
+                    Text("Automatic sync runs only while Kharcha Paani is open and this profile is unlocked.")
                 }
                 Section {
                     ForEach($headers) { $header in
@@ -277,7 +277,7 @@ private struct WebhookDestinationEditor: View {
             } message: {
                 if let draft, let host = draft.endpoint.host {
                     let labels = ListFormatter.localizedString(byJoining: draft.sections.map(\.label).sorted())
-                    Text("While this profile is open and unlocked, PennyWise may send \(labels) in \(draft.currency) to \(host).")
+                    Text("While this profile is open and unlocked, Kharcha Paani may send \(labels) in \(draft.currency) to \(host).")
                 }
             }
         }

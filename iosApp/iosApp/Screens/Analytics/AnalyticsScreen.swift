@@ -443,7 +443,7 @@ private struct AnalyticsShareStudio: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            Label("PennyWise", systemImage: "chart.bar.xaxis")
+            Label("Kharcha Paani", systemImage: "chart.bar.xaxis")
                 .font(.headline)
             Text("Spending Summary").font(.largeTitle.bold())
             Text(periodLabel)

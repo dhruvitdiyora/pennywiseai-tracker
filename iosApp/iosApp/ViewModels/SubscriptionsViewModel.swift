@@ -226,7 +226,7 @@ enum SubscriptionReminders {
                 guard !Task.isCancelled, facade.isCurrentProfileScope else { return }
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "Bill due today")
-                content.body = String(localized: "Open PennyWise to check your subscriptions.")
+                content.body = String(localized: "Open Kharcha Paani to check your subscriptions.")
                 content.sound = .default
                 if let subscription = byID[bill.id],
                    let target = BillReminderTarget(subscription: subscription, timeZoneID: calendar.timeZone.identifier),

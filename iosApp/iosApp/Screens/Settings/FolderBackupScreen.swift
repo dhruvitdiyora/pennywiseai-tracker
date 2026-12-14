@@ -22,10 +22,10 @@ struct FolderBackupScreen: View {
                     LabeledContent("Folder") { MaskedText(destination.name) }
                 }
                 Button(destination == nil ? "Choose Backup Folder" : "Change Folder") { showingPicker = true }
-                Toggle("Back up daily when PennyWise opens", isOn: $daily)
+                Toggle("Back up daily when Kharcha Paani opens", isOn: $daily)
                 Toggle("Include receipts", isOn: $includeReceipts)
             } footer: {
-                Text("A due backup runs the next time you open and unlock PennyWise. Files providers may sync the backups you save there.")
+                Text("A due backup runs the next time you open and unlock Kharcha Paani. Files providers may sync the backups you save there.")
             }
 
             Section {
@@ -81,7 +81,7 @@ struct FolderBackupScreen: View {
                 Section {
                     Button("Forget Backup Folder", role: .destructive) { showingForget = true }
                 } footer: {
-                    Text("This removes the folder connection and saved passphrase from PennyWise. Existing files stay in the folder.")
+                    Text("This removes the folder connection and saved passphrase from Kharcha Paani. Existing files stay in the folder.")
                 }
             }
         }

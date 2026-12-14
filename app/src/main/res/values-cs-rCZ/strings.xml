@@ -98,7 +98,7 @@
     <string name="manage_accounts_available">Dostupné</string>
     <string name="manage_accounts_balance">Zůstatek</string>
     <string name="manage_accounts_utilization_used">(%1$d%% použito)</string>
-    <string name="settings_ai_download_notification_description">Stahování AI chatovacího asistenta PennyWise</string>
+    <string name="settings_ai_download_notification_description">Stahování AI chatovacího asistenta Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">Model AI chatu</string>
     <string name="settings_categories_subtitle">Spravujte kategorie výdajů a příjmů</string>
     <string name="settings_categories_title">Kategorie</string>
@@ -111,7 +111,6 @@
     <string name="settings_smart_rules_subtitle">Automatické kategorizování transakcí</string>
     <string name="settings_smart_rules_title">Chytrá pravidla</string>
     <string name="settings_support_section">Podpora &amp; komunita</string>
-    <string name="txn_detail_menu_report_issue">Nahlásit problém</string>
     <string name="txn_detail_title">Podrobnosti transakce</string>
     <string name="txn_list_search_placeholder">Hledat transakce...</string>
     <string name="txn_totals_expense">Výdaje</string>

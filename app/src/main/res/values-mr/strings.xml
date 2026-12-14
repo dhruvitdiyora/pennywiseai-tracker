@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PennyWise AI - खर्च ट्रॅकर</string>
+    <string name="app_name">Kharcha Paani</string>
     <string name="widget_name_budget">बजेट आढावा</string>
     <string name="widget_description_budget">तुमची मासिक बजेट प्रगती, बचत आणि दैनिक भत्ता एका नजरेत दाखवते.</string>
     <string name="widget_loading">विजेट लोड होत आहे…</string>
@@ -11,7 +11,7 @@
     <string name="widget_name_add_transaction">व्यवहार जोडा</string>
     <string name="widget_description_add_transaction">अ‍ॅप न उघडता पटकन मॅन्युअल व्यवहार जोडण्यासाठी टॅप करा.</string>
     <string name="tile_add_transaction">व्यवहार जोडा</string>
-    <string name="ai_session_tile">PennyWise AI</string>
+    <string name="ai_session_tile">Kharcha Paani AI</string>
     <string name="shortcut_add_transaction_short">जोडा</string>
     <string name="shortcut_add_transaction_long">व्यवहार जोडा</string>
     <string name="chat_waiting_for_response">प्रतिसादाची वाट पाहत आहे</string>
@@ -102,10 +102,8 @@
     <string name="about_privacy_section">गोपनीयता एका नजरेत</string>
     <string name="about_privacy_title">तुमच्या नोंदी डीफॉल्टनुसार डिव्हाइसवरच राहतात</string>
     <string name="about_privacy_summary">मुख्य आर्थिक नोंदी तुमच्या डिव्हाइसवरच साठवल्या आणि प्रक्रिया केल्या जातात. क्लाउड खात्याची गरज नाही.</string>
-    <string name="about_privacy_exceptions">आर्थिक नोंदी अ‍ॅपमधून तेव्हाच बाहेर जातात जेव्हा तुम्ही त्या इतरत्र पाठवणारी कृती निवडता. अपरिचित SMS ची तक्रार केल्यास त्याचा संदेश, पाठवणारा आणि एन्क्रिप्ट केलेला डिव्हाइस ओळखकर्ता वेब पार्सरला पाठवला जातो. एक्सपोर्ट, बॅकअप आणि शेअर तुम्ही निवडलेल्या ठिकाणी जातात.</string>
     <string name="about_project_section">प्रकल्प</string>
     <string name="about_source_code">सोर्स कोड</string>
-    <string name="about_source_code_subtitle">मूळ PennyWise प्रकल्प GitHub वर पाहा</string>
     <string name="about_selected_dependencies">निवडक डिपेंडन्सी</string>
     <string name="about_selected_dependencies_subtitle">मुख्य ओपन-सोर्स लायब्ररींची छोटी यादी</string>
     <string name="about_credits_section">श्रेय</string>
@@ -181,7 +179,7 @@
     <string name="data_privacy_back">मागे जा</string>
     <string name="data_privacy_settings_subtitle">काय डिव्हाइसवर राहते आणि डेटा कधी बाहेर जाऊ शकतो ते पाहा</string>
     <string name="data_privacy_hero_title">मुख्य ट्रॅकिंग तुमच्या डिव्हाइसवरच राहते</string>
-    <string name="data_privacy_hero_body">क्लाउड खात्याची गरज नाही. PennyWise तुमच्या आर्थिक नोंदी अ‍ॅपच्या खाजगी स्थानिक साठवणीत साठवते आणि प्रक्रिया करते.</string>
+    <string name="data_privacy_hero_body">क्लाउड खात्याची गरज नाही. Kharcha Paani तुमच्या आर्थिक नोंदी अ‍ॅपच्या खाजगी स्थानिक साठवणीत साठवते आणि प्रक्रिया करते.</string>
     <string name="data_privacy_local_section">काय डिव्हाइसवर राहते</string>
     <string name="data_privacy_records_title">आर्थिक नोंदी</string>
     <string name="data_privacy_records_body">व्यवहार, खाती, श्रेणी, बजेट, संपर्क, प्राधान्ये आणि पावतीच्या प्रतिमा अ‍ॅपच्या खाजगी साठवणीत राहतात.</string>
@@ -195,8 +193,6 @@
     <string name="data_privacy_contacts_access_title">संपर्क</string>
     <string name="data_privacy_contacts_access_body">तुम्ही समर्थित UPI ओळखकर्त्यांसाठी संपर्क नावे सुरू केल्यावरच वापरले जाते.</string>
     <string name="data_privacy_leaves_section">डेटा तुमच्या डिव्हाइसवरून कधी बाहेर जाऊ शकतो</string>
-    <string name="data_privacy_reports_title">अपरिचित SMS तक्रारी</string>
-    <string name="data_privacy_reports_body">तुम्ही तक्रार निवडल्यावरच PennyWise संदेशाचा मजकूर, पाठवणारा आणि अ‍ॅप/डिव्हाइस संदर्भ कॉन्फिगर केलेल्या पार्सर सेवेला पाठवते.</string>
     <string name="data_privacy_exports_title">बॅकअप, एक्सपोर्ट आणि शेअर</string>
     <string name="data_privacy_exports_body">फाइल्स किंवा पावतीच्या प्रतिमा तुम्ही ठिकाण किंवा शेअर कृती निवडल्यानंतरच खाजगी साठवणीतून बाहेर जातात.</string>
     <string name="data_privacy_downloads_title">सार्वजनिक डाउनलोड</string>
@@ -332,7 +328,7 @@
         <item quantity="other">%1$d सक्रिय बजेट</item>
     </plurals>
     <string name="onboarding_setup_title">तुम्ही काय सेट कराल</string>
-    <string name="onboarding_profile_title">PennyWise ला तुमचे बनवा</string>
+    <string name="onboarding_profile_title">Kharcha Paani ला तुमचे बनवा</string>
     <string name="onboarding_profile_body">तुमच्या वैयक्तिक पैशांच्या जागेसाठी नाव, अवतार आणि रंग निवडा.</string>
     <string name="onboarding_profile_name_label">तुमचे नाव</string>
     <string name="onboarding_profile_avatar">अवतार निवडा</string>
@@ -344,7 +340,7 @@
     <string name="onboarding_photo_selected">प्रोफाइल फोटो निवडला</string>
     <string name="onboarding_selected">निवडले</string>
     <string name="onboarding_permissions_title">स्वयंचलित ओळख सुरू करा</string>
-    <string name="onboarding_permissions_body">PennyWise SMS संदेशांमधून बँक व्यवहार ओळखून त्यांचे वर्गीकरण करू शकते, जेणेकरून तुमच्या नोंदी अद्ययावत राहतील.</string>
+    <string name="onboarding_permissions_body">Kharcha Paani SMS संदेशांमधून बँक व्यवहार ओळखून त्यांचे वर्गीकरण करू शकते, जेणेकरून तुमच्या नोंदी अद्ययावत राहतील.</string>
     <string name="onboarding_privacy_title">तुमची गोपनीयता महत्त्वाची आहे</string>
     <string name="onboarding_privacy_body">• SMS स्कॅनिंग तुमच्या डिव्हाइसवर होते\n• मुख्य आर्थिक नोंदी तुमच्या डिव्हाइसवर राहतात\n• डेटा फक्त तुम्ही निवडलेल्या कृतींद्वारेच पाठवला जातो\n• तुम्ही सेटिंग्जमध्ये कधीही प्रवेश काढून घेऊ शकता</string>
     <string name="onboarding_permissions_granted">परवानग्या मिळाल्या. तयार असाल तेव्हा पुढे जा.</string>
@@ -475,7 +471,7 @@
     <string name="cloud_backup_hero_body">तुम्ही प्रदाता जोडेपर्यंत क्लाउड बॅकअप बंद असतो. प्रत्येक बॅकअप या डिव्हाइसवर तुमच्या पासफ्रेजने (AES-256-GCM) एन्क्रिप्ट होतो, त्यामुळे प्रदाता फक्त तो वाचू न शकणाऱ्या फाइल्स ठेवतो.</string>
     <string name="cloud_backup_provider_section">स्टोरेज प्रदाता</string>
     <string name="cloud_backup_drive_title">Google Drive</string>
-    <string name="cloud_backup_drive_subtitle">तुमच्या Drive मधील लपवलेले अ‍ॅप फोल्डर. PennyWise तुमच्या इतर फाइल्स पाहू शकत नाही.</string>
+    <string name="cloud_backup_drive_subtitle">तुमच्या Drive मधील लपवलेले अ‍ॅप फोल्डर. Kharcha Paani तुमच्या इतर फाइल्स पाहू शकत नाही.</string>
     <string name="cloud_backup_drive_connected_as">%1$s म्हणून जोडलेले</string>
     <string name="cloud_backup_connected">जोडलेले</string>
     <string name="cloud_backup_webdav_title">WebDAV</string>
@@ -488,7 +484,7 @@
     <string name="cloud_backup_passphrase_set">या डिव्हाइसवर सेट केले</string>
     <string name="cloud_backup_passphrase_not_set">सेट केलेले नाही. बॅकअपपूर्वी आवश्यक.</string>
     <string name="cloud_backup_passphrase_warning_title">तुमचा पासफ्रेज सुरक्षित ठेवा</string>
-    <string name="cloud_backup_passphrase_warning_body">तो हरवल्यास तुमचे क्लाउड बॅकअप पुनर्संचयित करता येणार नाहीत. PennyWise सह कोणीही तो परत मिळवू शकत नाही. स्वयंचलित बॅकअप चालावेत म्हणून तो या फोनवर Android Keystore ने संरक्षित ठेवला जातो: तो तुमचे बॅकअप प्रदात्यापासून वाचवतो, तुमचा अनलॉक केलेला फोन वापरणाऱ्यापासून नाही.</string>
+    <string name="cloud_backup_passphrase_warning_body">तो हरवल्यास तुमचे क्लाउड बॅकअप पुनर्संचयित करता येणार नाहीत. Kharcha Paani सह कोणीही तो परत मिळवू शकत नाही. स्वयंचलित बॅकअप चालावेत म्हणून तो या फोनवर Android Keystore ने संरक्षित ठेवला जातो: तो तुमचे बॅकअप प्रदात्यापासून वाचवतो, तुमचा अनलॉक केलेला फोन वापरणाऱ्यापासून नाही.</string>
     <string name="cloud_backup_backup_section">बॅकअप</string>
     <string name="cloud_backup_now_title">आता बॅकअप घ्या</string>
     <string name="cloud_backup_never">अद्याप क्लाउड बॅकअप नाही</string>
@@ -500,7 +496,7 @@
     <string name="cloud_backup_frequency_daily">दैनिक</string>
     <string name="cloud_backup_frequency_weekly">साप्ताहिक</string>
     <string name="cloud_backup_keep_title">ठेवायचे स्नॅपशॉट</string>
-    <string name="cloud_backup_keep_subtitle">प्रत्येक बॅकअपनंतर जुने PennyWise स्नॅपशॉट हटवले जातात</string>
+    <string name="cloud_backup_keep_subtitle">प्रत्येक बॅकअपनंतर जुने Kharcha Paani स्नॅपशॉट हटवले जातात</string>
     <string name="cloud_backup_receipts_title">पावती फोटो समाविष्ट करा</string>
     <string name="cloud_backup_receipts_subtitle">बॅकअप मोठे होतात आणि अपलोड हळू होतो</string>
     <string name="cloud_backup_restore_section">पुनर्संचयित</string>
@@ -513,7 +509,7 @@
     <string name="cloud_backup_busy_working">काम सुरू आहे…</string>
     <string name="cloud_backup_webdav_dialog_title">WebDAV जोडा</string>
     <string name="cloud_backup_webdav_url">फोल्डर पत्ता (https://)</string>
-    <string name="cloud_backup_webdav_url_hint">बॅकअप त्यातील “PennyWise” फोल्डरमध्ये जातात.</string>
+    <string name="cloud_backup_webdav_url_hint">बॅकअप त्यातील “KharchaPaani” फोल्डरमध्ये जातात.</string>
     <string name="cloud_backup_webdav_username">वापरकर्तानाव</string>
     <string name="cloud_backup_webdav_password">पासवर्ड किंवा अ‍ॅप पासवर्ड</string>
     <string name="cloud_backup_passphrase_dialog_title">बॅकअप पासफ्रेज</string>
@@ -527,7 +523,7 @@
     <string name="cloud_backup_passphrase_remove_confirm_title">पासफ्रेज काढायचा?</string>
     <string name="cloud_backup_passphrase_remove_confirm_body">तुम्ही पुन्हा सेट करेपर्यंत स्वयंचलित बॅकअप थांबतात. तुमचे क्लाउड बॅकअप एन्क्रिप्ट केलेले राहतात; ते पुनर्संचयित करण्यासाठी तुम्हाला पासफ्रेज टाइप करावा लागेल.</string>
     <string name="cloud_backup_snapshots_title">क्लाउड स्नॅपशॉट</string>
-    <string name="cloud_backup_snapshots_empty">या प्रदात्याकडे कोणतेही PennyWise बॅकअप सापडले नाहीत.</string>
+    <string name="cloud_backup_snapshots_empty">या प्रदात्याकडे कोणतेही Kharcha Paani बॅकअप सापडले नाहीत.</string>
     <string name="cloud_backup_snapshot_delete">स्नॅपशॉट हटवा</string>
     <string name="cloud_backup_snapshot_delete_title">हा स्नॅपशॉट हटवायचा?</string>
     <string name="cloud_backup_snapshot_delete_body">%1$s चा एन्क्रिप्ट केलेला बॅकअप प्रदात्याकडून हटवला जाईल. हे पूर्ववत करता येणार नाही.</string>
@@ -545,7 +541,7 @@
     <string name="cloud_backup_passphrase_prompt_wrong">त्या पासफ्रेजने हा बॅकअप उघडला नाही. तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="cloud_backup_action_restore">पुनर्संचयित करा</string>
     <string name="cloud_backup_disconnect_title">%1$s डिस्कनेक्ट करायचे?</string>
-    <string name="cloud_backup_disconnect_body">PennyWise या फोनवरील साइन-इन विसरते आणि स्वयंचलित बॅकअप थांबवते. आधीच अपलोड केलेले बॅकअप प्रदात्याकडे राहतात.</string>
+    <string name="cloud_backup_disconnect_body">Kharcha Paani या फोनवरील साइन-इन विसरते आणि स्वयंचलित बॅकअप थांबवते. आधीच अपलोड केलेले बॅकअप प्रदात्याकडे राहतात.</string>
     <string name="cloud_backup_result_title">क्लाउड बॅकअप</string>
     <string name="cloud_backup_result_backup_done">बॅकअप एन्क्रिप्ट करून अपलोड केला.</string>
     <string name="cloud_backup_result_connected">जोडले. पासफ्रेज सेट करा, मग बॅकअप घ्या.</string>
@@ -558,7 +554,7 @@
     <string name="cloud_backup_auto_needs_setup">आधी प्रदाता जोडा आणि पासफ्रेज सेट करा.</string>
     <string name="cloud_backup_error_not_connected">कोणताही क्लाउड प्रदाता जोडलेला नाही.</string>
     <string name="cloud_backup_error_provider_unavailable">हा प्रदाता या डिव्हाइसवर उपलब्ध नाही.</string>
-    <string name="cloud_backup_error_drive_not_configured">PennyWise च्या या बिल्डसाठी Google Drive बॅकअप सेट केलेला नाही.</string>
+    <string name="cloud_backup_error_drive_not_configured">Kharcha Paani च्या या बिल्डसाठी Google Drive बॅकअप सेट केलेला नाही.</string>
     <string name="cloud_backup_error_auth_required">साइन-इनची मुदत संपली किंवा प्रवेश काढला गेला. पुन्हा जोडा.</string>
     <string name="cloud_backup_error_auth_failed">सर्व्हरने वापरकर्तानाव किंवा पासवर्ड नाकारला.</string>
     <string name="cloud_backup_error_insecure_url">वापरकर्तानाव किंवा पासवर्ड नसलेला पूर्ण https:// पत्ता टाका. साधा http चालत नाही.</string>
@@ -566,7 +562,7 @@
     <string name="cloud_backup_error_passphrase_too_short">पासफ्रेज खूप लहान आहे.</string>
     <string name="cloud_backup_error_secure_storage">या फोनवर सुरक्षित स्टोरेज उपलब्ध नाही, त्यामुळे काहीही जतन झाले नाही. पुन्हा जोडा किंवा पासफ्रेज पुन्हा सेट करा.</string>
     <string name="cloud_backup_error_wrong_passphrase">पासफ्रेज चुकीचा आहे, किंवा बॅकअप फाइल खराब आहे. काहीही इम्पोर्ट झाले नाही.</string>
-    <string name="cloud_backup_error_unsupported">ही फाइल ही आवृत्ती वाचू शकेल असा PennyWise क्लाउड बॅकअप नाही. काहीही इम्पोर्ट झाले नाही.</string>
+    <string name="cloud_backup_error_unsupported">ही फाइल ही आवृत्ती वाचू शकेल असा Kharcha Paani क्लाउड बॅकअप नाही. काहीही इम्पोर्ट झाले नाही.</string>
     <string name="cloud_backup_error_too_large">बॅकअप खूप मोठा आहे. पावती फोटो बंद करून पाहा.</string>
     <string name="cloud_backup_error_storage_full">प्रदात्याकडे जागा संपली आहे.</string>
     <string name="cloud_backup_error_not_found">सर्व्हरवर फोल्डर किंवा फाइल सापडली नाही.</string>

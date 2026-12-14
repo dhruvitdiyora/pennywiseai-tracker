@@ -649,9 +649,9 @@ enum BackupReader {
             case .encryptedAndroid:
                 return String(localized: "This encrypted backup requires a passphrase. Nothing was imported.")
             case .android:
-                return String(localized: "This is a PennyWise backup from Android. Nothing was imported.")
+                return String(localized: "This is a Kharcha Paani backup from Android. Nothing was imported.")
             case .newerVersion:
-                return String(localized: "This backup was made by a newer version of PennyWise. Update the app, then import it again. Nothing was imported.")
+                return String(localized: "This backup was made by a newer version of Kharcha Paani. Update the app, then import it again. Nothing was imported.")
             case .amountTooLarge:
                 return String(localized: "An amount in this backup is too large to restore. Nothing was imported.")
             case .invalidReceipts:
@@ -659,7 +659,7 @@ enum BackupReader {
             case .unsupportedBudgetBuckets:
                 return String(localized: "This backup contains a transaction-type budget bucket this app cannot restore. Nothing was imported.")
             case .unreadable:
-                return String(localized: "This file isn't a PennyWise backup, or it's damaged. Nothing was imported.")
+                return String(localized: "This file isn't a Kharcha Paani backup, or it's damaged. Nothing was imported.")
             }
         }
     }

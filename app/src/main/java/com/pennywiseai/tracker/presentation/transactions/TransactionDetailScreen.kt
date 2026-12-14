@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
@@ -371,14 +370,6 @@ fun TransactionDetailScreen(
                                 }
                             },
                             onDuplicate = { transaction?.let { onDuplicateTransaction(it.id) } },
-                            onReportIssue = {
-                                val reportUrl = viewModel.getReportUrl()
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(reportUrl))
-                                    )
-                                }
-                            },
                             onDelete = { viewModel.showDeleteDialog() }
                         )
                     }
@@ -727,7 +718,6 @@ private fun TransactionOverflowMenu(
     reimburseBlocked: com.pennywiseai.tracker.presentation.split.BillBlock?,
     related: @Composable (dismiss: () -> Unit) -> Unit,
     onDuplicate: () -> Unit,
-    onReportIssue: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -792,14 +782,6 @@ private fun TransactionOverflowMenu(
                 onClick = {
                     expanded = false
                     onDuplicate()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.txn_detail_menu_report_issue)) },
-                leadingIcon = { Icon(Icons.Rounded.BugReport, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onReportIssue()
                 }
             )
             HorizontalDivider()

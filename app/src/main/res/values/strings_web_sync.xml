@@ -2,9 +2,9 @@
 <resources>
     <!-- Settings → Backup & import → Sync with web app (pennywise-web-app's two-way sync). -->
     <string name="web_sync_title">Sync with web app</string>
-    <string name="web_sync_entry_subtitle">Keep your PennyWise website in step with this phone</string>
+    <string name="web_sync_entry_subtitle">Keep your Kharcha Paani website in step with this phone</string>
     <string name="web_sync_back">Back</string>
-    <string name="web_sync_intro">Sign in to your own PennyWise website to see your money there. Changes go both ways, on their own. Nothing is sent until you sign in.</string>
+    <string name="web_sync_intro">Sign in to your own Kharcha Paani website to see your money there. Changes go both ways, on their own. Nothing is sent until you sign in.</string>
     <string name="web_sync_privacy">Everything syncs, SMS text included, except AI chat and receipt photos. Whoever runs the website can read it.</string>
     <string name="web_sync_pair_title">Pair this phone</string>
     <string name="web_sync_pair_steps">On the website, open Settings → Phones → Pair a phone, then type the address and the code it shows.</string>
@@ -39,7 +39,7 @@
     <string name="web_sync_paired_message">Paired. Syncing in the background.</string>
     <string name="web_sync_signed_in_message">Signed in. Syncing in the background.</string>
     <string name="web_sync_site_title">Your website</string>
-    <string name="web_sync_site_steps">Type the address of your PennyWise website.</string>
+    <string name="web_sync_site_steps">Type the address of your Kharcha Paani website.</string>
     <string name="web_sync_continue">Continue</string>
     <string name="web_sync_use_code">Use a pairing code instead</string>
     <string name="web_sync_back_to_sign_in">Sign in instead</string>

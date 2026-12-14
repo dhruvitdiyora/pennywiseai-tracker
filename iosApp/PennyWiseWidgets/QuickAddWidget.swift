@@ -55,7 +55,7 @@ private struct QuickAddWidgetView: View {
                     .widgetAccentable()
                 Text("Add transaction")
                     .font(.headline)
-                Text("PennyWise")
+                Text("Kharcha Paani")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -70,7 +70,7 @@ struct QuickAddWidget: Widget {
             QuickAddWidgetView()
         }
         .configurationDisplayName("Quick Add")
-        .description("Open PennyWise to add a transaction.")
+        .description("Open Kharcha Paani to add a transaction.")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -84,7 +84,7 @@ struct QuickAddControl: ControlWidget {
             }
         }
         .displayName("Quick Add")
-        .description("Open PennyWise to add a transaction.")
+        .description("Open Kharcha Paani to add a transaction.")
     }
 }
 

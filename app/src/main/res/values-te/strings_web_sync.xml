@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">వెబ్ యాప్‌తో సింక్ చేయండి</string>
-    <string name="web_sync_entry_subtitle">మీ PennyWise వెబ్‌సైట్‌ను ఈ ఫోన్‌తో సరిపోలేలా ఉంచండి</string>
+    <string name="web_sync_entry_subtitle">మీ Kharcha Paani వెబ్‌సైట్‌ను ఈ ఫోన్‌తో సరిపోలేలా ఉంచండి</string>
     <string name="web_sync_back">వెనుకకు</string>
-    <string name="web_sync_intro">మీ డబ్బును అక్కడ చూడటానికి ఈ ఫోన్‌ను మీ సొంత PennyWise వెబ్‌సైట్‌తో జత చేయండి. మార్పులు రెండు వైపులా వెళ్తాయి. జత చేసే వరకు ఏదీ పంపబడదు.</string>
+    <string name="web_sync_intro">మీ డబ్బును అక్కడ చూడటానికి ఈ ఫోన్‌ను మీ సొంత Kharcha Paani వెబ్‌సైట్‌తో జత చేయండి. మార్పులు రెండు వైపులా వెళ్తాయి. జత చేసే వరకు ఏదీ పంపబడదు.</string>
     <string name="web_sync_privacy">AI చాట్, రసీదు ఫోటోలు తప్ప అన్నీ సింక్ అవుతాయి, SMS టెక్స్ట్ కూడా. వెబ్‌సైట్ నడిపేవారు దాన్ని చదవగలరు.</string>
     <string name="web_sync_pair_title">ఈ ఫోన్‌ను జత చేయండి</string>
     <string name="web_sync_pair_steps">వెబ్‌సైట్‌లో Settings → Phones → Pair a phone తెరిచి, చూపిన చిరునామా, కోడ్‌ను టైప్ చేయండి.</string>

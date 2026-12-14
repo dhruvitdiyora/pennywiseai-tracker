@@ -6,7 +6,7 @@
     <string name="ai_access_back">వెనుకకు</string>
     <string name="ai_access_intro">మీ ఖర్చుల గురించి Claude, ChatGPT లేదా మరో AI యాప్‌ను అడగండి, లేదా కంప్యూటర్‌లో డ్యాష్‌బోర్డ్‌ను తెరవండి. AI సెషన్ ఆన్‌లో ఉన్నప్పుడు మాత్రమే అవి మీ లావాదేవీలు, బ్యాలెన్స్‌లు మరియు సబ్‌స్క్రిప్షన్‌లను చదవగలవు. అవి దేన్నీ మార్చలేవు.</string>
     <string name="ai_access_session_title">AI సెషన్</string>
-    <string name="ai_access_session_off">ఆఫ్‌లో ఉంది. అడిగే ముందు ఒకటి ప్రారంభించండి, లేదా క్విక్ సెట్టింగ్‌లలోని PennyWise AI టైల్‌ను ఉపయోగించండి.</string>
+    <string name="ai_access_session_off">ఆఫ్‌లో ఉంది. అడిగే ముందు ఒకటి ప్రారంభించండి, లేదా క్విక్ సెట్టింగ్‌లలోని Kharcha Paani AI టైల్‌ను ఉపయోగించండి.</string>
     <string name="ai_access_session_minutes">%d నిమి</string>
     <string name="ai_access_session_on">ఆన్ · %1$d:%2$02d మిగిలి ఉంది</string>
     <string name="ai_access_session_connecting">కనెక్ట్ అవుతోంది… · %1$d:%2$02d మిగిలి ఉంది</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnected">డిస్‌కనెక్ట్ అయింది.</string>
     <string name="ai_access_privacy">మీ డేటా మీ ఫోన్‌లోనే ఉంటుంది. AI సెషన్ సమయంలో, AI యాప్ ప్రశ్నలు రిలే ద్వారా మీ ఫోన్‌కు వస్తాయి, సమాధానాలు అదే మార్గంలో తిరిగి వెళ్తాయి. రిలే వాటిని ఎప్పుడూ నిల్వ చేయదు లేదా లాగ్ చేయదు. AI యాప్ ప్రొవైడర్ (ఉదా. Anthropic లేదా OpenAI) తాను అందుకునే సమాధానాలను చూస్తుంది.\n\nకనెక్ట్ చేసిన యాప్‌లు అన్ని ప్రొఫైల్‌లలో మీ పూర్తి చరిత్రను శోధించగలవు, బదిలీలపై గ్రహీతల పేర్లతో సహా. వాటికి ఎప్పుడూ SMS పాఠం, పూర్తి ఖాతా సంఖ్యలు లేదా రిఫరెన్స్ సంఖ్యలు అందవు.</string>
     <string name="ai_access_relay_title">మీ స్వంత రిలేను ఉపయోగించండి</string>
-    <string name="ai_access_relay_body">పూర్తి నియంత్రణ కోసం, ఓపెన్ సోర్స్ రిలేను (PennyWise GitHub రిపోజిటరీలోని relay/) మీ స్వంత Cloudflare ఖాతాకు డిప్లాయ్ చేసి దాని చిరునామాను నమోదు చేయండి. రిలేను మార్చితే ప్రతి AI యాప్ డిస్‌కనెక్ట్ అవుతుంది.</string>
+    <string name="ai_access_relay_body">పూర్తి నియంత్రణ కోసం, ఓపెన్ సోర్స్ రిలేను (Kharcha Paani GitHub రిపోజిటరీలోని relay/) మీ స్వంత Cloudflare ఖాతాకు డిప్లాయ్ చేసి దాని చిరునామాను నమోదు చేయండి. రిలేను మార్చితే ప్రతి AI యాప్ డిస్‌కనెక్ట్ అవుతుంది.</string>
     <string name="ai_access_relay_label">రిలే చిరునామా</string>
     <string name="ai_access_relay_save">ఈ రిలేను ఉపయోగించండి</string>
-    <string name="ai_access_relay_reset">PennyWise రిలేను ఉపయోగించండి</string>
     <string name="ai_access_relay_busy">రిలేను మార్చే ముందు AI సెషన్‌ను ఆపండి.</string>
     <string name="ai_access_relay_invalid">https:// చిరునామాను నమోదు చేయండి, ఉదా. https://relay.example.com</string>
     <string name="ai_access_relay_saved">రిలే మారింది. మీ AI యాప్‌లను మళ్ళీ కనెక్ట్ చేయండి.</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">ప్రతి AI యాప్ డిస్‌కనెక్ట్ అయింది.</string>
     <string name="ai_access_offline">రిలేను చేరుకోలేకపోయాము. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.</string>
     <string name="ai_session_channel">AI సెషన్</string>
-    <string name="ai_session_channel_description">కనెక్ట్ చేసిన AI యాప్‌లు మీ PennyWise డేటాను చదవగలిగినప్పుడు కనిపిస్తుంది</string>
-    <string name="ai_session_notification_title">AI యాప్‌లు మీ PennyWise డేటాను చదవగలవు</string>
+    <string name="ai_session_channel_description">కనెక్ట్ చేసిన AI యాప్‌లు మీ Kharcha Paani డేటాను చదవగలిగినప్పుడు కనిపిస్తుంది</string>
+    <string name="ai_session_notification_title">AI యాప్‌లు మీ Kharcha Paani డేటాను చదవగలవు</string>
     <string name="ai_session_notification_connected">కనెక్ట్ అయింది · చదవడానికి మాత్రమే</string>
     <string name="ai_session_notification_connecting">కనెక్ట్ అవుతోంది…</string>
     <string name="ai_session_tile_on">ఆన్</string>

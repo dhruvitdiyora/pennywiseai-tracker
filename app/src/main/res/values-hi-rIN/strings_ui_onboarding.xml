@@ -13,5 +13,5 @@
     <string name="first_run_permission_receive_title">SMS प्राप्त करें</string>
     <string name="first_run_permission_receive_body">नए बैंक संदेश आते ही पहचान लेता है।</string>
     <string name="first_run_permission_notifications_title">सूचनाएँ</string>
-    <string name="first_run_permission_notifications_body">लेन-देन दर्ज होने पर PennyWise आपको बता सकता है।</string>
+    <string name="first_run_permission_notifications_body">लेन-देन दर्ज होने पर Kharcha Paani आपको बता सकता है।</string>
 </resources>

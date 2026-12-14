@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.share.SHARE_CARD_URL
 import com.pennywiseai.tracker.domain.achievements.AchievementId
 import com.pennywiseai.tracker.ui.components.AchievementBadge
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
@@ -276,7 +275,7 @@ private fun BrandRow(p: SharePalette, periodLabel: String?) {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "PENNYWISE",
+            text = "KHARCHA PAANI",
             style = Heading.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, color = p.text),
         )
         Spacer(Modifier.weight(1f))
@@ -428,10 +427,6 @@ private fun Footer(p: SharePalette) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(12.dp))
-        // The only element that brings anyone back, so it gets a size and contrast that
-        // survive the same reduction as the hero instead of muted grey.
-        Text(text = SHARE_CARD_URL, style = Heading.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = p.text))
     }
 }
 

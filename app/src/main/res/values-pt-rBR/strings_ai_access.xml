@@ -7,7 +7,7 @@
     <string name="ai_access_back">Voltar</string>
     <string name="ai_access_intro">Pergunte ao Claude, ao ChatGPT ou a outro app de AI sobre seus gastos, ou abra o painel em um computador. Eles só podem ler suas transações, saldos e assinaturas enquanto uma sessão de AI estiver ativa. Eles não podem alterar nada.</string>
     <string name="ai_access_session_title">Sessão de AI</string>
-    <string name="ai_access_session_off">Desativada. Escolha por quanto tempo manter o PennyWise conectado ou use o bloco PennyWise AI nas Configurações rápidas.</string>
+    <string name="ai_access_session_off">Desativada. Escolha por quanto tempo manter o Kharcha Paani conectado ou use o bloco Kharcha Paani AI nas Configurações rápidas.</string>
     <string name="ai_access_session_on">Ativa · faltam %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">Conectando… · faltam %1$d:%2$02d</string>
     <string name="ai_access_stop">Parar</string>
@@ -30,10 +30,9 @@
     <string name="ai_access_disconnect">Desconectar</string>
     <string name="ai_access_disconnected">Desconectado.</string>
     <string name="ai_access_relay_title">Usar seu próprio relay</string>
-    <string name="ai_access_relay_body">Para ter controle total, publique o relay de código aberto (relay/ no repositório do PennyWise no GitHub) na sua própria conta da Cloudflare e informe o endereço dele. Trocar de relay desconecta todos os apps de AI.</string>
+    <string name="ai_access_relay_body">Para ter controle total, publique o relay de código aberto (relay/ no repositório do Kharcha Paani no GitHub) na sua própria conta da Cloudflare e informe o endereço dele. Trocar de relay desconecta todos os apps de AI.</string>
     <string name="ai_access_relay_label">Endereço do relay</string>
     <string name="ai_access_relay_save">Usar este relay</string>
-    <string name="ai_access_relay_reset">Usar o relay do PennyWise</string>
     <string name="ai_access_relay_busy">Pare a sessão de AI antes de trocar o relay.</string>
     <string name="ai_access_relay_invalid">Digite um endereço https://, por exemplo https://relay.example.com</string>
     <string name="ai_access_relay_saved">Relay alterado. Conecte seus apps de AI de novo.</string>
@@ -44,8 +43,8 @@
     <string name="ai_access_all_disconnected">Todos os apps de AI foram desconectados.</string>
     <string name="ai_access_offline">Não foi possível acessar o relay. Verifique sua conexão com a internet e tente de novo.</string>
     <string name="ai_session_channel">Sessão de AI</string>
-    <string name="ai_session_channel_description">Aparece enquanto apps de AI conectados podem ler seus dados do PennyWise</string>
-    <string name="ai_session_notification_title">Apps de AI podem ler seus dados do PennyWise</string>
+    <string name="ai_session_channel_description">Aparece enquanto apps de AI conectados podem ler seus dados do Kharcha Paani</string>
+    <string name="ai_session_notification_title">Apps de AI podem ler seus dados do Kharcha Paani</string>
     <string name="ai_session_notification_connected">Conectado · somente leitura</string>
     <string name="ai_session_notification_connecting">Conectando…</string>
     <string name="ai_session_tile_on">Ativada</string>

@@ -591,12 +591,12 @@
         }
       }
     },
-    "After you open PennyWise, it can schedule a weekly reminder when it finds an unusual spending pattern. The notification asks you to review Spending Insights.": {
+    "After you open Kharcha Paani, it can schedule a weekly reminder when it finds an unusual spending pattern. The notification asks you to review Spending Insights.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعد فتح PennyWise، يمكنه جدولة تذكير أسبوعي عندما يلاحظ نمط إنفاق غير معتاد. يدعوك التنبيه إلى مراجعة تحليلات الإنفاق."
+            "value": "بعد فتح Kharcha Paani، يمكنه جدولة تذكير أسبوعي عندما يلاحظ نمط إنفاق غير معتاد. يدعوك التنبيه إلى مراجعة تحليلات الإنفاق."
           }
         }
       }
@@ -651,12 +651,12 @@
         }
       }
     },
-    "Allow PennyWise notifications in Settings to use due-date reminders.": {
+    "Allow Kharcha Paani notifications in Settings to use due-date reminders.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسمح بإشعارات PennyWise في الإعدادات لتلقي تذكيرات الاستحقاق."
+            "value": "اسمح بإشعارات Kharcha Paani في الإعدادات لتلقي تذكيرات الاستحقاق."
           }
         }
       }
@@ -721,12 +721,12 @@
         }
       }
     },
-    "An account reached its low balance threshold. Open PennyWise to review it.": {
+    "An account reached its low balance threshold. Open Kharcha Paani to review it.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انخفض رصيد أحد الحسابات إلى حد التنبيه. افتح PennyWise لمراجعته."
+            "value": "انخفض رصيد أحد الحسابات إلى حد التنبيه. افتح Kharcha Paani لمراجعته."
           }
         }
       }
@@ -911,12 +911,12 @@
         }
       }
     },
-    "Automatic sync runs only while PennyWise is open and this profile is unlocked.": {
+    "Automatic sync runs only while Kharcha Paani is open and this profile is unlocked.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعمل المزامنة التلقائية فقط عند فتح PennyWise وإلغاء قفل هذا الملف الشخصي."
+            "value": "تعمل المزامنة التلقائية فقط عند فتح Kharcha Paani وإلغاء قفل هذا الملف الشخصي."
           }
         }
       }
@@ -2046,7 +2046,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أدخل عنوان HTTPS لخادم ربط PennyWise."
+            "value": "أدخل عنوان HTTPS لخادم ربط Kharcha Paani."
           }
         }
       }
@@ -3391,12 +3391,12 @@
         }
       }
     },
-    "Open PennyWise to check your subscriptions.": {
+    "Open Kharcha Paani to check your subscriptions.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح PennyWise للاطّلاع على اشتراكاتك."
+            "value": "افتح Kharcha Paani للاطّلاع على اشتراكاتك."
           }
         }
       }
@@ -3621,72 +3621,72 @@
         }
       }
     },
-    "PennyWise can notify you when a bank message takes this account from above the threshold to at or below it. Leave the field blank to turn the alert off.": {
+    "Kharcha Paani can notify you when a bank message takes this account from above the threshold to at or below it. Leave the field blank to turn the alert off.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكن لـPennyWise تنبيهك إذا أظهرت رسالة بنكية أن رصيد الحساب انخفض إلى الحد المحدد أو دونه. اترك الحقل فارغًا لإيقاف التنبيه."
+            "value": "يمكن لـKharcha Paani تنبيهك إذا أظهرت رسالة بنكية أن رصيد الحساب انخفض إلى الحد المحدد أو دونه. اترك الحقل فارغًا لإيقاف التنبيه."
           }
         }
       }
     },
-    "PennyWise couldn’t access the saved headers.": {
+    "Kharcha Paani couldn’t access the saved headers.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise الوصول إلى ترويسات الطلب المحفوظة."
+            "value": "تعذّر على Kharcha Paani الوصول إلى ترويسات الطلب المحفوظة."
           }
         }
       }
     },
-    "PennyWise couldn’t prepare the data for delivery.": {
+    "Kharcha Paani couldn’t prepare the data for delivery.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise تجهيز البيانات للإرسال."
+            "value": "تعذّر على Kharcha Paani تجهيز البيانات للإرسال."
           }
         }
       }
     },
-    "PennyWise couldn’t reach the receiver.": {
+    "Kharcha Paani couldn’t reach the receiver.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise الوصول إلى جهة الاستقبال."
+            "value": "تعذّر على Kharcha Paani الوصول إلى جهة الاستقبال."
           }
         }
       }
     },
-    "PennyWise couldn’t save the webhook settings.": {
+    "Kharcha Paani couldn’t save the webhook settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر حفظ إعدادات Webhook في PennyWise."
+            "value": "تعذّر حفظ إعدادات Webhook في Kharcha Paani."
           }
         }
       }
     },
-    "PennyWise skips the transaction and any balance included in the same message.": {
+    "Kharcha Paani skips the transaction and any balance included in the same message.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتخطى PennyWise المعاملة وأي رصيد مذكور في الرسالة نفسها."
+            "value": "يتخطى Kharcha Paani المعاملة وأي رصيد مذكور في الرسالة نفسها."
           }
         }
       }
     },
-    "PennyWise will send %@ in %@ to %@. The receiver can retain what it receives.": {
+    "Kharcha Paani will send %@ in %@ to %@. The receiver can retain what it receives.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سيرسل PennyWise %1$@ بعملة %2$@ إلى %3$@. يمكن لجهة الاستقبال الاحتفاظ بالبيانات."
+            "value": "سيرسل Kharcha Paani %1$@ بعملة %2$@ إلى %3$@. يمكن لجهة الاستقبال الاحتفاظ بالبيانات."
           }
         }
       }
@@ -3931,12 +3931,12 @@
         }
       }
     },
-    "Record the repayment in PennyWise after you receive it.": {
+    "Record the repayment in Kharcha Paani after you receive it.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سجّل السداد في PennyWise بعد استلام الدفعة."
+            "value": "سجّل السداد في Kharcha Paani بعد استلام الدفعة."
           }
         }
       }
@@ -4771,12 +4771,12 @@
         }
       }
     },
-    "Show a notification if a Shortcuts bank message reaches a budget threshold while PennyWise is closed.": {
+    "Show a notification if a Shortcuts bank message reaches a budget threshold while Kharcha Paani is closed.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أظهر إشعارًا عند بلوغ حدّ تنبيه الميزانية بسبب رسالة بنكية يعالجها تطبيق الاختصارات أثناء إغلاق PennyWise."
+            "value": "أظهر إشعارًا عند بلوغ حدّ تنبيه الميزانية بسبب رسالة بنكية يعالجها تطبيق الاختصارات أثناء إغلاق Kharcha Paani."
           }
         }
       }
@@ -5151,12 +5151,12 @@
         }
       }
     },
-    "Tap Create New Shortcut, search for “bank SMS” and choose “Add bank SMS to PennyWise”.": {
+    "Tap Create New Shortcut, search for “bank SMS” and choose “Add bank SMS to Kharcha Paani”.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط على «إنشاء اختصار جديد»، ابحث عن «bank SMS» واختر «إضافة رسالة بنكية إلى PennyWise»."
+            "value": "اضغط على «إنشاء اختصار جديد»، ابحث عن «bank SMS» واختر «إضافة رسالة بنكية إلى Kharcha Paani»."
           }
         }
       }
@@ -5731,12 +5731,12 @@
         }
       }
     },
-    "While this profile is open and unlocked, PennyWise may send %@ in %@ to %@.": {
+    "While this profile is open and unlocked, Kharcha Paani may send %@ in %@ to %@.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عند فتح هذا الملف الشخصي وإلغاء قفله، قد يرسل PennyWise %1$@ بعملة %2$@ إلى %3$@."
+            "value": "عند فتح هذا الملف الشخصي وإلغاء قفله، قد يرسل Kharcha Paani %1$@ بعملة %2$@ إلى %3$@."
           }
         }
       }
@@ -6011,12 +6011,12 @@
         }
       }
     },
-    "Welcome to PennyWise": {
+    "Welcome to Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مرحبًا بك في PennyWise"
+            "value": "مرحبًا بك في Kharcha Paani"
           }
         }
       }
@@ -6051,12 +6051,12 @@
         }
       }
     },
-    "About PennyWise": {
+    "About Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حول PennyWise"
+            "value": "حول Kharcha Paani"
           }
         }
       }
@@ -6181,12 +6181,12 @@
         }
       }
     },
-    "Bank texts PennyWise couldn't read": {
+    "Bank texts Kharcha Paani couldn't read": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رسائل مصرفية تعذّر على PennyWise قراءتها"
+            "value": "رسائل مصرفية تعذّر على Kharcha Paani قراءتها"
           }
         }
       }
@@ -6391,12 +6391,12 @@
         }
       }
     },
-    "PennyWise AI": {
+    "Kharcha Paani AI": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "PennyWise AI"
+            "value": "Kharcha Paani AI"
           }
         }
       }
@@ -6581,32 +6581,32 @@
         }
       }
     },
-    "Turn an account off to skip new bank messages when PennyWise can identify it.": {
+    "Turn an account off to skip new bank messages when Kharcha Paani can identify it.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عطّل الحساب لتخطّي رسائله المصرفية الجديدة عندما يتمكّن PennyWise من التعرّف عليه."
+            "value": "عطّل الحساب لتخطّي رسائله المصرفية الجديدة عندما يتمكّن Kharcha Paani من التعرّف عليه."
           }
         }
       }
     },
-    "Apple Intelligence is still getting ready. PennyWise AI turns on once the model has downloaded.": {
+    "Apple Intelligence is still getting ready. Kharcha Paani AI turns on once the model has downloaded.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يزال Apple Intelligence قيد التجهيز. تصبح ميزات PennyWise AI متاحة بعد اكتمال تنزيل النموذج."
+            "value": "لا يزال Apple Intelligence قيد التجهيز. تصبح ميزات Kharcha Paani AI متاحة بعد اكتمال تنزيل النموذج."
           }
         }
       }
     },
-    "Turn on Apple Intelligence in Settings › Apple Intelligence & Siri to chat with PennyWise AI and read bank texts no parser knows.": {
+    "Turn on Apple Intelligence in Settings › Apple Intelligence & Siri to chat with Kharcha Paani AI and read bank texts no parser knows.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فعّل Apple Intelligence في قسم «Apple Intelligence وSiri» ضمن الإعدادات للدردشة مع PennyWise AI وقراءة الرسائل المصرفية التي يتعذّر تحليلها."
+            "value": "فعّل Apple Intelligence في قسم «Apple Intelligence وSiri» ضمن الإعدادات للدردشة مع Kharcha Paani AI وقراءة الرسائل المصرفية التي يتعذّر تحليلها."
           }
         }
       }
@@ -6681,12 +6681,12 @@
         }
       }
     },
-    "PennyWise spending report": {
+    "Kharcha Paani spending report": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقرير الإنفاق في PennyWise"
+            "value": "تقرير الإنفاق في Kharcha Paani"
           }
         }
       }
@@ -6741,12 +6741,12 @@
         }
       }
     },
-    "PennyWise": {
+    "Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "PennyWise"
+            "value": "Kharcha Paani"
           }
         }
       }
@@ -6941,12 +6941,12 @@
         }
       }
     },
-    "Both challenges run for seven days. PennyWise counts expense and card purchases from your recorded transactions. A day settles after one extra day for late entries.": {
+    "Both challenges run for seven days. Kharcha Paani counts expense and card purchases from your recorded transactions. A day settles after one extra day for late entries.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستمر كل تحدٍّ سبعة أيام. يحتسب PennyWise المصروفات ومشتريات البطاقات من معاملاتك المسجّلة. تُعتمد نتيجة كل يوم بعد مرور يوم إضافي لإتاحة تسجيل المعاملات المتأخرة."
+            "value": "يستمر كل تحدٍّ سبعة أيام. يحتسب Kharcha Paani المصروفات ومشتريات البطاقات من معاملاتك المسجّلة. تُعتمد نتيجة كل يوم بعد مرور يوم إضافي لإتاحة تسجيل المعاملات المتأخرة."
           }
         }
       }
@@ -7461,12 +7461,12 @@
         }
       }
     },
-    "For short months, PennyWise uses the last day. A payment due date falls after its statement.": {
+    "For short months, Kharcha Paani uses the last day. A payment due date falls after its statement.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم PennyWise آخر يوم في الأشهر الأقصر. ويحلّ استحقاق الدفعة بعد تاريخ كشف الحساب."
+            "value": "يستخدم Kharcha Paani آخر يوم في الأشهر الأقصر. ويحلّ استحقاق الدفعة بعد تاريخ كشف الحساب."
           }
         }
       }
@@ -7661,12 +7661,12 @@
         }
       }
     },
-    "PennyWise uses the source bank, account suffix and currency to match new bank messages.": {
+    "Kharcha Paani uses the source bank, account suffix and currency to match new bank messages.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يطابق PennyWise رسائل البنك الجديدة باستخدام اسم البنك الأصلي والأرقام الأخيرة من الحساب والعملة."
+            "value": "يطابق Kharcha Paani رسائل البنك الجديدة باستخدام اسم البنك الأصلي والأرقام الأخيرة من الحساب والعملة."
           }
         }
       }
@@ -9001,12 +9001,12 @@
         }
       }
     },
-    "PennyWise records the latest due entry when you open the app. Earlier missed dates are skipped.": {
+    "Kharcha Paani records the latest due entry when you open the app. Earlier missed dates are skipped.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يسجّل PennyWise آخر معاملة مستحقة عند فتح التطبيق، ويتجاوز المواعيد الفائتة الأقدم."
+            "value": "يسجّل Kharcha Paani آخر معاملة مستحقة عند فتح التطبيق، ويتجاوز المواعيد الفائتة الأقدم."
           }
         }
       }
@@ -9351,12 +9351,12 @@
         }
       }
     },
-    "Use this for transactions you want PennyWise to add automatically. The next due date is recorded as shown. Later months use the selected day, or the last day of a shorter month.": {
+    "Use this for transactions you want Kharcha Paani to add automatically. The next due date is recorded as shown. Later months use the selected day, or the last day of a shorter month.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استخدم هذا الخيار للمعاملات التي تريد أن يضيفها PennyWise تلقائيًا. يُسجَّل موعد الاستحقاق التالي كما يظهر. وفي الأشهر اللاحقة يُستخدم اليوم المحدّد، أو اليوم الأخير إن كان الشهر أقصر."
+            "value": "استخدم هذا الخيار للمعاملات التي تريد أن يضيفها Kharcha Paani تلقائيًا. يُسجَّل موعد الاستحقاق التالي كما يظهر. وفي الأشهر اللاحقة يُستخدم اليوم المحدّد، أو اليوم الأخير إن كان الشهر أقصر."
           }
         }
       }
@@ -10011,12 +10011,12 @@
         }
       }
     },
-    "Tag actions run in order when PennyWise imports a matching transaction.": {
+    "Tag actions run in order when Kharcha Paani imports a matching transaction.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ينفّذ PennyWise إجراءات الوسوم بالترتيب عند استيراد معاملة مطابقة."
+            "value": "ينفّذ Kharcha Paani إجراءات الوسوم بالترتيب عند استيراد معاملة مطابقة."
           }
         }
       }
@@ -10801,12 +10801,12 @@
         }
       }
     },
-    "Add bank SMS to PennyWise": {
+    "Add bank SMS to Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إضافة رسالة بنكية إلى PennyWise"
+            "value": "إضافة رسالة بنكية إلى Kharcha Paani"
           }
         }
       }
@@ -11161,12 +11161,12 @@
         }
       }
     },
-    "Log expense in PennyWise": {
+    "Log expense in Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تسجيل مصروف في PennyWise"
+            "value": "تسجيل مصروف في Kharcha Paani"
           }
         }
       }
@@ -11221,22 +11221,22 @@
         }
       }
     },
-    "OTPs and offers that contain the phrase also run the automation. PennyWise skips them with “No transaction found”; that's expected. Shortcuts can't check who sent a text, so turn on notifications: each saved SMS shows an alert, and you can delete one you don't recognise.": {
+    "OTPs and offers that contain the phrase also run the automation. Kharcha Paani skips them with “No transaction found”; that's expected. Shortcuts can't check who sent a text, so turn on notifications: each saved SMS shows an alert, and you can delete one you don't recognise.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغّل رموز التحقق والعروض التي تتضمن العبارة التحكم التلقائي أيضًا. يتخطاها PennyWise ويعرض «لم يُعثر على معاملة»، وهذا متوقَّع. فعّل الإشعارات لأن تطبيق «الاختصارات» لا يتحقق من مرسل الرسالة. ستتلقى تنبيهًا عند حفظ كل رسالة بنكية، ويمكنك حذف أي معاملة لا تعرفها."
+            "value": "تشغّل رموز التحقق والعروض التي تتضمن العبارة التحكم التلقائي أيضًا. يتخطاها Kharcha Paani ويعرض «لم يُعثر على معاملة»، وهذا متوقَّع. فعّل الإشعارات لأن تطبيق «الاختصارات» لا يتحقق من مرسل الرسالة. ستتلقى تنبيهًا عند حفظ كل رسالة بنكية، ويمكنك حذف أي معاملة لا تعرفها."
           }
         }
       }
     },
-    "Open PennyWise to review an item and make room in the inbox.": {
+    "Open Kharcha Paani to review an item and make room in the inbox.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح PennyWise لمراجعة أحد العناصر وإفساح مكان في صندوق الوارد."
+            "value": "افتح Kharcha Paani لمراجعة أحد العناصر وإفساح مكان في صندوق الوارد."
           }
         }
       }
@@ -11281,22 +11281,22 @@
         }
       }
     },
-    "PennyWise couldn't read the sample.": {
+    "Kharcha Paani couldn't read the sample.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise قراءة الرسالة التجريبية."
+            "value": "تعذّر على Kharcha Paani قراءة الرسالة التجريبية."
           }
         }
       }
     },
-    "PennyWise read the sample. Your ledger is unchanged.": {
+    "Kharcha Paani read the sample. Your ledger is unchanged.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قرأ PennyWise الرسالة التجريبية بنجاح من دون تعديل سجلاتك."
+            "value": "قرأ Kharcha Paani الرسالة التجريبية بنجاح من دون تعديل سجلاتك."
           }
         }
       }
@@ -11721,22 +11721,22 @@
         }
       }
     },
-    "Tap a message to add it, or swipe for report and dismiss options. Messages aren't included in PennyWise backups, and each is deleted once added or dismissed.": {
+    "Tap a message to add it, or swipe for report and dismiss options. Messages aren't included in Kharcha Paani backups, and each is deleted once added or dismissed.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط على رسالة لإضافتها، أو اسحبها لعرض خياري الإبلاغ والتجاهل. تُحذف الرسالة بعد إضافتها أو تجاهلها، ولا تُدرج في نسخ PennyWise الاحتياطية."
+            "value": "اضغط على رسالة لإضافتها، أو اسحبها لعرض خياري الإبلاغ والتجاهل. تُحذف الرسالة بعد إضافتها أو تجاهلها، ولا تُدرج في نسخ Kharcha Paani الاحتياطية."
           }
         }
       }
     },
-    "The PennyWise inbox is unavailable on this device.": {
+    "The Kharcha Paani inbox is unavailable on this device.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صندوق وارد PennyWise غير متاح على هذا الجهاز."
+            "value": "صندوق وارد Kharcha Paani غير متاح على هذا الجهاز."
           }
         }
       }
@@ -11951,12 +11951,12 @@
         }
       }
     },
-    "What did PennyWise get wrong?": {
+    "What did Kharcha Paani get wrong?": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما الخطأ الذي لاحظته في PennyWise؟"
+            "value": "ما الخطأ الذي لاحظته في Kharcha Paani؟"
           }
         }
       }
@@ -11971,12 +11971,12 @@
         }
       }
     },
-    "iPhone apps can't read your texts, but a Shortcuts automation can pass each bank SMS to PennyWise. It's read and saved on this phone only.": {
+    "iPhone apps can't read your texts, but a Shortcuts automation can pass each bank SMS to Kharcha Paani. It's read and saved on this phone only.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكنك إعداد تحكم تلقائي في تطبيق «الاختصارات» لتمرير رسائل البنك الواردة إلى PennyWise، إذ لا تستطيع تطبيقات iPhone قراءة رسائلك مباشرةً. تُقرأ الرسائل وتُحفظ على هذا الجهاز فقط."
+            "value": "يمكنك إعداد تحكم تلقائي في تطبيق «الاختصارات» لتمرير رسائل البنك الواردة إلى Kharcha Paani، إذ لا تستطيع تطبيقات iPhone قراءة رسائلك مباشرةً. تُقرأ الرسائل وتُحفظ على هذا الجهاز فقط."
           }
         }
       }
@@ -12531,32 +12531,32 @@
         }
       }
     },
-    "PennyWise can’t access this folder. Choose it again in Files.": {
+    "Kharcha Paani can’t access this folder. Choose it again in Files.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتعذّر على PennyWise الوصول إلى هذا المجلد. اختره مجددًا في تطبيق «الملفات»."
+            "value": "يتعذّر على Kharcha Paani الوصول إلى هذا المجلد. اختره مجددًا في تطبيق «الملفات»."
           }
         }
       }
     },
-    "PennyWise couldn’t create the backup. Try again.": {
+    "Kharcha Paani couldn’t create the backup. Try again.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise إنشاء النسخة الاحتياطية. حاول مجددًا."
+            "value": "تعذّر على Kharcha Paani إنشاء النسخة الاحتياطية. حاول مجددًا."
           }
         }
       }
     },
-    "PennyWise couldn’t save the folder backup settings.": {
+    "Kharcha Paani couldn’t save the folder backup settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise حفظ إعدادات النسخ الاحتياطي إلى المجلد."
+            "value": "تعذّر على Kharcha Paani حفظ إعدادات النسخ الاحتياطي إلى المجلد."
           }
         }
       }
@@ -12581,12 +12581,12 @@
         }
       }
     },
-    "A due backup runs the next time you open and unlock PennyWise. Files providers may sync the backups you save there.": {
+    "A due backup runs the next time you open and unlock Kharcha Paani. Files providers may sync the backups you save there.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُنشأ النسخ الاحتياطي المستحق عند فتح PennyWise وإلغاء قفله في المرة التالية. قد تزامن خدمات تطبيق «الملفات» النسخ التي تحفظها هناك."
+            "value": "يُنشأ النسخ الاحتياطي المستحق عند فتح Kharcha Paani وإلغاء قفله في المرة التالية. قد تزامن خدمات تطبيق «الملفات» النسخ التي تحفظها هناك."
           }
         }
       }
@@ -12611,12 +12611,12 @@
         }
       }
     },
-    "Back up daily when PennyWise opens": {
+    "Back up daily when Kharcha Paani opens": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نسخ احتياطي يومي عند فتح PennyWise"
+            "value": "نسخ احتياطي يومي عند فتح Kharcha Paani"
           }
         }
       }
@@ -12771,12 +12771,12 @@
         }
       }
     },
-    "This removes the folder connection and saved passphrase from PennyWise. Existing files stay in the folder.": {
+    "This removes the folder connection and saved passphrase from Kharcha Paani. Existing files stay in the folder.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُزيل هذا الإجراء ربط المجلد وعبارة المرور المحفوظة من PennyWise. تبقى الملفات الحالية في المجلد."
+            "value": "يُزيل هذا الإجراء ربط المجلد وعبارة المرور المحفوظة من Kharcha Paani. تبقى الملفات الحالية في المجلد."
           }
         }
       }
@@ -12961,12 +12961,12 @@
         }
       }
     },
-    "Add ${message} to PennyWise": {
+    "Add ${message} to Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف ${message} إلى PennyWise"
+            "value": "أضف ${message} إلى Kharcha Paani"
           }
         }
       }
@@ -12991,12 +12991,12 @@
         }
       }
     },
-    "PennyWise screen": {
+    "Kharcha Paani screen": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شاشة PennyWise"
+            "value": "شاشة Kharcha Paani"
           }
         }
       }
@@ -13061,12 +13061,12 @@
         }
       }
     },
-    "Choose a PennyWise rules file with supported conditions and actions.": {
+    "Choose a Kharcha Paani rules file with supported conditions and actions.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر ملف قواعد PennyWise بشروط وإجراءات مدعومة."
+            "value": "اختر ملف قواعد Kharcha Paani بشروط وإجراءات مدعومة."
           }
         }
       }
@@ -13101,12 +13101,12 @@
         }
       }
     },
-    "Some rules cannot be exported by this version of PennyWise.": {
+    "Some rules cannot be exported by this version of Kharcha Paani.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتعذّر تصدير بعض القواعد في هذا الإصدار من PennyWise."
+            "value": "يتعذّر تصدير بعض القواعد في هذا الإصدار من Kharcha Paani."
           }
         }
       }
@@ -13431,12 +13431,12 @@
         }
       }
     },
-    "Couldn't read this %@ message. Add it from Settings › Unrecognized bank messages in PennyWise.": {
+    "Couldn't read this %@ message. Add it from Settings › Unrecognized bank messages in Kharcha Paani.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّرت قراءة رسالة %@. أضفها من «الإعدادات» ‹ «رسائل بنكية غير معروفة» في PennyWise."
+            "value": "تعذّرت قراءة رسالة %@. أضفها من «الإعدادات» ‹ «رسائل بنكية غير معروفة» في Kharcha Paani."
           }
         }
       }
@@ -13601,12 +13601,12 @@
         }
       }
     },
-    "PennyWise AI will read this message when you next open the app": {
+    "Kharcha Paani AI will read this message when you next open the app": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سيقرأ ذكاء PennyWise الاصطناعي هذه الرسالة عند فتح التطبيق مرة أخرى."
+            "value": "سيقرأ ذكاء Kharcha Paani الاصطناعي هذه الرسالة عند فتح التطبيق مرة أخرى."
           }
         }
       }
@@ -14521,12 +14521,12 @@
         }
       }
     },
-    "Paste the complete message as imported for this card. PennyWise matches it to a saved transaction to review its available credit.": {
+    "Paste the complete message as imported for this card. Kharcha Paani matches it to a saved transaction to review its available credit.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الصق رسالة هذه البطاقة كاملة كما استوردتها. يطابق PennyWise الرسالة مع معاملة محفوظة لمراجعة الائتمان المتاح فيها."
+            "value": "الصق رسالة هذه البطاقة كاملة كما استوردتها. يطابق Kharcha Paani الرسالة مع معاملة محفوظة لمراجعة الائتمان المتاح فيها."
           }
         }
       }
@@ -15321,12 +15321,12 @@
         }
       }
     },
-    "Unlock PennyWise to access your financial data": {
+    "Unlock Kharcha Paani to access your financial data": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح قفل PennyWise للوصول إلى بياناتك المالية"
+            "value": "افتح قفل Kharcha Paani للوصول إلى بياناتك المالية"
           }
         }
       }
@@ -15351,12 +15351,12 @@
         }
       }
     },
-    "Opens bank SMS tracking status and setup in PennyWise.": {
+    "Opens bank SMS tracking status and setup in Kharcha Paani.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح شاشة حالة تتبّع الرسائل البنكية وإعداداته في PennyWise."
+            "value": "يفتح شاشة حالة تتبّع الرسائل البنكية وإعداداته في Kharcha Paani."
           }
         }
       }
@@ -15651,12 +15651,12 @@
         }
       }
     },
-    "Bank texts PennyWise can't read show up here, so you can add them yourself.": {
+    "Bank texts Kharcha Paani can't read show up here, so you can add them yourself.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تظهر هنا الرسائل البنكية التي تعذّرت على PennyWise قراءتها لتضيفها بنفسك."
+            "value": "تظهر هنا الرسائل البنكية التي تعذّرت على Kharcha Paani قراءتها لتضيفها بنفسك."
           }
         }
       }
@@ -16461,12 +16461,12 @@
         }
       }
     },
-    "Open PennyWise to review your spending.": {
+    "Open Kharcha Paani to review your spending.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح PennyWise لمراجعة إنفاقك."
+            "value": "افتح Kharcha Paani لمراجعة إنفاقك."
           }
         }
       }
@@ -16531,32 +16531,32 @@
         }
       }
     },
-    "PennyWise AI couldn't answer that. Try again.": {
+    "Kharcha Paani AI couldn't answer that. Try again.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على PennyWise AI الإجابة. حاول مرة أخرى."
+            "value": "تعذّر على Kharcha Paani AI الإجابة. حاول مرة أخرى."
           }
         }
       }
     },
-    "PennyWise AI doesn't support this language yet.": {
+    "Kharcha Paani AI doesn't support this language yet.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يدعم PennyWise AI هذه اللغة بعد."
+            "value": "لا يدعم Kharcha Paani AI هذه اللغة بعد."
           }
         }
       }
     },
-    "PennyWise only accesses data you manually enter. The app does not access any other app data on your device.": {
+    "Kharcha Paani only accesses data you manually enter. The app does not access any other app data on your device.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يصل PennyWise إلا إلى البيانات التي تدخلها يدويًا، ولا يصل إلى بيانات أي تطبيق آخر على جهازك."
+            "value": "لا يصل Kharcha Paani إلا إلى البيانات التي تدخلها يدويًا، ولا يصل إلى بيانات أي تطبيق آخر على جهازك."
           }
         }
       }
@@ -16861,12 +16861,12 @@
         }
       }
     },
-    "This backup was made by a newer version of PennyWise. Update the app, then import it again. Nothing was imported.": {
+    "This backup was made by a newer version of Kharcha Paani. Update the app, then import it again. Nothing was imported.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من PennyWise. حدّث التطبيق ثم استوردها مجددًا. لم يُستورد شيء."
+            "value": "أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من Kharcha Paani. حدّث التطبيق ثم استوردها مجددًا. لم يُستورد شيء."
           }
         }
       }
@@ -16901,12 +16901,12 @@
         }
       }
     },
-    "This file isn't a PennyWise backup, or it's damaged. Nothing was imported.": {
+    "This file isn't a Kharcha Paani backup, or it's damaged. Nothing was imported.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذا الملف ليس نسخة احتياطية من PennyWise أو أنه تالف. لم يُستورد شيء."
+            "value": "هذا الملف ليس نسخة احتياطية من Kharcha Paani أو أنه تالف. لم يُستورد شيء."
           }
         }
       }
@@ -16941,12 +16941,12 @@
         }
       }
     },
-    "This is a PennyWise backup from Android. Nothing was imported.": {
+    "This is a Kharcha Paani backup from Android. Nothing was imported.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذه نسخة احتياطية من PennyWise على Android. لم يُستورد شيء."
+            "value": "هذه نسخة احتياطية من Kharcha Paani على Android. لم يُستورد شيء."
           }
         }
       }
@@ -17191,12 +17191,12 @@
         }
       }
     },
-    "Yes. iOS Back Tap can run any shortcut, and PennyWise opens straight to Add Transaction from a link.\n\n1. Open the Shortcuts app and create a new shortcut\n2. Add the \"Open URLs\" action and enter pennywise://add\n3. Name it something like \"Add expense\"\n4. Go to Settings › Accessibility › Touch › Back Tap\n5. Choose Double Tap or Triple Tap, then pick your shortcut\n\nNow a double tap on the back of your phone opens the Add Transaction screen.": {
+    "Yes. iOS Back Tap can run any shortcut, and Kharcha Paani opens straight to Add Transaction from a link.\n\n1. Open the Shortcuts app and create a new shortcut\n2. Add the \"Open URLs\" action and enter pennywise://add\n3. Name it something like \"Add expense\"\n4. Go to Settings › Accessibility › Touch › Back Tap\n5. Choose Double Tap or Triple Tap, then pick your shortcut\n\nNow a double tap on the back of your phone opens the Add Transaction screen.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نعم. يمكن لميزة «النقر على ظهر الجهاز» في iOS تشغيل أي اختصار، ويفتح PennyWise شاشة «إضافة معاملة» مباشرةً من رابط.\n\n1. افتح تطبيق الاختصارات وأنشئ اختصارًا جديدًا\n2. أضف الإجراء «فتح عناوين URL» وأدخل pennywise://add\n3. سمِّه مثلًا «إضافة مصروف»\n4. انتقل إلى الإعدادات › تسهيلات الاستخدام › اللمس › النقر على ظهر الجهاز\n5. اختر «نقر مزدوج» أو «نقر ثلاثي» ثم اختر اختصارك\n\nبعدها يفتح النقر المزدوج على ظهر هاتفك شاشة «إضافة معاملة»."
+            "value": "نعم. يمكن لميزة «النقر على ظهر الجهاز» في iOS تشغيل أي اختصار، ويفتح Kharcha Paani شاشة «إضافة معاملة» مباشرةً من رابط.\n\n1. افتح تطبيق الاختصارات وأنشئ اختصارًا جديدًا\n2. أضف الإجراء «فتح عناوين URL» وأدخل pennywise://add\n3. سمِّه مثلًا «إضافة مصروف»\n4. انتقل إلى الإعدادات › تسهيلات الاستخدام › اللمس › النقر على ظهر الجهاز\n5. اختر «نقر مزدوج» أو «نقر ثلاثي» ثم اختر اختصارك\n\nبعدها يفتح النقر المزدوج على ظهر هاتفك شاشة «إضافة معاملة»."
           }
         }
       }
@@ -17221,12 +17221,12 @@
         }
       }
     },
-    "iOS delivers these reminders without financial details. PennyWise calculates the summary when you open it.": {
+    "iOS delivers these reminders without financial details. Kharcha Paani calculates the summary when you open it.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يرسل iOS هذه التذكيرات بلا تفاصيل مالية. يحسب PennyWise الملخص عند فتحه."
+            "value": "يرسل iOS هذه التذكيرات بلا تفاصيل مالية. يحسب Kharcha Paani الملخص عند فتحه."
           }
         }
       }

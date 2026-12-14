@@ -1,7 +1,7 @@
-# PennyWise Architecture Guide
+# Kharcha Paani Architecture Guide
 
 ## Overview
-PennyWise follows modern Android architecture guidelines with MVVM pattern, Clean Architecture principles, and Unidirectional Data Flow (UDF).
+Kharcha Paani follows modern Android architecture guidelines with MVVM pattern, Clean Architecture principles, and Unidirectional Data Flow (UDF).
 
 ## Core Architectural Principles
 

@@ -102,9 +102,8 @@
     <string name="settings_import_data_subtitle">Restaura datos desde una copia de seguridad</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">Importar transacciones (CSV)</string>
-    <string name="settings_import_csv_subtitle">Importa desde un CSV exportado de PennyWise</string>
+    <string name="settings_import_csv_subtitle">Importa desde un CSV exportado de Kharcha Paani</string>
     <string name="settings_unrecognized_sms_title">SMS no reconocidos</string>
-    <string name="settings_unrecognized_sms_subtitle">Consulta y reporta mensajes bancarios no compatibles</string>
     <string name="settings_delete_all_title">Eliminar todas las transacciones</string>
     <string name="settings_delete_all_subtitle">Borra tu historial de transacciones; las cuentas y los presupuestos se conservan</string>
     <!-- Data Management → SMS Scan Period -->
@@ -191,7 +190,7 @@
     <string name="settings_save_backup_choose">Elige cómo quieres guardarla:</string>
     <string name="settings_save_backup_to_files">Guardar en Archivos</string>
     <string name="settings_save_backup_share">Compartir</string>
-    <string name="settings_share_backup_subject">Copia de seguridad de PennyWise</string>
+    <string name="settings_share_backup_subject">Copia de seguridad de Kharcha Paani</string>
     <string name="settings_share_backup_chooser">Compartir copia de seguridad</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">Notificaciones</string>
@@ -204,7 +203,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">Resumen diario</string>
     <string name="settings_daily_summary_subtitle">Un resumen de los gastos del día a las 21:00</string>
-    <string name="settings_daily_summary_needs_permission">Permite las notificaciones de PennyWise para recibir el resumen diario.</string>
+    <string name="settings_daily_summary_needs_permission">Permite las notificaciones de Kharcha Paani para recibir el resumen diario.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">Funciones de AI</string>
     <string name="settings_ai_chat_title">Asistente de chat con AI</string>
@@ -229,10 +228,6 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">Ayuda y preguntas frecuentes</string>
     <string name="settings_help_faq_subtitle">Preguntas frecuentes y ayuda</string>
-    <string name="settings_user_guide_title">Guía de uso</string>
-    <string name="settings_user_guide_subtitle">Guías paso a paso con capturas de pantalla</string>
-    <string name="settings_report_issue_title">Reportar un problema</string>
-    <string name="settings_report_issue_subtitle">Envía reportes de errores en GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
@@ -316,8 +311,8 @@
     <string name="webhooks_editor_name">Nombre</string>
     <string name="webhooks_editor_url">URL del endpoint HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d hora. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
-        <item quantity="other">PennyWise enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d horas. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
+        <item quantity="one">Kharcha Paani enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d hora. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
+        <item quantity="other">Kharcha Paani enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d horas. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">El envío automático está desactivado. La sincronización manual envía los datos financieros seleccionados fuera de este teléfono a esta URL. Usa solo una URL de confianza.</string>
     <string name="webhooks_editor_http_warning">HTTP envía los datos y las credenciales de los encabezados sin cifrar.</string>
@@ -387,9 +382,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">Lectura de SMS</string>
     <string name="faq_sms_not_detected_question">¿Por qué no se detectan los SMS de mi banco?</string>
-    <string name="faq_sms_not_detected_answer">Revisa si tu banco está en nuestra lista de bancos compatibles. Si no, repórtalo en GitHub. Asegúrate de haber dado el permiso de SMS y de que el formato del remitente coincida con los patrones habituales de SMS bancarios.</string>
     <string name="faq_unrecognized_sms_question">¿Qué pasa con los SMS no reconocidos?</string>
-    <string name="faq_unrecognized_sms_answer">Se guardan en \'Mensajes no reconocidos\', donde puedes revisarlos manualmente o reportarlos para ayudarnos a mejorar la lectura.</string>
     <string name="faq_duplicates_question">¿Por qué algunas transacciones aparecen duplicadas?</string>
     <string name="faq_duplicates_answer">Algunos bancos envían varios SMS por la misma transacción. La app intenta detectar duplicados, pero puedes eliminar manualmente los que se cuelen.</string>
     <!-- Privacy & Data -->
@@ -413,7 +406,4 @@
     <string name="faq_multiple_accounts_question">¿Cómo sigo varias cuentas del mismo banco?</string>
     <string name="faq_multiple_accounts_answer">La app detecta automáticamente las distintas cuentas según los últimos 4 dígitos que aparecen en el SMS.</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">¿Aún necesitas ayuda?</string>
-    <string name="faq_report_issue_title">Reportar un problema</string>
-    <string name="faq_report_issue_subtitle">Envía reportes de errores, solicitudes de bancos o mejoras en GitHub</string>
 </resources>

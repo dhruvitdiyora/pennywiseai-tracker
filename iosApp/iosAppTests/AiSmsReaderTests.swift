@@ -53,7 +53,7 @@ final class AiSmsReaderTests: XCTestCase {
             XCTAssertTrue(outcome.message.hasPrefix("Read by AI: ₹318"), outcome.message)
             _ = PennyWiseSharedFacade.companion.shared.deleteTransaction(transactionId: id)
         } else if outcome.message != "Already saved" { // a soft-deleted earlier run still dedupes
-            XCTAssertEqual(outcome.message, "PennyWise AI will read this message when you next open the app")
+            XCTAssertEqual(outcome.message, "Kharcha Paani AI will read this message when you next open the app")
             XCTAssertEqual(PendingAiSms.count, 1)
             let excluded = try PendingAiSms.fileURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
             XCTAssertEqual(excluded, true)

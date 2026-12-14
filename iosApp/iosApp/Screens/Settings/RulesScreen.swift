@@ -208,7 +208,7 @@ struct RulesScreen: View {
             exportedRules = try RuleFile(rules: viewModel.rules)
             exportingRules = true
         } catch {
-            fileMessage = String(localized: "Some rules cannot be exported by this version of PennyWise.")
+            fileMessage = String(localized: "Some rules cannot be exported by this version of Kharcha Paani.")
         }
     }
 
@@ -224,7 +224,7 @@ struct RulesScreen: View {
             let skipped = rules.count - added
             fileMessage = String(localized: "Added \(added) rules. Skipped \(skipped) with an existing name.")
         } catch {
-            fileMessage = String(localized: "Choose a PennyWise rules file with supported conditions and actions.")
+            fileMessage = String(localized: "Choose a Kharcha Paani rules file with supported conditions and actions.")
         }
     }
 

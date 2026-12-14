@@ -25,7 +25,7 @@ struct AboutScreen: View {
                         .frame(width: 80, height: 80)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
 
-                    Text("PennyWise")
+                    Text("Kharcha Paani")
                         .font(AppTypography.title)
 
                     Text("Version \(appVersion) (\(buildNumber))")

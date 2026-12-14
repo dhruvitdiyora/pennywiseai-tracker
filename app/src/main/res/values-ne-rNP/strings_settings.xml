@@ -103,9 +103,8 @@
     <string name="settings_import_data_subtitle">ब्याकअपबाट डेटा पुनर्स्थापना गर्नुहोस्</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">लेनदेन आयात गर्नुहोस् (CSV)</string>
-    <string name="settings_import_csv_subtitle">PennyWise CSV निर्यातबाट आयात गर्नुहोस्</string>
+    <string name="settings_import_csv_subtitle">Kharcha Paani CSV निर्यातबाट आयात गर्नुहोस्</string>
     <string name="settings_unrecognized_sms_title">नचिनिएका SMS</string>
-    <string name="settings_unrecognized_sms_subtitle">समर्थन नभएका बैंक सन्देशहरू हेर्नुहोस् र रिपोर्ट गर्नुहोस्</string>
     <string name="settings_delete_all_title">सबै लेनदेन मेटाउनुहोस्</string>
     <string name="settings_delete_all_subtitle">आफ्नो लेनदेन इतिहास खाली गर्नुहोस् — खाता र बजेट रहन्छन्</string>
     <!-- Data Management → SMS Scan Period -->
@@ -192,7 +191,7 @@
     <string name="settings_save_backup_choose">कसरी सुरक्षित गर्ने छान्नुहोस्:</string>
     <string name="settings_save_backup_to_files">फाइलमा सुरक्षित गर्नुहोस्</string>
     <string name="settings_save_backup_share">सेयर गर्नुहोस्</string>
-    <string name="settings_share_backup_subject">PennyWise ब्याकअप</string>
+    <string name="settings_share_backup_subject">Kharcha Paani ब्याकअप</string>
     <string name="settings_share_backup_chooser">ब्याकअप सेयर गर्नुहोस्</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">सूचनाहरू</string>
@@ -205,7 +204,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">दैनिक सारांश</string>
     <string name="settings_daily_summary_subtitle">राति 9 बजे आजको खर्चको सारांश</string>
-    <string name="settings_daily_summary_needs_permission">दैनिक सारांश पाउन PennyWise लाई सूचना अनुमति दिनुहोस्।</string>
+    <string name="settings_daily_summary_needs_permission">दैनिक सारांश पाउन Kharcha Paani लाई सूचना अनुमति दिनुहोस्।</string>
     <!-- AI Features -->
     <string name="settings_ai_section">AI सुविधाहरू</string>
     <string name="settings_ai_chat_title">एआई च्याट सहायक</string>
@@ -232,10 +231,6 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">मद्दत र FAQ</string>
     <string name="settings_help_faq_subtitle">सोधिने प्रश्नहरू र मद्दत</string>
-    <string name="settings_user_guide_title">प्रयोगकर्ता गाइड</string>
-    <string name="settings_user_guide_subtitle">स्क्रिनसटसहित चरणबद्ध गाइडहरू</string>
-    <string name="settings_report_issue_title">समस्या रिपोर्ट गर्नुहोस्</string>
-    <string name="settings_report_issue_subtitle">GitHub मा बग रिपोर्ट पठाउनुहोस्</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
@@ -322,8 +317,8 @@
     <string name="webhooks_editor_name">नाम</string>
     <string name="webhooks_editor_url">HTTPS इन्डपोइन्ट URL</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
-        <item quantity="other">PennyWise ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
+        <item quantity="one">Kharcha Paani ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
+        <item quantity="other">Kharcha Paani ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">स्वचालित डेलिभरी बन्द छ। म्यानुअल सिंकले छानिएको आर्थिक डेटा यो फोनबाहिर यो URL मा पठाउँछ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</string>
     <string name="webhooks_editor_http_warning">HTTP ले डेटा र हेडर क्रेडेन्सियल इन्क्रिप्सनबिना पठाउँछ।</string>
@@ -393,9 +388,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">SMS पार्सिङ</string>
     <string name="faq_sms_not_detected_question">मेरो बैंकका SMS किन पत्ता लागिरहेका छैनन्?</string>
-    <string name="faq_sms_not_detected_answer">तपाईंको बैंक हाम्रो सूचीमा समर्थित छ कि जाँच्नुहोस्। छैन भने GitHub मार्फत रिपोर्ट गर्नुहोस्। SMS अनुमति दिइएको छ र पठाउनेको ढाँचा सामान्य बैंक SMS सँग मिल्छ भन्ने पक्का गर्नुहोस्।</string>
     <string name="faq_unrecognized_sms_question">नचिनिएका SMS को के हुन्छ?</string>
-    <string name="faq_unrecognized_sms_answer">ती \'नचिनिएका सन्देशहरू\' मा सुरक्षित हुन्छन्, जहाँ तपाईं आफैं हेर्न वा पार्सिङ सुधार्न मद्दत गर्न हामीलाई रिपोर्ट गर्न सक्नुहुन्छ।</string>
     <string name="faq_duplicates_question">केही लेनदेन किन दोहोरिएका छन्?</string>
     <string name="faq_duplicates_answer">केही बैंकले एउटै लेनदेनको लागि धेरै SMS पठाउँछन्। एपले दोहोरिएका पत्ता लगाउन कोसिस गर्छ, तर छुटेका जति तपाईं आफैं मेटाउन सक्नुहुन्छ।</string>
     <!-- Privacy & Data -->
@@ -419,7 +412,4 @@
     <string name="faq_multiple_accounts_question">एउटै बैंकका धेरै खाता कसरी ट्र्याक गर्ने?</string>
     <string name="faq_multiple_accounts_answer">SMS मा देखिने अन्तिम 4 अंकको आधारमा एपले फरक खाताहरू आफैं पत्ता लगाउँछ।</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">अझै मद्दत चाहिन्छ?</string>
-    <string name="faq_report_issue_title">समस्या रिपोर्ट गर्नुहोस्</string>
-    <string name="faq_report_issue_subtitle">GitHub मा बग रिपोर्ट, बैंक अनुरोध वा सुविधा सुधार पठाउनुहोस्</string>
 </resources>

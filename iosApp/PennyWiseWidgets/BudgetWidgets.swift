@@ -127,7 +127,7 @@ private struct FinancialWidgetView: View {
                     } else if entry.isPlaceholder {
                         Text("Widget details")
                     } else {
-                        Text("Open PennyWise")
+                        Text("Open Kharcha Paani")
                         Text("Widget details may be hidden or need refreshing.")
                             .font(.caption2)
                     }

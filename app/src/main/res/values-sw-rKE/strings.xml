@@ -94,7 +94,7 @@
     <string name="manage_accounts_available">Inapatikana</string>
     <string name="manage_accounts_balance">Salio</string>
     <string name="manage_accounts_utilization_used">(%1$d%% imetumika)</string>
-    <string name="settings_ai_download_notification_description">Inapakua msaidizi wa gumzo wa AI wa PennyWise</string>
+    <string name="settings_ai_download_notification_description">Inapakua msaidizi wa gumzo wa AI wa Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">Modeli ya Gumzo ya AI</string>
     <string name="settings_categories_subtitle">Simamia kategoria za matumizi na mapato</string>
     <string name="settings_categories_title">Kategoria</string>
@@ -107,7 +107,6 @@
     <string name="settings_smart_rules_subtitle">Kupanga miamala kwenye kategoria kiotomatiki</string>
     <string name="settings_smart_rules_title">Kanuni Mahiri</string>
     <string name="settings_support_section">Msaada &amp; Jumuiya</string>
-    <string name="txn_detail_menu_report_issue">Ripoti tatizo</string>
     <string name="txn_detail_title">Maelezo ya Muamala</string>
     <string name="txn_list_search_placeholder">Tafuta miamala...</string>
     <string name="txn_totals_expense">Matumizi</string>

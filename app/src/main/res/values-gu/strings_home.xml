@@ -34,8 +34,6 @@
     <string name="home_menu_show_banner">બેનર છબી બતાવો</string>
     <string name="home_menu_settings">સેટિંગ્સ</string>
     <string name="home_menu_edit_home">હોમ સ્ક્રીન સંપાદિત કરો</string>
-    <string name="home_menu_discord">પ્રતિસાદ માટે Discord માં જોડાઓ</string>
-    <string name="home_menu_rate">Play Store પર રેટિંગ આપો</string>
     <string name="home_version">v%1$s</string>
     <string name="home_edit_title">હોમ સ્ક્રીન સંપાદિત કરો</string>
     <string name="home_edit_description">તમારી હોમ સ્ક્રીન પરના વિભાગોનો ક્રમ બદલો કે તેમને છુપાવો.</string>

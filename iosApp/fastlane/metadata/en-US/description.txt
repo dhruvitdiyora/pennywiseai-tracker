@@ -1,4 +1,4 @@
-PennyWise is an expense tracker that keeps your money data on your iPhone. No account, no cloud, no ads, no tracking.
+Kharcha Paani is an expense tracker that keeps your money data on your iPhone. No account, no cloud, no ads, no tracking.
 
 It answers the question most budget apps skip: how much can I spend today and still reach payday?
 
@@ -18,7 +18,7 @@ GETTING STARTED
 • Add expenses by hand, or import a statement to fill in your history
 • To add bank texts automatically, open Settings > Auto-add bank SMS and follow the steps. It takes about two minutes per bank, and the screen has a test button to check it works
 • Video walkthrough of the setup: youtube.com/shorts/-SfDE6eKOnc
-• iPhone apps cannot read texts on their own, so this one-time Shortcuts setup is what passes each bank text to PennyWise
+• iPhone apps cannot read texts on their own, so this one-time Shortcuts setup is what passes each bank text to Kharcha Paani
 
 SEE WHERE IT GOES
 • Spending Insights with charts you can tap to see the transactions behind them
@@ -40,9 +40,9 @@ PRIVATE BY DESIGN
 • Everything is stored and processed on your device
 • No sign-up
 • App lock with Face ID
-• Back up to a folder you choose, and restore a backup from PennyWise on Android
+• Back up to a folder you choose, and restore a backup from Kharcha Paani on Android
 • Multiple local profiles
 • English and Arabic
 
 FREE AND OPEN SOURCE
-PennyWise is free, with no ads and no in-app purchases. The source code is public under AGPL-3.0, so anyone can check what the app does.
+Kharcha Paani is free, with no ads and no in-app purchases. The source code is public under AGPL-3.0, so anyone can check what the app does.

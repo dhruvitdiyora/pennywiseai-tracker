@@ -269,7 +269,7 @@ class CollapsedBarScrimVisualTest {
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 HomeTopBar(
-                    title = "PennyWise",
+                    title = "Kharcha Paani",
                     scrollBehaviorSmall = small,
                     scrollBehaviorLarge = large,
                     hazeState = dev.chrisbanes.haze.HazeState(),

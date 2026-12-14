@@ -564,7 +564,7 @@ internal fun DataPage(
         val timestamp = java.time.LocalDateTime.now().format(
             java.time.format.DateTimeFormatter.ofPattern("yyyy_MM_dd_HHmmss")
         )
-        val fileName = "PennyWise_Backup_$timestamp.pennywisebackup"
+        val fileName = "Kharcha_Paani_Backup_$timestamp.pennywisebackup"
 
         // Upstream's form sheet on our chrome (#1592): the two ways out as full-width buttons,
         // Cancel under them.

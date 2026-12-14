@@ -621,12 +621,12 @@ final class ChatViewModel: ObservableObject {
             switch e {
             case .exceededContextWindowSize: return chatFull
             case .guardrailViolation, .refusal: return String(localized: "I can't help with that one.")
-            case .unsupportedLanguageOrLocale: return String(localized: "PennyWise AI doesn't support this language yet.")
+            case .unsupportedLanguageOrLocale: return String(localized: "Kharcha Paani AI doesn't support this language yet.")
             case .assetsUnavailable: return String(localized: "Apple Intelligence is still getting ready. Try again in a few minutes.")
             default: break
             }
         }
-        return String(localized: "PennyWise AI couldn't answer that. Try again.")
+        return String(localized: "Kharcha Paani AI couldn't answer that. Try again.")
     }
 
     #if DEBUG

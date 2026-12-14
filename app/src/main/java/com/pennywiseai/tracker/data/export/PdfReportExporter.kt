@@ -80,7 +80,7 @@ internal fun reportSlug(range: ReviewRange): String = when {
 }
 
 /** The file's name, as a recipient sees it: the period it covers and nothing else. */
-internal fun reportFileName(range: ReviewRange): String = "pennywise-report-${reportSlug(range)}.pdf"
+internal fun reportFileName(range: ReviewRange): String = "kharcha-paani-report-${reportSlug(range)}.pdf"
 
 /**
  * A category's change cell: "+₹1,200" / "−₹300", or a dash when it didn't move, so an
@@ -136,7 +136,7 @@ class PdfReportExporter @Inject constructor(
         reports.listFiles()?.filter { now - it.lastModified() > MAX_AGE_MS }?.forEach { it.deleteRecursively() }
 
         // A fresh folder for each export, so the file never replaces one just shared and
-        // its name stays clean: a second copy of October is still "pennywise-report-2026-10.pdf".
+        // its name stays clean: a second copy of October is still "kharcha-paani-report-2026-10.pdf".
         val folder = createTempDirectory(reports.toPath(), "").toFile()
         val file = File(folder, reportFileName(review.range))
         val document = PdfDocument()

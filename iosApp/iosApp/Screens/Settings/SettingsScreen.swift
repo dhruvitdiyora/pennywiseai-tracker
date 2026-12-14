@@ -94,7 +94,7 @@ struct SettingsScreen: View {
             // Only when the phone can run it but Apple Intelligence is off or not ready;
             // an ineligible phone never hears about it.
             if case .needsSetup(let explanation) = aiStatus {
-                Section("PennyWise AI") {
+                Section("Kharcha Paani AI") {
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
@@ -154,7 +154,7 @@ struct SettingsScreen: View {
                     )) {
                         VStack(alignment: .leading, spacing: AppSpacing.xs) {
                             Text("Budget Notifications")
-                            Text("Show a notification if a Shortcuts bank message reaches a budget threshold while PennyWise is closed.")
+                            Text("Show a notification if a Shortcuts bank message reaches a budget threshold while Kharcha Paani is closed.")
                                 .font(AppTypography.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -371,7 +371,7 @@ struct SettingsScreen: View {
                             Text("Unrecognized bank messages")
                                 .font(AppTypography.body)
                             Text(unrecognizedCount == 0
-                                ? "Bank texts PennyWise couldn't read"
+                                ? "Bank texts Kharcha Paani couldn't read"
                                 : "\(unrecognizedCount) waiting to be added")
                                 .font(AppTypography.caption)
                                 .foregroundStyle(.secondary)
@@ -580,7 +580,7 @@ struct SettingsScreen: View {
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                            Text("About PennyWise")
+                            Text("About Kharcha Paani")
                                 .font(AppTypography.body)
                             Text("Version, links, and credits")
                                 .font(AppTypography.caption)
@@ -781,7 +781,7 @@ private struct BankMessageAccountsScreen: View {
                     }
                 }
             } footer: {
-                Text("Turn an account off to skip new bank messages when PennyWise can identify it.")
+                Text("Turn an account off to skip new bank messages when Kharcha Paani can identify it.")
             }
         }
         .navigationTitle("Bank Message Accounts")

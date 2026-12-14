@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Сінхранізацыя з вэб-праграмай</string>
-    <string name="web_sync_entry_subtitle">Трымайце ваш сайт PennyWise у адпаведнасці з гэтым тэлефонам</string>
+    <string name="web_sync_entry_subtitle">Трымайце ваш сайт Kharcha Paani у адпаведнасці з гэтым тэлефонам</string>
     <string name="web_sync_back">Назад</string>
-    <string name="web_sync_intro">Звяжыце гэты тэлефон са сваім сайтам PennyWise, каб бачыць там свае фінансы. Змены ідуць у абодва бакі. Да звязвання нічога не адпраўляецца.</string>
+    <string name="web_sync_intro">Звяжыце гэты тэлефон са сваім сайтам Kharcha Paani, каб бачыць там свае фінансы. Змены ідуць у абодва бакі. Да звязвання нічога не адпраўляецца.</string>
     <string name="web_sync_privacy">Сінхранізуецца ўсё, уключаючы тэкст SMS, акрамя чата з ШІ і фота чэкаў. Той, хто кіруе сайтам, можа гэта прачытаць.</string>
     <string name="web_sync_pair_title">Звязаць гэты тэлефон</string>
     <string name="web_sync_pair_steps">На сайце адкрыйце Settings → Phones → Pair a phone, потым увядзіце паказаныя адрас і код.</string>

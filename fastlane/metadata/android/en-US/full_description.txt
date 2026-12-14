@@ -1,6 +1,6 @@
-Your bank already texts you every transaction. PennyWise reads those SMS on your phone and turns them into an automatic expense tracker — no manual entry, no sign-up, nothing uploaded.
+Your bank already texts you every transaction. Kharcha Paani reads those SMS on your phone and turns them into an automatic expense tracker — no manual entry, no sign-up, nothing uploaded.
 
-★ Why PennyWise asks for SMS permission
+★ Why Kharcha Paani asks for SMS permission
 Reading bank SMS is how the app works — it is the entire product. Everything happens on your device: no server ever receives a message, there is no account to create, and the complete source code is public (AGPL-3.0) so anyone can verify exactly what it does. Would rather not grant it? You can still add transactions by hand or import a PDF statement.
 
 ★ Automatic expense tracking
@@ -25,6 +25,6 @@ Ask "what did I spend on food last month?" and get a real answer. The AI model (
 • Open source (AGPL-3.0) — read the code yourself
 
 ★ Free, with every feature included
-PennyWise is free to use. Unlimited custom rules, PDF statement imports, CSV export, duplicate-account merge and scheduled daily backups are all included, with nothing to buy.
+Kharcha Paani is free to use. Unlimited custom rules, PDF statement imports, CSV export, duplicate-account merge and scheduled daily backups are all included, with nothing to buy.
 
 A money manager, budget planner and spending tracker in one — for people who hate typing in expenses.

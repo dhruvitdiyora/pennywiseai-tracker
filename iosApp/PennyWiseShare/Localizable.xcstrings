@@ -21,32 +21,32 @@
         }
       }
     },
-    "Open PennyWise to review an item and make room in the inbox.": {
+    "Open Kharcha Paani to review an item and make room in the inbox.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح PennyWise لمراجعة أحد العناصر وإفساح مكان في صندوق الوارد."
+            "value": "افتح Kharcha Paani لمراجعة أحد العناصر وإفساح مكان في صندوق الوارد."
           }
         }
       }
     },
-    "PennyWise": {
+    "Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "PennyWise"
+            "value": "Kharcha Paani"
           }
         }
       }
     },
-    "Review in PennyWise": {
+    "Review in Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مراجعة في PennyWise"
+            "value": "مراجعة في Kharcha Paani"
           }
         }
       }
@@ -71,22 +71,22 @@
         }
       }
     },
-    "The PennyWise inbox is unavailable on this device.": {
+    "The Kharcha Paani inbox is unavailable on this device.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صندوق وارد PennyWise غير متاح على هذا الجهاز."
+            "value": "صندوق وارد Kharcha Paani غير متاح على هذا الجهاز."
           }
         }
       }
     },
-    "The item stays on this device. Open PennyWise to review it.": {
+    "The item stays on this device. Open Kharcha Paani to review it.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يبقى العنصر على هذا الجهاز. افتح PennyWise لمراجعته."
+            "value": "يبقى العنصر على هذا الجهاز. افتح Kharcha Paani لمراجعته."
           }
         }
       }

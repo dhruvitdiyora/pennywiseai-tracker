@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="applock_prompt_title">PennyWise ஐத் திற</string>
+    <string name="applock_prompt_title">Kharcha Paani ஐத் திற</string>
     <string name="applock_prompt_subtitle">உங்கள் செலவுத் தரவை அணுக அங்கீகரிக்கவும்</string>
     <string name="applock_prompt_description">உங்கள் பயோமெட்ரிக் அல்லது சாதன PIN ஐப் பயன்படுத்தவும்</string>
     <string name="applock_icon_cd">ஆப்ஸ் பூட்டப்பட்டுள்ளது</string>
-    <string name="applock_title">PennyWise பூட்டப்பட்டுள்ளது</string>
+    <string name="applock_title">Kharcha Paani பூட்டப்பட்டுள்ளது</string>
     <string name="applock_subtitle">உங்கள் செலவுத் தரவை அணுக அங்கீகரிக்கவும்</string>
     <string name="applock_unlock">திற</string>
     <string name="applock_biometric_unavailable">பயோமெட்ரிக் அங்கீகாரம் கிடைக்கவில்லை</string>
@@ -22,11 +22,11 @@
     <string name="biometric_error_unsupported">இந்தச் சாதனத்தில் பயோமெட்ரிக் அங்கீகாரம் ஆதரிக்கப்படவில்லை</string>
     <string name="biometric_error_unknown">தெரியாத பயோமெட்ரிக் நிலை</string>
     <string name="permission_title">தானியங்கு பரிவர்த்தனைக் கண்டறிதலை இயக்கு</string>
-    <string name="permission_description">PennyWise SMS செய்திகளிலிருந்து உங்கள் வங்கிப் பரிவர்த்தனைகளைத் தானாகக் கண்டறிந்து வகைப்படுத்தும், உங்கள் நேரத்தையும் முயற்சியையும் சேமிக்கும்.</string>
+    <string name="permission_description">Kharcha Paani SMS செய்திகளிலிருந்து உங்கள் வங்கிப் பரிவர்த்தனைகளைத் தானாகக் கண்டறிந்து வகைப்படுத்தும், உங்கள் நேரத்தையும் முயற்சியையும் சேமிக்கும்.</string>
     <string name="permission_privacy_title">உங்கள் தனியுரிமை முக்கியம்</string>
     <string name="permission_privacy_points">• பரிவர்த்தனைச் செய்திகள் மட்டுமே செயலாக்கப்படும்\n• அனைத்துத் தரவும் உங்கள் சாதனத்திலேயே இருக்கும்\n• தனிப்பட்ட செய்திகள் எதுவும் படிக்கப்படாது\n• அமைப்புகளில் எப்போது வேண்டுமானாலும் அணுகலைத் திரும்பப் பெறலாம்</string>
     <string name="permission_notification_title">வங்கி அறிவிப்பு அணுகலை இயக்கு</string>
-    <string name="permission_notification_description">ஆதரிக்கப்படும் வங்கி ஆப்ஸின் பரிவர்த்தனை அறிவிப்புகளைப் படிக்க PennyWise ஐ அனுமதிக்கவும். SMS தாமதமாகும்போது அல்லது கிடைக்காதபோது கொள்முதல்களைப் பதிவுசெய்ய இது உதவும்.</string>
+    <string name="permission_notification_description">ஆதரிக்கப்படும் வங்கி ஆப்ஸின் பரிவர்த்தனை அறிவிப்புகளைப் படிக்க Kharcha Paani ஐ அனுமதிக்கவும். SMS தாமதமாகும்போது அல்லது கிடைக்காதபோது கொள்முதல்களைப் பதிவுசெய்ய இது உதவும்.</string>
     <string name="permission_notification_enabled">அறிவிப்பு அணுகல் இயக்கப்பட்டது</string>
     <string name="permission_notification_open_settings">அறிவிப்பு அணுகல் அமைப்புகளைத் திற</string>
     <string name="permission_rationale">SMS அணுகல் இல்லாமல், அனைத்துப் பரிவர்த்தனைகளையும் கைமுறையாகச் சேர்க்க வேண்டும். நாங்கள் வங்கிப் பரிவர்த்தனைச் செய்திகளை மட்டுமே படிக்கிறோம், தனிப்பட்ட உரையாடல்களை அல்ல.</string>
@@ -34,15 +34,9 @@
     <string name="unrecognized_title">அடையாளம் காணப்படாத SMS</string>
     <string name="unrecognized_back">பின்செல்</string>
     <string name="unrecognized_header_title">அடையாளம் காணப்படாத வங்கிச் செய்திகள்</string>
-    <string name="unrecognized_header_body">சாத்தியமான வங்கிகளிடமிருந்து வந்த இந்தச் செய்திகளைத் தானாகப் பகுப்பாய்வு செய்ய முடியவில்லை. அவற்றைப் புகாரளித்து PennyWise ஐ மேம்படுத்த உதவுங்கள், இதனால் மேலும் வங்கிகளுக்கு ஆதரவைச் சேர்க்கலாம்.</string>
-    <string name="unrecognized_show_reported">புகாரளித்தவற்றைக் காட்டு</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d புதியவை</item>
         <item quantity="other">%1$d புதியவை</item>
-    </plurals>
-    <plurals name="unrecognized_reported_count">
-        <item quantity="one">%1$d புகாரளிக்கப்பட்டவை</item>
-        <item quantity="other">%1$d புகாரளிக்கப்பட்டவை</item>
     </plurals>
     <string name="unrecognized_empty_title">அனைத்துச் செய்திகளும் அடையாளம் காணப்பட்டன</string>
     <string name="unrecognized_empty_body">அடையாளம் காணப்படாத வங்கிச் செய்திகள் இல்லை</string>
@@ -50,8 +44,6 @@
     <string name="unrecognized_delete_body">அடையாளம் காணப்படாத இந்தச் செய்தியை நிச்சயமாக நீக்க வேண்டுமா? இதைச் செயல்தவிர்க்க முடியாது.</string>
     <string name="unrecognized_delete">நீக்கு</string>
     <string name="unrecognized_cancel">ரத்துசெய்</string>
-    <string name="unrecognized_reported_badge">புகாரளிக்கப்பட்டது</string>
-    <string name="unrecognized_report">புகாரளி</string>
     <string name="import_statement_title">அறிக்கையை இறக்குமதி செய்</string>
     <string name="import_statement_back">பின்செல்</string>
     <string name="import_statement_description">Google Pay, PhonePe, Paytm, slice அல்லது ICICI Bank இன் PDF அறிக்கையை, அல்லது எந்த வங்கியின் Excel (.xlsx) அல்லது CSV அறிக்கையையும் இறக்குமதி செய்யவும். எதையும் சேர்க்கும் முன் புதியவை என்ன எனப் பார்ப்பீர்கள்.</string>
@@ -79,7 +71,7 @@
     <string name="import_statement_select_spreadsheet">Excel அல்லது CSV அறிக்கையைத் தேர்ந்தெடு</string>
     <string name="import_statement_xls_hint">பழைய .xls கோப்பா? முதலில் அதை .xlsx அல்லது .csv ஆகச் சேமிக்கவும்.</string>
     <string name="import_statement_map_title">நெடுவரிசைகளை இணை</string>
-    <string name="import_statement_map_body">எந்த நெடுவரிசை எது என PennyWise க்குச் சொல்லுங்கள். அதே நெடுவரிசைகள் கொண்ட அடுத்த அறிக்கைக்கு இதை நினைவில் கொள்ளும்.</string>
+    <string name="import_statement_map_body">எந்த நெடுவரிசை எது என Kharcha Paani க்குச் சொல்லுங்கள். அதே நெடுவரிசைகள் கொண்ட அடுத்த அறிக்கைக்கு இதை நினைவில் கொள்ளும்.</string>
     <string name="import_statement_header_row">தலைப்பு வரிசை: %1$d</string>
     <string name="import_statement_header_row_up">முந்தைய வரிசை</string>
     <string name="import_statement_header_row_down">அடுத்த வரிசை</string>
@@ -108,11 +100,11 @@
     <string name="import_statement_cancel">ரத்துசெய்</string>
     <string name="import_statement_preview_title">இறக்குமதிக்கு முன் மதிப்பாய்வு செய்யவும்</string>
     <string name="import_statement_preview_new">புதியது</string>
-    <string name="import_statement_preview_matched">ஏற்கனவே PennyWise இல் உள்ளது</string>
+    <string name="import_statement_preview_matched">ஏற்கனவே Kharcha Paani இல் உள்ளது</string>
     <string name="import_statement_preview_account">கணக்கு: %1$s</string>
     <string name="import_statement_preview_new_rows">புதிய பரிவர்த்தனைகள்</string>
     <string name="import_statement_preview_new_rows_hint">சேர்க்க வேண்டாதவற்றின் தேர்வை நீக்கவும்.</string>
-    <string name="import_statement_preview_all_matched">இந்த அறிக்கையின் ஒவ்வொரு வரிசையும் ஏற்கனவே PennyWise இல் உள்ளது.</string>
+    <string name="import_statement_preview_all_matched">இந்த அறிக்கையின் ஒவ்வொரு வரிசையும் ஏற்கனவே Kharcha Paani இல் உள்ளது.</string>
     <plurals name="import_statement_confirm">
         <item quantity="one">%1$d பரிவர்த்தனையை இறக்குமதி செய்</item>
         <item quantity="other">%1$d பரிவர்த்தனைகளை இறக்குமதி செய்</item>
@@ -122,17 +114,17 @@
     <string name="import_statement_balance_title">இறுதி இருப்புச் சரிபார்ப்பு</string>
     <string name="import_statement_balance_subtitle">%2$s அன்று %1$s</string>
     <string name="import_statement_balance_statement">அறிக்கை கூறுவது</string>
-    <string name="import_statement_balance_app">PennyWise கூறுவது</string>
+    <string name="import_statement_balance_app">Kharcha Paani கூறுவது</string>
     <string name="import_statement_balance_difference">வேறுபாடு</string>
     <string name="import_statement_balance_unknown">—</string>
-    <string name="import_statement_balance_unknown_note">%1$s அன்றோ அதற்கு முன்போ இந்தக் கணக்கிற்கு PennyWise இல் இருப்பு இல்லை, எனவே ஒப்பிட இன்னும் எதுவும் இல்லை.</string>
+    <string name="import_statement_balance_unknown_note">%1$s அன்றோ அதற்கு முன்போ இந்தக் கணக்கிற்கு Kharcha Paani இல் இருப்பு இல்லை, எனவே ஒப்பிட இன்னும் எதுவும் இல்லை.</string>
     <string name="import_statement_balance_match">இருப்புகள் பொருந்துகின்றன.</string>
     <string name="import_statement_balance_set">இருப்பை %1$s ஆக அமை</string>
-    <string name="import_statement_balance_set_note">அறிக்கை இருப்பும், அறிக்கை முடிந்த பின் PennyWise பதிவுசெய்தவையும்.</string>
+    <string name="import_statement_balance_set_note">அறிக்கை இருப்பும், அறிக்கை முடிந்த பின் Kharcha Paani பதிவுசெய்தவையும்.</string>
     <string name="import_statement_balance_applied">இருப்பு %1$s ஆகப் புதுப்பிக்கப்பட்டது.</string>
-    <string name="import_statement_balance_newer">இந்த அறிக்கைக்குப் பின் உங்கள் வங்கி புதிய இருப்பைத் தெரிவித்துள்ளது, எனவே PennyWise அதை வைத்திருக்கும்.</string>
-    <string name="onboarding_logo_cd">PennyWise</string>
-    <string name="onboarding_welcome_title">PennyWise க்கு வரவேற்கிறோம்</string>
+    <string name="import_statement_balance_newer">இந்த அறிக்கைக்குப் பின் உங்கள் வங்கி புதிய இருப்பைத் தெரிவித்துள்ளது, எனவே Kharcha Paani அதை வைத்திருக்கும்.</string>
+    <string name="onboarding_logo_cd">Kharcha Paani</string>
+    <string name="onboarding_welcome_title">Kharcha Paani க்கு வரவேற்கிறோம்</string>
     <string name="onboarding_welcome_body">SMS செய்திகளிலிருந்து பரிவர்த்தனைகளைத் தானாகக் கண்டறியும் உங்கள் AI செலவு டிராக்கர்.</string>
     <string name="onboarding_setup_heading">நீங்கள் அமைப்பவை:</string>
     <string name="onboarding_setup_steps">1. உங்கள் சுயவிவரம்\n2. தானியங்கு கண்டறிதலுக்கான SMS அனுமதிகள்\n3. ஆரம்பப் பரிவர்த்தனை ஸ்கேன்\n4. உங்கள் முதன்மை வங்கிக் கணக்கு</string>
@@ -147,7 +139,7 @@
     <string name="onboarding_background_color_title">பின்னணி நிறத்தைத் தேர்ந்தெடு</string>
     <string name="onboarding_selected_cd">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="onboarding_permission_title">தானியங்கு கண்டறிதலை இயக்கு</string>
-    <string name="onboarding_permission_body">PennyWise SMS செய்திகளிலிருந்து உங்கள் வங்கிப் பரிவர்த்தனைகளைத் தானாகக் கண்டறிந்து வகைப்படுத்தும்.</string>
+    <string name="onboarding_permission_body">Kharcha Paani SMS செய்திகளிலிருந்து உங்கள் வங்கிப் பரிவர்த்தனைகளைத் தானாகக் கண்டறிந்து வகைப்படுத்தும்.</string>
     <string name="onboarding_permission_granted">அனுமதிகள் வழங்கப்பட்டன! தொடர என்பதைத் தட்டவும்.</string>
     <string name="onboarding_enable_permissions">அனுமதிகளை இயக்கு</string>
     <string name="onboarding_scan_in_progress">உங்கள் செய்திகள் ஸ்கேன் செய்யப்படுகின்றன...</string>
@@ -180,7 +172,7 @@
     <string name="onboarding_continue">தொடர்</string>
     <string name="onboarding_start_scanning">ஸ்கேனிங்கைத் தொடங்கு</string>
     <string name="onboarding_finish">முடி</string>
-    <string name="chat_title">PennyWise AI</string>
+    <string name="chat_title">Kharcha Paani AI</string>
     <string name="chat_downloading_model">மாடல் பதிவிறக்கப்படுகிறது...</string>
     <string name="chat_model_required_title">AI மாடல் தேவை</string>
     <string name="chat_model_required_body">அரட்டையைத் தொடங்க AI மாடலைப் பதிவிறக்கவும்</string>
@@ -246,7 +238,7 @@
     <string name="chat_error_download_failed">பதிவிறக்கம் தோல்வியடைந்தது. மீண்டும் முயலவும்.</string>
     <string name="chat_error_download_roaming">ரோமிங்கில் பதிவிறக்கம் செய்யப்படாது. Wi-Fi உடன் இணைக்கவும் அல்லது ரோமிங்கை முடக்கவும், பின்னர் மீண்டும் முயலவும்.</string>
     <string name="chat_download_notification_title">AI அரட்டை மாடல்</string>
-    <string name="chat_download_notification_description">PennyWise க்கான AI அரட்டை உதவியாளர் பதிவிறக்கப்படுகிறது</string>
+    <string name="chat_download_notification_description">Kharcha Paani க்கான AI அரட்டை உதவியாளர் பதிவிறக்கப்படுகிறது</string>
     <string name="rules_title">ஸ்மார்ட் விதிகள்</string>
     <string name="rules_navigate_back">பின்செல்</string>
     <string name="rules_more_options">மேலும் விருப்பங்கள்</string>

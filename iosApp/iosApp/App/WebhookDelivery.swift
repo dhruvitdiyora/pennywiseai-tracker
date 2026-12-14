@@ -21,9 +21,9 @@ enum WebhookDeliveryFailure: LocalizedError {
         switch self {
         case .unavailable: String(localized: "Open and unlock this profile before sending.")
         case .invalidConfiguration: String(localized: "Check the URL, date range, and headers.")
-        case .couldNotSave: String(localized: "PennyWise couldn’t save the webhook settings.")
-        case .credentials: String(localized: "PennyWise couldn’t access the saved headers.")
-        case .requestFailed: String(localized: "PennyWise couldn’t reach the receiver.")
+        case .couldNotSave: String(localized: "Kharcha Paani couldn’t save the webhook settings.")
+        case .credentials: String(localized: "Kharcha Paani couldn’t access the saved headers.")
+        case .requestFailed: String(localized: "Kharcha Paani couldn’t reach the receiver.")
         case let .http(code): String(localized: "The receiver returned HTTP \(code).")
         }
     }
@@ -376,7 +376,7 @@ final class WebhookDelivery: ObservableObject {
         } catch {
             guard canSend, !Task.isCancelled else { return }
             var next = state
-            let fallback = String(localized: "PennyWise couldn’t prepare the data for delivery.")
+            let fallback = String(localized: "Kharcha Paani couldn’t prepare the data for delivery.")
             let message = (error as? WebhookDeliveryFailure)?.errorDescription ??
                 ((error as? WebhookPayloadFailure) == .overLimit ? String(localized: "A webhook record exceeds the receiver’s size limit.") : fallback)
             let status: Int?

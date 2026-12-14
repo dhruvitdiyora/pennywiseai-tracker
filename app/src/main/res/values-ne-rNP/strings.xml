@@ -94,7 +94,7 @@
     <string name="manage_accounts_available">उपलब्ध</string>
     <string name="manage_accounts_balance">बालान्स</string>
     <string name="manage_accounts_utilization_used">(%1$d%% प्रयोग भएको)</string>
-    <string name="settings_ai_download_notification_description">PennyWise को लागि AI च्याट सहायक डाउनलोड हुँदैछ</string>
+    <string name="settings_ai_download_notification_description">Kharcha Paani को लागि AI च्याट सहायक डाउनलोड हुँदैछ</string>
     <string name="settings_ai_download_notification_title">AI च्याट मोडेल</string>
     <string name="settings_categories_subtitle">खर्च र आम्दानीका वर्गहरू व्यवस्थापन गर्नुहोस्</string>
     <string name="settings_categories_title">वर्गहरू</string>
@@ -107,7 +107,6 @@
     <string name="settings_smart_rules_subtitle">स्वचालित लेनदेन वर्गीकरण</string>
     <string name="settings_smart_rules_title">स्मार्ट नियमहरू</string>
     <string name="settings_support_section">सहयोग र समुदाय</string>
-    <string name="txn_detail_menu_report_issue">समस्या रिपोर्ट गर्नुहोस्</string>
     <string name="txn_detail_title">लेनदेन विवरण</string>
     <string name="txn_list_search_placeholder">लेनदेन खोज्नुहोस्...</string>
     <string name="txn_totals_expense">खर्च</string>

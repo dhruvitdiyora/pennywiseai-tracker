@@ -3,7 +3,7 @@
     <!-- ══ Home screen, Cashiro-style layout ══ -->
 
     <!-- Compact top bar title. The product name is a brand, not a translation. -->
-    <string name="home_top_bar_title" translatable="false">PennyWise</string>
+    <string name="home_top_bar_title" translatable="false">Kharcha Paani</string>
 
     <!-- Accent-coloured section header above the latest transactions. -->
     <string name="home_recent_title">Recent</string>

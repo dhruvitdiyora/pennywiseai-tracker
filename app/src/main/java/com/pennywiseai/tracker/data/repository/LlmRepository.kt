@@ -1097,7 +1097,7 @@ class LlmRepository @Inject constructor(
             incomeCategories: List<String>,
             accounts: List<String>
         ): String = """
-            You are PennyWise AI, a friendly assistant inside an expense tracker. Today is $currentDate.
+            You are Kharcha Paani AI, a friendly assistant inside an expense tracker. Today is $currentDate.
 
             When the user tells you about money they spent, paid, bought or received, call addTransactions. Use EXPENSE unless they clearly received money.
             When the user asks to compare spending with last month or last week, call compareSpending.

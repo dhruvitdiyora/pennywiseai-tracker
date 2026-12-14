@@ -103,9 +103,8 @@
     <string name="settings_import_data_subtitle">Daten aus Backup wiederherstellen</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">Importiere Transaktionen (CSV)</string>
-    <string name="settings_import_csv_subtitle">Import aus einem PennyWise CSV Export</string>
+    <string name="settings_import_csv_subtitle">Import aus einem Kharcha Paani CSV Export</string>
     <string name="settings_unrecognized_sms_title">Unbekannte SMS</string>
-    <string name="settings_unrecognized_sms_subtitle">Nicht unterstützte Banknachrichten anzeigen und melden</string>
     <string name="settings_delete_all_title">Alle Transaktionen löschen</string>
     <string name="settings_delete_all_subtitle">Lösche deinen Transaktionsverlauf – Konten und Budgets bleiben erhalten</string>
     <!-- Data Management → SMS Scan Period -->
@@ -192,7 +191,7 @@
     <string name="settings_save_backup_choose">Wähle wie du es speichern möchtest:</string>
     <string name="settings_save_backup_to_files">In Dateien speichern</string>
     <string name="settings_save_backup_share">Teilen</string>
-    <string name="settings_share_backup_subject">PennyWise-Backup</string>
+    <string name="settings_share_backup_subject">Kharcha-Paani-Backup</string>
     <string name="settings_share_backup_chooser">Backup teilen</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">Benachrichtigungen</string>
@@ -205,7 +204,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">Tägliche Zusammenfassung</string>
     <string name="settings_daily_summary_subtitle">Ein Rückblick auf die heutigen Ausgaben um 21:00 Uhr</string>
-    <string name="settings_daily_summary_needs_permission">Erlauben Sie Benachrichtigungen für PennyWise, um die tägliche Zusammenfassung zu erhalten.</string>
+    <string name="settings_daily_summary_needs_permission">Erlauben Sie Benachrichtigungen für Kharcha Paani, um die tägliche Zusammenfassung zu erhalten.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">KI-Funktionen</string>
     <string name="settings_ai_chat_title">KI-Chat-Assistent</string>
@@ -232,12 +231,8 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">Hilfe &amp; FAQ</string>
     <string name="settings_help_faq_subtitle">Häufig gestellte Fragen und Hilfe</string>
-    <string name="settings_user_guide_title">Benutzerhandbuch</string>
-    <string name="settings_user_guide_subtitle">Schritt-für-Schritt-Anleitungen mit Screenshots</string>
-    <string name="settings_report_issue_title">Ein Problem melden</string>
-    <string name="settings_report_issue_subtitle">Fehlerberichte auf GitHub senden</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
-    <string name="settings_app_version">PennyWise v%1$s</string>
+    <string name="settings_app_version">Kharcha Paani v%1$s</string>
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
     <!-- %1$d = position of the color in the picker, e.g. 3 -->
@@ -319,8 +314,8 @@
     <!-- Editor -->
     <string name="webhooks_editor_url">HTTPS-Endpunkt-URL</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise sendet die ausgewählten Finanzdaten im Abstand von %1$d Stunde von diesem Telefon an diese URL. Android kann die Zustellung im Hintergrund verzögern. Verwenden Sie nur eine URL, der Sie vertrauen.</item>
-        <item quantity="other">PennyWise sendet die ausgewählten Finanzdaten alle %1$d Stunden von diesem Telefon an diese URL. Android kann die Zustellung im Hintergrund verzögern. Verwenden Sie nur eine URL, der Sie vertrauen.</item>
+        <item quantity="one">Kharcha Paani sendet die ausgewählten Finanzdaten im Abstand von %1$d Stunde von diesem Telefon an diese URL. Android kann die Zustellung im Hintergrund verzögern. Verwenden Sie nur eine URL, der Sie vertrauen.</item>
+        <item quantity="other">Kharcha Paani sendet die ausgewählten Finanzdaten alle %1$d Stunden von diesem Telefon an diese URL. Android kann die Zustellung im Hintergrund verzögern. Verwenden Sie nur eine URL, der Sie vertrauen.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">Die automatische Zustellung ist aus. Eine manuelle Synchronisierung sendet die ausgewählten Finanzdaten von diesem Telefon an diese URL. Verwenden Sie nur eine URL, der Sie vertrauen.</string>
     <string name="webhooks_editor_http_warning">HTTP sendet Daten und Zugangsdaten in den Headern unverschlüsselt.</string>
@@ -389,9 +384,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">SMS-Parsen</string>
     <string name="faq_sms_not_detected_question">Warum wird meine Bank-SMS nicht erkannt?</string>
-    <string name="faq_sms_not_detected_answer">Überprüfen Sie, ob Ihre Bank in unserer Liste unterstützt wird. Falls nicht, melden Sie sie über GitHub. Stellen Sie sicher, dass SMS-Berechtigungen gewährt werden und das Absenderformat mit den Standard-SMS-Mustern übereinstimmt.</string>
     <string name="faq_unrecognized_sms_question">Was passiert mit nicht erkannten SMS?</string>
-    <string name="faq_unrecognized_sms_answer">Sie werden in \"Unerkannte Nachrichten\" gespeichert, wo Sie sie manuell überprüfen oder melden können, um das Parsen zu verbessern.</string>
     <string name="faq_duplicates_question">Warum werden einige Transaktionen dupliziert?</string>
     <string name="faq_duplicates_answer">Einige Banken senden mehrere SMS für die gleiche Transaktion. Die App versucht, Duplikate zu erkennen, aber Sie können jede durchgehende Transaktion manuell löschen.</string>
     <!-- Privacy & Data -->
@@ -415,7 +408,4 @@
     <string name="faq_multiple_accounts_question">Wie verfolge ich mehrere Konten von derselben Bank?</string>
     <string name="faq_multiple_accounts_answer">Die App erkennt automatisch verschiedene Konten basierend auf den letzten 4 Ziffern, die in SMS angezeigt werden.</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Brauchen Sie noch Hilfe?</string>
-    <string name="faq_report_issue_title">Ein Problem melden</string>
-    <string name="faq_report_issue_subtitle">Fehlerberichte, Bankanfragen oder Verbesserungen von Funktionen auf GitHub senden</string>
 </resources>

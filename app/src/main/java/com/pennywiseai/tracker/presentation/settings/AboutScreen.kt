@@ -173,6 +173,7 @@ internal fun AboutScreenContent(
             GlassCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     listOf(
+                        R.string.about_credits_pennywise,
                         R.string.about_credits_cashiro,
                         R.string.about_credits_fluent_emoji,
                         R.string.about_credits_iconsax,
@@ -257,7 +258,7 @@ private fun AboutHeader(versionName: String) {
         // PennyWise's own launcher mark on a tonal disc. The name below
         // already labels it, so the image itself is decorative. The adaptive
         // foreground keeps its art inside the middle two-thirds of its canvas, so
-        // it is drawn zoomed, as the launcher does, or the owl sat tiny in the disc.
+        // it is drawn zoomed, as the launcher does, or the mark sat tiny in the disc.
         // A quiet surface tone: primaryContainer glared on light-container themes.
         Box(
             modifier = Modifier

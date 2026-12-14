@@ -2,7 +2,6 @@ name: Bank Support Request
 description: Request support for a new bank or report issues with existing bank parsing
 title: '[BANK] '
 labels: [bank-support]
-assignees: [sarim2000]
 body:
   - type: markdown
     attributes:

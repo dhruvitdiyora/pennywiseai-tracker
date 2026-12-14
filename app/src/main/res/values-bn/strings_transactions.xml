@@ -19,7 +19,7 @@
     <string name="txn_export_action_cancel">বাতিল করুন</string>
     <string name="txn_export_action_export">এক্সপোর্ট করুন</string>
     <string name="txn_export_action_done">সম্পন্ন</string>
-    <string name="txn_export_share_subject">PennyWise লেনদেন এক্সপোর্ট</string>
+    <string name="txn_export_share_subject">Kharcha Paani লেনদেন এক্সপোর্ট</string>
     <string name="txn_export_share_chooser_title">CSV শেয়ার করুন</string>
     <string name="txn_export_action_share">শেয়ার করুন</string>
     <string name="txn_export_action_close">বন্ধ করুন</string>
@@ -62,7 +62,6 @@
     <string name="txn_detail_more_actions">আরও কাজ</string>
     <string name="txn_detail_menu_add_to_group">গ্রুপে যোগ করুন</string>
     <string name="txn_detail_menu_duplicate">অনুলিপি করুন</string>
-    <string name="txn_detail_menu_report_issue">সমস্যা রিপোর্ট করুন</string>
     <string name="txn_detail_delete_title">লেনদেন মুছুন</string>
     <string name="txn_detail_delete_message">আপনি কি নিশ্চিত যে এই লেনদেনটি মুছতে চান? এটি ফেরানো যাবে না।</string>
     <string name="txn_detail_unmark_loan_title">ঋণ চিহ্ন সরাবেন?</string>
@@ -368,13 +367,13 @@
     <string name="share_sheet_show">দেখান</string>
     <string name="share_sheet_transactions">লেনদেন</string>
     <string name="share_sheet_subscriptions">সাবস্ক্রিপশন</string>
-    <string name="share_sheet_no_subscriptions">এখনও কোনো সাবস্ক্রিপশন শনাক্ত হয়নি — PennyWise এগুলো আপনার SMS এর পুনরাবৃত্ত পেমেন্ট থেকে খুঁজে নেয়।</string>
+    <string name="share_sheet_no_subscriptions">এখনও কোনো সাবস্ক্রিপশন শনাক্ত হয়নি — Kharcha Paani এগুলো আপনার SMS এর পুনরাবৃত্ত পেমেন্ট থেকে খুঁজে নেয়।</string>
     <string name="share_sheet_period">সময়কাল</string>
     <string name="share_sheet_this_month">এই মাস</string>
     <string name="share_sheet_last_month">গত মাস</string>
     <string name="share_sheet_all_time">সব সময়</string>
     <string name="share_banner_title">%1$s, সংক্ষেপে</string>
-    <string name="share_banner_subtitle">PennyWise আপনার জন্য কী ট্র্যাক করেছে দেখুন</string>
+    <string name="share_banner_subtitle">Kharcha Paani আপনার জন্য কী ট্র্যাক করেছে দেখুন</string>
     <string name="share_banner_dismiss">বাতিল করুন</string>
     <string name="quick_category_title">বিভাগ বদলান</string>
     <string name="date_range_title">তারিখের পরিসর বেছে নিন</string>

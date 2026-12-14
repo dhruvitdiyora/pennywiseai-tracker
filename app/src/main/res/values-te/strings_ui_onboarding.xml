@@ -13,5 +13,5 @@
     <string name="first_run_permission_receive_title">SMS స్వీకరించండి</string>
     <string name="first_run_permission_receive_body">కొత్త బ్యాంక్ సందేశాలు వచ్చిన వెంటనే గమనిస్తుంది.</string>
     <string name="first_run_permission_notifications_title">నోటిఫికేషన్‌లు</string>
-    <string name="first_run_permission_notifications_body">లావాదేవీ నమోదైనప్పుడు PennyWise మీకు తెలియజేస్తుంది.</string>
+    <string name="first_run_permission_notifications_body">లావాదేవీ నమోదైనప్పుడు Kharcha Paani మీకు తెలియజేస్తుంది.</string>
 </resources>

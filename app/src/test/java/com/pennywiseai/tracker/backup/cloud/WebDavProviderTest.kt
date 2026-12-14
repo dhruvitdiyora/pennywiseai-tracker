@@ -41,15 +41,15 @@ class WebDavProviderTest {
 
     private val multistatus = """<?xml version="1.0" encoding="utf-8"?>
         <d:multistatus xmlns:d="DAV:">
-          <d:response><d:href>/files/me/PennyWise/</d:href>
+          <d:response><d:href>/files/me/KharchaPaani/</d:href>
             <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>
-          <d:response><d:href>/files/me/PennyWise/$name</d:href>
+          <d:response><d:href>/files/me/KharchaPaani/$name</d:href>
             <d:propstat><d:prop><d:resourcetype/><d:getcontentlength>1234</d:getcontentlength></d:prop></d:propstat></d:response>
-          <d:response><d:href>https://dav.example.test/files/me/PennyWise/$older</d:href>
+          <d:response><d:href>https://dav.example.test/files/me/KharchaPaani/$older</d:href>
             <d:propstat><d:prop><d:resourcetype/><d:getcontentlength>99</d:getcontentlength></d:prop></d:propstat></d:response>
-          <d:response><d:href>/files/me/PennyWise/$name.part</d:href>
+          <d:response><d:href>/files/me/KharchaPaani/$name.part</d:href>
             <d:propstat><d:prop><d:resourcetype/></d:prop></d:propstat></d:response>
-          <d:response><d:href>/files/me/PennyWise/holiday%20photo.jpg</d:href>
+          <d:response><d:href>/files/me/KharchaPaani/holiday%20photo.jpg</d:href>
             <d:propstat><d:prop><d:resourcetype/></d:prop></d:propstat></d:response>
         </d:multistatus>"""
 
@@ -62,7 +62,7 @@ class WebDavProviderTest {
         assertEquals(Instant.parse("2026-10-27T10:15:30Z"), list.last().createdAt)
         val request = requests.single()
         assertEquals("PROPFIND", request.method.value)
-        assertEquals("https://dav.example.test/files/me/PennyWise/", request.url.toString())
+        assertEquals("https://dav.example.test/files/me/KharchaPaani/", request.url.toString())
         assertEquals("1", request.headers["Depth"])
         assertTrue(request.headers[HttpHeaders.Authorization]!!.startsWith("Basic "))
     }
@@ -95,10 +95,10 @@ class WebDavProviderTest {
         assertEquals(name, uploaded.id)
         assertEquals(listOf("MKCOL", "PUT", "MOVE"), requests.map { it.method.value })
         val put = requests[1]
-        assertTrue(put.url.toString().endsWith("/PennyWise/$name.part"))
+        assertTrue(put.url.toString().endsWith("/KharchaPaani/$name.part"))
         assertArrayEquals(bytes, (put.body as OutgoingContent.ByteArrayContent).bytes())
         val move = requests[2]
-        assertEquals("https://dav.example.test/files/me/PennyWise/$name", move.headers["Destination"])
+        assertEquals("https://dav.example.test/files/me/KharchaPaani/$name", move.headers["Destination"])
         assertEquals("F", move.headers["Overwrite"])
     }
 

@@ -30,5 +30,5 @@
     <!-- Row 3 title: shown only on Android versions that ask for the notification permission. -->
     <string name="first_run_permission_notifications_title">Notifications</string>
     <!-- Row 3 supporting line: why the app shows notifications. -->
-    <string name="first_run_permission_notifications_body">Lets PennyWise tell you when a transaction is recorded.</string>
+    <string name="first_run_permission_notifications_body">Lets Kharcha Paani tell you when a transaction is recorded.</string>
 </resources>

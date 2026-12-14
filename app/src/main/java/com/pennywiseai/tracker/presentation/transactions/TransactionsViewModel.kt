@@ -47,7 +47,6 @@ import com.pennywiseai.tracker.domain.usecase.RestoreTransactionUseCase
 import com.pennywiseai.tracker.presentation.common.filterTrackedTransactionsByAccount
 import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.utils.CurrencyUtils
-import com.pennywiseai.tracker.utils.SmsReportUrlBuilder
 import com.pennywiseai.tracker.utils.dateQueryWindow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1562,10 +1561,6 @@ class TransactionsViewModel @Inject constructor(
         TimePeriod.ALL -> null
         TimePeriod.CUSTOM -> customRange ?: getCycleAwareDateRange(TimePeriod.THIS_MONTH, cycleStartDay, today)
         else -> getCycleAwareDateRange(period, cycleStartDay, today)
-    }
-
-    fun getReportUrl(transaction: TransactionEntity): String {
-        return SmsReportUrlBuilder.buildUrl(context, transaction.smsBody, transaction.smsSender)
     }
 }
 

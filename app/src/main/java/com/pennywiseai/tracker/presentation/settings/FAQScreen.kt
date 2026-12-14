@@ -25,14 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
-import com.pennywiseai.tracker.ui.icons.iconax.ExportArrow02
-import com.pennywiseai.tracker.ui.icons.iconax.Ghost
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.Messages
@@ -41,8 +37,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
-import com.pennywiseai.tracker.ui.theme.red_dark
-import com.pennywiseai.tracker.ui.theme.red_light
 
 data class FAQItem(
     @StringRes val question: Int,
@@ -66,7 +60,6 @@ fun FAQScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
 
     val faqCategories = remember {
         listOf(
@@ -189,28 +182,6 @@ fun FAQScreen(
                         )
                     }
                 }
-            }
-        }
-
-        // Still need help section
-        SettingsSection(title = stringResource(R.string.faq_still_need_help_section)) {
-            GroupedList {
-                SettingsIconRow(
-                    icon = Iconax.Ghost,
-                    iconContainerColor = red_light,
-                    iconContentColor = red_dark,
-                    title = stringResource(R.string.faq_report_issue_title),
-                    subtitle = stringResource(R.string.faq_report_issue_subtitle),
-                    trailingIcon = Iconax.ExportArrow02,
-                    position = ListItemPosition.Single,
-                    onClick = {
-                        openExternalLink(
-                            context = context,
-                            url = "${Constants.Links.GITHUB_URL}/issues/new/choose",
-                            errorMessage = context.getString(R.string.about_open_link_error),
-                        )
-                    }
-                )
             }
         }
     }

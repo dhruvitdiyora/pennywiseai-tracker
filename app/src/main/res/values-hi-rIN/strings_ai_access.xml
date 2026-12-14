@@ -7,7 +7,7 @@
     <string name="ai_access_back">वापस</string>
     <string name="ai_access_intro">Claude, ChatGPT या किसी और AI ऐप से अपने खर्च के बारे में पूछें, या कंप्यूटर पर डैशबोर्ड खोलें। वे आपके लेन-देन, बाकी राशि और सदस्यताएँ सिर्फ़ तभी पढ़ सकते हैं जब AI सेशन चालू हो। वे कुछ भी बदल नहीं सकते।</string>
     <string name="ai_access_session_title">AI सेशन</string>
-    <string name="ai_access_session_off">बंद है। चुनें कि PennyWise कितनी देर कनेक्ट रहे, या क्विक सेटिंग्स में PennyWise AI टाइल इस्तेमाल करें।</string>
+    <string name="ai_access_session_off">बंद है। चुनें कि Kharcha Paani कितनी देर कनेक्ट रहे, या क्विक सेटिंग्स में Kharcha Paani AI टाइल इस्तेमाल करें।</string>
     <string name="ai_access_session_minutes">%d मिनट</string>
     <string name="ai_access_session_on">चालू · %1$d:%2$02d बाकी</string>
     <string name="ai_access_session_connecting">कनेक्ट हो रहा है… · %1$d:%2$02d बाकी</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnect">डिस्कनेक्ट करें</string>
     <string name="ai_access_disconnected">डिस्कनेक्ट हो गया।</string>
     <string name="ai_access_relay_title">अपना खुद का रिले इस्तेमाल करें</string>
-    <string name="ai_access_relay_body">पूरे कंट्रोल के लिए ओपन-सोर्स रिले (PennyWise की GitHub रिपॉज़िटरी में relay/) को अपने Cloudflare अकाउंट पर डिप्लॉय करें और उसका पता डालें। रिले बदलने पर हर AI ऐप डिस्कनेक्ट हो जाएगा।</string>
+    <string name="ai_access_relay_body">पूरे कंट्रोल के लिए ओपन-सोर्स रिले (Kharcha Paani की GitHub रिपॉज़िटरी में relay/) को अपने Cloudflare अकाउंट पर डिप्लॉय करें और उसका पता डालें। रिले बदलने पर हर AI ऐप डिस्कनेक्ट हो जाएगा।</string>
     <string name="ai_access_relay_label">रिले का पता</string>
     <string name="ai_access_relay_save">यह रिले इस्तेमाल करें</string>
-    <string name="ai_access_relay_reset">PennyWise का रिले इस्तेमाल करें</string>
     <string name="ai_access_relay_busy">रिले बदलने से पहले AI सेशन बंद करें।</string>
     <string name="ai_access_relay_invalid">https:// वाला पता डालें, जैसे https://relay.example.com</string>
     <string name="ai_access_relay_saved">रिले बदल गया। अपने AI ऐप्स फिर से कनेक्ट करें।</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">हर AI ऐप डिस्कनेक्ट हो गया है।</string>
     <string name="ai_access_offline">रिले से कनेक्ट नहीं हो पाया। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।</string>
     <string name="ai_session_channel">AI सेशन</string>
-    <string name="ai_session_channel_description">तब दिखता है जब कनेक्ट किए गए AI ऐप्स आपका PennyWise डेटा पढ़ सकते हैं</string>
-    <string name="ai_session_notification_title">AI ऐप्स आपका PennyWise डेटा पढ़ सकते हैं</string>
+    <string name="ai_session_channel_description">तब दिखता है जब कनेक्ट किए गए AI ऐप्स आपका Kharcha Paani डेटा पढ़ सकते हैं</string>
+    <string name="ai_session_notification_title">AI ऐप्स आपका Kharcha Paani डेटा पढ़ सकते हैं</string>
     <string name="ai_session_notification_connected">कनेक्टेड · सिर्फ़ पढ़ सकते हैं</string>
     <string name="ai_session_notification_connecting">कनेक्ट हो रहा है…</string>
     <string name="ai_session_tile_on">चालू</string>

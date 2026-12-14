@@ -253,8 +253,6 @@ class SettingsSearchTest {
             "settings_folder_backup_encryption_off_title",
             // On the hub itself, above the search results' starting point; differs by flavor.
             "support_title",
-            // Help links leave the app.
-            "settings_user_guide_title", "settings_report_issue_title", "home_menu_discord", "home_menu_rate",
             // Form sheets opened from a row (the row is indexed), not rows themselves.
             "settings_delete_all_dialog_title", "settings_backup_passphrase_export_title",
             "settings_backup_passphrase_restore_title",

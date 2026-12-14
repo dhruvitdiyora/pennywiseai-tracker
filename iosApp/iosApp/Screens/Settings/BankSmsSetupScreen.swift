@@ -29,14 +29,14 @@ struct BankSmsSetupScreen: View {
         "Choose Message.",
         "Choose Message Contains and type your bank's name as it appears in its texts (below).",
         "Choose Run Immediately, then tap Next.",
-        "Tap Create New Shortcut, search for \u{201C}bank SMS\u{201D} and choose \u{201C}Add bank SMS to PennyWise\u{201D}.",
+        "Tap Create New Shortcut, search for \u{201C}bank SMS\u{201D} and choose \u{201C}Add bank SMS to Kharcha Paani\u{201D}.",
         "Tap Message and choose Shortcut Input (swipe the options sideways to find it). Tap the arrow, set Sender to your bank's sender ID (below), then tap Done."
     ]
 
     var body: some View {
         List {
             Section {
-                Text("iPhone apps can't read your texts, but a Shortcuts automation can pass each bank SMS to PennyWise. It's read and saved on this phone only.")
+                Text("iPhone apps can't read your texts, but a Shortcuts automation can pass each bank SMS to Kharcha Paani. It's read and saved on this phone only.")
                     .font(AppTypography.body)
                     .foregroundStyle(.secondary)
             }
@@ -87,7 +87,7 @@ struct BankSmsSetupScreen: View {
             } header: {
                 Text("Set it up")
             } footer: {
-                Text("OTPs and offers that contain the phrase also run the automation. PennyWise skips them with \u{201C}No transaction found\u{201D}; that's expected. Shortcuts can't check who sent a text, so turn on notifications: each saved SMS shows an alert, and you can delete one you don't recognise.")
+                Text("OTPs and offers that contain the phrase also run the automation. Kharcha Paani skips them with \u{201C}No transaction found\u{201D}; that's expected. Shortcuts can't check who sent a text, so turn on notifications: each saved SMS shows an alert, and you can delete one you don't recognise.")
             }
 
             Section {
@@ -165,8 +165,8 @@ struct BankSmsSetupScreen: View {
             sender: "AX-HDFCBK-S", body: sample, receivedAt: Date().epochMillis
         )
         testResult = preview?.amountMinor != nil
-            ? String(localized: "PennyWise read the sample. Your ledger is unchanged.")
-            : String(localized: "PennyWise couldn't read the sample.")
+            ? String(localized: "Kharcha Paani read the sample. Your ledger is unchanged.")
+            : String(localized: "Kharcha Paani couldn't read the sample.")
     }
 
     private func requestNotifications() {

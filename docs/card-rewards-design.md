@@ -55,7 +55,7 @@ catalog ("axis supermoney"), picks the card, and tiers, caps, fee waiver and
 milestones apply immediately. They only add the anniversary date and adjust
 anything that differs. Any card can still use custom rules.
 
-## 3. What PennyWise already knows per transaction
+## 3. What Kharcha Paani already knows per transaction
 
 Have: `amount`, `currency`, `merchantName`, `category` (user-editable),
 `dateTime`, `bankName`, `accountNumber` (last 4), `smsBody`, `transactionType`;

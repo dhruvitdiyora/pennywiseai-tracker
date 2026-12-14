@@ -81,32 +81,32 @@
         }
       }
     },
-    "Open PennyWise": {
+    "Open Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فتح PennyWise"
+            "value": "فتح Kharcha Paani"
           }
         }
       }
     },
-    "Open PennyWise to add a transaction.": {
+    "Open Kharcha Paani to add a transaction.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح PennyWise لإضافة معاملة."
+            "value": "افتح Kharcha Paani لإضافة معاملة."
           }
         }
       }
     },
-    "PennyWise": {
+    "Kharcha Paani": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "PennyWise"
+            "value": "Kharcha Paani"
           }
         }
       }

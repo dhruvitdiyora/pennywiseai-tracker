@@ -1,12 +1,12 @@
-# Contributing to PennyWise AI
+# Contributing to Kharcha Paani AI
 
-Thank you for your interest in contributing to PennyWise AI! We welcome contributions from the community.
+Thank you for your interest in contributing to Kharcha Paani AI! We welcome contributions from the community.
 
 ## How to Contribute
 
 ### 🐛 Reporting Bugs
 
-1. Check if the bug has already been reported in [Issues](https://github.com/sarim2000/pennywiseai-tracker/issues)
+1. Check if the bug has already been reported in [Issues](https://github.com/dhruvitdiyora/pennywiseai-tracker/issues)
 2. If not, create a new issue using the bug report template
 3. Include:
    - Device model and Android version
@@ -17,7 +17,7 @@ Thank you for your interest in contributing to PennyWise AI! We welcome contribu
 
 ### 💡 Suggesting Features
 
-1. Check [existing issues](https://github.com/sarim2000/pennywiseai-tracker/issues) for similar suggestions
+1. Check [existing issues](https://github.com/dhruvitdiyora/pennywiseai-tracker/issues) for similar suggestions
 2. Create a new issue using the feature request template
 3. Describe the problem it solves and how it would work
 
@@ -69,7 +69,7 @@ Full walkthrough: [docs/adding-bank-parsers.md](docs/adding-bank-parsers.md)
 
 ### 🤖 AI-Assisted Contributions
 
-AI coding tools are welcome; much of PennyWise is built with them. The rules are
+AI coding tools are welcome; much of Kharcha Paani is built with them. The rules are
 about accountability, not the tool:
 
 - **You own the PR.** You've read every line, can explain why it's there, and
@@ -106,7 +106,7 @@ A PR that skips these may be closed; fix it and reopen.
 
 ```bash
 # Clone the repo
-git clone https://github.com/sarim2000/pennywiseai-tracker.git
+git clone https://github.com/dhruvitdiyora/pennywiseai-tracker.git
 cd pennywiseai-tracker
 
 # Build debug APK
@@ -121,7 +121,7 @@ cd pennywiseai-tracker
 
 ### Project Structure
 
-PennyWise is a multi-module project (`settings.gradle.kts` includes `:app`, `:core:designsystem`, `:parser-core`, and `:shared`; the tree below also shows non-module directories):
+Kharcha Paani is a multi-module project (`settings.gradle.kts` includes `:app`, `:core:designsystem`, `:parser-core`, and `:shared`; the tree below also shows non-module directories):
 
 ```
 app/                  # Android app (Compose UI, Room, Hilt)
@@ -149,16 +149,14 @@ pennywise-web/        # Web deployment (Cloudflare Worker + Ktor server)
 
 ## Community
 
-- Join our [Discord](https://discord.gg/H3xWeMWjKQ) for discussions
-- Follow development updates on [GitHub](https://github.com/sarim2000/pennywiseai-tracker)
+- Follow development updates on [GitHub](https://github.com/dhruvitdiyora/pennywiseai-tracker)
 
 ## Code of Conduct
 
 By participating, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Reporting concerns:
-- Prefer a private report via Discord DM to a maintainer/moderator
-- Or open a GitHub issue labeled `conduct` (maintainers will move details to a private channel)
+- Open a GitHub issue labeled `conduct` (maintainers will move details to a private channel)
 
 ## Recognition
 
@@ -168,7 +166,6 @@ All contributors will be recognized in our README following the [all-contributor
 
 Feel free to:
 - Open an issue for clarification
-- Ask in our [Discord](https://discord.gg/H3xWeMWjKQ)
 - Reach out to maintainers
 
-Thank you for helping make PennyWise AI better! 🚀
+Thank you for helping make Kharcha Paani AI better! 🚀

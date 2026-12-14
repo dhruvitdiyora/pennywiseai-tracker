@@ -27,7 +27,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Messages
 import com.pennywiseai.tracker.ui.icons.iconax.NotificationBing
 import com.pennywiseai.tracker.ui.icons.iconax.Profile2User
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
-import com.pennywiseai.tracker.ui.icons.iconax.Send
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.ui.theme.amber_dark
@@ -42,8 +41,6 @@ import com.pennywiseai.tracker.ui.theme.orange_dark
 import com.pennywiseai.tracker.ui.theme.orange_light
 import com.pennywiseai.tracker.ui.theme.purple_dark
 import com.pennywiseai.tracker.ui.theme.purple_light
-import com.pennywiseai.tracker.ui.theme.red_dark
-import com.pennywiseai.tracker.ui.theme.red_light
 import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
 
@@ -130,13 +127,6 @@ internal fun DataPrivacyScreenContent(
         PrivacyGroup(
             title = stringResource(R.string.data_privacy_leaves_section),
             rows = listOf(
-                PrivacyRowModel(
-                    icon = Iconax.Send,
-                    containerColor = red_light,
-                    contentColor = red_dark,
-                    title = stringResource(R.string.data_privacy_reports_title),
-                    body = stringResource(R.string.data_privacy_reports_body),
-                ),
                 PrivacyRowModel(
                     icon = Iconax.ExportArrow01,
                     containerColor = amber_light,

@@ -66,7 +66,7 @@ enum LedgerRelayTools {
         } catch let failure as Failure {
             return response(["error": failure.message], isError: true)
         } catch {
-            return response(["error": "PennyWise couldn’t read this ledger. Check the active profile and try again."], isError: true)
+            return response(["error": "Kharcha Paani couldn’t read this ledger. Check the active profile and try again."], isError: true)
         }
     }
 
@@ -229,7 +229,7 @@ enum LedgerRelayTools {
         } catch let failure as Failure {
             return response(["error": failure.message], isError: true)
         } catch {
-            return response(["error": "PennyWise couldn’t read these transactions."], isError: true)
+            return response(["error": "Kharcha Paani couldn’t read these transactions."], isError: true)
         }
     }
 
@@ -460,7 +460,7 @@ enum LedgerRelayTools {
             case .invalidDates: "Give from and to as YYYY-MM-DD, in chronological order."
             case .invalidArguments: "One or more arguments are unsupported or invalid. Check the tool’s accepted filters."
             case .invalidRule: "The iPhone can preview active rules with supported conditions that set an existing category."
-            case .inactive: "The active PennyWise profile changed or the session ended. Start the session again."
+            case .inactive: "The active Kharcha Paani profile changed or the session ended. Start the session again."
             }
         }
     }

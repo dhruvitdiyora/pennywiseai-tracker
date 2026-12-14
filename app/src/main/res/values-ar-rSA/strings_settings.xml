@@ -183,9 +183,8 @@
     <string name="settings_import_running_subtitle">جارٍ استعادة النسخة الاحتياطية…</string>
     <string name="settings_import_already_running">هناك نسخة احتياطية قيد الاستعادة. انتظر حتى تنتهي ثم حاول مرة أخرى.</string>
     <string name="settings_import_csv_title">استيراد المعاملات (CSV)</string>
-    <string name="settings_import_csv_subtitle">استيراد من ملف CSV صدّرته من PennyWise</string>
+    <string name="settings_import_csv_subtitle">استيراد من ملف CSV صدّرته من Kharcha Paani</string>
     <string name="settings_unrecognized_sms_title">رسائل لم يُتعرّف عليها</string>
-    <string name="settings_unrecognized_sms_subtitle">عرض الرسائل المصرفية غير المدعومة والإبلاغ عنها</string>
     <string name="settings_delete_all_title">حذف جميع المعاملات</string>
     <string name="settings_delete_all_subtitle">مسح سجل معاملاتك مع الإبقاء على الحسابات والميزانيات</string>
     <!-- Data Management → SMS Scan Period -->
@@ -345,7 +344,7 @@
     <string name="settings_save_backup_choose">اختر طريقة حفظها:</string>
     <string name="settings_save_backup_to_files">حفظ في الملفات</string>
     <string name="settings_save_backup_share">مشاركة</string>
-    <string name="settings_share_backup_subject">نسخة PennyWise الاحتياطية</string>
+    <string name="settings_share_backup_subject">نسخة Kharcha Paani الاحتياطية</string>
     <string name="settings_share_backup_chooser">مشاركة النسخة الاحتياطية</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">الإشعارات</string>
@@ -356,7 +355,7 @@
     <string name="settings_notification_access_off">متوقف</string>
     <!-- Dismiss the SMS app's alert for a bank SMS PennyWise already alerted on -->
     <string name="settings_hide_sms_alerts_title">إخفاء تنبيهات رسائل البنك</string>
-    <string name="settings_hide_sms_alerts_subtitle">يمسح تنبيه تطبيق الرسائل عن رسالة بنكية نبّهك إليها PennyWise. تبقى الرسالة في رسائلك.</string>
+    <string name="settings_hide_sms_alerts_subtitle">يمسح تنبيه تطبيق الرسائل عن رسالة بنكية نبّهك إليها Kharcha Paani. تبقى الرسالة في رسائلك.</string>
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_tracked_apps_title">تتبّع تطبيقات أخرى</string>
     <string name="settings_tracked_apps_subtitle_none">اقتراح معاملات من إشعارات أي تطبيق</string>
@@ -374,7 +373,7 @@
     <string name="settings_tracked_apps_done">تم</string>
     <string name="settings_daily_summary_title">الملخص اليومي</string>
     <string name="settings_daily_summary_subtitle">ملخص لإنفاق اليوم الساعة 9\u00A0مساءً</string>
-    <string name="settings_daily_summary_needs_permission">اسمح بإشعارات PennyWise ليصلك الملخص اليومي.</string>
+    <string name="settings_daily_summary_needs_permission">اسمح بإشعارات Kharcha Paani ليصلك الملخص اليومي.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">ميزات الذكاء الاصطناعي</string>
     <string name="settings_ai_chat_title">مساعد الدردشة بالذكاء الاصطناعي</string>
@@ -402,12 +401,8 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">المساعدة والأسئلة الشائعة</string>
     <string name="settings_help_faq_subtitle">الأسئلة الشائعة والمساعدة</string>
-    <string name="settings_user_guide_title">دليل المستخدم</string>
-    <string name="settings_user_guide_subtitle">أدلة خطوة بخطوة مع لقطات شاشة</string>
-    <string name="settings_report_issue_title">الإبلاغ عن مشكلة</string>
-    <string name="settings_report_issue_subtitle">تقديم تقارير الأخطاء على GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
-    <string name="settings_app_version">PennyWise الإصدار %1$s</string>
+    <string name="settings_app_version">Kharcha Paani الإصدار %1$s</string>
     <!-- Settings hub: section headers -->
     <string name="settings_hub_money">أموالك</string>
     <string name="settings_hub_privacy_data">الخصوصية والبيانات</string>
@@ -466,12 +461,12 @@
     <string name="settings_ai_summary">محادثة على الجهاز، ربط تطبيقات الذكاء الاصطناعي</string>
     <string name="settings_developer_summary">Webhooks، التفاصيل التقنية</string>
     <!-- Settings pages: the short explanation at the top of each page -->
-    <string name="settings_tracking_intro">يقرأ PennyWise رسائل البنوك وإشعاراتها على هاتفك مباشرة ليضيف معاملاتك تلقائيًا.</string>
+    <string name="settings_tracking_intro">يقرأ Kharcha Paani رسائل البنوك وإشعاراتها على هاتفك مباشرة ليضيف معاملاتك تلقائيًا.</string>
     <string name="settings_accounts_categories_intro">اختر الحسابات التي تتابعها وكيف تُصنَّف معاملاتك.</string>
     <string name="settings_planning_intro">أدر دورة الميزانية والمعاملات المتكررة والقروض. تحدد دورة الميزانية الفترة المعروضة في الرئيسية والرؤى.</string>
     <string name="settings_currency_intro">تحتفظ كل معاملة بعملتها الأصلية. تُستخدم عملتك الافتراضية للإجماليات والتحويلات، ويعرض الوضع الموحد كل شيء بعملة واحدة.</string>
     <string name="settings_formats_intro">اختر طريقة عرض النصوص والمبالغ والتواريخ في التطبيق.</string>
-    <string name="settings_notifications_intro">اختر ما يخبرك به PennyWise. ويمكنك أيضًا إسكات كل نوع من التنبيهات على حدة من إعدادات النظام.</string>
+    <string name="settings_notifications_intro">اختر ما يخبرك به Kharcha Paani. ويمكنك أيضًا إسكات كل نوع من التنبيهات على حدة من إعدادات النظام.</string>
     <string name="settings_security_intro">حافظ على خصوصية أموالك عندما يكون هاتفك مع شخص آخر.</string>
     <string name="settings_data_intro">بياناتك محفوظة على هذا الهاتف فقط، لذا خذ نسخة احتياطية قبل تغيير جهازك أو إعادة ضبطه.</string>
     <string name="settings_ai_intro">تعمل محادثة الذكاء الاصطناعي بالكامل على هاتفك. ولا تقرأ التطبيقات المرتبطة بياناتك إلا أثناء سماحك بذلك.</string>
@@ -573,12 +568,12 @@
     <string name="webhooks_editor_name">الاسم</string>
     <string name="webhooks_editor_url">رابط نقطة النهاية HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="zero">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
-        <item quantity="one">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
-        <item quantity="two">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل ساعتين. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
-        <item quantity="few">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعات. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
-        <item quantity="many">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
-        <item quantity="other">سيرسل PennyWise البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="zero">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="one">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="two">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل ساعتين. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="few">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعات. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="many">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
+        <item quantity="other">سيرسل Kharcha Paani البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط كل %1$d ساعة. قد يؤخر Android الإرسال في الخلفية. استخدم فقط رابطًا تثق به.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">الإرسال التلقائي متوقف. المزامنة اليدوية ترسل البيانات المالية المختارة خارج هذا الهاتف إلى هذا الرابط. استخدم فقط رابطًا تثق به.</string>
     <string name="webhooks_editor_http_warning">يرسل HTTP البيانات وبيانات الاعتماد في الترويسات بدون تشفير.</string>
@@ -648,9 +643,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">تحليل الرسائل القصيرة</string>
     <string name="faq_sms_not_detected_question">لماذا لا يكتشف التطبيق رسائل البنك القصيرة؟</string>
-    <string name="faq_sms_not_detected_answer">تحقق مما إذا كان بنكك مدعومًا في قائمتنا. إن لم يكن كذلك، أبلغ عنه عبر GitHub. وتأكد من منح إذن الرسائل القصيرة ومن أن صيغة المرسل تطابق الأنماط المعتادة لرسائل البنوك.</string>
     <string name="faq_unrecognized_sms_question">ماذا يحدث للرسائل التي لم يُتعرّف عليها؟</string>
-    <string name="faq_unrecognized_sms_answer">تُحفظ في \"رسائل لم يُتعرّف عليها\" حيث يمكنك مراجعتها يدويًا أو الإبلاغ عنها لمساعدتنا على تحسين التحليل.</string>
     <string name="faq_duplicates_question">لماذا تتكرر بعض المعاملات؟</string>
     <string name="faq_duplicates_answer">ترسل بعض البنوك أكثر من رسالة للمعاملة نفسها. يحاول التطبيق اكتشاف التكرار، لكن يمكنك حذف أي معاملة مكررة تفلت منه يدويًا.</string>
     <!-- Privacy & Data -->
@@ -674,7 +667,4 @@
     <string name="faq_multiple_accounts_question">كيف يمكنني تتبع حسابات متعددة من نفس البنك؟</string>
     <string name="faq_multiple_accounts_answer">يكتشف التطبيق الحسابات المختلفة تلقائيًا من آخر 4 أرقام تظهر في الرسائل القصيرة.</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">لا تزال بحاجة إلى مساعدة؟</string>
-    <string name="faq_report_issue_title">الإبلاغ عن مشكلة</string>
-    <string name="faq_report_issue_subtitle">أرسل تقارير الأخطاء أو طلبات دعم البنوك أو اقتراحات تحسين الميزات على GitHub</string>
 </resources>

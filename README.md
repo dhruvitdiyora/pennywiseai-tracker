@@ -1,40 +1,19 @@
 <a name="top"></a>
-[![PennyWise: no typing, your bank SMS does it](banner.png)](https://github.com/sarim2000/pennywiseai-tracker)
+# Kharcha Paani — the expense tracker you never type into
 
-[![GitHub release](https://img.shields.io/github/v/release/sarim2000/pennywiseai-tracker)](https://github.com/sarim2000/pennywiseai-tracker/releases)
-[![F-Droid](https://img.shields.io/f-droid/v/com.pennywiseai.tracker?color=1976d2)](https://f-droid.org/packages/com.pennywiseai.tracker/)
 [![License](https://img.shields.io/badge/license-AGPL%20v3-blue)](LICENSE)
-[![Discord](https://img.shields.io/badge/Discord-Join_Community-5865F2)](https://discord.gg/H3xWeMWjKQ)
-[![GitHub stars](https://img.shields.io/github/stars/sarim2000/pennywiseai-tracker?style=social)](https://github.com/sarim2000/pennywiseai-tracker)
 
-## PennyWise — the expense tracker you never type into
+Your bank already texts you every transaction. Kharcha Paani reads those SMS on your phone and turns them into a private expense tracker with budgets, insights and an on-device AI you can ask. No ads, free and open source.
 
-Your bank already texts you every transaction. PennyWise reads those SMS on your phone and turns them into a private expense tracker with budgets, insights and an on-device AI you can ask. No sign-up, no ads, free and open source.
-
-<p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.pennywiseai.tracker"><img src="https://img.shields.io/badge/GET_IT_ON-Google_Play-00875F?style=for-the-badge&logo=google-play&logoColor=white" alt="Get it on Google Play" /></a>
-  <a href="https://apps.apple.com/app/id6793073167"><img src="https://img.shields.io/badge/Download_on_the-App_Store-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Download on the App Store" /></a>
-  <a href="https://f-droid.org/packages/com.pennywiseai.tracker"><img src="https://img.shields.io/badge/GET_IT_ON-F--Droid-1976D2?style=for-the-badge&logo=fdroid&logoColor=white" alt="Get it on F-Droid" /></a>
-</p>
-
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="No typing: a bank SMS becomes a categorised transaction"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Know what's left to spend this month"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" alt="See where your money goes, by category and month"/>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="24%" alt="Ask the on-device AI about your spending"/>
-</p>
+> **Kharcha Paani is a modified fork of [PennyWise AI](https://github.com/sarim2000/pennywiseai-tracker)** by Sarim Ahmed and contributors, changed since August 2026 and shared under the same licence, AGPL-3.0. It adds card rewards, bill splitting, EMIs, a new look and an optional website you run yourself ([pennywise-web-app](pennywise-web-app/README.md)). It isn't made or endorsed by the original PennyWise project. Some code names and file formats keep the old name, so existing backups still restore.
 
 ### How it works
 
 1. **Grant SMS permission** (read-only) — no account creation, no inbox changes, no messages sent.
-2. **PennyWise parses your transactions instantly** — extracts amount, merchant, category, and date. New SMS are detected in real-time.
+2. **Kharcha Paani parses your transactions instantly** — extracts amount, merchant, category, and date. New SMS are detected in real-time.
 3. **See where you stand** — what's left to spend, where the money went, which bills are coming, and an on-device AI assistant you can ask anything.
 
-📖 **New here?** The [user guide](https://pennywise.zynth.dev/guide) walks through every feature step by step, with screenshots.
-
-⭐ If PennyWise is useful to you, a star helps other people find it.
-
-## Why PennyWise
+## Why Kharcha Paani
 
 - **🔒 Private by Design** — AI and transaction storage run on your phone; no accounts, no analytics, and your data leaves the phone only through opt-in features you start ([see Privacy](#privacy-first))
 - **⚡ Zero Setup** — Just grant SMS permission, no accounts to create, works instantly
@@ -72,7 +51,7 @@ Your bank already texts you every transaction. PennyWise reads those SMS on your
 - **📱 Widgets & Quick Add** — Budget, recent transactions, spending pie, goal and next-bills widgets; a Quick Settings tile, voice quick-add and a calculator keypad on the amount field, and a pre-filled Add form for Tasker or MacroDroid ([automation](docs/automation.md))
 - **📤 Backup & Export** — Full backup/restore (.pennywisebackup) including settings and receipts, scheduled folder backups, CSV export, rule import/export
 - **🎭 Material 3 Expressive** — Dynamic color, extra colour themes, Google Sans Flex, light/dark/system, and a Home screen you can reorder
-- **🍎 iOS App** — On the [App Store](https://apps.apple.com/app/id6793073167), with on-device AI chat and Shortcuts automation for bank SMS
+- **🍎 iPhone** — Use the website from the Home Screen ([pennywise-web-app](pennywise-web-app/README.md))
 
 ## Supported Banks & Countries
 
@@ -166,23 +145,23 @@ Supporting **184 banks & services** across **27 countries** with **multi-currenc
 
 </details>
 
-More banks being added regularly! [Request your bank →](https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.yml)
+Bank not listed? In the app, open Settings → Backup & import → Unrecognized SMS and tap Teach on one of its messages.
 
 ## Privacy First
 
-All AI processing happens on your device, powered by Google AI Edge LiteRT-LM running Qwen 2.5. Your SMS and transactions are parsed, stored, and analyzed **locally** — there are no accounts, **no analytics, crash-reporting, or telemetry SDKs** (no Firebase / Crashlytics / Sentry / Google Analytics — verify in `app/build.gradle.kts`), and no PennyWise server receives your financial data unless you start one of the opt-in features below (reporting a parsing problem, or AI access). The whole codebase is open source (AGPL v3) so every claim below is checkable.
+All AI processing happens on your device, powered by Google AI Edge LiteRT-LM running Qwen 2.5. Your SMS and transactions are parsed, stored, and analyzed **locally** — there are no accounts, **no analytics, crash-reporting, or telemetry SDKs** (no Firebase / Crashlytics / Sentry / Google Analytics — verify in `app/build.gradle.kts`), and no Kharcha Paani server receives your financial data unless you start one of the opt-in features below (AI access, cloud backup, or syncing with your own website). The whole codebase is open source (AGPL v3) so every claim below is checkable.
 
 ### Network access — every outbound call the app can make
 
 1. **Google Play services** *(Play Store build only)* — In-App Updates, In-App Review, and the sign-in for optional Google Drive backup. These are Google's SDKs (declared `standardImplementation`), and they do their own background connectivity to Google — this is the most likely source of any "background data" you notice, especially on a single-currency setup. **The [F-Droid](https://f-droid.org/) build strips all of these (and Google Drive backup) and is fully Google-free.**
 2. **Exchange rates** — fetched from `open.er-api.com`. Automatic currency conversion runs **only when you hold more than one currency** (same-currency conversions make no call), but opening the currency picker also fetches the current rate list. Either way the request carries just a 3-letter currency code and a static `User-Agent` — no SMS, transactions, or device identifier — and results are cached locally. (`ExchangeRateProvider.kt`)
 3. **On-device AI model** — a one-time ~1.5 GB download from Cloudflare R2, **only if you open the AI chat and choose to download it**. The bytes are SHA-256 pinned; after that the AI runs 100% offline. (`Constants.MODEL_URL`)
-4. **Report a parsing problem** — when you use this flow it opens `pennywise.zynth.dev` with the SMS text, its sender, and an RSA-encrypted device identifier (your Android ID plus a timestamp) pre-filled, and parses them server-side to show a preview. Nothing is sent unless you start this yourself. (`SmsReportUrlBuilder.kt`, `DeviceEncryption.kt`)
+4. **Sync with web app** *(off until you sign in)* — your transactions, accounts and settings go to the website address you enter, over https. Use one you trust: whoever runs it can read them. ([pennywise-web-app](pennywise-web-app/README.md))
 5. **Cloud Backup** *(optional, off by default)* — only after you connect Google Drive (Play Store build, `drive.appdata` app folder via Play services) or your own WebDAV server (https only) and set a passphrase. Every upload is encrypted on the phone first (AES-256-GCM, PBKDF2-HMAC-SHA256); the provider only stores the encrypted file. The F-Droid build offers WebDAV only. ([docs/cloud-backup.md](docs/cloud-backup.md))
-6. **Online voice in chat** *(optional, off until you agree)* — dictation runs on your phone's speech service, on-device by default. A language your phone can't recognize offline (e.g. Arabic) can be used online after a one-time prompt that names the service; your speech then goes to that service, not to PennyWise. No audio is recorded or kept. (`VoiceInput.kt`)
-7. **AI access** *(off until you connect an app)* — while an AI session you started is on, questions from Claude, ChatGPT or the PennyWise dashboard reach your phone through the PennyWise relay (`ai.pennywise.zynth.dev`, or your own self-hosted relay); your phone answers from its database. The relay terminates TLS, so it could read those answers; it is built never to store or log them, and you can run your own instead, and SMS text, full account numbers and notes never leave. See [docs/ai-access.md](docs/ai-access.md).
+6. **Online voice in chat** *(optional, off until you agree)* — dictation runs on your phone's speech service, on-device by default. A language your phone can't recognize offline (e.g. Arabic) can be used online after a one-time prompt that names the service; your speech then goes to that service, not to Kharcha Paani. No audio is recorded or kept. (`VoiceInput.kt`)
+7. **AI access** *(off until you connect an app)* — while an AI session you started is on, questions from Claude, ChatGPT or the dashboard reach your phone through a relay (by default the original project's, `ai.pennywise.zynth.dev`, or your own self-hosted one); your phone answers from its database. The relay terminates TLS, so it could read those answers; it is built never to store or log them, and you can run your own instead, and SMS text, full account numbers and notes never leave. See [docs/ai-access.md](docs/ai-access.md).
 8. **Webhook sync** *(off unless you add one)* — sends the data you choose (summary, transactions, budgets, accounts, subscriptions) to a URL you enter. (`WebhookDeliveryService.kt`)
-9. **Links** (Discord, GitHub, Play Store, user guide, backup docs) open your browser — no background data.
+9. **Links** (the source code on GitHub) open your browser — no background data.
 
 Everything else stays on your phone.
 
@@ -190,7 +169,7 @@ Everything else stays on your phone.
 
 ```bash
 # Clone repository
-git clone https://github.com/sarim2000/pennywiseai-tracker.git
+git clone https://github.com/dhruvitdiyora/pennywiseai-tracker.git
 cd pennywiseai-tracker
 
 # Environment check + fast test gate (same compile/test tasks CI runs)
@@ -220,12 +199,6 @@ On a fresh Debug install, run `./scripts/seed-debug.sh` to load [the demo ledger
 **Architecture**: MVVM • Jetpack Compose • Room • Coroutines • Hilt • WorkManager • Google AI Edge LiteRT-LM (on-device LLM) • Material 3 Expressive
 
 **Modules**: `app` (Android) • `parser-core` (pure-Kotlin bank SMS parsers) • `shared` (Kotlin Multiplatform) • `iosApp` • `pennywise-web` (site & user guide) • `relay` (AI access relay)
-
-## Community & Support
-
-- **User guide**: Step-by-step walkthroughs, troubleshooting, and search — [pennywise.zynth.dev/guide](https://pennywise.zynth.dev/guide)
-- **Discord**: Join the community, share feedback, and get help — [Join Discord](https://discord.gg/H3xWeMWjKQ)
-- **Issues**: Report bugs or request features — [Open an issue](https://github.com/sarim2000/pennywiseai-tracker/issues)
 
 ## Contributing
 
@@ -306,10 +279,6 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 
 This project follows the [all-contributors](https://github.com/all-contributors/all-contributors) specification. Contributions of any kind welcome!
 
-## Star History
-
-[![Star History Chart](https://star-history.dera.page/svg?repos=sarim2000/pennywiseai-tracker&type=Date)](https://star-history.dera.page/#sarim2000/pennywiseai-tracker&type=date)
-
 ## Credits
 
 - **[Cashiro](https://github.com/ritesh-kanwar/Cashiro)** (AGPL-3.0): the ported interface design, the default Home banner image, and the selection and WebP conversion of the category illustrations.
@@ -325,12 +294,3 @@ This project is licensed under AGPL v3, which means:
 - ✅ You must share your modifications under the same license
 - ✅ If you run a modified version on a server, you must make the source code available to users
 - ✅ Patent rights are explicitly granted and protected
-
----
-
-<p align="center">
-<a href="https://github.com/sarim2000/pennywiseai-tracker/releases">Download</a> •
-<a href="https://apps.apple.com/app/id6793073167">iOS App</a> •
-<a href="https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bug_report.yml">Report Bug</a> •
-<a href="https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=feature_request.yml">Request Feature</a>
-</p>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Mit Web-App synchronisieren</string>
-    <string name="web_sync_entry_subtitle">Deine PennyWise-Website mit diesem Telefon abgleichen</string>
+    <string name="web_sync_entry_subtitle">Deine Kharcha-Paani-Website mit diesem Telefon abgleichen</string>
     <string name="web_sync_back">Zurück</string>
-    <string name="web_sync_intro">Kopple dieses Telefon mit deiner eigenen PennyWise-Website, um deine Finanzen dort zu sehen. Änderungen gehen in beide Richtungen. Vor dem Koppeln wird nichts gesendet.</string>
+    <string name="web_sync_intro">Kopple dieses Telefon mit deiner eigenen Kharcha-Paani-Website, um deine Finanzen dort zu sehen. Änderungen gehen in beide Richtungen. Vor dem Koppeln wird nichts gesendet.</string>
     <string name="web_sync_privacy">Alles wird synchronisiert, auch SMS-Texte, außer KI-Chat und Belegfotos. Wer die Website betreibt, kann es lesen.</string>
     <string name="web_sync_pair_title">Dieses Telefon koppeln</string>
     <string name="web_sync_pair_steps">Öffne auf der Website Settings → Phones → Pair a phone und gib dann die Adresse und den angezeigten Code ein.</string>

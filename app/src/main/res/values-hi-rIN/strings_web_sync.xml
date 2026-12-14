@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">वेब ऐप से सिंक करें</string>
-    <string name="web_sync_entry_subtitle">अपनी PennyWise वेबसाइट को इस फ़ोन के साथ मेल में रखें</string>
+    <string name="web_sync_entry_subtitle">अपनी Kharcha Paani वेबसाइट को इस फ़ोन के साथ मेल में रखें</string>
     <string name="web_sync_back">वापस</string>
-    <string name="web_sync_intro">अपना पैसा वहाँ देखने के लिए इस फ़ोन को अपनी PennyWise वेबसाइट से जोड़ें। बदलाव दोनों तरफ़ जाते हैं। जोड़ने से पहले कुछ नहीं भेजा जाता।</string>
+    <string name="web_sync_intro">अपना पैसा वहाँ देखने के लिए इस फ़ोन को अपनी Kharcha Paani वेबसाइट से जोड़ें। बदलाव दोनों तरफ़ जाते हैं। जोड़ने से पहले कुछ नहीं भेजा जाता।</string>
     <string name="web_sync_privacy">AI चैट और रसीद की फ़ोटो को छोड़कर सब कुछ सिंक होता है, SMS का टेक्स्ट भी। वेबसाइट चलाने वाला इसे पढ़ सकता है।</string>
     <string name="web_sync_pair_title">इस फ़ोन को जोड़ें</string>
     <string name="web_sync_pair_steps">वेबसाइट पर Settings → Phones → Pair a phone खोलें, फिर दिखाया गया पता और कोड टाइप करें।</string>

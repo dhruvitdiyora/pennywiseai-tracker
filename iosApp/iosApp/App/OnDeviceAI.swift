@@ -16,7 +16,7 @@ enum OnDeviceAI {
     }
 
     private static let turnOn = String(localized:
-        "Turn on Apple Intelligence in Settings › Apple Intelligence & Siri to chat with PennyWise AI and read bank texts no parser knows."
+        "Turn on Apple Intelligence in Settings › Apple Intelligence & Siri to chat with Kharcha Paani AI and read bank texts no parser knows."
     )
 
     static var status: Status {
@@ -37,7 +37,7 @@ enum OnDeviceAI {
                 return .needsSetup(turnOn)
             case .unavailable(.modelNotReady):
                 return .needsSetup(String(localized:
-                    "Apple Intelligence is still getting ready. PennyWise AI turns on once the model has downloaded."
+                    "Apple Intelligence is still getting ready. Kharcha Paani AI turns on once the model has downloaded."
                 ))
             default:
                 return .unsupported

@@ -183,11 +183,11 @@
     <string name="settings_import_running_subtitle">Restoring backup…</string>
     <string name="settings_import_already_running">A backup is already being restored. Wait for it to finish, then try again.</string>
     <string name="settings_import_csv_title">Import transactions (CSV)</string>
-    <string name="settings_import_csv_subtitle">Import from a PennyWise CSV export</string>
+    <string name="settings_import_csv_subtitle">Import from a Kharcha Paani CSV export</string>
     <string name="settings_import_statement_title">Import statement</string>
     <string name="settings_import_statement_subtitle">Bank statements (Excel, CSV) or UPI app PDFs</string>
     <string name="settings_unrecognized_sms_title">Unrecognized SMS</string>
-    <string name="settings_unrecognized_sms_subtitle">View and report unsupported bank messages</string>
+    <string name="settings_unrecognized_sms_subtitle">Bank messages the app couldn\'t read</string>
     <string name="settings_delete_all_title">Delete all transactions</string>
     <string name="settings_delete_all_subtitle">Clear your transaction history — accounts and budgets stay</string>
 
@@ -303,7 +303,7 @@
     <string name="settings_save_backup_choose">Choose how you want to save it:</string>
     <string name="settings_save_backup_to_files">Save to files</string>
     <string name="settings_save_backup_share">Share</string>
-    <string name="settings_share_backup_subject">PennyWise backup</string>
+    <string name="settings_share_backup_subject">Kharcha Paani backup</string>
     <string name="settings_share_backup_chooser">Share backup</string>
 
     <!-- Notifications -->
@@ -315,7 +315,7 @@
     <string name="settings_notification_access_off">Off</string>
     <!-- Dismiss the SMS app's alert for a bank SMS PennyWise already alerted on -->
     <string name="settings_hide_sms_alerts_title">Hide Bank SMS Alerts</string>
-    <string name="settings_hide_sms_alerts_subtitle">Clear the messaging app\'s alert for a bank SMS PennyWise has alerted you about. The SMS stays in your messages.</string>
+    <string name="settings_hide_sms_alerts_subtitle">Clear the messaging app\'s alert for a bank SMS Kharcha Paani has alerted you about. The SMS stays in your messages.</string>
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_tracked_apps_title">Track other apps</string>
     <string name="settings_tracked_apps_subtitle_none">Suggest transactions from any app\'s notifications</string>
@@ -329,7 +329,7 @@
     <string name="settings_tracked_apps_done">Done</string>
     <string name="settings_daily_summary_title">Daily summary</string>
     <string name="settings_daily_summary_subtitle">A recap of today\'s spending at 9\u00A0PM</string>
-    <string name="settings_daily_summary_needs_permission">Allow notifications for PennyWise to get the daily summary.</string>
+    <string name="settings_daily_summary_needs_permission">Allow notifications for Kharcha Paani to get the daily summary.</string>
 
     <!-- AI Features -->
     <string name="settings_ai_section">AI features</string>
@@ -350,7 +350,7 @@
     <string name="settings_ai_cancel_download">Cancel download</string>
     <string name="settings_ai_info">Chat with AI about your expenses and get financial insights. All conversations stay private on your device.</string>
     <string name="settings_ai_download_notification_title">AI chat model</string>
-    <string name="settings_ai_download_notification_description">Downloading AI chat assistant for PennyWise</string>
+    <string name="settings_ai_download_notification_description">Downloading AI chat assistant for Kharcha Paani</string>
 
     <!-- Developer -->
     <string name="settings_developer_section">Developer</string>
@@ -363,12 +363,8 @@
     <string name="settings_support_section">Support &amp; community</string>
     <string name="settings_help_faq_title">Help &amp; FAQ</string>
     <string name="settings_help_faq_subtitle">Answers to common questions</string>
-    <string name="settings_user_guide_title">User guide</string>
-    <string name="settings_user_guide_subtitle">Step-by-step guides with screenshots</string>
-    <string name="settings_report_issue_title">Report an issue</string>
-    <string name="settings_report_issue_subtitle">Submit bug reports on GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
-    <string name="settings_app_version">PennyWise v%1$s</string>
+    <string name="settings_app_version">Kharcha Paani v%1$s</string>
 
     <!-- Settings hub: section headers -->
     <string name="settings_hub_money">Your money</string>
@@ -394,12 +390,12 @@
     <string name="settings_developer_summary">Webhooks, technical details</string>
 
     <!-- Settings pages: the short explanation at the top of each page -->
-    <string name="settings_tracking_intro">PennyWise reads bank messages and notifications right on this phone to add transactions for you.</string>
+    <string name="settings_tracking_intro">Kharcha Paani reads bank messages and notifications right on this phone to add transactions for you.</string>
     <string name="settings_accounts_categories_intro">Choose which accounts are tracked and how transactions get sorted.</string>
     <string name="settings_planning_intro">Set limits and see what\'s coming up. The budget cycle also sets the period Home and Analytics show.</string>
     <string name="settings_currency_intro">Every transaction keeps its original currency. Your default currency is used for totals and conversions, and Unified mode shows everything in one currency.</string>
     <string name="settings_formats_intro">Choose how text, amounts and dates appear across the app.</string>
-    <string name="settings_notifications_intro">Choose what PennyWise tells you about. Each alert type can also be silenced on its own in system settings.</string>
+    <string name="settings_notifications_intro">Choose what Kharcha Paani tells you about. Each alert type can also be silenced on its own in system settings.</string>
     <string name="settings_security_intro">Keep your finances private when someone else has your phone.</string>
     <string name="settings_data_intro">Your data lives only on this phone, so back it up before you switch or reset your device.</string>
     <string name="settings_ai_intro">AI chat runs entirely on your phone. Connected AI apps can read your data only while you allow it.</string>
@@ -529,8 +525,8 @@
     <string name="webhooks_editor_name">Name</string>
     <string name="webhooks_editor_url">HTTPS endpoint URL</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise will send the selected financial data outside this phone to this URL every %1$d hour. Android may delay background delivery. Only use a URL you trust.</item>
-        <item quantity="other">PennyWise will send the selected financial data outside this phone to this URL every %1$d hours. Android may delay background delivery. Only use a URL you trust.</item>
+        <item quantity="one">Kharcha Paani will send the selected financial data outside this phone to this URL every %1$d hour. Android may delay background delivery. Only use a URL you trust.</item>
+        <item quantity="other">Kharcha Paani will send the selected financial data outside this phone to this URL every %1$d hours. Android may delay background delivery. Only use a URL you trust.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">Automatic delivery is off. Manual sync sends the selected financial data outside this phone to this URL. Only use a URL you trust.</string>
     <string name="webhooks_editor_http_warning">HTTP sends data and header credentials without encryption.</string>
@@ -606,9 +602,9 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">Reading SMS</string>
     <string name="faq_sms_not_detected_question">Why aren\'t my bank SMS being detected?</string>
-    <string name="faq_sms_not_detected_answer">Check if your bank is supported in our list. If not, report it via GitHub. Ensure SMS permissions are granted and the sender format matches standard bank SMS patterns.</string>
+    <string name="faq_sms_not_detected_answer">Check that SMS permission is granted. If your bank isn\'t supported yet, its messages wait in Settings › Backup &amp; import › Unrecognized SMS. Tap Teach on one to show the app how to read them.</string>
     <string name="faq_unrecognized_sms_question">What happens to unrecognized SMS?</string>
-    <string name="faq_unrecognized_sms_answer">They\'re kept in Settings › Backup &amp; import › Unrecognized SMS, where you can review them or report them so your bank can be supported.</string>
+    <string name="faq_unrecognized_sms_answer">They\'re kept in Settings › Backup &amp; import › Unrecognized SMS, where you can review them or teach the app to read them.</string>
     <string name="faq_duplicates_question">Why are some transactions duplicated?</string>
     <string name="faq_duplicates_answer">Some banks send multiple SMS for the same transaction. The app tries to detect duplicates, but you can manually delete any that slip through.</string>
 
@@ -636,7 +632,4 @@
     <string name="faq_multiple_accounts_answer">The app automatically detects different accounts based on the last 4 digits shown in SMS.</string>
 
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Still need help?</string>
-    <string name="faq_report_issue_title">Report an issue</string>
-    <string name="faq_report_issue_subtitle">Submit bug reports, bank requests, or feature improvements on GitHub</string>
 </resources>

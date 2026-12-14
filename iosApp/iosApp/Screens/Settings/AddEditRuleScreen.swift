@@ -370,7 +370,7 @@ struct AddEditRuleScreen: View {
                     Text("Action")
                 } footer: {
                     if blocksCapture {
-                        Text("PennyWise skips the transaction and any balance included in the same message.")
+                        Text("Kharcha Paani skips the transaction and any balance included in the same message.")
                     }
                 }
                 if !blocksCapture { tagActionFields }
@@ -422,7 +422,7 @@ struct AddEditRuleScreen: View {
             Text("Tags")
         } footer: {
             if !tagActions.isEmpty {
-                Text("Tag actions run in order when PennyWise imports a matching transaction.")
+                Text("Tag actions run in order when Kharcha Paani imports a matching transaction.")
             }
         }
     }

@@ -6,7 +6,7 @@
     <string name="ai_access_back">मागे</string>
     <string name="ai_access_intro">Claude, ChatGPT किंवा इतर AI अ‍ॅपला तुमच्या खर्चाबद्दल विचारा, किंवा संगणकावर डॅशबोर्ड उघडा. AI सत्र सुरू असतानाच ते तुमचे व्यवहार, शिलकी आणि सदस्यता वाचू शकतात. ते काहीही बदलू शकत नाहीत.</string>
     <string name="ai_access_session_title">AI सत्र</string>
-    <string name="ai_access_session_off">बंद. विचारण्यापूर्वी एक सुरू करा, किंवा क्विक सेटिंग्जमधील PennyWise AI टाइल वापरा.</string>
+    <string name="ai_access_session_off">बंद. विचारण्यापूर्वी एक सुरू करा, किंवा क्विक सेटिंग्जमधील Kharcha Paani AI टाइल वापरा.</string>
     <string name="ai_access_session_minutes">%d मिनिटे</string>
     <string name="ai_access_session_on">सुरू · %1$d:%2$02d शिल्लक</string>
     <string name="ai_access_session_connecting">जोडत आहे… · %1$d:%2$02d शिल्लक</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnected">डिस्कनेक्ट झाले.</string>
     <string name="ai_access_privacy">तुमचा डेटा तुमच्या फोनवरच राहतो. AI सत्रादरम्यान, AI अ‍ॅपचे प्रश्न रिलेमार्गे तुमच्या फोनपर्यंत येतात आणि उत्तरे त्याच मार्गाने परत जातात. रिले ते कधीही साठवत किंवा लॉग करत नाही. AI अ‍ॅपचा प्रदाता (उदा. Anthropic किंवा OpenAI) त्याला मिळालेली उत्तरे पाहतो.\n\nजोडलेली अ‍ॅप्स सर्व प्रोफाइलमधील तुमचा संपूर्ण इतिहास शोधू शकतात, हस्तांतरणांवरील प्राप्तकर्त्यांच्या नावांसह. त्यांना कधीही SMS मजकूर, पूर्ण खाते क्रमांक किंवा संदर्भ क्रमांक मिळत नाहीत.</string>
     <string name="ai_access_relay_title">तुमचा स्वतःचा रिले वापरा</string>
-    <string name="ai_access_relay_body">पूर्ण नियंत्रणासाठी, ओपन-सोर्स रिले (PennyWise च्या GitHub रिपॉझिटरीतील relay/) तुमच्या स्वतःच्या Cloudflare खात्यावर डिप्लॉय करा आणि त्याचा पत्ता टाका. रिले बदलल्याने प्रत्येक AI अ‍ॅप डिस्कनेक्ट होते.</string>
+    <string name="ai_access_relay_body">पूर्ण नियंत्रणासाठी, ओपन-सोर्स रिले (Kharcha Paani च्या GitHub रिपॉझिटरीतील relay/) तुमच्या स्वतःच्या Cloudflare खात्यावर डिप्लॉय करा आणि त्याचा पत्ता टाका. रिले बदलल्याने प्रत्येक AI अ‍ॅप डिस्कनेक्ट होते.</string>
     <string name="ai_access_relay_label">रिले पत्ता</string>
     <string name="ai_access_relay_save">हा रिले वापरा</string>
-    <string name="ai_access_relay_reset">PennyWise चा रिले वापरा</string>
     <string name="ai_access_relay_busy">रिले बदलण्यापूर्वी AI सत्र थांबवा.</string>
     <string name="ai_access_relay_invalid">https:// पत्ता टाका, उदा. https://relay.example.com</string>
     <string name="ai_access_relay_saved">रिले बदलला. तुमची AI अ‍ॅप्स पुन्हा जोडा.</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">प्रत्येक AI अ‍ॅप डिस्कनेक्ट झाले आहे.</string>
     <string name="ai_access_offline">रिलेपर्यंत पोहोचता आले नाही. तुमचे इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="ai_session_channel">AI सत्र</string>
-    <string name="ai_session_channel_description">जोडलेली AI अ‍ॅप्स तुमचा PennyWise डेटा वाचू शकत असताना दिसते</string>
-    <string name="ai_session_notification_title">AI अ‍ॅप्स तुमचा PennyWise डेटा वाचू शकतात</string>
+    <string name="ai_session_channel_description">जोडलेली AI अ‍ॅप्स तुमचा Kharcha Paani डेटा वाचू शकत असताना दिसते</string>
+    <string name="ai_session_notification_title">AI अ‍ॅप्स तुमचा Kharcha Paani डेटा वाचू शकतात</string>
     <string name="ai_session_notification_connected">जोडलेले · केवळ वाचनीय</string>
     <string name="ai_session_notification_connecting">जोडत आहे…</string>
     <string name="ai_session_tile_on">सुरू</string>

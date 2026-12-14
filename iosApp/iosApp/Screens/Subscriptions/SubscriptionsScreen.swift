@@ -90,7 +90,7 @@ struct SubscriptionsScreen: View {
         .alert("Notifications Are Off", isPresented: $permissionDenied) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Allow PennyWise notifications in Settings to use due-date reminders.")
+            Text("Allow Kharcha Paani notifications in Settings to use due-date reminders.")
         }
         .sheet(isPresented: $showAddSubscription) {
             NavigationStack {

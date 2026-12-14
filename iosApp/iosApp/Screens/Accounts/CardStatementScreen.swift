@@ -70,7 +70,7 @@ struct CardStatementScreen: View {
             } header: {
                 Text("Monthly Schedule")
             } footer: {
-                Text("For short months, PennyWise uses the last day. A payment due date falls after its statement.")
+                Text("For short months, Kharcha Paani uses the last day. A payment due date falls after its statement.")
             }
             Section("Latest Statement") {
                 Toggle("Enter a statement", isOn: $hasEnteredStatement)
@@ -309,7 +309,7 @@ struct CardCreditCorrectionSheet: View {
                     } header: {
                         Text("Original Bank Message")
                     } footer: {
-                        Text("Paste the complete message as imported for this card. PennyWise matches it to a saved transaction to review its available credit.")
+                        Text("Paste the complete message as imported for this card. Kharcha Paani matches it to a saved transaction to review its available credit.")
                     }
                 }
                 if let failure { Text(failure).foregroundStyle(.red) }

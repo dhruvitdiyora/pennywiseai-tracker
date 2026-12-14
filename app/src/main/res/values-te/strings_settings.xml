@@ -90,11 +90,10 @@
     <string name="settings_import_data_title">డేటాను దిగుమతి చేయండి</string>
     <string name="settings_import_data_subtitle">బ్యాకప్ నుండి డేటాను పునరుద్ధరించండి</string>
     <string name="settings_import_csv_title">లావాదేవీలను దిగుమతి చేయండి (CSV)</string>
-    <string name="settings_import_csv_subtitle">PennyWise CSV ఎగుమతి నుండి దిగుమతి చేయండి</string>
+    <string name="settings_import_csv_subtitle">Kharcha Paani CSV ఎగుమతి నుండి దిగుమతి చేయండి</string>
     <string name="settings_import_statement_title">స్టేట్‌మెంట్‌ను దిగుమతి చేయండి</string>
     <string name="settings_import_statement_subtitle">బ్యాంక్ స్టేట్‌మెంట్‌లు (Excel, CSV) లేదా UPI యాప్ PDF లు</string>
     <string name="settings_unrecognized_sms_title">గుర్తించని SMS</string>
-    <string name="settings_unrecognized_sms_subtitle">మద్దతు లేని బ్యాంక్ సందేశాలను చూసి నివేదించండి</string>
     <string name="settings_delete_all_title">అన్ని లావాదేవీలను తొలగించండి</string>
     <string name="settings_delete_all_subtitle">మీ లావాదేవీ చరిత్రను క్లియర్ చేయండి — ఖాతాలు మరియు బడ్జెట్‌లు అలాగే ఉంటాయి</string>
     <string name="settings_sms_scan_title">SMS స్కాన్ వ్యవధి</string>
@@ -168,7 +167,7 @@
     <string name="settings_save_backup_choose">దాన్ని ఎలా సేవ్ చేయాలో ఎంచుకోండి:</string>
     <string name="settings_save_backup_to_files">ఫైల్‌లలో సేవ్ చేయండి</string>
     <string name="settings_save_backup_share">షేర్ చేయండి</string>
-    <string name="settings_share_backup_subject">PennyWise బ్యాకప్</string>
+    <string name="settings_share_backup_subject">Kharcha Paani బ్యాకప్</string>
     <string name="settings_share_backup_chooser">బ్యాకప్‌ను షేర్ చేయండి</string>
     <string name="settings_notifications_section">నోటిఫికేషన్‌లు</string>
     <string name="settings_notification_access_title">బ్యాంక్ నోటిఫికేషన్ యాక్సెస్</string>
@@ -192,18 +191,14 @@
     <string name="settings_ai_cancel_download">డౌన్‌లోడ్‌ను రద్దు చేయండి</string>
     <string name="settings_ai_info">మీ ఖర్చుల గురించి AI తో చాట్ చేసి ఆర్థిక అంతర్దృష్టులు పొందండి. అన్ని సంభాషణలు మీ పరికరంలో ప్రైవేట్‌గా ఉంటాయి.</string>
     <string name="settings_ai_download_notification_title">AI చాట్ మోడల్</string>
-    <string name="settings_ai_download_notification_description">PennyWise కోసం AI చాట్ అసిస్టెంట్‌ను డౌన్‌లోడ్ చేస్తోంది</string>
+    <string name="settings_ai_download_notification_description">Kharcha Paani కోసం AI చాట్ అసిస్టెంట్‌ను డౌన్‌లోడ్ చేస్తోంది</string>
     <string name="settings_developer_section">డెవలపర్</string>
     <string name="settings_developer_mode_title">డెవలపర్ మోడ్</string>
     <string name="settings_developer_mode_subtitle">చాట్‌లో సాంకేతిక సమాచారాన్ని చూపించండి</string>
     <string name="settings_support_section">మద్దతు &amp; కమ్యూనిటీ</string>
     <string name="settings_help_faq_title">సహాయం &amp; FAQ</string>
     <string name="settings_help_faq_subtitle">సాధారణ ప్రశ్నలకు సమాధానాలు</string>
-    <string name="settings_user_guide_title">వినియోగదారు గైడ్</string>
-    <string name="settings_user_guide_subtitle">స్క్రీన్‌షాట్‌లతో దశలవారీ గైడ్‌లు</string>
-    <string name="settings_report_issue_title">సమస్యను నివేదించండి</string>
-    <string name="settings_report_issue_subtitle">GitHub లో బగ్ నివేదికలను సమర్పించండి</string>
-    <string name="settings_app_version">PennyWise v%1$s</string>
+    <string name="settings_app_version">Kharcha Paani v%1$s</string>
     <string name="appearance_title">రూపం</string>
     <string name="appearance_back">వెనుకకు</string>
     <string name="appearance_mode_system">సిస్టమ్</string>
@@ -244,9 +239,7 @@
     <string name="faq_transfer_vs_expense_answer">మీ సొంత ఖాతాల మధ్య డబ్బు తరలించేటప్పుడు బదిలీని ఉపయోగించండి (ఉదా. పొదుపు నుండి కరెంట్ ఖాతాకు). ఇవి మీ నికర విలువను ప్రభావితం చేయవు. వాస్తవ ఖర్చు కోసం ఖర్చును ఉపయోగించండి.</string>
     <string name="faq_sms_parsing_section">SMS పార్సింగ్</string>
     <string name="faq_sms_not_detected_question">నా బ్యాంక్ SMS ఎందుకు గుర్తించబడటం లేదు?</string>
-    <string name="faq_sms_not_detected_answer">మీ బ్యాంక్ మా జాబితాలో మద్దతు పొందుతుందో తనిఖీ చేయండి. లేకపోతే GitHub ద్వారా నివేదించండి. SMS అనుమతులు ఇచ్చారని, పంపినవారి ఫార్మాట్ ప్రామాణిక బ్యాంక్ SMS నమూనాలకు సరిపోలుతుందని నిర్ధారించుకోండి.</string>
     <string name="faq_unrecognized_sms_question">గుర్తించని SMS కు ఏమవుతుంది?</string>
-    <string name="faq_unrecognized_sms_answer">అవి \'గుర్తించని సందేశాలు\' లో సేవ్ అవుతాయి, అక్కడ మీరు వాటిని మాన్యువల్‌గా సమీక్షించవచ్చు లేదా పార్సింగ్‌ను మెరుగుపరచడంలో సహాయపడేందుకు నివేదించవచ్చు.</string>
     <string name="faq_duplicates_question">కొన్ని లావాదేవీలు ఎందుకు రెండుసార్లు వస్తాయి?</string>
     <string name="faq_duplicates_answer">కొన్ని బ్యాంకులు ఒకే లావాదేవీకి అనేక SMS లు పంపుతాయి. యాప్ నకిలీలను గుర్తించడానికి ప్రయత్నిస్తుంది, కానీ తప్పించుకున్న వాటిని మీరు మాన్యువల్‌గా తొలగించవచ్చు.</string>
     <string name="faq_privacy_section">గోప్యత &amp; డేటా</string>
@@ -266,7 +259,4 @@
     <string name="faq_manual_accounts_answer">మాన్యువల్ ఖాతాలతో నగదు, పెట్టుబడులు లేదా మద్దతు లేని బ్యాంకుల ఖాతాలను ట్రాక్ చేయవచ్చు. బ్యాలెన్స్‌లను మీరే అప్‌డేట్ చేస్తారు.</string>
     <string name="faq_multiple_accounts_question">ఒకే బ్యాంక్‌లోని అనేక ఖాతాలను ఎలా ట్రాక్ చేయాలి?</string>
     <string name="faq_multiple_accounts_answer">SMS లో చూపిన చివరి 4 అంకెల ఆధారంగా యాప్ వేర్వేరు ఖాతాలను ఆటోమేటిక్‌గా గుర్తిస్తుంది.</string>
-    <string name="faq_still_need_help_section">ఇంకా సహాయం కావాలా?</string>
-    <string name="faq_report_issue_title">సమస్యను నివేదించండి</string>
-    <string name="faq_report_issue_subtitle">GitHub లో బగ్ నివేదికలు, బ్యాంక్ అభ్యర్థనలు లేదా ఫీచర్ మెరుగుదలలను సమర్పించండి</string>
 </resources>

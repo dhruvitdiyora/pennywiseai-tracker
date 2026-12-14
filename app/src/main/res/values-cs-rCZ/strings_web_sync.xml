@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Synchronizace s webovou aplikací</string>
-    <string name="web_sync_entry_subtitle">Udržujte svůj web PennyWise v souladu s tímto telefonem</string>
+    <string name="web_sync_entry_subtitle">Udržujte svůj web Kharcha Paani v souladu s tímto telefonem</string>
     <string name="web_sync_back">Zpět</string>
-    <string name="web_sync_intro">Spárujte tento telefon se svým vlastním webem PennyWise a uvidíte tam své finance. Změny jdou oběma směry. Před spárováním se nic neodesílá.</string>
+    <string name="web_sync_intro">Spárujte tento telefon se svým vlastním webem Kharcha Paani a uvidíte tam své finance. Změny jdou oběma směry. Před spárováním se nic neodesílá.</string>
     <string name="web_sync_privacy">Synchronizuje se vše včetně textu SMS, kromě chatu s AI a fotek účtenek. Kdo web provozuje, může to číst.</string>
     <string name="web_sync_pair_title">Spárovat tento telefon</string>
     <string name="web_sync_pair_steps">Na webu otevřete Settings → Phones → Pair a phone a zadejte zobrazenou adresu a kód.</string>

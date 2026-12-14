@@ -1,6 +1,6 @@
 # Cloud Backup
 
-Opt-in backup of the full PennyWise backup (the same bytes `BackupExporter`
+Opt-in backup of the full Kharcha Paani backup (the same bytes `BackupExporter`
 writes for a local `.pennywisebackup`) to **Google Drive** (standard flavor
 only) or **WebDAV** (both flavors). Off until the user connects a provider.
 
@@ -35,7 +35,7 @@ Cloud backup wraps that JSON in an encrypted envelope and nothing else.
 | 4 | 1 | envelope version = 1 |
 | 5 | 1 | KDF id = 1 (PBKDF2-HMAC-SHA256) |
 | 6 | 4 | iterations (u32 BE), default 600,000 |
-| 10 | 1 | payload = 1 (gzip of the PennyWise backup JSON) |
+| 10 | 1 | payload = 1 (gzip of the Kharcha Paani backup JSON) |
 | 11 | 16 | random salt |
 | 27 | 12 | random GCM IV |
 | 39 | … | AES-256-GCM ciphertext ‖ 128-bit tag |
@@ -67,7 +67,7 @@ asks for the passphrase when the stored one doesn't open a snapshot.
   or deleted.
 - Retention (keep last N = 3/5/10/20, default 5) runs after each successful
   upload, never deletes the snapshot just uploaded, and counts every
-  PennyWise snapshot in the folder (all devices sharing it).
+  Kharcha Paani snapshot in the folder (all devices sharing it).
 - WebDAV uploads to `<name>.part` and `MOVE`s it into place, so an interrupted
   upload never looks like a snapshot. Drive uses a single multipart request.
 - Automatic backup: `CloudBackupWorker`, periodic daily/weekly, requires a
@@ -82,7 +82,7 @@ asks for the passphrase when the stored one doesn't open a snapshot.
 ### WebDAV (both flavors)
 `https://` only; URLs with embedded credentials, queries or fragments are
 refused. Basic auth. Redirects are never followed (credentials stay on the
-host the user typed). Files live in `<base>/PennyWise/`.
+host the user typed). Files live in `<base>/KharchaPaani/`.
 
 ### Google Drive (standard flavor only)
 `PlayGoogleDriveFeature` (in `app/src/standard`) uses the Play services
@@ -102,11 +102,11 @@ package name + signing certificate.
    scope). Publish it, or add testers while in Testing.
 3. **Credentials → Create credentials → OAuth client ID → Android**, once per
    signing key:
-   - Package `com.pennywiseai.tracker`, SHA-1 of the release keystore
+   - Package `com.kharchapaani.app`, SHA-1 of the release keystore
      (`keytool -list -v -keystore <release.jks> -alias <alias>`).
    - If the Play build is signed by **Play App Signing**, also add the SHA-1
      from Play Console → Setup → App signing.
-   - For debug builds: package `com.pennywiseai.tracker.debug` and the debug
+   - For debug builds: package `com.kharchapaani.app.debug` and the debug
      keystore SHA-1 (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android`).
 4. No code change is needed. Until this is done, connecting shows
    "Google Drive backup isn't set up for this build" (`DEVELOPER_ERROR` →

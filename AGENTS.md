@@ -1,9 +1,14 @@
-# PennyWise — Agent Guide
+# Kharcha Paani — Agent Guide
 
-PennyWise is a privacy-first, AI-powered expense tracker that extracts
+Kharcha Paani is a privacy-first, AI-powered expense tracker that extracts
 transactions from bank SMS **entirely on-device**. The primary app is Android
 (Jetpack Compose + Material 3); the repo also contains a Kotlin Multiplatform
 `shared` module, an `iosApp`, and a `pennywise-web` frontend.
+
+**The app is called Kharcha Paani**, a fork of PennyWise AI (`TRADEMARKS.md`).
+Text people read says Kharcha Paani, and the application id is
+`com.kharchapaani.app`; code names (the `com.pennywiseai.tracker` packages) and
+stored formats stay as they are. After merging upstream run `node scripts/rename-app.mjs`.
 
 **This file is a router, not a manual.** Read the linked topic doc when a task
 touches its area. Everything under **Hard Constraints** is non-negotiable.

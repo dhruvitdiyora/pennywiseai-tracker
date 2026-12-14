@@ -166,7 +166,7 @@ enum LedgerSummaryReminders {
         case .daily: content.title = String(localized: "Daily Spending Summary")
         case .weekly: content.title = String(localized: "Weekly Spending Summary")
         }
-        content.body = String(localized: "Open PennyWise to review your spending.")
+        content.body = String(localized: "Open Kharcha Paani to review your spending.")
         content.userInfo = PlanningNotificationLink.metadata(for: cadence.notificationRoute, profileID: profileID, defaults: defaults)
         return UNNotificationRequest(
             identifier: cadence.identifier(profileID: profileID, token: token),
@@ -247,7 +247,7 @@ struct LedgerSummaryReminderSettings: View {
                         .foregroundStyle(.secondary)
                 }
             } footer: {
-                Text("iOS delivers these reminders without financial details. PennyWise calculates the summary when you open it.")
+                Text("iOS delivers these reminders without financial details. Kharcha Paani calculates the summary when you open it.")
             }
         }
         .navigationTitle("Spending Summary Reminders")

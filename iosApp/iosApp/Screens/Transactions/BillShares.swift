@@ -181,7 +181,7 @@ private struct BillSharePaymentRequestSheet: View {
                                 Label("Share Payment Request", systemImage: "square.and.arrow.up")
                             }
                         } footer: {
-                            Text("Record the repayment in PennyWise after you receive it.")
+                            Text("Record the repayment in Kharcha Paani after you receive it.")
                         }
                     }
                 } else if loaded {

@@ -79,7 +79,7 @@ struct ChatScreen: View {
             inputBar
         }
         .background(AppColors.background(isAmoled: isAmoled))
-        .navigationTitle("PennyWise AI")
+        .navigationTitle("Kharcha Paani AI")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sourceTransactions) { drill in
             AnalyticsDrillDownSheet(drill: drill)

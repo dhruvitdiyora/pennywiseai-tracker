@@ -9,7 +9,7 @@
     <string name="ai_access_intro">Ask Claude, ChatGPT or another AI app about your spending, or open the dashboard on a computer. They can read your transactions, balances, subscriptions, budgets and goals only while an AI session is on, and change nothing unless you allow it below.</string>
 
     <string name="ai_access_session_title">AI session</string>
-    <string name="ai_access_session_off">Off. Pick how long to keep PennyWise connected, or use the PennyWise AI tile in Quick Settings.</string>
+    <string name="ai_access_session_off">Off. Pick how long to keep Kharcha Paani connected, or use the Kharcha Paani AI tile in Quick Settings.</string>
     <string name="ai_access_session_minutes">%d min</string>
     <string name="ai_access_session_on">On · %1$d:%2$02d left</string>
     <string name="ai_access_session_connecting">Connecting… · %1$d:%2$02d left</string>
@@ -42,10 +42,10 @@
     <string name="ai_access_privacy">Your data stays on your phone. During an AI session, the AI app\'s questions pass through the relay to your phone and the answers go back the same way. The relay never stores or logs them. The AI app\'s provider (for example Anthropic or OpenAI) sees the answers it receives.\n\nConnected apps can search your whole history across all profiles, including payee names on transfers. They never get SMS text, full account numbers or reference numbers. They can only change data while Let AI apps make changes is on.</string>
 
     <string name="ai_access_relay_title">Use your own relay</string>
-    <string name="ai_access_relay_body">For full control, deploy the open-source relay (relay/ in PennyWise\'s GitHub repository) to your own Cloudflare account and enter its address. Switching relays disconnects every AI app.</string>
+    <string name="ai_access_relay_body">For full control, deploy the open-source relay (relay/ in Kharcha Paani\'s GitHub repository) to your own Cloudflare account and enter its address. Switching relays disconnects every AI app.</string>
     <string name="ai_access_relay_label">Relay address</string>
     <string name="ai_access_relay_save">Use this relay</string>
-    <string name="ai_access_relay_reset">Use PennyWise\'s relay</string>
+    <string name="ai_access_relay_reset">Use the default relay</string>
     <string name="ai_access_relay_busy">Stop the AI session before changing the relay.</string>
     <string name="ai_access_relay_invalid">Enter an https:// address, for example https://relay.example.com</string>
     <string name="ai_access_relay_saved">Relay changed. Connect your AI apps again.</string>
@@ -58,8 +58,8 @@
     <string name="ai_access_offline">Couldn\'t reach the relay. Check your internet connection and try again.</string>
 
     <string name="ai_session_channel">AI session</string>
-    <string name="ai_session_channel_description">Shows while connected AI apps can read your PennyWise data</string>
-    <string name="ai_session_notification_title">AI apps can read your PennyWise data</string>
+    <string name="ai_session_channel_description">Shows while connected AI apps can read your Kharcha Paani data</string>
+    <string name="ai_session_notification_title">AI apps can read your Kharcha Paani data</string>
     <string name="ai_session_notification_connected">Connected · read-only</string>
     <string name="ai_session_notification_connected_changes">Connected · changes allowed</string>
     <string name="ai_session_notification_connecting">Connecting…</string>

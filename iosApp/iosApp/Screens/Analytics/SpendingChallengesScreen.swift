@@ -193,7 +193,7 @@ struct SpendingChallengesScreen: View {
             }
             .disabled(loading || kind == .categoryWeek && categoryId == nil)
         } footer: {
-            Text("Both challenges run for seven days. PennyWise counts expense and card purchases from your recorded transactions. A day settles after one extra day for late entries.")
+            Text("Both challenges run for seven days. Kharcha Paani counts expense and card purchases from your recorded transactions. A day settles after one extra day for late entries.")
         }
     }
 

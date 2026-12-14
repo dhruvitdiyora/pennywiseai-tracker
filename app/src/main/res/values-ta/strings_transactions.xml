@@ -19,7 +19,7 @@
     <string name="txn_export_action_cancel">ரத்துசெய்</string>
     <string name="txn_export_action_export">ஏற்றுமதி செய்</string>
     <string name="txn_export_action_done">முடிந்தது</string>
-    <string name="txn_export_share_subject">PennyWise பரிவர்த்தனைகள் ஏற்றுமதி</string>
+    <string name="txn_export_share_subject">Kharcha Paani பரிவர்த்தனைகள் ஏற்றுமதி</string>
     <string name="txn_export_share_chooser_title">CSV ஐப் பகிர்</string>
     <string name="txn_export_action_share">பகிர்</string>
     <string name="txn_export_action_close">மூடு</string>
@@ -62,7 +62,6 @@
     <string name="txn_detail_more_actions">மேலும் செயல்கள்</string>
     <string name="txn_detail_menu_add_to_group">குழுவில் சேர்</string>
     <string name="txn_detail_menu_duplicate">நகலெடு</string>
-    <string name="txn_detail_menu_report_issue">சிக்கலைப் புகாரளி</string>
     <string name="txn_detail_delete_title">பரிவர்த்தனையை நீக்கு</string>
     <string name="txn_detail_delete_message">இந்தப் பரிவர்த்தனையை நிச்சயமாக நீக்க வேண்டுமா? இதைச் செயல்தவிர்க்க முடியாது.</string>
     <string name="txn_detail_unmark_loan_title">கடன் குறியை நீக்கவா?</string>
@@ -368,13 +367,13 @@
     <string name="share_sheet_show">காட்டு</string>
     <string name="share_sheet_transactions">பரிவர்த்தனைகள்</string>
     <string name="share_sheet_subscriptions">சந்தாக்கள்</string>
-    <string name="share_sheet_no_subscriptions">இதுவரை சந்தாக்கள் கண்டறியப்படவில்லை — PennyWise இவற்றை உங்கள் SMS இல் உள்ள தொடர் கட்டணங்களிலிருந்து கண்டறியும்.</string>
+    <string name="share_sheet_no_subscriptions">இதுவரை சந்தாக்கள் கண்டறியப்படவில்லை — Kharcha Paani இவற்றை உங்கள் SMS இல் உள்ள தொடர் கட்டணங்களிலிருந்து கண்டறியும்.</string>
     <string name="share_sheet_period">காலம்</string>
     <string name="share_sheet_this_month">இந்த மாதம்</string>
     <string name="share_sheet_last_month">கடந்த மாதம்</string>
     <string name="share_sheet_all_time">எல்லா நேரமும்</string>
     <string name="share_banner_title">%1$s, சுருக்கமாக</string>
-    <string name="share_banner_subtitle">PennyWise உங்களுக்காக என்ன கண்காணித்தது எனப் பாருங்கள்</string>
+    <string name="share_banner_subtitle">Kharcha Paani உங்களுக்காக என்ன கண்காணித்தது எனப் பாருங்கள்</string>
     <string name="share_banner_dismiss">நிராகரி</string>
     <string name="quick_category_title">வகையை மாற்று</string>
     <string name="date_range_title">தேதி வரம்பைத் தேர்ந்தெடு</string>

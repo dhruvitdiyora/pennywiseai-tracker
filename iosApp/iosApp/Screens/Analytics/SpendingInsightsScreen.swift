@@ -126,7 +126,7 @@ struct SpendingInsightsScreen: View {
             }
             .disabled(requestingNudges)
         } footer: {
-            Text("After you open PennyWise, it can schedule a weekly reminder when it finds an unusual spending pattern. The notification asks you to review Spending Insights.")
+            Text("After you open Kharcha Paani, it can schedule a weekly reminder when it finds an unusual spending pattern. The notification asks you to review Spending Insights.")
         }
     }
 

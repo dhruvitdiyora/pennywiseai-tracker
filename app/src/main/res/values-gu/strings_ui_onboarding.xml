@@ -13,5 +13,5 @@
     <string name="first_run_permission_receive_title">SMS મેળવો</string>
     <string name="first_run_permission_receive_body">નવા બેંક સંદેશા આવતાં જ ઓળખે છે.</string>
     <string name="first_run_permission_notifications_title">સૂચનાઓ</string>
-    <string name="first_run_permission_notifications_body">વ્યવહાર નોંધાય ત્યારે PennyWise તમને જણાવી શકે.</string>
+    <string name="first_run_permission_notifications_body">વ્યવહાર નોંધાય ત્યારે Kharcha Paani તમને જણાવી શકે.</string>
 </resources>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">ওয়েব অ্যাপের সাথে সিঙ্ক করুন</string>
-    <string name="web_sync_entry_subtitle">আপনার PennyWise ওয়েবসাইটকে এই ফোনের সাথে মিলিয়ে রাখুন</string>
+    <string name="web_sync_entry_subtitle">আপনার Kharcha Paani ওয়েবসাইটকে এই ফোনের সাথে মিলিয়ে রাখুন</string>
     <string name="web_sync_back">ফিরে যান</string>
-    <string name="web_sync_intro">আপনার টাকার হিসাব সেখানে দেখতে এই ফোনটিকে আপনার নিজের PennyWise ওয়েবসাইটের সাথে যুক্ত করুন। পরিবর্তন দুই দিকেই যায়। যুক্ত করার আগে কিছুই পাঠানো হয় না।</string>
+    <string name="web_sync_intro">আপনার টাকার হিসাব সেখানে দেখতে এই ফোনটিকে আপনার নিজের Kharcha Paani ওয়েবসাইটের সাথে যুক্ত করুন। পরিবর্তন দুই দিকেই যায়। যুক্ত করার আগে কিছুই পাঠানো হয় না।</string>
     <string name="web_sync_privacy">AI চ্যাট ও রসিদের ছবি ছাড়া সবকিছু সিঙ্ক হয়, SMS-এর লেখাও। যিনি ওয়েবসাইট চালান তিনি এটি পড়তে পারেন।</string>
     <string name="web_sync_pair_title">এই ফোন যুক্ত করুন</string>
     <string name="web_sync_pair_steps">ওয়েবসাইটে Settings → Phones → Pair a phone খুলুন, তারপর দেখানো ঠিকানা ও কোড টাইপ করুন।</string>

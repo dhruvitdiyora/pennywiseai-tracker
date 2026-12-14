@@ -19,7 +19,7 @@ struct LockScreenView: View {
                     .foregroundStyle(.secondary)
 
                 VStack(spacing: AppSpacing.sm) {
-                    Text("PennyWise")
+                    Text("Kharcha Paani")
                         .font(AppTypography.title)
 
                     Text("Locked")

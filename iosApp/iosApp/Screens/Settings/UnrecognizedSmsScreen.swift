@@ -19,7 +19,7 @@ struct UnrecognizedSmsScreen: View {
                 EmptyStateView(
                     title: "Nothing to Review",
                     systemImage: "checkmark.message",
-                    message: "Bank texts PennyWise can't read show up here, so you can add them yourself."
+                    message: "Bank texts Kharcha Paani can't read show up here, so you can add them yourself."
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -48,7 +48,7 @@ struct UnrecognizedSmsScreen: View {
                         }
                     }
                 } footer: {
-                    Text("Tap a message to add it, or swipe for report and dismiss options. Messages aren't included in PennyWise backups, and each is deleted once added or dismissed.")
+                    Text("Tap a message to add it, or swipe for report and dismiss options. Messages aren't included in Kharcha Paani backups, and each is deleted once added or dismissed.")
                 }
             }
         }

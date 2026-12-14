@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">المزامنة مع تطبيق الويب</string>
-    <string name="web_sync_entry_subtitle">حافظ على تطابق موقع PennyWise الخاص بك مع هذا الهاتف</string>
+    <string name="web_sync_entry_subtitle">حافظ على تطابق موقع Kharcha Paani الخاص بك مع هذا الهاتف</string>
     <string name="web_sync_back">رجوع</string>
-    <string name="web_sync_intro">اربط هذا الهاتف بموقع PennyWise الخاص بك لترى أموالك هناك. تنتقل التغييرات في الاتجاهين. لا يُرسل أي شيء قبل الربط.</string>
+    <string name="web_sync_intro">اربط هذا الهاتف بموقع Kharcha Paani الخاص بك لترى أموالك هناك. تنتقل التغييرات في الاتجاهين. لا يُرسل أي شيء قبل الربط.</string>
     <string name="web_sync_privacy">تتم مزامنة كل شيء، بما في ذلك نص الرسائل القصيرة، باستثناء محادثة الذكاء الاصطناعي وصور الإيصالات. يمكن لمن يدير الموقع قراءتها.</string>
     <string name="web_sync_pair_title">ربط هذا الهاتف</string>
     <string name="web_sync_pair_steps">على الموقع، افتح Settings → Phones → Pair a phone ثم اكتب العنوان والرمز المعروضين.</string>

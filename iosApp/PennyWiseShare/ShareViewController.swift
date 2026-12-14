@@ -37,9 +37,9 @@ private struct ShareCompose: View {
         NavigationStack {
             Form {
                 Section {
-                    Label("Review in PennyWise", systemImage: "tray.and.arrow.down")
+                    Label("Review in Kharcha Paani", systemImage: "tray.and.arrow.down")
                         .font(.headline)
-                    Text("The item stays on this device. Open PennyWise to review it.")
+                    Text("The item stays on this device. Open Kharcha Paani to review it.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -55,7 +55,7 @@ private struct ShareCompose: View {
                 }
                 .disabled(working)
             }
-            .navigationTitle("PennyWise")
+            .navigationTitle("Kharcha Paani")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

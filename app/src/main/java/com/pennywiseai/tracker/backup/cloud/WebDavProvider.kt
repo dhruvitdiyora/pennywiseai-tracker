@@ -65,7 +65,7 @@ data class WebDavCredentials(val baseUrl: String, val username: String, val pass
 }
 
 /**
- * WebDAV storage under `<base>/PennyWise/`. Works with any RFC 4918 server
+ * WebDAV storage under `<base>/KharchaPaani/`. Works with any RFC 4918 server
  * (Nextcloud, ownCloud, Synology, Apache mod_dav, …).
  *
  * The [client] must not follow redirects: a redirect could forward the Basic
@@ -203,7 +203,7 @@ class WebDavProvider(
     private fun fail(response: HttpResponse): Nothing = throw CloudBackupException(errorFor(response.status.value))
 
     companion object {
-        const val FOLDER_NAME = "PennyWise"
+        const val FOLDER_NAME = "KharchaPaani"
         private const val PART_SUFFIX = ".part"
         private const val MAX_LISTING_BYTES = 4L * 1024 * 1024
         private val PROPFIND = HttpMethod("PROPFIND")

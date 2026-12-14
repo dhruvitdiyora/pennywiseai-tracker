@@ -10,7 +10,7 @@
     <string name="ai_access_pro_only">وصول الذكاء الاصطناعي ميزة في Pro.</string>
     <string name="ai_access_unlock">افتح مع Pro</string>
     <string name="ai_access_session_title">جلسة الذكاء الاصطناعي</string>
-    <string name="ai_access_session_off">متوقفة. اختر مدة بقاء PennyWise متصلًا، أو استخدم مربع PennyWise AI في الإعدادات السريعة.</string>
+    <string name="ai_access_session_off">متوقفة. اختر مدة بقاء Kharcha Paani متصلًا، أو استخدم مربع Kharcha Paani AI في الإعدادات السريعة.</string>
     <string name="ai_access_session_minutes">%d دقيقة</string>
     <string name="ai_access_session_on">تعمل · متبقٍ %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">جارٍ الاتصال… · متبقٍ %1$d:%2$02d</string>
@@ -38,10 +38,9 @@
     <string name="ai_access_allow_changes_body">تستطيع التطبيقات المتصلة إنشاء الفئات والقواعد، وتعديل قواعدك أو حذفها، وإضافة الميزانيات والأهداف أو تعديلها أو حذفها، وتعيين فئة التاجر أو اسمه المعروض، وإعادة تصنيف المعاملات السابقة ضمن فئات أو علامات، وتغيير فئة المعاملة وعلاماتها واحتسابها في التحليلات. لا تستطيع حذف المعاملات ولا تعديل المبالغ.</string>
     <string name="ai_access_privacy">تبقى بياناتك على هاتفك. أثناء جلسة الذكاء الاصطناعي، تمر أسئلة تطبيق الذكاء الاصطناعي عبر خادم الترحيل إلى هاتفك، وتعود الإجابات بالطريقة نفسها. لا يخزّنها خادم الترحيل ولا يسجّلها أبدًا. يرى مزوّد تطبيق الذكاء الاصطناعي (مثل Anthropic أو OpenAI) الإجابات التي يتلقاها.\n\nيمكن للتطبيقات المتصلة البحث في سجلك الكامل في كل الملفات الشخصية، بما في ذلك أسماء المستفيدين في التحويلات. ولا تحصل أبدًا على نص الرسائل القصيرة أو أرقام الحسابات الكاملة أو الأرقام المرجعية. ولا يمكنها تغيير البيانات إلا أثناء تفعيل «السماح لتطبيقات الذكاء الاصطناعي بالتعديل».</string>
     <string name="ai_access_relay_title">استخدام خادم ترحيل خاص بك</string>
-    <string name="ai_access_relay_body">لتحكّم كامل، انشر خادم الترحيل مفتوح المصدر (relay/ في مستودع PennyWise على GitHub) على حسابك في Cloudflare وأدخل عنوانه. تغيير خادم الترحيل يقطع اتصال كل تطبيقات الذكاء الاصطناعي.</string>
+    <string name="ai_access_relay_body">لتحكّم كامل، انشر خادم الترحيل مفتوح المصدر (relay/ في مستودع Kharcha Paani على GitHub) على حسابك في Cloudflare وأدخل عنوانه. تغيير خادم الترحيل يقطع اتصال كل تطبيقات الذكاء الاصطناعي.</string>
     <string name="ai_access_relay_label">عنوان خادم الترحيل</string>
     <string name="ai_access_relay_save">استخدام هذا الخادم</string>
-    <string name="ai_access_relay_reset">استخدام خادم PennyWise</string>
     <string name="ai_access_relay_busy">أوقف جلسة الذكاء الاصطناعي قبل تغيير خادم الترحيل.</string>
     <string name="ai_access_relay_invalid">أدخل عنوانًا يبدأ بـ https://، مثل https://relay.example.com</string>
     <string name="ai_access_relay_saved">تم تغيير خادم الترحيل. اربط تطبيقات الذكاء الاصطناعي من جديد.</string>
@@ -52,8 +51,8 @@
     <string name="ai_access_all_disconnected">تم قطع اتصال كل تطبيقات الذكاء الاصطناعي.</string>
     <string name="ai_access_offline">تعذّر الوصول إلى خادم الترحيل. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="ai_session_channel">جلسة الذكاء الاصطناعي</string>
-    <string name="ai_session_channel_description">يظهر طوال سماحك لتطبيقات الذكاء الاصطناعي المتصلة بقراءة بياناتك في PennyWise</string>
-    <string name="ai_session_notification_title">تطبيقات الذكاء الاصطناعي تستطيع قراءة بياناتك في PennyWise</string>
+    <string name="ai_session_channel_description">يظهر طوال سماحك لتطبيقات الذكاء الاصطناعي المتصلة بقراءة بياناتك في Kharcha Paani</string>
+    <string name="ai_session_notification_title">تطبيقات الذكاء الاصطناعي تستطيع قراءة بياناتك في Kharcha Paani</string>
     <string name="ai_session_notification_connected">متصل · للقراءة فقط</string>
     <string name="ai_session_notification_connected_changes">متصل · التعديل مسموح</string>
     <string name="ai_session_notification_connecting">جارٍ الاتصال…</string>

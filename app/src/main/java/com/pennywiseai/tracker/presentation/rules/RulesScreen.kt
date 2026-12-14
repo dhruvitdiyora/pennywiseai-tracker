@@ -209,7 +209,7 @@ fun RulesScreen(
                                         viewModel.reportNothingToExport()
                                     } else {
                                         exportRulesLauncher.launch(
-                                            "pennywise-rules.${RuleSharingCodec.FILE_EXTENSION}"
+                                            "kharcha-paani-rules.${RuleSharingCodec.FILE_EXTENSION}"
                                         )
                                     }
                                 },

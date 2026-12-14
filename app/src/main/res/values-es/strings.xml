@@ -94,7 +94,7 @@
     <string name="manage_accounts_available">Disponible</string>
     <string name="manage_accounts_balance">Saldo</string>
     <string name="manage_accounts_utilization_used">(%1$d%% usado)</string>
-    <string name="settings_ai_download_notification_description">Descargando el asistente de chat con AI de PennyWise</string>
+    <string name="settings_ai_download_notification_description">Descargando el asistente de chat con AI de Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">Modelo de chat con AI</string>
     <string name="settings_categories_subtitle">Administra las categorías de gastos e ingresos</string>
     <string name="settings_categories_title">Categorías</string>
@@ -107,7 +107,6 @@
     <string name="settings_smart_rules_subtitle">Categorización automática de transacciones</string>
     <string name="settings_smart_rules_title">Reglas inteligentes</string>
     <string name="settings_support_section">Soporte y comunidad</string>
-    <string name="txn_detail_menu_report_issue">Reportar un problema</string>
     <string name="txn_detail_title">Detalles de la transacción</string>
     <string name="txn_list_search_placeholder">Buscar transacciones...</string>
     <string name="txn_totals_expense">Gasto</string>

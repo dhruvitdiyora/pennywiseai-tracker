@@ -13,5 +13,5 @@
     <string name="first_run_permission_receive_title">SMS प्राप्त करा</string>
     <string name="first_run_permission_receive_body">नवीन बँक संदेश येताच ओळखते.</string>
     <string name="first_run_permission_notifications_title">सूचना</string>
-    <string name="first_run_permission_notifications_body">व्यवहार नोंदवला गेल्यावर PennyWise तुम्हाला कळवू शकते.</string>
+    <string name="first_run_permission_notifications_body">व्यवहार नोंदवला गेल्यावर Kharcha Paani तुम्हाला कळवू शकते.</string>
 </resources>

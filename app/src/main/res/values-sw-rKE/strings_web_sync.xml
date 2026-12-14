@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Sawazisha na programu ya wavuti</string>
-    <string name="web_sync_entry_subtitle">Weka tovuti yako ya PennyWise sawa na simu hii</string>
+    <string name="web_sync_entry_subtitle">Weka tovuti yako ya Kharcha Paani sawa na simu hii</string>
     <string name="web_sync_back">Rudi</string>
-    <string name="web_sync_intro">Unganisha simu hii na tovuti yako ya PennyWise ili uone pesa zako huko. Mabadiliko huenda pande zote mbili. Hakuna kinachotumwa kabla ya kuunganisha.</string>
+    <string name="web_sync_intro">Unganisha simu hii na tovuti yako ya Kharcha Paani ili uone pesa zako huko. Mabadiliko huenda pande zote mbili. Hakuna kinachotumwa kabla ya kuunganisha.</string>
     <string name="web_sync_privacy">Kila kitu husawazishwa, pamoja na maandishi ya SMS, isipokuwa gumzo la AI na picha za risiti. Anayeendesha tovuti anaweza kukisoma.</string>
     <string name="web_sync_pair_title">Unganisha simu hii</string>
     <string name="web_sync_pair_steps">Kwenye tovuti, fungua Settings → Phones → Pair a phone, kisha andika anwani na msimbo unaoonyeshwa.</string>

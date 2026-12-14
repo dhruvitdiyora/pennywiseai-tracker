@@ -6,22 +6,22 @@ PennyWise can let AI apps — and a big-screen dashboard on a computer — read 
 
 1. On your phone: **Settings → AI Features → Connect Claude / ChatGPT**.
 2. In Claude (claude.ai → Settings → Connectors → Add custom connector) or ChatGPT (Settings → Connectors), add the URL shown in the app: `https://ai.pennywise.zynth.dev/mcp`.
-3. When it asks you to sign in, tap **Get pairing code** in PennyWise and enter the 6-digit code. Codes last 5 minutes and work once.
+3. When it asks you to sign in, tap **Get pairing code** in Kharcha Paani and enter the 6-digit code. Codes last 5 minutes and work once.
 
 The connection then shows under **Connected apps**, where you can disconnect it any time. Connectors added on claude.ai also work in the Claude phone and desktop apps.
 
 ## Ask questions
 
-1. Start an **AI session** in the app (15, 30 or 60 minutes), or tap the **PennyWise AI** tile in Quick Settings. A notification shows while it's on, with **+15 min** and **Stop**.
+1. Start an **AI session** in the app (15, 30 or 60 minutes), or tap the **Kharcha Paani AI** tile in Quick Settings. A notification shows while it's on, with **+15 min** and **Stop**.
 2. Ask the AI app anything, for example “What did I spend on food last month?” or “Which subscriptions renew this week?”. With changes allowed, you can also ask it to tidy up, for example “file everything from Swiggy and Zomato under Food” or “make a rule that puts my rent payments in Housing”.
 
 Outside a session the AI app gets a message telling you to start one. Nothing can reach your data then.
 
-If you reinstall PennyWise or clear its data, apps connected before can't reach your phone any more. Remove the PennyWise connector in the AI app and add it again with a new pairing code. If you don't, the AI app asks you to sign in again by itself once the old install has been silent for 30 days.
+If you reinstall Kharcha Paani or clear its data, apps connected before can't reach your phone any more. Remove the Kharcha Paani connector in the AI app and add it again with a new pairing code. If you don't, the AI app asks you to sign in again by itself once the old install has been silent for 30 days.
 
 ## Dashboard on a computer
 
-Open `https://ai.pennywise.zynth.dev/dashboard/` on a computer, click **Connect to my phone**, and enter a pairing code. It shows your spending over time, a category-by-month view, comparisons with the previous period, spending by account and weekday, your full transaction history with filters and CSV download, and your accounts and subscriptions. It needs an AI session on, like any AI app, and appears as “PennyWise dashboard” in your connected apps.
+Open `https://ai.pennywise.zynth.dev/dashboard/` on a computer, click **Connect to my phone**, and enter a pairing code. It shows your spending over time, a category-by-month view, comparisons with the previous period, spending by account and weekday, your full transaction history with filters and CSV download, and your accounts and subscriptions. It needs an AI session on, like any AI app, and appears as “Kharcha Paani dashboard” in your connected apps.
 
 ## What AI apps can and can't see
 
@@ -40,7 +40,7 @@ For full control, run the open-source relay on your own Cloudflare account ([rel
 
 Open **Settings → Integrations → AI Access** inside the ledger you want to share. Register with the standard relay or enter your own HTTPS relay origin. Use the displayed connector URL and a one-time pairing code. You can refresh the list of connections, disconnect an app, or revoke this profile's relay registration from the same screen.
 
-Start a 15-, 30- or 60-minute read-only session. iOS ends the connection when PennyWise leaves the foreground, the app locks, or you switch or erase the profile. A new session requires another explicit start. Each profile has a separate registration stored in this device's Keychain. Erasing a profile deletes the local registration and closes the connection. Use **Remove Relay Registration** to revoke the paired apps on the relay before erasing a profile.
+Start a 15-, 30- or 60-minute read-only session. iOS ends the connection when Kharcha Paani leaves the foreground, the app locks, or you switch or erase the profile. A new session requires another explicit start. Each profile has a separate registration stored in this device's Keychain. Erasing a profile deletes the local registration and closes the connection. Use **Remove Relay Registration** to revoke the paired apps on the relay before erasing a profile.
 
 The iPhone replies to transaction searches, spending summaries, and queries for accounts, categories, subscriptions, budgets and goals. It can list supported rules and count past transactions that would change under a supported category rule. Transaction responses exclude SMS text, references, notes and receipts. App Store builds require explicit enablement through `PENNYWISE_AI_RELAY_ENABLED=YES` after the production entitlement and consent policy is approved. [Apple WebSocket API](https://developer.apple.com/documentation/foundation/urlsessionwebsockettask)
 

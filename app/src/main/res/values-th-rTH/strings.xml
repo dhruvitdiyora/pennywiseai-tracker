@@ -92,7 +92,7 @@
     <string name="manage_accounts_available">พร้อมใช้งาน</string>
     <string name="manage_accounts_balance">ยอดคงเหลือ</string>
     <string name="manage_accounts_utilization_used">(%1$d%% ใช้แล้ว)</string>
-    <string name="settings_ai_download_notification_description">กำลังดาวน์โหลดผู้ช่วยแชท AI สำหรับ PennyWise</string>
+    <string name="settings_ai_download_notification_description">กำลังดาวน์โหลดผู้ช่วยแชท AI สำหรับ Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">โมเดลแชท AI</string>
     <string name="settings_categories_subtitle">จัดการหมวดหมู่ค่าใช้จ่ายและรายได้</string>
     <string name="settings_categories_title">หมวดหมู่</string>
@@ -105,7 +105,6 @@
     <string name="settings_smart_rules_subtitle">การจัดหมวดหมู่ธุรกรรมอัตโนมัติ</string>
     <string name="settings_smart_rules_title">กฎอัจฉริยะ</string>
     <string name="settings_support_section">ความช่วยเหลือและชุมชน</string>
-    <string name="txn_detail_menu_report_issue">รายงานปัญหา</string>
     <string name="txn_detail_title">รายละเอียดธุรกรรม</string>
     <string name="txn_list_search_placeholder">ค้นหาธุรกรรม...</string>
     <string name="txn_totals_expense">ค่าใช้จ่าย</string>

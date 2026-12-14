@@ -113,10 +113,7 @@ object Constants {
      * External Links
      */
     object Links {
-        const val DISCORD_URL = "https://discord.gg/H3xWeMWjKQ"
-        const val GITHUB_URL = "https://github.com/sarim2000/pennywiseai-tracker"
-        const val WEB_PARSER_URL = "https://pennywise.zynth.dev"
-        /** `?app=1` serves the guide without links to purchase pages. */
-        const val USER_GUIDE_URL = "$WEB_PARSER_URL/guide?app=1"
+        /** This fork's own source, which the AGPL asks us to offer with the app. */
+        const val GITHUB_URL = "https://github.com/dhruvitdiyora/pennywiseai-tracker"
     }
 }

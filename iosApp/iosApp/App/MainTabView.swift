@@ -103,7 +103,7 @@ struct MainTabView: View {
                 TabView(selection: $selectedTab) {
                     NavigationStack {
                         HomeScreen(onSeeAllTransactions: { selectedTab = .transactions })
-                            .navigationTitle(profile.id == LocalLedgerProfile.personalID ? "PennyWise" :
+                            .navigationTitle(profile.id == LocalLedgerProfile.personalID ? "Kharcha Paani" :
                                 AmountPrivacy.maskAmounts(in: profile.name, hidden: amountsHidden))
                     }
                     .tabItem {

@@ -54,7 +54,7 @@ internal class DemoSeeder @Inject constructor(
             val page = pdf.startPage(PdfDocument.PageInfo.Builder(360, 200, 1).create())
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f }
             val amount = CurrencyFormatter.formatCurrency(BigDecimal("34.000"), DEMO_CURRENCY, maskIfHidden = false)
-            page.canvas.drawText("PennyWise test receipt", 24f, 42f, paint)
+            page.canvas.drawText("Kharcha Paani test receipt", 24f, 42f, paint)
             page.canvas.drawText("Demo Market   $amount", 24f, 76f, paint)
             pdf.finishPage(page)
             temporary.outputStream().use(pdf::writeTo)

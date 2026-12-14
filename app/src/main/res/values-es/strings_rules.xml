@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ App lock ══ -->
-    <string name="applock_prompt_title">Desbloquear PennyWise</string>
+    <string name="applock_prompt_title">Desbloquear Kharcha Paani</string>
     <string name="applock_prompt_subtitle">Autentícate para acceder a tus datos de gastos</string>
     <string name="applock_prompt_description">Usa tu biometría o el PIN del dispositivo</string>
     <string name="applock_icon_cd">App bloqueada</string>
-    <string name="applock_title">PennyWise está bloqueada</string>
+    <string name="applock_title">Kharcha Paani está bloqueada</string>
     <string name="applock_subtitle">Autentícate para acceder a tus datos de gastos</string>
     <string name="applock_unlock">Desbloquear</string>
     <string name="applock_no_screen_lock_notice">El bloqueo de la app necesita un bloqueo de pantalla. Agrega uno en los ajustes del dispositivo.</string>
@@ -24,10 +24,10 @@
     <string name="biometric_error_unknown">Estado biométrico desconocido</string>
     <!-- ══ SMS permission screen ══ -->
     <string name="permission_title">Activa la detección automática de transacciones</string>
-    <string name="permission_description">PennyWise puede detectar y clasificar automáticamente tus transacciones bancarias a partir de los SMS, y así ahorrarte tiempo y esfuerzo.</string>
+    <string name="permission_description">Kharcha Paani puede detectar y clasificar automáticamente tus transacciones bancarias a partir de los SMS, y así ahorrarte tiempo y esfuerzo.</string>
     <string name="permission_privacy_title">Tu privacidad importa</string>
     <string name="permission_notification_title">Activa el acceso a notificaciones bancarias</string>
-    <string name="permission_notification_description">Permite que PennyWise lea las notificaciones de transacciones de las apps bancarias compatibles. Así se registran las compras cuando el SMS llega tarde o no llega.</string>
+    <string name="permission_notification_description">Permite que Kharcha Paani lea las notificaciones de transacciones de las apps bancarias compatibles. Así se registran las compras cuando el SMS llega tarde o no llega.</string>
     <string name="permission_notification_enabled">Acceso a notificaciones activado</string>
     <string name="permission_notification_open_settings">Abrir ajustes de acceso a notificaciones</string>
     <string name="permission_rationale">Sin acceso a los SMS, tendrás que agregar todas tus transacciones a mano. Solo leemos los mensajes de transacciones bancarias, no tus conversaciones personales.</string>
@@ -36,15 +36,9 @@
     <string name="unrecognized_title">SMS no reconocidos</string>
     <string name="unrecognized_back">Atrás</string>
     <string name="unrecognized_header_title">Mensajes bancarios no reconocidos</string>
-    <string name="unrecognized_header_body">Estos mensajes de posibles bancos no se pudieron leer automáticamente. Ayuda a mejorar PennyWise reportándolos para que podamos agregar más bancos.</string>
-    <string name="unrecognized_show_reported">Mostrar reportados</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d nuevo</item>
         <item quantity="other">%1$d nuevos</item>
-    </plurals>
-    <plurals name="unrecognized_reported_count">
-        <item quantity="one">%1$d reportado</item>
-        <item quantity="other">%1$d reportados</item>
     </plurals>
     <string name="unrecognized_empty_title">Todos los mensajes reconocidos</string>
     <string name="unrecognized_empty_body">No se encontraron mensajes bancarios sin reconocer</string>
@@ -52,8 +46,6 @@
     <string name="unrecognized_delete_body">¿Seguro que quieres eliminar este mensaje no reconocido? Esta acción no se puede deshacer.</string>
     <string name="unrecognized_delete">Eliminar</string>
     <string name="unrecognized_cancel">Cancelar</string>
-    <string name="unrecognized_reported_badge">Reportado</string>
-    <string name="unrecognized_report">Reportar</string>
     <string name="unrecognized_suggestion">Parece: %1$s</string>
     <string name="unrecognized_suggestion_debit">Débito de %1$s</string>
     <string name="unrecognized_suggestion_credit">Crédito de %1$s</string>
@@ -94,7 +86,7 @@
     <string name="import_statement_select_spreadsheet">Seleccionar estado de cuenta en Excel o CSV</string>
     <string name="import_statement_xls_hint">¿Archivo .xls antiguo? Guárdalo primero como .xlsx o .csv.</string>
     <string name="import_statement_map_title">Asignar columnas</string>
-    <string name="import_statement_map_body">Indica a PennyWise qué es cada columna. Lo recordará para el próximo estado de cuenta con las mismas columnas.</string>
+    <string name="import_statement_map_body">Indica a Kharcha Paani qué es cada columna. Lo recordará para el próximo estado de cuenta con las mismas columnas.</string>
     <string name="import_statement_header_row">Fila de encabezado: %1$d</string>
     <string name="import_statement_header_row_up">Fila anterior</string>
     <string name="import_statement_header_row_down">Fila siguiente</string>
@@ -123,11 +115,11 @@
     <string name="import_statement_cancel">Cancelar</string>
     <string name="import_statement_preview_title">Revisa antes de importar</string>
     <string name="import_statement_preview_new">Nuevas</string>
-    <string name="import_statement_preview_matched">Ya están en PennyWise</string>
+    <string name="import_statement_preview_matched">Ya están en Kharcha Paani</string>
     <string name="import_statement_preview_account">Cuenta: %1$s</string>
     <string name="import_statement_preview_new_rows">Transacciones nuevas</string>
     <string name="import_statement_preview_new_rows_hint">Desmarca las que no quieras agregar.</string>
-    <string name="import_statement_preview_all_matched">Todas las filas de este estado de cuenta ya están en PennyWise.</string>
+    <string name="import_statement_preview_all_matched">Todas las filas de este estado de cuenta ya están en Kharcha Paani.</string>
     <plurals name="import_statement_confirm">
         <item quantity="one">Importar %1$d transacción</item>
         <item quantity="other">Importar %1$d transacciones</item>
@@ -137,20 +129,20 @@
     <string name="import_statement_balance_title">Verificación del saldo final</string>
     <string name="import_statement_balance_subtitle">%1$s al %2$s</string>
     <string name="import_statement_balance_statement">Según el estado de cuenta</string>
-    <string name="import_statement_balance_app">Según PennyWise</string>
+    <string name="import_statement_balance_app">Según Kharcha Paani</string>
     <string name="import_statement_balance_difference">Diferencia</string>
-    <string name="import_statement_balance_unknown_note">PennyWise no tiene un saldo para esta cuenta en o antes del %1$s, así que aún no hay con qué compararlo.</string>
+    <string name="import_statement_balance_unknown_note">Kharcha Paani no tiene un saldo para esta cuenta en o antes del %1$s, así que aún no hay con qué compararlo.</string>
     <string name="import_statement_balance_match">Los saldos coinciden.</string>
     <string name="import_statement_balance_set">Fijar saldo en %1$s</string>
-    <string name="import_statement_balance_set_note">Saldo del estado de cuenta más lo que PennyWise registró después de que terminó el estado de cuenta.</string>
+    <string name="import_statement_balance_set_note">Saldo del estado de cuenta más lo que Kharcha Paani registró después de que terminó el estado de cuenta.</string>
     <string name="import_statement_balance_applied">Saldo actualizado a %1$s.</string>
-    <string name="import_statement_balance_newer">Tu banco informó un saldo más reciente después de este estado de cuenta, así que PennyWise conserva ese.</string>
+    <string name="import_statement_balance_newer">Tu banco informó un saldo más reciente después de este estado de cuenta, así que Kharcha Paani conserva ese.</string>
     <!-- ══ Upgrade sheet (Pro) — wording is Play-policy reviewed (#802); keep as-is ══ -->
     <string name="upgrade_subtitle_member">Todas las funciones Pro activas</string>
     <string name="upgrade_subtitle_upgrade">Todo desbloqueado con una clave de licencia</string>
     <string name="upgrade_enter_license_key">Ingresar clave de licencia</string>
     <string name="upgrade_support_note">Hecha por un solo desarrollador: Pro financia lo que viene. Gracias.</string>
-    <string name="upgrade_available_at">PennyWise Pro está disponible en %1$s</string>
+    <string name="upgrade_available_at">Kharcha Paani Pro está disponible en %1$s</string>
     <string name="upgrade_copied">Copiado</string>
     <string name="upgrade_copy_address">Copiar dirección</string>
     <string name="upgrade_includes">Incluye</string>
@@ -163,7 +155,7 @@
     <string name="upgrade_get_help">Obtener ayuda</string>
     <string name="upgrade_welcome_eyebrow">BIENVENIDO</string>
     <string name="upgrade_celebration_title">Ya eres miembro Pro</string>
-    <string name="upgrade_celebration_body">Gracias por apoyar PennyWise: todas las funciones de la lista ya son tuyas.</string>
+    <string name="upgrade_celebration_body">Gracias por apoyar Kharcha Paani: todas las funciones de la lista ya son tuyas.</string>
     <string name="upgrade_continue">Continuar</string>
     <string name="upgrade_active_eyebrow">ACTIVO</string>
     <string name="upgrade_active_title">Todas las funciones Pro desbloqueadas</string>
@@ -183,7 +175,7 @@
     <string name="upgrade_license_error_active_elsewhere">Esta clave ya está activa en otro dispositivo.</string>
     <string name="upgrade_license_error_offline">No se pudo conectar con el servidor de licencias. Revisa tu conexión y vuelve a intentarlo.</string>
     <!-- ══ Onboarding ══ -->
-    <string name="onboarding_welcome_title">Te damos la bienvenida a PennyWise</string>
+    <string name="onboarding_welcome_title">Te damos la bienvenida a Kharcha Paani</string>
     <string name="onboarding_welcome_body">Tu control de gastos con AI que detecta automáticamente las transacciones de tus SMS.</string>
     <string name="onboarding_setup_heading">Lo que vas a configurar:</string>
     <string name="onboarding_setup_steps">1. Tu perfil\n2. Permisos de SMS para la detección automática\n3. Escaneo inicial de transacciones\n4. Tu cuenta bancaria principal</string>
@@ -197,7 +189,7 @@
     <string name="onboarding_background_color_title">Elige un color de fondo</string>
     <string name="onboarding_selected_cd">Seleccionado</string>
     <string name="onboarding_permission_title">Activa la detección automática</string>
-    <string name="onboarding_permission_body">PennyWise puede detectar y clasificar automáticamente tus transacciones bancarias a partir de los SMS.</string>
+    <string name="onboarding_permission_body">Kharcha Paani puede detectar y clasificar automáticamente tus transacciones bancarias a partir de los SMS.</string>
     <string name="onboarding_scan_in_progress">Escaneando tus mensajes...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">%1$d / %2$d mensaje procesado</item>
@@ -229,7 +221,7 @@
     <string name="onboarding_start_scanning">Empezar a escanear</string>
     <string name="onboarding_finish">Finalizar</string>
     <string name="onboarding_bank_missing_title">¿No encontramos tu banco?</string>
-    <string name="onboarding_bank_missing_body">Solicita soporte para tu banco y lo añadiremos a PennyWise.</string>
+    <string name="onboarding_bank_missing_body">Solicita soporte para tu banco y lo añadiremos a Kharcha Paani.</string>
     <string name="onboarding_bank_missing_action">Solicitar mi banco</string>
     <!-- ══ Chat (PennyWise AI) ══ -->
     <string name="chat_downloading_model">Descargando modelo...</string>
@@ -292,7 +284,7 @@
     <string name="chat_error_download_failed">La descarga falló. Vuelve a intentarlo.</string>
     <string name="chat_error_download_roaming">No se descarga con roaming. Conéctate a Wi-Fi o desactiva el roaming y vuelve a intentarlo.</string>
     <string name="chat_download_notification_title">Modelo de chat de AI</string>
-    <string name="chat_download_notification_description">Descargando el asistente de chat de AI para PennyWise</string>
+    <string name="chat_download_notification_description">Descargando el asistente de chat de AI para Kharcha Paani</string>
     <!-- ══ Smart Rules list ══ -->
     <string name="rules_title">Reglas inteligentes</string>
     <string name="rules_navigate_back">Volver</string>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="applock_prompt_title">PennyWise ను అన్‌లాక్ చేయండి</string>
+    <string name="applock_prompt_title">Kharcha Paani ను అన్‌లాక్ చేయండి</string>
     <string name="applock_prompt_subtitle">మీ ఖర్చు డేటాను యాక్సెస్ చేయడానికి ధృవీకరించండి</string>
     <string name="applock_prompt_description">మీ బయోమెట్రిక్ లేదా పరికర PIN ను ఉపయోగించండి</string>
     <string name="applock_icon_cd">యాప్ లాక్ చేయబడింది</string>
-    <string name="applock_title">PennyWise లాక్ చేయబడింది</string>
+    <string name="applock_title">Kharcha Paani లాక్ చేయబడింది</string>
     <string name="applock_subtitle">మీ ఖర్చు డేటాను యాక్సెస్ చేయడానికి ధృవీకరించండి</string>
     <string name="applock_unlock">అన్‌లాక్ చేయండి</string>
     <string name="applock_biometric_unavailable">బయోమెట్రిక్ ధృవీకరణ అందుబాటులో లేదు</string>
@@ -22,11 +22,11 @@
     <string name="biometric_error_unsupported">ఈ పరికరంలో బయోమెట్రిక్ ధృవీకరణకు మద్దతు లేదు</string>
     <string name="biometric_error_unknown">తెలియని బయోమెట్రిక్ స్థితి</string>
     <string name="permission_title">ఆటోమేటిక్ లావాదేవీ గుర్తింపును ప్రారంభించండి</string>
-    <string name="permission_description">PennyWise SMS సందేశాల నుండి మీ బ్యాంక్ లావాదేవీలను ఆటోమేటిక్‌గా గుర్తించి వర్గీకరించగలదు, మీ సమయం మరియు శ్రమను ఆదా చేస్తుంది.</string>
+    <string name="permission_description">Kharcha Paani SMS సందేశాల నుండి మీ బ్యాంక్ లావాదేవీలను ఆటోమేటిక్‌గా గుర్తించి వర్గీకరించగలదు, మీ సమయం మరియు శ్రమను ఆదా చేస్తుంది.</string>
     <string name="permission_privacy_title">మీ గోప్యత ముఖ్యం</string>
     <string name="permission_privacy_points">• లావాదేవీ సందేశాలు మాత్రమే ప్రాసెస్ చేయబడతాయి\n• మొత్తం డేటా మీ పరికరంలోనే ఉంటుంది\n• వ్యక్తిగత సందేశాలు ఏవీ చదవబడవు\n• సెట్టింగ్‌లలో ఎప్పుడైనా యాక్సెస్‌ను రద్దు చేయవచ్చు</string>
     <string name="permission_notification_title">బ్యాంక్ నోటిఫికేషన్ యాక్సెస్‌ను ప్రారంభించండి</string>
-    <string name="permission_notification_description">మద్దతు ఉన్న బ్యాంకింగ్ యాప్‌ల లావాదేవీ నోటిఫికేషన్‌లను చదవడానికి PennyWise ను అనుమతించండి. SMS ఆలస్యమైనప్పుడు లేదా అందుబాటులో లేనప్పుడు కొనుగోళ్లను నమోదు చేయడంలో ఇది సహాయపడుతుంది.</string>
+    <string name="permission_notification_description">మద్దతు ఉన్న బ్యాంకింగ్ యాప్‌ల లావాదేవీ నోటిఫికేషన్‌లను చదవడానికి Kharcha Paani ను అనుమతించండి. SMS ఆలస్యమైనప్పుడు లేదా అందుబాటులో లేనప్పుడు కొనుగోళ్లను నమోదు చేయడంలో ఇది సహాయపడుతుంది.</string>
     <string name="permission_notification_enabled">నోటిఫికేషన్ యాక్సెస్ ప్రారంభించబడింది</string>
     <string name="permission_notification_open_settings">నోటిఫికేషన్ యాక్సెస్ సెట్టింగ్‌లను తెరవండి</string>
     <string name="permission_rationale">SMS యాక్సెస్ లేకుండా, మీరు అన్ని లావాదేవీలను మాన్యువల్‌గా జోడించాలి. మేము బ్యాంక్ లావాదేవీ సందేశాలను మాత్రమే చదువుతాము, వ్యక్తిగత సంభాషణలను కాదు.</string>
@@ -34,15 +34,9 @@
     <string name="unrecognized_title">గుర్తించని SMS</string>
     <string name="unrecognized_back">వెనుకకు</string>
     <string name="unrecognized_header_title">గుర్తించని బ్యాంక్ సందేశాలు</string>
-    <string name="unrecognized_header_body">సాధ్యమైన బ్యాంకుల నుండి వచ్చిన ఈ సందేశాలను ఆటోమేటిక్‌గా పార్స్ చేయలేకపోయాము. వాటిని నివేదించి PennyWise ను మెరుగుపరచడంలో సహాయపడండి, తద్వారా మరిన్ని బ్యాంకులకు మద్దతు జోడించగలము.</string>
-    <string name="unrecognized_show_reported">నివేదించినవి చూపించండి</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d కొత్తవి</item>
         <item quantity="other">%1$d కొత్తవి</item>
-    </plurals>
-    <plurals name="unrecognized_reported_count">
-        <item quantity="one">%1$d నివేదించబడ్డాయి</item>
-        <item quantity="other">%1$d నివేదించబడ్డాయి</item>
     </plurals>
     <string name="unrecognized_empty_title">అన్ని సందేశాలు గుర్తించబడ్డాయి</string>
     <string name="unrecognized_empty_body">గుర్తించని బ్యాంక్ సందేశాలు ఏవీ కనబడలేదు</string>
@@ -50,8 +44,6 @@
     <string name="unrecognized_delete_body">మీరు ఖచ్చితంగా ఈ గుర్తించని సందేశాన్ని తొలగించాలనుకుంటున్నారా? ఈ చర్యను రద్దు చేయలేరు.</string>
     <string name="unrecognized_delete">తొలగించండి</string>
     <string name="unrecognized_cancel">రద్దు చేయండి</string>
-    <string name="unrecognized_reported_badge">నివేదించబడింది</string>
-    <string name="unrecognized_report">నివేదించండి</string>
     <string name="import_statement_title">స్టేట్‌మెంట్‌ను దిగుమతి చేయండి</string>
     <string name="import_statement_back">వెనుకకు</string>
     <string name="import_statement_description">Google Pay, PhonePe, Paytm, slice లేదా ICICI Bank నుండి PDF స్టేట్‌మెంట్‌ను, లేదా ఏ బ్యాంక్ యొక్క Excel (.xlsx) లేదా CSV స్టేట్‌మెంట్‌నైనా దిగుమతి చేయండి. ఏదైనా జోడించే ముందు కొత్తవి ఏమిటో మీరు చూస్తారు.</string>
@@ -79,7 +71,7 @@
     <string name="import_statement_select_spreadsheet">Excel లేదా CSV స్టేట్‌మెంట్‌ను ఎంచుకోండి</string>
     <string name="import_statement_xls_hint">పాత .xls ఫైల్? ముందుగా దాన్ని .xlsx లేదా .csv గా సేవ్ చేయండి.</string>
     <string name="import_statement_map_title">కాలమ్‌లను మ్యాప్ చేయండి</string>
-    <string name="import_statement_map_body">ఏ కాలమ్ ఏదో PennyWise కి చెప్పండి. అవే కాలమ్‌లు ఉన్న తదుపరి స్టేట్‌మెంట్ కోసం ఇది దీన్ని గుర్తుంచుకుంటుంది.</string>
+    <string name="import_statement_map_body">ఏ కాలమ్ ఏదో Kharcha Paani కి చెప్పండి. అవే కాలమ్‌లు ఉన్న తదుపరి స్టేట్‌మెంట్ కోసం ఇది దీన్ని గుర్తుంచుకుంటుంది.</string>
     <string name="import_statement_header_row">హెడర్ వరుస: %1$d</string>
     <string name="import_statement_header_row_up">మునుపటి వరుస</string>
     <string name="import_statement_header_row_down">తదుపరి వరుస</string>
@@ -108,11 +100,11 @@
     <string name="import_statement_cancel">రద్దు చేయండి</string>
     <string name="import_statement_preview_title">దిగుమతి చేసే ముందు సమీక్షించండి</string>
     <string name="import_statement_preview_new">కొత్తది</string>
-    <string name="import_statement_preview_matched">ఇప్పటికే PennyWise లో ఉంది</string>
+    <string name="import_statement_preview_matched">ఇప్పటికే Kharcha Paani లో ఉంది</string>
     <string name="import_statement_preview_account">ఖాతా: %1$s</string>
     <string name="import_statement_preview_new_rows">కొత్త లావాదేవీలు</string>
     <string name="import_statement_preview_new_rows_hint">మీరు జోడించకూడదనుకునే వాటి టిక్ తీసివేయండి.</string>
-    <string name="import_statement_preview_all_matched">ఈ స్టేట్‌మెంట్‌లోని ప్రతి వరుస ఇప్పటికే PennyWise లో ఉంది.</string>
+    <string name="import_statement_preview_all_matched">ఈ స్టేట్‌మెంట్‌లోని ప్రతి వరుస ఇప్పటికే Kharcha Paani లో ఉంది.</string>
     <plurals name="import_statement_confirm">
         <item quantity="one">%1$d లావాదేవీని దిగుమతి చేయండి</item>
         <item quantity="other">%1$d లావాదేవీలను దిగుమతి చేయండి</item>
@@ -122,17 +114,17 @@
     <string name="import_statement_balance_title">ముగింపు బ్యాలెన్స్ తనిఖీ</string>
     <string name="import_statement_balance_subtitle">%2$s న %1$s</string>
     <string name="import_statement_balance_statement">స్టేట్‌మెంట్ ప్రకారం</string>
-    <string name="import_statement_balance_app">PennyWise ప్రకారం</string>
+    <string name="import_statement_balance_app">Kharcha Paani ప్రకారం</string>
     <string name="import_statement_balance_difference">తేడా</string>
     <string name="import_statement_balance_unknown">—</string>
-    <string name="import_statement_balance_unknown_note">PennyWise లో %1$s న లేదా అంతకు ముందు ఈ ఖాతాకు బ్యాలెన్స్ లేదు, కాబట్టి పోల్చడానికి ఇంకా ఏమీ లేదు.</string>
+    <string name="import_statement_balance_unknown_note">Kharcha Paani లో %1$s న లేదా అంతకు ముందు ఈ ఖాతాకు బ్యాలెన్స్ లేదు, కాబట్టి పోల్చడానికి ఇంకా ఏమీ లేదు.</string>
     <string name="import_statement_balance_match">బ్యాలెన్స్‌లు సరిపోలాయి.</string>
     <string name="import_statement_balance_set">బ్యాలెన్స్‌ను %1$s కి సెట్ చేయండి</string>
-    <string name="import_statement_balance_set_note">స్టేట్‌మెంట్ బ్యాలెన్స్ మరియు స్టేట్‌మెంట్ ముగిసిన తర్వాత PennyWise నమోదు చేసినవి.</string>
+    <string name="import_statement_balance_set_note">స్టేట్‌మెంట్ బ్యాలెన్స్ మరియు స్టేట్‌మెంట్ ముగిసిన తర్వాత Kharcha Paani నమోదు చేసినవి.</string>
     <string name="import_statement_balance_applied">బ్యాలెన్స్ %1$s కి అప్‌డేట్ అయింది.</string>
-    <string name="import_statement_balance_newer">ఈ స్టేట్‌మెంట్ తర్వాత మీ బ్యాంక్ కొత్త బ్యాలెన్స్‌ను తెలియజేసింది, కాబట్టి PennyWise దాన్నే ఉంచుతుంది.</string>
-    <string name="onboarding_logo_cd">PennyWise</string>
-    <string name="onboarding_welcome_title">PennyWise కు స్వాగతం</string>
+    <string name="import_statement_balance_newer">ఈ స్టేట్‌మెంట్ తర్వాత మీ బ్యాంక్ కొత్త బ్యాలెన్స్‌ను తెలియజేసింది, కాబట్టి Kharcha Paani దాన్నే ఉంచుతుంది.</string>
+    <string name="onboarding_logo_cd">Kharcha Paani</string>
+    <string name="onboarding_welcome_title">Kharcha Paani కు స్వాగతం</string>
     <string name="onboarding_welcome_body">SMS సందేశాల నుండి లావాదేవీలను ఆటోమేటిక్‌గా గుర్తించే మీ AI ఆధారిత ఖర్చుల ట్రాకర్.</string>
     <string name="onboarding_setup_heading">మీరు సెటప్ చేసేవి:</string>
     <string name="onboarding_setup_steps">1. మీ ప్రొఫైల్\n2. ఆటోమేటిక్ గుర్తింపు కోసం SMS అనుమతులు\n3. ప్రారంభ లావాదేవీ స్కాన్\n4. మీ ప్రధాన బ్యాంక్ ఖాతా</string>
@@ -147,7 +139,7 @@
     <string name="onboarding_background_color_title">నేపథ్య రంగును ఎంచుకోండి</string>
     <string name="onboarding_selected_cd">ఎంచుకోబడింది</string>
     <string name="onboarding_permission_title">ఆటోమేటిక్ గుర్తింపును ప్రారంభించండి</string>
-    <string name="onboarding_permission_body">PennyWise SMS సందేశాల నుండి మీ బ్యాంక్ లావాదేవీలను ఆటోమేటిక్‌గా గుర్తించి వర్గీకరించగలదు.</string>
+    <string name="onboarding_permission_body">Kharcha Paani SMS సందేశాల నుండి మీ బ్యాంక్ లావాదేవీలను ఆటోమేటిక్‌గా గుర్తించి వర్గీకరించగలదు.</string>
     <string name="onboarding_permission_granted">అనుమతులు మంజూరయ్యాయి! కొనసాగడానికి కొనసాగించండి నొక్కండి.</string>
     <string name="onboarding_enable_permissions">అనుమతులను ప్రారంభించండి</string>
     <string name="onboarding_scan_in_progress">మీ సందేశాలను స్కాన్ చేస్తోంది...</string>
@@ -180,7 +172,7 @@
     <string name="onboarding_continue">కొనసాగించండి</string>
     <string name="onboarding_start_scanning">స్కానింగ్ ప్రారంభించండి</string>
     <string name="onboarding_finish">ముగించండి</string>
-    <string name="chat_title">PennyWise AI</string>
+    <string name="chat_title">Kharcha Paani AI</string>
     <string name="chat_downloading_model">మోడల్ డౌన్‌లోడ్ అవుతోంది...</string>
     <string name="chat_model_required_title">AI మోడల్ అవసరం</string>
     <string name="chat_model_required_body">చాట్ ప్రారంభించడానికి AI మోడల్‌ను డౌన్‌లోడ్ చేయండి</string>
@@ -246,7 +238,7 @@
     <string name="chat_error_download_failed">డౌన్‌లోడ్ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.</string>
     <string name="chat_error_download_roaming">రోమింగ్‌లో డౌన్‌లోడ్ చేయడం లేదు. Wi-Fi కి కనెక్ట్ చేయండి లేదా రోమింగ్ ఆఫ్ చేసి, మళ్ళీ ప్రయత్నించండి.</string>
     <string name="chat_download_notification_title">AI చాట్ మోడల్</string>
-    <string name="chat_download_notification_description">PennyWise కోసం AI చాట్ అసిస్టెంట్‌ను డౌన్‌లోడ్ చేస్తోంది</string>
+    <string name="chat_download_notification_description">Kharcha Paani కోసం AI చాట్ అసిస్టెంట్‌ను డౌన్‌లోడ్ చేస్తోంది</string>
     <string name="rules_title">స్మార్ట్ నియమాలు</string>
     <string name="rules_navigate_back">వెనుకకు వెళ్ళండి</string>
     <string name="rules_more_options">మరిన్ని ఎంపికలు</string>

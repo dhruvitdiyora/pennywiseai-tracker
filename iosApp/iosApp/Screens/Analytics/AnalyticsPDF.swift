@@ -15,7 +15,7 @@ struct AnalyticsPDF: Identifiable {
         groups: [AnalyticsGroup],
         hidden: Bool
     ) throws -> AnalyticsPDF {
-        let title = String(localized: "PennyWise spending report")
+        let title = String(localized: "Kharcha Paani spending report")
         let heading = UIFont.preferredFont(forTextStyle: .headline)
         let body = UIFont.preferredFont(forTextStyle: .body)
         let bounds = CGRect(x: 0, y: 0, width: 612, height: 792)
@@ -80,7 +80,7 @@ struct AnalyticsPDF: Identifiable {
 
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appendingPathComponent("PennyWise Report.pdf")
+        let url = folder.appendingPathComponent("Kharcha Paani Report.pdf")
         do {
             try data.write(to: url, options: [.atomic, .completeFileProtection])
         } catch {

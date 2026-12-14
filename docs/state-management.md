@@ -1,7 +1,7 @@
-# PennyWise State Management Guide
+# Kharcha Paani State Management Guide
 
 ## Overview
-PennyWise uses the modern Android state management approach with:
+Kharcha Paani uses the modern Android state management approach with:
 - **ViewModel + StateFlow** for UI state
 - **DataStore** for persistent preferences
 - **Unidirectional Data Flow (UDF)** pattern

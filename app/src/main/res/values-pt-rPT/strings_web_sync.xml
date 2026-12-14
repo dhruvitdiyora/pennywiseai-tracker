@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_sync_title">Sincronizar com a app web</string>
-    <string name="web_sync_entry_subtitle">Mantenha o seu site PennyWise a par deste telemóvel</string>
+    <string name="web_sync_entry_subtitle">Mantenha o seu site Kharcha Paani a par deste telemóvel</string>
     <string name="web_sync_back">Voltar</string>
-    <string name="web_sync_intro">Emparelhe este telemóvel com o seu próprio site PennyWise para ver lá o seu dinheiro. As alterações vão nos dois sentidos. Nada é enviado antes de emparelhar.</string>
+    <string name="web_sync_intro">Emparelhe este telemóvel com o seu próprio site Kharcha Paani para ver lá o seu dinheiro. As alterações vão nos dois sentidos. Nada é enviado antes de emparelhar.</string>
     <string name="web_sync_privacy">Tudo é sincronizado, incluindo o texto das SMS, exceto o chat com IA e as fotos de recibos. Quem gere o site pode lê-lo.</string>
     <string name="web_sync_pair_title">Emparelhar este telemóvel</string>
     <string name="web_sync_pair_steps">No site, abra Settings → Phones → Pair a phone e escreva o endereço e o código apresentados.</string>

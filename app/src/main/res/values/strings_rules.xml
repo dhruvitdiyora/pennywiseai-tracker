@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ App lock ══ -->
-    <string name="applock_prompt_title">Unlock PennyWise</string>
+    <string name="applock_prompt_title">Unlock Kharcha Paani</string>
     <string name="applock_prompt_subtitle">Authenticate to access your expense data</string>
     <string name="applock_prompt_description">Use your biometric credential or device PIN</string>
     <string name="applock_icon_cd">App locked</string>
-    <string name="applock_title">PennyWise is locked</string>
+    <string name="applock_title">Kharcha Paani is locked</string>
     <string name="applock_subtitle">Authenticate to access your expense data</string>
     <string name="applock_unlock">Unlock</string>
     <string name="applock_no_screen_lock_notice">App Lock needs a screen lock. Add one in device settings.</string>
@@ -25,17 +25,17 @@
     <string name="biometric_error_unknown">Unknown biometric status</string>
     <!-- ══ SMS permission screen ══ -->
     <string name="permission_title">Enable automatic transaction detection</string>
-    <string name="permission_description">PennyWise can automatically detect and categorize your bank transactions from SMS messages, saving you time and effort.</string>
+    <string name="permission_description">Kharcha Paani can automatically detect and categorize your bank transactions from SMS messages, saving you time and effort.</string>
     <string name="permission_privacy_title">Your privacy matters</string>
     <string name="permission_privacy_points">• Reads only bank SMS. Never sends any.\n• No account. Data stays on your phone.\n• Open source. Turn off anytime in Settings.</string>
     <string name="permission_notification_title">Enable bank notification access</string>
-    <string name="permission_notification_description">Allow PennyWise to read transaction notifications from supported banking apps. This helps capture purchases when SMS is delayed or unavailable.</string>
+    <string name="permission_notification_description">Allow Kharcha Paani to read transaction notifications from supported banking apps. This helps capture purchases when SMS is delayed or unavailable.</string>
     <string name="permission_notification_enabled">Notification access enabled</string>
     <string name="permission_notification_open_settings">Open notification access settings</string>
     <string name="permission_rationale">Without SMS access, you\'ll need to manually add all your transactions. We only read bank transaction messages, not personal conversations.</string>
     <string name="permission_enable_button">Enable automatic detection</string>
     <string name="sms_access_card_title">Turn on SMS access</string>
-    <string name="sms_access_card_body">PennyWise finds your spending in bank SMS. Without access, bank SMS aren\'t tracked.</string>
+    <string name="sms_access_card_body">Kharcha Paani finds your spending in bank SMS. Without access, bank SMS aren\'t tracked.</string>
     <string name="sms_access_allow">Allow SMS access</string>
     <string name="sms_access_open_settings">Open app settings</string>
     <string name="sms_access_empty_body">They\'ll show up here once SMS access is on.</string>
@@ -44,15 +44,10 @@
     <string name="unrecognized_title">Unrecognized SMS</string>
     <string name="unrecognized_back">Back</string>
     <string name="unrecognized_header_title">Unrecognized bank messages</string>
-    <string name="unrecognized_header_body">PennyWise couldn\'t read these messages. If they\'re from your bank, report them to help add support for it.</string>
-    <string name="unrecognized_show_reported">Show reported</string>
+    <string name="unrecognized_header_body">Kharcha Paani couldn\'t read these messages. If one is from your bank, tap Teach to show it how.</string>
     <plurals name="unrecognized_new_count">
         <item quantity="one">%1$d new</item>
         <item quantity="other">%1$d new</item>
-    </plurals>
-    <plurals name="unrecognized_reported_count">
-        <item quantity="one">%1$d reported</item>
-        <item quantity="other">%1$d reported</item>
     </plurals>
     <string name="unrecognized_empty_title">All messages recognized</string>
     <string name="unrecognized_empty_body">No unrecognized bank messages found</string>
@@ -60,8 +55,6 @@
     <string name="unrecognized_delete_body">Delete this message from the list? This can\'t be undone.</string>
     <string name="unrecognized_delete">Delete</string>
     <string name="unrecognized_cancel">Cancel</string>
-    <string name="unrecognized_reported_badge">Reported</string>
-    <string name="unrecognized_report">Report</string>
     <string name="unrecognized_suggestion">Looks like: %1$s</string>
     <string name="unrecognized_suggestion_debit">%1$s debit</string>
     <string name="unrecognized_suggestion_credit">%1$s credit</string>
@@ -103,7 +96,7 @@
     <string name="import_statement_select_spreadsheet">Select Excel or CSV statement</string>
     <string name="import_statement_xls_hint">Old .xls file? Save it as .xlsx or .csv first.</string>
     <string name="import_statement_map_title">Map columns</string>
-    <string name="import_statement_map_body">Tell PennyWise which column is which. It remembers this for the next statement with the same columns.</string>
+    <string name="import_statement_map_body">Tell Kharcha Paani which column is which. It remembers this for the next statement with the same columns.</string>
     <string name="import_statement_header_row">Header row: %1$d</string>
     <string name="import_statement_header_row_up">Previous row</string>
     <string name="import_statement_header_row_down">Next row</string>
@@ -132,11 +125,11 @@
     <string name="import_statement_cancel">Cancel</string>
     <string name="import_statement_preview_title">Review before importing</string>
     <string name="import_statement_preview_new">New</string>
-    <string name="import_statement_preview_matched">Already in PennyWise</string>
+    <string name="import_statement_preview_matched">Already in Kharcha Paani</string>
     <string name="import_statement_preview_account">Account: %1$s</string>
     <string name="import_statement_preview_new_rows">New transactions</string>
     <string name="import_statement_preview_new_rows_hint">Untick any you don\'t want added.</string>
-    <string name="import_statement_preview_all_matched">Every row in this statement is already in PennyWise.</string>
+    <string name="import_statement_preview_all_matched">Every row in this statement is already in Kharcha Paani.</string>
     <plurals name="import_statement_confirm">
         <item quantity="one">Import %1$d transaction</item>
         <item quantity="other">Import %1$d transactions</item>
@@ -146,19 +139,19 @@
     <string name="import_statement_balance_title">Closing balance check</string>
     <string name="import_statement_balance_subtitle">%1$s on %2$s</string>
     <string name="import_statement_balance_statement">Statement says</string>
-    <string name="import_statement_balance_app">PennyWise says</string>
+    <string name="import_statement_balance_app">Kharcha Paani says</string>
     <string name="import_statement_balance_difference">Difference</string>
     <string name="import_statement_balance_unknown">—</string>
-    <string name="import_statement_balance_unknown_note">PennyWise has no balance for this account on or before %1$s, so there\'s nothing to compare it with yet.</string>
+    <string name="import_statement_balance_unknown_note">Kharcha Paani has no balance for this account on or before %1$s, so there\'s nothing to compare it with yet.</string>
     <string name="import_statement_balance_match">Balances match.</string>
     <string name="import_statement_balance_set">Set balance to %1$s</string>
-    <string name="import_statement_balance_set_note">Statement balance plus what PennyWise recorded after the statement ended.</string>
+    <string name="import_statement_balance_set_note">Statement balance plus what Kharcha Paani recorded after the statement ended.</string>
     <string name="import_statement_balance_applied">Balance updated to %1$s.</string>
-    <string name="import_statement_balance_newer">Your bank has reported a newer balance since this statement, so PennyWise keeps that one.</string>
+    <string name="import_statement_balance_newer">Your bank has reported a newer balance since this statement, so Kharcha Paani keeps that one.</string>
 
     <!-- ══ Onboarding ══ -->
-    <string name="onboarding_logo_cd">PennyWise</string>
-    <string name="onboarding_welcome_title">Welcome to PennyWise</string>
+    <string name="onboarding_logo_cd">Kharcha Paani</string>
+    <string name="onboarding_welcome_title">Welcome to Kharcha Paani</string>
     <string name="onboarding_welcome_body">Your AI-powered expense tracker that automatically detects transactions from SMS messages.</string>
     <string name="onboarding_setup_heading">What you\'ll set up:</string>
     <string name="onboarding_setup_steps">1. Your profile\n2. SMS permissions for auto-detection\n3. Initial transaction scan\n4. Your main bank account</string>
@@ -173,10 +166,10 @@
     <string name="onboarding_background_color_title">Pick a background color</string>
     <string name="onboarding_selected_cd">Selected</string>
     <string name="onboarding_permission_title">Enable automatic detection</string>
-    <string name="onboarding_permission_body">PennyWise can automatically detect and categorize your bank transactions from SMS messages.</string>
+    <string name="onboarding_permission_body">Kharcha Paani can automatically detect and categorize your bank transactions from SMS messages.</string>
     <string name="onboarding_permission_granted">SMS access allowed. Tap Continue.</string>
     <string name="onboarding_enable_permissions">Allow SMS access</string>
-    <string name="onboarding_notifications_reason">Next, allow notifications so PennyWise can tell you the moment a new spend is tracked.</string>
+    <string name="onboarding_notifications_reason">Next, allow notifications so Kharcha Paani can tell you the moment a new spend is tracked.</string>
     <string name="onboarding_scan_in_progress">Scanning your messages...</string>
     <plurals name="onboarding_scan_processed">
         <item quantity="one">%1$d / %2$d message processed</item>
@@ -209,10 +202,10 @@
     <string name="onboarding_start_scanning">Start scanning</string>
     <string name="onboarding_finish">Finish</string>
     <string name="onboarding_bank_missing_title">Didn\'t find your bank?</string>
-    <string name="onboarding_bank_missing_body">Request support for your bank and we\'ll add it to PennyWise.</string>
+    <string name="onboarding_bank_missing_body">Request support for your bank and we\'ll add it to Kharcha Paani.</string>
     <string name="onboarding_bank_missing_action">Request your bank</string>
     <!-- ══ Chat (PennyWise AI) ══ -->
-    <string name="chat_title" translatable="false">PennyWise AI</string>
+    <string name="chat_title" translatable="false">Kharcha Paani AI</string>
     <string name="chat_downloading_model">Downloading model...</string>
     <string name="chat_model_required_title">AI model required</string>
     <string name="chat_model_required_body">Download the AI model to start chatting</string>
@@ -370,7 +363,7 @@
     <string name="chat_link_transactions_in">See %1$s transactions</string>
     <!-- Under a chat answer: opens the screen it came from. %1$s is that screen's title, e.g. "Budgets" -->
     <string name="chat_link_open">Open %1$s</string>
-    <string name="chat_welcome">Hi! I\'m PennyWise AI.\n\nTell me what you spent and I\'ll add it after you confirm — e.g. \"coffee 120 at Starbucks\" or \"got 50000 salary\". Ask \"how much on groceries this month?\" for a total.\n\nSpent so far (%1$s): %2$s.\nNothing is saved without your tap.</string>
+    <string name="chat_welcome">Hi! I\'m Kharcha Paani AI.\n\nTell me what you spent and I\'ll add it after you confirm — e.g. \"coffee 120 at Starbucks\" or \"got 50000 salary\". Ask \"how much on groceries this month?\" for a total.\n\nSpent so far (%1$s): %2$s.\nNothing is saved without your tap.</string>
 
     <!-- Chat errors -->
     <string name="chat_error_apply_failed">Couldn\'t apply that: %1$s</string>
@@ -390,7 +383,7 @@
     <string name="chat_error_download_failed">Download failed. Please try again.</string>
     <string name="chat_error_download_roaming">Not downloading while roaming. Connect to Wi-Fi or turn off roaming, then try again.</string>
     <string name="chat_download_notification_title">AI chat model</string>
-    <string name="chat_download_notification_description">Downloading AI chat assistant for PennyWise</string>
+    <string name="chat_download_notification_description">Downloading AI chat assistant for Kharcha Paani</string>
     <!-- ══ Smart Rules list ══ -->
     <string name="rules_title">Smart rules</string>
     <string name="rules_navigate_back">Navigate back</string>
@@ -411,7 +404,7 @@
     <string name="rules_group_other">Other</string>
     <!-- %1$s = an amount with its currency, e.g. ₹200 -->
     <!-- %1$s = an amount with its currency, e.g. ₹10 -->
-    <string name="rules_intro">Rules run on transactions PennyWise saves, and fill the category when you add one yourself. They can set a category, rename a merchant, or skip messages you don\'t want saved.</string>
+    <string name="rules_intro">Rules run on transactions Kharcha Paani saves, and fill the category when you add one yourself. They can set a category, rename a merchant, or skip messages you don\'t want saved.</string>
     <string name="rules_new_rule">New rule</string>
     <!-- Tags in front of a rule's two lines: when it matches, then what it does -->
     <string name="rules_clause_when">WHEN</string>

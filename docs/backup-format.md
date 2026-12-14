@@ -1,6 +1,6 @@
 # Backup & Restore Format
 
-PennyWise exports the full local database + user preferences to a single JSON
+Kharcha Paani exports the full local database + user preferences to a single JSON
 file and can restore it later, on the same or a newer app version. This
 document is the **contract** for that format: how it stays compatible across
 versions, and the rules you must follow when you change anything it touches.
@@ -154,7 +154,7 @@ to restore.
 
 Android merge accepts JPEG and PDF receipts linked to an imported or existing
 live transaction. The original Android path is used only as an archive
-reference. PennyWise writes into its private receipt store under the matching
+reference. Kharcha Paani writes into its private receipt store under the matching
 iPhone row ID. JPEGs are normalized to remove camera metadata, and PDF and
 file-size limits also apply during Android import. The preview reports
 unmatched or invalid attachments. Re-importing an archive can fill a missing
@@ -165,7 +165,7 @@ transaction with the same hash keeps its existing record and receipt path.
 
 ### Importing Android profiles on iPhone
 
-Open the destination ledger in PennyWise on iPhone, then choose **Import
+Open the destination ledger in Kharcha Paani on iPhone, then choose **Import
 Backup**. If the file contains multiple populated Android profiles, the
 iPhone asks you to choose one before previewing or writing any records. The
 preview identifies the source and the destination. To migrate another
@@ -226,13 +226,13 @@ it leaves the categories of existing transactions as stored in the archive.
 
 Choose a folder in Files, then save the folder backup settings. **Back Up Now**
 writes a new native iPhone archive there. If you enable the daily option, a due
-backup runs when you next open and unlock PennyWise. Folder backups use
+backup runs when you next open and unlock Kharcha Paani. Folder backups use
 encryption by default and keep the passphrase in this device’s Keychain.
 Receipt inclusion is optional. Every successful run writes a new file atomically,
 so previous backups stay available. Your Files provider may sync the files you save there.
 
 If Files access expires or is revoked, choose the folder again. Forgetting the
-folder removes the saved bookmark and its Keychain entry from PennyWise. Keep
+folder removes the saved bookmark and its Keychain entry from Kharcha Paani. Keep
 the passphrase to restore existing encrypted archives. [Apple directory access](https://developer.apple.com/documentation/uikit/providing-access-to-directories)
 
 Native iPhone archives store custom category order on the category rows. Emoji
@@ -242,7 +242,7 @@ preference keeps the iPhone’s current overrides.
 
 Native iPhone v14 archives store a subcategory’s parent by name in
 `categories[].parentName`. Earlier iPhone backups restore flat categories.
-On Android imports, PennyWise resolves each `parentId` against the archive
+On Android imports, Kharcha Paani resolves each `parentId` against the archive
 before writing the new iPhone category IDs. An existing local category
 keeps its parent on merge. Android exports remap each supported link to
 the portable file’s category IDs.
@@ -256,7 +256,7 @@ export writes settings only where it has a matching credit-card checkpoint.
 Native iPhone v16 archives keep account capture routes in
 `extras.accountCaptureAliases`. A route belongs to the profile that created
 it and names a source bank, numeric account suffix and currency, with its
-live destination account. PennyWise validates both ends before restoring.
+live destination account. Kharcha Paani validates both ends before restoring.
 Replacing the ledger with an older archive clears its prior routes. Android
 portable backups do not transfer these iPhone routes.
 

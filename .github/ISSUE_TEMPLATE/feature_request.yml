@@ -1,8 +1,7 @@
 name: Feature request
-description: Suggest an idea for PennyWise
+description: Suggest an idea for Kharcha Paani
 title: '[FEATURE] '
 labels: [enhancement]
-assignees: [sarim2000]
 body:
   - type: textarea
     id: feature-description

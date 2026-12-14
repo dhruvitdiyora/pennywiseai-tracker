@@ -14,7 +14,7 @@ struct WelcomeStep: View {
                 .clipShape(RoundedRectangle(cornerRadius: 22))
 
             VStack(spacing: AppSpacing.sm) {
-                Text("Welcome to PennyWise")
+                Text("Welcome to Kharcha Paani")
                     .font(AppTypography.largeTitle)
                     .multilineTextAlignment(.center)
                     // Shrink rather than truncate to "Welcome to Penny…" on SE.

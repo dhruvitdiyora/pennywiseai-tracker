@@ -39,7 +39,7 @@ struct RecurringTemplatesScreen: View {
                         }
                     }
                 } footer: {
-                    Text("PennyWise records the latest due entry when you open the app. Earlier missed dates are skipped.")
+                    Text("Kharcha Paani records the latest due entry when you open the app. Earlier missed dates are skipped.")
                 }
             }
         }
@@ -212,7 +212,7 @@ private struct RecurringTemplateEditor: View {
                         }
                     }
                 } footer: {
-                    Text("Use this for transactions you want PennyWise to add automatically. The next due date is recorded as shown. Later months use the selected day, or the last day of a shorter month.")
+                    Text("Use this for transactions you want Kharcha Paani to add automatically. The next due date is recorded as shown. Later months use the selected day, or the last day of a shorter month.")
                 }
             }
             .navigationTitle(template == nil ? "New Recurring Transaction" : "Edit Recurring Transaction")

@@ -6,7 +6,7 @@
     <string name="ai_access_back">પાછળ</string>
     <string name="ai_access_intro">Claude, ChatGPT કે અન્ય AI ઍપને તમારા ખર્ચ વિશે પૂછો, અથવા કમ્પ્યુટર પર ડૅશબોર્ડ ખોલો. AI સત્ર ચાલુ હોય ત્યારે જ તેઓ તમારા વ્યવહારો, બેલેન્સ અને સબ્સ્ક્રિપ્શન વાંચી શકે છે. તેઓ કંઈ બદલી શકતા નથી.</string>
     <string name="ai_access_session_title">AI સત્ર</string>
-    <string name="ai_access_session_off">બંધ. પૂછતા પહેલાં એક શરૂ કરો, અથવા ક્વિક સેટિંગ્સમાં PennyWise AI ટાઇલ વાપરો.</string>
+    <string name="ai_access_session_off">બંધ. પૂછતા પહેલાં એક શરૂ કરો, અથવા ક્વિક સેટિંગ્સમાં Kharcha Paani AI ટાઇલ વાપરો.</string>
     <string name="ai_access_session_minutes">%d મિનિટ</string>
     <string name="ai_access_session_on">ચાલુ · %1$d:%2$02d બાકી</string>
     <string name="ai_access_session_connecting">કનેક્ટ થઈ રહ્યું છે… · %1$d:%2$02d બાકી</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnected">ડિસ્કનેક્ટ થયું.</string>
     <string name="ai_access_privacy">તમારો ડેટા તમારા ફોન પર જ રહે છે. AI સત્ર દરમિયાન, AI ઍપના પ્રશ્નો રિલે મારફતે તમારા ફોન સુધી આવે છે અને જવાબો એ જ રીતે પાછા જાય છે. રિલે તેમને ક્યારેય સંગ્રહિત કે લૉગ કરતું નથી. AI ઍપનો પ્રદાતા (દા.ત. Anthropic કે OpenAI) તેને મળતા જવાબો જુએ છે.\n\nકનેક્ટેડ ઍપ બધી પ્રોફાઇલમાં તમારો આખો ઇતિહાસ શોધી શકે છે, ટ્રાન્સફર પરના મેળવનારનાં નામ સહિત. તેમને ક્યારેય SMS લખાણ, પૂરા ખાતા નંબર કે સંદર્ભ નંબર મળતા નથી.</string>
     <string name="ai_access_relay_title">તમારું પોતાનું રિલે વાપરો</string>
-    <string name="ai_access_relay_body">પૂર્ણ નિયંત્રણ માટે, ઓપન-સોર્સ રિલે (PennyWise ની GitHub રિપોઝિટરીમાં relay/) તમારા પોતાના Cloudflare ખાતા પર ડિપ્લૉય કરો અને તેનું સરનામું દાખલ કરો. રિલે બદલવાથી દરેક AI ઍપ ડિસ્કનેક્ટ થાય છે.</string>
+    <string name="ai_access_relay_body">પૂર્ણ નિયંત્રણ માટે, ઓપન-સોર્સ રિલે (Kharcha Paani ની GitHub રિપોઝિટરીમાં relay/) તમારા પોતાના Cloudflare ખાતા પર ડિપ્લૉય કરો અને તેનું સરનામું દાખલ કરો. રિલે બદલવાથી દરેક AI ઍપ ડિસ્કનેક્ટ થાય છે.</string>
     <string name="ai_access_relay_label">રિલે સરનામું</string>
     <string name="ai_access_relay_save">આ રિલે વાપરો</string>
-    <string name="ai_access_relay_reset">PennyWise નું રિલે વાપરો</string>
     <string name="ai_access_relay_busy">રિલે બદલતા પહેલાં AI સત્ર બંધ કરો.</string>
     <string name="ai_access_relay_invalid">https:// સરનામું દાખલ કરો, દા.ત. https://relay.example.com</string>
     <string name="ai_access_relay_saved">રિલે બદલાયું. તમારી AI ઍપ ફરી કનેક્ટ કરો.</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">દરેક AI ઍપ ડિસ્કનેક્ટ થઈ ગઈ છે.</string>
     <string name="ai_access_offline">રિલે સુધી પહોંચી શકાયું નહીં. તમારું ઇન્ટરનેટ કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.</string>
     <string name="ai_session_channel">AI સત્ર</string>
-    <string name="ai_session_channel_description">જ્યારે કનેક્ટેડ AI ઍપ તમારો PennyWise ડેટા વાંચી શકે ત્યારે દેખાય છે</string>
-    <string name="ai_session_notification_title">AI ઍપ તમારો PennyWise ડેટા વાંચી શકે છે</string>
+    <string name="ai_session_channel_description">જ્યારે કનેક્ટેડ AI ઍપ તમારો Kharcha Paani ડેટા વાંચી શકે ત્યારે દેખાય છે</string>
+    <string name="ai_session_notification_title">AI ઍપ તમારો Kharcha Paani ડેટા વાંચી શકે છે</string>
     <string name="ai_session_notification_connected">કનેક્ટેડ · ફક્ત વાંચવા માટે</string>
     <string name="ai_session_notification_connecting">કનેક્ટ થઈ રહ્યું છે…</string>
     <string name="ai_session_tile_on">ચાલુ</string>

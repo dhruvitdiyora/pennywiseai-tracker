@@ -83,12 +83,12 @@ enum FolderBackupFailure: String, Codable, LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .folderUnavailable: String(localized: "PennyWise can’t access this folder. Choose it again in Files.")
+        case .folderUnavailable: String(localized: "Kharcha Paani can’t access this folder. Choose it again in Files.")
         case .passphraseUnavailable: String(localized: "The saved passphrase is unavailable. Set a passphrase again.")
         case .invalidPassphrase: String(localized: "Enter and confirm a longer passphrase.")
-        case .archiveFailed: String(localized: "PennyWise couldn’t create the backup. Try again.")
+        case .archiveFailed: String(localized: "Kharcha Paani couldn’t create the backup. Try again.")
         case .writeFailed: String(localized: "This folder couldn’t save the backup. Check its availability and free space.")
-        case .settingsUnavailable: String(localized: "PennyWise couldn’t save the folder backup settings.")
+        case .settingsUnavailable: String(localized: "Kharcha Paani couldn’t save the folder backup settings.")
         }
     }
 }

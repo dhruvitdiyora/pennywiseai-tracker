@@ -15,7 +15,7 @@ import UserNotifications
 // may pass it on, like a CSV export.
 
 struct AddBankSmsIntent: AppIntent {
-    static var title: LocalizedStringResource = "Add bank SMS to PennyWise"
+    static var title: LocalizedStringResource = "Add bank SMS to Kharcha Paani"
     static var description = IntentDescription("Reads a bank SMS and saves the transaction in it.")
     static var openAppWhenRun = false
 
@@ -26,7 +26,7 @@ struct AddBankSmsIntent: AppIntent {
     var sender: String?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Add \(\.$message) to PennyWise") {
+        Summary("Add \(\.$message) to Kharcha Paani") {
             \.$sender
         }
     }
@@ -164,7 +164,7 @@ final class BankSmsCheckupRequests: ObservableObject {
 
 struct OpenBankSmsCheckupIntent: AppIntent {
     static let title: LocalizedStringResource = "Bank SMS tracking checkup"
-    static let description = IntentDescription("Opens bank SMS tracking status and setup in PennyWise.")
+    static let description = IntentDescription("Opens bank SMS tracking status and setup in Kharcha Paani.")
     static let openAppWhenRun = true
     #if compiler(>=6.2)
     @available(iOS 26.0, *)
@@ -179,7 +179,7 @@ struct OpenBankSmsCheckupIntent: AppIntent {
 }
 
 struct LogExpenseIntent: AppIntent {
-    static var title: LocalizedStringResource = "Log expense in PennyWise"
+    static var title: LocalizedStringResource = "Log expense in Kharcha Paani"
     static var description = IntentDescription("Adds an expense in your default currency.")
     static var openAppWhenRun = false
     // Writing an expense from a locked phone (Siri) needs the owner. iOS 16 has no such policy.
@@ -326,7 +326,7 @@ enum BankSmsImport {
         }
 
         var alert: String? {
-            if crossedLowBalance { return String(localized: "An account reached its low balance threshold. Open PennyWise to review it.") }
+            if crossedLowBalance { return String(localized: "An account reached its low balance threshold. Open Kharcha Paani to review it.") }
             return AmountPrivacy.isHidden ? hiddenAlert ?? visibleAlert : visibleAlert
         }
         var dialog: String { AmountPrivacy.isHidden ? hiddenDialog ?? message : message }
@@ -347,7 +347,7 @@ enum BankSmsImport {
 
     /// A known bank's text no parser read, now waiting in Settings. Only a newly held one alerts.
     static func heldOutcome(bankName: String, isNew: Bool) -> Outcome {
-        let line = String(localized: "Couldn't read this \(bankName) message. Add it from Settings › Unrecognized bank messages in PennyWise.")
+        let line = String(localized: "Couldn't read this \(bankName) message. Add it from Settings › Unrecognized bank messages in Kharcha Paani.")
         return Outcome(message: line, alert: isNew ? line : nil, savedTransactionId: nil, status: .review)
     }
 
@@ -452,7 +452,7 @@ enum BankSmsImport {
             } catch {
                 if allowQueue {
                     if PendingAiSms.enqueue(sender: sender, body: body, receivedAtEpochMillis: at, facade: facade) {
-                        return Outcome(message: String(localized: "PennyWise AI will read this message when you next open the app"), alert: nil, savedTransactionId: nil, status: .queued)
+                        return Outcome(message: String(localized: "Kharcha Paani AI will read this message when you next open the app"), alert: nil, savedTransactionId: nil, status: .queued)
                     }
                     // The queue is full or can't be written: a text held for review below isn't lost.
                     let held = holdUnread && (result as? BankSmsImportResult.Unparsed)?.reviewable == true

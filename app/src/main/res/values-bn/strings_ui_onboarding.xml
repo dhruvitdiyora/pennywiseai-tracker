@@ -13,5 +13,5 @@
     <string name="first_run_permission_receive_title">SMS গ্রহণ করুন</string>
     <string name="first_run_permission_receive_body">নতুন ব্যাংক বার্তা আসার সঙ্গে সঙ্গে খেয়াল করে।</string>
     <string name="first_run_permission_notifications_title">বিজ্ঞপ্তি</string>
-    <string name="first_run_permission_notifications_body">লেনদেন রেকর্ড হলে PennyWise আপনাকে জানাতে পারে।</string>
+    <string name="first_run_permission_notifications_body">লেনদেন রেকর্ড হলে Kharcha Paani আপনাকে জানাতে পারে।</string>
 </resources>

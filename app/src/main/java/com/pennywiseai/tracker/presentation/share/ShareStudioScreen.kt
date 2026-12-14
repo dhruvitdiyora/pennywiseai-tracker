@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.share.SHARE_CARD_URL
 import com.pennywiseai.tracker.data.share.ShareCardExporter
 import com.pennywiseai.tracker.domain.achievements.Achievement
 import com.pennywiseai.tracker.domain.review.ReviewKind
@@ -218,7 +217,6 @@ internal fun shareText(context: Context, kind: ShareKind): String = context.getS
         ShareKind.BUDGET -> R.string.share_text_budget
         ShareKind.ACHIEVEMENTS -> R.string.share_text_achievements
     },
-    SHARE_CARD_URL,
 )
 
 @Composable

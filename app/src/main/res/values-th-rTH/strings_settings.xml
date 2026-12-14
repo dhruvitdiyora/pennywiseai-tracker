@@ -101,9 +101,8 @@
     <string name="settings_import_data_subtitle">กู้คืนข้อมูลจากการสำรอง</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">นำเข้าธุรกรรม (CSV)</string>
-    <string name="settings_import_csv_subtitle">นำเข้าจากไฟล์ CSV ที่ส่งออกจาก PennyWise</string>
+    <string name="settings_import_csv_subtitle">นำเข้าจากไฟล์ CSV ที่ส่งออกจาก Kharcha Paani</string>
     <string name="settings_unrecognized_sms_title">SMS ที่ไม่รู้จัก</string>
-    <string name="settings_unrecognized_sms_subtitle">ดูและรายงานข้อความจากธนาคารที่ยังไม่รองรับ</string>
     <string name="settings_delete_all_title">ลบธุรกรรมทั้งหมด</string>
     <string name="settings_delete_all_subtitle">ล้างประวัติธุรกรรม บัญชีและงบประมาณจะยังอยู่</string>
     <!-- Data Management → SMS Scan Period -->
@@ -183,7 +182,7 @@
     <string name="settings_save_backup_choose">เลือกวิธีบันทึก:</string>
     <string name="settings_save_backup_to_files">บันทึกลงไฟล์</string>
     <string name="settings_save_backup_share">แชร์</string>
-    <string name="settings_share_backup_subject">ข้อมูลสำรอง PennyWise</string>
+    <string name="settings_share_backup_subject">ข้อมูลสำรอง Kharcha Paani</string>
     <string name="settings_share_backup_chooser">แชร์ข้อมูลสำรอง</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">การแจ้งเตือน</string>
@@ -196,7 +195,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">สรุปรายวัน</string>
     <string name="settings_daily_summary_subtitle">สรุปการใช้จ่ายของวันนี้ตอน 21:00 น.</string>
-    <string name="settings_daily_summary_needs_permission">อนุญาตการแจ้งเตือนสำหรับ PennyWise เพื่อรับสรุปรายวัน</string>
+    <string name="settings_daily_summary_needs_permission">อนุญาตการแจ้งเตือนสำหรับ Kharcha Paani เพื่อรับสรุปรายวัน</string>
     <!-- AI Features -->
     <string name="settings_ai_section">ฟีเจอร์ AI</string>
     <string name="settings_ai_chat_title">ผู้ช่วยแชท AI</string>
@@ -223,10 +222,6 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">ความช่วยเหลือและคำถามที่พบบ่อย</string>
     <string name="settings_help_faq_subtitle">คำถามที่พบบ่อยและความช่วยเหลือ</string>
-    <string name="settings_user_guide_title">คู่มือการใช้งาน</string>
-    <string name="settings_user_guide_subtitle">คู่มือทีละขั้นตอนพร้อมภาพหน้าจอ</string>
-    <string name="settings_report_issue_title">รายงานปัญหา</string>
-    <string name="settings_report_issue_subtitle">ส่งรายงานบั๊กบน GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
@@ -312,7 +307,7 @@
     <string name="webhooks_editor_name">ชื่อ</string>
     <string name="webhooks_editor_url">URL ปลายทาง HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="other">PennyWise จะส่งข้อมูลการเงินที่เลือกออกนอกโทรศัพท์เครื่องนี้ไปยัง URL นี้ทุก %1$d ชั่วโมง Android อาจส่งข้อมูลเบื้องหลังล่าช้าได้ ใช้เฉพาะ URL ที่คุณเชื่อถือ</item>
+        <item quantity="other">Kharcha Paani จะส่งข้อมูลการเงินที่เลือกออกนอกโทรศัพท์เครื่องนี้ไปยัง URL นี้ทุก %1$d ชั่วโมง Android อาจส่งข้อมูลเบื้องหลังล่าช้าได้ ใช้เฉพาะ URL ที่คุณเชื่อถือ</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">การส่งอัตโนมัติปิดอยู่ การซิงค์ด้วยตนเองจะส่งข้อมูลการเงินที่เลือกออกนอกโทรศัพท์เครื่องนี้ไปยัง URL นี้ ใช้เฉพาะ URL ที่คุณเชื่อถือ</string>
     <string name="webhooks_editor_http_warning">HTTP จะส่งข้อมูลและข้อมูลยืนยันตัวตนใน Header โดยไม่เข้ารหัส</string>
@@ -382,9 +377,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">การอ่าน SMS</string>
     <string name="faq_sms_not_detected_question">ทำไมแอปไม่เจอ SMS จากธนาคารของฉัน?</string>
-    <string name="faq_sms_not_detected_answer">ตรวจสอบว่าธนาคารของคุณอยู่ในรายการที่รองรับไหม ถ้าไม่มี รายงานผ่าน GitHub ได้เลย และตรวจสอบว่าอนุญาตสิทธิ์ SMS แล้ว และรูปแบบผู้ส่งตรงกับรูปแบบ SMS ธนาคารทั่วไป</string>
     <string name="faq_unrecognized_sms_question">SMS ที่ไม่รู้จักจะเป็นอย่างไร?</string>
-    <string name="faq_unrecognized_sms_answer">จะถูกเก็บไว้ใน \'ข้อความที่ไม่รู้จัก\' ซึ่งคุณตรวจดูเองหรือรายงานมาให้เราเพื่อช่วยปรับปรุงการอ่านข้อความได้</string>
     <string name="faq_duplicates_question">ทำไมบางธุรกรรมถึงซ้ำกัน?</string>
     <string name="faq_duplicates_answer">บางธนาคารส่ง SMS หลายข้อความสำหรับธุรกรรมเดียวกัน แอปพยายามตรวจหารายการซ้ำ แต่ถ้ายังมีหลุดมา คุณลบเองได้</string>
     <!-- Privacy & Data -->
@@ -408,7 +401,4 @@
     <string name="faq_multiple_accounts_question">ติดตามหลายบัญชีจากธนาคารเดียวกันได้อย่างไร?</string>
     <string name="faq_multiple_accounts_answer">แอปจะแยกบัญชีให้อัตโนมัติจากเลข 4 หลักสุดท้ายที่แสดงใน SMS</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">ยังต้องการความช่วยเหลือ?</string>
-    <string name="faq_report_issue_title">รายงานปัญหา</string>
-    <string name="faq_report_issue_subtitle">ส่งรายงานบั๊ก ขอให้รองรับธนาคาร หรือเสนอฟีเจอร์บน GitHub</string>
 </resources>

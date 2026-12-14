@@ -1,7 +1,7 @@
 <resources>
     <!-- A balance / spending chart with a single data point: the figure and its date instead of a one-point line. -->
     <string name="balance_chart_single_point">%1$s on %2$s. The trend appears once there is more history.</string>
-    <string name="app_name" translatable="false">PennyWise</string>
+    <string name="app_name" translatable="false">Kharcha Paani</string>
     <string name="widget_name_budget">Budget overview</string>
     <string name="widget_description_budget">Shows your monthly budget progress, savings, and daily allowance at a glance.</string>
     <string name="widget_loading">Loading widget…</string>
@@ -43,7 +43,7 @@
 
     <!-- Quick-add entry points: QS tile + launcher long-press shortcut -->
     <string name="tile_add_transaction">Add transaction</string>
-    <string name="ai_session_tile">PennyWise AI</string>
+    <string name="ai_session_tile">Kharcha Paani AI</string>
     <string name="shortcut_add_transaction_short">Add</string>
     <string name="shortcut_add_transaction_long">Add transaction</string>
     <string name="chat_waiting_for_response">Waiting for a response</string>
@@ -141,10 +141,10 @@
     <string name="about_privacy_section">Privacy at a glance</string>
     <string name="about_privacy_title">Your records stay local by default</string>
     <string name="about_privacy_summary">Core financial records are stored and processed on your device. No cloud account is required.</string>
-    <string name="about_privacy_exceptions">Financial records leave the app only when you choose an action that sends them elsewhere. Reporting an unrecognized SMS sends its message, sender, and an encrypted device identifier to PennyWise, so support for that bank can be added. Exports, backups, and shares go to the destination you select.</string>
+    <string name="about_privacy_exceptions">Financial records leave the app only when you choose an action that sends them elsewhere. Exports, backups, and shares go to the destination you select.</string>
     <string name="about_project_section">Project</string>
     <string name="about_source_code">Source code</string>
-    <string name="about_source_code_subtitle">View the original PennyWise project on GitHub</string>
+    <string name="about_source_code_subtitle">View this app\'s code on GitHub</string>
     <string name="about_selected_dependencies">Selected dependencies</string>
     <string name="about_selected_dependencies_subtitle">A short list of core open-source libraries</string>
     <string name="about_credits_section">Credits</string>
@@ -224,7 +224,7 @@
     <string name="data_privacy_back">Navigate back</string>
     <string name="data_privacy_settings_subtitle">See what stays local and when data can leave your device</string>
     <string name="data_privacy_hero_title">Core tracking stays on your device</string>
-    <string name="data_privacy_hero_body">No cloud account is required. PennyWise stores and processes your financial records in the app’s private local storage.</string>
+    <string name="data_privacy_hero_body">No cloud account is required. Kharcha Paani stores and processes your financial records in the app’s private local storage.</string>
     <string name="data_privacy_local_section">What stays local</string>
     <string name="data_privacy_records_title">Financial records</string>
     <string name="data_privacy_records_body">Transactions, accounts, categories, budgets, contacts, preferences, and receipt images remain in app-private storage.</string>
@@ -238,8 +238,6 @@
     <string name="data_privacy_contacts_access_title">Contacts</string>
     <string name="data_privacy_contacts_access_body">Used only when you enable contact names for supported UPI identifiers.</string>
     <string name="data_privacy_leaves_section">When data can leave your device</string>
-    <string name="data_privacy_reports_title">Unrecognized SMS reports</string>
-    <string name="data_privacy_reports_body">Only when you choose Report, PennyWise sends the message body, sender, and app/device context to the configured parser service.</string>
     <string name="data_privacy_exports_title">Backups, exports, and shares</string>
     <string name="data_privacy_exports_body">Files or receipt images leave private storage only after you choose a destination or share action.</string>
     <string name="data_privacy_downloads_title">Public downloads</string>
@@ -301,13 +299,13 @@
     <string name="support_payee_name" translatable="false">PennyWise</string>
     <string name="support_title">Support development</string>
     <string name="support_subtitle">A small tip keeps it going 🦉</string>
-    <string name="support_dialog_body">PennyWise is free and open source, built by a solo developer. Everything is already unlocked in this build. If it\'s useful to you, a tip keeps it going 🦉</string>
+    <string name="support_dialog_body">Kharcha Paani is built on PennyWise, a free and open-source app by a solo developer. If it\'s useful to you, a tip to PennyWise keeps it going 🦉</string>
     <string name="support_pay_via_upi">Pay via UPI</string>
     <string name="support_close">Close</string>
     <string name="support_copy_upi_id">Copy UPI ID</string>
     <string name="support_copied_toast">UPI ID copied</string>
     <string name="support_no_upi_app">No UPI app found. Copy the UPI ID instead.</string>
-    <string name="support_nudge_body">Enjoying PennyWise? Support development 💛</string>
+    <string name="support_nudge_body">Enjoying this app? Support PennyWise, which it\'s built on 💛</string>
 
     <string name="number_pad_clear">Clear input</string>
     <string name="number_pad_open_parenthesis">Open parenthesis</string>
@@ -396,7 +394,7 @@
         <item quantity="other">%1$d active budgets</item>
     </plurals>
     <string name="onboarding_setup_title">What you’ll set up</string>
-    <string name="onboarding_profile_title">Make PennyWise yours</string>
+    <string name="onboarding_profile_title">Make Kharcha Paani yours</string>
     <string name="onboarding_profile_body">Choose a name, avatar, and colour for your personal money space.</string>
     <string name="onboarding_profile_name_label">Your name</string>
     <string name="onboarding_profile_avatar">Choose an avatar</string>
@@ -408,7 +406,7 @@
     <string name="onboarding_photo_selected">Profile photo selected</string>
     <string name="onboarding_selected">Selected</string>
     <string name="onboarding_permissions_title">Enable automatic detection</string>
-    <string name="onboarding_permissions_body">PennyWise can detect and categorise bank transactions from SMS messages so your records stay up to date.</string>
+    <string name="onboarding_permissions_body">Kharcha Paani can detect and categorise bank transactions from SMS messages so your records stay up to date.</string>
     <string name="onboarding_privacy_title">Your privacy matters</string>
     <string name="onboarding_privacy_body">• SMS scanning happens on your device\n• Core financial records stay on your device\n• Data is sent only through actions you choose\n• You can revoke access anytime in Settings</string>
     <string name="onboarding_permissions_granted">Permissions granted. Continue when you’re ready.</string>
@@ -568,7 +566,7 @@
     <string name="cloud_backup_hero_body">Cloud backup is off until you connect a provider. Each backup is encrypted on this device with your passphrase (AES-256-GCM), so the provider only stores files it can’t read.</string>
     <string name="cloud_backup_provider_section">Storage provider</string>
     <string name="cloud_backup_drive_title">Google Drive</string>
-    <string name="cloud_backup_drive_subtitle">A hidden app folder in your Drive. PennyWise can’t see your other files.</string>
+    <string name="cloud_backup_drive_subtitle">A hidden app folder in your Drive. Kharcha Paani can’t see your other files.</string>
     <string name="cloud_backup_drive_connected_as">Connected as %1$s</string>
     <string name="cloud_backup_connected">Connected</string>
     <string name="cloud_backup_webdav_title">WebDAV</string>
@@ -581,7 +579,7 @@
     <string name="cloud_backup_passphrase_set">Set on this device</string>
     <string name="cloud_backup_passphrase_not_set">Not set. Required before backing up.</string>
     <string name="cloud_backup_passphrase_warning_title">Keep your passphrase safe</string>
-    <string name="cloud_backup_passphrase_warning_body">If you lose it, your cloud backups can’t be restored. Nobody, including PennyWise, can recover it. It’s kept on this phone, protected by Android Keystore, so automatic backups can run: it protects your backups from the provider, not from someone using your unlocked phone.</string>
+    <string name="cloud_backup_passphrase_warning_body">If you lose it, your cloud backups can’t be restored. Nobody, including Kharcha Paani, can recover it. It’s kept on this phone, protected by Android Keystore, so automatic backups can run: it protects your backups from the provider, not from someone using your unlocked phone.</string>
     <string name="cloud_backup_backup_section">Backup</string>
     <string name="cloud_backup_now_title">Back up now</string>
     <string name="cloud_backup_never">No cloud backup yet</string>
@@ -593,7 +591,7 @@
     <string name="cloud_backup_frequency_daily">Daily</string>
     <string name="cloud_backup_frequency_weekly">Weekly</string>
     <string name="cloud_backup_keep_title">Snapshots to keep</string>
-    <string name="cloud_backup_keep_subtitle">Older PennyWise snapshots are deleted after each backup</string>
+    <string name="cloud_backup_keep_subtitle">Older Kharcha Paani snapshots are deleted after each backup</string>
     <string name="cloud_backup_receipts_title">Include receipt photos</string>
     <string name="cloud_backup_receipts_subtitle">Makes backups larger and slower to upload</string>
     <string name="cloud_backup_restore_section">Restore</string>
@@ -606,7 +604,7 @@
     <string name="cloud_backup_busy_working">Working…</string>
     <string name="cloud_backup_webdav_dialog_title">Connect WebDAV</string>
     <string name="cloud_backup_webdav_url">Folder address (https://)</string>
-    <string name="cloud_backup_webdav_url_hint">Backups go into a “PennyWise” folder inside it.</string>
+    <string name="cloud_backup_webdav_url_hint">Backups go into a “KharchaPaani” folder inside it.</string>
     <string name="cloud_backup_webdav_username">Username</string>
     <string name="cloud_backup_webdav_password">Password or app password</string>
     <string name="cloud_backup_passphrase_dialog_title">Backup passphrase</string>
@@ -620,7 +618,7 @@
     <string name="cloud_backup_passphrase_remove_confirm_title">Remove the passphrase?</string>
     <string name="cloud_backup_passphrase_remove_confirm_body">Automatic backups stop until you set one again. Your cloud backups stay encrypted; you’ll need to type the passphrase to restore them.</string>
     <string name="cloud_backup_snapshots_title">Cloud snapshots</string>
-    <string name="cloud_backup_snapshots_empty">No PennyWise backups found with this provider.</string>
+    <string name="cloud_backup_snapshots_empty">No Kharcha Paani backups found with this provider.</string>
     <string name="cloud_backup_snapshot_delete">Delete snapshot</string>
     <string name="cloud_backup_snapshot_delete_title">Delete this snapshot?</string>
     <string name="cloud_backup_snapshot_delete_body">The encrypted backup from %1$s is deleted from the provider. This can’t be undone.</string>
@@ -638,7 +636,7 @@
     <string name="cloud_backup_passphrase_prompt_wrong">That passphrase didn’t unlock this backup. Check it and try again.</string>
     <string name="cloud_backup_action_restore">Restore</string>
     <string name="cloud_backup_disconnect_title">Disconnect %1$s?</string>
-    <string name="cloud_backup_disconnect_body">PennyWise forgets the sign-in on this phone and stops automatic backups. Backups already uploaded stay with the provider.</string>
+    <string name="cloud_backup_disconnect_body">Kharcha Paani forgets the sign-in on this phone and stops automatic backups. Backups already uploaded stay with the provider.</string>
     <string name="cloud_backup_result_title">Cloud backup</string>
     <string name="cloud_backup_result_backup_done">Backup encrypted and uploaded.</string>
     <string name="cloud_backup_result_connected">Connected. Set a passphrase, then back up.</string>
@@ -651,7 +649,7 @@
     <string name="cloud_backup_auto_needs_setup">Connect a provider and set a passphrase first.</string>
     <string name="cloud_backup_error_not_connected">No cloud provider is connected.</string>
     <string name="cloud_backup_error_provider_unavailable">This provider isn’t available on this device.</string>
-    <string name="cloud_backup_error_drive_not_configured">Google Drive backup isn’t set up for this build of PennyWise.</string>
+    <string name="cloud_backup_error_drive_not_configured">Google Drive backup isn’t set up for this build of Kharcha Paani.</string>
     <string name="cloud_backup_error_auth_required">Sign-in expired or access was removed. Connect again.</string>
     <string name="cloud_backup_error_auth_failed">The server refused the username or password.</string>
     <string name="cloud_backup_error_insecure_url">Enter a full https:// address without a username or password in it. Plain http isn’t allowed.</string>
@@ -659,7 +657,7 @@
     <string name="cloud_backup_error_passphrase_too_short">The passphrase is too short.</string>
     <string name="cloud_backup_error_secure_storage">Secure storage on this phone isn’t available, so nothing was saved. Connect again or set the passphrase again.</string>
     <string name="cloud_backup_error_wrong_passphrase">The passphrase is wrong, or the backup file is damaged. Nothing was imported.</string>
-    <string name="cloud_backup_error_unsupported">This file isn’t a PennyWise cloud backup this version can read. Nothing was imported.</string>
+    <string name="cloud_backup_error_unsupported">This file isn’t a Kharcha Paani cloud backup this version can read. Nothing was imported.</string>
     <string name="cloud_backup_error_too_large">The backup is too large. Try turning off receipt photos.</string>
     <string name="cloud_backup_error_storage_full">The provider is out of space.</string>
     <string name="cloud_backup_error_not_found">The folder or file wasn’t found on the server.</string>
@@ -671,7 +669,7 @@
     <string name="data_privacy_cloud_title">Cloud backup (optional)</string>
     <string name="data_privacy_cloud_body">Off unless you connect Google Drive or a WebDAV server. Backups are encrypted on this device with your passphrase before upload; the provider stores only the encrypted file.</string>
     <string name="update_ready_title">Update ready</string>
-    <string name="update_ready_body">A new version of PennyWise has downloaded. Restart to install it.</string>
+    <string name="update_ready_body">A new version of Kharcha Paani has downloaded. Restart to install it.</string>
     <string name="update_restart">Restart</string>
     <string name="update_later">Later</string>
     <!-- rd:home -->
@@ -776,11 +774,9 @@
     </plurals>
     <!-- rd:settings -->
     <string name="settings_notifications_permission_title">Allow notifications</string>
-    <string name="settings_notifications_permission_subtitle">PennyWise summaries and alerts. Bank messages the app reads are separate.</string>
+    <string name="settings_notifications_permission_subtitle">Kharcha Paani summaries and alerts. Bank messages the app reads are separate.</string>
     <string name="appearance_accessibility_section">Accessibility</string>
     <!-- rd:lead -->
-    <string name="settings_help_community_subtitle">Chat with other PennyWise users</string>
-    <string name="settings_help_rate_subtitle">Rate PennyWise on Google Play</string>
     <!-- Settings → Security, shown while App Lock is on -->
     <string name="settings_hide_widget_amounts_title">Hide amounts in widgets</string>
     <string name="settings_hide_widget_amounts_subtitle">Home screen widgets show •••• while App Lock is on</string>

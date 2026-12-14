@@ -94,7 +94,7 @@
     <string name="manage_accounts_available">Verfügbar</string>
     <string name="manage_accounts_balance">Saldo</string>
     <string name="manage_accounts_utilization_used">(%1$d%% verwendet)</string>
-    <string name="settings_ai_download_notification_description">KI-Chat-Assistent für PennyWise herunterladen</string>
+    <string name="settings_ai_download_notification_description">KI-Chat-Assistent für Kharcha Paani herunterladen</string>
     <string name="settings_ai_download_notification_title">KI-Chat-Modell</string>
     <string name="settings_categories_subtitle">Kategorien für Ausgaben und Einnahmen verwalten</string>
     <string name="settings_categories_title">Kategorien</string>
@@ -107,7 +107,6 @@
     <string name="settings_smart_rules_subtitle">Automatische Transaktionskategorisierung</string>
     <string name="settings_smart_rules_title">Intelligente Regeln</string>
     <string name="settings_support_section">Unterstütze &amp; Community</string>
-    <string name="txn_detail_menu_report_issue">Problem melden</string>
     <string name="txn_detail_title">Transaktionsdetails</string>
     <string name="txn_list_search_placeholder">Transaktionen durchsuchen...</string>
     <string name="txn_totals_expense">Kosten</string>

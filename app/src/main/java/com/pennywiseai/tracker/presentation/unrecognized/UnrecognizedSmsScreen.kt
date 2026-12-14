@@ -16,14 +16,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -66,7 +62,6 @@ import com.pennywiseai.tracker.ui.components.BrandIcon
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
-import com.pennywiseai.tracker.ui.components.SubtitleTag
 import com.pennywiseai.tracker.ui.components.TonalNavigationButton
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.IconTile
@@ -82,7 +77,6 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Magicpen
 import com.pennywiseai.tracker.ui.icons.iconax.MessageQuestion
 import com.pennywiseai.tracker.ui.icons.iconax.Search
-import com.pennywiseai.tracker.ui.icons.iconax.Send
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -93,9 +87,8 @@ import dev.chrisbanes.haze.hazeSource
 
 /*
  * Unrecognized SMS, in the Cashiro style: a large collapsing title with a tonal
- * back button, a primary hero card carrying the "show reported" filter and the
- * counts, and each message as a card with the sender, a quoted body and the
- * delete / report actions. Reporting and deleting behave exactly as before.
+ * back button, a primary hero card carrying the count, and each message as a
+ * card with the sender, a quoted body and the delete / teach actions.
  */
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,7 +102,6 @@ fun UnrecognizedSmsScreen(
     val unrecognizedMessages by viewModel.unrecognizedMessages.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val showReported by viewModel.showReported.collectAsStateWithLifecycle()
     val formatChanged by viewModel.formatChanged.collectAsStateWithLifecycle()
     val taughtTemplates by viewModel.taughtTemplates.collectAsStateWithLifecycle()
     val taughtSenders by viewModel.taughtSenders.collectAsStateWithLifecycle()
@@ -177,47 +169,22 @@ fun UnrecognizedSmsScreen(
                         title = stringResource(R.string.unrecognized_header_title),
                         body = stringResource(R.string.unrecognized_header_body)
                     ) {
-                        // Filter toggle
+                        // Count and tools
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
-                            ShowReportedChip(
-                                selected = showReported,
-                                onClick = { viewModel.toggleShowReported() }
-                            )
-
-                            Spacer(modifier = Modifier.weight(1f))
-
                             if (unrecognizedMessages.isNotEmpty()) {
-                                val reportedCount = unrecognizedMessages.count { it.reported }
-                                val unreportedCount = unrecognizedMessages.size - reportedCount
-
-                                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                                    if (unreportedCount > 0) {
-                                        CountPill(
-                                            text = pluralStringResource(
-                                                R.plurals.unrecognized_new_count,
-                                                unreportedCount,
-                                                unreportedCount
-                                            ),
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    }
-                                    if (reportedCount > 0) {
-                                        CountPill(
-                                            text = pluralStringResource(
-                                                R.plurals.unrecognized_reported_count,
-                                                reportedCount,
-                                                reportedCount
-                                            ),
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
+                                CountPill(
+                                    text = pluralStringResource(
+                                        R.plurals.unrecognized_new_count,
+                                        unrecognizedMessages.size,
+                                        unrecognizedMessages.size
+                                    ),
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
                             }
 
                             Row(
@@ -302,9 +269,6 @@ fun UnrecognizedSmsScreen(
                             },
                             formatChanged = message.id in formatChanged,
                             onTeach = { viewModel.teachWaiting(message) },
-                            onReport = {
-                                viewModel.reportMessage(message)
-                            },
                             onDelete = {
                                 selectedMessage = message
                                 showDeleteConfirmation = true
@@ -370,45 +334,7 @@ fun UnrecognizedSmsScreen(
     }
 }
 
-/**
- * The "show reported" filter, drawn for the primary-container hero card: the
- * selected state is a solid primary chip (a primary-container chip would
- * vanish into the card), idle is the page surface.
- */
-@Composable
-private fun ShowReportedChip(
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(stringResource(R.string.unrecognized_show_reported)) },
-        leadingIcon = if (selected) {
-            {
-                Icon(
-                    Icons.Rounded.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimensions.Icon.small)
-                )
-            }
-        } else {
-            null
-        },
-        // The house chip's selected roles (pennyWiseChipColors) on a surface pill.
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = scheme.surface,
-            labelColor = scheme.onSurface,
-            selectedContainerColor = scheme.secondaryContainer,
-            selectedLabelColor = scheme.onSecondaryContainer,
-            selectedLeadingIconColor = scheme.onSecondaryContainer
-        ),
-        border = null
-    )
-}
-
-/** A small count on the hero card ("3 new", "2 reported"). */
+/** A small count on the hero card ("3 new"). */
 @Composable
 private fun CountPill(
     text: String,
@@ -437,7 +363,6 @@ private fun UnrecognizedSmsItem(
     onAddSuggestion: (ParsedTransaction) -> Unit,
     formatChanged: Boolean,
     onTeach: () -> Unit,
-    onReport: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -483,13 +408,6 @@ private fun UnrecognizedSmsItem(
                             AppDates.dateTimeFormatter()
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant
-                    )
-                }
-
-                if (message.reported) {
-                    SubtitleTag(
-                        text = stringResource(R.string.unrecognized_reported_badge),
                         color = scheme.onSurfaceVariant
                     )
                 }
@@ -541,26 +459,6 @@ private fun UnrecognizedSmsItem(
                     )
                     Spacer(modifier = Modifier.width(Spacing.xs))
                     Text(stringResource(R.string.unrecognized_delete))
-                }
-
-                if (!message.reported) {
-                    Spacer(modifier = Modifier.width(Spacing.sm))
-
-                    FilledTonalButton(
-                        onClick = onReport,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = scheme.primaryContainer,
-                            contentColor = scheme.onPrimaryContainer
-                        )
-                    ) {
-                        Icon(
-                            Iconax.Send,
-                            contentDescription = null,
-                            modifier = Modifier.size(Dimensions.Icon.small)
-                        )
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.unrecognized_report))
-                    }
                 }
 
                 Spacer(modifier = Modifier.weight(1f))

@@ -94,7 +94,7 @@
     <string name="manage_accounts_available">Disponible</string>
     <string name="manage_accounts_balance">Solde</string>
     <string name="manage_accounts_utilization_used">(%1$d%% utilisés)</string>
-    <string name="settings_ai_download_notification_description">Téléchargement de l\'assistant de chat AI pour PennyWise</string>
+    <string name="settings_ai_download_notification_description">Téléchargement de l\'assistant de chat AI pour Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">Modèle de chat AI</string>
     <string name="settings_categories_subtitle">Gérer les catégories de dépenses et de revenus</string>
     <string name="settings_categories_title">Catégories</string>
@@ -107,7 +107,6 @@
     <string name="settings_smart_rules_subtitle">Catégorisation automatique des transactions</string>
     <string name="settings_smart_rules_title">Règles intelligentes</string>
     <string name="settings_support_section">Soutenir &amp; Communauté</string>
-    <string name="txn_detail_menu_report_issue">Signaler un problème</string>
     <string name="txn_detail_title">Détails de la transaction</string>
     <string name="txn_list_search_placeholder">Rechercher des transactions...</string>
     <string name="txn_totals_expense">Dépenses</string>

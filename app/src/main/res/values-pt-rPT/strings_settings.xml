@@ -103,9 +103,8 @@
     <string name="settings_import_data_subtitle">Restaurar dados do backup</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">Importar transações (CSV)</string>
-    <string name="settings_import_csv_subtitle">Importar de uma exportação CSV PennyWise</string>
+    <string name="settings_import_csv_subtitle">Importar de uma exportação CSV Kharcha Paani</string>
     <string name="settings_unrecognized_sms_title">SMS não reconhecido</string>
-    <string name="settings_unrecognized_sms_subtitle">Ver e reportar mensagens bancárias não suportadas</string>
     <string name="settings_delete_all_title">Excluir Todas as Transações</string>
     <string name="settings_delete_all_subtitle">Limpar seu histórico de transações — contas e orçamentos permanecem</string>
     <!-- Data Management → SMS Scan Period -->
@@ -192,7 +191,7 @@
     <string name="settings_save_backup_choose">Escolha como você deseja salvá-lo:</string>
     <string name="settings_save_backup_to_files">Salvar em Arquivos</string>
     <string name="settings_save_backup_share">Compartilhar</string>
-    <string name="settings_share_backup_subject">Backup PennyWise</string>
+    <string name="settings_share_backup_subject">Backup Kharcha Paani</string>
     <string name="settings_share_backup_chooser">Compartilhar backup</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">Notificações</string>
@@ -205,7 +204,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">Resumo diário</string>
     <string name="settings_daily_summary_subtitle">Um resumo das despesas de hoje às 21h00</string>
-    <string name="settings_daily_summary_needs_permission">Permita as notificações do PennyWise para receber o resumo diário.</string>
+    <string name="settings_daily_summary_needs_permission">Permita as notificações do Kharcha Paani para receber o resumo diário.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">Funcionalidades IA</string>
     <string name="settings_ai_chat_title">Assistente de Chat com IA</string>
@@ -232,12 +231,8 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">Ajuda &amp; FAQ</string>
     <string name="settings_help_faq_subtitle">Perguntas mais frequentes e ajuda</string>
-    <string name="settings_user_guide_title">Guia do utilizador</string>
-    <string name="settings_user_guide_subtitle">Guias passo a passo com capturas de ecrã</string>
-    <string name="settings_report_issue_title">Relatar um problema</string>
-    <string name="settings_report_issue_subtitle">Enviar relatórios de erros no GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
-    <string name="settings_app_version">PennyWise versão %1$s</string>
+    <string name="settings_app_version">Kharcha Paani versão %1$s</string>
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
     <!-- %1$d = position of the color in the picker, e.g. 3 -->
@@ -321,8 +316,8 @@
     <string name="webhooks_editor_name">Nome</string>
     <string name="webhooks_editor_url">URL do endpoint HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">O PennyWise vai enviar os dados financeiros escolhidos para fora deste telemóvel, para este URL, a cada %1$d hora. O Android pode atrasar as entregas em segundo plano. Use apenas um URL em que confie.</item>
-        <item quantity="other">O PennyWise vai enviar os dados financeiros escolhidos para fora deste telemóvel, para este URL, a cada %1$d horas. O Android pode atrasar as entregas em segundo plano. Use apenas um URL em que confie.</item>
+        <item quantity="one">O Kharcha Paani vai enviar os dados financeiros escolhidos para fora deste telemóvel, para este URL, a cada %1$d hora. O Android pode atrasar as entregas em segundo plano. Use apenas um URL em que confie.</item>
+        <item quantity="other">O Kharcha Paani vai enviar os dados financeiros escolhidos para fora deste telemóvel, para este URL, a cada %1$d horas. O Android pode atrasar as entregas em segundo plano. Use apenas um URL em que confie.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">A entrega automática está desativada. A sincronização manual envia os dados financeiros escolhidos para fora deste telemóvel, para este URL. Use apenas um URL em que confie.</string>
     <string name="webhooks_editor_http_warning">O HTTP envia os dados e as credenciais dos cabeçalhos sem encriptação.</string>
@@ -392,9 +387,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">Análise de SMS</string>
     <string name="faq_sms_not_detected_question">Por que meu SMS bancário não está sendo detectado?</string>
-    <string name="faq_sms_not_detected_answer">Verifique se o seu banco é suportado na nossa lista. Se não, reporte via GitHub. Certifique-se de que as permissões de SMS são concedidas e o formato do remetente corresponde aos padrões padrão de SMS de banco padrão.</string>
     <string name="faq_unrecognized_sms_question">O que acontece com SMS não reconhecido?</string>
-    <string name="faq_unrecognized_sms_answer">Eles são salvos em \'Mensagens não reconhecidas\', onde você pode revisá-las manualmente ou relatá-las para nos ajudar a melhorar a análise.</string>
     <string name="faq_duplicates_question">Por que algumas transações são duplicadas?</string>
     <string name="faq_duplicates_answer">Alguns bancos enviam vários SMS para a mesma transação. O aplicativo tenta detectar duplicadas, mas você pode excluir manualmente qualquer coisa que passar.</string>
     <!-- Privacy & Data -->
@@ -418,7 +411,4 @@
     <string name="faq_multiple_accounts_question">Como faço para rastrear várias contas do mesmo banco?</string>
     <string name="faq_multiple_accounts_answer">O aplicativo detecta automaticamente diferentes contas com base nos últimos 4 dígitos mostrados em SMS.</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Ainda precisa de ajuda?</string>
-    <string name="faq_report_issue_title">Relatar um problema</string>
-    <string name="faq_report_issue_subtitle">Enviar relatórios de bugs, pedidos bancários ou melhorias em recursos no GitHub</string>
 </resources>

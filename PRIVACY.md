@@ -4,7 +4,7 @@
 
 ## Our Commitment to Privacy
 
-PennyWise AI is built with privacy as the core principle. We believe your financial data should remain yours alone.
+Kharcha Paani AI is built with privacy as the core principle. We believe your financial data should remain yours alone.
 
 ## On-Device Processing
 
@@ -26,7 +26,7 @@ PennyWise AI is built with privacy as the core principle. We believe your financ
 ### Where It's Stored
 - All data is stored in a local SQLite database on your device
 - Database is protected by Android's app sandboxing
-- Data is only accessible to PennyWise AI app
+- Data is only accessible to Kharcha Paani AI app
 
 ### Data Deletion
 - Uninstalling the app completely removes all data
@@ -48,22 +48,21 @@ PennyWise AI is built with privacy as the core principle. We believe your financ
 - Optional app lock via fingerprint or face unlock
 
 ### Contacts (`READ_CONTACTS`, off by default)
-- PennyWise ships this permission for one opt-in feature: contact lookup, which can resolve a UPI VPA like `merchant@ybl` into a name from your address book so merchant lists read naturally
+- Kharcha Paani ships this permission for one opt-in feature: contact lookup, which can resolve a UPI VPA like `merchant@ybl` into a name from your address book so merchant lists read naturally
 - The lookup runs on-device and the feature stays dormant until you enable it in Settings
 
 ### Microphone (`RECORD_AUDIO`, asked on your first mic tap)
 - Used only while you dictate a chat message. The words fill the message box; nothing is sent until you tap Send
-- PennyWise never records or stores audio. Speech is turned into text by your phone's own speech recognition service
-- By default that service runs **on your phone**. Languages it can recognize offline can be downloaded from the voice language menu (the download comes from your phone's speech service, not from PennyWise)
+- Kharcha Paani never records or stores audio. Speech is turned into text by your phone's own speech recognition service
+- By default that service runs **on your phone**. Languages it can recognize offline can be downloaded from the voice language menu (the download comes from your phone's speech service, not from Kharcha Paani)
 - A phone language that can't be recognized offline (for example Arabic on Google's recognizer today) is offered as **online** voice, marked with a cloud. Picking one asks first and names the service. Once you agree, voice in any such online language goes to that service over the internet; languages recognized on your phone stay offline. Switching your phone's default speech service asks again
 
 ### Internet Permission
 - **Model Download**: One-time download of the ~1.5GB Qwen 2.5 model from a public Cloudflare R2 bucket, verified against a SHA-256 checksum before use
 - **Exchange Rates**: Multi-currency features fetch current rates from open.er-api.com; only the currency code is sent
-- **Parse Reports**: The "report a parsing problem" action opens pennywise.zynth.dev with the SMS text and sender ID pre-filled. The link also carries an encrypted device identifier — your Android device ID plus a timestamp, RSA-encrypted on-device before it leaves. Opening the page sends these details to the server right away to generate a parsed preview; submitting the report itself remains a separate user action
-- **Cloud Backup (optional, off by default)**: Only after you connect Google Drive (Play Store variant) or your own WebDAV server and set a passphrase, PennyWise uploads full backups that are encrypted on your phone first (AES-256-GCM, key derived from your passphrase with PBKDF2-HMAC-SHA256). The provider stores only the encrypted file and never sees the passphrase. See "Cloud Backup" below
-- **AI Access (optional, off by default)**: Only while you have started an AI session, answers to a connected AI app's questions travel from your phone through PennyWise's relay (see "Connected AI Apps" below)
-- **Online voice (optional)**: Only for voice languages marked online, and only after you agreed for that speech service, your speech goes to your phone's default speech service (see Microphone above). PennyWise itself receives nothing
+- **Cloud Backup (optional, off by default)**: Only after you connect Google Drive (Play Store variant) or your own WebDAV server and set a passphrase, Kharcha Paani uploads full backups that are encrypted on your phone first (AES-256-GCM, key derived from your passphrase with PBKDF2-HMAC-SHA256). The provider stores only the encrypted file and never sees the passphrase. See "Cloud Backup" below
+- **AI Access (optional, off by default)**: Only while you have started an AI session, answers to a connected AI app's questions travel from your phone through a relay (see "Connected AI Apps" below)
+- **Online voice (optional)**: Only for voice languages marked online, and only after you agreed for that speech service, your speech goes to your phone's default speech service (see Microphone above). Kharcha Paani itself receives nothing
 - **App Updates**: Google Play Store variant uses Play Services for app updates (F-Droid variant does not)
 - **After Model Download**: AI works completely offline, no internet required for core features
 
@@ -71,7 +70,7 @@ No location or camera permission is requested.
 
 ## Third-Party Services
 
-PennyWise AI does **NOT** use:
+Kharcha Paani AI does **NOT** use:
 - ❌ A PennyWise cloud, sync service, or server that stores your transaction data
 - ❌ Analytics services (Google Analytics, Firebase, etc.)
 - ❌ Crash reporting services
@@ -94,7 +93,7 @@ PennyWise AI does **NOT** use:
 ### Connected AI Apps (optional, Pro)
 You can connect Claude, ChatGPT or another app that supports MCP so it can answer questions about your spending. It is off until you set it up, and it only works while you have started a timed AI session on your phone.
 
-- **Your data stays on your phone.** The AI app sends questions to PennyWise's relay (a Cloudflare Worker at ai.pennywise.zynth.dev), which passes them to your phone over a connection your phone opened. Your phone answers from its local database and the answer goes back the same way. The relay never stores or logs questions or answers; its code is in this repository under `relay/`.
+- **Your data stays on your phone.** The AI app sends questions to a relay (by default the original project's Cloudflare Worker at ai.pennywise.zynth.dev, or your own), which passes them to your phone over a connection your phone opened. Your phone answers from its local database and the answer goes back the same way. The relay never stores or logs questions or answers; its code is in this repository under `relay/`.
 - **What the relay stores**: a random ID for your phone, a hash of its secret, and your connected AI apps (their names and hashed sign-in tokens). Nothing about your money.
 - **What an AI app can read**: transactions (date, merchant or payee name, category, type, amount and currency, bank with the last 4 digits of the account), account balances and credit card dues, and active subscriptions. It can search your whole history, across all profiles, up to 200 transactions per request. Payee names can include people's names for transfers.
 - **Budgets and goals**: it can read them (names, limits, targets, amounts saved, deadlines) and, only while you allow changes, add, change or delete them.
@@ -113,20 +112,20 @@ When you export your data:
 
 Off until you connect a provider. When on:
 - **Encrypted before upload, always.** Every backup is encrypted on your phone with your passphrase (AES-256-GCM; PBKDF2-HMAC-SHA256, 600,000 iterations, random salt and IV per file). There is no unencrypted cloud upload.
-- **Where it goes:** Google Drive's hidden app folder (`drive.appdata` scope: PennyWise can't see your other Drive files), or a WebDAV server you choose (https only). Google or your server operator can see that the file exists, its size and when it was uploaded, but not its contents.
-- **Your passphrase:** kept on your phone in Android Keystore-protected storage so automatic backups can run. It is never uploaded. If you lose it, the backups can't be restored; no one, including PennyWise, can recover it.
+- **Where it goes:** Google Drive's hidden app folder (`drive.appdata` scope: Kharcha Paani can't see your other Drive files), or a WebDAV server you choose (https only). Google or your server operator can see that the file exists, its size and when it was uploaded, but not its contents.
+- **Your passphrase:** kept on your phone in Android Keystore-protected storage so automatic backups can run. It is never uploaded. If you lose it, the backups can't be restored; no one, including Kharcha Paani, can recover it.
 - **Disconnecting** removes the saved sign-in details from your phone. Backups already uploaded stay with the provider until you delete them (from the app's snapshot list, or the provider).
 
 ## Open Source Transparency
 
-PennyWise AI is fully open source:
-- Review our code at [GitHub](https://github.com/sarim2000/pennywiseai-tracker)
+Kharcha Paani AI is fully open source:
+- Review our code at [GitHub](https://github.com/dhruvitdiyora/pennywiseai-tracker)
 - Verify our privacy claims yourself
 - Contribute to make it even better
 
 ## Children's Privacy
 
-PennyWise AI is not directed at children under 13. We do not knowingly collect information from children.
+Kharcha Paani AI is not directed at children under 13. We do not knowingly collect information from children.
 
 ## Changes to Privacy Policy
 
@@ -138,13 +137,12 @@ Any changes to this privacy policy will be:
 ## Contact
 
 For privacy concerns or questions:
-- Open an issue on [GitHub](https://github.com/sarim2000/pennywiseai-tracker/issues)
-- Join our [Discord community](https://discord.gg/H3xWeMWjKQ)
+- Ask whoever gave you the app, or see [GitHub](https://github.com/dhruvitdiyora/pennywiseai-tracker)
 
 ## Summary
 
-**Your financial data lives on your phone.** Transactions, balances, budgets, and chat history all sit in a local database inside the app sandbox, and uninstalling removes everything. PennyWise has no analytics or cloud-sync backend, and the optional Cloud Backup only stores encrypted files with a provider you pick; the outbound requests listed under Internet Permission are the complete list.
+**Your financial data lives on your phone.** Transactions, balances, budgets, and chat history all sit in a local database inside the app sandbox, and uninstalling removes everything. Kharcha Paani has no analytics or cloud-sync backend, and the optional Cloud Backup only stores encrypted files with a provider you pick; the outbound requests listed under Internet Permission are the complete list.
 
 ---
 
-*PennyWise AI - Privacy-first expense tracking with on-device AI*
+*Kharcha Paani AI - Privacy-first expense tracking with on-device AI*

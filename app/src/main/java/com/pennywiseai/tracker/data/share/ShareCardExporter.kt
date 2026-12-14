@@ -11,7 +11,6 @@ import java.io.File
 import java.io.FileOutputStream
 
 /** Printed on the share card and appended to the share text. */
-const val SHARE_CARD_URL = "pennywise.zynth.dev"
 
 /**
  * Writes a rendered share card to disk and hands it to the system share sheet.
@@ -58,7 +57,7 @@ object ShareCardExporter {
         // createTempFile rather than a timestamped name: two exports racing (a double-tap
         // on Share) can land in the same millisecond, and a name collision would put the
         // second card under the first share's URI — the exact overwrite documented above.
-        val file = File.createTempFile("pennywise-recap-", ".png", dir)
+        val file = File.createTempFile("kharcha-paani-recap-", ".png", dir)
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }

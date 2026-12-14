@@ -34,11 +34,11 @@ struct ShareInbox {
 
         var errorDescription: String? {
             switch self {
-            case .unavailable: return String(localized: "The PennyWise inbox is unavailable on this device.")
+            case .unavailable: return String(localized: "The Kharcha Paani inbox is unavailable on this device.")
             case .unsupported: return String(localized: "Share a bank message, PDF, CSV, Excel file or photo.")
             case .empty: return String(localized: "This item is empty.")
             case .tooLarge: return String(localized: "This item is too large to share.")
-            case .full: return String(localized: "Open PennyWise to review an item and make room in the inbox.")
+            case .full: return String(localized: "Open Kharcha Paani to review an item and make room in the inbox.")
             }
         }
     }

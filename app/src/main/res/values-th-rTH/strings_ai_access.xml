@@ -7,7 +7,7 @@
     <string name="ai_access_back">กลับ</string>
     <string name="ai_access_intro">ถาม Claude, ChatGPT หรือแอป AI อื่นๆ เรื่องการใช้จ่ายของคุณ หรือเปิดแดชบอร์ดบนคอมพิวเตอร์ก็ได้ แอปเหล่านี้อ่านธุรกรรม ยอดคงเหลือ และการสมัครสมาชิกของคุณได้เฉพาะตอนที่เปิดเซสชัน AI อยู่เท่านั้น และแก้ไขอะไรไม่ได้เลย</string>
     <string name="ai_access_session_title">เซสชัน AI</string>
-    <string name="ai_access_session_off">ปิดอยู่ เลือกว่าจะให้ PennyWise เชื่อมต่อนานแค่ไหน หรือใช้ไทล์ PennyWise AI ในการตั้งค่าด่วน</string>
+    <string name="ai_access_session_off">ปิดอยู่ เลือกว่าจะให้ Kharcha Paani เชื่อมต่อนานแค่ไหน หรือใช้ไทล์ Kharcha Paani AI ในการตั้งค่าด่วน</string>
     <string name="ai_access_session_minutes">%d นาที</string>
     <string name="ai_access_session_on">เปิดอยู่ · เหลือ %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">กำลังเชื่อมต่อ… · เหลือ %1$d:%2$02d</string>
@@ -32,10 +32,9 @@
     <string name="ai_access_disconnect">ยกเลิกการเชื่อมต่อ</string>
     <string name="ai_access_disconnected">ยกเลิกการเชื่อมต่อแล้ว</string>
     <string name="ai_access_relay_title">ใช้รีเลย์ของคุณเอง</string>
-    <string name="ai_access_relay_body">ถ้าอยากควบคุมเองทั้งหมด ให้ดีพลอยรีเลย์โอเพนซอร์ส (relay/ ในรีโพ GitHub ของ PennyWise) ไปยังบัญชี Cloudflare ของคุณเอง แล้วใส่ที่อยู่ของมัน การเปลี่ยนรีเลย์จะตัดการเชื่อมต่อแอป AI ทุกแอป</string>
+    <string name="ai_access_relay_body">ถ้าอยากควบคุมเองทั้งหมด ให้ดีพลอยรีเลย์โอเพนซอร์ส (relay/ ในรีโพ GitHub ของ Kharcha Paani) ไปยังบัญชี Cloudflare ของคุณเอง แล้วใส่ที่อยู่ของมัน การเปลี่ยนรีเลย์จะตัดการเชื่อมต่อแอป AI ทุกแอป</string>
     <string name="ai_access_relay_label">ที่อยู่รีเลย์</string>
     <string name="ai_access_relay_save">ใช้รีเลย์นี้</string>
-    <string name="ai_access_relay_reset">ใช้รีเลย์ของ PennyWise</string>
     <string name="ai_access_relay_busy">หยุดเซสชัน AI ก่อนเปลี่ยนรีเลย์</string>
     <string name="ai_access_relay_invalid">ใส่ที่อยู่ https:// เช่น https://relay.example.com</string>
     <string name="ai_access_relay_saved">เปลี่ยนรีเลย์แล้ว เชื่อมต่อแอป AI ของคุณใหม่อีกครั้ง</string>
@@ -46,8 +45,8 @@
     <string name="ai_access_all_disconnected">ตัดการเชื่อมต่อแอป AI ทุกแอปแล้ว</string>
     <string name="ai_access_offline">เชื่อมต่อรีเลย์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง</string>
     <string name="ai_session_channel">เซสชัน AI</string>
-    <string name="ai_session_channel_description">แสดงขณะที่แอป AI ที่เชื่อมต่ออ่านข้อมูล PennyWise ของคุณได้</string>
-    <string name="ai_session_notification_title">แอป AI อ่านข้อมูล PennyWise ของคุณได้อยู่</string>
+    <string name="ai_session_channel_description">แสดงขณะที่แอป AI ที่เชื่อมต่ออ่านข้อมูล Kharcha Paani ของคุณได้</string>
+    <string name="ai_session_notification_title">แอป AI อ่านข้อมูล Kharcha Paani ของคุณได้อยู่</string>
     <string name="ai_session_notification_connected">เชื่อมต่อแล้ว · อ่านอย่างเดียว</string>
     <string name="ai_session_notification_connecting">กำลังเชื่อมต่อ…</string>
     <string name="ai_session_tile_on">เปิด</string>

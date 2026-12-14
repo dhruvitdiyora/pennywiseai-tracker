@@ -1,4 +1,4 @@
-# PennyWise Design System
+# Kharcha Paani Design System
 
 Material 3 (Expressive), with a small set of app-specific tokens and components
 layered on top. This document describes what is **actually implemented** — if

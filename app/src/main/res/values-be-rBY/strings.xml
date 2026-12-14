@@ -98,7 +98,7 @@
     <string name="manage_accounts_available">Даступна</string>
     <string name="manage_accounts_balance">Баланс</string>
     <string name="manage_accounts_utilization_used">(выкарыстана %1$d%%)</string>
-    <string name="settings_ai_download_notification_description">Спампоўваецца AI-памочнік для PennyWise</string>
+    <string name="settings_ai_download_notification_description">Спампоўваецца AI-памочнік для Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">Мадэль AI-чата</string>
     <string name="settings_categories_subtitle">Кіраванне катэгорыямі выдаткаў і даходаў</string>
     <string name="settings_categories_title">Катэгорыі</string>
@@ -111,7 +111,6 @@
     <string name="settings_smart_rules_subtitle">Аўтаматычная катэгарызацыя транзакцый</string>
     <string name="settings_smart_rules_title">Разумныя правілы</string>
     <string name="settings_support_section">Падтрымка і супольнасць</string>
-    <string name="txn_detail_menu_report_issue">Паведаміць пра праблему</string>
     <string name="txn_detail_title">Падрабязнасці транзакцыі</string>
     <string name="txn_list_search_placeholder">Пошук транзакцый...</string>
     <string name="txn_totals_expense">Выдатак</string>

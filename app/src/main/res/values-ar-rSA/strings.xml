@@ -85,7 +85,7 @@
     <string name="mascot_playground_grid_title">كل الأشكال والحالات</string>
     <string name="mascot_playground_grid_body">اضغط على أحدها لعرضه في الأعلى.</string>
     <string name="update_ready_title">التحديث جاهز</string>
-    <string name="update_ready_body">تم تنزيل إصدار جديد من PennyWise. أعد التشغيل لتثبيته.</string>
+    <string name="update_ready_body">تم تنزيل إصدار جديد من Kharcha Paani. أعد التشغيل لتثبيته.</string>
     <string name="update_restart">إعادة التشغيل</string>
     <string name="update_later">لاحقًا</string>
     <!-- rd:home -->
@@ -195,11 +195,9 @@
     </plurals>
     <!-- rd:settings -->
     <string name="settings_notifications_permission_title">السماح بالإشعارات</string>
-    <string name="settings_notifications_permission_subtitle">ملخصات PennyWise وتنبيهاته. رسائل البنك التي يقرؤها التطبيق أمر منفصل.</string>
+    <string name="settings_notifications_permission_subtitle">ملخصات Kharcha Paani وتنبيهاته. رسائل البنك التي يقرؤها التطبيق أمر منفصل.</string>
     <string name="appearance_accessibility_section">تسهيلات الاستخدام</string>
     <!-- rd:lead -->
-    <string name="settings_help_community_subtitle">تحدّث مع مستخدمي PennyWise الآخرين</string>
-    <string name="settings_help_rate_subtitle">قيّم PennyWise على Google Play</string>
     <!-- Settings → Security, shown while App Lock is on -->
     <string name="settings_hide_widget_amounts_title">إخفاء المبالغ في الأدوات</string>
     <string name="settings_hide_widget_amounts_subtitle">تعرض أدوات الشاشة الرئيسية •••• ما دام قفل التطبيق مفعّلًا</string>
@@ -254,7 +252,7 @@
     <string name="manage_accounts_available">متاح</string>
     <string name="manage_accounts_balance">الرصيد</string>
     <string name="manage_accounts_utilization_used">(استُخدم %1$d%%)</string>
-    <string name="settings_ai_download_notification_description">جارٍ تنزيل مساعد الدردشة بالذكاء الاصطناعي لـ PennyWise</string>
+    <string name="settings_ai_download_notification_description">جارٍ تنزيل مساعد الدردشة بالذكاء الاصطناعي لـ Kharcha Paani</string>
     <string name="settings_ai_download_notification_title">نموذج دردشة الذكاء الاصطناعي</string>
     <string name="settings_categories_subtitle">إدارة فئات المصروفات والدخل</string>
     <string name="settings_categories_title">الفئات</string>
@@ -267,7 +265,6 @@
     <string name="settings_smart_rules_subtitle">تصنيف المعاملات تلقائيًا</string>
     <string name="settings_smart_rules_title">القواعد الذكية</string>
     <string name="settings_support_section">الدعم والمجتمع</string>
-    <string name="txn_detail_menu_report_issue">الإبلاغ عن مشكلة</string>
     <string name="txn_detail_title">تفاصيل المعاملة</string>
     <string name="txn_list_search_placeholder">البحث في المعاملات...</string>
     <string name="txn_totals_expense">مصروف</string>

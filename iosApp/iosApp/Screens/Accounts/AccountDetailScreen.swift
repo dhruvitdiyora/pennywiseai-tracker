@@ -305,7 +305,7 @@ private struct LowBalanceAlertEditor: View {
                             .foregroundStyle(.red)
                     }
                 } footer: {
-                    Text("PennyWise can notify you when a bank message takes this account from above the threshold to at or below it. Leave the field blank to turn the alert off.")
+                    Text("Kharcha Paani can notify you when a bank message takes this account from above the threshold to at or below it. Leave the field blank to turn the alert off.")
                 }
                 if let error { Text(error).foregroundStyle(.red) }
                 if needsNotificationPermission {

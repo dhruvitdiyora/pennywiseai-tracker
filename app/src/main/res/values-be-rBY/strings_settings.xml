@@ -106,9 +106,8 @@
     <string name="settings_import_data_subtitle">Аднавіць даныя з рэзервовай копіі</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">Імпарт транзакцый (CSV)</string>
-    <string name="settings_import_csv_subtitle">Імпарт з экспарту PennyWise у CSV</string>
+    <string name="settings_import_csv_subtitle">Імпарт з экспарту Kharcha Paani у CSV</string>
     <string name="settings_unrecognized_sms_title">Нераспазнаныя SMS</string>
-    <string name="settings_unrecognized_sms_subtitle">Праглядайце непадтрымліваемыя банкаўскія паведамленні і дасылайце іх нам</string>
     <string name="settings_delete_all_title">Выдаліць усе транзакцыі</string>
     <string name="settings_delete_all_subtitle">Ачысціць гісторыю транзакцый — рахункі і бюджэты застануцца</string>
     <!-- Data Management → SMS Scan Period -->
@@ -209,7 +208,7 @@
     <string name="settings_save_backup_choose">Абярыце, як яе захаваць:</string>
     <string name="settings_save_backup_to_files">Захаваць у файлы</string>
     <string name="settings_save_backup_share">Падзяліцца</string>
-    <string name="settings_share_backup_subject">Рэзервовая копія PennyWise</string>
+    <string name="settings_share_backup_subject">Рэзервовая копія Kharcha Paani</string>
     <string name="settings_share_backup_chooser">Падзяліцца копіяй</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">Апавяшчэнні</string>
@@ -222,7 +221,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">Штодзённая зводка</string>
     <string name="settings_daily_summary_subtitle">Зводка сённяшніх выдаткаў у 21:00</string>
-    <string name="settings_daily_summary_needs_permission">Дазвольце апавяшчэнні для PennyWise, каб атрымліваць штодзённую зводку.</string>
+    <string name="settings_daily_summary_needs_permission">Дазвольце апавяшчэнні для Kharcha Paani, каб атрымліваць штодзённую зводку.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">Функцыі AI</string>
     <string name="settings_ai_chat_title">AI-памочнік у чаце</string>
@@ -250,10 +249,6 @@
     <!-- Support & Community -->
     <string name="settings_help_faq_title">Даведка і FAQ</string>
     <string name="settings_help_faq_subtitle">Частыя пытанні і дапамога</string>
-    <string name="settings_user_guide_title">Кіраўніцтва карыстальніка</string>
-    <string name="settings_user_guide_subtitle">Пакрокавыя інструкцыі са здымкамі экрана</string>
-    <string name="settings_report_issue_title">Паведаміць пра праблему</string>
-    <string name="settings_report_issue_subtitle">Адпраўце паведамленне пра памылку на GitHub</string>
     <!-- %1$s = app version, e.g. 2.18.0 -->
     <!-- Settings hub: section headers -->
     <!-- Settings hub: the profile block and shortcut tiles -->
@@ -342,10 +337,10 @@
     <string name="webhooks_editor_name">Назва</string>
     <string name="webhooks_editor_url">URL-адрас HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожную %1$d гадзіну. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
-        <item quantity="few">PennyWise будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзіны. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
-        <item quantity="many">PennyWise будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзін. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
-        <item quantity="other">PennyWise будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзіны. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
+        <item quantity="one">Kharcha Paani будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожную %1$d гадзіну. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
+        <item quantity="few">Kharcha Paani будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзіны. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
+        <item quantity="many">Kharcha Paani будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзін. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
+        <item quantity="other">Kharcha Paani будзе адпраўляць абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL кожныя %1$d гадзіны. Android можа затрымліваць фонавую адпраўку. Выкарыстоўвайце толькі URL, якому давяраеце.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">Аўтаматычная адпраўка адключана. Ручная сінхранізацыя адпраўляе абраныя фінансавыя даныя за межы гэтага тэлефона на гэты URL. Выкарыстоўвайце толькі URL, якому давяраеце.</string>
     <string name="webhooks_editor_http_warning">HTTP перадае даныя і ўліковыя даныя ў загалоўках без шыфравання.</string>
@@ -414,9 +409,7 @@
     <!-- SMS Parsing -->
     <string name="faq_sms_parsing_section">Распазнаванне SMS</string>
     <string name="faq_sms_not_detected_question">Чаму не распазнаюцца SMS майго банка?</string>
-    <string name="faq_sms_not_detected_answer">Праверце, ці ёсць ваш банк у спісе падтрымліваемых. Калі няма, паведаміце пра гэта на GitHub. Пераканайцеся, што дазвол на SMS выдадзены і фармат адпраўніка адпавядае стандартным банкаўскім SMS.</string>
     <string name="faq_unrecognized_sms_question">Што адбываецца з нераспазнанымі SMS?</string>
-    <string name="faq_unrecognized_sms_answer">Яны захоўваюцца ў раздзеле «Нераспазнаныя паведамленні», дзе іх можна праглядзець уручную або даслаць нам, каб палепшыць распазнаванне.</string>
     <string name="faq_duplicates_question">Чаму некаторыя транзакцыі дублююцца?</string>
     <string name="faq_duplicates_answer">Некаторыя банкі дасылаюць некалькі SMS пра адну транзакцыю. Праграма спрабуе знаходзіць дублікаты, але тыя, што праскочылі, можна выдаліць уручную.</string>
     <!-- Privacy & Data -->
@@ -440,7 +433,4 @@
     <string name="faq_multiple_accounts_question">Як улічваць некалькі рахункаў у адным банку?</string>
     <string name="faq_multiple_accounts_answer">Праграма аўтаматычна адрознівае рахункі па апошніх 4 лічбах у SMS.</string>
     <!-- Still need help -->
-    <string name="faq_still_need_help_section">Патрэбна дапамога?</string>
-    <string name="faq_report_issue_title">Паведаміць пра праблему</string>
-    <string name="faq_report_issue_subtitle">Дасылайце паведамленні пра памылкі, запыты на банкі або ідэі паляпшэнняў на GitHub</string>
 </resources>

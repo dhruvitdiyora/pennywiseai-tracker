@@ -431,6 +431,6 @@ class BackupExporter @Inject constructor(
         )
         // Unique per call: a folder backup and a manual export in the same second must
         // not share (and then delete) one file.
-        return File.createTempFile("PennyWise_Backup_${timestamp}_", ".pennywisebackup", exportDir)
+        return File.createTempFile("Kharcha_Paani_Backup_${timestamp}_", ".pennywisebackup", exportDir)
     }
 }
