@@ -30,7 +30,7 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: Reac
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+        <h1 className="min-h-11 pr-40 text-3xl font-bold tracking-tight sm:text-4xl lg:pr-0">{title}</h1>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "./ui";
 
 /**
@@ -12,6 +12,7 @@ export function ConfirmDialog({ open, title, children, confirm, busy, busyLabel 
   onConfirm: () => void; onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -19,9 +20,9 @@ export function ConfirmDialog({ open, title, children, confirm, busy, busyLabel 
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="confirm-title"
+    <dialog ref={ref} onClose={onClose} aria-labelledby={titleId}
       className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-[28px] bg-card p-6 text-text shadow-2xl shadow-black/30 ring-1 ring-line/60 backdrop:bg-black/40 backdrop:backdrop-blur-sm">
-      <h2 id="confirm-title" className="text-lg font-semibold">{title}</h2>
+      <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
       <div className="mt-2 space-y-2 text-sm text-muted">{children}</div>
       <p role="alert" className="mt-3 text-sm text-error empty:hidden">{error}</p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">

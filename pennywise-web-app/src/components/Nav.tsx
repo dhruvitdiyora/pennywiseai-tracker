@@ -4,26 +4,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./icons";
 import { AppMark } from "./AppMark";
+import { DOCK, RAIL, isCurrent as current } from "./nav-items";
 
-const items: [string, string, IconName][] = [
-  ["/", "Home", "home"], ["/transactions", "Transactions", "list"], ["/accounts", "Accounts", "bank"],
-  ["/people", "People", "person"], ["/analytics", "Analytics", "chart"], ["/import", "Import", "upload"],
-];
-
-const current = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const dockOnly = new Set(DOCK.map((i) => i.href));
 
 /** A floating dock along the bottom on phones (the app's NavDock), a glass rail on the left from `lg` up. */
 export function Nav({ hidden, admin }: { hidden: boolean; admin: boolean }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-3 z-20 flex justify-around gap-1 rounded-[28px] p-1.5 shadow-lg shadow-black/10 lg:inset-y-4 lg:right-auto lg:left-4 lg:w-60 lg:flex-col lg:justify-start lg:p-3 lg:shadow-none">
+    <nav aria-label="Main" className="glass fixed inset-x-[calc(max(var(--safe-left),var(--safe-right))+0.75rem)] bottom-[max(0.75rem,var(--safe-bottom))] z-20 flex justify-around gap-1 rounded-[28px] p-1.5 shadow-lg shadow-black/10 lg:inset-y-4 lg:right-auto lg:left-4 lg:w-60 lg:flex-col lg:justify-start lg:p-3 lg:shadow-none">
       <Link href="/" className="mb-4 hidden items-center gap-3 px-3 pt-2 lg:flex">
         <AppMark className="size-9" />
         <span className="text-lg font-bold tracking-tight">Kharcha Paani</span>
       </Link>
-      {items.map(([href, label, icon]) => (
+      {RAIL.map(({ href, label, icon }) => (
         <Link key={href} href={href} aria-current={current(path, href) ? "page" : undefined}
-          className="group flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-[11px] text-muted transition-colors hover:text-text aria-[current=page]:bg-[color-mix(in_srgb,var(--primary)_18%,transparent)] aria-[current=page]:font-semibold aria-[current=page]:text-text lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px]">
+          className={`${dockOnly.has(href) ? "flex" : "hidden lg:flex"} group min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-[11px] text-muted transition-colors hover:text-text aria-[current=page]:bg-[color-mix(in_srgb,var(--primary)_18%,transparent)] aria-[current=page]:font-semibold aria-[current=page]:text-text lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px]`}>
           <Icon name={icon} className="size-6 group-aria-[current=page]:text-primary lg:size-5" />
           <span className="truncate">{label}</span>
         </Link>
@@ -50,11 +46,11 @@ function SideLink({ href, icon, current, children }: { href: string; icon: IconN
   );
 }
 
-/** Settings, as a round button in the phone's top bar. */
-export function SettingsButton() {
+/** People and Settings, as round buttons in the phone's top bar. */
+export function RoundLink({ href, label, icon }: { href: string; label: string; icon: IconName }) {
   return (
-    <Link href="/settings" aria-label="Settings" title="Settings" className={roundButton}>
-      <Icon name="settings" />
+    <Link href={href} aria-label={label} title={label} className={roundButton}>
+      <Icon name={icon} />
     </Link>
   );
 }

@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Icon } from "./icons";
+
+/** A click on the dialog itself is a click on its backdrop: the content covers the rest. */
+export const onBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+
+/** The short bar at the top of a bottom sheet, as in the app. Phones only. */
+export const SheetHandle = () => <span aria-hidden="true" className="mx-auto mt-3 mb-3 block h-1 w-8 rounded-full bg-muted/60 sm:hidden" />;
 
 /**
  * A form on the page's glass: a bottom sheet on a phone, a dialog on a wider screen (the browser's
@@ -9,6 +15,7 @@ import { Icon } from "./icons";
  */
 export function Sheet({ open, title, children, onClose }: { open: boolean; title: string; children: React.ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -16,16 +23,18 @@ export function Sheet({ open, title, children, onClose }: { open: boolean; title
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="sheet-title"
-      className="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-text shadow-2xl shadow-black/30 ring-1 ring-line/60 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[28px] sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id="sheet-title" className="text-lg font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close"
-          className="grid size-10 cursor-pointer place-items-center rounded-full text-muted hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)]">
-          <span className="rotate-45"><Icon name="plus" /></span>
-        </button>
+    <dialog ref={ref} onClose={onClose} onClick={onBackdrop} aria-labelledby={titleId} className="sheet bg-card text-text">
+      <SheetHandle />
+      <div className="px-5 pb-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close"
+            className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-full text-muted hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)]">
+            <span className="rotate-45"><Icon name="plus" /></span>
+          </button>
+        </div>
+        {children}
       </div>
-      {children}
     </dialog>
   );
 }

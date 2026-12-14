@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { asOfText } from "@/components/AsOf";
 import { ImportForm } from "@/components/ImportForm";
-import { Card, CardHead, PageHeader } from "@/components/ui";
+import { BackLink, Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
 import { requireUser } from "@/server/session";
@@ -23,6 +23,7 @@ export default async function ImportPage() {
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
+      <BackLink href="/settings">Settings</BackLink>
       <PageHeader title="Import" sub={info ? asOfText(info.backupCreated) : "Nothing imported yet"} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
       <div className="xl:col-span-5">

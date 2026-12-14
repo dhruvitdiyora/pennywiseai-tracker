@@ -87,7 +87,7 @@ export function AuthForm({ mode, google = false, inviteToken, notice }: { mode: 
   }
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center p-4">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center px-[calc(var(--safe-left)+1rem)] pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)]">
       <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 -z-10" />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">

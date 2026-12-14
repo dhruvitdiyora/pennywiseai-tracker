@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { InstallApp } from "@/components/InstallApp";
 import { Phones } from "@/components/Phones";
+import { SignOut } from "@/components/Nav";
 import { Icon } from "@/components/icons";
 import { Card, CardHead, PageHeader, Pill } from "@/components/ui";
 import { googleEnabled } from "@/server/auth";
@@ -66,6 +67,14 @@ export default async function SettingsPage() {
             <Icon name="tag" />Manage categories
           </Link>
         </Card>
+        <Card className="xl:col-span-2">
+          <CardHead title="Import a backup" />
+          <p className="-mt-2 mb-4 text-sm text-muted">Load a backup file from the Android app, see what is stored on this site, or delete it.</p>
+          <Link href="/import" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
+            <Icon name="upload" />Import a backup
+          </Link>
+        </Card>
+        <Card className="lg:hidden"><SignOut wide /></Card>
         <Card className="xl:col-span-2">
           <CardHead title="Delete account" />
           {user.role === "admin" ? (
