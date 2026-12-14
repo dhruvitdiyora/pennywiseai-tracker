@@ -482,7 +482,7 @@ fun MainScreen(
                     backFrom(tab, key)
                 },
                 onAddSubscriptionClick = {
-                    openRoot(AddTransaction())
+                    openRoot(AddTransaction(form = AddForm.SUBSCRIPTION))
                 }
             )
         }

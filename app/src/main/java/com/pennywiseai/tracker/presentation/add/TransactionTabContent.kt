@@ -385,6 +385,8 @@ fun TransactionTabContent(
     }
 
     addCategoryName?.let { initialName ->
+        // Why the last Add didn't land: the dialog stays open with it, under the name.
+        var addCategoryError by remember { mutableStateOf<UiText?>(null) }
         CategoryEditDialog(
             initialName = initialName,
             defaultIsIncome = uiState.transactionType == TransactionType.INCOME,
@@ -393,9 +395,14 @@ fun TransactionTabContent(
             onDismiss = { addCategoryName = null },
             onSave = { name, color, _, icon, parentId ->
                 // Close only once the category is created and selected, so the
-                // dialog blocks Save / type changes until it lands.
-                viewModel.createAndSelectCategory(name, color, icon, parentId) { addCategoryName = null }
-            }
+                // dialog blocks Save / type changes until it lands. A name already taken
+                // keeps it open with what was typed.
+                addCategoryError = null
+                viewModel.createAndSelectCategory(name, color, icon, parentId) { error ->
+                    if (error == null) addCategoryName = null else addCategoryError = error
+                }
+            },
+            saveError = addCategoryError?.asString()
         )
     }
 
