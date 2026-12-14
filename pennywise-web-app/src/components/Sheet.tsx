@@ -48,6 +48,12 @@ export function Labelled({ label, children, hint }: { label: string; children: R
   );
 }
 
+const switchLook = "relative h-8 w-13 shrink-0 rounded-full bg-high ring-2 ring-outline transition-colors ring-inset after:absolute after:top-1 after:left-1 after:size-6 after:scale-75 after:rounded-full after:bg-outline after:transition-transform";
+/** The switch itself, for a row that is a button with its own state. */
+export const SwitchMark = ({ on }: { on: boolean }) => (
+  <span aria-hidden="true" className={`${switchLook} ${on ? "bg-outline! after:translate-x-5 after:scale-100! after:bg-white!" : ""}`} />
+);
+
 /** An on/off switch with its label, the whole row tappable. */
 export function Switch({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -58,7 +64,7 @@ export function Switch({ label, hint, checked, onChange, disabled }: { label: st
       </span>
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span aria-hidden="true"
-        className="relative h-8 w-13 shrink-0 rounded-full bg-high ring-2 ring-outline transition-colors ring-inset peer-checked:bg-outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:top-1 after:left-1 after:size-6 after:scale-75 after:rounded-full after:bg-outline after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:scale-100 peer-checked:after:bg-white" />
+        className={`${switchLook} peer-checked:bg-outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-checked:after:translate-x-5 peer-checked:after:scale-100 peer-checked:after:bg-white`} />
     </label>
   );
 }
@@ -86,4 +92,3 @@ export async function edit<T = Record<string, unknown>>(url: string, method: str
 }
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : "That didn't work. Try again.");
-export const inputClass = "";

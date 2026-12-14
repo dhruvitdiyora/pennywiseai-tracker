@@ -3,10 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Button, Card, CardHead, Field, Pill } from "./ui";
+import type { Avatar as AvatarData } from "@/core/icons";
+import { Avatar } from "./Avatar";
+import { Labelled } from "./Sheet";
+import { Button, Card, Field, IconTile, Pill, SectionHead } from "./ui";
 
 export interface InviteRow { id: string; note: string | null; created: string; expires: string; status: "active" | "used" | "revoked" | "expired"; usedBy: string | null }
-export interface UserRow { id: string; name: string; email: string; role: "admin" | "member"; joined: string; lastImport: string | null; transactions: number; rows: number; you: boolean }
+export interface UserRow { id: string; name: string; email: string; role: "admin" | "member"; joined: string; lastImport: string | null; transactions: number; rows: number; you: boolean; avatar: AvatarData }
 
 const call = async (url: string, method: string, body?: object) => {
   const res = await fetch(url, { method, headers: { "Content-Type": "application/json", "x-pennywise": "1" }, body: body && JSON.stringify(body) });
@@ -46,49 +49,51 @@ export function Invites({ invites }: { invites: InviteRow[] }) {
   }
 
   return (
+    <div className="space-y-4">
     <Card>
-      <CardHead title="Invites" />
-      <p className="-mt-2 mb-4 text-sm text-muted">Each link makes one account, by email and password or with Google. Send it privately: anyone holding it can sign up.</p>
+      <div className="mb-3 flex items-center gap-4"><IconTile icon="personAdd" hue="green" /><h2 className="text-lg font-semibold">Invite someone</h2></div>
+      <p className="mb-4 text-sm text-muted">Each link makes one account, by email and password or with Google. Send it privately: anyone holding it can sign up.</p>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void make(new FormData(e.currentTarget)); }}>
         <Field label="Note (optional)" name="note" maxLength={100} placeholder="Who it's for" />
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="block min-w-32 flex-1">
-            <span className="text-sm text-muted">Works for</span>
-            <select name="days" defaultValue="7" className="mt-1 block min-h-12 w-full rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-4 text-text">
-              <option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option>
-            </select>
-          </label>
-          <Button disabled={busy} className="min-h-12 whitespace-nowrap">{busy ? "Working…" : "Make invite link"}</Button>
+        <Labelled label="Works for">
+          <select name="days" defaultValue="7"><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>
+        </Labelled>
+        <div>
+          <Button disabled={busy}>{busy ? "Working…" : "Make invite link"}</Button>
         </div>
       </form>
       {link && (
-        <div className="mt-4 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] p-4">
+        <div className="mt-4 rounded-[20px] bg-high p-4">
           <p className="text-sm font-medium">New invite link. It&rsquo;s shown only now.</p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
             <input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()}
-              className="min-h-11 min-w-0 flex-1 rounded-2xl border border-line bg-card px-3 font-mono text-xs text-text sm:text-sm" />
+              className="min-h-11 min-w-0 flex-1 rounded-2xl bg-card px-4 font-mono text-xs text-text sm:text-sm" />
             <Button type="button" tone="plain" onClick={() => void copy()}>{copied ? "Copied" : "Copy link"}</Button>
           </div>
         </div>
       )}
       <p role="alert" className="mt-3 text-sm text-error empty:hidden">{error}</p>
+    </Card>
       {invites.length > 0 && (
-        <ul className="mt-4 divide-y divide-line/60">
+        <section>
+        <SectionHead title="Invites" />
+        <ul className="rows">
           {invites.map((i) => (
-            <li key={i.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <li key={i.id} className="flex min-h-18 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{i.note || "Invite"}</span>
+                <span className="block font-medium break-words">{i.note || "Invite"}</span>
                 <span className="block text-xs text-muted">
                   Made {i.created} · {i.status === "used" ? `used by ${i.usedBy ?? "a deleted user"}` : i.status === "active" ? `works until ${i.expires}` : i.status === "expired" ? `expired ${i.expires}` : "revoked"}
                 </span>
               </span>
               <Pill>{STATUS[i.status]}</Pill>
-              {i.status === "active" && <Button type="button" tone="danger" className="min-h-9 px-4 text-sm" disabled={busy} onClick={() => void revoke(i.id)}>Revoke</Button>}
+              {i.status === "active" && <Button type="button" tone="danger" className="px-4" disabled={busy} onClick={() => void revoke(i.id)}>Revoke</Button>}
             </li>
           ))}
         </ul>
+        </section>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -111,15 +116,13 @@ export function Users({ users }: { users: UserRow[] }) {
   }
 
   return (
-    <Card>
-      <CardHead title="Users"><span className="text-sm text-muted">{users.length}</span></CardHead>
-      <ul className="divide-y divide-line/60">
+    <section>
+      <SectionHead title="Users"><span className="text-sm text-muted">{users.length}</span></SectionHead>
+      <ul className="rows">
         {users.map((u) => (
-          <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] font-semibold text-primary" aria-hidden="true">
-              {(u.name || u.email).slice(0, 1).toUpperCase()}
-            </span>
-            <span className="min-w-0 flex-1 basis-48">
+          <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
+            <Avatar avatar={u.avatar} />
+            <span className="min-w-0 flex-1 basis-44">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="truncate font-medium">{u.name || u.email}</span>
                 {u.role === "admin" && <Pill>Admin</Pill>}
@@ -130,7 +133,7 @@ export function Users({ users }: { users: UserRow[] }) {
                 Joined {u.joined} · {u.lastImport ? `last import ${u.lastImport}` : "nothing imported"} · {u.transactions.toLocaleString("en-GB")} transactions, {u.rows.toLocaleString("en-GB")} rows
               </span>
             </span>
-            {!u.you && <Button type="button" tone="danger" className="min-h-9 px-4 text-sm" onClick={() => { setError(""); setTarget(u); }}>Delete</Button>}
+            {!u.you && <Button type="button" tone="danger" className="px-4" onClick={() => { setError(""); setTarget(u); }}>Delete</Button>}
           </li>
         ))}
       </ul>
@@ -138,6 +141,6 @@ export function Users({ users }: { users: UserRow[] }) {
         onConfirm={() => void remove()} onClose={() => { if (!busy) setTarget(null); }}>
         <p>Their account, sign-in methods and everything they imported are removed from this site for good. Their phone isn&rsquo;t touched.</p>
       </ConfirmDialog>
-    </Card>
+    </section>
   );
 }

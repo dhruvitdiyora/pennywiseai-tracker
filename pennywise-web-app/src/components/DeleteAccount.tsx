@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Button } from "./ui";
+import { RowBody, rowClass } from "./ui";
 
 /** Deletes the signed-in member's account and data, after a confirm, then leaves for sign-in. */
 export function DeleteAccount() {
@@ -29,7 +29,9 @@ export function DeleteAccount() {
 
   return (
     <>
-      <Button type="button" tone="danger" onClick={() => { setError(""); setOpen(true); }}>Delete my account</Button>
+      <button type="button" className={rowClass} aria-haspopup="dialog" onClick={() => { setError(""); setOpen(true); }}>
+        <RowBody icon="trash" hue="red" title={<span className="text-error">Delete my account</span>} sub="Your account and all your data on this site, for good" end={null} />
+      </button>
       <ConfirmDialog open={open} title="Delete your account?" confirm="Delete my account" busy={busy} error={error}
         onConfirm={() => void remove()} onClose={() => { if (!busy) setOpen(false); }}>
         <p>Your account and everything you imported are removed from this site for good. Your phone and its backups aren&rsquo;t touched.</p>

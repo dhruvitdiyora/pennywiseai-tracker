@@ -45,7 +45,7 @@ export function HomeHeader({ name, avatar, hidden, admin, children }: { name: st
       <header className="flex items-center gap-3 pt-[calc(var(--safe-top)+1.75rem)] pb-5 pl-2">
         {me(48)}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[22px] leading-7 font-bold"><span className="sr-only">Home, </span>{name}</h1>
+          <h1 className="truncate text-lg leading-7 font-bold min-[360px]:text-[22px]"><span className="sr-only">Home, </span>{name}</h1>
           <p className="truncate text-sm text-muted">{hello}</p>
         </div>
         <div className="flex shrink-0 items-center">

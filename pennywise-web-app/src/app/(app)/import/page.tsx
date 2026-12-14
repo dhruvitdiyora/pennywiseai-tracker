@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { asOfText } from "@/components/AsOf";
 import { ImportForm } from "@/components/ImportForm";
-import { BackLink, Card, CardHead, PageHeader } from "@/components/ui";
+import { Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
 import { loadBase } from "@/server/queries/common";
@@ -24,21 +24,20 @@ export default async function ImportPage() {
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
-      <BackLink href="/settings">Settings</BackLink>
-      <PageHeader title="Import" sub={base ? asOfText(base) : "Nothing imported yet"} />
+      <PageHeader title="Import" back={{ href: "/settings", label: "Settings" }} sub={base ? asOfText(base) : "Nothing imported yet"} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-      <div className="xl:col-span-5">
+      <div className="space-y-4 xl:col-span-5">
         {syncOn ? (
           <Card>
             <CardHead title="Sync is on" />
-            <p className="text-sm text-muted">A phone is paired, so its data arrives here by itself. A backup file would fight it: to import one, unpair your phone first in <Link href="/settings" className="font-medium text-primary">Settings</Link>.</p>
+            <p className="text-sm text-muted">A phone is paired, so its data arrives here by itself. A backup file would fight it: to import one, unpair your phone first in <Link href="/settings/phones" className="font-semibold text-text underline underline-offset-4">Settings</Link>.</p>
           </Card>
         ) : <ImportForm hasData={info !== null} />}
       </div>
       {info && (
         <Card className="xl:col-span-7">
           <CardHead title="On this site" />
-          <p className="-mt-2 mb-3 text-sm text-muted">
+          <p className="-mt-1 mb-3 text-sm text-muted">
             {info.format === "PennyWise Sync" ? "Kept in sync" : info.format}{info.appVersion && `, app ${info.appVersion}`}
             {skipped > 0 && `. ${skipped} ${skipped === 1 ? "row" : "rows"} couldn’t be read and ${skipped === 1 ? "was" : "were"} left out`}
           </p>

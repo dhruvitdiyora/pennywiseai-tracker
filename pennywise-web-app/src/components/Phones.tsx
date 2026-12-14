@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { encode } from "uqr";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Icon } from "./icons";
 import { LocalTime } from "./LocalTime";
-import { Button, Card, CardHead } from "./ui";
+import { Button, Card, IconTile, RowBody, SectionHead, rowClass } from "./ui";
 
 /** [paired] and [lastSeen] are ISO times. */
 export interface PhoneRow { id: string; name: string; paired: string; lastSeen: string | null; method: string }
@@ -80,19 +79,14 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
   }
 
   return (
-    <Card className="xl:col-span-2">
-      <CardHead title="Phones">
-        {conflicts > 0 && (
-          <Link href="/settings/conflicts" className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-primary hover:bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]">
-            <Icon name="alert" className="size-4" />{conflicts} {conflicts === 1 ? "conflict" : "conflicts"}
-          </Link>
-        )}
-      </CardHead>
-      <p className="-mt-2 mb-4 text-sm text-muted">
+    <div className="max-w-2xl space-y-4">
+      <Card>
+      <div className="mb-3 flex items-center gap-4"><IconTile icon="sync" hue="teal" /><h2 className="text-lg font-semibold">Sync with the Android app</h2></div>
+      <p className="mb-4 text-sm text-muted">
         A paired phone sends its changes here and gets the ones made elsewhere. In Kharcha Paani on the phone, sign in to this site (email and password, or Google) or use a code from here. While a phone is paired, backup files can&rsquo;t be imported.
       </p>
       {code && !expired ? (
-        <div className="mb-4 flex flex-col gap-4 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] p-4 sm:flex-row sm:items-center">
+        <div className="mb-4 flex flex-col gap-4 rounded-[20px] bg-high p-4 sm:flex-row sm:items-center">
           <Qr text={JSON.stringify({ url: code.url, code: code.code })} />
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">In Kharcha Paani on your phone, open Settings → Sync and scan this, or type:</p>
@@ -102,32 +96,40 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
           </div>
         </div>
       ) : (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button type="button" disabled={busy} onClick={() => void makeCode()}>{busy ? "Working…" : "Pair a phone"}</Button>
           {expired && <span className="text-sm text-muted">That code has expired. Make a new one.</span>}
         </div>
       )}
-      <p role="alert" className="mb-3 text-sm text-error empty:hidden">{error}</p>
+      <p role="alert" className="mt-3 text-sm text-error empty:hidden">{error}</p>
+      </Card>
+      {conflicts > 0 && (
+        <div className="rows"><Link href="/settings/conflicts" className={rowClass}><RowBody icon="alert" hue="amber" title={`${conflicts} ${conflicts === 1 ? "conflict" : "conflicts"}`} sub="Versions that lost to a newer change" /></Link></div>
+      )}
+      <section>
+      <SectionHead title="Paired phones" />
       {phones.length === 0 ? (
-        <p className="text-sm text-muted">No phone is paired.</p>
+        <Card className="text-sm text-muted">No phone is paired.</Card>
       ) : (
-        <ul className="divide-y divide-line/60">
+        <ul className="rows">
           {phones.map((p) => (
-            <li key={p.id} className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <li key={p.id} className="flex min-h-18 items-center gap-3 p-3">
+              <IconTile icon="phone" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{p.name}</span>
-                <span className="block text-xs text-muted">{HOW[p.method] ?? HOW.code} <LocalTime at={p.paired} dayOnly /> · {p.lastSeen ? <>last seen <LocalTime at={p.lastSeen} /></> : "not synced yet"}</span>
+                <span className="block font-medium break-words">{p.name}</span>
+                <span className="block text-sm text-muted">{HOW[p.method] ?? HOW.code} <LocalTime at={p.paired} dayOnly /> · {p.lastSeen ? <>last seen <LocalTime at={p.lastSeen} /></> : "not synced yet"}</span>
               </span>
-              <Button type="button" tone="danger" className="min-h-9 px-4 text-sm" onClick={() => { setDialogError(""); setTarget(p); }}>Unpair</Button>
+              <Button type="button" tone="danger" className="px-4" onClick={() => { setDialogError(""); setTarget(p); }}>Unpair</Button>
             </li>
           ))}
         </ul>
       )}
+      </section>
       <ConfirmDialog open={target !== null} title={`Unpair ${target?.name ?? "this phone"}?`} confirm="Unpair" busy={busy} busyLabel="Unpairing…" error={dialogError}
         onConfirm={() => void unpair()} onClose={() => { if (!busy) setTarget(null); }}>
         <p>It stops syncing at once. Its data stays on the phone, and what it sent stays on this site.</p>
         <p>To sync it again, pair it again.</p>
       </ConfirmDialog>
-    </Card>
+    </div>
   );
 }

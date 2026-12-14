@@ -3,7 +3,6 @@ import { Icon } from "@/components/icons";
 import { Money } from "@/components/money";
 import type { Dec } from "@/core/decimal";
 import { initials } from "@/core/icons";
-import { Segments } from "./Chips";
 
 type ByCurrency = Map<string, Dec>;
 
@@ -25,18 +24,6 @@ export function Balances({ owesYou, youOwe, className = "" }: { owesYou: ByCurre
       {side("Owed to you", owesYou, "text-income")}
       {side("You owe", youOwe, "text-credit")}
     </span>
-  );
-}
-
-/** People | Split groups, the two halves of the People section. */
-export function PeopleTabs({ current }: { current: "people" | "groups" }) {
-  return (
-    <div className="mb-4">
-      <Segments label="Show" items={[
-        { href: "/people", text: "People", current: current === "people" },
-        { href: "/people/groups", text: "Split groups", current: current === "groups" },
-      ]} />
-    </div>
   );
 }
 
@@ -62,14 +49,14 @@ export function Faces({ names, size = 30, ring = "ring-card" }: { names: string[
 function OwedTile({ owed, amounts, names }: { owed: boolean; amounts: ByCurrency; names: string[] }) {
   const hue = owed ? "var(--income)" : "var(--credit)";
   return (
-    <div className="flex min-w-0 flex-col rounded-[28px] p-4" style={{ background: `color-mix(in srgb, ${hue} 18%, var(--card))` }}>
+    <div className="flex min-w-0 flex-col rounded-[28px] p-3 min-[360px]:p-4" style={{ background: `color-mix(in srgb, ${hue} 18%, var(--card))` }}>
       <p className="flex items-center gap-2 text-sm font-semibold">
         <span className={`grid size-6 shrink-0 place-items-center rounded-lg ${owed ? "text-income" : "text-credit"}`} style={{ background: `color-mix(in srgb, ${hue} 22%, transparent)` }}><Icon name={owed ? "arrowUp" : "arrowDown"} className="size-4" /></span>
         {owed ? "Owed to you" : "You owe"}
       </p>
       <div className={`mt-1 mb-2 ${owed ? "text-income" : "text-credit"}`}>
         {amounts.size === 0 ? <p className="text-xl font-bold">Nothing</p>
-          : [...amounts].map(([c, a], i) => <p key={c} className={i === 0 ? "text-xl font-bold" : "text-sm font-semibold"}><Money amount={a} currency={c} fit={i === 0 ? 10 : 16} /></p>)}
+          : [...amounts].map(([c, a], i) => <p key={c} className={i === 0 ? "text-[clamp(16px,5.1vw,20px)] leading-7 font-bold" : "text-sm font-semibold"}><Money amount={a} currency={c} fit={i === 0 ? 10 : 16} /></p>)}
       </div>
       <div className="mt-auto flex justify-end"><Faces names={names} ring="ring-page" /></div>
     </div>

@@ -29,7 +29,7 @@ export function Segments({ label, items }: { label: string; items: { href: strin
     <nav aria-label={label} className="flex rounded-[18px] bg-high p-1.5">
       {items.map((i) => (
         <Link key={i.href + i.text} href={i.href} scroll={false} aria-current={i.current ? "true" : undefined} aria-label={i.name}
-          className="inline-flex min-h-11 min-w-0 flex-auto items-center justify-center rounded-[13px] px-1.5 text-center text-sm font-medium text-muted aria-[current=true]:bg-fill aria-[current=true]:font-semibold aria-[current=true]:text-text">
+          className="inline-flex min-h-11 min-w-11 flex-auto items-center justify-center rounded-[13px] px-1.5 text-center text-sm font-medium text-muted aria-[current=true]:bg-fill aria-[current=true]:font-semibold aria-[current=true]:text-text">
           {i.text}
         </Link>
       ))}

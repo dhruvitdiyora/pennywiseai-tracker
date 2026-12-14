@@ -23,6 +23,12 @@ const pages: [string, () => Promise<unknown>][] = [
   ["/transactions/trash", async () => (await import("./(app)/transactions/trash/page")).default()],
   ["/settings/categories", async () => (await import("./(app)/settings/categories/page")).default()],
   ["/settings/conflicts", async () => (await import("./(app)/settings/conflicts/page")).default()],
+  ["/settings/phones", async () => (await import("./(app)/settings/phones/page")).default()],
+  ["/settings/sign-in", async () => (await import("./(app)/settings/sign-in/page")).default()],
+  ["/people", async () => (await import("./(app)/people/page")).default({ searchParams: sp })],
+  ["/people/[key]", async () => (await import("./(app)/people/[key]/page")).default({ params: Promise.resolve({ key: "1" }) })],
+  ["/people/groups", async () => (await import("./(app)/people/groups/page")).default()],
+  ["/people/groups/[id]", async () => (await import("./(app)/people/groups/[id]/page")).default({ params: Promise.resolve({ id: "1" }) })],
   ["/admin", async () => (await import("./(admin)/admin/page")).default()],
   ["/admin layout", async () => (await import("./(admin)/layout")).default({ children: null })],
 ];

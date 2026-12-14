@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Icon } from "./icons";
-import { Button, Card } from "./ui";
+import { Button, Card, IconTile } from "./ui";
 
 export function ImportForm({ hasData }: { hasData: boolean }) {
   const router = useRouter();
@@ -30,15 +29,14 @@ export function ImportForm({ hasData }: { hasData: boolean }) {
 
   return (
     <Card className="space-y-4">
-      <span className="grid size-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--primary)_16%,transparent)] text-primary"><Icon name="upload" className="size-7" /></span>
-      <h2 className="text-lg font-semibold">Load a backup from your phone</h2>
-      <p className="text-muted">
+      <div className="flex items-center gap-4"><IconTile icon="upload" hue="green" /><h2 className="min-w-0 text-lg font-semibold">Load a backup from your phone</h2></div>
+      <p className="text-sm text-muted">
         On your phone, export a full backup from Settings, then choose that file here. It replaces what&rsquo;s on this site.
         SMS text, notifications, chats and receipts in the file are not saved.
       </p>
       <input ref={input} type="file" accept=".pennywisebackup,.json,application/json" aria-label="Backup file" className="sr-only" tabIndex={-1}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) void send("POST", "Backup imported.", f); }} />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => input.current?.click()}>{busy ? "Working…" : "Choose backup file"}</Button>
         {hasData && !confirming && <Button tone="danger" disabled={busy} onClick={() => setConfirming(true)}>Delete all data</Button>}
         {confirming && (
@@ -48,7 +46,7 @@ export function ImportForm({ hasData }: { hasData: boolean }) {
           </>
         )}
       </div>
-      <p role="status" className={`empty:hidden ${message?.bad ? "text-error" : ""}`}>{message?.text}</p>
+      <p role="status" className={`text-sm empty:hidden ${message?.bad ? "text-error" : ""}`}>{message?.text}</p>
     </Card>
   );
 }

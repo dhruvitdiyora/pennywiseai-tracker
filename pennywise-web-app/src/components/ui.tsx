@@ -132,6 +132,3 @@ export function RowBody({ icon, hue, title, sub, end = <Icon name="chevronRight"
   );
 }
 export const rowClass = "tap flex w-full min-h-18 items-center gap-3 px-3 py-3 text-left";
-
-// Until every page has the new header.
-export const BackLink = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium"><Icon name="back" />{children}</Link>;

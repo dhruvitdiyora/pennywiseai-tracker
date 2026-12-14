@@ -1,27 +1,33 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { InstallApp } from "@/components/InstallApp";
-import { Phones } from "@/components/Phones";
-import { SignOut } from "@/components/Nav";
-import { Icon } from "@/components/icons";
-import { Card, CardHead, PageHeader, Pill } from "@/components/ui";
-import { googleEnabled } from "@/server/auth";
+import { HideAmounts, SignOut } from "@/components/Nav";
+import { Icon, type IconName } from "@/components/icons";
+import { SwitchMark } from "@/components/Sheet";
+import { type Hue, PageHeader, Pill, RowBody, SectionHead, rowClass } from "@/components/ui";
+import { initials } from "@/core/icons";
 import { getDb } from "@/server/db";
+import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 import { listDevices } from "@/server/sync/devices";
 import { conflictCount } from "@/server/sync/web";
-import { signInMethods } from "@/server/users";
 
 export const metadata = { title: "Settings · Kharcha Paani" };
 
-function Method({ name, linked, note }: { name: string; linked: boolean; note: string }) {
+function Go({ href, icon, hue, title, sub, value }: { href: string; icon: IconName; hue: Hue; title: string; sub: string; value?: string }) {
   return (
-    <li className="flex min-h-14 items-center gap-3 py-2">
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium">{name}</span>
-        <span className="block text-sm text-muted">{note}</span>
-      </span>
-      <Pill>{linked ? "Linked" : "Not linked"}</Pill>
+    <li>
+      <Link href={href} className={rowClass}>
+        <RowBody icon={icon} hue={hue} title={title} sub={sub} end={<>{value && <span className="shrink-0 text-sm text-muted">{value}</span>}<Icon name="chevronRight" className="size-5 text-muted" /></>} />
+      </Link>
+    </li>
+  );
+}
+function Out({ href, icon, hue, title, sub }: { href: string; icon: IconName; hue: Hue; title: string; sub: string }) {
+  return (
+    <li>
+      <a href={href} target="_blank" rel="noreferrer" className={rowClass}><RowBody icon={icon} hue={hue} title={title} sub={sub} end={<Icon name="external" className="size-5 text-muted" />} /></a>
     </li>
   );
 }
@@ -29,67 +35,64 @@ function Method({ name, linked, note }: { name: string; linked: boolean; note: s
 export default async function SettingsPage() {
   const user = await requireUser();
   const db = await getDb();
-  const [methods, devices, conflicts] = await Promise.all([signInMethods(db, user.id), listDevices(db, user.id), conflictCount(db, user.id)]);
-  const phones = devices.map((d) => ({ id: d.id, name: d.name, paired: d.createdAt.toISOString(), lastSeen: d.lastSeenAt?.toISOString() ?? null, method: d.signInMethod }));
-  const google = methods.includes("google");
+  const [hidden, devices, conflicts] = await Promise.all([amountsHidden(), listDevices(db, user.id), conflictCount(db, user.id)]);
+  const name = user.name || user.email.split("@")[0]!;
   return (
     <>
-      <PageHeader title="Settings" sub="Your account on this site" />
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHead title="Account" />
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-muted">Name</dt><dd className="min-w-0 truncate">{user.name || "—"}</dd>
-            <dt className="text-muted">Email</dt><dd className="min-w-0 truncate">{user.email}</dd>
-            <dt className="text-muted">Role</dt><dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
-          </dl>
-          {user.role === "admin" && (
-            <Link href="/admin" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
-              <Icon name="person" />Users and invites
-            </Link>
-          )}
-        </Card>
-        <Card>
-          <CardHead title="Sign-in methods" />
-          <ul className="divide-y divide-line/60">
-            <Method name="Email and password" linked={methods.includes("credential")} note={methods.includes("credential") ? "Sign in with your email and password." : "You signed up with Google, so there's no password."} />
-            {(googleEnabled() || google) && (
-              <Method name="Google" linked={google} note={google ? "Sign in with your Google account." : "Choose Google on the sign-in page: a Google account with this same email is added on its own."} />
-            )}
+      <PageHeader title="Settings" back={{ href: "/", label: "Home" }} />
+      <div className="max-w-2xl space-y-4">
+        <section aria-label="Your account" className="flex items-center gap-4 rounded-[28px] bg-card p-4">
+          <Avatar avatar={initials(name)} size={64} round />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-semibold break-words">{name}</h2>
+            <p className="truncate text-sm text-muted">{user.email}</p>
+            <p className="mt-1"><Pill>{user.role === "admin" ? "Admin" : "Member"}</Pill></p>
+          </div>
+        </section>
+
+        <section>
+          <SectionHead title="Account and sync" />
+          <ul className="rows">
+            <Go href="/settings/sign-in" icon="lock" hue="blue" title="Sign-in methods" sub="Email and password, Google" />
+            <Go href="/settings/phones" icon="phone" hue="teal" title="Phones" sub="Pair the Android app, or unpair it" value={devices.length > 0 ? String(devices.length) : undefined} />
+            {conflicts > 0 && <Go href="/settings/conflicts" icon="alert" hue="amber" title="Conflicts" sub="Versions that lost to a newer change" value={String(conflicts)} />}
           </ul>
-        </Card>
-        <InstallApp className="xl:col-span-2" />
-        <Phones phones={phones} conflicts={conflicts} />
-        <Card className="xl:col-span-2">
-          <CardHead title="Categories" />
-          <p className="-mt-2 mb-4 text-sm text-muted">Add a category, or change one&rsquo;s name, colour or kind. A connected phone gets the change at its next sync.</p>
-          <Link href="/settings/categories" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
-            <Icon name="tag" />Manage categories
-          </Link>
-        </Card>
-        <Card className="xl:col-span-2">
-          <CardHead title="Import a backup" />
-          <p className="-mt-2 mb-4 text-sm text-muted">Load a backup file from the Android app, see what is stored on this site, or delete it.</p>
-          <Link href="/import" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-high px-5 font-medium">
-            <Icon name="upload" />Import a backup
-          </Link>
-        </Card>
-        <Card className="lg:hidden"><SignOut className="flex min-h-11 items-center gap-3" /></Card>
-        <Card className="xl:col-span-2">
-          <CardHead title="Delete account" />
+        </section>
+
+        <section>
+          <SectionHead title="Your data" />
+          <ul className="rows">
+            <Go href="/settings/categories" icon="grid" hue="purple" title="Categories" sub="Add one, or change a name, colour or kind" />
+            <Go href="/import" icon="upload" hue="green" title="Import a backup" sub="Load a file from the Android app, or delete what is here" />
+            <Go href="/transactions/trash" icon="trash" hue="red" title="Trash" sub="Restore what was deleted" />
+          </ul>
+        </section>
+
+        <section>
+          <SectionHead title="Privacy" />
+          <ul className="rows">
+            <li><HideAmounts hidden={hidden} className={rowClass}><RowBody icon={hidden ? "eyeOff" : "eye"} hue="indigo" title="Hide amounts" sub="Show •••• in place of every amount" end={<SwitchMark on={hidden} />} /></HideAmounts></li>
+          </ul>
+        </section>
+
+        <InstallApp />
+
+        <section>
+          <SectionHead title="This site" />
+          <ul className="rows">
+            {user.role === "admin" && <Go href="/admin" icon="shield" hue="orange" title="Users and invites" sub="Who can use this site" />}
+            <Out href="https://github.com/dhruvitdiyora/pennywiseai-tracker" icon="code" hue="grey" title="Source code" sub="Kharcha Paani is open source (AGPL-3.0)" />
+            <Out href="/licenses/google-sans-flex-OFL.txt" icon="note" hue="grey" title="Typeface licence" sub="Google Sans Flex, SIL Open Font License" />
+          </ul>
+        </section>
+
+        <ul className="rows pt-2">
+          <li><SignOut className={rowClass}><RowBody icon="logout" title="Sign out" sub="On this device" end={null} /></SignOut></li>
           {user.role === "admin" ? (
-            <p className="text-sm text-muted">You&rsquo;re the admin of this site, so your account can&rsquo;t be deleted here.</p>
-          ) : (
-            <>
-              <p className="mb-4 text-sm text-muted">Removes your account and all your data from this site. It can&rsquo;t be undone.</p>
-              <DeleteAccount />
-            </>
-          )}
-        </Card>
+            <li className={`${rowClass} hover:bg-card!`}><RowBody icon="info" title="Your account can’t be deleted here" sub="You’re the admin of this site." end={null} /></li>
+          ) : <li><DeleteAccount /></li>}
+        </ul>
       </div>
-      <p className="mt-6 text-center text-sm text-muted">
-        Kharcha Paani is open source (AGPL-3.0). <a href="https://github.com/dhruvitdiyora/pennywiseai-tracker" target="_blank" rel="noreferrer" className="font-medium text-primary">See the source code</a>
-      </p>
     </>
   );
 }

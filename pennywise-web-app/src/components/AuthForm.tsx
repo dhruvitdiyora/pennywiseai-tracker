@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card, Field } from "./ui";
 import { AppMark } from "./AppMark";
+import { AuthCover } from "./AuthCover";
 
 type Mode = "sign-in" | "setup" | "invite";
 
@@ -87,33 +88,33 @@ export function AuthForm({ mode, google = false, inviteToken, notice }: { mode: 
   }
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center px-[calc(var(--safe-left)+1rem)] pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)]">
-      <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-0 -z-10" />
+    <main className="page-in relative isolate flex min-h-dvh flex-col items-center justify-center px-[calc(var(--safe-left)+1rem)] pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1rem)]">
+      <AuthCover />
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <AppMark className="size-14" />
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <AppMark className="size-18" />
+          <h1 className="text-[28px] leading-9 font-bold">{title}</h1>
           <p className="text-sm text-muted">{sub}</p>
         </div>
         <Card className="space-y-4">
           {google && mode !== "setup" && (
             <>
               <button type="button" disabled={busy} onClick={() => void withGoogle()}
-                className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-[color-mix(in_srgb,var(--card)_80%,transparent)] px-5 font-medium disabled:cursor-default disabled:opacity-60">
+                className="press flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-outline px-5 text-sm font-semibold disabled:opacity-60">
                 <GoogleMark />
                 {mode === "invite" ? "Sign up with Google" : "Continue with Google"}
               </button>
               <p className="flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or with email</p>
             </>
           )}
-          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
             {mode === "setup" && <Field label="Setup token" name="token" type="password" autoComplete="off" required hint="SETUP_TOKEN from the server's .env file" />}
             {signUp && <Field label="Your name" name="name" autoComplete="name" maxLength={60} />}
             <Field label="Email" name="email" type="email" autoComplete={signUp ? "email" : "username"} required />
             <Field label="Password" name="password" type="password" required minLength={signUp ? 12 : undefined}
               autoComplete={signUp ? "new-password" : "current-password"} hint={signUp ? "At least 12 characters" : undefined} />
             <p role="alert" className="text-sm text-error empty:hidden">{error}</p>
-            <Button className="w-full" disabled={busy}>{busy ? "One moment…" : signUp ? "Create account" : "Sign in"}</Button>
+            <Button className="min-h-12 w-full" disabled={busy}>{busy ? "One moment…" : signUp ? "Create account" : "Sign in"}</Button>
           </form>
         </Card>
         {mode === "sign-in" && <p className="mt-4 text-center text-xs text-muted">New here? Sign-up needs an invite link from whoever runs this site.</p>}
