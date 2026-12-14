@@ -354,7 +354,7 @@ fun TransactionsScreen(
         }
         if (sortOption != SortOption.DATE_NEWEST) {
             add(
-                ActiveFilter("sort", stringResource(sortOption.labelRes), Iconax.Filter) {
+                ActiveFilter(SORT_FILTER_KEY, stringResource(sortOption.labelRes), Iconax.Filter) {
                     viewModel.setSortOption(SortOption.DATE_NEWEST)
                 }
             )
@@ -818,7 +818,13 @@ fun TransactionsScreen(
                     EmptyTransactionsState(
                         searchQuery = searchQuery,
                         selectedPeriod = selectedPeriod,
-                        onAddClick = onAddTransactionClick
+                        onAddClick = onAddTransactionClick,
+                        // Something besides the period hides the rows: offer to undo it here.
+                        onClearFilters = if (searchQuery.isNotEmpty() || activeFilters.any { it.key != SORT_FILTER_KEY }) {
+                            viewModel::resetFilters
+                        } else {
+                            null
+                        }
                     )
                 }
                 else -> {
@@ -1556,6 +1562,12 @@ private fun TransactionMoreFiltersRow(
     modifier: Modifier = Modifier,
 ) {
     val active = activeCount > 0
+    // The text role of the fill under it: primary on primaryContainer is unreadable in light.
+    val contentColor = if (active) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -1576,11 +1588,7 @@ private fun TransactionMoreFiltersRow(
             imageVector = Iconax.Filter,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.inline),
-            tint = if (active) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
+            tint = contentColor,
         )
         Text(
             text = if (active) {
@@ -1589,18 +1597,14 @@ private fun TransactionMoreFiltersRow(
                 stringResource(R.string.filter_row_more)
             },
             style = MaterialTheme.typography.bodyLarge,
-            color = if (active) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
+            color = contentColor,
             modifier = Modifier.weight(1f),
         )
         Icon(
             imageVector = Icons.Rounded.ExpandMore,
             contentDescription = null,
             modifier = Modifier.size(Dimensions.Icon.medium),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (active) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -1678,24 +1682,35 @@ private fun TransactionSearchBar(
     }
 }
 
+/** The sort order's chip: it reorders the list, so it never hides a row. */
+private const val SORT_FILTER_KEY = "sort"
+
 @Composable
-private fun EmptyTransactionsState(
+internal fun EmptyTransactionsState(
     searchQuery: String,
     selectedPeriod: TimePeriod,
-    onAddClick: () -> Unit = {}
+    onAddClick: () -> Unit = {},
+    /** Set when a filter or the search leaves nothing: undoes them. */
+    onClearFilters: (() -> Unit)? = null
 ) {
     val headline = when {
         searchQuery.isNotEmpty() -> stringResource(R.string.txn_list_empty_no_results, searchQuery)
+        onClearFilters != null -> stringResource(R.string.txn_list_empty_period, selectedPeriod.label.lowercase())
         selectedPeriod != TimePeriod.ALL -> stringResource(R.string.txn_list_empty_period, selectedPeriod.label.lowercase())
         else -> stringResource(R.string.txn_list_empty_title)
     }
     val description = when {
         searchQuery.isNotEmpty() -> stringResource(R.string.txn_list_empty_search_hint)
+        onClearFilters != null -> stringResource(R.string.loans_no_matches_description)
         selectedPeriod != TimePeriod.ALL -> stringResource(R.string.txn_list_empty_period_hint)
         else -> stringResource(R.string.txn_list_empty_hint)
     }
-    val actionLabel = if (searchQuery.isEmpty() && selectedPeriod == TimePeriod.ALL) stringResource(R.string.txn_list_add_transaction) else null
-    val onAction = if (actionLabel != null) onAddClick else null
+    val actionLabel = when {
+        onClearFilters != null -> stringResource(R.string.txn_list_clear_filters)
+        selectedPeriod == TimePeriod.ALL -> stringResource(R.string.txn_list_add_transaction)
+        else -> null
+    }
+    val onAction = onClearFilters ?: onAddClick.takeIf { actionLabel != null }
 
     Box(
         modifier = Modifier
