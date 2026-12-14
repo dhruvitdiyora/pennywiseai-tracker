@@ -100,6 +100,7 @@ import java.math.BigDecimal
 @Composable
 fun TransactionItem(
     transaction: TransactionEntity,
+    /** The shown amount in [displayCurrency]: with [splitShare], the share converted, not the whole row. */
     convertedAmount: BigDecimal? = null,
     /** The part of a split row shown in a category-filtered list (#1192); shown instead of its amount. */
     splitShare: BigDecimal? = null,
@@ -380,6 +381,10 @@ fun TransactionItem(
                     if (transaction.isRecurring) {
                         RecurringGlyph(tint = colors.primary)
                     }
+                }
+                // Why the amount is not the whole payment's.
+                splitLabel?.let {
+                    SubtitleTag(text = it, color = colors.onSurfaceVariant, textColor = chipText(colors.onSurfaceVariant))
                 }
                 // Credit is already marked by the card icon beside the amount, so
                 // its chip is left out to keep the row on one line (Cashiro-style);
