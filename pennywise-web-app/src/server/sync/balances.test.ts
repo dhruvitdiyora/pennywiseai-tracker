@@ -185,6 +185,26 @@ describe("a manual account (Beta ••3333, USD, latest MANUAL row 1500.75, no 
   });
 });
 
+describe("a linked debit card's spend (18: 1500 on Epsilon card ••7700, linked to ••7777 at 8000)", () => {
+  it("moves the linked account it was booked on, as the phone does (#1785), and only then", async () => {
+    // Golden as is: the spend never reached ••7777's rows, so neither side moves.
+    const r0 = await topRev(db, A);
+    await trashTransaction(db, A, 18, LOCAL, at());
+    expect(await written(db, A, r0)).toHaveLength(0);
+
+    // The phone booked it on ••7777 (that row carries its id): trash gives it back, restore takes it again.
+    const C = "user-c";
+    await addUser(db, C);
+    const root = golden();
+    root.database.account_balances!.find((r) => r.id === 14)!.transactionId = 18;
+    await importBackup(db, C, root, at(-1000));
+    await trashTransaction(db, C, 18, LOCAL, at());
+    expect(await shown(db, C, "Epsilon Bank", "7777")).toBe("9500");
+    await restoreTransaction(db, C, 18, LOCAL, at(1));
+    expect(await shown(db, C, "Epsilon Bank", "7777")).toBe("8000");
+  });
+});
+
 describe("what doesn't move", () => {
   it("an account with no balance row, a transaction with no account, and other currencies and users", async () => {
     const r0 = await topRev(db, A);

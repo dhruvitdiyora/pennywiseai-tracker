@@ -206,8 +206,9 @@ export class BalanceBook {
       await this.shiftTransferLeg(str(t.toAccount), true, revert, t, transactionId, str(t.toBankName));
       return;
     }
-    const bank = str(t.bankName), acct = str(t.accountNumber);
-    if (bank === null || acct === null) return;
+    const named = str(t.bankName), card = str(t.accountNumber);
+    if (named === null || card === null) return;
+    const [bank, acct] = (await this.linkedDebitAccount(named, card, t)) ?? [named, card];
     // shiftSingleAccount
     if (await this.isManualAccount(bank, acct)) return;
     const latest = this.latest(bank, acct);
@@ -215,6 +216,24 @@ export class BalanceBook {
     let effect = signedBalanceEffect(isLiability(latest.data), ledgerType(t), big(t.amount));
     if (revert) effect = neg(effect);
     if (!effect.v.isZero()) this.delta(latest, effect, transactionId);
+  }
+
+  /**
+   * ownBalanceRow's debit-card lookup (#1785): a spend on a debit card names the card, but the
+   * phone wrote its balance row on the account the card is linked to. That account moves, as on
+   * the phone, when it holds this transaction's own row (the SMS reached it); otherwise null.
+   */
+  private async linkedDebitAccount(bank: string, card: string, t: Row): Promise<Account | null> {
+    if (this.account(bank, card).length > 0 || typeof t.id !== "number") return null;
+    const r = s.syncRows;
+    const cards = await this.tx.select({ data: r.data }).from(r)
+      .where(and(eq(r.userId, this.userId), eq(r.tbl, "cards"), eq(r.deleted, false), sql`${r.data} is not null`,
+        sql`${r.data}->>'bankName' = ${bank}`, sql`${r.data}->>'cardLast4' = ${card}`, sql`${r.data}->>'cardType' = 'DEBIT'`));
+    for (const c of cards) {
+      const linked = str(c.data!.accountLast4);
+      if (linked !== null && this.account(bank, linked).some((b) => b.data.transactionId === t.id)) return [bank, linked];
+    }
+    return null;
   }
 
   /** shiftTransferLeg. */
