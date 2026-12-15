@@ -4,7 +4,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { GOLDEN_USER as U, addUser, goldenDb, goldenFigures, testDb } from "../testing";
 import { importInfo } from "../db/schema";
-import { csvCell, transactionDetail, transactionList, transactionsCsv } from "./transactions";
+import { csvCell, dayTotal, transactionDetail, transactionList, transactionsCsv } from "./transactions";
 
 /** The golden figure at the scale the app wrote it. */
 const asIn = (want: string, d: Dec | undefined) => (d == null ? undefined : d.toFixed(want.includes(".") ? want.length - want.indexOf(".") - 1 : 0));
@@ -25,6 +25,29 @@ describe("transaction list on the golden backup", () => {
     }
     const golden = Object.keys(want).filter((k) => k.startsWith("income.")).map((k) => k.slice(7));
     expect([...view.totals.currencies].sort()).toEqual(golden.sort());
+  });
+
+  it("gives each day its own net, per currency, which add up to the list's unless refunds outdo the spending", async () => {
+    const view = (await transactionList(db, U, { period: "all", profile: "all" }))!;
+    expect([view.pages, view.days.size > 10]).toEqual([1, true]);
+    const days = new Map([...view.days].flatMap(([day, t]) => t.net.map(([c, net]): [string, Dec] => [`${day} ${c}`, net])));
+    for (const c of view.totals.currencies) {
+      const sum = [...days].filter(([k]) => k.endsWith(` ${c}`)).reduce((t, [, net]) => t.plus(net), dec("0"));
+      // USD: a 60 refund against 45.99 spent. The list floors spending at zero; the days show the rest.
+      expect(sum.toFixed(), c).toBe(c === "USD" ? "14.01" : view.totals.byCurrency.get(c)!.net.toFixed());
+      if (c === "USD") expect(view.totals.byCurrency.get(c)!.net.toFixed()).toBe("0");
+    }
+  });
+
+  it("shows a day's refund as money in, as the phone does, though the list takes it off spending", async () => {
+    const view = (await transactionList(db, U, { period: "all", profile: "all" }))!;
+    const row = { ...(await transactionDetail(db, U, view.rows.find((r) => r.type === "INCOME" && !r.partlyCounted)!.id))!.tx, currency: "INR" } as Parameters<typeof dayTotal>[0][number];
+    const refund = { ...row, amount: "150", budgetImpactType: "DEDUCT_SPENT" };
+    const spent = { ...row, amount: "40", budgetImpactType: null, transactionType: "EXPENSE" };
+    expect(dayTotal([refund]).net.map(([c, n]) => [c, n.toFixed()])).toEqual([["INR", "150"]]);
+    expect(dayTotal([refund, spent]).net.map(([c, n]) => [c, n.toFixed()])).toEqual([["INR", "110"]]);
+    expect(dayTotal([refund, spent]).inOut.map((x) => [x.moneyIn.toFixed(), x.moneyOut.toFixed()])).toEqual([["150", "40"]]);
+    expect(dayTotal([refund, { ...spent, currency: "USD" }]).net.map(([c, n]) => [c, n.toFixed()])).toEqual([["INR", "150"], ["USD", "-40"]]);
   });
 
   it("never shows deleted rows, and keeps ignored accounts out", async () => {

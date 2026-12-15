@@ -13,7 +13,7 @@
  */
 import { type Cycle, currentCycle, previousCycle } from "./cycle";
 import type { LocalDate } from "./dates";
-import { toLocalDate } from "./dates";
+import { plusDays, toLocalDate } from "./dates";
 import { type Dec, ZERO, divideToScale } from "./decimal";
 import { type Breakdown, allForTotals, breakdownByCurrency, combinedBreakdown, convertedSpent, samePointCutoff } from "./ledger";
 import { type Convert, convertedEstimate } from "./rates";
@@ -137,4 +137,14 @@ export async function homeFigures(
     currency, income: combined.income, spent: spent.total, net: combined.total.minus(loss.total), lastSamePoint,
     change: spent.total.minus(lastSamePoint), changePercent: monthlyChangePercent(spent.total, lastSamePoint), leftOut: [...leftOut],
   };
+}
+
+/** The day before [date]: where last cycle's net worth is read for "this month". */
+export const dayBefore = (date: LocalDate): LocalDate => plusDays(date, -1);
+
+/** NetWorthCalculator.changePercent: whole percent, HALF_UP; null with nothing to compare with. */
+export function netWorthChange(current: Dec, previous: Dec | undefined): number | null {
+  if (!previous) return null;
+  if (previous.isZero()) return current.isZero() ? 0 : null;
+  return divideToScale(current.minus(previous).times(100), previous.abs(), 0, "HALF_UP").toNumber();
 }

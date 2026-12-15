@@ -1,18 +1,35 @@
 import Link from "next/link";
+import { ScrollRow } from "./ScrollRow";
+
+const chip = "press inline-flex min-h-9 shrink-0 items-center rounded-[14px] border border-line px-4 text-sm font-semibold whitespace-nowrap text-muted";
+/** A choice drawn as one of these chips (a radio button inside its label). */
+export const choiceChip = `${chip} cursor-pointer has-checked:rounded-full has-checked:border-fill has-checked:bg-fill has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60`;
 
 /**
- * A row of links that switch one setting in the URL; the current one is filled. It scrolls
- * sideways on a narrow screen rather than wrapping into a block. [label] names the group
- * for screen readers, and is shown only when [showLabel].
+ * A row of links that switch one setting in the URL, outlined, the current one filled (the app's
+ * filter chips). It scrolls sideways on a narrow screen rather than wrapping into a block; each
+ * link is 44px tall to the finger. [label] names the group for screen readers.
  */
-export function Chips({ label, items, showLabel = false }: { label: string; items: { href: string; text: string; current: boolean }[]; showLabel?: boolean }) {
+export function Chips({ label, items }: { label: string; items: { href: string; text: string; current: boolean }[] }) {
   if (items.length < 2) return null;
   return (
-    <nav aria-label={label} className="-mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
-      {showLabel && <span className="mr-1 shrink-0 text-sm text-muted">{label}</span>}
+    <ScrollRow label={label} className="-mx-4 flex min-w-0 items-center gap-2 px-4">
       {items.map((i) => (
-        <Link key={i.href + i.text} href={i.href} aria-current={i.current ? "true" : undefined} scroll={false}
-          className="glass inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm whitespace-nowrap text-muted transition-colors hover:text-text aria-[current=true]:bg-primary aria-[current=true]:font-semibold aria-[current=true]:text-on-primary">
+        <Link key={i.href + i.text} href={i.href} aria-current={i.current ? "true" : undefined} scroll={false} className="group inline-flex min-h-11 shrink-0 items-center">
+          <span className={`${chip} group-aria-[current=true]:rounded-full group-aria-[current=true]:border-fill group-aria-[current=true]:bg-fill group-aria-[current=true]:text-text`}>{i.text}</span>
+        </Link>
+      ))}
+    </ScrollRow>
+  );
+}
+
+/** The app's segmented switch: every choice in one tonal bar, the current one raised. */
+export function Segments({ label, items }: { label: string; items: { href: string; text: string; current: boolean; name?: string }[] }) {
+  return (
+    <nav aria-label={label} className="flex rounded-[18px] bg-high p-1.5">
+      {items.map((i) => (
+        <Link key={i.href + i.text} href={i.href} scroll={false} aria-current={i.current ? "true" : undefined} aria-label={i.name}
+          className="inline-flex min-h-11 min-w-11 flex-auto items-center justify-center rounded-[13px] px-1.5 text-center text-sm font-medium text-muted aria-[current=true]:bg-fill aria-[current=true]:font-semibold aria-[current=true]:text-text">
           {i.text}
         </Link>
       ))}

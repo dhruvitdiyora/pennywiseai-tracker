@@ -1,5 +1,5 @@
 import "server-only";
-import type { Avatar } from "@/core/icons";
+import type { Avatar, Tone } from "@/core/icons";
 import type { Cycle } from "@/core/cycle";
 import { type Dec, ZERO } from "@/core/decimal";
 import { type HomeFigures, type HomeInput, homeCycle, homeFigures, homePreviousCycle } from "@/core/home";
@@ -39,7 +39,7 @@ export interface HomeView {
   cycle: Cycle;
   figures: HomeFigures;
   accounts: { key: string; label: string; balance: string; currency: string; kind: "ASSETS" | "CARDS" | "LOANS"; avatar: Avatar }[];
-  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar }[];
+  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone }[];
 }
 
 /**
@@ -108,7 +108,7 @@ export async function homeView(db: Db, userId: string, sp: SearchParams = {}): P
     recent.push({
       id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
       type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
-      avatar: snap.styles.transaction(merchant, t.category),
+      avatar: snap.styles.transaction(merchant, t.category), tone: snap.styles.tone(t.category),
     });
   }
 

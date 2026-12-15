@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Icon } from "./icons";
+
+/** A click on the dialog itself is a click on its backdrop: the content covers the rest. */
+export const onBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+
+/** The short bar at the top of a bottom sheet, as in the app. Phones only. */
+export const SheetHandle = () => <span aria-hidden="true" className="mx-auto mt-3 mb-3 block h-1 w-8 rounded-full bg-muted/60 sm:hidden" />;
 
 /**
  * A form on the page's glass: a bottom sheet on a phone, a dialog on a wider screen (the browser's
@@ -9,6 +15,7 @@ import { Icon } from "./icons";
  */
 export function Sheet({ open, title, children, onClose }: { open: boolean; title: string; children: React.ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -16,32 +23,36 @@ export function Sheet({ open, title, children, onClose }: { open: boolean; title
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="sheet-title"
-      className="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-text shadow-2xl shadow-black/30 ring-1 ring-line/60 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[28px] sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id="sheet-title" className="text-lg font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close"
-          className="grid size-10 cursor-pointer place-items-center rounded-full text-muted hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)]">
-          <span className="rotate-45"><Icon name="plus" /></span>
-        </button>
+    <dialog ref={ref} onClose={onClose} onClick={onBackdrop} aria-labelledby={titleId} className="sheet">
+      <SheetHandle />
+      <div className="px-4 pb-5 sm:p-6">
+        <div className="mb-3 flex items-center justify-between gap-3 pl-1">
+          <h2 id={titleId} className="min-w-0 text-[22px] leading-7 font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="tap -mr-1 grid size-11 shrink-0 place-items-center rounded-full text-muted">
+            <Icon name="close" />
+          </button>
+        </div>
+        {children}
       </div>
-      {children}
     </dialog>
   );
 }
 
-/** A labelled control in a sheet or form. */
+/** A labelled control in a sheet or form (globals.css, .field): one filled block, the label on top. */
 export function Labelled({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <label className="block min-w-0">
-      <span className="text-sm text-muted">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-    </label>
+    <div className="min-w-0">
+      <label className="field"><span className="label">{label}</span>{children}</label>
+      {hint && <p className="mt-1.5 px-4 text-xs text-muted">{hint}</p>}
+    </div>
   );
 }
 
-export const inputClass = "mt-1 block min-h-12 w-full min-w-0 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--card)_70%,transparent)] px-4 text-text";
+const switchLook = "relative h-8 w-13 shrink-0 rounded-full bg-high ring-2 ring-outline transition-colors ring-inset after:absolute after:top-1 after:left-1 after:size-6 after:scale-75 after:rounded-full after:bg-outline after:transition-transform";
+/** The switch itself, for a row that is a button with its own state. */
+export const SwitchMark = ({ on }: { on: boolean }) => (
+  <span aria-hidden="true" className={`${switchLook} ${on ? "bg-outline! after:translate-x-5 after:scale-100! after:bg-white!" : ""}`} />
+);
 
 /** An on/off switch with its label, the whole row tappable. */
 export function Switch({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
@@ -53,7 +64,7 @@ export function Switch({ label, hint, checked, onChange, disabled }: { label: st
       </span>
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span aria-hidden="true"
-        className="relative h-8 w-13 shrink-0 rounded-full bg-high ring-1 ring-line transition-colors peer-checked:bg-primary peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-muted after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary" />
+        className={`${switchLook} peer-checked:bg-outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-checked:after:translate-x-5 peer-checked:after:scale-100 peer-checked:after:bg-white`} />
     </label>
   );
 }

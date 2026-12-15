@@ -1,5 +1,5 @@
 import { Avatar } from "@/components/Avatar";
-import { Chips } from "@/components/Chips";
+import { Icon } from "@/components/icons";
 import { Money } from "@/components/money";
 import type { Dec } from "@/core/decimal";
 import { initials } from "@/core/icons";
@@ -7,48 +7,71 @@ import { initials } from "@/core/icons";
 type ByCurrency = Map<string, Dec>;
 
 /**
- * What is open with someone, one line per currency (never added together): "Owes you …" in the
- * income colour, "You owe …" in the debt colour, or "Settled up" — the phone's group rows.
+ * What is open with someone, one line per currency (never added together): the amount in green
+ * with "Owed to you" under it, or in the debt colour with "You owe", or "Settled up" — the phone's
+ * Loans rows.
  */
 export function Balances({ owesYou, youOwe, className = "" }: { owesYou: ByCurrency; youOwe: ByCurrency; className?: string }) {
   if (owesYou.size === 0 && youOwe.size === 0) return <span className={`text-sm text-muted ${className}`}>Settled up</span>;
+  const side = (says: string, amounts: ByCurrency, tone: string) => amounts.size > 0 && (
+    <span className="block">
+      {[...amounts].map(([c, a]) => <span key={c} className="block"><Money amount={a} currency={c} fit={13} className={`font-semibold tracking-[.02em] ${tone}`} /></span>)}
+      <span className="block text-xs text-muted">{says}</span>
+    </span>
+  );
   return (
-    <span className={`flex flex-col items-end gap-0.5 text-sm ${className}`}>
-      {[...owesYou].map(([c, a]) => <span key={`o${c}`} className="whitespace-nowrap">Owes you <Money amount={a} currency={c} tone="INCOME" className="font-semibold" /></span>)}
-      {[...youOwe].map(([c, a]) => <span key={`y${c}`} className="whitespace-nowrap">You owe <Money amount={a} currency={c} className="font-semibold text-credit" /></span>)}
+    <span className={`flex flex-col gap-1 ${className}`}>
+      {side("Owed to you", owesYou, "text-income")}
+      {side("You owe", youOwe, "text-credit")}
     </span>
   );
 }
 
-/** People | Groups, the two halves of the People section. */
-export function PeopleTabs({ current }: { current: "people" | "groups" }) {
-  return (
-    <div className="mb-4">
-      <Chips label="Show" items={[
-        { href: "/people", text: "People", current: current === "people" },
-        { href: "/people/groups", text: "Split groups", current: current === "groups" },
-      ]} />
-    </div>
-  );
-}
-
 /** A person's identity avatar (initials on their name's hue), as the phone's IdentityAvatar. */
-export const PersonAvatar = ({ name, size = 40 }: { name: string; size?: number }) => <Avatar avatar={initials(name)} size={size} />;
+export const PersonAvatar = ({ name, size = 48, round }: { name: string; size?: number; round?: boolean }) => <Avatar avatar={initials(name)} size={size} round={round} />;
 
-/** Up to four overlapping avatars, then "+N", as the phone's Split groups card. */
-export function Faces({ names }: { names: string[] }) {
+/** Up to four overlapping avatars, then "+N", as the phone's Split groups card. [ring] is the colour behind them. */
+export function Faces({ names, size = 30, ring = "ring-card" }: { names: string[]; size?: number; ring?: string }) {
   const shown = names.slice(0, 4);
   return (
     <span className="flex items-center" aria-hidden="true">
       {shown.map((n, i) => (
-        <span key={`${n}${i}`} className={`rounded-[38%] ring-2 ring-card ${i > 0 ? "-ml-1" : ""}`}><PersonAvatar name={n} size={28} /></span>
+        <span key={`${n}${i}`} className={`rounded-full ring-2 ${ring} ${i > 0 ? "-ml-1" : ""}`}><PersonAvatar name={n} size={size} round /></span>
       ))}
       {names.length > shown.length && (
-        <span className="-ml-1 grid size-7 place-items-center rounded-[38%] bg-high text-xs font-semibold text-muted ring-2 ring-card">+{names.length - shown.length}</span>
+        <span className={`-ml-1 grid place-items-center rounded-full bg-chip text-xs font-semibold text-muted ring-2 ${ring}`} style={{ width: size, height: size }}>+{names.length - shown.length}</span>
       )}
     </span>
   );
 }
 
-/** A tappable row in a card's list. */
-export const rowLink = "-mx-2 flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]";
+/** "Owed to you" or "You owe" over everyone, on its tinted tile, one line per currency, with who it's with. */
+function OwedTile({ owed, amounts, names }: { owed: boolean; amounts: ByCurrency; names: string[] }) {
+  const hue = owed ? "var(--income)" : "var(--credit)";
+  return (
+    <div className="flex min-w-0 flex-col rounded-[28px] p-3 min-[360px]:p-4" style={{ background: `color-mix(in srgb, ${hue} 18%, var(--card))` }}>
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <span className={`grid size-6 shrink-0 place-items-center rounded-lg ${owed ? "text-income" : "text-credit"}`} style={{ background: `color-mix(in srgb, ${hue} 22%, transparent)` }}><Icon name={owed ? "arrowUp" : "arrowDown"} className="size-4" /></span>
+        {owed ? "Owed to you" : "You owe"}
+      </p>
+      <div className={`mt-1 mb-2 ${owed ? "text-income" : "text-credit"}`}>
+        {amounts.size === 0 ? <p className="text-xl font-bold">Nothing</p>
+          : [...amounts].map(([c, a], i) => <p key={c} className={i === 0 ? "text-[clamp(16px,5.1vw,20px)] leading-7 font-bold" : "text-sm font-semibold"}><Money amount={a} currency={c} fit={i === 0 ? 10 : 16} /></p>)}
+      </div>
+      <div className="mt-auto"><Faces names={names} ring="ring-page" /></div>
+    </div>
+  );
+}
+
+/** The pair of them, side by side (HomeLoanSummaryCard.kt). */
+export function OwedTiles({ owesYou, youOwe, people }: { owesYou: ByCurrency; youOwe: ByCurrency; people: { name: string; owesYou: ByCurrency; youOwe: ByCurrency }[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <OwedTile owed amounts={owesYou} names={people.filter((p) => p.owesYou.size > 0).map((p) => p.name)} />
+      <OwedTile owed={false} amounts={youOwe} names={people.filter((p) => p.youOwe.size > 0).map((p) => p.name)} />
+    </div>
+  );
+}
+
+/** A tappable row in a joined list. */
+export const rowLink = "tap flex min-h-18 items-center gap-3 px-3 py-3 -outline-offset-2";

@@ -1,9 +1,9 @@
 import "server-only";
-import type { Avatar } from "@/core/icons";
+import type { Avatar, Tone } from "@/core/icons";
 import { and, eq } from "drizzle-orm";
 import { type TypeFilter, TYPE_FILTERS, parentNameOf } from "@/core/analytics";
 import { type Dec, dec } from "@/core/decimal";
-import { forTotals, withSplitsForTotals } from "@/core/ledger";
+import { allForTotals, forTotals, withSplitsForTotals } from "@/core/ledger";
 import { currentCycle, previousCycle } from "@/core/cycle";
 import type { LocalDate } from "@/core/dates";
 import { trackedRowsFilter } from "@/core/scope";
@@ -104,8 +104,8 @@ function filtered(snap: Snapshot, base: Base, f: TransactionFilters) {
   const currencies = sortCurrencies(list.map((t) => t.currency));
   if (f.currency) list = list.filter((t) => t.currency.toUpperCase() === f.currency!.toUpperCase());
   // The snapshot is already newest first.
-  const totals = currencyGroupedTotals(shares ? list.map((t) => shares.forTotals(t)).filter((t): t is LiveTx => t != null) : list);
-  return { list, totals, currencies, shownAmount, rows };
+  const cut = (some: LiveTx[]) => (shares ? some.map((t) => shares.forTotals(t)).filter((t): t is LiveTx => t != null) : some);
+  return { list, totals: currencyGroupedTotals(cut(list)), dayTotalOf: (day: LiveTx[]) => dayTotal(cut(day)), currencies, shownAmount, rows };
 }
 
 export interface ListRow {
@@ -120,12 +120,42 @@ export interface ListRow {
   /** Some or all of it isn't counted in totals (a loan, a lent share, excluded). */
   partlyCounted: boolean;
   avatar: Avatar;
+  /** Its category's colour, for the chip that names it. */
+  tone: Tone;
+}
+
+/** A day's heading: what came in less what was spent, per currency, and both where money went both ways. */
+export interface DayTotal { net: [string, Dec][]; inOut: { currency: string; moneyIn: Dec; moneyOut: Dec }[] }
+
+/**
+ * The phone's day subtotals (TransactionDaySubtotals.kt, daySubtotals): everything that came in less
+ * what was spent, over the counted part of each row; net largest first with balanced currencies left
+ * out, in and out busiest first. A refund is money in here, so a day with only a refund shows it; the
+ * list's own totals take refunds off spending instead. Card spend, transfers and investments stay
+ * out. Currencies are never added together.
+ */
+export function dayTotal(rows: LiveTx[]): DayTotal {
+  const flows = new Map<string, { currency: string; moneyIn: Dec; moneyOut: Dec }>();
+  for (const t of allForTotals(rows)) {
+    if (t.transactionType !== "INCOME" && t.transactionType !== "EXPENSE") continue;
+    const flow = flows.get(t.currency) ?? { currency: t.currency, moneyIn: dec("0"), moneyOut: dec("0") };
+    if (t.transactionType === "INCOME") flow.moneyIn = flow.moneyIn.plus(dec(t.amount));
+    else flow.moneyOut = flow.moneyOut.plus(dec(t.amount));
+    flows.set(t.currency, flow);
+  }
+  const all = [...flows.values()];
+  return {
+    net: all.map((x): [string, Dec] => [x.currency, x.moneyIn.minus(x.moneyOut)]).filter(([, net]) => !net.isZero()).sort(([, a], [, b]) => b.abs().cmp(a.abs())),
+    inOut: all.filter((x) => x.moneyIn.gt(0) && x.moneyOut.gt(0)).sort((a, b) => b.moneyIn.plus(b.moneyOut).cmp(a.moneyIn.plus(a.moneyOut))),
+  };
 }
 
 export interface TransactionListView {
   base: Base;
   filters: TransactionFilters;
   rows: ListRow[];
+  /** Each shown day ("YYYY-MM-DD") → its totals, the whole day's even when a page cuts it. */
+  days: Map<string, DayTotal>;
   count: number;
   pages: number;
   totals: CurrencyGroupedTotals;
@@ -157,6 +187,7 @@ export async function transactionList(db: Db, userId: string, sp: SearchParams):
       dateTime: t.dateTime,
       merchant,
       avatar: snap.styles.transaction(merchant, t.category),
+      tone: snap.styles.tone(t.category),
       category: t.category,
       type: t.transactionType,
       amount: shown.toFixed(),
@@ -165,10 +196,13 @@ export async function transactionList(db: Db, userId: string, sp: SearchParams):
       partlyCounted: forTotals(t) !== t,
     };
   });
+  const shownDays = new Map<string, LiveTx[]>(rows.map((t) => [t.dateTime.slice(0, 10), []]));
+  for (const t of r.list) shownDays.get(t.dateTime.slice(0, 10))?.push(t);
   return {
     base,
     filters: { ...filters, page },
     rows,
+    days: new Map([...shownDays].map(([day, list]) => [day, r.dayTotalOf(list)])),
     count: r.list.length,
     pages,
     totals: r.totals,
@@ -219,6 +253,8 @@ export interface TransactionDetailView {
   tx: TxRow;
   merchantAlias: string | null;
   avatar: Avatar;
+  /** Its category's own picture and colour. */
+  category: { avatar: Avatar; tone: Tone };
   /** The part totals count, when it isn't the whole amount. */
   counted: string | null;
   splits: { id: number; category: string; amount: string; counted: string | null }[];
@@ -262,6 +298,7 @@ export async function transactionDetail(db: Db, userId: string, id: number): Pro
     tx,
     merchantAlias: alias[0]?.alias ?? null,
     avatar: styles.transaction(alias[0]?.alias ?? tx.merchantName, tx.category),
+    category: { avatar: styles.category(tx.category), tone: styles.tone(tx.category) },
     counted: cut == null ? "0" : cut.transaction === tx ? null : cut.transaction.amount,
     splits: splits.map((sp) => {
       const c = cut == null ? "0" : countedSplit.get(sp.sourceId) ?? sp.amount;

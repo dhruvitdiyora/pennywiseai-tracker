@@ -21,10 +21,14 @@ export const TONE: Record<string, string> = {
  * An amount in its currency, in tabular figures, masked while amounts are hidden. The page
  * reads the switch first (`await amountsHidden()`); this only looks it up, so it never waits.
  */
-export function Money({ amount, currency, tone, sign = "", className = "" }: {
+export function Money({ amount, currency, tone, sign = "", className = "", fit = 0 }: {
   amount: Amount; currency: string; tone?: string; sign?: string; className?: string;
+  /** The most characters that fit at full size; a longer figure is drawn smaller rather than cut (the app's AmountText). */
+  fit?: number;
 }) {
   const hidden = hiddenForRequest();
-  const text = formatMoney(hidden, amount, currency);
-  return <span className={`tabular-nums ${tone ? TONE[tone] ?? "" : ""} ${className}`}>{hidden ? text : sign + text}</span>;
+  const money = formatMoney(hidden, amount, currency);
+  const text = hidden ? money : sign + money;
+  const scale = fit > 0 && text.length > fit ? Math.max(0.55, fit / text.length) : 1;
+  return <span className={`whitespace-nowrap tabular-nums ${tone ? TONE[tone] ?? "" : ""} ${className}`} style={scale < 1 ? { fontSize: `${scale.toFixed(2)}em` } : undefined}>{text}</span>;
 }

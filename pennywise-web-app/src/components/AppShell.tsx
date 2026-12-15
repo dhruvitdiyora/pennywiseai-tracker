@@ -1,23 +1,17 @@
 import type { SignedIn } from "@/server/auth";
 import { amountsHidden } from "@/server/privacy";
-import { HideAmounts, Nav, SettingsButton, SignOut } from "./Nav";
-import { AppMark } from "./AppMark";
+import { Dock, Rail } from "./Nav";
 
-/** The signed-in frame: the nav rail or dock, the phone's top bar, and the page. */
+/** The signed-in frame: the rail on a wide screen, the dock and its "+" on a phone, and the page between. */
 export async function AppShell({ user, children }: { user: SignedIn; children: React.ReactNode }) {
   const hidden = await amountsHidden();
   return (
     <div className="relative isolate min-h-dvh">
-      <div aria-hidden="true" className="backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]" />
-      <Nav hidden={hidden} admin={user.role === "admin"} />
-      <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
-        <span className="flex items-center gap-2 font-bold tracking-tight">
-          <AppMark className="size-8" />
-          Kharcha Paani
-        </span>
-        <span className="flex gap-2"><HideAmounts hidden={hidden} /><SettingsButton /><SignOut /></span>
+      <Rail hidden={hidden} admin={user.role === "admin"} />
+      <div className="pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left) lg:pl-68">
+        <main className="mx-auto w-full max-w-[1200px] px-4 pb-10 lg:px-6">{children}</main>
       </div>
-      <main className="mx-auto w-full max-w-[1240px] px-4 pt-4 pb-28 sm:px-6 lg:pt-8 lg:pr-8 lg:pb-12 lg:pl-72">{children}</main>
+      <Dock />
     </div>
   );
 }

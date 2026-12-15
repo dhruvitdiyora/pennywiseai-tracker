@@ -4,6 +4,7 @@ import { ImportForm } from "@/components/ImportForm";
 import { Card, CardHead, PageHeader } from "@/components/ui";
 import { getDb } from "@/server/db";
 import { getImportInfo } from "@/server/import/store";
+import { loadBase } from "@/server/queries/common";
 import { requireUser } from "@/server/session";
 import { hasPairedDevice } from "@/server/sync/devices";
 
@@ -16,28 +17,31 @@ const LABELS: Record<string, string> = {
   merchant_aliases: "Merchant names", exchange_rates: "Exchange rates", loans: "Loans", loan_shares: "Shares lent",
 };
 
+/** Where the data came from, in plain words: the stored format keeps the name the files have always had. */
+const source = (format: string) => (format === "PennyWise Sync" ? "Kept in sync" : format.replace(/^PennyWise Backup v/, "Backup format "));
+
 export default async function ImportPage() {
   const user = await requireUser();
   const db = await getDb();
-  const [info, syncOn] = await Promise.all([getImportInfo(db, user.id), hasPairedDevice(db, user.id)]);
+  const [info, base, syncOn] = await Promise.all([getImportInfo(db, user.id), loadBase(db, user.id), hasPairedDevice(db, user.id)]);
   const skipped = info ? Object.values(info.counts).reduce((n, c) => n + c.skipped, 0) : 0;
   return (
     <>
-      <PageHeader title="Import" sub={info ? asOfText(info.backupCreated) : "Nothing imported yet"} />
+      <PageHeader title="Import" back={{ href: "/settings", label: "Settings" }} sub={base ? asOfText(base) : "Nothing imported yet"} />
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-      <div className="xl:col-span-5">
+      <div className="space-y-4 xl:col-span-5">
         {syncOn ? (
           <Card>
             <CardHead title="Sync is on" />
-            <p className="text-sm text-muted">A phone is paired, so its data arrives here by itself. A backup file would fight it: to import one, unpair your phone first in <Link href="/settings" className="font-medium text-primary">Settings</Link>.</p>
+            <p className="text-sm text-muted">A phone is paired, so its data arrives here by itself. A backup file would fight it: to import one, unpair your phone first in <Link href="/settings/phones" className="font-semibold text-text underline underline-offset-4">Settings</Link>.</p>
           </Card>
         ) : <ImportForm hasData={info !== null} />}
       </div>
       {info && (
         <Card className="xl:col-span-7">
           <CardHead title="On this site" />
-          <p className="-mt-2 mb-3 text-sm text-muted">
-            {info.format === "PennyWise Sync" ? "Kept in sync" : info.format}{info.appVersion && `, app ${info.appVersion}`}
+          <p className="-mt-1 mb-3 text-sm text-muted">
+            {source(info.format)}{info.appVersion && `, app version ${info.appVersion}`}
             {skipped > 0 && `. ${skipped} ${skipped === 1 ? "row" : "rows"} couldn’t be read and ${skipped === 1 ? "was" : "were"} left out`}
           </p>
           <table className="w-full text-sm">

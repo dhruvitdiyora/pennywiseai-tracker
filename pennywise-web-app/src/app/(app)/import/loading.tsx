@@ -1,5 +1,5 @@
 import { Loading } from "@/components/states";
 
-export default function ImportLoading() {
-  return <Loading title="Import" />;
+export default function PageLoading() {
+  return <Loading title="Import" back={{ href: "/settings", label: "Settings" }} />;
 }

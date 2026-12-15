@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Button, Card, CardHead } from "./ui";
+import { Button, Card, IconTile } from "./ui";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
 
@@ -31,16 +31,16 @@ export function InstallApp({ className = "" }: { className?: string }) {
   if (way === "none") return null;
   return (
     <Card className={className}>
-      <CardHead title={way === "ios" ? "Put it on your Home Screen" : "Install as an app"} />
+      <div className="mb-3 flex items-center gap-4"><IconTile icon="phone" hue="blue" /><h2 className="min-w-0 font-semibold">{way === "ios" ? "Put it on your Home Screen" : "Install as an app"}</h2></div>
       {way === "ios" ? (
-        <ol className="-mt-1 list-decimal space-y-1.5 pl-5 text-sm">
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm">
           <li>Open this site in Safari.</li>
           <li>Tap Share, then <b>Add to Home Screen</b>.</li>
           <li>Open Kharcha Paani from its new icon. If it asks, sign in once more.</li>
         </ol>
       ) : (
         <>
-          <p className="-mt-2 mb-4 text-sm text-muted">It opens in its own window, like any other app.</p>
+          <p className="mb-4 text-sm text-muted">It opens in its own window, like any other app.</p>
           <Button onClick={() => { const e = deferred; if (e) void e.prompt().then(() => e.userChoice).then(() => set(null)); }}>Install</Button>
         </>
       )}

@@ -21,7 +21,7 @@ people who are fine with that.
 
 ## Users and invites
 
-The admin opens **Admin** (in the menu, or Settings → Users and invites) to:
+The admin opens **Users and invites** (in Settings, or **Admin** in the wide screen's rail) to:
 
 - make an invite link (optionally with a note; it works for 1, 7 or 30 days, once). The link is
   shown once; only a hash of it is stored. Send it privately: whoever holds it can sign up.
@@ -31,7 +31,7 @@ The admin opens **Admin** (in the menu, or Settings → Users and invites) to:
 
 Someone with a link signs up with email and password, or with Google. Without a valid link, sign-up
 answers only "Sign-up needs an invite." Each user's uploads and "Delete all data" touch only their
-own data. On **Settings** a member sees their sign-in methods and can delete their own account.
+own data. On **Settings** everyone sees their sign-in methods, and a member can delete their own account.
 
 ## Google sign-in setup
 
@@ -124,9 +124,10 @@ The site is installable (a PWA): Chrome on Android shows "Install app" / "Add to
 Chrome and Edge an install button in the address bar, and on iPhone use Share → Add to Home Screen.
 Home (on a new account) and Settings show these steps, or an Install button where the browser offers one.
 It opens in its own window and signs in the same way as the site. The service worker
-(`public/sw.js`) keeps only the app shell (an offline page, icons and Next's static files); pages and
+(`public/sw.js`) keeps only the app shell (an offline page, icons, the typeface and Next's static files); pages and
 API answers are never cached, so your data stays on the server and offline you get a "You're
-offline" page. Installing needs HTTPS (or `localhost`).
+offline" page. Installing needs HTTPS (or `localhost`). Installed on an iPhone the page runs under the status bar
+and keeps clear of the notch and home bar with the safe-area insets (`--safe-*` in `globals.css`).
 
 ## Running it on a server
 
@@ -142,6 +143,19 @@ Nothing is published by default. Put it behind an HTTPS proxy that sets `X-Forwa
 and phone-pairing limits count per address): a proxy in Docker reaches `http://pennywise-web:3400`; for one on the host,
 publish `127.0.0.1:3400:3400` in a `compose.override.yaml`. `/api/healthz` answers 200 once the database
 does. `.env` stays out of the image (`.dockerignore`), since `next build` would copy it into the output.
+
+## The app's look
+
+The site is drawn as the Android app is. `src/app/globals.css` holds its default scheme (neutral tones, light and
+dark) and the shared shapes; each component names the Kotlin one it follows. [`docs/screens.md`](docs/screens.md) has the rules.
+
+- `public/pwa/google-sans-flex.woff2` is the app's typeface (`core/designsystem/.../font/google_sans_flex.ttf`) compressed
+  as WOFF2, under the SIL Open Font License (`public/licenses/google-sans-flex-OFL.txt`). It has Latin letters and the
+  common currency signs; anything else falls back to the system's font.
+- `src/components/icon-paths.ts` is the app's Iconax icons as SVG paths: `node scripts/iconax.mjs <path to the checkout>`.
+- `public/pwa/cover-*.webp` is Home's cover picture (`app/.../drawable-nodpi/banner_bg_image.webp`) in two smaller sizes.
+
+After changing a file in `public/pwa` or `offline.html`, bump the cache name in `public/sw.js`.
 
 ## Icons
 

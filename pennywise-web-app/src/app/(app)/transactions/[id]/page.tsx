@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
+import { Icon, type IconName } from "@/components/icons";
 import { Money } from "@/components/money";
-import { PersonAvatar } from "@/components/People";
+import { PersonAvatar, rowLink } from "@/components/People";
 import { NoData } from "@/components/states";
+import { toneVars } from "@/components/tone";
 import { TransactionEdit } from "@/components/TransactionEdit";
-import { BackLink, Card, CardHead, PageHeader, Pill } from "@/components/ui";
-import { formatDayTime, signOf, typeName } from "@/components/format";
+import { typeIcon } from "@/components/TxList";
+import { MoreLink, PageHeader, SectionHead } from "@/components/ui";
+import { formatDayTime, formatTime, signOf, typeName } from "@/components/format";
 import { getDb } from "@/server/db";
 import { loadBase } from "@/server/queries/common";
 import { peopleData } from "@/server/queries/people";
@@ -19,17 +22,24 @@ import { addOptions } from "@/server/sync/web";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Transaction · Kharcha Paani" };
+const BACK = { href: "/transactions", label: "Transactions" };
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+const value = "inline-flex max-w-full min-h-8 items-center gap-2 rounded-[18px] px-3 py-1.5 text-left text-sm leading-5 font-semibold break-words";
+/** One line of the receipt: its name, a dashed leader, and the value on a chip. */
+function Line({ label, icon, href, className = "bg-chip", style, children }: { label: string; icon?: React.ReactNode; href?: string; className?: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const chip = <>{icon}<span className="min-w-0 [overflow-wrap:anywhere]">{children}</span></>;
   return (
-    <div className="flex flex-col gap-0.5 border-t border-line/60 py-3 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:justify-between sm:gap-4">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="min-w-0 font-medium break-words sm:text-right">{children}</dd>
+    <div className="flex min-h-11 items-center gap-3">
+      <dt className="flex min-w-18 flex-1 items-center gap-3 text-xs tracking-wide whitespace-nowrap text-muted uppercase after:h-0 after:flex-1 after:border-t after:border-dashed after:border-outline/70">{label}</dt>
+      <dd className="flex max-w-[72%] min-w-0 justify-end">
+        {href ? <Link href={href} className={`press ${value} min-h-11 ${className}`}>{chip}<Icon name="chevronRight" className="-mr-1 size-4" /></Link> : <span className={`${value} ${className}`} style={style}>{chip}</span>}
+      </dd>
     </div>
   );
 }
+const Glyph = ({ name }: { name: IconName }) => <Icon name={name} className="size-[18px] text-muted" />;
 
-const rowLink = "-mx-2 flex min-h-14 items-center justify-between gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]";
+const WASH: Record<string, string> = { INCOME: "income", EXPENSE: "expense", CREDIT: "credit", TRANSFER: "transfer", INVESTMENT: "investment" };
 
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -40,7 +50,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   const syncOn = await hasPairedDevice(db, user.id);
   const d = /^-?\d{1,16}$/.test(id) ? await transactionDetail(db, user.id, Number(id)) : null;
   if (!d) {
-    if (!(await loadBase(db, user.id))) return (<><PageHeader title="Transaction" /><NoData /></>);
+    if (!(await loadBase(db, user.id))) return (<><PageHeader title="Transaction" back={BACK} /><NoData /></>);
     notFound();
   }
   const t = d.tx;
@@ -51,113 +61,116 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   const people = await peopleData(db, user.id);
   const split = people ? splitOf(people.data, t.sourceId) : null;
   const side = d.splits.length > 0 || d.pair.length > 0 || split != null;
+  const kind = WASH[t.transactionType] ?? "neutral";
+  const asOf = asOfText(d.base);
   return (
     <>
-      <BackLink href="/transactions">Transactions</BackLink>
-      <PageHeader title={name} sub={asOfText(d.base.backupCreated)}>
+      <PageHeader title="Transaction details" back={BACK}>
         <TransactionEdit tx={{ id: t.sourceId, category: t.category, description: t.description, excludedFromAnalytics: t.excludedFromAnalytics }}
           categories={categories.map((c) => c.name)} />
       </PageHeader>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className={`space-y-4 ${side ? "xl:col-span-7" : "max-w-3xl xl:col-span-12"}`}>
-          <Card>
-            <div className="flex items-center gap-4">
-              <Avatar avatar={d.avatar} size={56} />
-              <div className="min-w-0">
-                <p className="text-sm text-muted">{typeName(t.transactionType)} · {formatDayTime(t.dateTime)}</p>
-                <p className="text-4xl font-bold tracking-tight"><Money amount={t.amount} currency={t.currency} tone={t.transactionType} sign={signOf(t.transactionType)} /></p>
-              </div>
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 xl:grid-cols-12">
+        <div className="xl:col-span-7">
+          <section aria-label={name} className="receipt mx-auto max-w-xl xl:mx-0">
+            <div className="flex items-center gap-2 pt-6 pb-4 before:h-0 before:flex-1 before:border-t before:border-dashed before:border-outline/70 after:h-0 after:flex-1 after:border-t after:border-dashed after:border-outline/70">
+              <h2 className="flex max-w-[84%] min-w-0 items-center gap-3 rounded-full border border-outline py-2 pr-5 pl-2 text-base font-semibold">
+                <Avatar avatar={d.avatar} size={36} /><span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+              </h2>
             </div>
-            {d.counted != null && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-                <span>{d.counted === "0" ? "Not counted in totals" : <>Counted in totals: <Money amount={d.counted} currency={t.currency} className="font-semibold text-text" /></>}</span>
-                {note && <Pill>{note}</Pill>}
-              </div>
-            )}
-            {t.sourceId < 0 && syncOn && <p className="mt-3"><Pill>Added on this site · not on your phone yet</Pill></p>}
-          </Card>
-
-          <Card>
-            <dl>
-              <Row label="Category">{t.category}</Row>
-              <Row label="Account">{d.account ? <Link className="text-primary hover:underline" href={`/accounts/${encodeURIComponent(d.account.key)}`}>{d.account.label}</Link> : "None"}</Row>
-              {d.merchantAlias && <Row label="Merchant (as received)">{t.merchantName}</Row>}
-              {d.profile && <Row label="Profile">{d.profile}</Row>}
-              {d.tags.length > 0 && <Row label="Tags"><span className="inline-flex flex-wrap justify-end gap-1">{d.tags.map((x) => <Pill key={x}>{x}</Pill>)}</span></Row>}
-              {d.group && <Row label="Group">{d.group.name}{d.group.note ? ` · ${d.group.note}` : ""}</Row>}
-              {t.description && <Row label="Description">{t.description}</Row>}
-              {t.reference && <Row label="Reference">{t.reference}</Row>}
-              {t.isRecurring && <Row label="Recurring">Yes</Row>}
-              {t.refundedTotal != null && <Row label="Money back"><Money amount={t.refundedTotal} currency={t.currency} tone="INCOME" /> came back for this: it counts net, in its own month</Row>}
-              {t.refundLinkedTotal != null && <Row label="Money back"><Money amount={t.refundLinkedTotal} currency={t.currency} /> of this paid purchases back, so it isn&apos;t counted as income</Row>}
-              {t.budgetImpactType === "DEDUCT_SPENT" && <Row label="Budget">A refund: it lowers spending{t.budgetCategory ? ` in ${t.budgetCategory}` : ""}</Row>}
-              {t.budgetImpactType === "ADD_TO_LIMIT" && <Row label="Budget">Extra budget{t.budgetCategory ? ` for ${t.budgetCategory}` : ""}</Row>}
+            <dl className="space-y-0.5 px-4 pb-5">
+              <Line label="Date" icon={<Glyph name="calendar" />}>{formatDayTime(t.dateTime).replace(/,? (at )?\d\d:\d\d$/, "")} · {formatTime(t.dateTime)}</Line>
+              <Line label="Type" icon={<Icon name={typeIcon(t.transactionType)} className="size-[18px]" />} className={`text-${kind}`} style={{ background: `color-mix(in srgb, var(--${kind}) 20%, var(--card))` }}>{typeName(t.transactionType)}</Line>
+              <Line label="Category" icon={<Avatar avatar={d.category.avatar} size={22} />} className="tone bg-[color-mix(in_srgb,var(--t)_20%,transparent)]" style={toneVars(d.category.tone)}>{t.category}</Line>
+              {d.account ? <Line label="Account" icon={<Glyph name="bank" />} href={`/accounts/${encodeURIComponent(d.account.key)}`}>{d.account.label}</Line> : <Line label="Account" icon={<Glyph name="bank" />}>None</Line>}
               {t.transactionType === "TRANSFER" && (t.fromAccount || t.toAccount) && (
-                <Row label="Transfer">{[t.fromBankName, t.fromAccount].filter(Boolean).join(" ") || "?"} → {[t.toBankName, t.toAccount].filter(Boolean).join(" ") || "?"}</Row>
+                <Line label="Transfer" icon={<Glyph name="transfer" />}>{[t.fromBankName, t.fromAccount].filter(Boolean).join(" ") || "?"} to {[t.toBankName, t.toAccount].filter(Boolean).join(" ") || "?"}</Line>
               )}
+              {d.profile && <Line label="Profile" icon={<Glyph name="person" />}>{d.profile}</Line>}
+              {d.group && <Line label="Group" icon={<Glyph name="folder" />}>{d.group.name}{d.group.note ? ` · ${d.group.note}` : ""}</Line>}
+              {d.tags.length > 0 && <Line label="Tags" icon={<Glyph name="tag" />}>{d.tags.join(", ")}</Line>}
+              {t.isRecurring && <Line label="Recurring" icon={<Glyph name="repeat" />}>Yes</Line>}
+              {d.merchantAlias && <Line label="Received as">{t.merchantName}</Line>}
+              {t.reference && <Line label="Reference">{t.reference}</Line>}
+              {t.description && <Line label="Note" icon={<Glyph name="note" />}>{t.description}</Line>}
+              {t.refundedTotal != null && <Line label="Money back"><Money amount={t.refundedTotal} currency={t.currency} tone="INCOME" /> came back for this: it counts net, in its own month</Line>}
+              {t.refundLinkedTotal != null && <Line label="Money back"><Money amount={t.refundLinkedTotal} currency={t.currency} /> of this paid purchases back, so it isn&apos;t counted as income</Line>}
+              {t.budgetImpactType === "DEDUCT_SPENT" && <Line label="Budget">A refund: it lowers spending{t.budgetCategory ? ` in ${t.budgetCategory}` : ""}</Line>}
+              {t.budgetImpactType === "ADD_TO_LIMIT" && <Line label="Budget">Extra budget{t.budgetCategory ? ` for ${t.budgetCategory}` : ""}</Line>}
             </dl>
-          </Card>
+            <div className="tear" />
+            <div className="px-4 pt-6 pb-7 text-center">
+              <p className="text-sm font-medium text-muted">Amount</p>
+              <p className="text-4xl leading-12 font-bold"><Money amount={t.amount} currency={t.currency} tone={t.transactionType} sign={signOf(t.transactionType)} fit={15} /></p>
+              {d.counted != null && (
+                <p className="text-sm text-muted">
+                  {d.counted === "0" ? "Not counted in totals" : <>Counted in totals: <Money amount={d.counted} currency={t.currency} className="font-semibold text-text" /></>}{note && ` · ${note}`}
+                </p>
+              )}
+            </div>
+          </section>
+          {t.sourceId < 0 && syncOn && <p className="mt-3 max-w-xl text-center text-sm text-muted">Added on this site, not on your phone yet</p>}
+          {asOf && <p className="mt-3 max-w-xl text-center text-xs text-muted max-xl:mx-auto">{asOf}</p>}
         </div>
 
         {side && (
           <div className="space-y-4 xl:col-span-5">
             {split && (
-              <Card>
-                <CardHead title="Split">
-                  {split.group && <Link href={`/people/groups/${split.group.id}`} className="text-sm font-medium text-primary hover:underline">{split.group.name}</Link>}
-                </CardHead>
-                <ul>
+              <section>
+                <SectionHead title="Split with">{split.group && <MoreLink href={`/people/groups/${split.group.id}`}>{split.group.name}</MoreLink>}</SectionHead>
+                <ul className="rows">
                   {split.paidBy && (
                     <li>
                       <Link href={`/people/${encodeURIComponent(split.paidBy.key)}`} className={rowLink}>
-                        <span className="flex min-w-0 items-center gap-3"><PersonAvatar name={split.paidBy.name} size={32} /><span className="min-w-0 truncate font-medium">Paid by {split.paidBy.name}<span className="block text-sm font-normal text-muted">the whole bill <Money amount={split.paidBy.billTotal} currency={t.currency} />{split.paidBy.settled ? " · settled" : ""}</span></span></span>
-                        <span className="text-right text-sm">You owe <Money amount={split.paidBy.amount} currency={t.currency} className="font-semibold text-credit" /></span>
+                        <PersonAvatar name={split.paidBy.name} size={40} />
+                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">Paid by {split.paidBy.name}</span><span className="block text-sm text-muted">The whole bill <Money amount={split.paidBy.billTotal} currency={t.currency} />{split.paidBy.settled ? " · settled" : ""}</span></span>
+                        <span className="shrink-0 text-right"><Money amount={split.paidBy.amount} currency={t.currency} className="font-semibold text-credit" /><span className="block text-xs text-muted">You owe</span></span>
                       </Link>
                     </li>
                   )}
                   {split.shares.map((x) => (
                     <li key={x.key}>
                       <Link href={`/people/${encodeURIComponent(x.key)}`} className={rowLink}>
-                        <span className="flex min-w-0 items-center gap-3"><PersonAvatar name={x.name} size={32} /><span className="min-w-0 truncate font-medium">{x.name}{x.settled && <span className="block text-sm font-normal text-muted">settled</span>}</span></span>
-                        <span className="text-right text-sm">Owes you <Money amount={x.amount} currency={t.currency} tone="INCOME" className="font-semibold" /></span>
+                        <PersonAvatar name={x.name} size={40} />
+                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">{x.name}</span>{x.settled && <span className="block text-sm text-muted">Settled</span>}</span>
+                        <span className="shrink-0 text-right"><Money amount={x.amount} currency={t.currency} tone="INCOME" className="font-semibold" /><span className="block text-xs text-muted">Owes you</span></span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-                {split.shares.length > 0 && <p className="mt-2 text-sm text-muted">Only your part counts as spending.</p>}
-              </Card>
+                {split.shares.length > 0 && <p className="mt-2 px-4 text-sm text-muted">Only your part counts as spending.</p>}
+              </section>
             )}
             {d.splits.length > 0 && (
-              <Card>
-                <CardHead title="Category splits" />
-                <ul>
+              <section>
+                <SectionHead title="Category splits" />
+                <ul className="rows">
                   {d.splits.map((s) => (
-                    <li key={s.id} className="flex min-h-12 items-center justify-between gap-3 border-t border-line/60 py-2 first:border-t-0">
-                      <span className="min-w-0 truncate">{s.category}</span>
-                      <span className="text-right">
+                    <li key={s.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                      <span className="min-w-0 truncate font-medium">{s.category}</span>
+                      <span className="shrink-0 text-right">
                         <Money amount={s.amount} currency={t.currency} className="font-semibold" />
                         {s.counted != null && <span className="block text-xs text-muted">counted <Money amount={s.counted} currency={t.currency} /></span>}
                       </span>
                     </li>
                   ))}
                 </ul>
-              </Card>
+              </section>
             )}
             {d.pair.length > 0 && (
-              <Card>
-                <CardHead title="Other side of this transfer" />
-                <ul>
+              <section>
+                <SectionHead title="Other side of this transfer" />
+                <ul className="rows">
                   {d.pair.map((p) => (
                     <li key={p.id}>
-                      <Link href={`/transactions/${p.id}`} className={rowLink}>
-                        <span className="min-w-0 truncate font-medium">{p.merchant}<span className="block text-sm font-normal text-muted">{formatDayTime(p.dateTime)}{p.account ? ` · ${p.account}` : ""}</span></span>
-                        <Money amount={p.amount} currency={p.currency} tone="TRANSFER" className="font-semibold" />
+                      <Link href={`/transactions/${p.id}`} className={`${rowLink} px-4`}>
+                        <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.merchant}</span><span className="block text-sm text-muted">{formatDayTime(p.dateTime)}{p.account ? ` · ${p.account}` : ""}</span></span>
+                        <Money amount={p.amount} currency={p.currency} tone="TRANSFER" className="shrink-0 font-semibold" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </Card>
+              </section>
             )}
           </div>
         )}

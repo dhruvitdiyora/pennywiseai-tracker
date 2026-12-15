@@ -51,3 +51,7 @@ export function dayHeading(date: string, today: string): string {
   const sameYear = d.slice(0, 4) === t.slice(0, 4);
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), timeZone: "UTC" }).format(at(`${d}T00:00:00`));
 }
+
+/** The app's greeting, by the hour on the person's own clock (GreetingCard.kt). */
+export const greeting = (hour: number) =>
+  (hour >= 5 && hour <= 11 ? "Good morning" : hour >= 12 && hour <= 16 ? "Good afternoon" : hour >= 17 && hour <= 21 ? "Good evening" : "Good night");

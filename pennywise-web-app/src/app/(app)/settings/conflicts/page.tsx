@@ -1,7 +1,7 @@
 import { ConflictActions } from "@/components/ConflictActions";
 import { LocalTime } from "@/components/LocalTime";
 import { Empty } from "@/components/states";
-import { BackLink, Card, PageHeader, Pill } from "@/components/ui";
+import { Card, PageHeader, Pill } from "@/components/ui";
 import { formatMoney } from "@/components/money";
 import { MASK } from "@/core/format";
 import { getDb } from "@/server/db";
@@ -61,8 +61,7 @@ export default async function ConflictsPage() {
   const items = await conflictList(await getDb(), user.id);
   return (
     <>
-      <BackLink href="/settings">Settings</BackLink>
-      <PageHeader title="Conflicts" sub="Versions that lost to a newer change in the last 30 days" />
+      <PageHeader title="Conflicts" back={{ href: "/settings", label: "Settings" }} sub="Versions that lost to a newer change in the last 30 days" />
       {items.length === 0 ? <Empty>No conflicts. When two devices change the same thing, the version that loses shows here for 30 days.</Empty> : (
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {items.map((c) => {

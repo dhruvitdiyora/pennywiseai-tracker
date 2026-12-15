@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import manifest from "./manifest";
 
 describe("installable app", () => {
+  it("runs under the status bar and keeps clear of it with the safe-area insets", () => {
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    expect(layout).toContain('statusBarStyle: "black-translucent"');
+    expect(layout).toContain('viewportFit: "cover"');
+    const css = readFileSync("src/app/globals.css", "utf8");
+    for (const side of ["top", "right", "bottom", "left"]) expect(css).toContain(`env(safe-area-inset-${side}, 0px)`);
+    expect(readFileSync("public/offline.html", "utf8")).toContain("viewport-fit=cover");
+  });
+
   it("has a standalone manifest whose icons exist", () => {
     const m = manifest();
     expect(m).toMatchObject({ name: "Kharcha Paani", display: "standalone", start_url: "/" });
