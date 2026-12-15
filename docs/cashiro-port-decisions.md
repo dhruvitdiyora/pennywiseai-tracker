@@ -1890,6 +1890,7 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Reimbursements:** upstream's behaviour in our receipt, rows and Planning page. The overlap with split pay-back is settled when split lands.
 - **Settings:** our list stays, with a search action in its bar. Search shows our icons and covers our pages. CSV export sits with the CSV import.
 - **Conscience:** its own page, opened from Notifications. Dropped later in the merge (user's decision, 2026-12-03); see below.
+- **Store text:** the fa and es-419 descriptions lose their Pro paragraph; `docs/design.md` says "Upstream" where it described upstream's docked nav action, so `rename-app.mjs` leaves it alone.
 - **Left out:** owl reactions and widget owl, odometer amounts, theme reveal, Google Sans Flex axes, quick add sheet (stage 5).
 
 ## Upstream merge, December 2026, stages 4–6 and the final pass (to b6abb907)
@@ -1952,3 +1953,20 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Split groups** use the Loans avatars (`LoanAvatarStack`) everywhere; Home's card and the groups list draw one row (`SplitGroupContent`). Owed in the income colour, owing in the debt colour, one line per currency.
 - **Split sheets** use `TonalTextField` and the full-width tonal button (`LoanSheetButton`).
 - **Typed amounts** take the formatter's gap after a lettered symbol (`CurrencyFormatter.symbolPrefix`).
+
+
+## Upstream merge, 2026-12-15 (upstream/main 33e08054, 32 commits)
+
+Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
+
+- **Database:** no schema change; `SCHEMA_VERSION` stays 77.
+- **Home (#1789):** the "Waiting to be paid back" card is a header-less glass row like the unused-limit row (Iconax receipt, count, one total per currency); it opens Reimbursements. Edit home calls it "Reimbursements" (`home_section_reimbursements`). `REIMBURSEMENTS` is declared after `SPLIT_GROUPS`, so a saved layout in this fork's default order gains it right after Loans, and `DEFAULT` lists it there too. No other Home card shows reimbursements (the Loans card is loans only). Upstream's promo placement around it is Pro and left out.
+- **Needs a category (#1786):** Skip is upstream's text button in our picker sheet; a skipped walk from the recap keeps the recap.
+- **Rules (#1791):** the category action is picked from the visible categories only, in our rule field (read-only, tapping opens `QuickCategoryPickerSheet`), and is hidden for Clear. #1766 (built-in rule and the 3 free rules) has nothing to apply to.
+- **Accounts (#1790):** errors show in our snackbar instead of a banner at the top of the list.
+- **Backup (#1767, #1788):** the Backup Status dialog stays until dismissed (`PennyWiseAlertDialog`); folder backup keeps three files.
+- **Quick add (#1768):** a spoken transfer between your own accounts opens the full form as a transfer, from our `QuickAddActivity`; upstream's `QuickAddSheet` stays deleted.
+- **Foreground catch-up (#1807):** `MainActivity.onStart` runs both web sync's `onAppOpen` and upstream's quiet SMS catch-up.
+- **Merchant names (#1776):** `LocalMerchantDisplay` is provided by `PennyWiseNavHost`, as upstream moved it; `MainScreen` gets the same `MainViewModel`.
+- **Website:** re-adding an account that already has entries counts them once (#1805), and trashing a linked debit card's spend moves the account it was booked on (#1785), as on the phone.
+- **Left out:** Play Billing's version bump (no billing entry here), the free-rule count (#1766), Persian conscience and owl strings.
