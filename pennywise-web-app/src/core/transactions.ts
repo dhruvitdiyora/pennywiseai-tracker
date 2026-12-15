@@ -7,12 +7,14 @@
  *   `filterableCategories`. The SMS body that search also reads on the phone isn't stored here.
  * - `presentation/transactions/TransactionListTotals.kt`: `calculateCurrencyGroupedTotals`
  *   and `resolveFilteredTotals`.
+ * - `data/database/dao/TransactionDao.kt`: the rows of an account's own page ([rowsOfAccount]).
  * - `utils/CurrencyUtils.kt`: `sortCurrencies` (INR first, then A–Z).
  * The list shows every live row of the window in full; only the totals cut rows to what
  * counts ([forTotals]). Currencies are never added together except by [resolveFilteredTotals]
  * in unified mode, which converts first.
  */
 import { type TypeFilter, transactionTypes } from "./analytics";
+import { localDateTime } from "./dates";
 import { type Dec, ZERO, atLeastZero, dec, sum } from "./decimal";
 import { allForTotals, countingTransferPairsOnce, forTotals, withSplitsForTotals } from "./ledger";
 import type { Convert } from "./rates";
@@ -264,4 +266,28 @@ export async function resolveFilteredTotals(grouped: CurrencyGroupedTotals, curr
 export function filterByAccount<T extends TransactionRow>(rows: readonly T[], accountKey: string | null): T[] {
   if (accountKey == null || accountKey.trim() === "") return [...rows];
   return rows.filter((tx) => `${tx.bankName}_${tx.accountNumber}` === accountKey);
+}
+
+/** A side of a transfer, as the app matches it: bank and last digits exactly. */
+const names = (bank: string | null, account: string | null, of: AccountId) => bank === of.bankName && account === of.accountLast4;
+interface AccountId { bankName: string; accountLast4: string }
+const seconds = (at: string) => Math.floor(Date.parse(`${localDateTime(at).slice(0, 23)}Z`) / 1000);
+
+/**
+ * TRANSACTIONS_BY_ACCOUNT_SQL (TransactionDao.kt): the rows of an account's own page. Those filed
+ * under it, or under its bank with no account; and a transfer filed under another account that
+ * names this one on either side, unless it is one of a marked pair or this account already has
+ * its own row for it (same amount and currency within the hour, money the right way).
+ */
+export function rowsOfAccount<T extends TransactionRow>(rows: readonly T[], account: AccountId): T[] {
+  const own = rows.filter((o) => o.bankName === account.bankName && o.accountNumber === account.accountLast4);
+  return rows.filter((t) => {
+    if (t.bankName === account.bankName && (t.accountNumber === account.accountLast4 || t.accountNumber == null)) return true;
+    if (t.transactionType !== TRANSFER || t.transferPairId != null) return false;
+    const into = names(t.toBankName, t.toAccount, account), outOf = names(t.fromBankName, t.fromAccount, account);
+    if (!into && !outOf) return false;
+    return !own.some((o) => o.currency === t.currency && Number(o.amount) === Number(t.amount)
+      && Math.abs(seconds(o.dateTime) - seconds(t.dateTime)) <= 3600
+      && (o.transactionType === TRANSFER || (into && o.transactionType === INCOME) || (outOf && o.transactionType === EXPENSE)));
+  });
 }

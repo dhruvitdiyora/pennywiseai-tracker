@@ -12,8 +12,8 @@ import { smoothPath } from "./chart-math";
  * [axis] formats the value labels; null leaves them off (amounts hidden).
  */
 
-/** [tick] is a shorter [label] for under the chart; the tooltip and table use [label]. */
-export interface Point { label: string; value: number; text: string; tick?: string }
+/** [tick] is a shorter [label] for under the chart; the tooltip and table use [label]. An [empty] bar is a stub with no figure. */
+export interface Point { label: string; value: number; text: string; tick?: string; empty?: boolean }
 export interface Axis { currency: string }
 
 function TextTable({ caption, head, rows }: { caption: string; head: [string, string]; rows: [string, string][] }) {
@@ -78,7 +78,10 @@ function labelIndexes(count: number, room: number): number[] {
   return [...new Set(Array.from({ length: most }, (_, i) => Math.round(i * step)))];
 }
 
-function Frame({ width, left, ticks, y, axis, points, x, children, hover, onPoint, upright = false }: {
+function Frame({ width, height: H = 200, left, ticks, y, axis, points, x, children, hover, onPoint, upright = false, every = false }: {
+  height?: number;
+  /** Name every point underneath, however close. */
+  every?: boolean;
   width: number; left: number; ticks: number[]; y: (v: number) => number; axis: Axis | null; points: Point[];
   x: (i: number) => number; children: React.ReactNode; hover: number | null; onPoint: (i: number | null) => void;
   /** Dashed lines up from the dates too. */
@@ -92,6 +95,7 @@ function Frame({ width, left, ticks, y, axis, points, x, children, hover, onPoin
     for (let i = 1; i < points.length; i++) if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
     onPoint(best);
   };
+  const named = every ? points.map((_, i) => i) : labelIndexes(points.length, width - left - RIGHT);
   const tip = hover == null ? null : points[hover];
   const tipX = hover == null ? 0 : Math.min(Math.max(x(hover), 70), width - 70);
   return (
@@ -104,9 +108,9 @@ function Frame({ width, left, ticks, y, axis, points, x, children, hover, onPoin
             {fmt && <text x={left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={12} fill="var(--muted)">{fmt.format(t)}</text>}
           </g>
         ))}
-        {upright && labelIndexes(points.length, width - left - RIGHT).map((i) => <line key={`v${i}`} x1={x(i)} x2={x(i)} y1={TOP} y2={H - BOTTOM} stroke="var(--line)" strokeOpacity={0.7} strokeDasharray="5 5" />)}
+        {upright && named.map((i) => <line key={`v${i}`} x1={x(i)} x2={x(i)} y1={TOP} y2={H - BOTTOM} stroke="var(--line)" strokeOpacity={0.7} strokeDasharray="5 5" />)}
         {children}
-        {labelIndexes(points.length, width - left - RIGHT).map((i, k, all) => (
+        {named.map((i, k, all) => (
           <text key={i} x={x(i)} y={H - 6} fontSize={12} fill="var(--muted)"
             textAnchor={!upright ? "middle" : all.length > 1 && k === 0 ? "start" : k === all.length - 1 && all.length > 1 ? "end" : "middle"}>
             {points[i]!.tick ?? points[i]!.label}
@@ -175,16 +179,17 @@ export function LineChart({ title, points, color = "var(--primary)", head = ["Da
 }
 
 /** Bars, one per period, as the app's pills: grey, the newest (or the one touched) in [color], each with its figure above while there is room. */
-export function BarChart({ title, points, color = "var(--primary)", head = ["Period", "Amount"], axis = null }: {
-  title: string; points: Point[]; color?: string; head?: [string, string]; axis?: Axis | null;
+export function BarChart({ title, points, color = "var(--primary)", head = ["Period", "Amount"], axis = null, height: H = 200 }: {
+  title: string; points: Point[]; color?: string; head?: [string, string]; axis?: Axis | null; height?: number;
 }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return null;
-  const ticks = niceTicks(0, Math.max(...points.map((p) => p.value), 0));
-  const hi = ticks.at(-1)!;
-  // Few enough and each bar says its own figure, so the scale at the side goes.
+  const most = Math.max(...points.map((p) => p.value), 0);
+  const ticks = niceTicks(0, most);
+  // Few enough and each bar says its own figure, so the scale at the side goes and the tallest fills the height.
   const own = axis != null && points.length <= 7;
+  const hi = own && most > 0 ? most : ticks.at(-1)!;
   const fmt = own ? compact(axis.currency) : null;
   const left = own ? RIGHT : leftFor(axis, ticks);
   const inner = width - left - RIGHT;
@@ -198,14 +203,15 @@ export function BarChart({ title, points, color = "var(--primary)", head = ["Per
   return (
     <figure className="min-w-0">
       <div ref={ref} className="min-w-0">
-        <Frame width={width} left={left} ticks={own ? [] : ticks} y={y} axis={axis} points={points} x={x} hover={hover} onPoint={setHover}>
+        <Frame width={width} height={H} left={left} every={own} ticks={own ? [] : ticks} y={y} axis={axis} points={points} x={x} hover={hover} onPoint={setHover}>
           {hover != null && <rect x={x(hover) - step / 2} y={TOP} width={step} height={base - TOP} fill="var(--text)" opacity={0.05} />}
           {points.map((p, i) => {
-            const h = p.value > 0 ? Math.max(4, base - y(p.value)) : 0;
+            const stub = p.empty === true;
+            const h = p.value > 0 ? Math.max(4, base - y(p.value)) : stub ? 6 : 0;
             return (
               <g key={i}>
-                {h > 0 && <rect x={x(i) - bar / 2} y={base - h} width={bar} height={h} rx={Math.min(bar, h) / 2} fill={i === (hover ?? last) ? color : "var(--fill)"} />}
-                {fmt && <text x={x(i)} y={base - h - 6} textAnchor="middle" fontSize={11} fill="var(--muted)">{fmt.format(p.value)}</text>}
+                {h > 0 && <rect x={x(i) - bar / 2} y={base - h} width={bar} height={h} rx={Math.min(bar, h) / 2} fill={stub ? "var(--high)" : i === (hover ?? last) ? color : "var(--fill)"} />}
+                {fmt && !stub && <text x={x(i)} y={base - h - 6} textAnchor="middle" fontSize={11} fill="var(--muted)">{fmt.format(p.value)}</text>}
               </g>
             );
           })}

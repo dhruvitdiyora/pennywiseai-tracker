@@ -11,7 +11,7 @@
  *   ([analyticsSummary]): the headline total, the category rows (sub-categories rolled into
  *   their parent, refunds netted per category, each floored at zero), the top merchants and
  *   the average. The ViewModel's Android parts (strings, colours, charts, the tag, account
- *   and weekday groups, the forecast) are not ported. Its total is private there, so only
+ *   and weekday groups) are not ported; its history and forecast are in periods.ts. Its total is private there, so only
  *   the helpers above are checked against the app's golden figures; this composition is
  *   checked by comparing screens with the phone.
  */

@@ -11,15 +11,48 @@ import { Money, formatMoney } from "@/components/money";
 import { Empty, NoData } from "@/components/states";
 import { rowLink } from "@/components/People";
 import { Button, Card, PageHeader, Pill, SectionHead } from "@/components/ui";
-import { TYPE_LABELS, formatDay, formatMonth, formatShortDay, hrefWith } from "@/components/format";
+import { TYPE_LABELS, formatDay, formatMonth, formatMonthName, formatShortDay, hrefWith } from "@/components/format";
 import { TYPE_FILTERS } from "@/core/analytics";
 import { dayOfWeek } from "@/core/dates";
+import { type PeriodSpend, midpoint } from "@/core/periods";
 import { getDb } from "@/server/db";
 import { PERIODS, type Period, analyticsView } from "@/server/queries/analytics";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Analytics · Kharcha Paani" };
+
+type View = NonNullable<Awaited<ReturnType<typeof analyticsView>>>;
+
+/** "12% less than this point in October" (PeriodChangeChip): green when that is good news in this view, red when it isn't. */
+function ChangeChip({ change: c, type, name }: { change: NonNullable<NonNullable<View["history"]>["change"]>; type: View["type"]; name: (p: PeriodSpend) => string }) {
+  const same = c.percent.isZero();
+  const spend = type === "EXPENSE" || type === "SPENDING" || type === "CREDIT";
+  const good = same ? null : spend ? !c.isUp : type === "INCOME" ? c.isUp : null;
+  const point = `${c.toDate ? "this point in " : ""}${name(c.previous)}`;
+  return (
+    <p className={`inline-flex min-h-8 items-center gap-1.5 rounded-full py-1 pr-3.5 pl-2.5 text-sm font-semibold ${good == null ? "bg-high" : good ? "bg-[color-mix(in_srgb,var(--income)_16%,transparent)]" : "bg-[color-mix(in_srgb,var(--expense)_16%,transparent)]"}`}>
+      <Icon name={same ? "trendFlat" : c.isUp ? "trendUp" : "trendDown"} className={`size-4 ${good == null ? "text-muted" : good ? "text-income" : "text-expense"}`} />
+      <span>{same ? `Same as ${point}` : `${c.percent.toFixed()}% ${c.isUp ? "more" : "less"} than ${point}`}</span>
+    </p>
+  );
+}
+
+/** Where the cycle is heading (ForecastSection), and by how much that is over the usual. */
+function Forecast({ forecast: f, currency }: { forecast: NonNullable<View["forecast"]>; currency: string }) {
+  return (
+    <div className="mt-4 border-t border-line/60 pt-4">
+      <h3 className="text-xs font-bold tracking-widest text-muted uppercase">Forecast for {formatShortDay(f.periodEnd)}</h3>
+      <p className="text-xl leading-7 font-semibold"><Money amount={f.projected} currency={currency} /></p>
+      {f.overUsual && (
+        <div className="mt-2 rounded-2xl bg-high px-4 py-3 text-sm">
+          <p className="font-bold text-expense">About <Money amount={f.overUsual} currency={currency} /> above your usual</p>
+          {f.dailyToStayAtUsual && f.usual && <p className="mt-0.5 text-muted">Spend under <Money amount={f.dailyToStayAtUsual} currency={currency} /> a day to stay at <Money amount={f.usual} currency={currency} />.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser();
@@ -55,6 +88,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     </li>
   );
   const SHOWN = 7;
+  // The bars' heights give the amounts away, so they go while amounts are hidden, as on the phone.
+  const history = hidden ? null : v.history;
+  const fy = (p: PeriodSpend) => `FY${String((Number(p.start.slice(0, 4)) + 1) % 100).padStart(2, "0")}`;
+  const periodName = (p: PeriodSpend) => (history?.kind === "FINANCIAL_YEAR" ? fy(p) : formatMonthName(midpoint(p)));
+  const periodDays = (p: PeriodSpend) => `${periodName(p)}, ${formatShortDay(p.start)} – ${formatDay(p.end)}`;
   return (
     <>
       <PageHeader title="Analytics" sub={asOfText(v.base) ?? undefined} />
@@ -102,6 +140,18 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <span className="inline-flex min-h-10 items-center gap-2 rounded-[14px] bg-high px-3 text-sm font-semibold"><Icon name="receipt" className="text-muted" />{s.transactionCount.toLocaleString("en-IN")} {s.transactionCount === 1 ? "transaction" : "transactions"}</span>
           </div>
           <p className="mt-1 text-sm text-muted">{TYPE_LABELS[v.type]}, {windowText}</p>
+          {history && (
+            <div className="mt-4 space-y-3">
+              {history.change && <ChangeChip change={history.change} type={v.type} name={periodName} />}
+              {history.periods.some((p) => p.hasData) && (
+                <BarChart title={`${TYPE_LABELS[v.type]} in this ${history.kind === "CYCLE" ? "cycle" : "financial year"} and the five before`} axis={{ currency: cur }} height={150}
+                  points={history.periods.map((p) => ({
+                    label: periodDays(p), tick: history.kind === "FINANCIAL_YEAR" ? fy(p) : formatMonthName(midpoint(p)).slice(0, 3),
+                    value: Number(p.amount.toFixed()), text: p.hasData ? money(p.amount) : "No transactions", empty: !p.hasData,
+                  }))} />
+              )}
+            </div>
+          )}
           {s.transactionCount > 0 && (
             <div className="mt-4 flex items-end justify-between gap-4 border-t border-line/60 pt-4">
               <div className="min-w-0"><h3 className="text-xs font-bold tracking-widest text-muted uppercase">Average</h3><p className="text-sm text-muted"><Money amount={s.average} currency={cur} className="block text-lg leading-6 font-bold text-text" />per transaction</p></div>
@@ -113,6 +163,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               )}
             </div>
           )}
+          {v.forecast && <Forecast forecast={v.forecast} currency={cur} />}
           {!s.refundNettedFromTotal.isZero() && (
             <p className="mt-3 text-sm text-muted">Refunds of <Money amount={s.refundNettedFromTotal} currency={cur} /> are taken off the total, so the categories add up to more.</p>
           )}

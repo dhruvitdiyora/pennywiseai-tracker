@@ -1,12 +1,15 @@
 import "server-only";
 import type { Avatar, Tone } from "@/core/icons";
 import { type NetWorthTotal, netWorth, netWorthGroup } from "@/core/networth";
-import { isIgnored, keyFor } from "@/core/scope";
-import { filterByAccount } from "@/core/transactions";
+import { rateConverter } from "@/core/rates";
+import { EXPENSE, INCOME } from "@/core/rows";
+import { isIgnored } from "@/core/scope";
+import { rowsOfAccount } from "@/core/transactions";
 import { forTotals } from "@/core/ledger";
-import { localDateTime } from "@/core/dates";
+import { type LocalDateTime, lengthOfMonth, localDateTime, parseDate, plusDays, plusMonths, startOfDay, yearMonthOf } from "@/core/dates";
+import { type Dec, ZERO, dec } from "@/core/decimal";
 import type { Db } from "../db";
-import { type Base, type BalanceDbRow, type SearchParams, accountLabel, everyAccount, loadBase, param, snapshot } from "./common";
+import { type Base, type BalanceDbRow, type LiveTx, type SearchParams, accountLabel, everyAccount, loadBase, param, snapshot } from "./common";
 import { PAGE_SIZE } from "./transactions";
 
 /** An account as a list shows it. Its balance is in [currency], the account's resolved one. */
@@ -123,10 +126,48 @@ export async function accountsView(db: Db, userId: string): Promise<AccountsView
   };
 }
 
+/** An account page's periods (AccountDetailViewModel's DateRange), counted back from now to the minute. */
+export const ACCOUNT_RANGES = { "7d": "Last 7 days", "30d": "Last 30 days", "3m": "Last 3 months", "6m": "Last 6 months", "1y": "Last year", all: "All time" } as const;
+export type AccountRange = keyof typeof ACCOUNT_RANGES;
+
+/** LocalDateTime.minusDays / minusMonths: a month back keeps the day, or takes that month's last. */
+function back(now: LocalDateTime, { days = 0, months = 0 }: { days?: number; months?: number }): LocalDateTime {
+  const day = plusDays(now.slice(0, 10), -days);
+  const ym = plusMonths(yearMonthOf(day), -months);
+  const [y, m] = ym.split("-").map(Number) as [number, number];
+  return `${ym}-${String(Math.min(parseDate(day).day, lengthOfMonth(y, m))).padStart(2, "0")}${now.slice(10)}`;
+}
+
+/** Where a range starts, and its chart, which reaches a little further back for context. Null is the beginning. */
+export function rangeStarts(range: AccountRange, now: LocalDateTime): { from: LocalDateTime | null; chartFrom: LocalDateTime | null } {
+  switch (range) {
+    case "7d": return { from: back(now, { days: 7 }), chartFrom: back(now, { days: 14 }) };
+    case "30d": return { from: back(now, { days: 30 }), chartFrom: back(now, { months: 2 }) };
+    case "3m": return { from: back(now, { months: 3 }), chartFrom: back(now, { months: 4 }) };
+    case "6m": return { from: back(now, { months: 6 }), chartFrom: back(now, { months: 8 }) };
+    case "1y": return { from: back(now, { months: 12 }), chartFrom: back(now, { months: 15 }) };
+    case "all": return { from: null, chartFrom: null };
+  }
+}
+
+/** What came into and went out of the account in the range, in one currency. */
+export interface AccountTotals {
+  currency: string;
+  income: Dec;
+  expenses: Dec;
+  net: Dec;
+  /** Some of it was converted from another currency, so the figures are estimates. */
+  estimated: boolean;
+  /** Currencies with no rate into [currency]: left out, never counted at face value. */
+  leftOut: string[];
+}
+
 export interface AccountDetailView {
   base: Base;
+  range: AccountRange;
+  totals: AccountTotals;
   account: AccountItem & { group: string | null; note: string | null; archived: boolean; ignored: boolean };
-  /** Every balance snapshot, oldest first. */
+  /** Each day's closing balance in the range's chart, oldest first. */
   history: { at: string; balance: string }[];
   rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone }[];
   count: number;
@@ -134,6 +175,24 @@ export interface AccountDetailView {
   pages: number;
   /** In net worth: counted, its profile in scope. */
   countsInNetWorth: boolean;
+}
+
+/**
+ * AccountDetailViewModel's totals: what came in and what went out, in [currency]. Card spend,
+ * transfers and investments are neither, as on the phone.
+ */
+function accountTotals(rows: readonly LiveTx[], currency: string, convert: ReturnType<typeof rateConverter>): AccountTotals {
+  let income = ZERO, expenses = ZERO, estimated = false;
+  const leftOut = new Set<string>();
+  for (const t of rows) {
+    if (t.transactionType !== INCOME && t.transactionType !== EXPENSE) continue;
+    const amount = convert(dec(t.amount), t.currency, currency);
+    if (amount == null) { leftOut.add(t.currency); continue; }
+    if (t.currency.toUpperCase() !== currency.toUpperCase()) estimated = true;
+    if (t.transactionType === INCOME) income = income.plus(amount);
+    else expenses = expenses.plus(amount);
+  }
+  return { currency, income, expenses, net: income.minus(expenses), estimated, leftOut: [...leftOut].sort() };
 }
 
 /** One account by its key ("bankName_accountLast4"), its balance history and its transactions. */
@@ -145,18 +204,25 @@ export async function accountDetail(db: Db, userId: string, key: string, sp: Sea
   if (!found) return null;
   const a = found.row;
   const profiles = new Map(snap.profiles.map((p) => [p.sourceId, p.name]));
-  const history = snap.balances
+  const asked = param(sp, "range") ?? "";
+  const range: AccountRange = Object.hasOwn(ACCOUNT_RANGES, asked) ? (asked as AccountRange) : "30d";
+  const now = localDateTime(base.backupCreated ?? startOfDay(base.today));
+  const { from, chartFrom } = rangeStarts(range, now);
+  const closing = new Map(snap.balances
     .filter((b) => b.bankName === a.bankName && b.accountLast4 === a.accountLast4)
     .map((b) => ({ at: localDateTime(b.timestamp), id: b.sourceId, balance: b.balance }))
     .sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id - y.id))
-    .map(({ at, balance }) => ({ at, balance }));
-  const list = filterByAccount(snap.transactions, keyFor(a.bankName, a.accountLast4));
+    .map(({ at, balance }) => [at.slice(0, 10), { at, balance }]));
+  const history = [...closing.values()].filter((h) => chartFrom == null || h.at >= chartFrom);
+  // The app stops at its own now. A row added here since the phone last synced (its id is still negative) is later than that, and counts.
+  const list = rowsOfAccount(snap.transactions, a).filter((t) => from == null || (t.at > from && (t.at < now || t.sourceId < 0)));
+  const totals = accountTotals(list, base.settings.unified ? base.settings.displayCurrency : a.currency, rateConverter(snap.rates));
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-  const asked = Number(param(sp, "page") ?? "1");
-  const page = Math.min(Number.isSafeInteger(asked) && asked > 0 ? asked : 1, pages);
+  const askedPage = Number(param(sp, "page") ?? "1");
+  const page = Math.min(Number.isSafeInteger(askedPage) && askedPage > 0 ? askedPage : 1, pages);
   const nw = netWorth({ balances: snap.balances, ignored: base.settings.ignored, profileId: null, countLentBorrowed: false, loans: [] });
   return {
-    base,
+    base, range, totals,
     account: {
       ...item(a, found.key, accountLabel(a), profiles, snap.profiles.length > 1),
       group: groupName(a), note: a.accountNote, archived: a.isArchived,

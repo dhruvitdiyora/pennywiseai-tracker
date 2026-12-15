@@ -1,18 +1,21 @@
 import "server-only";
 import {
-  type AnalyticsSummary, type TrendBucket, type TrendPoint, type TypeFilter, TYPE_FILTERS, analyticsSummary, defaultTypeFilter, spendingTrend,
+  type AnalyticsSummary, type TrendBucket, type TrendPoint, type TypeFilter, TYPE_FILTERS, analyticsSummary, defaultTypeFilter, expandWithChildren, netsRefunds, parentNameOf, spendingTrend,
 } from "@/core/analytics";
 import { currentCycle, previousCycle } from "@/core/cycle";
-import { type LocalDate, atDay, daysBetween, plusMonths, yearMonthOf } from "@/core/dates";
-import { type Dec, dec } from "@/core/decimal";
+import { type LocalDate, atDay, daysBetween, plusDays, plusMonths, yearMonthOf } from "@/core/dates";
+import { type Dec, ZERO, dec } from "@/core/decimal";
 import type { Avatar } from "@/core/icons";
+import { type PeriodHistory, type PeriodKind, type SpendForecast, periodChange, periodNetSpend, previousPeriods, spendForecast } from "@/core/periods";
 import { rateConverter } from "@/core/rates";
+import type { TransactionRow } from "@/core/rows";
 import { analyticsScope, withSplits } from "@/core/scope";
 import { sortCurrencies } from "@/core/transactions";
 import type { Db } from "../db";
-import { type Base, type SearchParams, dateParam, inWindow, loadBase, param, profileParam, snapshot } from "./common";
+import { type Base, type LiveTx, type SearchParams, dateParam, inWindow, loadBase, param, profileParam, snapshot } from "./common";
+import { financialYearStart } from "./transactions";
 
-export const PERIODS = { cycle: "This cycle", last: "Last cycle", "3m": "3 months", "6m": "6 months", "12m": "12 months", custom: "Custom" } as const;
+export const PERIODS = { cycle: "This cycle", last: "Last cycle", fy: "This FY", "3m": "3 months", "6m": "6 months", "12m": "12 months", custom: "Custom" } as const;
 export type Period = keyof typeof PERIODS;
 
 /** The days a period covers, both included. Months count back from the start of this month. */
@@ -21,6 +24,7 @@ export function periodWindow(period: Period, today: LocalDate, startDay: number,
   switch (period) {
     case "cycle": return [cycle[0], cycle[1]];
     case "last": return [...previousCycle(cycle, startDay)];
+    case "fy": return [financialYearStart(today), today];
     case "3m": case "6m": case "12m": {
       const months = Number(period.slice(0, -1));
       return [atDay(plusMonths(yearMonthOf(today), -(months - 1)), 1), today];
@@ -51,6 +55,10 @@ export interface AnalyticsView {
   days: TrendPoint[];
   /** Unified mode: currencies in the window with no rate into [currency], left out. */
   leftOut: string[];
+  /** The period against the five before it, for a cycle or the financial year; the others have none before them. */
+  history: PeriodHistory | null;
+  /** Where this cycle is heading, in a spend view. */
+  forecast: SpendForecast | null;
 }
 
 /**
@@ -73,16 +81,16 @@ export async function analyticsView(db: Db, userId: string, sp: SearchParams = {
   const convert = rateConverter(snap.rates);
 
   // Ties newest id first, as the app's date_time index returns them (core/scope.ts, between).
-  const inRange = inWindow(snap.transactions, window[0], window[1])
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.sourceId - a.sourceId));
+  const newestFirst = (rows: LiveTx[]) => rows.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : b.sourceId - a.sourceId));
+  const inRange = newestFirst(inWindow(snap.transactions, window[0], window[1]));
   const currencies = sortCurrencies(inRange.map((t) => t.currency));
   const asked = param(sp, "cur")?.toUpperCase();
   const currency = unified
     ? asked && /^[A-Z]{3}$/.test(asked) ? asked : st.displayCurrency
     : asked && currencies.includes(asked) ? asked : currencies.includes(st.baseCurrency) ? st.baseCurrency : currencies[0] ?? st.baseCurrency;
 
-  const loaded = withSplits(unified ? inRange : inRange.filter((t) => t.currency === currency), snap.splits);
-  const scoped = analyticsScope(loaded, profile, snap.latest, st.ignored);
+  const inScope = (rows: LiveTx[]) => analyticsScope(withSplits(unified ? rows : rows.filter((t) => t.currency === currency), snap.splits), profile, snap.latest, st.ignored);
+  const scoped = inScope(inRange);
   const category = param(sp, "category")?.trim() || null;
   const amountOf = (tx: { currency: string }, amount: Dec) => convert(amount, tx.currency, currency);
   const summary = await analyticsSummary({ scoped, filter: type, categoryFilter: category, categories: snap.categories, amountOf, unified });
@@ -94,10 +102,38 @@ export async function analyticsView(db: Db, userId: string, sp: SearchParams = {
   const trend = await spendingTrend({ ...trendArgs, bucket, amountOf: rowAmount });
   const days = bucket === "DAY" ? trend : await spendingTrend({ ...trendArgs, bucket: "DAY", amountOf: rowAmount });
 
+  // This view's total over the periods before, and over this one up to today: AnalyticsViewModel's periodHistory.
+  const kind: PeriodKind | null = period === "cycle" || period === "last" ? "CYCLE" : period === "fy" ? "FINANCIAL_YEAR" : null;
+  const categorySet = category == null ? null : expandWithChildren(snap.categories, [category]);
+  const parentOf = categorySet == null ? parentNameOf(snap.categories) : new Map<string, string>();
+  const spendOf = async (rows: ReturnType<typeof inScope>) =>
+    (rows.length === 0 ? null : periodNetSpend(rows, type, categorySet, parentOf, (tx: TransactionRow) => rowAmount(tx)));
+  const spendIn = ([from, to]: readonly [LocalDate, LocalDate]) => spendOf(inScope(newestFirst(inWindow(snap.transactions, from, to))));
+  let history: PeriodHistory | null = null;
+  let forecast: SpendForecast | null = null;
+  if (kind) {
+    const before = previousPeriods(kind, window, st.cycleStartDay);
+    const spends = await Promise.all(before.map(spendIn));
+    const running = window[0] <= base.today && base.today <= window[1];
+    // Rows dated after today are in the cycle's total, but not in its pace.
+    const soFar = running ? (await spendOf(scoped.filter((r) => r.transaction.at.slice(0, 10) <= base.today)))?.total ?? ZERO : summary.total;
+    const bars = before.map(([start, end], i) => ({ start, end, amount: spends[i]?.total ?? ZERO, hasData: spends[i]?.hasVisibleRows === true }));
+    const [last] = before;
+    // A running period is compared with the same days of the one before, not with all of it.
+    const sameDay = plusDays(last![0], daysBetween(window[0], base.today));
+    const compared = running ? (await spendIn([last![0], sameDay < last![1] ? sameDay : last![1]]))?.total ?? ZERO : spends[0]?.total ?? ZERO;
+    history = {
+      kind,
+      periods: [...bars.reverse(), { start: window[0], end: window[1], amount: summary.total, hasData: summary.transactionCount > 0 }],
+      change: spends[0] ? periodChange(soFar, compared, bars.at(-1)!, running) : null,
+    };
+    if (period === "cycle" && netsRefunds(type)) forecast = spendForecast(soFar, window, base.today, spends.map((s) => s?.total ?? null));
+  }
+
   const leftOut = unified ? currencies.filter((c) => c.toUpperCase() !== currency && convert(dec("1"), c, currency) == null) : [];
 
   return {
-    base, period, window, type, currency, currencies, unified, profile, category, summary, bucket, trend, days, leftOut,
+    base, period, window, type, currency, currencies, unified, profile, category, summary, bucket, trend, days, leftOut, history, forecast,
     profiles: snap.profiles.map((p) => ({ id: p.sourceId, name: p.name })),
     categoryAvatars: Object.fromEntries(summary.categories.map((c) => [c.name, snap.styles.category(c.name)])),
     merchantAvatars: Object.fromEntries(summary.merchants.map((m) => [m.name, snap.styles.transaction(m.name, null)])),

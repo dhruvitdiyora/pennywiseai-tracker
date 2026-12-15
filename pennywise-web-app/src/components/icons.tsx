@@ -9,6 +9,9 @@ const LINES = {
   chevronRight: "M10 7l5 5-5 5",
   arrowUp: "M12 19V6M6.5 11.5 12 6l5.5 5.5",
   arrowDown: "M12 5v13M6.5 12.5 12 18l5.5-5.5",
+  trendUp: "M4 16.5l5.5-5.5 3.5 3.5L20 7.5M14.5 7.5H20V13",
+  trendDown: "M4 7.5 9.5 13 13 9.5l7 7M14.5 16.5H20V11",
+  trendFlat: "M4 12h15.5M15 7.5l4.5 4.5-4.5 4.5",
   external: "M10 5H7a2.5 2.5 0 0 0-2.5 2.5v9.5A2.5 2.5 0 0 0 7 19.5h9.5a2.5 2.5 0 0 0 2.5-2.5v-3M14 4.5h5.5V10M19 5l-8 8",
 } as const;
 const SOLID = {

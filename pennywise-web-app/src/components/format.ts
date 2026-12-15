@@ -4,6 +4,8 @@ const at = (local: string) => new Date(`${local.replace(" ", "T").slice(0, 19)}Z
 export const formatDay = (local: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(at(local.length === 10 ? `${local}T00:00:00` : local));
 export const formatDayTime = (local: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(at(local));
 export const formatMonth = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(at(`${date.slice(0, 10)}T00:00:00`));
+/** "November". */
+export const formatMonthName = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" }).format(at(`${date.slice(0, 10)}T00:00:00`));
 export const formatShortDay = (date: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(at(`${date.slice(0, 10)}T00:00:00`));
 
 /** A moment (an ISO time with its zone) in [timeZone], or the viewer's own without one; "UTC" is said, as it's nobody's clock. */

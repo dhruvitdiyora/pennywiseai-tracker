@@ -16,8 +16,10 @@ Settings, the rail) is a cookie that masks them as `••••`.
   decimal amounts, a currency column, and `'` before any cell a spreadsheet would run as a formula.
 - **Accounts** (`/accounts`, `/accounts/[key]`): by type (bank, cards, cash and wallets,
   investments, property, loans), then the user's groups; "Not counted", "Not tracked" (ignored)
-  and "Archived" apart; hidden accounts marked. An account page has its balance history and its
-  transactions. Card bills come later.
+  and "Archived" apart; hidden accounts marked. An account page has the app's periods (7 or 30
+  days, 3 or 6 months, a year, all time), which set its balance chart, its transactions and its totals: income, expenses
+  and net in the account's currency (the display currency in unified mode, marked "est." when converted). As on the
+  phone, every income and expense filed under the account counts there, loans and excluded rows too. Card bills come later.
 
 - **Home** (`/`): net worth with its trend (6 months, 1 year, all), this cycle's income, spent
   (forgiven loans included) and net, the change from last cycle at the same point, counted
@@ -25,10 +27,13 @@ Settings, the rail) is a cookie that masks them as `••••`.
   (Analytics' own days). `?profile=`, `?cur=` and `?unified=1` switch profile,
   currency and unified mode (every currency converted with the backup's stored rates; what has
   no rate is listed, never counted at face value). Defaults come from the backup's settings.
-- **Analytics** (`/analytics`): this cycle, last cycle, 3, 6 or 12 months (from the start of the
+- **Analytics** (`/analytics`): this cycle, last cycle, this financial year, 3, 6 or 12 months (from the start of the
   month) or a custom range; the type views; profile, currency and unified mode; a spending trend
   (by day up to two months, else by month), categories as a donut and a list (click one to
-  filter), top merchants and a day heatmap. Every chart is plain SVG with a caption and a
+  filter), top merchants and a day heatmap. A cycle or a financial year is set against the
+  five before it (`periods.ts`): a bar each, and the change from the one before, at the same day while the period is
+  still running; both go while amounts are hidden. From a cycle's seventh day the spend views forecast its total and say
+  when that is above the usual, the average of the last three. Every chart is plain SVG with a caption and a
   screen-reader table of the same figures.
 
 Every screen has empty, loading and error states, and says what its data is "as of" when it came from

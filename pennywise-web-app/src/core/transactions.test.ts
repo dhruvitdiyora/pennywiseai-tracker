@@ -3,7 +3,7 @@ import { rateConverter } from "./rates";
 import type { SplitRow, TransactionRow } from "./rows";
 import {
   CategorySplitShares, currencyGroupedTotals, filterableCategories, filterByCategories, filterBySearch, filterByTag, filterByType,
-  resolveFilteredTotals, sortCurrencies,
+  resolveFilteredTotals, rowsOfAccount, sortCurrencies,
 } from "./transactions";
 
 let next = 1;
@@ -104,5 +104,30 @@ describe("transaction list totals", () => {
     const usd = await resolveFilteredTotals(g, "USD", false, convert);
     expect(usd.expenses.toFixed()).toBe("9.99");
     expect((await resolveFilteredTotals(g, "JPY", false, convert)).transactionCount).toBe(0);
+  });
+});
+
+describe("an account's own rows", () => {
+  const account = { bankName: "Demo Bank", accountLast4: "1111" };
+  const of = (...rows: ReturnType<typeof tx>[]) => rowsOfAccount(rows, account).map((r) => r.sourceId);
+  const own = { bankName: "Demo Bank", accountNumber: "1111" };
+
+  it("are those filed under it, or under its bank with no account", () => {
+    const a = tx(own), b = tx({ bankName: "Demo Bank" }), c = tx({ bankName: "Demo Bank", accountNumber: "2222" }), d = tx({});
+    expect(of(a, b, c, d)).toEqual([a.sourceId, b.sourceId]);
+  });
+
+  it("and a transfer that names it, unless it has its own row for it or the pair is marked", () => {
+    const into = { transactionType: "TRANSFER", bankName: "Other Bank", accountNumber: "9999", toBankName: "Demo Bank", toAccount: "1111" };
+    const alone = tx(into);
+    expect(of(alone)).toEqual([alone.sourceId]);
+    expect(of(tx({ ...into, transferPairId: "p" }))).toEqual([]);
+    expect(of(tx({ ...into, toBankName: null }))).toEqual([]);
+    const credit = tx({ ...own, transactionType: "INCOME", amount: "100.00", dateTime: "2026-11-01T11:00:00" });
+    expect(of(tx(into), credit)).toEqual([credit.sourceId]);
+    // Later than an hour, or money the other way: another payment.
+    const late = { ...credit, dateTime: "2026-11-01T11:00:01" }, spent = { ...credit, transactionType: "EXPENSE" };
+    expect(of(alone, late)).toEqual([alone.sourceId, late.sourceId]);
+    expect(of(alone, spent)).toEqual([alone.sourceId, spent.sourceId]);
   });
 });

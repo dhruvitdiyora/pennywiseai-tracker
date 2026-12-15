@@ -1,17 +1,18 @@
 import { notFound } from "next/navigation";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
+import { Chips } from "@/components/Chips";
 import { LineChart } from "@/components/plot";
 import { Icon } from "@/components/icons";
 import { Money, formatMoney } from "@/components/money";
 import { NoData, Empty } from "@/components/states";
 import { Pager, TxList } from "@/components/TxList";
-import { Card, MoreLink, PageHeader, Pill, SectionHead } from "@/components/ui";
+import { Card, MoreLink, PageHeader, Pill, SectionHead, Tile } from "@/components/ui";
 import { formatDay, formatDayTime, formatShortDay, hrefWith } from "@/components/format";
 import { dec } from "@/core/decimal";
 import { accountAvatar } from "@/core/icons";
 import { getDb } from "@/server/db";
-import { accountDetail, typeLabel } from "@/server/queries/accounts";
+import { ACCOUNT_RANGES, type AccountRange, accountDetail, typeLabel } from "@/server/queries/accounts";
 import { accountLabel, loadBase } from "@/server/queries/common";
 import { amountsHidden } from "@/server/privacy";
 import { requireUser } from "@/server/session";
@@ -38,6 +39,9 @@ export default async function AccountPage({ params, searchParams }: {
   const sub = [typeLabel(a.type), a.group, a.profile].filter(Boolean).join(" · ");
   const used = a.isCard && a.creditLimit && dec(a.creditLimit).gt(0) ? Math.min(100, Math.max(0, Number(dec(a.balance).div(dec(a.creditLimit)).times(100).toFixed(1)))) : null;
   const asOf = asOfText(d.base);
+  const t = d.totals;
+  const loss = t.net.isNegative();
+  const est = t.estimated && !hidden && <span className="text-xs font-medium text-muted">est. </span>;
   return (
     <>
       <PageHeader title={a.label} back={BACK} />
@@ -68,9 +72,20 @@ export default async function AccountPage({ params, searchParams }: {
             {a.note && <p className="mt-4 rounded-2xl bg-high px-4 py-3 text-sm whitespace-pre-line">{a.note}</p>}
           </Card>
 
+          <Chips label="Period" items={(Object.keys(ACCOUNT_RANGES) as AccountRange[]).map((r) => ({ href: hrefWith(path, sp, { range: r === "30d" ? null : r }), text: ACCOUNT_RANGES[r], current: d.range === r }))} />
+
+          <section aria-label={`Totals, ${ACCOUNT_RANGES[d.range]}`}>
+            <dl className="totals trio">
+              <Tile icon="income" label={a.isCard ? "Money in" : "Income"} tone="text-income">{est}<Money amount={t.income} currency={t.currency} tone="INCOME" fit={10} /></Tile>
+              <Tile icon="expense" label="Expenses" tone="text-expense">{est}<Money amount={t.expenses} currency={t.currency} tone="EXPENSE" fit={10} /></Tile>
+              <Tile icon="net" label="Net" tone={t.net.isZero() ? "text-muted" : loss ? "text-expense" : "text-income"}>{est}<Money amount={t.net} currency={t.currency} tone={t.net.isZero() ? undefined : loss ? "EXPENSE" : "INCOME"} sign={t.net.gt(0) ? "+" : ""} fit={10} /></Tile>
+            </dl>
+            {t.leftOut.length > 0 && <p className="mt-2 px-3 text-sm text-muted">Left out for lack of a rate to {t.currency}: {t.leftOut.join(", ")}.</p>}
+          </section>
+
           <Card>
             <div className="mb-4 flex items-center gap-3"><Icon name="bars" className="size-6 text-muted" /><h2 className="font-semibold">Balance trend</h2></div>
-            {d.history.length < 2 ? <p className="text-sm text-muted">Only one balance recorded so far.</p> : (
+            {d.history.length < 2 ? <p className="text-sm text-muted">{d.history.length === 0 ? "No balance recorded in this period." : "Only one balance recorded in this period."}</p> : (
               <LineChart title={`${a.label}: balance over time`} head={["Date", "Balance"]} axis={hidden ? null : { currency: a.currency }}
                 points={d.history.map((h) => ({ label: formatDay(h.at), tick: formatShortDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
             )}
@@ -81,7 +96,7 @@ export default async function AccountPage({ params, searchParams }: {
           <SectionHead title={`Transactions (${d.count.toLocaleString("en-IN")})`}>
             {d.count > 0 && <MoreLink href={`/transactions?account=${encodeURIComponent(a.key)}&period=all&profile=all`}>Filter and total</MoreLink>}
           </SectionHead>
-          {d.rows.length === 0 ? <Empty>No transactions on this account.</Empty> : (
+          {d.rows.length === 0 ? <Empty>No transactions on this account {d.range === "all" ? "yet" : `in the ${ACCOUNT_RANGES[d.range].toLowerCase()}`}.</Empty> : (
             <>
               <TxList rows={d.rows} label={`Transactions on ${a.label}`} />
               <Pager page={d.page} pages={d.pages} href={(p) => hrefWith(path, sp, { page: String(p) })} />

@@ -23,6 +23,9 @@ export const PAGE_SIZE = 50;
 export const TX_PERIODS = { cycle: "This cycle", last: "Last cycle", fy: "This FY", all: "All time", custom: "Custom" } as const;
 export type TxPeriod = keyof typeof TX_PERIODS;
 
+/** The Indian financial year [today] is in starts on 1 April. */
+export const financialYearStart = (today: LocalDate): LocalDate => `${Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) >= 4 ? 0 : 1)}-04-01`;
+
 /**
  * getCycleAwareDateRange: this and last cycle; the Indian financial year (1 April to
  * today); all time; custom is the dates given, either end open.
@@ -32,10 +35,7 @@ export function txPeriodWindow(period: TxPeriod, today: LocalDate, startDay: num
   switch (period) {
     case "cycle": return [cycle[0], cycle[1]];
     case "last": return [...previousCycle(cycle, startDay)];
-    case "fy": {
-      const year = Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) >= 4 ? 0 : 1);
-      return [`${year}-04-01`, today];
-    }
+    case "fy": return [financialYearStart(today), today];
     case "all": return [null, null];
     case "custom": return [from, to];
   }
