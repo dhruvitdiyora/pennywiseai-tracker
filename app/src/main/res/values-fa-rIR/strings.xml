@@ -36,7 +36,7 @@
     <string name="widget_challenge_ended">پایان یافت با %1$s</string>
     <!-- Quick-add entry points: QS tile + launcher long-press shortcut -->
     <string name="tile_add_transaction">افزودن تراکنش</string>
-    <string name="ai_session_tile">PennyWise AI</string>
+    <string name="ai_session_tile">Kharcha Paani AI</string>
     <string name="shortcut_add_transaction_short">افزودن</string>
     <string name="shortcut_add_transaction_long">افزودن تراکنش</string>
     <!-- Developer's public donation address, shown in the "Support development"
@@ -80,7 +80,7 @@
     <string name="mascot_playground_grid_title">همه شکل‌ها و حالت‌ها</string>
     <string name="mascot_playground_grid_body">برای نمایش در بالا، روی یکی ضربه بزنید.</string>
     <string name="update_ready_title">به‌روزرسانی آماده است</string>
-    <string name="update_ready_body">نسخه جدیدی از PennyWise دانلود شده است. برای نصب آن را مجدداً راه‌اندازی کنید.</string>
+    <string name="update_ready_body">نسخه جدیدی از Kharcha Paani دانلود شده است. برای نصب آن را مجدداً راه‌اندازی کنید.</string>
     <string name="update_restart">راه‌اندازی مجدد</string>
     <string name="update_later">بعداً</string>
     <!-- rd:home -->
@@ -184,11 +184,11 @@
     </plurals>
     <!-- rd:settings -->
     <string name="settings_notifications_permission_title">اجازه اعلان‌ها</string>
-    <string name="settings_notifications_permission_subtitle">خلاصه‌ها و هشدارهای PennyWise. پیام‌های بانکی که برنامه می‌خواند جدا هستند.</string>
+    <string name="settings_notifications_permission_subtitle">خلاصه‌ها و هشدارهای Kharcha Paani. پیام‌های بانکی که برنامه می‌خواند جدا هستند.</string>
     <string name="appearance_accessibility_section">دسترسی‌پذیری</string>
     <!-- rd:lead -->
-    <string name="settings_help_community_subtitle">گفتگو با سایر کاربران PennyWise</string>
-    <string name="settings_help_rate_subtitle">امتیاز دادن به PennyWise در Google Play</string>
+    <string name="settings_help_community_subtitle">گفتگو با سایر کاربران Kharcha Paani</string>
+    <string name="settings_help_rate_subtitle">امتیاز دادن به Kharcha Paani در Google Play</string>
     <!-- Settings → Security, shown while App Lock is on -->
     <string name="settings_hide_widget_amounts_title">پنهان کردن مبالغ در ویجت‌ها</string>
     <string name="settings_hide_widget_amounts_subtitle">ویجت‌های صفحه اصلی تا زمانی که قفل برنامه روشن است •••• را نشان می‌دهند</string>
