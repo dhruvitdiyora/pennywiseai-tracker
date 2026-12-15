@@ -610,7 +610,8 @@ All parameters are optional. `limit` is 1–100 (default 50). `before` is the `n
   the phone wrote.
 - `info.plain: true`: a plain line for a table with no words of its own (`tbl` says which, `info.rows` how many):
   `preferences` reads "Settings changed". The full table-by-table list is in the plan, "What makes an entry".
-- `info.byRepayment`: a loan settle that a repayment in the same batch made.
+- `info.byRepayment`: a loan settle that a repayment in the same batch made. `info.onLoan`: a transaction on a loan
+  (its add or restore is view only).
 - `fromSms`: a transaction added with SMS fields.
 - `undo`: `available` (offer Undo), `undone` (offer Redo; `undoneBy` is the undo's entry), or `none` (with
   `reason`, text for a person). An undo's own entry has `undoOf` and `undo: "none"`: Redo lives on the entry it undid. `reason` is one short

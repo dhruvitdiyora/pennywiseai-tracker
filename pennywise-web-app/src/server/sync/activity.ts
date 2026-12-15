@@ -164,7 +164,8 @@ export const REASONS = {
   txFields: "Amount, type, account or date changes can't be undone here.",
   gone: "Deleted for good: nothing to put back.",
   category: "Only a name, colour or kind can be undone here.",
-  paidOff: "A repayment paid it off: remove the repayment on your phone.",
+  paidOff: "Paid off by a repayment: remove it on your phone.",
+  onLoan: "It is on a loan: remove it on your phone.",
   repayment: "Remove the repayment on your phone instead.",
   reopen: "Reopening can't be undone here: settle up again.",
   links: "Change the split, tags or links on your phone.",
@@ -185,6 +186,7 @@ export function undoable(e: { kind: string; action: string; tbl: string; info: R
   const fields = Object.keys(fieldMap);
   if (e.info.links) return { ok: false, reason: REASONS.links };
   if (e.tbl === "transactions") {
+    if ((e.action === "added" || e.action === "restored") && e.info.onLoan === true) return { ok: false, reason: REASONS.onLoan };
     if (e.action === "added" || e.action === "restored" || e.action === "trashed") return { ok: true };
     if (e.action === "changed") return fields.every((f) => UNDO_TX_FIELDS.has(f)) ? { ok: true } : { ok: false, reason: REASONS.txFields };
     return { ok: false, reason: REASONS.gone };

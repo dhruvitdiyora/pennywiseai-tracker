@@ -116,7 +116,9 @@ function loanTitle(hidden: boolean, info: Row): { title: string; note: string | 
   const left = fields.remainingAmount;
   if (status[1] === "SETTLED" && status[0] !== "SETTLED") {
     const owed = left ? money(hidden, left[0], info.currency) : null;
-    return { title: info.byRepayment === true ? "Paid off" : "Settled up", note: owed && !isZero(left![0]) ? `${owed} was still owed` : null };
+    // Paid off: the repayment cleared it, nothing was forgiven, so no "still owed".
+    if (info.byRepayment === true) return { title: "Paid off", note: null };
+    return { title: "Settled up", note: owed && !isZero(left![0]) ? `${owed} was still owed` : null };
   }
   if (status[0] === "SETTLED" && status[1] !== "SETTLED") {
     const owed = left ? money(hidden, left[1], info.currency) : null;

@@ -137,9 +137,12 @@ describe("a settle a repayment made, and a repayment's own change, are view only
     expect(await loanNow(1)).toMatchObject({ status: "SETTLED" });
   };
 
-  it("repayment in the same batch", async () => {
+  it("repayment in the same batch; the repayment itself is view only too", async () => {
     await push([paidOff(0), repayment(3, 1, "600", "INCOME", T0)], 0);
     await noUndo((await loanEntries(1))[0]);
+    const added = (await list()).find((e) => e.tbl === "transactions" && e.action === "added")!;
+    expect(added).toMatchObject({ undo: "none", info: { onLoan: true } });
+    expect(added.reason).toMatch(/on a loan/);
   });
 
   it("repayment in an earlier batch", async () => {

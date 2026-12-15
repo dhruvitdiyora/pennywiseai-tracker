@@ -145,6 +145,7 @@ back. It returns only the fields that entry changed.
 | Category changed (name, colour, kind) | Edits it back; a name goes back with every row that named it | Yes |
 | Loan settled (Settle up, ACTIVE → SETTLED) | Opens it as the phone's `LoanRepository.reopenLoan` does (see "Loans" below) | Yes |
 | Loan paid off by a repayment, or a repayment's new "amount left" | — | View only: remove the repayment on the phone |
+| Transaction added or restored while on a loan (a repayment, or the money lent) | — | View only (`info.onLoan`): trashing it would leave the loan wrong |
 | Loan opened again, or any other loan change | — | View only (Redo of an undone settle settles it again) |
 | Anything else (added categories, people, budgets, rules, deleted rows of tables without a kept tombstone…) | — | View only |
 | Import / sync summary | — | Never |

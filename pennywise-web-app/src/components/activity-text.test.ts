@@ -37,7 +37,7 @@ describe("activity text", () => {
     const settle = { status: ["ACTIVE", "SETTLED"], remainingAmount: ["25", "0"], settledAt: [null, "2026-11-30T09:00:00"] };
     expect(entryText(false, { ...loan, info: { currency: "USD", fields: settle } })).toMatchObject({ title: "Settled up", note: "$25 was still owed", subject: "Loan · Person A" });
     expect(entryText(true, { ...loan, info: { currency: "USD", fields: settle } }).note).toBe(`${MASK} was still owed`);
-    expect(entryText(false, { ...loan, info: { currency: "INR", fields: settle, byRepayment: true } }).title).toBe("Paid off");
+    expect(entryText(false, { ...loan, info: { currency: "INR", fields: settle, byRepayment: true } })).toMatchObject({ title: "Paid off", note: null });
     expect(entryText(false, { ...loan, info: { currency: "INR", fields: { status: ["SETTLED", "ACTIVE"], remainingAmount: ["0", "500"] } } })).toMatchObject({ title: "Opened again", note: "₹500 owed" });
     // An amount whose currency the entry doesn't know is never shown as rupees.
     expect(entryText(false, { ...loan, info: { fields: { remainingAmount: ["600", "500"] } } }).title).toBe("Amount left: a different amount → a different amount");

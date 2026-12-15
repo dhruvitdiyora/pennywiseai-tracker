@@ -194,7 +194,8 @@ describe("a transaction's links: one entry on it", () => {
 
 describe("the rest", () => {
   it("settings: a plain 'Settings changed' line", async () => {
-    await push([up("preferences", { currency: "INR", weekStart: "MONDAY" }, 0, sid("preferences", "settings"))]);
+    // A setting the site keeps (the budget cycle's start day); device-local ones are dropped before storing, so they log nothing.
+    await push([up("preferences", { ...(golden() as unknown as { preferences: Record<string, unknown> }).preferences, settings: { ints: { budget_cycle_start_day: 5 } } }, 0, sid("preferences", "settings"))]);
     const [e] = await made();
     expect(e).toMatchObject({ tbl: "preferences", action: "changed", info: { plain: true } });
   });

@@ -107,7 +107,9 @@ export function labelOf(tbl: string, d: Row | null): string {
 /** A transaction's own facts for the list: amount with its currency, type, category, date. */
 export function txInfo(d: Row | null): Row {
   if (!d) return {};
-  return { amount: keep(d.amount), currency: str(d.currency) || "INR", type: str(d.transactionType), category: str(d.category), dateTime: str(d.dateTime) };
+  return { amount: keep(d.amount), currency: str(d.currency) || "INR", type: str(d.transactionType), category: str(d.category), dateTime: str(d.dateTime),
+    // On a loan (a repayment or the money lent): trashing it here would leave the loan wrong, so its add is view only.
+    ...(typeof d.loanId === "number" ? { onLoan: true } : {}) };
 }
 
 /** What a row's entry keeps besides the changed fields: a transaction's facts, else the row's currency, so its amounts read in it. */
