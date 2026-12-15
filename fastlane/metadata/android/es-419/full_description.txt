@@ -26,7 +26,4 @@ Pregúntate: «¿Cuánto gasté en comida el mes pasado?», y obtén una respues
 • Nada sale de tu dispositivo
 • Código abierto (AGPL-3.0): lee el código tú mismo
 
-★ Gratis, con una actualización a la versión Pro opcional
-Kharcha Paani es de uso libre. An optional Pro license adds unlimited custom rules, PDF statement imports, CSV export, duplicate-account merge and scheduled daily backups — and directly supports a solo developer building Kharcha Paani independently. Already have a license key? Enter it under Settings → Kharcha Paani Pro.
-
 Un administrador de finanzas, un planificador de presupuesto y un registro de gastos, todo en uno, para quienes odian tener que ingresar los gastos manualmente.
