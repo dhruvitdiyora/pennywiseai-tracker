@@ -57,8 +57,9 @@ internal const val MERCHANT_SUGGESTIONS_SQL = """
  * is one row filed under one account (the source for a manual one, the account whose
  * SMS created it otherwise), so the other side only finds it by `to_bank_name` /
  * `to_account` or `from_bank_name` / `from_account`, matched exactly. A bank name is
- * only set when the user, a rule or ATM routing chose that account, or when a transfer
- * SMS moved your other account at the same bank (SmsTransferLinker), so a side an SMS
+ * only set when the user, a rule or ATM routing chose that account, on the side that is
+ * the SMS's own account (#1742), or when a transfer SMS moved your other account at the
+ * same bank (SmsTransferLinker), so a side an SMS
  * only names by last 4 never matches. Marked pairs, whose legs are already filed one
  * per account, are left to their own rows. One SELECT, so a row that matches more
  * than one way is listed once. Mirrors `TransferRows.isStandaloneTransferFor`.
@@ -863,7 +864,7 @@ interface TransactionDao {
                    WHERE seed.transaction_type = 'TRANSFER' AND candidate.transaction_type = 'TRANSFER'
                      AND seed.reference IS NOT NULL AND TRIM(seed.reference) != ''
                      AND candidate.reference = seed.reference
-                     AND candidate.currency = seed.currency AND candidate.amount = seed.amount
+                     AND candidate.currency = seed.currency AND CAST(candidate.amount AS REAL) = CAST(seed.amount AS REAL)
                      AND candidate.from_account IS seed.from_account AND candidate.to_account IS seed.to_account
                      AND julianday(candidate.date_time) BETWEEN julianday(seed.date_time, '-5 minutes') AND julianday(seed.date_time, '+5 minutes')
                ))

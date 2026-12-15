@@ -14,6 +14,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.domain.spending.CardTotals
 import com.pennywiseai.tracker.presentation.accounts.displayName
+import com.pennywiseai.tracker.presentation.reimbursements.pendingByCurrency
 import com.pennywiseai.tracker.ui.components.AmountByCurrency
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
@@ -22,6 +23,7 @@ import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
+import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.theme.*
 
 // What each Home section shows. HomeScreen owns the order, the data guards
@@ -178,6 +180,61 @@ internal fun HomeInsightsSection(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Money still to be paid back (#1789): one header-less glass row, the total per currency at
+ * the end (never one figure across currencies); the card opens Reimbursements.
+ */
+@Composable
+internal fun HomeReimbursementsSection(
+    pending: List<com.pennywiseai.tracker.data.database.entity.TransactionEntity>,
+    onNavigateToReimbursements: () -> Unit,
+    modifier: Modifier = Modifier,
+    blurEffects: Boolean = com.pennywiseai.tracker.ui.effects.LocalBlurEffects.current,
+    hazeState: dev.chrisbanes.haze.HazeState? = null,
+) {
+    val totals = remember(pending) { pendingByCurrency(pending) }
+    GlassCard(
+        onClick = onNavigateToReimbursements,
+        shape = MaterialTheme.shapes.large,
+        blurEffects = blurEffects,
+        hazeState = hazeState,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.smd),
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+        ) {
+            Icon(
+                imageVector = Iconax.ReceiptItem,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Dimensions.Icon.inline),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.reimburse_waiting_label),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+                Text(
+                    text = pluralStringResource(R.plurals.reimburse_pending_count, pending.size, pending.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            AmountByCurrency(
+                totals = totals,
+                style = PennyWiseText.amountRow,
+                color = MaterialTheme.colorScheme.onSurface,
+                horizontalAlignment = Alignment.End,
+            )
         }
     }
 }

@@ -156,7 +156,7 @@ class UserPreferencesStorageGoldenTest {
                 // This fork's (Cashiro's) default order, HomeSectionLayout.DEFAULT,
                 // with upstream's shortcut row under the summary card.
                 "SAFE_TO_SPEND", "SHORTCUTS", "UNSORTED", "RECENT_TRANSACTIONS", "GOALS", "ACCOUNTS", "SUBSCRIPTIONS",
-                "BUDGETS", "INSIGHTS", "LOANS", "GROUPS", "MONEY_IN_MOTION", "ACTIVITY"
+                "BUDGETS", "INSIGHTS", "LOANS", "REIMBURSEMENTS", "SPLIT_GROUPS", "GROUPS", "MONEY_IN_MOTION", "ACTIVITY"
             ).map { it to (it != "INSIGHTS") },
             repository.homeSectionLayout.first().map { (section, visible) -> section.name to visible }
         )

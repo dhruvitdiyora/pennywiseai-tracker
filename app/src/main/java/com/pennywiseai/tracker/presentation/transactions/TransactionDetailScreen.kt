@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Box
@@ -85,6 +86,7 @@ import com.pennywiseai.tracker.presentation.split.SplitBillViewModel
 import com.pennywiseai.tracker.presentation.split.SplitSection
 import com.pennywiseai.tracker.presentation.split.canSplit
 import com.pennywiseai.tracker.ui.components.ConnectedButtonPair
+import com.pennywiseai.tracker.ui.UiText
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.LoanOverflowDialog
 import com.pennywiseai.tracker.ui.components.PennyWiseAlertDialog
@@ -266,14 +268,18 @@ fun TransactionDetailScreen(
         viewModel.loadTransaction(transactionId)
     }
 
+    val context = LocalContext.current
+
     // Handle delete success
     LaunchedEffect(deleteSuccess) {
         if (deleteSuccess) {
+            // Closed by a save on a row deleted meanwhile: the reason outlives the screen (#1629).
+            if (errorMessage == UiText.Res(R.string.txn_detail_error_gone)) {
+                Toast.makeText(context, R.string.txn_detail_error_gone, Toast.LENGTH_LONG).show()
+            }
             onNavigateBack()
         }
     }
-
-    val context = LocalContext.current
 
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

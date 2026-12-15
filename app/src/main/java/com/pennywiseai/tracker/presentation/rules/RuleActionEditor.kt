@@ -162,7 +162,8 @@ internal fun ActionEditor(
 
             // Dynamic value input based on selected action field
             when (action.field) {
-                TransactionField.CATEGORY -> {
+                // CLEAR ignores the value, so it has no category to pick.
+                TransactionField.CATEGORY -> if (action.actionType != ActionType.CLEAR) {
                     RuleCategoryValueInput(
                         value = action.value,
                         categories = categories,

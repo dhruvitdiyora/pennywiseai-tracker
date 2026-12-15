@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.presentation.rules
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
@@ -701,21 +703,31 @@ internal fun RuleCategoryValueInput(
 ) {
     var showCategoryPicker by remember { mutableStateOf(false) }
 
-    RuleTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        placeholder = placeholder,
-        trailingIcon = {
-            IconButton(onClick = { showCategoryPicker = true }) {
+    // Picked from the real categories, not typed, so a rule can't name one that doesn't
+    // exist (#1791). A rule saved with a category since deleted still shows that name.
+    Box {
+        RuleTextField(
+            value = if (value.isBlank()) "" else categoryLabel(value),
+            onValueChange = {},
+            readOnly = true,
+            label = label,
+            placeholder = placeholder,
+            trailingIcon = {
                 Icon(
                     imageVector = Iconax.Search,
-                    contentDescription = stringResource(R.string.category_picker_search_action)
+                    contentDescription = null
                 )
-            }
-        },
-        onCard = onCard
-    )
+            },
+            onCard = onCard
+        )
+        // A read-only field swallows taps, so the whole field opens the picker from above it.
+        val openLabel = stringResource(R.string.category_picker_search_action)
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(role = Role.Button, onClickLabel = openLabel) { showCategoryPicker = true }
+        )
+    }
 
     if (showCategoryPicker) {
         QuickCategoryPickerSheet(

@@ -13,13 +13,13 @@ import com.pennywiseai.tracker.data.events.MascotMoment
 import com.pennywiseai.tracker.data.events.MascotMoments
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.rules.RuleSharingCodec
 import com.pennywiseai.tracker.domain.model.rule.TransactionRule
 import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.domain.usecase.ApplyRulesToPastTransactionsUseCase
 import com.pennywiseai.tracker.domain.usecase.BatchApplyResult
 import com.pennywiseai.tracker.domain.usecase.DryRunResult
-import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.domain.usecase.InitializeRuleTemplatesUseCase
 import com.pennywiseai.tracker.ui.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -112,7 +112,7 @@ class RulesViewModel @Inject constructor(
         )
 
     /** Live category catalog used by the rule editor's searchable picker. */
-    val categories: StateFlow<List<CategoryEntity>> = categoryRepository.getAllCategories()
+    val categories: StateFlow<List<CategoryEntity>> = categoryRepository.getVisibleCategories()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

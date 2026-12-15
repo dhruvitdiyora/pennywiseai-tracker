@@ -21,6 +21,8 @@ enum class HomeSection(val label: String, val visibleByDefault: Boolean = true) 
     // People groups to split bills with (split feature), not the transaction-groups rail.
     // Shown only once a group exists.
     SPLIT_GROUPS("Split groups"),
+    // After split groups, so a saved layout in this fork's default order gains it right after Loans.
+    REIMBURSEMENTS("Reimbursements"),
     GOALS("Goals"),
     GROUPS("Groups"),
     MONEY_IN_MOTION("Money in motion"),
@@ -52,6 +54,7 @@ object HomeSectionLayout {
         HomeSection.BUDGETS,
         HomeSection.INSIGHTS,
         HomeSection.LOANS,
+        HomeSection.REIMBURSEMENTS,
         HomeSection.SPLIT_GROUPS,
         HomeSection.GROUPS,
         HomeSection.MONEY_IN_MOTION,

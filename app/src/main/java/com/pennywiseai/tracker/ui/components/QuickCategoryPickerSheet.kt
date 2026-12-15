@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
@@ -99,6 +100,8 @@ fun QuickCategoryPickerSheet(
     // recap's unsorted rows, and a "Not an expense" row that drops the
     // transaction from totals ([onExclude] persists and dismisses).
     progress: String? = null,
+    // Walk only: a "Skip" beside [progress] that moves on, leaving this one unsorted (#1557).
+    onSkip: (() -> Unit)? = null,
     // Notification picker only: which transaction this is ("Merchant · JD21"),
     // in place of the generic title — from the recap there's no alert beside it.
     subject: String? = null,
@@ -190,6 +193,11 @@ fun QuickCategoryPickerSheet(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Spacing.sm).size(Dimensions.Icon.inline)
                 )
+            }
+            if (onSkip != null) {
+                TextButton(onClick = onSkip, modifier = Modifier.padding(start = Spacing.xs)) {
+                    Text(stringResource(R.string.quick_category_skip))
+                }
             }
         }
         CategorySearchField(

@@ -289,6 +289,18 @@ fun ManageAccountsScreen(
         if (showEditDialog) snackbarHostState.currentSnackbarData?.dismiss()
     }
 
+    // Errors go to the snackbar, not the top of the list: an action taken far down it
+    // (editing an unlinked card) would otherwise fail with nothing visible.
+    val errorText = uiState.errorMessage?.asString()
+    LaunchedEffect(uiState.errorMessage) {
+        val shown = uiState.errorMessage ?: return@LaunchedEffect
+        errorText?.let {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message = it, duration = SnackbarDuration.Long)
+            viewModel.clearErrorMessage(shown)
+        }
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
@@ -416,18 +428,6 @@ fun ManageAccountsScreen(
                                 showSupportDialog = true
                                 viewModel.dismissSupportNudge()
                             },
-                            modifier = Modifier.padding(bottom = Spacing.md)
-                        )
-                    }
-                }
-
-                // Show error message if available
-                uiState.errorMessage?.let { message ->
-                    item(key = "error") {
-                        AccountMessageBanner(
-                            text = message.asString(),
-                            icon = Iconax.Danger,
-                            tone = NoticeTone.Error,
                             modifier = Modifier.padding(bottom = Spacing.md)
                         )
                     }

@@ -188,6 +188,7 @@ fun HomeScreen(
     onNavigateToAchievements: () -> Unit = {},
     onNavigateToBudgets: () -> Unit = {},
     onNavigateToLoans: () -> Unit = {},
+    onNavigateToReimbursements: () -> Unit = {},
     onNavigateToTransactionGroups: () -> Unit = {},
     /** Split groups (people groups): the list, and one group's page. */
     onNavigateToPeopleGroups: () -> Unit = {},
@@ -225,6 +226,7 @@ fun HomeScreen(
     val runningTrip = runningTripOf(groupSummaries, tripNow)
     var stopTripId by rememberSaveable { mutableStateOf<Long?>(null) }
     val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val pendingReimbursements by viewModel.pendingReimbursements.collectAsStateWithLifecycle()
     val homeSectionLayout by viewModel.homeSectionLayout.collectAsStateWithLifecycle()
     val reviewPrompt by viewModel.reviewPrompt.collectAsStateWithLifecycle()
     val unsorted by viewModel.unsorted.collectAsStateWithLifecycle()
@@ -922,6 +924,22 @@ fun HomeScreen(
                                             summaries = splitGroups,
                                             onOpenGroup = onPeopleGroupClick,
                                             onViewAll = onNavigateToPeopleGroups,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HomeSection.REIMBURSEMENTS -> {
+                            // Money still to be paid back (#1725); absent when nothing is waiting.
+                            if (pendingReimbursements.isNotEmpty()) {
+                                item(key = section.name) {
+                                    StaggeredEntrance(delayMs = delayMs, skip = hasAnimated) {
+                                        HomeReimbursementsSection(
+                                            pending = pendingReimbursements,
+                                            onNavigateToReimbursements = onNavigateToReimbursements,
+                                            blurEffects = blurEffects,
+                                            hazeState = hazeStateBanner,
+                                            modifier = Modifier.padding(horizontal = Dimensions.Padding.content),
                                         )
                                     }
                                 }
