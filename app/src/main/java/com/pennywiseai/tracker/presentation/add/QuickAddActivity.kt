@@ -283,8 +283,21 @@ class QuickAddActivity : FragmentActivity() {
                 VoicePane(
                     setup = s,
                     onEntry = {
-                        heard = it
-                        listening = false
+                        if (it.type == TransactionType.TRANSFER) {
+                            // This sheet records a spend or income; a transfer needs the full form's two accounts (#1768).
+                            openFullForm(
+                                amount = it.amount.stripTrailingZeros().toPlainString(),
+                                where = "",
+                                category = null,
+                                account = VoiceEntry.transferSource(it.merchant, accounts(s.balances, it.currency, s.profileId)) { a -> a.bankName },
+                                type = TransactionType.TRANSFER,
+                                currency = it.currency,
+                                day = it.date.takeIf { d -> d != LocalDate.now() }
+                            )
+                        } else {
+                            heard = it
+                            listening = false
+                        }
                     },
                     onType = { listening = false }
                 )
@@ -309,7 +322,11 @@ class QuickAddActivity : FragmentActivity() {
         val categories = setup.expenseCategories + setup.incomeCategories
         fun route(text: String) {
             midRecording = false
-            when (val route = voiceRoute(text, categories, setup.baseCurrency, setup.chatOpen, setup.modelReady) { CategoryMapping.label(this, it) }) {
+            when (
+                val route = voiceRoute(text, categories, setup.baseCurrency, setup.chatOpen, setup.modelReady, banks = setup.balances.map { it.bankName }) {
+                    CategoryMapping.label(this, it)
+                }
+            ) {
                 is VoiceRoute.Fill -> onEntry(route.entry)
                 VoiceRoute.Chat -> openChat(text)
                 VoiceRoute.Unclear -> unclear = true
