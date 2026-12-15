@@ -46,7 +46,7 @@ export async function handleActivity(req: Request, db: Db, now = new Date()): Pr
     before, limit: Math.min(Math.max(limit ?? 50, 1), MAX_ACTIVITY_PAGE), device: device ? device.slice(0, 100) : null,
     kind: kind as (typeof KINDS)[number] | null, hideSms: q.get("hideSms") === "1" || q.get("hideSms") === "true",
     tbl: q.get("tbl")?.slice(0, 60) || null, syncId,
-  });
+  }, now);
   return json(page);
 }
 

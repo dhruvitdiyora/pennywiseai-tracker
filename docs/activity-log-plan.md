@@ -80,14 +80,29 @@ every row of the account, `AccountBalanceDao.setAccountHidden` and the like):
   several batches (an account with more than 500 rows) from the same device within 30 minutes, with the same new
   values, is one entry. The type set by the app when it first learns it (null → a type), and a card limit moved with a
   transaction, are not settings.
-- **Balance set by hand** ("Update balance"): a new or changed `MANUAL` row (an SMS-tracked account gets a new one,
-  `setCurrentBalance`; a hand-kept one moves its `OPENING` anchor and rewrites its `MANUAL` row,
-  `setManualCurrentBalance`): one entry, "Balance: $1,500.75 → $1,800", in the account's currency.
-- **Follow**: rows written with a transaction on that account (by bank and account number, or a transfer's last 4
-  digits), with an SMS-added transaction, or `TRANSACTION` / `SMS_BALANCE` / `CARD_LINK` rows. Because the phone sends
-  `account_balances` before `transactions`, a big sync can put a transaction's balance move in the batch before it:
-  a batch with a transaction on an account takes "balance" off that device's entry for it from the last 2 minutes
-  (and the entry with it when nothing else is left).
+- **Balance set by hand** ("Update balance"): one entry, "Balance: $1,500.75 → $1,800", in the account's currency.
+  The phone pushes everything pending in one sync, so Update balance and any SMS before the next sync arrive
+  together; the account's own rows tell them apart (`setByHand` in `activity-entries.ts`), as
+  `AccountBalanceRepository` writes them:
+  - `setManualCurrentBalance` (an account kept by hand): its existing `OPENING` row's balance moves, and the `MANUAL`
+    row with it: **set by hand**;
+  - `setCurrentBalance` on an SMS-tracked account: a **new** `MANUAL` row, and the account has no `OPENING` row (a
+    card's or loan's doesn't count): **set by hand**;
+  - `recomputeManualBalance` / `settleManualBalances` (a transaction, or after a sync): only the `MANUAL` row moves,
+    or is first written on an account with an `OPENING` row: **follows**, in whatever batch it comes;
+  - `anchorManualBalanceToSms` (a wallet SMS): `OPENING` and `MANUAL` move, but the `MANUAL` row is stamped 1 ns after
+    the SMS's own balance row on that account (written just before it, in this batch or an earlier one) and holds the
+    same balance: **follows**;
+  - `ensureManualOpening` (a **new** `OPENING` row) runs during either kind, so the rows can't tell: for that account
+    only, the old rule: set by hand unless the batch has a transaction on it or an SMS. Such an entry is marked
+    `info.guessed`, and a batch from the same device within 2 minutes with a transaction on that account (or an SMS)
+    takes its "balance" off again (the phone sends `account_balances` before `transactions`).
+  A wallet SMS after Update balance in the same sync leaves the rows as the SMS wrote them, so nothing is listed:
+  the SMS's balance replaced the one typed. The site's own writes (`balances.ts`: `TRANSACTION` rows, a new
+  `OPENING` row, the `MANUAL` row moved or first written) and a new account (`start.ts`) have the same shapes and are
+  never set by hand.
+- **Follow**: rows written with a transaction or an SMS (`TRANSACTION` / `SMS_BALANCE` / `CARD_LINK` rows, and the
+  balance moves above); a transaction's entry says "Account balance updated too" when they are in its batch.
 - All view only: "Change the account back on your phone."
 
 Rows that only follow from another change belong to that change's entry and are never listed alone; a transaction's
@@ -183,6 +198,9 @@ old amount back would leave the repayment standing and the person owing money al
 - A change of only `remainingAmount` (a repayment) is view only: "Remove the repayment on your phone instead."
 - Undo refuses when the loan is open again already, or when the stored rows can't be read (no phone id, a direction
   it doesn't know, an amount that isn't a number): "Can't work out what is still owed: reopen it on your phone."
+- **A settle a phone pushed can't be undone for its first 2 minutes** (`SETTLE_WAIT_MS`), in the list and at Undo:
+  "Still syncing: try again in a minute." The repayment that paid it off may be on its way in the next batch. A
+  settle made on the site is not affected.
 - **Redo** of an undone settle settles it again, as Settle up does (`settledLoan`).
 
 Later, amount/type/account changes could become undoable by moving the balance as a trash + add of the two versions

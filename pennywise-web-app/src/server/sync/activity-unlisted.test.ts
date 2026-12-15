@@ -107,10 +107,10 @@ describe("accounts", () => {
     expect(await made()).toHaveLength(1);
   });
 
-  it("a transaction's balance move in the batch before it (the phone sends balances first) isn't left as set by hand", async () => {
+  it("a transaction's balance move in the batch before it (the phone sends balances first) is never set by hand (brief 3: the rows tell)", async () => {
     // recomputeManualBalance after a hand-kept account's transaction: the MANUAL row moves.
     await push([up("account_balances", { ...goldenRow("account_balances", 9), balance: "1400.75", timestamp: "2026-11-30T09:00:00" })], 0);
-    expect((await made())[0]!.info.fields).toEqual({ balance: ["1500.75", "1400.75"] });
+    expect(await made()).toEqual([]);
     await push([up("transactions", { ...goldenRow("transactions", 2), id: 901, transactionHash: "h901", amount: "100", currency: "USD", bankName: "Beta Bank", accountNumber: "3333" }, 1, uuid(6))], 1_000);
     expect((await made()).map((x) => `${x.tbl}/${x.action}`)).toEqual(["transactions/added"]);
   });

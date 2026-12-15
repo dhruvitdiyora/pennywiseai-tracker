@@ -1,7 +1,9 @@
 import "server-only";
 import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { dec } from "@/core/decimal";
 import * as s from "../db/schema";
 import type { Tx } from "../import/store";
+import { isLiability, isoLocal, nanosOf } from "./balances";
 import type { SyncTable } from "./tables";
 
 /**
@@ -11,7 +13,7 @@ import type { SyncTable } from "./tables";
  * - **listed** ([LISTED]): each row is an entry ("Added", "Category: Food → Travel", "Deleted");
  * - **accounts** (`account_balances`): one entry per account for a balance set by hand or a change
  *   of its settings, however many of its rows the phone rewrote; balance rows that follow a
- *   transaction or an SMS stay unlisted;
+ *   transaction or an SMS stay unlisted. The rows say which is which ([setByHand]);
  * - **links** ([LINKS]): category splits, tags, people shares, money back, goal contributions, group
  *   bills, bills someone else paid and trip exclusions: one entry on their transaction
  *   ("Split into 3 categories", "Tags: +Trip");
@@ -145,10 +147,14 @@ export interface Lookups {
   shares: Map<number, number>;
   /** Each account's newest balance row outside the batch. */
   accountBefore: Map<string, Row>;
+  /** Accounts with a new MANUAL row in the batch that have an OPENING row (not a card's or loan's) outside it: kept by hand. */
+  openings: Set<string>;
+  /** Balance rows outside the batch stamped 1 ns before one of the account's moved MANUAL rows (what a wallet SMS writes). */
+  smsRows: Map<string, { at: bigint; balance: unknown }[]>;
 }
 export const noLookups = (): Lookups => ({
   newAccounts: new Set(), txById: new Map(), txByHash: new Map(), tags: new Map(), goals: new Map(), groups: new Map(), trips: new Map(),
-  splits: new Map(), shares: new Map(), accountBefore: new Map(),
+  splits: new Map(), shares: new Map(), accountBefore: new Map(), openings: new Set(), smsRows: new Map(),
 });
 
 /** The accounts a batch's transactions touch ("bank\0last4"), and the last digits a transfer names (the phone matches those alone). */
@@ -165,6 +171,48 @@ export function txAccounts(logged: Logged[]): { keys: Set<string>; last4: Set<st
     if (!l.before && (str(l.after.data?.smsBody) || str(l.after.data?.smsSender))) sms = true;
   }
   return { keys, last4, sms };
+}
+
+const OPENING = "OPENING", MANUAL = "MANUAL";
+const sourceOf = (l: Logged) => str(l.after.data?.sourceType);
+/** A live balance row that is new, or whose balance moved. */
+const balanceMoved = (l: Logged) => isLive(l.after) && (!isLive(l.before) || !same(l.before!.data!.balance, l.after.data!.balance));
+const sameAmount = (a: unknown, b: unknown) => {
+  try { return dec(String(a)).eq(dec(String(b))); } catch { return same(a, b); }
+};
+/** An OPENING row of an account kept by hand (not a card's or loan's) whose balance moved. */
+const openingMoved = (l: Logged) => sourceOf(l) === OPENING && isLive(l.before) && balanceMoved(l) && !isLiability(l.after.data!);
+
+/**
+ * Whether an account's balance rows in a batch were set by hand, as the phone's
+ * `AccountBalanceRepository` writes them (docs/activity-log-plan.md, "Accounts"):
+ *
+ * - `setManualCurrentBalance` (Update balance on an account kept by hand): its OPENING row moves, and the MANUAL row with it: yes;
+ * - `anchorManualBalanceToSms` (a wallet SMS): the same two move, but the MANUAL row is stamped 1 ns after the
+ *   SMS's own balance row on that account (SmsTransactionProcessor writes it first), with the same balance: no;
+ * - `setCurrentBalance` on an SMS-tracked account (Update balance): a new MANUAL row, and no OPENING row: yes;
+ * - `recomputeManualBalance` / `settleManualBalances` (a transaction, or after a sync): only the MANUAL row moves
+ *   (or is first written, on an account that has an OPENING row): no;
+ * - `ensureManualOpening` makes a new OPENING row during either kind: the rows can't tell ("unsure").
+ */
+export function setByHand(key: string, rows: Logged[], lk: Lookups): "yes" | "no" | "unsure" {
+  const openings = rows.filter((r) => isLive(r.after) && sourceOf(r) === OPENING);
+  if (openings.some((r) => !isLive(r.before))) return "unsure";
+  const manuals = rows.filter((r) => sourceOf(r) === MANUAL && balanceMoved(r));
+  if (rows.some(openingMoved)) {
+    const anchored = (m: Logged) => {
+      const t = nanosOf(m.after.data!.timestamp);
+      if (t === null) return false;
+      const smsAt = t - 1n, balance = m.after.data!.balance;
+      const inBatch = rows.some((r) => isLive(r.after) && sourceOf(r) !== MANUAL && sourceOf(r) !== OPENING
+        && nanosOf(r.after.data!.timestamp) === smsAt && sameAmount(r.after.data!.balance, balance));
+      return inBatch || (lk.smsRows.get(key) ?? []).some((x) => x.at === smsAt && sameAmount(x.balance, balance));
+    };
+    return manuals.length > 0 && manuals.every(anchored) ? "no" : "yes";
+  }
+  if (!manuals.some((r) => !isLive(r.before))) return "no";
+  const keptByHand = lk.openings.has(key) || openings.some((r) => !isLiability(r.after.data!));
+  return keptByHand ? "no" : "yes";
 }
 
 /** Merges link facts into an entry's `info.links`. */
@@ -269,11 +317,16 @@ export function entriesOf(logged: Logged[], lk: Lookups = noLookups()): NewEntry
       continue;
     }
     const last4 = key.split("\u0000")[1] ?? "";
-    const byTransaction = touched.keys.has(key) || touched.last4.has(last4) || touched.sms;
+    // A transaction on this account in the batch, or a new balance row of one (a card's SMS rewrites what is left of its limit).
+    const txHere = touched.keys.has(key) || touched.last4.has(last4)
+      || rows.some((r) => isLive(r.after) && !isLive(r.before) && sourceOf(r) !== MANUAL && sourceOf(r) !== OPENING);
+    const hand = setByHand(key, rows, lk);
+    // Where the rows can't tell, the old rule for this account only: no transaction on it, and no SMS, in the batch.
+    const byHand = hand === "unsure" ? !(touched.keys.has(key) || touched.last4.has(last4) || touched.sms) : hand === "yes";
     const fields: Fields = {};
     let lead: Logged | null = null;
     const setting = (k: string, b: unknown, a: unknown) => {
-      if (BALANCE_FIELDS.has(k) || (k === "accountType" && b == null) || (k === "creditLimit" && byTransaction) || k in fields) return false;
+      if (BALANCE_FIELDS.has(k) || (k === "accountType" && b == null) || (k === "creditLimit" && txHere) || k in fields) return false;
       fields[k] = [keep(b), keep(a)];
       return true;
     };
@@ -285,7 +338,7 @@ export function entriesOf(logged: Logged[], lk: Lookups = noLookups()): NewEntry
       if (!was) continue;
       for (const [k, [b, a]] of Object.entries(changedFields(was, r.after.data))) if (setting(k, b, a)) lead ??= r;
     }
-    if (!byTransaction) {
+    if (byHand) {
       // Set by hand: the newest MANUAL row with a new balance ("Update balance"), else a moved OPENING anchor.
       const moved = (r: Logged, source: string) => isLive(r.after) && r.after.data!.sourceType === source && (!isLive(r.before) || !same(r.before!.data!.balance, r.after.data!.balance));
       const pick = (source: string) => rows.filter((r) => moved(r, source)).sort((x, y) => str(y.after.data!.timestamp).localeCompare(str(x.after.data!.timestamp)))[0];
@@ -299,8 +352,10 @@ export function entriesOf(logged: Logged[], lk: Lookups = noLookups()): NewEntry
     }
     if (lead) {
       const d = lead.after.data!, first = rows[0]!.before?.data ?? d;
+      // Told by the old rule: a transaction on the account in the next batch takes the balance off again (sameSync).
+      const guessed = hand === "unsure" && ("balance" in fields || "openingBalance" in fields);
       out.push({ kind: "change", action: "changed", tbl: "account_balances", syncId: lead.syncId, label: labelOf("account_balances", d), fromSms: false,
-        info: { currency: str(d.currency), fields, account: [str(first.bankName), str(first.accountLast4)], rows: rows.length } });
+        info: { currency: str(d.currency), fields, account: [str(first.bankName), str(first.accountLast4)], rows: rows.length, ...(guessed ? { guessed } : {}) } });
       followers += rows.length - 1;
     } else {
       balanceFollow.add(key);
@@ -404,8 +459,40 @@ export async function entryLookups(tx: Tx, userId: string, logged: Logged[]): Pr
       const [prev] = await tx.select({ data: r.data }).from(r)
         .where(and(live("account_balances"), eq(field("bankName"), bank), eq(field("accountLast4"), last4), notInArray(r.syncId, ids)))
         .orderBy(desc(field("timestamp"))).limit(1);
+      // An account whose only rows are rewritten in this batch isn't new: what they were stands for before.
+      const rewritten = balanceRows.filter((l) => isLive(l.before) && accountKey(l.before!.data) === key)
+        .sort((x, y) => str(y.before!.data!.timestamp).localeCompare(str(x.before!.data!.timestamp)))[0];
       if (prev?.data) lk.accountBefore.set(key, prev.data);
+      else if (rewritten) lk.accountBefore.set(key, rewritten.before!.data!);
       else lk.newAccounts.add(key);
+    }
+    // What [setByHand] reads from outside the batch.
+    const byAccount = new Map<string, Logged[]>();
+    for (const l of balanceRows) {
+      const key = accountKey(l.before?.data ?? l.after.data);
+      byAccount.set(key, [...(byAccount.get(key) ?? []), l]);
+    }
+    for (const [key, rows] of byAccount) {
+      if (lk.newAccounts.has(key) || rows.some((l) => sourceOf(l) === OPENING && isLive(l.after) && !isLive(l.before))) continue;
+      const [bank, last4] = key.split("\u0000") as [string, string];
+      const account = and(live("account_balances"), eq(field("bankName"), bank), eq(field("accountLast4"), last4), notInArray(r.syncId, ids));
+      if (rows.some(openingMoved)) {
+        // A wallet SMS's own balance row, 1 ns before a MANUAL row (looked up by its minute: the phone leaves out zero seconds).
+        const wanted = rows.filter((l) => sourceOf(l) === MANUAL && balanceMoved(l)).map((l) => nanosOf(l.after.data!.timestamp))
+          .filter((t): t is bigint => t !== null).map((t) => t - 1n);
+        for (const minute of new Set(wanted.map((t) => isoLocal(t).slice(0, 16)))) {
+          const found = await tx.select({ data: r.data }).from(r)
+            .where(and(account, sql`${field("timestamp")} like ${`${minute}%`}`, notInArray(field("sourceType"), [MANUAL, OPENING])));
+          for (const x of found) {
+            const t = x.data ? nanosOf(x.data.timestamp) : null;
+            if (t !== null && wanted.includes(t)) lk.smsRows.set(key, [...(lk.smsRows.get(key) ?? []), { at: t, balance: x.data!.balance }]);
+          }
+        }
+      } else if (rows.some((l) => sourceOf(l) === MANUAL && isLive(l.after) && !isLive(l.before))) {
+        // A new MANUAL row alone: on an account kept by hand it is the first recompute, not Update balance.
+        const openings = await tx.select({ data: r.data }).from(r).where(and(account, eq(field("sourceType"), OPENING)));
+        if (openings.some((x) => x.data && !isLiability(x.data))) lk.openings.add(key);
+      }
     }
   }
 

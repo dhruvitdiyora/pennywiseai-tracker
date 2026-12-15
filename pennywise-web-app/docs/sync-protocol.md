@@ -607,7 +607,8 @@ All parameters are optional. `limit` is 1–100 (default 50). `before` is the `n
   a trip (`trip`: `{name, left}`). One entry per transaction, never one per link row.
 - `tbl: "account_balances"`, `action: "changed"`: one per account, `info.account` is `[bankName, last4]` (as it was),
   `info.fields` the settings changed and `balance` (set by hand, in `info.currency`), `info.rows` how many rows
-  the phone wrote.
+  the phone wrote. `info.guessed: true`: the rows couldn't tell whether the balance was set by hand (the plan,
+  "Accounts").
 - `info.plain: true`: a plain line for a table with no words of its own (`tbl` says which, `info.rows` how many):
   `preferences` reads "Settings changed". The full table-by-table list is in the plan, "What makes an entry".
 - `info.byRepayment`: a loan settle that a repayment in the same batch made. `info.onLoan`: a transaction on a loan
@@ -643,8 +644,9 @@ Content-Type: application/json
   `remainingAmount` are view only. Everything else is view only for now.
 - `409 undo_refused` with a `message` for the person when it isn't safe: the same fields changed again since, the row
   is gone or in (or out of) the trash, the transaction now has a split, a loan, money back, a transfer pair or a goal,
-  the old category name is taken, the loan is open again or what is still owed can't be worked out, the data was
-  replaced by an import since, or it is undone already.
+  the old category name is taken, the loan is open again or what is still owed can't be worked out, a settle a phone
+  pushed is under 2 minutes old ("Still syncing: try again in a minute."; the list shows it as `undo: "none"` with
+  that `reason`), the data was replaced by an import since, or it is undone already.
 - `404 not_found`: no such entry for this user. `400 bad_request`: the body isn't a JSON object (max 16 KiB).
 
 The site's own Undo and Redo are `POST /api/edits/activity/<id>/undo` and `/redo` (signed in, with the site's header).

@@ -23,6 +23,8 @@ const A = "user-a";
 const T0 = 1_796_000_000_000;
 const at = (ms = 0) => new Date(T0 + ms);
 const LOCAL = "2026-11-30T06:23:20.000";
+/** Past the wait after a settle a phone pushed (SETTLE_WAIT_MS). */
+const LATER = 3 * 60_000;
 type Root = { database: Record<string, Record<string, unknown>[]> };
 const golden = () => JSON.parse(readFileSync("fixtures/golden/backup.json", "utf8")) as Root;
 const goldenRow = (tbl: string, id: number) => golden().database[tbl]!.find((r) => r.id === id)!;
@@ -79,14 +81,14 @@ describe("undo of a settle", () => {
     await push([settled(1, T0)], 0);
     const [e] = await loanEntries(1);
     expect(e!.undo).toBe("available");
-    await undoActivity(db, A, e!.id, LOCAL, at(10));
+    await undoActivity(db, A, e!.id, LOCAL, at(LATER));
     expect(await loanNow(1)).toMatchObject({ status: "ACTIVE", remainingAmount: "600", settledAt: null, updatedAt: LOCAL });
   });
 
   it("a share of a split bill: what is left is its principal (the share), nothing repaid", async () => {
     await push([settled(2, T0)], 0); // loan 2: one 400 share of bill 11, no linked rows
     const [e] = await loanEntries(2);
-    await undoActivity(db, A, e!.id, LOCAL, at(10));
+    await undoActivity(db, A, e!.id, LOCAL, at(LATER));
     expect(await loanNow(2)).toMatchObject({ status: "ACTIVE", remainingAmount: "400" });
   });
 
@@ -94,7 +96,7 @@ describe("undo of a settle", () => {
     await push([settled(5, T0)], 0); // BORROWED 3,000: 3,000 in
     await push([repayment(2, 5, "1000", "EXPENSE", T0 + 5)], 5);
     const [e] = await loanEntries(5);
-    await undoActivity(db, A, e!.id, LOCAL, at(10));
+    await undoActivity(db, A, e!.id, LOCAL, at(LATER));
     expect(await loanNow(5)).toMatchObject({ status: "ACTIVE", remainingAmount: "2000" });
   });
 
@@ -104,7 +106,7 @@ describe("undo of a settle", () => {
     // The phone turned it (flipDirection) and settled it again: BORROWED 300, the 400 back is now principal.
     await push([{ ...settled(1, T0 + 5), data: { ...settled(1, T0 + 5).data, direction: "BORROWED", originalAmount: "1400" } }], 5);
     // Undo still finds it settled; the 1,000 out now repays it: 1,400 − 1,000 = 400.
-    await undoActivity(db, A, e!.id, LOCAL, at(10));
+    await undoActivity(db, A, e!.id, LOCAL, at(LATER));
     expect(await loanNow(1)).toMatchObject({ status: "ACTIVE", remainingAmount: "400", direction: "BORROWED" });
   });
 
@@ -112,7 +114,7 @@ describe("undo of a settle", () => {
     await push([settled(1, T0)], 0);
     const [e] = await loanEntries(1);
     await push([{ ...settled(1, T0 + 5), data: { ...goldenRow("loans", 1), updatedAt: "2026-11-30T09:05:00" } }], 5);
-    expect((await err(undoActivity(db, A, e!.id, LOCAL, at(10)))).message).toMatch(/open again/);
+    expect((await err(undoActivity(db, A, e!.id, LOCAL, at(LATER)))).message).toMatch(/open again/);
 
     // A stored loan the site can't read (pushes are checked, so this stands for rows from before
     // that check): it can't tell what is left, so it refuses.
@@ -121,7 +123,7 @@ describe("undo of a settle", () => {
     await db.update(s.syncRows).set({ data: { ...data, direction: "SHARED" } }).where(and(eq(s.syncRows.userId, A), eq(s.syncRows.tbl, "loans"), eq(s.syncRows.syncId, loanId(3))));
     const [e3] = await loanEntries(3);
     expect(e3).toMatchObject({ undo: "none", reason: expect.stringMatching(/can't work out/i) });
-    const r = await err(undoActivity(db, A, e3!.id, LOCAL, at(40)));
+    const r = await err(undoActivity(db, A, e3!.id, LOCAL, at(LATER)));
     expect(r.status).toBe(409);
     expect(r.message).toMatch(/can't work out what is still owed/i);
   });
@@ -133,7 +135,7 @@ describe("a settle a repayment made, and a repayment's own change, are view only
     expect(e).toBeDefined();
     expect(e!.undo).toBe("none");
     expect(e!.reason).toMatch(/repayment/);
-    expect((await err(undoActivity(db, A, e!.id, LOCAL, at(100)))).status).toBe(409);
+    expect((await err(undoActivity(db, A, e!.id, LOCAL, at(LATER)))).status).toBe(409);
     expect(await loanNow(1)).toMatchObject({ status: "SETTLED" });
   };
 
@@ -176,5 +178,39 @@ describe("a settle a repayment made, and a repayment's own change, are view only
     await push([{ tbl: "loans", syncId: loanId(4), op: "upsert", changedAt: T0 + 1, data: { ...goldenRow("loans", 4), status: "ACTIVE", settledAt: null, remainingAmount: "1500" } }], 1);
     const [e] = await loanEntries(4);
     expect(e!.undo).toBe("none");
+  });
+});
+
+describe("a settle a phone pushed moments ago (its repayment may still be on its way)", () => {
+  const listAt = async (ms: number) => (await activityList(db, A, {}, at(ms))).entries.filter((e) => e.tbl === "loans" && e.syncId === loanId(1));
+
+  it("from a phone: no Undo for the first 2 minutes, in the list and at Undo; then Undo works", async () => {
+    await push([settled(1, T0)], 0);
+    const [e] = await listAt(60_000);
+    expect(e).toMatchObject({ undo: "none", reason: "Still syncing: try again in a minute." });
+    const r = await err(undoActivity(db, A, e!.id, LOCAL, at(60_000)));
+    expect(r.status).toBe(409);
+    expect(r.message).toBe("Still syncing: try again in a minute.");
+    expect(await loanNow(1)).toMatchObject({ status: "SETTLED" });
+
+    expect((await listAt(2 * 60_000))[0]!.undo).toBe("available");
+    await undoActivity(db, A, e!.id, LOCAL, at(2 * 60_000));
+    expect(await loanNow(1)).toMatchObject({ status: "ACTIVE", remainingAmount: "600" });
+  });
+
+  it("the repayment arriving within the wait: paid off, view only", async () => {
+    await push([settled(1, T0)], 0);
+    await push([repayment(5, 1, "600", "INCOME", T0 + 5_000)], 5_000);
+    const [e] = await listAt(LATER);
+    expect(e).toMatchObject({ undo: "none", reason: expect.stringMatching(/repayment/) });
+  });
+
+  it("settled on the site: Undo at once", async () => {
+    const loan = goldenRow("loans", 1);
+    await settlePerson(db, A, personKey(loan.personId as number, String(loan.personName)), LOCAL, at());
+    const [e] = await listAt(1);
+    expect(e!.undo).toBe("available");
+    await undoActivity(db, A, e!.id, LOCAL, at(1));
+    expect(await loanNow(1)).toMatchObject({ status: "ACTIVE" });
   });
 });

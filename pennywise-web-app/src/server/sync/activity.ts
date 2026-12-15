@@ -32,8 +32,13 @@ export const BULK_ENTRIES = 100;
 const BULK_MERGE_MS = 30 * 60_000;
 /** A device's account entries within this long, for the same account and the same new values, are one entry. */
 const ACCOUNT_MERGE_MS = 30 * 60_000;
-/** A balance "set by hand" this soon before a batch with a transaction on that account was that transaction's (the phone sends balances first). */
+/** A balance guessed "set by hand" this soon before a batch with a transaction on that account was that transaction's (the phone sends balances first). */
 const SAME_SYNC_MS = 2 * 60_000;
+/**
+ * A settle a phone pushed can't be undone this soon: the repayment that paid it off may still be
+ * on its way in the next batch (the phone sends loans before transactions).
+ */
+export const SETTLE_WAIT_MS = 2 * 60_000;
 const DAY = 24 * 3600_000;
 
 /**
@@ -70,9 +75,11 @@ export async function recordActivity(tx: Tx, userId: string, writer: Author, log
 }
 
 /**
- * The phone sends an account's balance rows before its transactions, so a big sync can put a
- * transaction's balance move in the batch before it, where it reads as set by hand. When this
- * batch brings a transaction on an account, a "balance" that device logged for it moments ago is
+ * Only for a balance the rows couldn't tell ([setByHand] "unsure": a new OPENING row, which
+ * `ensureManualOpening` writes during a transaction or an Update balance alike), told by the old
+ * rule (`info.guessed`). The phone sends an account's balance rows before its transactions, so a
+ * big sync can put a transaction's balance move in the batch before it. When this batch brings a
+ * transaction on that account, or an SMS, the guessed "balance" that device logged moments ago is
  * taken off (and the entry with it when nothing else is left).
  */
 async function sameSync(tx: Tx, userId: string, deviceId: string, logged: Logged[], now: Date) {
@@ -80,7 +87,7 @@ async function sameSync(tx: Tx, userId: string, deviceId: string, logged: Logged
   if (!touched.keys.size && !touched.last4.size && !touched.sms) return;
   const a = s.activityEntries;
   const recent = await tx.select({ id: a.id, info: a.info }).from(a).where(and(eq(a.userId, userId), eq(a.deviceId, deviceId), eq(a.tbl, "account_balances"),
-    eq(a.action, "changed"), gt(a.at, new Date(now.getTime() - SAME_SYNC_MS)), isNull(a.undoneBy)));
+    eq(a.action, "changed"), gt(a.at, new Date(now.getTime() - SAME_SYNC_MS)), isNull(a.undoneBy), sql`${a.info}->>'guessed' = 'true'`));
   for (const e of recent) {
     const fields = { ...((e.info.fields ?? {}) as Record<string, unknown>) };
     const [bank, last4] = Array.isArray(e.info.account) ? (e.info.account as string[]) : ["", ""];
@@ -173,7 +180,15 @@ export const REASONS = {
   other: "Change it back on your phone.",
   imported: "Your data was replaced by an import since.",
   cantWorkOut: "Can't work out what is still owed: reopen it on your phone.",
+  syncing: "Still syncing: try again in a minute.",
 } as const;
+
+/** A settle a phone pushed less than [SETTLE_WAIT_MS] ago (not an undo or redo): its repayment may not be here yet. */
+export function settleStillSyncing(e: { deviceId: string | null; tbl: string; info: Row; undoOf: number | null; at: Date | string }, now: Date): boolean {
+  if (e.deviceId === null || e.undoOf !== null || e.tbl !== "loans") return false;
+  if (loanChange((e.info.fields ?? {}) as Record<string, [unknown, unknown]>) !== "settle") return false;
+  return now.getTime() - new Date(e.at).getTime() < SETTLE_WAIT_MS;
+}
 
 /**
  * Whether an entry can be undone at all (the checks against the row as it is now come at undo
@@ -220,8 +235,8 @@ export interface ActivityItem {
   row: { pageId: number; trashed: boolean } | null;
 }
 
-/** The newest entries first, filtered; one more than [limit] is read to tell whether there are more. */
-export async function activityList(db: Db, userId: string, f: ActivityFilter = {}): Promise<{ entries: ActivityItem[]; hasMore: boolean; nextBefore: number | null }> {
+/** The newest entries first, filtered; one more than [limit] is read to tell whether there are more. [now]: the clock, for a settle still syncing. */
+export async function activityList(db: Db, userId: string, f: ActivityFilter = {}, now = new Date()): Promise<{ entries: ActivityItem[]; hasMore: boolean; nextBefore: number | null }> {
   const a = s.activityEntries;
   const limit = Math.min(Math.max(f.limit ?? 50, 1), 1000);
   const rows = await db.select({
@@ -243,14 +258,14 @@ export async function activityList(db: Db, userId: string, f: ActivityFilter = {
 
   // Where each transaction is now, for its link.
   const txIds = [...new Set(page.filter((r) => r.tbl === "transactions" && r.syncId).map((r) => r.syncId!))];
-  const now = new Map<string, { pageId: number; trashed: boolean }>();
+  const rowsNow = new Map<string, { pageId: number; trashed: boolean }>();
   if (txIds.length) {
     const r = s.syncRows;
     for (const x of await db.select({ syncId: r.syncId, data: r.data, deleted: r.deleted }).from(r)
       .where(and(eq(r.userId, userId), eq(r.tbl, "transactions"), inArray(r.syncId, txIds)))) {
       if (!x.data) continue;
       const id = typeof x.data.id === "number" && x.data.id !== 0 ? x.data.id : webIdOf(x.syncId);
-      now.set(x.syncId, { pageId: id, trashed: x.deleted || x.data.isDeleted === true });
+      rowsNow.set(x.syncId, { pageId: id, trashed: x.deleted || x.data.isDeleted === true });
     }
   }
 
@@ -271,21 +286,21 @@ export async function activityList(db: Db, userId: string, f: ActivityFilter = {
     const undone = e.undoneBy !== null && e.undoerUndone === null;
     const can = undoable(e);
     const replaced = lastImport && lastImport.id > e.id && e.kind !== "bulk";
-    const late = undone ? undefined : settleWhy.get(e.id);
+    const late = undone ? undefined : settleWhy.get(e.id) ?? (settleStillSyncing(e, now) ? REASONS.syncing : undefined);
     const state: UndoState = replaced || !can.ok || late ? "none" : undone ? "undone" : "available";
     const reason = replaced ? REASONS.imported : !can.ok ? can.reason : late;
     return {
       id: e.id, at: e.at.toISOString(), deviceId: e.deviceId, deviceName: e.deviceName, kind: e.kind as Kind, action: e.action as Action, tbl: e.tbl,
       syncId: e.syncId, label: e.label, fromSms: e.fromSms, info: e.info, undoOf: e.undoOf, undoneBy: undone ? e.undoneBy : null, undo: state, undone,
-      ...(reason ? { reason } : {}), row: e.syncId ? now.get(e.syncId) ?? null : null,
+      ...(reason ? { reason } : {}), row: e.syncId ? rowsNow.get(e.syncId) ?? null : null,
     } satisfies ActivityItem;
   });
   return { entries, hasMore: rows.length > limit, nextBefore: rows.length > limit ? page[page.length - 1]!.id : null };
 }
 
 /** One entry, with its state, or null. */
-export async function activityEntry(db: Db, userId: string, id: number): Promise<ActivityItem | null> {
-  const r = await activityList(db, userId, { before: id + 1, limit: 1 });
+export async function activityEntry(db: Db, userId: string, id: number, now = new Date()): Promise<ActivityItem | null> {
+  const r = await activityList(db, userId, { before: id + 1, limit: 1 }, now);
   return r.entries[0]?.id === id ? r.entries[0] : null;
 }
 

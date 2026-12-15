@@ -4,7 +4,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import type { Tx } from "../import/store";
 import { dec } from "@/core/decimal";
-import { type ActivityItem, type ActivityTag, REASONS, activityEntry, loanChange, undoable } from "./activity";
+import { type ActivityItem, type ActivityTag, REASONS, activityEntry, loanChange, settleStillSyncing, undoable } from "./activity";
 import { BalanceBook } from "./balances";
 import { remainingFor } from "./loan-left";
 import { splitTotal, withMoneyBack } from "./money-back";
@@ -146,8 +146,8 @@ async function undoChanges(tx: Tx, userId: string, e: ActivityItem, local: strin
 }
 
 /** The entry with its state, read under the lock. */
-async function load(tx: Tx, userId: string, id: number) {
-  const e = await activityEntry(tx as unknown as Db, userId, id);
+async function load(tx: Tx, userId: string, id: number, now: Date) {
+  const e = await activityEntry(tx as unknown as Db, userId, id, now);
   if (!e) throw GONE();
   return e;
 }
@@ -160,7 +160,7 @@ async function importedSince(tx: Tx, userId: string, id: number) {
 /** Runs the undo of entry [targetId]; [check] says whether the entry may be undone now. */
 async function run(db: Db, userId: string, targetId: number, check: (e: ActivityItem) => void, local: string, now: Date, by?: ActivityTag["by"]) {
   await webWrite(db, userId, now, async (tx) => {
-    const e = await load(tx, userId, targetId);
+    const e = await load(tx, userId, targetId, now);
     check(e);
     if (await importedSince(tx, userId, e.id)) throw refuse("Your data was replaced by an import since, so this can't be undone.");
     const { changes, after } = await undoChanges(tx, userId, e, local);
@@ -169,7 +169,7 @@ async function run(db: Db, userId: string, targetId: number, check: (e: Activity
   }, { undoOf: targetId, ...(by ? { by } : {}) });
   const a = s.activityEntries;
   const [made] = await db.select({ id: a.id }).from(a).where(and(eq(a.userId, userId), eq(a.undoOf, targetId))).orderBy(desc(a.id)).limit(1);
-  return made ? await activityEntry(db, userId, made.id) : null;
+  return made ? await activityEntry(db, userId, made.id, now) : null;
 }
 
 /**
@@ -181,12 +181,13 @@ export async function undoActivity(db: Db, userId: string, id: number, local: st
     if (e.undone) throw refuse("It is undone already. Use Redo to make it again.");
     const can = undoable(e);
     if (!can.ok) throw refuse(can.reason);
+    if (settleStillSyncing(e, now)) throw refuse(REASONS.syncing);
   }, local, now, by);
 }
 
 /** Redoes entry [id] (one that was undone): the undo of the entry that undid it. */
 export async function redoActivity(db: Db, userId: string, id: number, local: string, now = new Date(), by?: ActivityTag["by"]) {
-  const e = await activityEntry(db, userId, id);
+  const e = await activityEntry(db, userId, id, now);
   if (!e) throw GONE();
   if (!e.undone || e.undoneBy === null) throw refuse("It isn't undone, so there is nothing to redo.");
   const undoer = e.undoneBy;
