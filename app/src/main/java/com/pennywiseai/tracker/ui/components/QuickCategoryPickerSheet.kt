@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -194,11 +195,6 @@ fun QuickCategoryPickerSheet(
                     modifier = Modifier.padding(start = Spacing.sm).size(Dimensions.Icon.inline)
                 )
             }
-            if (onSkip != null) {
-                TextButton(onClick = onSkip, modifier = Modifier.padding(start = Spacing.xs)) {
-                    Text(stringResource(R.string.quick_category_skip))
-                }
-            }
         }
         CategorySearchField(
             query = searchQuery,
@@ -207,13 +203,26 @@ fun QuickCategoryPickerSheet(
             placeholder = resolvedSearchPlaceholder,
             modifier = Modifier.padding(horizontal = Dimensions.Padding.dialog)
         )
-        if (progress != null) {
-            Text(
-                text = progress,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Dimensions.Padding.dialog, vertical = Spacing.xs)
-            )
+        if (progress != null || onSkip != null) {
+            // The walk's "2 of 3", with Skip at its end (#1786): it moves on, leaving this one unsorted.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimensions.Padding.dialog, vertical = Spacing.xs)
+            ) {
+                Text(
+                    text = progress.orEmpty(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                if (onSkip != null) {
+                    TextButton(onClick = onSkip, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.quick_category_skip))
+                    }
+                }
+            }
         }
         // LazyColumn so long category lists stay reachable when the sheet is
         // fully expanded; a plain Column would render items past the screen
