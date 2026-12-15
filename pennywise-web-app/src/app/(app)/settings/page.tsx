@@ -62,6 +62,7 @@ export default async function SettingsPage() {
         <section>
           <SectionHead title="Your data" />
           <ul className="rows">
+            <Go href="/settings/activity" icon="clock" hue="blue" title="Activity" sub="Everything that changed, here and on your phones, with Undo" />
             <Go href="/settings/categories" icon="grid" hue="purple" title="Categories" sub="Add one, or change a name, colour or kind" />
             <Go href="/import" icon="upload" hue="green" title="Import a backup" sub="Load a file from the Android app, or delete what is here" />
             <Go href="/transactions/trash" icon="trash" hue="red" title="Trash" sub="Restore what was deleted" />

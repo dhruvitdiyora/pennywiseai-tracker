@@ -79,6 +79,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <MoreMenu places={[
           { href: exportHref, title: "Export CSV", sub: "Every transaction these filters show", icon: "download", hue: "green", download: true },
           { href: "/transactions/trash", title: "Trash", sub: "Restore what was deleted", icon: "trash", hue: "red" },
+          { href: "/settings/activity", title: "Activity", sub: "What changed, with Undo", icon: "clock", hue: "blue" },
         ]} />
       </PageHeader>
 
