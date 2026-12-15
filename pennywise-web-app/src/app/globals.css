@@ -8,7 +8,7 @@
 :root {
   color-scheme: light dark;
   --page: #e2e2e2; --card: #ffffff; --tone: #eeeeee; --high: #ececec; --text: #1b1b1b; --muted: #474747;
-  --line: #c6c6c6; --outline: #777777; --primary: #000000; --on-primary: #ffffff; --error: #ba1a1a;
+  --line: #c6c6c6; --outline: #777777; --primary: #000000; --on-primary: #ffffff; --error: #ba1a1a; --alert: #f9dedc; --on-alert: #8c1d18;
   /* A selected chip or segment, the "+" button, a chip on a row, a sheet's own surface, the dock's tabs. */
   --fill: #d4d4d4; --chip: #e4e4e4; --sheet: #eeeeee; --tab: #efefef; --tab-on: #ababab;
   /* Kinds of money (Color.kt's semantic pairs). */
@@ -18,7 +18,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #131313; --card: #1b1b1b; --tone: #1f1f1f; --high: #2a2a2a; --text: #e2e2e2; --muted: #c6c6c6;
-    --line: #474747; --outline: #919191; --primary: #ffffff; --on-primary: #1b1b1b; --error: #ffb4ab;
+    --line: #474747; --outline: #919191; --primary: #ffffff; --on-primary: #1b1b1b; --error: #ffb4ab; --alert: #8c1d18; --on-alert: #f9dedc;
     --fill: #474747; --chip: #3e3e3e; --sheet: #131313; --tab: #2e2d2d; --tab-on: #636363;
     --income: #81c784; --expense: #ff9c92; --credit: #ff9e64; --transfer: #b7a6f5;
     --neutral: #b0b3ba; --investment: #5cc5ba; --loan: #8fb0ff; --heat: #ffb547; --on-heat: #1b1b1b;
@@ -28,6 +28,7 @@
   --color-page: var(--page); --color-card: var(--card); --color-tone: var(--tone); --color-high: var(--high);
   --color-text: var(--text); --color-muted: var(--muted); --color-line: var(--line); --color-outline: var(--outline);
   --color-primary: var(--primary); --color-on-primary: var(--on-primary); --color-error: var(--error);
+  --color-alert: var(--alert); --color-on-alert: var(--on-alert);
   --color-fill: var(--fill); --color-chip: var(--chip); --color-sheet: var(--sheet);
   --color-income: var(--income); --color-expense: var(--expense); --color-credit: var(--credit);
   --color-transfer: var(--transfer); --color-neutral: var(--neutral); --color-investment: var(--investment);

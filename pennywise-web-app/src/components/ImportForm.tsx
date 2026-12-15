@@ -32,7 +32,8 @@ export function ImportForm({ hasData }: { hasData: boolean }) {
       <div className="flex items-center gap-4"><IconTile icon="upload" hue="green" /><h2 className="min-w-0 text-lg font-semibold">Load a backup from your phone</h2></div>
       <p className="text-sm text-muted">
         On your phone, export a full backup from Settings, then choose that file here. It replaces what&rsquo;s on this site.
-        SMS text, notifications, chats and receipts in the file are not saved.
+        Notifications, chats and receipts in the file are not saved. SMS text is stored on the server, so a phone you pair
+        later matches these rows, but no page shows it.
       </p>
       <input ref={input} type="file" accept=".pennywisebackup,.json,application/json" aria-label="Backup file" className="sr-only" tabIndex={-1}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) void send("POST", "Backup imported.", f); }} />

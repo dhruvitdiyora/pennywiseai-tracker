@@ -74,6 +74,14 @@ export default async function AccountPage({ params, searchParams }: {
 
           <Chips label="Period" items={(Object.keys(ACCOUNT_RANGES) as AccountRange[]).map((r) => ({ href: hrefWith(path, sp, { range: r === "30d" ? null : r }), text: ACCOUNT_RANGES[r], current: d.range === r }))} />
 
+          <Card>
+            <div className="mb-4 flex items-center gap-3"><Icon name="bars" className="size-6 text-muted" /><h2 className="font-semibold">Balance trend</h2></div>
+            {d.history.length < 2 ? <p className="text-sm text-muted">{d.history.length === 0 ? "No balance recorded in this period." : "Only one balance recorded in this period."}</p> : (
+              <LineChart title={`${a.label}: balance over time`} head={["Date", "Balance"]} axis={hidden ? null : { currency: a.currency }}
+                points={d.history.map((h) => ({ label: formatDay(h.at), tick: formatShortDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
+            )}
+          </Card>
+
           <section aria-label={`Totals, ${ACCOUNT_RANGES[d.range]}`}>
             <dl className="totals trio">
               <Tile icon="income" label={a.isCard ? "Money in" : "Income"} tone="text-income">{est}<Money amount={t.income} currency={t.currency} tone="INCOME" fit={10} /></Tile>
@@ -82,14 +90,6 @@ export default async function AccountPage({ params, searchParams }: {
             </dl>
             {t.leftOut.length > 0 && <p className="mt-2 px-3 text-sm text-muted">Left out for lack of a rate to {t.currency}: {t.leftOut.join(", ")}.</p>}
           </section>
-
-          <Card>
-            <div className="mb-4 flex items-center gap-3"><Icon name="bars" className="size-6 text-muted" /><h2 className="font-semibold">Balance trend</h2></div>
-            {d.history.length < 2 ? <p className="text-sm text-muted">{d.history.length === 0 ? "No balance recorded in this period." : "Only one balance recorded in this period."}</p> : (
-              <LineChart title={`${a.label}: balance over time`} head={["Date", "Balance"]} axis={hidden ? null : { currency: a.currency }}
-                points={d.history.map((h) => ({ label: formatDay(h.at), tick: formatShortDay(h.at), value: Number(h.balance), text: formatMoney(hidden, dec(h.balance), a.currency) }))} />
-            )}
-          </Card>
         </div>
 
         <section className="min-w-0 xl:col-span-6">

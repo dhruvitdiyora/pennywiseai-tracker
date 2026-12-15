@@ -31,8 +31,8 @@ function ChangeChip({ change: c, type, name }: { change: NonNullable<NonNullable
   const good = same ? null : spend ? !c.isUp : type === "INCOME" ? c.isUp : null;
   const point = `${c.toDate ? "this point in " : ""}${name(c.previous)}`;
   return (
-    <p className={`inline-flex min-h-8 items-center gap-1.5 rounded-full py-1 pr-3.5 pl-2.5 text-sm font-semibold ${good == null ? "bg-high" : good ? "bg-[color-mix(in_srgb,var(--income)_16%,transparent)]" : "bg-[color-mix(in_srgb,var(--expense)_16%,transparent)]"}`}>
-      <Icon name={same ? "trendFlat" : c.isUp ? "trendUp" : "trendDown"} className={`size-4 ${good == null ? "text-muted" : good ? "text-income" : "text-expense"}`} />
+    <p className={`inline-flex min-h-8 items-center gap-1.5 rounded-full py-1 pr-3.5 pl-2.5 text-sm font-semibold ${good == null ? "bg-high" : good ? "bg-[color-mix(in_srgb,var(--income)_16%,transparent)]" : "bg-alert text-on-alert"}`}>
+      <Icon name={same ? "trendFlat" : c.isUp ? "trendUp" : "trendDown"} className={`size-4 ${good == null ? "text-muted" : good ? "text-income" : ""}`} />
       <span>{same ? `Same as ${point}` : `${c.percent.toFixed()}% ${c.isUp ? "more" : "less"} than ${point}`}</span>
     </p>
   );
