@@ -583,7 +583,7 @@ All parameters are optional. `limit` is 1–100 (default 50). `before` is the `n
    "id": 812, "at": "2026-12-15T08:35:00.000Z", "deviceId": "4f1d…", "deviceName": "Pixel 9",
    "kind": "change", "action": "changed", "tbl": "transactions", "syncId": "…", "label": "Example Cafe", "fromSms": false,
    "info": {"amount": "12.50", "currency": "EUR", "type": "EXPENSE", "category": "Travel", "dateTime": "2026-12-14T13:10:00",
-            "fields": {"category": ["Food", "Travel"]}, "followers": 1},
+            "fields": {"category": ["Food", "Travel"]}, "also": ["balance"]},
    "undoOf": null, "undoneBy": null, "undone": false, "undo": "available",
    "row": {"pageId": 42, "trashed": false}}],
  "nextBefore": 790, "hasMore": true}
@@ -596,10 +596,25 @@ All parameters are optional. `limit` is 1–100 (default 50). `before` is the `n
   (`info.transactions`, `info.rows`).
 - `info.fields`: only the fields that changed, `[before, after]`, bookkeeping (`updatedAt`, hashes, money-back
   totals) left out. A transaction's entries carry its `amount` and `currency` (always together; never add amounts of
-  different currencies). `followers`: rows that changed with it and aren't listed (balances, the rows a rename moved).
+  different currencies). Other rows' entries carry the row's `currency` when it has one (a loan's, an account's);
+  show an amount only with it.
+- `info.also`: what followed a transaction's entry, for one line each: `balance` ("Account balance updated too"),
+  `moneyBack`, `loan`. `info.followers`: on a category rename, the rows that named it.
+- `info.links` (on a transaction's `changed` entry): its category splits (`splits`: how many now, 0 when removed),
+  tags (`tagsAdded`, `tagsRemoved`: names), people it is split with (`people`: how many now), money back
+  (`moneyBack`: `[{amount, linked}]`, in the transaction's currency), goals (`goals`: `[{name, amount, currency,
+  removed}]`), a split group (`group`: `{name, removed}`), a bill someone else paid (`paidBy`: `{amount, removed}`),
+  a trip (`trip`: `{name, left}`). One entry per transaction, never one per link row.
+- `tbl: "account_balances"`, `action: "changed"`: one per account, `info.account` is `[bankName, last4]` (as it was),
+  `info.fields` the settings changed and `balance` (set by hand, in `info.currency`), `info.rows` how many rows
+  the phone wrote.
+- `info.plain: true`: a plain line for a table with no words of its own (`tbl` says which, `info.rows` how many):
+  `preferences` reads "Settings changed". The full table-by-table list is in the plan, "What makes an entry".
+- `info.byRepayment`: a loan settle that a repayment in the same batch made.
 - `fromSms`: a transaction added with SMS fields.
 - `undo`: `available` (offer Undo), `undone` (offer Redo; `undoneBy` is the undo's entry), or `none` (with
-  `reason`, text for a person). An undo's own entry has `undoOf` and `undo: "none"`: Redo lives on the entry it undid.
+  `reason`, text for a person). An undo's own entry has `undoOf` and `undo: "none"`: Redo lives on the entry it undid. `reason` is one short
+  line; show it once, not under every entry.
 - `row`: where a transaction is now (its page id, and whether it is in the trash), or null.
 - Amounts are not masked: the phone masks them as it does its own while the person hides amounts.
 

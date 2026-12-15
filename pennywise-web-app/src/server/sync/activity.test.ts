@@ -73,7 +73,7 @@ describe("recording", () => {
     await trashTransaction(db, A, 2, LOCAL, at());
     const all = await list();
     expect(all.map((e) => `${e.kind}/${e.action}/${e.tbl}`)).toEqual(["delete/trashed/transactions", "bulk/imported/backup"]);
-    expect(all[0]!.info.followers).toBeGreaterThan(0);
+    expect(all[0]!.info.also).toEqual(["balance"]);
     expect(all[0]!.row).toEqual({ pageId: 2, trashed: true });
   });
 
@@ -217,7 +217,7 @@ describe("undo and redo", () => {
     await addTransaction(db, A, { amount: "500", currency: "INR", type: "EXPENSE", merchant: "Example Shop", category: "Food", dateTime: "2026-11-29T10:15", account: "Alpha Bank_1111", note: "" }, LOCAL, at());
     const added = await figures();
     const e = await latest();
-    expect(e).toMatchObject({ kind: "add", action: "added", label: "Example Shop", undo: "available", info: { amount: "500", currency: "INR", followers: 1 } });
+    expect(e).toMatchObject({ kind: "add", action: "added", label: "Example Shop", undo: "available", info: { amount: "500", currency: "INR", also: ["balance"] } });
     expect(e.row!.pageId).toBeLessThan(0);
 
     const u = (await undoActivity(db, A, e.id, LOCAL, at(1)))!;

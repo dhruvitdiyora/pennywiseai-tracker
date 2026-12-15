@@ -1,12 +1,12 @@
 import "server-only";
-import { and, getTableColumns, desc, eq, gt, inArray, isNull, lt, notInArray, sql } from "drizzle-orm";
+import { and, getTableColumns, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { Db } from "../db";
 import * as s from "../db/schema";
 import type { Tx } from "../import/store";
 import { dec } from "@/core/decimal";
+import { type Action, type Kind, type Logged, type NewEntry, entriesOf, entryLookups, loanChange, txAccounts } from "./activity-entries";
 import { remainingFor } from "./loan-left";
 import { webIdOf } from "./projection";
-import type { SyncTable } from "./tables";
 
 /**
  * The activity log (docs/activity-log-plan.md): one entry per thing a person did, written by
@@ -16,8 +16,7 @@ import type { SyncTable } from "./tables";
 
 type Row = Record<string, unknown>;
 
-/** One written row, as `applyChanges` saw it before the batch and as it is now. */
-export interface Logged { tbl: SyncTable; syncId: string; before: { deleted: boolean; data: Row | null } | null; after: { deleted: boolean; data: Row | null } }
+export { type Action, type Kind, type Logged, type NewEntry, changedFields, entriesOf, labelOf, loanChange } from "./activity-entries";
 
 /** What a write tells the log about itself: the entry it undoes, and who asked when that isn't the writer. */
 export interface ActivityTag { undoOf?: number; by?: { deviceId: string; deviceName: string } }
@@ -25,156 +24,17 @@ export interface ActivityTag { undoOf?: number; by?: { deviceId: string; deviceN
 /** Who wrote: the writer `applyChanges` got (its activity fields only). */
 interface Author { deviceId: string | null; name?: string; firstSync?: boolean; activity?: ActivityTag }
 
-export type Kind = "add" | "change" | "delete" | "bulk";
-export type Action = "added" | "changed" | "trashed" | "restored" | "deleted" | "synced" | "imported";
-
 /** Kept this long, then cleared in the per-user housekeeping. */
 export const KEEP_DAYS = 365;
 /** A push that would list more entries than this is summed up in one line. */
 export const BULK_ENTRIES = 100;
 /** A device's bulk lines within this long are one line (a first sync comes in several batches). */
 const BULK_MERGE_MS = 30 * 60_000;
+/** A device's account entries within this long, for the same account and the same new values, are one entry. */
+const ACCOUNT_MERGE_MS = 30 * 60_000;
+/** A balance "set by hand" this soon before a batch with a transaction on that account was that transaction's (the phone sends balances first). */
+const SAME_SYNC_MS = 2 * 60_000;
 const DAY = 24 * 3600_000;
-
-/** The tables a person knows: each of their rows is an entry. Every other table only follows. */
-const LISTED = new Set<string>([
-  "transactions", "categories", "loans", "people", "budgets", "goals", "subscriptions", "tags", "rules",
-  "recurring_transactions", "people_groups", "cards", "account_balances",
-]);
-
-/** Bookkeeping fields: never shown as a change, and a change of only these isn't an entry. */
-const QUIET = new Set(["updatedAt", "createdAt", "transactionHash", "refundedTotal", "refundLinkedTotal", "lentSharesTotal", "isDeleted", "id", "smsBody", "smsSender", "balanceAfter"]);
-/** The fields a category rename rewrites on other rows. */
-const RENAME_FIELDS = new Set(["category", "budgetCategory", "categoryName", "conditions", "actions", "budgetAmount", "updatedAt"]);
-/** Text longer than this isn't copied into the log (notes are at most 2,000 characters). */
-const MAX_TEXT = 2000;
-
-const str = (v: unknown) => (typeof v === "string" ? v : "");
-const isTrashed = (x: { deleted: boolean; data: Row | null } | null) => !!x && (x.deleted || x.data?.isDeleted === true);
-const isLive = (x: { deleted: boolean; data: Row | null } | null) => !!x && !x.deleted && !!x.data && x.data.isDeleted !== true;
-const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-
-/** A value safe to keep: no SMS text, nothing huge. */
-function keep(v: unknown): unknown {
-  if (typeof v === "string") return v.length > MAX_TEXT ? null : v;
-  if (v && typeof v === "object") return JSON.stringify(v).length > MAX_TEXT ? null : v;
-  return v ?? null;
-}
-
-/** The fields that differ, before and after, bookkeeping left out. */
-export function changedFields(before: Row | null, after: Row | null): Record<string, [unknown, unknown]> {
-  const out: Record<string, [unknown, unknown]> = {};
-  for (const k of new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])) {
-    if (QUIET.has(k) || same(before?.[k], after?.[k])) continue;
-    out[k] = [keep(before?.[k]), keep(after?.[k])];
-  }
-  return out;
-}
-
-/** What a person calls the row. */
-export function labelOf(tbl: string, d: Row | null): string {
-  if (!d) return "";
-  if (tbl === "transactions" || tbl === "subscriptions") return str(d.merchantName);
-  if (tbl === "loans") return str(d.personName) || str(d.note);
-  if (tbl === "account_balances") return [str(d.bankName), str(d.accountLast4)].filter(Boolean).join(" ");
-  if (tbl === "cards") return [str(d.bankName), str(d.cardLast4) || str(d.lastFourDigits)].filter(Boolean).join(" ");
-  return str(d.name) || str(d.merchantName) || str(d.title);
-}
-
-/** A transaction's own facts for the list: amount with its currency, type, category, date. */
-function txInfo(d: Row | null): Row {
-  if (!d) return {};
-  return { amount: keep(d.amount), currency: str(d.currency) || "INR", type: str(d.transactionType), category: str(d.category), dateTime: str(d.dateTime) };
-}
-
-/** What a row's entry keeps besides the changed fields: a transaction's facts, else the row's currency, so its amounts read in it. */
-function rowInfo(tbl: string, d: Row | null): Row {
-  if (tbl === "transactions") return txInfo(d);
-  return d && str(d.currency) ? { currency: str(d.currency) } : {};
-}
-
-export interface NewEntry {
-  kind: Kind; action: Action; tbl: string; syncId: string | null; label: string; fromSms: boolean; info: Row;
-}
-
-/**
- * The entries one write makes, before followers are folded in. Rows that only follow (balances,
- * money-back totals, the rows a rename rewrites, other tables) give none; the count of them goes
- * on the lead entry when there is just one.
- */
-export function entriesOf(logged: Logged[], newAccounts: Set<string> = new Set()): NewEntry[] {
-  const out: NewEntry[] = [];
-  let followers = 0;
-  const renames = logged.some((l) => l.tbl === "categories" && isLive(l.before) && isLive(l.after) && l.before!.data!.name !== l.after.data!.name);
-  const seenAccounts = new Set<string>();
-  // Loans a transaction in this batch was linked to, or whose linked amount moved: a repayment.
-  const repaidLoans = new Set<number>();
-  for (const l of logged) {
-    const a = l.after.data, b = l.before?.data ?? null;
-    if (l.tbl !== "transactions" || !isLive(l.after) || typeof a?.loanId !== "number") continue;
-    if (!isLive(l.before) || b?.loanId !== a.loanId || !same(b?.loanContribution, a.loanContribution) || !same(b?.amount, a.amount)) repaidLoans.add(a.loanId);
-  }
-  for (const l of logged) {
-    const before = l.before, after = l.after;
-    const b = before?.data ?? null, a = after.data;
-    if (!LISTED.has(l.tbl)) { followers++; continue; }
-    if (l.tbl === "account_balances") {
-      // Only a new account is an entry; balance moves follow their transactions.
-      const key = `${str(a?.bankName)}\u0000${str(a?.accountLast4)}`;
-      if (!before && a && newAccounts.has(key) && !seenAccounts.has(key)) {
-        seenAccounts.add(key);
-        out.push({ kind: "add", action: "added", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a), fromSms: false, info: { currency: str(a.currency), accountType: str(a.accountType) } });
-      } else followers++;
-      continue;
-    }
-    const tx = l.tbl === "transactions";
-    const wasLive = isLive(before), nowLive = isLive(after);
-    if (!wasLive && nowLive) {
-      const restored = tx && isTrashed(before);
-      const fromSms = tx && !restored && (str(a!.smsBody) !== "" || str(a!.smsSender) !== "");
-      out.push({ kind: "add", action: restored ? "restored" : "added", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a), fromSms, info: rowInfo(l.tbl, a) });
-    } else if (wasLive && !nowLive) {
-      const kept = tx && isTrashed(after) && !!a;
-      out.push({ kind: "delete", action: kept ? "trashed" : "deleted", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, b), fromSms: false, info: rowInfo(l.tbl, b) });
-    } else if (wasLive && nowLive) {
-      const fields = changedFields(b, a);
-      const names = Object.keys(fields);
-      if (!names.length) { followers++; continue; }
-      if (renames && l.tbl !== "categories" && Object.keys(changedFieldsAll(b, a)).every((k) => RENAME_FIELDS.has(k))) { followers++; continue; }
-      // A settle in the same batch as a repayment on that loan is the repayment's doing (recordRepayment).
-      const byRepayment = l.tbl === "loans" && loanChange(fields) === "settle" && typeof a?.id === "number" && repaidLoans.has(a.id);
-      out.push({ kind: "change", action: "changed", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a) || labelOf(l.tbl, b), fromSms: false,
-        info: { ...rowInfo(l.tbl, a), fields, ...(byRepayment ? { byRepayment } : {}) } });
-    } else followers++; // a trashed row changed in the trash, or a delete of what was already gone
-  }
-  if (out.length === 1 && followers > 0) out[0]!.info = { ...out[0]!.info, followers };
-  return out;
-}
-
-/** Every differing field, bookkeeping included. */
-function changedFieldsAll(before: Row | null, after: Row | null) {
-  const out: Record<string, true> = {};
-  for (const k of new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])) if (!same(before?.[k], after?.[k])) out[k] = true;
-  return out;
-}
-
-/** Accounts ("bank\0last4") that the write starts: no balance row of theirs outside this write. */
-async function newAccountsIn(tx: Tx, userId: string, logged: Logged[]): Promise<Set<string>> {
-  const fresh = logged.filter((l) => l.tbl === "account_balances" && !l.before && l.after.data);
-  const out = new Set<string>();
-  if (!fresh.length) return out;
-  const ids = logged.filter((l) => l.tbl === "account_balances").map((l) => l.syncId);
-  for (const l of fresh) {
-    const bank = str(l.after.data!.bankName), last4 = str(l.after.data!.accountLast4);
-    const key = `${bank}\u0000${last4}`;
-    if (out.has(key)) continue;
-    const r = s.syncRows;
-    const other = await tx.select({ n: sql<number>`1` }).from(r).where(and(eq(r.userId, userId), eq(r.tbl, "account_balances"),
-      sql`${r.data}->>'bankName' = ${bank}`, sql`${r.data}->>'accountLast4' = ${last4}`, notInArray(r.syncId, ids))).limit(1);
-    if (!other.length) out.add(key);
-  }
-  return out;
-}
 
 /**
  * Logs one write (inside its transaction). A device's first sync, or a push that would list more
@@ -186,7 +46,7 @@ export async function recordActivity(tx: Tx, userId: string, writer: Author, log
   await tx.delete(a).where(and(eq(a.userId, userId), lt(a.at, new Date(now.getTime() - KEEP_DAYS * DAY))));
   if (!logged.length) return;
   const by = writer.activity?.by ?? (writer.deviceId ? { deviceId: writer.deviceId, deviceName: writer.name ?? "Phone" } : null);
-  const entries = entriesOf(logged, await newAccountsIn(tx, userId, logged));
+  const entries = entriesOf(logged, await entryLookups(tx, userId, logged));
 
   if (writer.deviceId && !writer.activity && (writer.firstSync || entries.length > BULK_ENTRIES)) {
     const transactions = logged.filter((l) => l.tbl === "transactions").length;
@@ -203,8 +63,58 @@ export async function recordActivity(tx: Tx, userId: string, writer: Author, log
     }
     return;
   }
-  if (!entries.length) return;
+  if (writer.deviceId && !writer.activity) await sameSync(tx, userId, writer.deviceId, logged, now);
+  const fresh = writer.deviceId && !writer.activity ? await mergeAccounts(tx, userId, writer.deviceId, entries, now) : entries;
+  if (!fresh.length) return;
+  return insertEntries(tx, userId, writer, by, fresh, now);
+}
 
+/**
+ * The phone sends an account's balance rows before its transactions, so a big sync can put a
+ * transaction's balance move in the batch before it, where it reads as set by hand. When this
+ * batch brings a transaction on an account, a "balance" that device logged for it moments ago is
+ * taken off (and the entry with it when nothing else is left).
+ */
+async function sameSync(tx: Tx, userId: string, deviceId: string, logged: Logged[], now: Date) {
+  const touched = txAccounts(logged);
+  if (!touched.keys.size && !touched.last4.size && !touched.sms) return;
+  const a = s.activityEntries;
+  const recent = await tx.select({ id: a.id, info: a.info }).from(a).where(and(eq(a.userId, userId), eq(a.deviceId, deviceId), eq(a.tbl, "account_balances"),
+    eq(a.action, "changed"), gt(a.at, new Date(now.getTime() - SAME_SYNC_MS)), isNull(a.undoneBy)));
+  for (const e of recent) {
+    const fields = { ...((e.info.fields ?? {}) as Record<string, unknown>) };
+    const [bank, last4] = Array.isArray(e.info.account) ? (e.info.account as string[]) : ["", ""];
+    if (!("balance" in fields || "openingBalance" in fields)) continue;
+    if (!touched.sms && !touched.keys.has(`${bank}\u0000${last4}`) && !touched.last4.has(last4 ?? "")) continue;
+    delete fields.balance;
+    delete fields.openingBalance;
+    if (Object.keys(fields).length) await tx.update(a).set({ info: { ...e.info, fields } }).where(eq(a.id, e.id));
+    else await tx.delete(a).where(eq(a.id, e.id));
+  }
+}
+
+/**
+ * An account setting the phone wrote on more rows than fit one batch arrives in several: the same
+ * account, the same new values, from the same device within [ACCOUNT_MERGE_MS] is one entry.
+ */
+async function mergeAccounts(tx: Tx, userId: string, deviceId: string, entries: NewEntry[], now: Date): Promise<NewEntry[]> {
+  const a = s.activityEntries;
+  const out: NewEntry[] = [];
+  for (const e of entries) {
+    if (e.tbl !== "account_balances" || e.action !== "changed" || !Array.isArray(e.info.account)) { out.push(e); continue; }
+    const after = (f: unknown) => JSON.stringify(Object.entries((f ?? {}) as Record<string, [unknown, unknown]>).map(([k, v]) => [k, v[1]]).sort());
+    const recent = await tx.select({ id: a.id, info: a.info }).from(a).where(and(eq(a.userId, userId), eq(a.deviceId, deviceId), eq(a.tbl, "account_balances"),
+      eq(a.action, "changed"), gt(a.at, new Date(now.getTime() - ACCOUNT_MERGE_MS)), sql`${a.info}->'account' = ${JSON.stringify(e.info.account)}::jsonb`)).orderBy(desc(a.id)).limit(5);
+    const match = recent.find((r) => after(r.info.fields) === after(e.info.fields));
+    if (!match) { out.push(e); continue; }
+    const rows = (typeof match.info.rows === "number" ? match.info.rows : 0) + (typeof e.info.rows === "number" ? e.info.rows : 0);
+    await tx.update(a).set({ info: { ...match.info, rows } }).where(eq(a.id, match.id));
+  }
+  return out;
+}
+
+async function insertEntries(tx: Tx, userId: string, writer: Author, by: { deviceId: string; deviceName: string } | null, entries: NewEntry[], now: Date) {
+  const a = s.activityEntries;
   const undoOf = writer.activity?.undoOf;
   let lead = -1;
   if (undoOf !== undefined) {
@@ -246,16 +156,6 @@ export interface ActivityFilter {
 /** Fields of a transaction change that undo can put back; the rest move balances, so they are view only for now. */
 export const UNDO_TX_FIELDS = new Set(["category", "description", "excludedFromAnalytics", "merchantName"]);
 export const UNDO_CATEGORY_FIELDS = new Set(["name", "color", "isIncome", "systemName"]);
-
-/** What a loan change was: Settle up (or a repayment that paid it off), a reopen, a repayment's new remainder, or something else. */
-export function loanChange(fields: Record<string, [unknown, unknown]>): "settle" | "reopen" | "repayment" | null {
-  const status = fields.status;
-  if (status && status[1] === "SETTLED" && status[0] !== "SETTLED") return "settle";
-  if (status && status[0] === "SETTLED" && status[1] !== "SETTLED") return "reopen";
-  const names = Object.keys(fields);
-  if (names.length > 0 && names.every((k) => k === "remainingAmount")) return "repayment";
-  return null;
-}
 
 /** The one-line reasons a view-only entry shows (kept short: many entries can show one). */
 export const REASONS = {

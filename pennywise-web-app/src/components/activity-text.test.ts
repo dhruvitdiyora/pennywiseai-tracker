@@ -45,6 +45,32 @@ describe("activity text", () => {
     expect(undoText({ ...loan, info: { fields: settle } }, true)).toMatch(/^The loan with Person A is settled again/);
   });
 
+  it("a transaction's links read as one line each, in its currency, masked while hidden", () => {
+    const links = { splits: 3, tagsAdded: ["Trip"], tagsRemoved: ["Work"], people: 2, moneyBack: [{ amount: "200", linked: true }], goals: [{ name: "New laptop", amount: "12", currency: "USD", removed: false }] };
+    expect(entryText(false, { ...base, info: { amount: "450", currency: "INR", links } }).title)
+      .toBe("Split into 3 categories; Tags: +Trip −Work; Split with 2 people; Money back linked: ₹200; Counted toward “New laptop”: $12");
+    expect(entryText(true, { ...base, info: { amount: "450", currency: "INR", links: { moneyBack: [{ amount: "200", linked: false }] } } }).title).toBe(`Money back unlinked: ${MASK}`);
+    expect(entryText(false, { ...base, info: { currency: "INR", links: { splits: 0, people: 1 } } }).title).toBe("Category split removed; Split with 1 person");
+    expect(entryText(false, { ...base, info: { currency: "INR", links: { trip: { name: "Goa", left: true }, group: { name: "Flatmates", removed: false }, paidBy: { amount: "100", removed: false } } } }).title)
+      .toBe("Split with group “Flatmates”; Paid by someone else: ₹100; Left out of trip “Goa”");
+  });
+
+  it("what followed is said in words, not as a count of rows", () => {
+    const t = entryText(false, { ...base, kind: "add", action: "added", info: { amount: "500", currency: "INR", also: ["balance", "moneyBack"], followers: 3 } });
+    expect(t.note).toBe("Account balance updated too · Money back updated too");
+    expect(entryText(false, { ...base, kind: "add", action: "added", info: { amount: "500", currency: "INR", followers: 3 } }).note).toBeNull();
+  });
+
+  it("accounts, plain lines and other tables", () => {
+    const acct = { ...base, tbl: "account_balances", label: "Beta Bank 3333" };
+    expect(entryText(false, { ...acct, info: { currency: "USD", fields: { balance: ["1500.75", "1800"] } } })).toMatchObject({ title: "Balance: $1,500.75 → $1,800", subject: "Account · Beta Bank 3333" });
+    expect(entryText(true, { ...acct, info: { currency: "USD", fields: { lowBalanceThreshold: [null, "500"] } } }).title).toBe(`Low-balance alert: none → ${MASK}`);
+    expect(entryText(false, { ...acct, info: { currency: "INR", fields: { isHidden: [false, true], accountIcon: ["bank", "card"] } } }).title).toBe("Hidden: off → on; Icon changed");
+    expect(entryText(false, { ...base, tbl: "preferences", label: "", info: { plain: true, rows: 1 } })).toMatchObject({ title: "Settings changed", subject: "" });
+    expect(entryText(false, { ...base, tbl: "loan_shares", label: "", info: { plain: true, rows: 2 } }).title).toBe("Transaction details changed");
+    expect(entryText(false, { ...base, tbl: "merchant_mappings", label: "Swiggy", info: { fields: { category: ["Food", "Eating out"] } } }).subject).toBe("Merchant category · Swiggy");
+  });
+
   it("the dialog says what will happen", () => {
     expect(undoText({ ...base, kind: "add", action: "added" }, false)).toMatch(/moves to the trash/);
     expect(undoText({ ...base, kind: "delete", action: "trashed" }, false)).toMatch(/comes back from the trash/);

@@ -34,26 +34,73 @@ What we do better than Sprouts' log:
 
 ### What makes an entry
 
-| Table | Listed as |
-|---|---|
-| `transactions` | Added (or **Added from SMS** when it has SMS fields), Changed (the fields), Moved to trash, Restored, Deleted |
-| `categories` | Added, Changed (name / colour / kind), Deleted |
-| `loans`, `people`, `budgets`, `goals`, `subscriptions`, `tags`, `rules`, `recurring_transactions`, `people_groups`, `cards` | Added, Changed, Deleted, by name |
-| `account_balances` | Only a **new account** (its first row, `OPENING` or a first `MANUAL`) |
-| everything else | never alone |
+Built in `src/server/sync/activity-entries.ts`. Every synced table (`src/server/sync/tables.ts`) is in one of four
+groups; nothing a person does on purpose vanishes silently, and anything without words of its own is a plain line.
 
-Rows that only follow from another change belong to that change's entry and are never listed alone:
+| Table | Group | Listed as / why |
+|---|---|---|
+| `transactions` | listed | Added (or **Added from SMS** when it has SMS fields), Changed (the fields), Moved to trash, Restored, Deleted |
+| `categories` | listed | Added, Changed (name / colour / kind), Deleted. A rename's rewritten rows follow it |
+| `loans` | listed | Added, Changed, Deleted; "Settled up", "Paid off", "Opened again". A loan a split share or a bill someone else paid in the same batch points at follows that transaction's entry ("Loan updated too") |
+| `people`, `budgets`, `goals`, `subscriptions`, `tags`, `rules`, `recurring_transactions`, `people_groups`, `cards` | listed | Added, Changed, Deleted, by name |
+| `merchant_mappings`, `merchant_aliases` | listed | A merchant's category / name the person set, by merchant |
+| `transaction_groups` | listed | Trips, by name |
+| `profiles` | listed | By name |
+| `exchange_rates` | listed when custom | A rate the person set (`isCustomRate`), "USD → INR". Fetched rates are the app's own: left out |
+| `account_balances` | accounts | One entry per account (see below): **added**, **balance set by hand**, or its **settings**. Balance rows that follow a transaction or an SMS stay unlisted |
+| `transaction_splits` | links | On its transaction: "Split into 3 categories" / "Category split removed" (counted from the live rows after the write) |
+| `transaction_tag_cross_refs` | links | On its transaction: "Tags: +Trip −Work" |
+| `loan_shares` | links | On its transaction: "Split with 2 people" / "Split with people removed" |
+| `refund_links` | links | On the purchase: "Money back linked: ₹200" / "Money back unlinked: ₹200". The other side's totals follow |
+| `goal_contributions` | links | With a transaction, on it: "Counted toward “New laptop”: $12". Without one (added by hand on the goal): a plain line |
+| `people_group_bills` | links | On its transaction: "Split with group “Flatmates”" |
+| `borrowed_bills` | links | On its transaction: "Paid by someone else: ₹100" |
+| `trip_exclusions` | links | On its transaction (found by hash): "Left out of trip “Goa”" / "Back in trip “Goa”" |
+| `budget_categories` | follow | Part of its budget's entry when the budget is in the batch, else a plain line "Budget categories changed" |
+| `people_group_members` | follow | Part of its group's entry, else "Group members changed" |
+| `loan_events` | follow | Part of its EMI plan's (`subscriptions`) entry, else "EMI plan changes" |
+| `card_spend_goals` | follow | Part of its card's entry, else "Card reward goals changed" |
+| `rule_applications` | left out | Written when a rule runs; the rule and the transaction's change are the entries |
+| `reward_hints` | left out | Learned when the person confirms a reward on a transaction, whose change is the entry |
+| `budget_month_snapshots`, `budget_category_month_snapshots` | left out | The app's month-end copies |
+| `unrecognized_sms` | left out | SMS the parser couldn't read: the app's, and SMS text never goes in the log |
+| `preferences` | plain line | "Settings changed" (only when something a person sees changed) |
 
-- balance rows (`account_balances`) written in the same batch as a transaction;
+A link row on a transaction added, trashed or deleted in the same batch is part of that entry. A link row whose
+transaction the site doesn't hold is a plain line ("Transaction details changed"). An entry with links is view only:
+"Change the split, tags or links on your phone."
+
+**Accounts** (`account_balances`; the phone keys every account by bank name and last 4 digits, and writes a setting on
+every row of the account, `AccountBalanceDao.setAccountHidden` and the like):
+
+- **Added**: the first rows of an account the site didn't hold.
+- **Settings**: name (bank name or alias), hidden, archived, group, net worth, card limit, statement and due day, bill
+  amount, low-balance alert, icon, note, profile, currency, type. The fields changed, each once, however many rows
+  carry it; a new row (`MANUAL`/`OPENING`) is compared with the account's newest row. A setting that arrives in
+  several batches (an account with more than 500 rows) from the same device within 30 minutes, with the same new
+  values, is one entry. The type set by the app when it first learns it (null → a type), and a card limit moved with a
+  transaction, are not settings.
+- **Balance set by hand** ("Update balance"): a new or changed `MANUAL` row (an SMS-tracked account gets a new one,
+  `setCurrentBalance`; a hand-kept one moves its `OPENING` anchor and rewrites its `MANUAL` row,
+  `setManualCurrentBalance`): one entry, "Balance: $1,500.75 → $1,800", in the account's currency.
+- **Follow**: rows written with a transaction on that account (by bank and account number, or a transfer's last 4
+  digits), with an SMS-added transaction, or `TRANSACTION` / `SMS_BALANCE` / `CARD_LINK` rows. Because the phone sends
+  `account_balances` before `transactions`, a big sync can put a transaction's balance move in the batch before it:
+  a batch with a transaction on an account takes "balance" off that device's entry for it from the last 2 minutes
+  (and the entry with it when nothing else is left).
+- All view only: "Change the account back on your phone."
+
+Rows that only follow from another change belong to that change's entry and are never listed alone; a transaction's
+entry says so in one line, "Account balance updated too", "Money back updated too" or "Loan updated too"
+(`info.also`):
+
+- balance rows (`account_balances`) of the transaction's account written in the same batch;
 - money-back totals on the other side (a transaction whose only changes are `refundedTotal`, `refundLinkedTotal`,
-  `updatedAt`), and `refund_links`;
-- loan shares, splits, tag links, split-group bills and borrowed bills that point at a transaction in the batch;
-- loan events of a loan in the batch;
+  `updatedAt`);
 - the hundreds of rows a **category rename** rewrites (transactions, splits, budgets, rules…): one entry,
-  "Category: Food → Meals", with "and 240 rows that named it".
+  "Category: Food → Meals", with "And 240 rows that named it" (`info.followers`).
 
-Several transactions in one push are separate entries. A batch's follower rows are counted on the entries they follow
-("and 2 balance updates").
+Several transactions in one push are separate entries.
 
 ### Bulk: first sync, full sync, backup import
 

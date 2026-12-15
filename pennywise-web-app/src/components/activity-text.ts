@@ -17,13 +17,28 @@ const FIELDS: Record<string, string> = {
   transactionType: "Type", dateTime: "Date", currency: "Currency", accountNumber: "Account", bankName: "Bank", name: "Name", color: "Colour",
   isIncome: "Kind", status: "Status", remainingAmount: "Amount left", settledAt: "Settled", budgetCategory: "Budget category", profileId: "Profile",
   isRecurring: "Recurring", loanId: "Loan", groupId: "Group", reference: "Reference", personName: "Person", note: "Note",
+  // An account's settings, and a balance set by hand.
+  balance: "Balance", openingBalance: "Opening balance", alias: "Name", isHidden: "Hidden", isArchived: "Archived", accountGroup: "Group",
+  includeInNetWorth: "In net worth", creditLimit: "Card limit", statementDay: "Statement day", cardDueDay: "Due day", cardBillAmount: "Bill amount",
+  lowBalanceThreshold: "Low-balance alert", accountNote: "Note", accountType: "Type", isCustomRate: "Set by you", rate: "Rate",
 };
+/** Fields whose values mean nothing to read: only that they changed. */
+const CHANGED_ONLY: Record<string, string> = { color: "Colour changed", accountIcon: "Icon changed", colorHex: "Colour changed", avatar: "Picture changed" };
 const TABLES: Record<string, string> = {
   transactions: "Transaction", categories: "Category", loans: "Loan", people: "Person", budgets: "Budget", goals: "Goal", subscriptions: "Subscription",
   tags: "Tag", rules: "Rule", recurring_transactions: "Recurring entry", people_groups: "Group", cards: "Card", account_balances: "Account",
+  merchant_mappings: "Merchant category", merchant_aliases: "Merchant name", transaction_groups: "Trip", profiles: "Profile", exchange_rates: "Exchange rate",
 };
+/** A plain line's words: something the person changed that has none of its own. */
+const PLAIN: Record<string, string> = {
+  preferences: "Settings changed", budget_categories: "Budget categories changed", people_group_members: "Group members changed",
+  loan_events: "EMI plan changes", card_spend_goals: "Card reward goals changed", goal_contributions: "Goal savings changed",
+};
+const LINK_TABLES = new Set(["transaction_splits", "transaction_tag_cross_refs", "loan_shares", "refund_links", "people_group_bills", "borrowed_bills", "trip_exclusions"]);
+/** What followed a transaction's change, in one line each. */
+const ALSO: Record<string, string> = { balance: "Account balance updated too", moneyBack: "Money back updated too", loan: "Loan updated too" };
 /** Money and the like stay masked while amounts are hidden. */
-const MONEYISH = /amount|balance|limit|total|contribution|price/i;
+const MONEYISH = /amount|balance|limit|threshold|total|contribution|price/i;
 
 /** "merchantName" → "Merchant name", for a field this list doesn't name. */
 export const fieldLabel = (k: string) => FIELDS[k] ?? k.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/^./, (c) => c.toUpperCase());
@@ -52,8 +67,40 @@ export function valueText(hidden: boolean, field: string, v: unknown, currency: 
 /** "Category: Food → Travel" for each changed field. */
 export function changeLines(hidden: boolean, info: Row): string[] {
   const fields = (info.fields ?? {}) as Record<string, [unknown, unknown]>;
-  return Object.entries(fields).map(([k, [b, a]]) => k === "color" ? "Colour changed"
-    : `${fieldLabel(k)}: ${valueText(hidden, k, b, info.currency)} → ${valueText(hidden, k, a, info.currency)}`);
+  return Object.entries(fields).map(([k, [b, a]]) => CHANGED_ONLY[k]
+    ?? `${fieldLabel(k)}: ${valueText(hidden, k, b, info.currency)} → ${valueText(hidden, k, a, info.currency)}`);
+}
+
+/** A transaction's links, one phrase each: "Split into 3 categories", "Tags: +Trip −Work", "Money back linked: ₹200". */
+export function linkLines(hidden: boolean, info: Row): string[] {
+  const l = (info.links ?? {}) as Row;
+  const out: string[] = [];
+  const m = (amount: unknown, currency: unknown) => money(hidden, amount, currency);
+  if (typeof l.splits === "number") out.push(l.splits > 0 ? `Split into ${count(l.splits, "category", "categories")}` : "Category split removed");
+  const added = Array.isArray(l.tagsAdded) ? l.tagsAdded.map((x) => `+${String(x)}`) : [];
+  const removed = Array.isArray(l.tagsRemoved) ? l.tagsRemoved.map((x) => `−${String(x)}`) : [];
+  if (added.length || removed.length) out.push(`Tags: ${[...added, ...removed].join(" ")}`);
+  if (typeof l.people === "number") out.push(l.people > 0 ? `Split with ${count(l.people, "person", "people")}` : "Split with people removed");
+  if (Array.isArray(l.moneyBack)) {
+    for (const linked of [true, false]) {
+      const amounts = (l.moneyBack as Row[]).filter((x) => x.linked === linked).map((x) => m(x.amount, info.currency) ?? "");
+      if (amounts.length) out.push(`Money back ${linked ? "linked" : "unlinked"}${amounts.every(Boolean) ? `: ${amounts.join(", ")}` : ""}`);
+    }
+  }
+  if (Array.isArray(l.goals)) {
+    for (const g of l.goals as Row[]) {
+      const name = g.name ? `“${String(g.name)}”` : "a goal";
+      const amount = m(g.amount, g.currency);
+      out.push(g.removed ? `Taken off ${name}` : `Counted toward ${name}${amount ? `: ${amount}` : ""}`);
+    }
+  }
+  const group = l.group as Row | undefined;
+  if (group) out.push(group.removed ? "Group split removed" : `Split with group${group.name ? ` “${String(group.name)}”` : ""}`);
+  const paid = l.paidBy as Row | undefined;
+  if (paid) { const a = m(paid.amount, info.currency); out.push(paid.removed ? "No longer paid by someone else" : `Paid by someone else${a ? `: ${a}` : ""}`); }
+  const trip = l.trip as Row | undefined;
+  if (trip) out.push(`${trip.left ? "Left out of" : "Back in"} trip${trip.name ? ` “${String(trip.name)}”` : ""}`);
+  return out;
 }
 
 const count = (n: unknown, one: string, many = `${one}s`) => {
@@ -98,7 +145,8 @@ export function entryText(hidden: boolean, e: EntryLike): EntryText {
   const tx = e.tbl === "transactions";
   const by = e.deviceName ?? (e.action === "imported" ? "Import" : e.deviceId ? "A phone" : "Website");
   const amount = tx ? money(hidden, e.info.amount, e.info.currency) : null;
-  const subject = e.kind === "bulk" ? "" : tx ? e.label || "Transaction" : `${tableLabel(e.tbl)}${e.label ? ` · ${e.label}` : ""}`;
+  const plain = e.info.plain === true;
+  const subject = e.kind === "bulk" || plain ? "" : tx ? e.label || "Transaction" : `${tableLabel(e.tbl)}${e.label ? ` · ${e.label}` : ""}`;
   const followers = typeof e.info.followers === "number" && e.info.followers > 0 ? e.info.followers : 0;
   let title: string;
   let note: string | null = null;
@@ -112,15 +160,20 @@ export function entryText(hidden: boolean, e: EntryLike): EntryText {
     case "imported": title = typeof e.info.transactions === "number" && e.info.transactions > 0 ? `Backup imported: ${count(e.info.transactions, "transaction")}` : "Account started";
       note = "Earlier changes can't be undone after this."; break;
     default: {
+      if (plain) {
+        title = PLAIN[e.tbl] ?? (LINK_TABLES.has(e.tbl) ? "Transaction details changed" : `${tableLabel(e.tbl)} changed`);
+        break;
+      }
       const loan = e.tbl === "loans" ? loanTitle(hidden, e.info) : null;
       if (loan) { title = loan.title; note = loan.note; break; }
-      const lines = changeLines(hidden, e.info);
+      const lines = [...changeLines(hidden, e.info), ...linkLines(hidden, e.info)];
       title = lines.length ? lines.join("; ") : "Changed";
     }
   }
-  if (followers && e.kind !== "bulk") {
-    note = e.tbl === "categories" ? `And ${count(followers, "row")} that named it` : tx ? `And ${count(followers, "linked row")} (balances, money back)` : `And ${count(followers, "linked row")}`;
-  }
+  // What followed, as a person says it; a bare count of rows means nothing to them, so it is said only for a rename.
+  const also = Array.isArray(e.info.also) ? e.info.also.map((k) => ALSO[String(k)]).filter(Boolean) : [];
+  if (also.length && e.kind !== "bulk") note = also.join(" · ");
+  else if (followers && e.tbl === "categories" && e.kind !== "bulk") note = `And ${count(followers, "row")} that named it`;
   if (e.undoOf !== null) title = `Undo · ${title}`;
   const dot = e.kind === "add" || e.kind === "change" || e.kind === "delete" ? e.kind : "bulk";
   return { title, subject, amount, note, by, dot };
