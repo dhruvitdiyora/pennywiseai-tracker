@@ -241,7 +241,7 @@ private fun HomeSection.titleRes(): Int = when (this) {
     HomeSection.INSIGHTS -> R.string.home_section_insights
     HomeSection.GOALS -> R.string.home_section_goals
     HomeSection.LOANS -> R.string.home_section_loans
-    HomeSection.REIMBURSEMENTS -> R.string.reimburse_screen_title
+    HomeSection.REIMBURSEMENTS -> R.string.home_section_reimbursements
     HomeSection.GROUPS -> R.string.home_section_groups
     HomeSection.SPLIT_GROUPS -> R.string.home_section_split_groups
     HomeSection.RECENT_TRANSACTIONS -> R.string.home_section_recent_transactions

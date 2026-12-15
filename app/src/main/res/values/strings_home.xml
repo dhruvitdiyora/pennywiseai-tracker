@@ -16,6 +16,7 @@
     <string name="home_section_unsorted">Needs a category</string>
     <string name="home_section_goals">Goals</string>
     <string name="home_section_loans">Loans</string>
+    <string name="home_section_reimbursements">Reimbursements</string>
     <string name="home_section_groups">Groups</string>
     <string name="home_section_recent_transactions">Recent</string>
     <string name="home_section_accounts">Accounts</string>
