@@ -21,10 +21,11 @@ otherwise. Every answer has `Cache-Control: no-store`.
 10. [Tables](#tables)
 11. [Ids](#ids)
 12. [Edits made on the site](#edits-made-on-the-site)
-13. [Limits](#limits)
-14. [Errors](#errors)
-15. [Worked example](#worked-example)
-16. [Checking against a real site](#checking-against-a-real-site)
+13. [Activity](#activity)
+14. [Limits](#limits)
+15. [Errors](#errors)
+16. [Worked example](#worked-example)
+17. [Checking against a real site](#checking-against-a-real-site)
 
 ## Model
 
@@ -558,6 +559,76 @@ A phone writes these rows as they come. A phone's own newer edit of one side can
 and bring an older total along, so after a pull the phone re-derives the totals of every pulled transaction with
 links, and of their other sides (`SyncEngine.settleMoneyBack`). That writes, and pushes, only a total that differs.
 
+## Activity
+
+The site keeps a log of what the person changed, on any device or on the site, one entry per action
+(`src/server/sync/activity.ts`; the plan is `docs/activity-log-plan.md` at the repository root). It is written
+in the same transaction as each push or site edit, only for changes that won and changed something, so a
+batch sent again logs nothing. A phone's first sync (a device that has never pulled from a cursor above 0 and
+sends no `seenRev`), or a push that would list more than 100 entries, is one summary line per device instead;
+so is a backup import. Entries are kept 1 year. SMS text is never copied into them.
+
+### List
+
+```http
+GET /api/sync/activity?before=<id>&limit=50&device=<deviceId|web>&kind=add|change|delete&hideSms=1&tbl=transactions&syncId=<uuid>
+Authorization: Bearer pws_…
+```
+
+All parameters are optional. `limit` is 1–100 (default 50). `before` is the `nextBefore` of the last page.
+`device=web` is the site's own edits and imports. `tbl` and `syncId` give one row's history.
+
+```json
+{"entries": [{
+   "id": 812, "at": "2026-12-15T08:35:00.000Z", "deviceId": "4f1d…", "deviceName": "Pixel 9",
+   "kind": "change", "action": "changed", "tbl": "transactions", "syncId": "…", "label": "Example Cafe", "fromSms": false,
+   "info": {"amount": "12.50", "currency": "EUR", "type": "EXPENSE", "category": "Travel", "dateTime": "2026-12-14T13:10:00",
+            "fields": {"category": ["Food", "Travel"]}, "followers": 1},
+   "undoOf": null, "undoneBy": null, "undone": false, "undo": "available",
+   "row": {"pageId": 42, "trashed": false}}],
+ "nextBefore": 790, "hasMore": true}
+```
+
+- Newest first. `deviceId` null with `deviceName` null: the website. `deviceName` is the name the phone had
+  then, kept after it is unpaired.
+- `kind`: `add`, `change`, `delete`, or `bulk` (a summary). `action`: `added`, `changed`, `trashed`,
+  `restored`, `deleted`, `synced` (a sync summary: `info.rows`, `info.transactions`, `info.first`) or `imported`
+  (`info.transactions`, `info.rows`).
+- `info.fields`: only the fields that changed, `[before, after]`, bookkeeping (`updatedAt`, hashes, money-back
+  totals) left out. A transaction's entries carry its `amount` and `currency` (always together; never add amounts of
+  different currencies). `followers`: rows that changed with it and aren't listed (balances, the rows a rename moved).
+- `fromSms`: a transaction added with SMS fields.
+- `undo`: `available` (offer Undo), `undone` (offer Redo; `undoneBy` is the undo's entry), or `none` (with
+  `reason`, text for a person). An undo's own entry has `undoOf` and `undo: "none"`: Redo lives on the entry it undid.
+- `row`: where a transaction is now (its page id, and whether it is in the trash), or null.
+- Amounts are not masked: the phone masks them as it does its own while the person hides amounts.
+
+### Undo and Redo
+
+```http
+POST /api/sync/activity/812/undo        (or /redo)
+Authorization: Bearer pws_…
+Content-Type: application/json
+
+{"clientTime": "2026-12-15T14:05:30"}
+```
+
+`clientTime` is the phone's local time, for the rows' `updatedAt` (as a push's). The body may be empty.
+
+- Answer `200 {"entry": {…the undo's own entry…}, "rev": 1850}`.
+- An undo is an **edit made on the site** ([above](#edits-made-on-the-site)): written with `deviceId` null, with the
+  same balance rows and money back as the site's Move to trash, Restore and Edit, so **the phone that asked gets it on
+  its next pull too** (one pull, like any site edit). The log names that phone as the author.
+- Undoable: a transaction added, moved to trash or restored (undo trashes or restores it); a transaction's category,
+  note, merchant or "exclude from analytics"; a category's name, colour or kind (a name goes back on every row that
+  named it); a loan's status, amount left and settled date. Everything else is view only for now.
+- `409 undo_refused` with a `message` for the person when it isn't safe: the same fields changed again since, the row
+  is gone or in (or out of) the trash, the transaction now has a split, a loan, money back, a transfer pair or a goal,
+  the old category name is taken, the data was replaced by an import since, or it is undone already.
+- `404 not_found`: no such entry for this user. `400 bad_request`: the body isn't a JSON object (max 16 KiB).
+
+The site's own Undo and Redo are `POST /api/edits/activity/<id>/undo` and `/redo` (signed in, with the site's header).
+
 ## Limits
 
 | What | Limit | When over |
@@ -574,6 +645,7 @@ links, and of their other sides (`SyncEngine.settleMoneyBack`). That writes, and
 | Paired phones | 10 per user | `409 too_many_devices` |
 | Conflict log | 30 days | deleted |
 | Batch answers kept (idempotency) | at least 7 days | a retry is applied afresh |
+| Activity log | 1 year; a page is at most 100 entries | deleted / `limit` held to 100 |
 
 ## Errors
 
@@ -585,6 +657,9 @@ messages may change.
 | 400 | `bad_request` | Body isn't UTF-8 JSON, isn't an object, or `changes` isn't a list |
 | 400 | `bad_batch_id` | `batchId` missing or not 1–100 of `A–Z a–z 0–9 . _ : -` |
 | 400 | `bad_since` / `bad_limit` | Pull parameters aren't whole numbers |
+| 400 | `bad_before` / `bad_kind` / `bad_sync_id` | Activity parameters that can't be right |
+| 404 | `not_found` | No such activity entry for this user |
+| 409 | `undo_refused` | Undo or Redo isn't safe now; `message` says why |
 | 400 | `code_invalid` | Pairing code wrong, used or expired (one answer for all three) |
 | 401 | `unauthorized` | No token, a wrong one, or the phone was unpaired |
 | 401 | `sign_in_failed` | Email and password don't match an account with a password |

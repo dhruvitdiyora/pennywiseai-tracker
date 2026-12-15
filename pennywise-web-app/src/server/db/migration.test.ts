@@ -132,3 +132,20 @@ describe("migration 0004 (money back)", () => {
     ]);
   });
 });
+
+// 0006 only adds the activity log: what is stored already comes through untouched, and it goes with its user.
+describe("migration 0006 (activity log)", () => {
+  it("adds an empty log beside the existing data", async () => {
+    const pg = await before();
+    for (const f of ["0002_multi_user.sql", "0003_sync.sql", "0004_money_back.sql", "0005_sign_in.sql"]) await run(pg, f);
+    await pg.exec(`insert into "user" (id, name, email) values ('u', 'U', 'u@example.test');
+      insert into sync_rows (user_id, tbl, sync_id, data, deleted, changed_at, rev) values ('u', 'transactions', gen_random_uuid(), '{"id": 1}', false, 0, 1);`);
+    await run(pg, "0006_activity.sql");
+    expect(await one(pg, `select count(*)::int as n from sync_rows`)).toEqual([{ n: 1 }]);
+    expect(await one(pg, `select count(*)::int as n from activity_entries`)).toEqual([{ n: 0 }]);
+    await pg.exec(`insert into activity_entries (user_id, kind, action, tbl) values ('u', 'change', 'changed', 'transactions')`);
+    expect(await one(pg, `select info, label, from_sms from activity_entries`)).toEqual([{ info: {}, label: "", from_sms: false }]);
+    await pg.exec(`delete from "user" where id = 'u'`);
+    expect(await one(pg, `select count(*)::int as n from activity_entries`)).toEqual([{ n: 0 }]);
+  });
+});

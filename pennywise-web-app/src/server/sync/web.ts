@@ -7,6 +7,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { localDateTimeType } from "../import/parse";
 import type { Tx } from "../import/store";
+import type { ActivityTag } from "./activity";
 import { BalanceBook } from "./balances";
 import { lockUserSync } from "./devices";
 import { splitTotal, withMoneyBack } from "./money-back";
@@ -41,7 +42,9 @@ type Extra = (tx: Tx) => Promise<void>;
  * The one way the site writes: [make] reads under the user's sync lock and returns its changes,
  * which are checked with the pushes' own row checks and written as a change with no device.
  */
-export async function webWrite<T>(db: Db, userId: string, now: Date, make: (tx: Tx) => Promise<{ changes: WebChange[]; result: T; after?: Extra }>): Promise<T> {
+export async function webWrite<T>(
+  db: Db, userId: string, now: Date, make: (tx: Tx) => Promise<{ changes: WebChange[]; result: T; after?: Extra }>, activity?: ActivityTag,
+): Promise<T> {
   return db.transaction(async (tx) => {
     await lockUserSync(tx, userId);
     const { changes, result, after } = await make(tx);
@@ -49,7 +52,7 @@ export async function webWrite<T>(db: Db, userId: string, now: Date, make: (tx: 
       const at = now.getTime();
       const checked = changes.map((c) => validate({ ...c, changedAt: at }, at, true));
       if (checked.some((c) => typeof c === "string")) throw new EditError("That change doesn't fit. Check the fields and try again.");
-      const results = await applyChanges(tx, userId, { deviceId: null, lastPullRev: Number.MAX_SAFE_INTEGER, web: true },
+      const results = await applyChanges(tx, userId, { deviceId: null, lastPullRev: Number.MAX_SAFE_INTEGER, web: true, activity },
         checked as Valid[], changes.map((c) => c.syncId), {}, now);
       if (results.some((r) => r.status !== "applied")) throw new EditError("That didn't save. Reload the page and try again.", 409);
     }
@@ -341,7 +344,7 @@ export async function settlePerson(db: Db, userId: string, key: unknown, local: 
 /** A category's name, colour ("#RRGGBB"; the form offers the phone's own, core/category-colors.ts) and kind. */
 export interface CategoryInput { name: unknown; color: unknown; isIncome: unknown }
 
-function categoryFields(input: CategoryInput) {
+export function categoryFields(input: CategoryInput) {
   const name = text(input.name, 60);
   if (!name) throw new EditError("Give it a name of up to 60 characters.");
   if (typeof input.color !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(input.color)) throw new EditError("Pick a colour.");
@@ -372,27 +375,29 @@ export async function addCategory(db: Db, userId: string, input: CategoryInput, 
  */
 export async function editCategory(db: Db, userId: string, pageId: number, input: CategoryInput, local: string, now = new Date()) {
   const f = categoryFields(input);
-  return webWrite(db, userId, now, async (tx) => {
-    const row = await mustFind(tx, userId, "categories", pageId);
-    const old = row.data;
-    const oldName = typeof old.name === "string" ? old.name : "";
-    if (f.name !== oldName) {
-      const clash = (await liveRows(tx, userId, "categories", sql`${s.syncRows.data}->>'name' = ${f.name}`)).some((c) => c.syncId !== row.syncId);
-      if (clash) throw new EditError(`There's already a category called ${f.name}.`, 409);
-    }
-    const isSystem = old.isSystem === true;
-    const builtinKey = typeof old.systemName === "string" ? old.systemName : isSystem ? oldName : null;
-    const next: Row = { ...old, name: f.name, color: f.color, isIncome: isSystem ? old.isIncome : f.isIncome, systemName: builtinKey };
-    const changed = ["name", "color", "isIncome", "systemName"].some((k) => (next[k] ?? null) !== (old[k] ?? null));
-    if (!changed) return { changes: [], result: { changed: false, moved: 0 } };
-    next.updatedAt = local;
-    const rename = f.name !== oldName ? await renameChanges(tx, userId, oldName, f.name, local) : { changes: [], after: undefined };
-    return {
-      changes: [{ tbl: "categories", syncId: row.syncId, op: "upsert", data: next }, ...rename.changes],
-      result: { changed: true, moved: rename.changes.length },
-      after: rename.after,
-    };
-  });
+  return webWrite(db, userId, now, async (tx) => categoryChanges(tx, userId, await mustFind(tx, userId, "categories", pageId), f, local));
+}
+
+/** [editCategory]'s changes for one held category row (also how the activity log undoes a category edit). */
+export async function categoryChanges(tx: Tx, userId: string, row: Held, f: ReturnType<typeof categoryFields>, local: string) {
+  const old = row.data;
+  const oldName = typeof old.name === "string" ? old.name : "";
+  if (f.name !== oldName) {
+    const clash = (await liveRows(tx, userId, "categories", sql`${s.syncRows.data}->>'name' = ${f.name}`)).some((c) => c.syncId !== row.syncId);
+    if (clash) throw new EditError(`There's already a category called ${f.name}.`, 409);
+  }
+  const isSystem = old.isSystem === true;
+  const builtinKey = typeof old.systemName === "string" ? old.systemName : isSystem ? oldName : null;
+  const next: Row = { ...old, name: f.name, color: f.color, isIncome: isSystem ? old.isIncome : f.isIncome, systemName: builtinKey };
+  const changed = ["name", "color", "isIncome", "systemName"].some((k) => (next[k] ?? null) !== (old[k] ?? null));
+  if (!changed) return { changes: [] as WebChange[], result: { changed: false, moved: 0 }, after: undefined as Extra | undefined };
+  next.updatedAt = local;
+  const rename = f.name !== oldName ? await renameChanges(tx, userId, oldName, f.name, local) : { changes: [], after: undefined };
+  return {
+    changes: [{ tbl: "categories", syncId: row.syncId, op: "upsert", data: next } as WebChange, ...rename.changes],
+    result: { changed: true, moved: rename.changes.length },
+    after: rename.after as Extra | undefined,
+  };
 }
 
 /** BigDecimal.add: the sum at the larger of the two scales ("100.00" + "50.5" = "150.50"). */

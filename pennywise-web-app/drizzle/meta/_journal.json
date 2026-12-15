@@ -43,6 +43,13 @@
       "when": 1797002132730,
       "tag": "0005_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797343616607,
+      "tag": "0006_activity",
+      "breakpoints": true
     }
   ]
 }
