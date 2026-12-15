@@ -74,7 +74,7 @@ Per entry: time, device, kind (`add` / `change` / `delete`), action (`added`, `c
 `deleted`, `summary`, `import`), table and sync id, a label (merchant / name), the amount and currency (a transaction's),
 the transaction's category and date, and for a change **only the fields that changed, before and after**. Bookkeeping
 fields (`updatedAt`, `createdAt`, `transactionHash`, money-back totals) are left out, and **SMS text is never copied**
-(`smsBody`, `smsSender` and anything over 200 characters are dropped from the stored fields). Plus follower counts, and
+(`smsBody`, `smsSender` and `balanceAfter` are never stored; any value over 2,000 characters, the longest a note can be, is stored as empty). Plus follower counts, and
 links between an undo and what it undid.
 
 - **Kept 1 year**, then cleared in the existing per-user housekeeping (where `applyChanges` clears old conflicts).
