@@ -96,7 +96,9 @@ back. It returns only the fields that entry changed.
 | Transaction moved to trash | Restores it (as Restore) | Yes |
 | Transaction restored | Moves it to trash again | Yes |
 | Category changed (name, colour, kind) | Edits it back; a name goes back with every row that named it | Yes |
-| Loan settled / loan status changed | Writes `status`, `remainingAmount`, `settledAt` back (no balance rows involved) | Yes |
+| Loan settled (Settle up, ACTIVE → SETTLED) | Opens it as the phone's `LoanRepository.reopenLoan` does (see "Loans" below) | Yes |
+| Loan paid off by a repayment, or a repayment's new "amount left" | — | View only: remove the repayment on the phone |
+| Loan opened again, or any other loan change | — | View only (Redo of an undone settle settles it again) |
 | Anything else (added categories, people, budgets, rules, deleted rows of tables without a kept tombstone…) | — | View only |
 | Import / sync summary | — | Never |
 
@@ -112,6 +114,28 @@ back. It returns only the fields that entry changed.
 
 **Undo is itself logged** (an entry linked to the one it undid, "Undid: Category Food → Travel"), and the undone entry
 offers **Redo**, which undoes the undo (with the same checks). Redo is logged the same way, so the chain can go on.
+
+### Loans
+
+A repayment writes the loan row (`remainingAmount`, and `status`/`settledAt` when it pays the loan off) and a
+linked transaction, sometimes in different push batches (the phone sends `loans` before `transactions`). Putting the
+old amount back would leave the repayment standing and the person owing money already paid. So:
+
+- **Only a settle can be undone**, and it works like `reopenLoan`: status `ACTIVE`, `settledAt` null, and
+  `remainingAmount` **worked out from the rows as they are now** (`src/server/sync/loan-left.ts`, a port of
+  `remainingFor`: `originalAmount` minus what the live linked transactions repaid, each counting
+  `loanContribution ?: amount`, by the loan's direction as it is now, so a loan that turned around since is worked out
+  the way it runs now). Split-bill shares and bills someone else paid count through the stored principal, as on the
+  phone. Loan events belong to EMI plans (`subscriptions`) and never touch a loan row. The figure is never copied
+  from the log.
+- **A settle a repayment made is view only.** It is marked when the repayment is in the same batch
+  (`info.byRepayment`), and found when the list is read (or at Undo) when it came in an earlier or a later batch, or
+  was linked after a Settle up: what is owed works out to zero. "A repayment paid it off: remove the repayment on your
+  phone."
+- A change of only `remainingAmount` (a repayment) is view only: "Remove the repayment on your phone instead."
+- Undo refuses when the loan is open again already, or when the stored rows can't be read (no phone id, a direction
+  it doesn't know, an amount that isn't a number): "Can't work out what is still owed: reopen it on your phone."
+- **Redo** of an undone settle settles it again, as Settle up does (`settledLoan`).
 
 Later, amount/type/account changes could become undoable by moving the balance as a trash + add of the two versions
 would (`BalanceBook`), once that has its own tests against the phone.

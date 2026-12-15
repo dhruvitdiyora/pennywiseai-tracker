@@ -32,6 +32,19 @@ describe("activity text", () => {
       .toMatchObject({ subject: "Category · Meals", note: "And 240 rows that named it", amount: null });
   });
 
+  it("a loan's settle, a repayment that paid it off, and a reopen read as such, in the loan's currency", () => {
+    const loan = { ...base, tbl: "loans", label: "Person A" };
+    const settle = { status: ["ACTIVE", "SETTLED"], remainingAmount: ["25", "0"], settledAt: [null, "2026-11-30T09:00:00"] };
+    expect(entryText(false, { ...loan, info: { currency: "USD", fields: settle } })).toMatchObject({ title: "Settled up", note: "$25 was still owed", subject: "Loan · Person A" });
+    expect(entryText(true, { ...loan, info: { currency: "USD", fields: settle } }).note).toBe(`${MASK} was still owed`);
+    expect(entryText(false, { ...loan, info: { currency: "INR", fields: settle, byRepayment: true } }).title).toBe("Paid off");
+    expect(entryText(false, { ...loan, info: { currency: "INR", fields: { status: ["SETTLED", "ACTIVE"], remainingAmount: ["0", "500"] } } })).toMatchObject({ title: "Opened again", note: "₹500 owed" });
+    // An amount whose currency the entry doesn't know is never shown as rupees.
+    expect(entryText(false, { ...loan, info: { fields: { remainingAmount: ["600", "500"] } } }).title).toBe("Amount left: a different amount → a different amount");
+    expect(undoText({ ...loan, info: { fields: settle } }, false)).toMatch(/^The loan with Person A opens again\. What is still owed is worked out from its repayments/);
+    expect(undoText({ ...loan, info: { fields: settle } }, true)).toMatch(/^The loan with Person A is settled again/);
+  });
+
   it("the dialog says what will happen", () => {
     expect(undoText({ ...base, kind: "add", action: "added" }, false)).toMatch(/moves to the trash/);
     expect(undoText({ ...base, kind: "delete", action: "trashed" }, false)).toMatch(/comes back from the trash/);

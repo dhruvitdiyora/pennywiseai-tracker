@@ -3,12 +3,14 @@ import { and, desc, eq, gt, or, sql } from "drizzle-orm";
 import type { Db } from "../db";
 import * as s from "../db/schema";
 import type { Tx } from "../import/store";
-import { type ActivityItem, type ActivityTag, activityEntry, undoable } from "./activity";
+import { dec } from "@/core/decimal";
+import { type ActivityItem, type ActivityTag, REASONS, activityEntry, loanChange, undoable } from "./activity";
 import { BalanceBook } from "./balances";
+import { remainingFor } from "./loan-left";
 import { splitTotal, withMoneyBack } from "./money-back";
 import { trashedRow } from "./sync";
 import { type SyncTable, isSyncTable } from "./tables";
-import { EditError, type Held, type WebChange, categoryChanges, categoryFields, webWrite } from "./web";
+import { EditError, type Held, type WebChange, categoryChanges, categoryFields, settledLoan, webWrite } from "./web";
 
 /**
  * Undo and Redo of an activity entry (docs/activity-log-plan.md, "Undo"). An undo is a new change
@@ -123,11 +125,22 @@ async function undoChanges(tx: Tx, userId: string, e: ActivityItem, local: strin
     return { changes: made.changes, after: made.after };
   }
   if (e.tbl === "loans") {
-    unchangedSince(row.data, fields);
-    const next: Row = { ...row.data };
-    for (const [k, [before]] of Object.entries(fields)) next[k] = before ?? null;
-    next.updatedAt = local;
-    return { changes: [{ tbl: "loans", syncId: row.syncId, op: "upsert", data: next }] };
+    const kind = loanChange(fields);
+    if (kind === "settle") {
+      // As the phone's LoanRepository.reopenLoan: open, not settled, and what is left worked out
+      // from the rows as they are now (remainingFor), never the old figure from the log.
+      if (row.data.status !== "SETTLED") throw refuse("It is open again already.");
+      const left = await remainingFor(tx, userId, row.data);
+      if (left === null) throw refuse(REASONS.cantWorkOut);
+      if (dec(left).isZero()) throw refuse(REASONS.paidOff);
+      return { changes: [{ tbl: "loans", syncId: row.syncId, op: "upsert", data: { ...row.data, status: "ACTIVE", remainingAmount: left, settledAt: null, updatedAt: local } }] };
+    }
+    if (kind === "reopen") {
+      // Only as a Redo of a settle: settled again, as Settle up does (settledLoan).
+      if (row.data.status === "SETTLED") throw refuse("It is settled already.");
+      return { changes: [{ tbl: "loans", syncId: row.syncId, op: "upsert", data: settledLoan(row.data, local) }] };
+    }
+    throw refuse(kind === "repayment" ? REASONS.repayment : REASONS.other);
   }
   throw refuse("This kind of change can't be undone here yet.");
 }
@@ -181,7 +194,7 @@ export async function redoActivity(db: Db, userId: string, id: number, local: st
     if (u.undone) throw refuse("It was redone already. Reload the page.");
     if (u.undoOf !== id) throw GONE();
     // The undo entry is undoable as its own kind of change, as if it were not an undo.
-    const can = undoable({ ...u, undoOf: null });
+    const can = undoable(u, true);
     if (!can.ok) throw refuse(can.reason);
   }, local, now, by);
 }

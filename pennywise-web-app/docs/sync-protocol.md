@@ -621,10 +621,14 @@ Content-Type: application/json
   its next pull too** (one pull, like any site edit). The log names that phone as the author.
 - Undoable: a transaction added, moved to trash or restored (undo trashes or restores it); a transaction's category,
   note, merchant or "exclude from analytics"; a category's name, colour or kind (a name goes back on every row that
-  named it); a loan's status, amount left and settled date. Everything else is view only for now.
+  named it); a loan's **settle** (ACTIVE → SETTLED): Undo opens it as the phone's `reopenLoan` does, with
+  `remainingAmount` worked out from the linked transactions as they are now, and Redo settles it again. A settle a
+  repayment made (`info.byRepayment`, or what is owed works out to zero now) and a repayment's change of only
+  `remainingAmount` are view only. Everything else is view only for now.
 - `409 undo_refused` with a `message` for the person when it isn't safe: the same fields changed again since, the row
   is gone or in (or out of) the trash, the transaction now has a split, a loan, money back, a transfer pair or a goal,
-  the old category name is taken, the data was replaced by an import since, or it is undone already.
+  the old category name is taken, the loan is open again or what is still owed can't be worked out, the data was
+  replaced by an import since, or it is undone already.
 - `404 not_found`: no such entry for this user. `400 bad_request`: the body isn't a JSON object (max 16 KiB).
 
 The site's own Undo and Redo are `POST /api/edits/activity/<id>/undo` and `/redo` (signed in, with the site's header).

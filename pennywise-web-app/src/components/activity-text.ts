@@ -31,16 +31,16 @@ export const tableLabel = (tbl: string) => TABLES[tbl] ?? tbl.replaceAll("_", " 
 
 const isAmount = (v: unknown): v is string | number => (typeof v === "string" || typeof v === "number") && /^-?\d+(\.\d+)?$/.test(String(v));
 
-/** An amount in its currency, or the mask. Never without its currency. */
+/** An amount in its currency, or the mask. Never without its currency: null when the currency isn't known. */
 export function money(hidden: boolean, amount: unknown, currency: unknown): string | null {
-  if (!isAmount(amount)) return null;
-  return hidden ? MASK : formatCurrency(dec(String(amount)), typeof currency === "string" && currency ? currency : "INR");
+  if (!isAmount(amount) || typeof currency !== "string" || !currency) return null;
+  return hidden ? MASK : formatCurrency(dec(String(amount)), currency);
 }
 
 /** One value of a field, as a person reads it. */
 export function valueText(hidden: boolean, field: string, v: unknown, currency: unknown): string {
   if (v === null || v === undefined || v === "") return "none";
-  if (MONEYISH.test(field) && isAmount(v)) return money(hidden, v, currency) ?? MASK;
+  if (MONEYISH.test(field) && isAmount(v)) return money(hidden, v, currency) ?? (hidden ? MASK : "a different amount");
   if (field === "isIncome") return v ? "Income" : "Expense";
   if (typeof v === "boolean") return v ? "on" : "off";
   if (field === "dateTime" || field === "settledAt") return String(v).replace("T", " ").slice(0, 16);
@@ -60,6 +60,24 @@ const count = (n: unknown, one: string, many = `${one}s`) => {
   const x = typeof n === "number" ? n : 0;
   return `${x.toLocaleString("en-IN")} ${x === 1 ? one : many}`;
 };
+
+/** A loan's settle or reopen, as a person says it; null for any other loan change. */
+function loanTitle(hidden: boolean, info: Row): { title: string; note: string | null } | null {
+  const fields = (info.fields ?? {}) as Record<string, [unknown, unknown]>;
+  const status = fields.status;
+  if (!status) return null;
+  const left = fields.remainingAmount;
+  if (status[1] === "SETTLED" && status[0] !== "SETTLED") {
+    const owed = left ? money(hidden, left[0], info.currency) : null;
+    return { title: info.byRepayment === true ? "Paid off" : "Settled up", note: owed && !isZero(left![0]) ? `${owed} was still owed` : null };
+  }
+  if (status[0] === "SETTLED" && status[1] !== "SETTLED") {
+    const owed = left ? money(hidden, left[1], info.currency) : null;
+    return { title: "Opened again", note: owed ? `${owed} owed` : null };
+  }
+  return null;
+}
+const isZero = (v: unknown) => isAmount(v) && dec(String(v)).isZero();
 
 export interface EntryText {
   /** The headline: what happened. */
@@ -94,6 +112,8 @@ export function entryText(hidden: boolean, e: EntryLike): EntryText {
     case "imported": title = typeof e.info.transactions === "number" && e.info.transactions > 0 ? `Backup imported: ${count(e.info.transactions, "transaction")}` : "Account started";
       note = "Earlier changes can't be undone after this."; break;
     default: {
+      const loan = e.tbl === "loans" ? loanTitle(hidden, e.info) : null;
+      if (loan) { title = loan.title; note = loan.note; break; }
       const lines = changeLines(hidden, e.info);
       title = lines.length ? lines.join("; ") : "Changed";
     }
@@ -113,7 +133,9 @@ export function undoText(e: EntryLike, redo: boolean): string {
   // Only moving a transaction in or out of the trash moves a balance; a field change moves nothing else.
   const moves = tx && (e.action === "added" || e.action === "restored" || e.action === "trashed");
   const back = moves ? " Its account balance and anything linked to it follow, here and on your phone at its next sync." : " Your phone gets it at its next sync.";
-  if (redo) return `This makes the change again, as a new change made now.${back}`;
+  const loan = e.label ? `The loan with ${e.label}` : "The loan";
+  if (redo) return e.tbl === "loans" ? `${loan} is settled again, as Settle up does.${back}` : `This makes the change again, as a new change made now.${back}`;
+  if (e.tbl === "loans") return `${loan} opens again. What is still owed is worked out from its repayments as they are now, as your phone does.${back}`;
   switch (e.action) {
     case "added": case "restored": return `${name} moves to the trash, as Move to trash does. You can restore it from Trash, or Redo here.${back}`;
     case "trashed": return `${name} comes back from the trash, as Restore does.${back}`;

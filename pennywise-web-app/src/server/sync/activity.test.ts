@@ -291,7 +291,7 @@ describe("undo and redo", () => {
     await phone.push([{ tbl: "transactions", syncId: txId(3), op: "upsert", changedAt: T0 + 10, data: { ...goldenRow("transactions", 3), amount: "50" } }], { seenRev: phone.since }, undefined, at(10));
     const amount = await latest();
     expect(amount.undo).toBe("none");
-    expect(amount.reason).toMatch(/amount/);
+    expect(amount.reason).toMatch(/amount/i);
     expect((await err(undoActivity(db, A, amount.id, LOCAL, at(11)))).status).toBe(409);
 
     // An add whose row is split with people now.

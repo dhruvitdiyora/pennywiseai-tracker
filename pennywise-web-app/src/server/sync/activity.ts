@@ -3,6 +3,8 @@ import { and, getTableColumns, desc, eq, gt, inArray, isNull, lt, notInArray, sq
 import type { Db } from "../db";
 import * as s from "../db/schema";
 import type { Tx } from "../import/store";
+import { dec } from "@/core/decimal";
+import { remainingFor } from "./loan-left";
 import { webIdOf } from "./projection";
 import type { SyncTable } from "./tables";
 
@@ -85,6 +87,12 @@ function txInfo(d: Row | null): Row {
   return { amount: keep(d.amount), currency: str(d.currency) || "INR", type: str(d.transactionType), category: str(d.category), dateTime: str(d.dateTime) };
 }
 
+/** What a row's entry keeps besides the changed fields: a transaction's facts, else the row's currency, so its amounts read in it. */
+function rowInfo(tbl: string, d: Row | null): Row {
+  if (tbl === "transactions") return txInfo(d);
+  return d && str(d.currency) ? { currency: str(d.currency) } : {};
+}
+
 export interface NewEntry {
   kind: Kind; action: Action; tbl: string; syncId: string | null; label: string; fromSms: boolean; info: Row;
 }
@@ -99,6 +107,13 @@ export function entriesOf(logged: Logged[], newAccounts: Set<string> = new Set()
   let followers = 0;
   const renames = logged.some((l) => l.tbl === "categories" && isLive(l.before) && isLive(l.after) && l.before!.data!.name !== l.after.data!.name);
   const seenAccounts = new Set<string>();
+  // Loans a transaction in this batch was linked to, or whose linked amount moved: a repayment.
+  const repaidLoans = new Set<number>();
+  for (const l of logged) {
+    const a = l.after.data, b = l.before?.data ?? null;
+    if (l.tbl !== "transactions" || !isLive(l.after) || typeof a?.loanId !== "number") continue;
+    if (!isLive(l.before) || b?.loanId !== a.loanId || !same(b?.loanContribution, a.loanContribution) || !same(b?.amount, a.amount)) repaidLoans.add(a.loanId);
+  }
   for (const l of logged) {
     const before = l.before, after = l.after;
     const b = before?.data ?? null, a = after.data;
@@ -117,16 +132,19 @@ export function entriesOf(logged: Logged[], newAccounts: Set<string> = new Set()
     if (!wasLive && nowLive) {
       const restored = tx && isTrashed(before);
       const fromSms = tx && !restored && (str(a!.smsBody) !== "" || str(a!.smsSender) !== "");
-      out.push({ kind: "add", action: restored ? "restored" : "added", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a), fromSms, info: tx ? txInfo(a) : {} });
+      out.push({ kind: "add", action: restored ? "restored" : "added", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a), fromSms, info: rowInfo(l.tbl, a) });
     } else if (wasLive && !nowLive) {
       const kept = tx && isTrashed(after) && !!a;
-      out.push({ kind: "delete", action: kept ? "trashed" : "deleted", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, b), fromSms: false, info: tx ? txInfo(b) : {} });
+      out.push({ kind: "delete", action: kept ? "trashed" : "deleted", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, b), fromSms: false, info: rowInfo(l.tbl, b) });
     } else if (wasLive && nowLive) {
       const fields = changedFields(b, a);
       const names = Object.keys(fields);
       if (!names.length) { followers++; continue; }
       if (renames && l.tbl !== "categories" && Object.keys(changedFieldsAll(b, a)).every((k) => RENAME_FIELDS.has(k))) { followers++; continue; }
-      out.push({ kind: "change", action: "changed", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a) || labelOf(l.tbl, b), fromSms: false, info: { ...(tx ? txInfo(a) : {}), fields } });
+      // A settle in the same batch as a repayment on that loan is the repayment's doing (recordRepayment).
+      const byRepayment = l.tbl === "loans" && loanChange(fields) === "settle" && typeof a?.id === "number" && repaidLoans.has(a.id);
+      out.push({ kind: "change", action: "changed", tbl: l.tbl, syncId: l.syncId, label: labelOf(l.tbl, a) || labelOf(l.tbl, b), fromSms: false,
+        info: { ...rowInfo(l.tbl, a), fields, ...(byRepayment ? { byRepayment } : {}) } });
     } else followers++; // a trashed row changed in the trash, or a delete of what was already gone
   }
   if (out.length === 1 && followers > 0) out[0]!.info = { ...out[0]!.info, followers };
@@ -228,26 +246,63 @@ export interface ActivityFilter {
 /** Fields of a transaction change that undo can put back; the rest move balances, so they are view only for now. */
 export const UNDO_TX_FIELDS = new Set(["category", "description", "excludedFromAnalytics", "merchantName"]);
 export const UNDO_CATEGORY_FIELDS = new Set(["name", "color", "isIncome", "systemName"]);
-export const UNDO_LOAN_FIELDS = new Set(["status", "remainingAmount", "settledAt"]);
 
-/** Whether an entry can be undone at all (the checks against the row as it is now come at undo time), or why not. */
-export function undoable(e: { kind: string; action: string; tbl: string; info: Row; undoOf: number | null }): { ok: true } | { ok: false; reason: string } {
-  if (e.kind === "bulk") return { ok: false, reason: "A sync or an import is a summary; its changes can't be undone one by one." };
-  if (e.undoOf !== null) return { ok: false, reason: "This undid another change: use Redo on that one." };
-  const fields = Object.keys((e.info.fields ?? {}) as Row);
+/** What a loan change was: Settle up (or a repayment that paid it off), a reopen, a repayment's new remainder, or something else. */
+export function loanChange(fields: Record<string, [unknown, unknown]>): "settle" | "reopen" | "repayment" | null {
+  const status = fields.status;
+  if (status && status[1] === "SETTLED" && status[0] !== "SETTLED") return "settle";
+  if (status && status[0] === "SETTLED" && status[1] !== "SETTLED") return "reopen";
+  const names = Object.keys(fields);
+  if (names.length > 0 && names.every((k) => k === "remainingAmount")) return "repayment";
+  return null;
+}
+
+/** The one-line reasons a view-only entry shows (kept short: many entries can show one). */
+export const REASONS = {
+  bulk: "A summary: it can't be undone line by line.",
+  undo: "Use Redo on the change it undid.",
+  txFields: "Amount, type, account or date changes can't be undone here.",
+  gone: "Deleted for good: nothing to put back.",
+  category: "Only a name, colour or kind can be undone here.",
+  paidOff: "A repayment paid it off: remove the repayment on your phone.",
+  repayment: "Remove the repayment on your phone instead.",
+  reopen: "Reopening can't be undone here: settle up again.",
+  links: "Change the split, tags or links on your phone.",
+  account: "Change the account back on your phone.",
+  other: "Change it back on your phone.",
+  imported: "Your data was replaced by an import since.",
+  cantWorkOut: "Can't work out what is still owed: reopen it on your phone.",
+} as const;
+
+/**
+ * Whether an entry can be undone at all (the checks against the row as it is now come at undo
+ * time), or why not. [redo]: asked of an undo's own entry when it is being undone again (Redo).
+ */
+export function undoable(e: { kind: string; action: string; tbl: string; info: Row; undoOf: number | null }, redo = false): { ok: true } | { ok: false; reason: string } {
+  if (e.kind === "bulk") return { ok: false, reason: REASONS.bulk };
+  if (e.undoOf !== null && !redo) return { ok: false, reason: REASONS.undo };
+  const fieldMap = (e.info.fields ?? {}) as Record<string, [unknown, unknown]>;
+  const fields = Object.keys(fieldMap);
+  if (e.info.links) return { ok: false, reason: REASONS.links };
   if (e.tbl === "transactions") {
     if (e.action === "added" || e.action === "restored" || e.action === "trashed") return { ok: true };
-    if (e.action === "changed") {
-      const other = fields.filter((f) => !UNDO_TX_FIELDS.has(f));
-      return other.length === 0 ? { ok: true } : { ok: false, reason: "Changes to the amount, type, account, date or currency can't be undone here yet: the account balance would have to move too." };
-    }
-    return { ok: false, reason: "It was deleted for good, so there is nothing to put back." };
+    if (e.action === "changed") return fields.every((f) => UNDO_TX_FIELDS.has(f)) ? { ok: true } : { ok: false, reason: REASONS.txFields };
+    return { ok: false, reason: REASONS.gone };
   }
   if (e.tbl === "categories" && e.action === "changed") {
-    return fields.every((f) => UNDO_CATEGORY_FIELDS.has(f)) ? { ok: true } : { ok: false, reason: "Only a category's name, colour and kind can be changed back here." };
+    return fields.every((f) => UNDO_CATEGORY_FIELDS.has(f)) ? { ok: true } : { ok: false, reason: REASONS.category };
   }
-  if (e.tbl === "loans" && e.action === "changed" && fields.length && fields.every((f) => UNDO_LOAN_FIELDS.has(f))) return { ok: true };
-  return { ok: false, reason: "This kind of change can't be undone here yet. Change it back on your phone." };
+  if (e.tbl === "loans" && e.action === "changed") {
+    // Only a settle, as the phone's reopenLoan undoes it (docs/activity-log-plan.md, "Loans").
+    switch (loanChange(fieldMap)) {
+      case "settle": return e.info.byRepayment === true ? { ok: false, reason: REASONS.paidOff } : { ok: true };
+      case "reopen": return redo ? { ok: true } : { ok: false, reason: REASONS.reopen };
+      case "repayment": return { ok: false, reason: REASONS.repayment };
+      default: return { ok: false, reason: REASONS.other };
+    }
+  }
+  if (e.tbl === "account_balances") return { ok: false, reason: REASONS.account };
+  return { ok: false, reason: REASONS.other };
 }
 
 export type UndoState = "available" | "undone" | "none";
@@ -297,12 +352,26 @@ export async function activityList(db: Db, userId: string, f: ActivityFilter = {
     }
   }
 
+  // A settle offered for Undo: whether repayments have paid the loan off by now (in whatever batch
+  // they came), or what is owed can't be worked out. Either way reopening it here would be wrong.
+  const settleWhy = new Map<number, string>();
+  for (const e of page) {
+    if (e.tbl !== "loans" || !e.syncId || e.undoneBy !== null || e.undoOf !== null || loanChange((e.info.fields ?? {}) as Record<string, [unknown, unknown]>) !== "settle") continue;
+    const r = s.syncRows;
+    const [loan] = await db.select({ data: r.data, deleted: r.deleted }).from(r).where(and(eq(r.userId, userId), eq(r.tbl, "loans"), eq(r.syncId, e.syncId))).limit(1);
+    if (!loan?.data || loan.deleted || loan.data.status !== "SETTLED") continue; // undo says why
+    const left = await remainingFor(db, userId, loan.data);
+    if (left === null) settleWhy.set(e.id, REASONS.cantWorkOut);
+    else if (dec(left).isZero()) settleWhy.set(e.id, REASONS.paidOff);
+  }
+
   const entries = page.map((e) => {
     const undone = e.undoneBy !== null && e.undoerUndone === null;
     const can = undoable(e);
     const replaced = lastImport && lastImport.id > e.id && e.kind !== "bulk";
-    const state: UndoState = replaced || !can.ok ? "none" : undone ? "undone" : "available";
-    const reason = replaced ? "Your data was replaced by an import since." : can.ok ? undefined : can.reason;
+    const late = undone ? undefined : settleWhy.get(e.id);
+    const state: UndoState = replaced || !can.ok || late ? "none" : undone ? "undone" : "available";
+    const reason = replaced ? REASONS.imported : !can.ok ? can.reason : late;
     return {
       id: e.id, at: e.at.toISOString(), deviceId: e.deviceId, deviceName: e.deviceName, kind: e.kind as Kind, action: e.action as Action, tbl: e.tbl,
       syncId: e.syncId, label: e.label, fromSms: e.fromSms, info: e.info, undoOf: e.undoOf, undoneBy: undone ? e.undoneBy : null, undo: state, undone,
