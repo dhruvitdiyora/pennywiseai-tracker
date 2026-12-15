@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -34,7 +33,7 @@ class RuleCategoryPickerVisualTest {
     fun liveCategories_light() {
         setContent(darkTheme = false)
 
-        composeTestRule.onNodeWithContentDescription("Search categories").performClick()
+        composeTestRule.onNodeWithText("Legacy category").performClick()
         composeTestRule.onNodeWithText("Select category").assertIsDisplayed()
         composeTestRule.onNodeWithText("Food & Dining").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
@@ -45,7 +44,7 @@ class RuleCategoryPickerVisualTest {
     fun filteredCategories_dark() {
         setContent(darkTheme = true)
 
-        composeTestRule.onNodeWithContentDescription("Search categories").performClick()
+        composeTestRule.onNodeWithText("Legacy category").performClick()
         composeTestRule.onNodeWithText("Search categories").performTextInput("transport")
         composeTestRule.onNodeWithText("Transportation").assertIsDisplayed()
         composeTestRule.onNodeWithText("Food & Dining").assertDoesNotExist()

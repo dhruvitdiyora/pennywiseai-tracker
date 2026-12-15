@@ -1,11 +1,12 @@
 package com.pennywiseai.tracker.presentation.rules
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
@@ -28,7 +29,7 @@ class RuleCategoryValueInputTest {
     )
 
     @Test
-    fun legacyValueRemainsEditableAndPickerSelectionUpdatesIt() {
+    fun legacyValueIsShownButOnlyAPickChangesIt() {
         var value = "Legacy category"
 
         composeTestRule.setContent {
@@ -48,12 +49,11 @@ class RuleCategoryValueInputTest {
             }
         }
 
+        // A rule's category is picked from the real list, never typed (#1791).
         composeTestRule.onNodeWithText("Legacy category").assertTextContains("Legacy category")
-        composeTestRule.onNodeWithText("Legacy category")
-            .performTextReplacement("Custom fallback")
-        composeTestRule.runOnIdle { assertEquals("Custom fallback", value) }
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
 
-        composeTestRule.onNodeWithContentDescription("Search categories").performClick()
+        composeTestRule.onNodeWithText("Legacy category").performClick()
         composeTestRule.onNodeWithText("Transportation").performClick()
         composeTestRule.runOnIdle { assertEquals("Transportation", value) }
     }
