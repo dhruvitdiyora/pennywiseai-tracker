@@ -9,6 +9,8 @@
  * - `domain/spending/NetWorthHistory.kt`: `points`, `series`.
  * - The queries they read: `AccountBalanceDao.getAllLatestBalances` ([latestBalances]) and
  *   `getBalanceTrendRows` ([balanceTrendRows]); `LoanDao.getActiveLoans`.
+ * - `data/ledger/ManualBalanceHistory.kt` and `ManualBalanceSum.kt`: the past of an account
+ *   kept by hand ([manualBalanceHistory], [signedMove]).
  * Currencies are never added together: one total, and one series, per currency.
  */
 import {
@@ -16,7 +18,8 @@ import {
 } from "./dates";
 import { type Dec, ZERO, dec } from "./decimal";
 import { resolveAccountCurrency } from "./format";
-import type { BalanceRow, LoanRow } from "./rows";
+import { isPairedTransferLeg, ledgerType } from "./ledger";
+import type { BalanceRow, LoanRow, TransactionRow } from "./rows";
 import { isIgnored, keyFor } from "./scope";
 
 export type NetWorthGroup = "ASSETS" | "CARDS" | "LOANS";
@@ -145,6 +148,11 @@ export interface NetWorthInput<T extends BalanceRow> {
   loans: readonly LoanRow[];
 }
 
+export interface NetWorthHistoryInput<T extends BalanceRow> extends NetWorthInput<T> {
+  /** Every transaction: the past balances of accounts kept by hand are worked out from them. */
+  transactions: readonly TransactionRow[];
+}
+
 /** The accounts NetWorthLoader.observe() counts from: in scope, one row per account, currency resolved. */
 export function netWorthAccounts<T extends BalanceRow>(balances: readonly T[], ignored: Iterable<string>, profileId: number | null): T[] {
   const keys = new Set(ignored);
@@ -259,12 +267,83 @@ export function balanceTrendRows<T extends BalanceRow>(rows: readonly T[], start
     .map(([r]) => r);
 }
 
+/** signedAccountSum, for one transaction: what it does to [account]'s balance, money in +, money out −. */
+export function signedMove(tx: TransactionRow, account: BalanceRow): Dec {
+  if (tx.isDeleted || tx.currency !== account.currency) return ZERO;
+  const { bankName: bank, accountLast4: last4 } = account;
+  const own = tx.bankName === bank && tx.accountNumber === last4;
+  const amount = dec(tx.amount);
+  if (tx.transactionType !== "TRANSFER") return !own ? ZERO : tx.transactionType === "INCOME" ? amount : ZERO.minus(amount);
+  if (tx.fromAccount !== last4 && tx.toAccount !== last4) return ZERO;
+  if (isPairedTransferLeg(tx)) {
+    const type = own ? ledgerType(tx) : null;
+    return type === "INCOME" ? amount : type === "EXPENSE" ? ZERO.minus(amount) : ZERO;
+  }
+  let sum = ZERO;
+  if (tx.toAccount === last4 && (tx.toBankName == null || tx.toBankName === bank)) sum = sum.plus(amount);
+  if (tx.fromAccount === last4 && (tx.fromBankName == null || tx.fromBankName === bank)) sum = sum.minus(amount);
+  return sum;
+}
+
+/**
+ * AccountBalanceRepository.getBalanceTrendRows: an account kept by hand stores its OPENING row (the
+ * balance before all its transactions) and one MANUAL row that moves to now on every change, so each
+ * row of it is carried forward with the account's transactions up to the next. [balances] is every
+ * stored row, [rows] the window's. The newest row stays as stored; one row before [start] is kept.
+ */
+export function manualBalanceHistory<T extends BalanceRow>(
+  rows: readonly T[], balances: readonly T[], transactions: readonly TransactionRow[], start: LocalDateTime,
+): T[] {
+  const key = (b: BalanceRow) => `${b.bankName}\u0000${b.accountLast4}`;
+  const openings = new Map<string, T>();
+  for (const b of balances) {
+    if (b.sourceType !== "OPENING" || b.isCreditCard || isLoanAccount(b)) continue;
+    const held = openings.get(key(b));
+    if (!held || localDateTime(b.timestamp) < localDateTime(held.timestamp)) openings.set(key(b), b);
+  }
+  if (openings.size === 0) return [...rows];
+  const out: T[] = [];
+  for (const [account, own] of groupBy(rows, key)) {
+    const opening = openings.get(account);
+    if (!opening) {
+      out.push(...own);
+      continue;
+    }
+    const moves = transactions
+      .map((t) => ({ at: localDateTime(t.dateTime), amount: signedMove(t, opening) }))
+      .filter((m) => !m.amount.isZero())
+      .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+    const stored = [...own].sort((a, b) => {
+      const ta = localDateTime(a.timestamp), tb = localDateTime(b.timestamp);
+      return ta < tb ? -1 : ta > tb ? 1 : a.sourceId - b.sourceId;
+    });
+    const history = stored.flatMap((row, i) => {
+      const next = stored[i + 1];
+      if (!next) return [row];
+      const at = localDateTime(row.timestamp), until = localDateTime(next.timestamp);
+      let held = dec(row.balance);
+      if (row.sourceType === "OPENING") for (const m of moves) if (m.at <= at) held = held.plus(m.amount);
+      const carried = [{ ...row, balance: held.toFixed() }];
+      for (const m of moves) {
+        if (m.at <= at || m.at >= until) continue;
+        held = held.plus(m.amount);
+        carried.push({ ...row, balance: held.toFixed(), timestamp: m.at });
+      }
+      return carried;
+    });
+    const before = history.findLast((r) => localDateTime(r.timestamp) < start);
+    if (before) out.push(before);
+    out.push(...history.filter((r) => localDateTime(r.timestamp) >= start));
+  }
+  return out;
+}
+
 /** NetWorthLoader.observeHistory: the trend of the accounts [netWorth] counts; its last point is today's figure. */
-export function netWorthHistory<T extends BalanceRow>(input: NetWorthInput<T>, range: NetWorthRange, today: LocalDate, daily = false): NetWorthSeries[] {
+export function netWorthHistory<T extends BalanceRow>(input: NetWorthHistoryInput<T>, range: NetWorthRange, today: LocalDate, daily = false): NetWorthSeries[] {
   const snapshot = netWorth(input);
   const months = NET_WORTH_RANGES[range];
   const start = months == null ? "1970-01-01T00:00:00.000000" : startOfDay(atDay(plusMonths(yearMonthOf(today), -months), 1));
-  const rows = balanceTrendRows(input.balances, start, endOfDay(today));
+  const rows = manualBalanceHistory(balanceTrendRows(input.balances, start, endOfDay(today)), input.balances, input.transactions, start);
   const keys = new Set(snapshot.accounts.map((a) => keyFor(a.bankName, a.accountLast4)));
   let earliest: LocalDateTime | null = null;
   for (const r of rows) {

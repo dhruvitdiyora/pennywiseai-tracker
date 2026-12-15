@@ -236,7 +236,7 @@ function trendCase(name: string, p: Record<string, string>): Figures {
   if (name.startsWith("networthTrend.points.")) {
     return { dates: trendPoints(p.range as NetWorthRange, p.today!, p.earliest!).join(",") };
   }
-  const series = netWorthHistory({ balances: db.balances, ignored, profileId: profileOf(p.profileId), countLentBorrowed: false, loans: db.loans }, p.range as NetWorthRange, p.today!);
+  const series = netWorthHistory({ balances: db.balances, ignored, profileId: profileOf(p.profileId), countLentBorrowed: false, loans: db.loans, transactions: db.transactions }, p.range as NetWorthRange, p.today!);
   const out: Figures = { currencies: series.map((s) => s.currency).join(",") };
   for (const s of series) {
     out[`${s.currency}.dates`] = s.points.map((pt) => pt.date).join(",");

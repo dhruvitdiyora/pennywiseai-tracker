@@ -65,7 +65,7 @@ export async function homeView(db: Db, userId: string, sp: SearchParams = {}): P
   };
   const current = homeCycle(input);
   const previous = homePreviousCycle(input);
-  const nwInput = { balances: snap.balances, ignored: st.ignored, profileId: profile, countLentBorrowed: st.countLentBorrowed, loans: snap.loans };
+  const nwInput = { balances: snap.balances, ignored: st.ignored, profileId: profile, countLentBorrowed: st.countLentBorrowed, loans: snap.loans, transactions: snap.transactions };
   const nw = netWorth(nwInput);
 
   // The currency picker: what the figures hold; the app's choice of default.
