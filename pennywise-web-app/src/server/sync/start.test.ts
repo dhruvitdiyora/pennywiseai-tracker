@@ -89,6 +89,23 @@ describe("adding an account", () => {
     expect(String((await balances(db))[0]!.balance)).toBe("1000.50");
   });
 
+  it("added again over entries it already has, counts them once, as the phone does (#1805)", async () => {
+    await addAccount(db, A, savings, LOCAL, NOW);
+    const later = new Date(NOW.getTime() + 60_000);
+    const { id } = await addTransaction(db, A, { ...spend, account: "Alpha Bank_1111" }, "2026-12-01T02:24:20.000", later);
+    // The account goes (deleted on a phone); its spend stays.
+    await db.update(s.syncRows).set({ deleted: true })
+      .where(and(eq(s.syncRows.userId, A), eq(s.syncRows.tbl, "account_balances")));
+    const again = new Date(later.getTime() + 60_000);
+    await addAccount(db, A, { ...savings, balance: "800" }, "2026-12-01T02:25:20.000", again);
+    const live = (await rowsOf(db, "account_balances")).filter((r) => !r.deleted).map((r) => r.data!);
+    // The 800 typed is after the 250 spend, so the opening is 1050.
+    expect(live.map((r) => [r.sourceType, r.balance]).sort()).toEqual([["MANUAL", "800"], ["OPENING", "1050"]]);
+    expect(String((await balances(db))[0]!.balance)).toBe("800");
+    await trashTransaction(db, A, id, "2026-12-01T02:26:20.000", new Date(again.getTime() + 60_000));
+    expect(String((await balances(db))[0]!.balance)).toBe("1050");
+  });
+
   it("stores a card as what is owed, and cash and wallets without a number", async () => {
     await addAccount(db, A, { ...savings, type: "CREDIT", last4: "2222", balance: "300" }, LOCAL, NOW);
     await addAccount(db, A, { ...savings, type: "CASH", bankName: "Cash", last4: "", balance: "0500" }, LOCAL, NOW);

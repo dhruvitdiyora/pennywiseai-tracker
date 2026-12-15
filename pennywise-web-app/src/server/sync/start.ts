@@ -9,7 +9,7 @@ import { nowIn } from "../queries/common";
 import { hasPairedDevice, lockUserSync } from "./devices";
 import { importBackupIn } from "./seed";
 import { EditError, type WebChange, webWrite } from "./web";
-import { isoLocal, nanosOf } from "./balances";
+import { BalanceBook, isoLocal, nanosOf } from "./balances";
 
 /** DefaultCategoryData.ALL: the app's built-in categories, in its order (name, colour, income). */
 export const DEFAULT_CATEGORIES: readonly (readonly [string, string, boolean])[] = [
@@ -65,7 +65,8 @@ export interface NewAccount { type: unknown; bankName: unknown; last4: unknown; 
 /**
  * Adds an account kept by hand, as the phone's Add account does (ManageAccountsViewModel.addAccount):
  * a card is one MANUAL row of what is owed; any other gets an OPENING row and the MANUAL row its
- * transactions then move (AccountBalanceRepository.seedManualAccount).
+ * transactions then move (AccountBalanceRepository.seedManualAccount). Entries it already has (it
+ * was deleted and added again) are in the balance typed, so the opening is that minus them (#1805).
  */
 export async function addAccount(db: Db, userId: string, input: NewAccount, local: string, now = new Date()) {
   const type = ACCOUNT_TYPES.find((t) => t === input.type);
@@ -95,7 +96,9 @@ export async function addAccount(db: Db, userId: string, input: NewAccount, loca
       cardDueDay: null, cardBillAmount: null, cardBillAsOf: null, includeInNetWorth: true, isHidden: false, isArchived: false,
       accountGroup: null, accountIcon: null, accountNote: null,
     });
-    const rows = type === "CREDIT" ? [row("MANUAL", isoLocal(at))] : [row("OPENING", isoLocal(at - 1_000_000_000n)), row("MANUAL", isoLocal(at))];
+    const opening = type === "CREDIT" ? null
+      : { ...row("OPENING", isoLocal(at - 1_000_000_000n)), balance: await (await BalanceBook.load(tx, userId, local)).openingBefore(bankName, last4, currency, balance) };
+    const rows = opening ? [opening, row("MANUAL", isoLocal(at))] : [row("MANUAL", isoLocal(at))];
     const changes: WebChange[] = rows.map((data) => ({ tbl: "account_balances", syncId: randomUUID(), op: "upsert", data }));
     return { changes, result: { key: `${bankName}_${last4}` } };
   });

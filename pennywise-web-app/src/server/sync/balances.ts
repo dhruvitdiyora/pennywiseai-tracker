@@ -162,6 +162,16 @@ export class BalanceBook {
     await this.reflect(null, after);
   }
 
+  /**
+   * seedManualAccount (#1805): the OPENING balance of an account added by hand whose live
+   * entries are already here (it was deleted and added again). The balance typed is the one
+   * after them, so opening = [current] − their signed sum in [currency]; storing [current] as
+   * the opening counted them twice at the next change.
+   */
+  async openingBefore(bank: string, acct: string, currency: string, current: string): Promise<string> {
+    return plain(minus(big(current), await this.signedTransactionSum(bank, acct, currency)));
+  }
+
   private written(syncId: string, data: Row) {
     this.edited = { syncId, data };
   }
