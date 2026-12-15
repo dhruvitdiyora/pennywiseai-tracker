@@ -88,7 +88,7 @@ export function RestoreButton({ id, label }: { id: number; label: string }) {
     <span className="flex shrink-0 flex-col items-end gap-1">
       <Button type="button" tone="plain" className="min-w-11 max-sm:px-0" disabled={busy}
         aria-label={`Restore ${label}`} onClick={() => void restore()}>
-        <Icon name="undo" /><span className="max-sm:sr-only">{busy ? "Restoring…" : "Restore"}</span>
+        <Icon name="undoArrow" /><span className="max-sm:sr-only">{busy ? "Restoring…" : "Restore"}</span>
       </Button>
       <span role="alert" className="max-w-48 text-right text-xs text-error empty:hidden">{error}</span>
     </span>

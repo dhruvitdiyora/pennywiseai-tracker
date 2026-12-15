@@ -108,12 +108,12 @@ function Entry({ row, utc }: { row: ActivityRow; utc: boolean }) {
           <span className="inline-flex items-center gap-1"><Icon name={t.by === "Website" ? "code" : t.by === "Import" ? "upload" : "phone"} className="size-3.5" />{t.by}</span>
           {undone && <><span aria-hidden="true">·</span><span className="font-semibold text-text">Undone</span></>}
         </span>
-        {row.undo === "none" && row.reason && t.dot !== "bulk" && !row.isUndo && <span className="mt-1 block text-xs text-muted">{row.reason}</span>}
+        {row.undo === "none" && row.reason && t.dot !== "bulk" && !row.isUndo && <span className="mt-1 block truncate text-xs text-muted" title={row.reason}>{row.reason}</span>}
       </span>
       {row.undo !== "none" && (
         <Button type="button" tone="plain" className="min-w-11 shrink-0 gap-1.5 px-3.5" disabled={busy}
           aria-label={`${undone ? "Redo" : "Undo"}: ${t.title}${t.subject ? `, ${t.subject}` : ""}`} onClick={() => { setError(""); setOpen(undone ? "redo" : "undo"); }}>
-          <Icon name="undo" className={`size-5 ${undone ? "-scale-x-100" : ""}`} /><span>{undone ? "Redo" : "Undo"}</span>
+          <Icon name={undone ? "redoArrow" : "undoArrow"} className="size-5" /><span>{undone ? "Redo" : "Undo"}</span>
         </Button>
       )}
       <ConfirmDialog open={open !== null} title={open === "redo" ? "Redo this change?" : "Undo this change?"} confirm={open === "redo" ? "Redo" : "Undo"}

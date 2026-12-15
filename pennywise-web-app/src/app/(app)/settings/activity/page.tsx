@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActivityList } from "@/components/ActivityList";
 import { activityRows } from "@/components/activity-rows";
-import { Chips } from "@/components/Chips";
+import { ChipRow } from "@/components/Chips";
 import { type Params, hrefWith } from "@/components/format";
 import { Empty } from "@/components/states";
 import { PageHeader, buttonClass } from "@/components/ui";
@@ -34,19 +34,18 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Activity" back={{ href: "/settings", label: "Settings" }} sub="What changed, on your phones and here, newest first. Undo what you didn’t mean." />
       <div className="max-w-3xl">
-        <div className="mb-4 space-y-0.5">
-          <Chips label="Device" items={[
-            { href: href({ device: null }), text: "All devices", current: !deviceOk },
-            { href: href({ device: "web" }), text: "Website", current: deviceOk === "web" },
-            ...devices.map((d) => ({ href: href({ device: d.id }), text: d.name, current: deviceOk === d.id })),
-          ]} />
-          <Chips label="Kind" items={[
-            { href: href({ kind: null }), text: "All changes", current: !kind },
-            ...KINDS.map((k) => ({ href: href({ kind: k }), text: KIND_TEXT[k], current: kind === k })),
-          ]} />
-          <Chips label="From SMS" items={[
-            { href: href({ sms: null }), text: "With SMS", current: !hideSms },
-            { href: href({ sms: "hide" }), text: "Hide from SMS", current: hideSms },
+        <div className="mb-4">
+          <ChipRow label="Filters" groups={[
+            { label: "Device", items: devices.length ? [
+              { href: href({ device: null }), text: "All devices", current: !deviceOk },
+              { href: href({ device: "web" }), text: "Website", current: deviceOk === "web" },
+              ...devices.map((d) => ({ href: href({ device: d.id }), text: d.name, current: deviceOk === d.id })),
+            ] : [] },
+            { label: "Kind", items: [
+              { href: href({ kind: null }), text: "All", current: !kind },
+              ...KINDS.map((k) => ({ href: href({ kind: k }), text: KIND_TEXT[k], current: kind === k })),
+            ] },
+            { label: "From SMS", items: [{ href: href({ sms: hideSms ? null : "hide" }), text: "Hide SMS", current: hideSms }] },
           ]} />
         </div>
         {entries.length === 0 ? (
