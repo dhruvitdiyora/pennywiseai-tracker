@@ -63,6 +63,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.CalendarEdit
 import com.pennywiseai.tracker.ui.icons.iconax.Card
 import com.pennywiseai.tracker.ui.icons.iconax.Chart2
 import com.pennywiseai.tracker.ui.icons.iconax.Edit2
+import com.pennywiseai.tracker.ui.icons.iconax.Eye
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
@@ -256,7 +257,7 @@ private fun BusinessBadge() {
 }
 
 /**
- * The account options a Manage Accounts card menu offers besides its own
+ * The account options an account's menu offers besides its own
  * actions: net worth, hide, archive, and for a credit card its bills and annual
  * fee. Null callbacks leave their entry out.
  */
@@ -266,6 +267,8 @@ internal class AccountMenuOptions(
     val onArchive: () -> Unit,
     val onOpenBills: (() -> Unit)? = null,
     val onAnnualFee: (() -> Unit)? = null,
+    /** Brings a hidden or archived account back; takes the place of Hide and Archive on one. */
+    val onRestore: (() -> Unit)? = null,
 )
 
 /** The [AccountMenuOptions] entries, in the order every account menu shows them. */
@@ -302,6 +305,18 @@ private fun AccountOptionMenuItems(account: AccountBalanceEntity, options: Accou
             options.onToggleNetWorth()
         },
     )
+    val restore = options.onRestore.takeUnless { account.isListed }
+    if (restore != null) {
+        AccountMenuItem(
+            text = stringResource(R.string.account_options_restore),
+            icon = Iconax.Eye,
+            onClick = {
+                closeMenu()
+                restore()
+            },
+        )
+        return
+    }
     AccountMenuItem(
         text = stringResource(R.string.account_options_menu_hide),
         icon = Iconax.EyeSlash,
@@ -316,6 +331,213 @@ private fun AccountOptionMenuItems(account: AccountBalanceEntity, options: Accou
         onClick = {
             closeMenu()
             options.onArchive()
+        },
+    )
+}
+
+/**
+ * Every action on a bank account, wallet or loan account: the one list behind its card's
+ * menu on Manage accounts and the menu on its own page. [onEdit] and [onUpdateBalance]
+ * are null where a button of their own already does it.
+ */
+@Composable
+internal fun BankAccountMenuItems(
+    account: AccountBalanceEntity,
+    isIgnored: Boolean,
+    closeMenu: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onViewHistory: () -> Unit,
+    onToggleVisibility: () -> Unit,
+    options: AccountMenuOptions?,
+    onSetProfile: (Long) -> Unit,
+    onRename: () -> Unit,
+    onLowBalanceAlert: () -> Unit,
+    onDelete: () -> Unit,
+    onUpdateBalance: (() -> Unit)? = null,
+) {
+    val alias = account.alias?.takeIf { it.isNotBlank() }
+    val isBusiness = account.profileId == ProfileEntity.BUSINESS_ID
+    onEdit?.let { edit ->
+        AccountMenuItem(
+            text = stringResource(R.string.manage_accounts_action_edit),
+            icon = Iconax.Edit2,
+            onClick = {
+                closeMenu()
+                edit()
+            },
+        )
+    }
+    onUpdateBalance?.let { update ->
+        AccountMenuItem(
+            text = stringResource(R.string.manage_accounts_update_balance),
+            icon = Iconax.Balance,
+            onClick = {
+                closeMenu()
+                update()
+            },
+        )
+    }
+    AccountMenuItem(
+        text = stringResource(R.string.manage_accounts_menu_history),
+        icon = Iconax.History,
+        onClick = {
+            closeMenu()
+            onViewHistory()
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(
+            if (isIgnored) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
+        ),
+        icon = Iconax.Messages,
+        onClick = {
+            closeMenu()
+            onToggleVisibility()
+        },
+    )
+    options?.let { AccountOptionMenuItems(account, it, closeMenu) }
+    AccountMenuItem(
+        text = stringResource(
+            if (isBusiness) {
+                R.string.manage_accounts_menu_mark_personal
+            } else {
+                R.string.manage_accounts_menu_mark_business
+            }
+        ),
+        icon = if (isBusiness) Iconax.User else Iconax.Briefcase,
+        onClick = {
+            closeMenu()
+            onSetProfile(
+                if (isBusiness) ProfileEntity.PERSONAL_ID else ProfileEntity.BUSINESS_ID
+            )
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(
+            if (alias == null) {
+                R.string.manage_accounts_menu_set_alias
+            } else {
+                R.string.manage_accounts_menu_rename
+            }
+        ),
+        icon = Iconax.Edit2,
+        onClick = {
+            closeMenu()
+            onRename()
+        },
+    )
+    // Only non-credit accounts — credit cards' "low" concept is
+    // available limit, not balance, so the alert (and this entry)
+    // don't apply (matches the isLowBalance exclusion above). Same
+    // for loans, whose balance is owed.
+    if (!account.isLiability) {
+        AccountMenuItem(
+            text = stringResource(
+                if (account.lowBalanceThreshold == null) {
+                    R.string.manage_accounts_low_balance_alert
+                } else {
+                    R.string.manage_accounts_menu_edit_low_balance_alert
+                }
+            ),
+            icon = Iconax.NotificationBing,
+            onClick = {
+                closeMenu()
+                onLowBalanceAlert()
+            },
+        )
+    }
+    AccountMenuItem(
+        text = stringResource(R.string.accounts_action_delete),
+        icon = Iconax.Bag,
+        destructive = true,
+        onClick = {
+            closeMenu()
+            onDelete()
+        },
+    )
+}
+
+/** [BankAccountMenuItems] for a credit card. */
+@Composable
+internal fun CreditCardMenuItems(
+    card: AccountBalanceEntity,
+    isIgnored: Boolean,
+    closeMenu: () -> Unit,
+    onEdit: (() -> Unit)?,
+    onViewHistory: () -> Unit,
+    onToggleVisibility: () -> Unit,
+    options: AccountMenuOptions?,
+    onPickRewardsCard: () -> Unit,
+    onStatementDay: () -> Unit,
+    onDelete: () -> Unit,
+    onUpdateBalance: (() -> Unit)? = null,
+) {
+    onEdit?.let { edit ->
+        AccountMenuItem(
+            text = stringResource(R.string.manage_accounts_action_edit),
+            icon = Iconax.Edit2,
+            onClick = {
+                closeMenu()
+                edit()
+            },
+        )
+    }
+    onUpdateBalance?.let { update ->
+        AccountMenuItem(
+            text = stringResource(R.string.manage_accounts_update_balance),
+            icon = Iconax.Balance,
+            onClick = {
+                closeMenu()
+                update()
+            },
+        )
+    }
+    AccountMenuItem(
+        text = stringResource(R.string.manage_accounts_menu_history),
+        icon = Iconax.History,
+        onClick = {
+            closeMenu()
+            onViewHistory()
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(
+            if (isIgnored) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
+        ),
+        icon = Iconax.Messages,
+        onClick = {
+            closeMenu()
+            onToggleVisibility()
+        },
+    )
+    options?.let { AccountOptionMenuItems(card, it, closeMenu) }
+    AccountMenuItem(
+        text = stringResource(R.string.card_picker_menu),
+        icon = Iconax.Card,
+        onClick = {
+            closeMenu()
+            onPickRewardsCard()
+        },
+    )
+    AccountMenuItem(
+        text = if (card.statementDay != null) {
+            stringResource(R.string.manage_accounts_menu_statement_date, card.statementDay)
+        } else {
+            stringResource(R.string.manage_accounts_menu_set_statement_date)
+        },
+        icon = Iconax.CalendarEdit,
+        onClick = {
+            closeMenu()
+            onStatementDay()
+        },
+    )
+    AccountMenuItem(
+        text = stringResource(R.string.accounts_action_delete),
+        icon = Iconax.Bag,
+        destructive = true,
+        onClick = {
+            closeMenu()
+            onDelete()
         },
     )
 }
@@ -415,95 +637,20 @@ internal fun AccountItem(
         amountColor = if (account.isLoan && !isLowBalance) MaterialTheme.colorScheme.loan else null,
         menu = {
             AccountMoreMenu { closeMenu ->
-                // SMS-tracked accounts reach the edit sheet (name, currency, type)
-                // from here; manual ones have it as the primary button (#792).
-                if (!isManualAccount) {
-                    AccountMenuItem(
-                        text = stringResource(R.string.manage_accounts_action_edit),
-                        icon = Iconax.Edit2,
-                        onClick = {
-                            closeMenu()
-                            onEditAccount()
-                        },
-                    )
-                }
-                AccountMenuItem(
-                    text = stringResource(R.string.manage_accounts_menu_history),
-                    icon = Iconax.History,
-                    onClick = {
-                        closeMenu()
-                        onViewHistory()
-                    },
-                )
-                AccountMenuItem(
-                    text = stringResource(
-                        if (isHidden) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
-                    ),
-                    icon = Iconax.Messages,
-                    onClick = {
-                        closeMenu()
-                        onToggleVisibility()
-                    },
-                )
-                options?.let { AccountOptionMenuItems(account, it, closeMenu) }
-                AccountMenuItem(
-                    text = stringResource(
-                        if (isBusiness) {
-                            R.string.manage_accounts_menu_mark_personal
-                        } else {
-                            R.string.manage_accounts_menu_mark_business
-                        }
-                    ),
-                    icon = if (isBusiness) Iconax.User else Iconax.Briefcase,
-                    onClick = {
-                        closeMenu()
-                        onSetProfile(
-                            if (isBusiness) ProfileEntity.PERSONAL_ID else ProfileEntity.BUSINESS_ID
-                        )
-                    },
-                )
-                AccountMenuItem(
-                    text = stringResource(
-                        if (alias == null) {
-                            R.string.manage_accounts_menu_set_alias
-                        } else {
-                            R.string.manage_accounts_menu_rename
-                        }
-                    ),
-                    icon = Iconax.Edit2,
-                    onClick = {
-                        closeMenu()
-                        showAliasDialog = true
-                    },
-                )
-                // Only non-credit accounts — credit cards' "low" concept is
-                // available limit, not balance, so the alert (and this entry)
-                // don't apply (matches the isLowBalance exclusion above). Same
-                // for loans, whose balance is owed.
-                if (!account.isLiability) {
-                    AccountMenuItem(
-                        text = stringResource(
-                            if (account.lowBalanceThreshold == null) {
-                                R.string.manage_accounts_low_balance_alert
-                            } else {
-                                R.string.manage_accounts_menu_edit_low_balance_alert
-                            }
-                        ),
-                        icon = Iconax.NotificationBing,
-                        onClick = {
-                            closeMenu()
-                            showThresholdDialog = true
-                        },
-                    )
-                }
-                AccountMenuItem(
-                    text = stringResource(R.string.accounts_action_delete),
-                    icon = Iconax.Bag,
-                    destructive = true,
-                    onClick = {
-                        closeMenu()
-                        onDeleteAccount()
-                    },
+                BankAccountMenuItems(
+                    account = account,
+                    isIgnored = isHidden,
+                    closeMenu = closeMenu,
+                    // SMS-tracked accounts reach the edit sheet (name, currency, type)
+                    // from here; manual ones have it as the primary button (#792).
+                    onEdit = onEditAccount.takeUnless { isManualAccount },
+                    onViewHistory = onViewHistory,
+                    onToggleVisibility = onToggleVisibility,
+                    options = options,
+                    onSetProfile = onSetProfile,
+                    onRename = { showAliasDialog = true },
+                    onLowBalanceAlert = { showThresholdDialog = true },
+                    onDelete = onDeleteAccount,
                 )
             }
         },
@@ -735,65 +882,19 @@ internal fun CreditCardItem(
         },
         menu = {
             AccountMoreMenu { closeMenu ->
-                // SMS-tracked accounts reach the edit sheet (name, currency, type)
-                // from here; manual ones have it as the primary button (#792).
-                if (!isManualAccount) {
-                    AccountMenuItem(
-                        text = stringResource(R.string.manage_accounts_action_edit),
-                        icon = Iconax.Edit2,
-                        onClick = {
-                            closeMenu()
-                            onEditAccount()
-                        },
-                    )
-                }
-                AccountMenuItem(
-                    text = stringResource(R.string.manage_accounts_menu_history),
-                    icon = Iconax.History,
-                    onClick = {
-                        closeMenu()
-                        onViewHistory()
-                    },
-                )
-                AccountMenuItem(
-                    text = stringResource(
-                        if (isHidden) R.string.manage_accounts_menu_show else R.string.manage_accounts_menu_hide
-                    ),
-                    icon = Iconax.Messages,
-                    onClick = {
-                        closeMenu()
-                        onToggleVisibility()
-                    },
-                )
-                options?.let { AccountOptionMenuItems(card, it, closeMenu) }
-                AccountMenuItem(
-                    text = stringResource(R.string.card_picker_menu),
-                    icon = Iconax.Card,
-                    onClick = {
-                        closeMenu()
-                        onPickRewardsCard()
-                    },
-                )
-                AccountMenuItem(
-                    text = if (card.statementDay != null) {
-                        stringResource(R.string.manage_accounts_menu_statement_date, card.statementDay)
-                    } else {
-                        stringResource(R.string.manage_accounts_menu_set_statement_date)
-                    },
-                    icon = Iconax.CalendarEdit,
-                    onClick = {
-                        closeMenu()
-                        showStatementDayDialog = true
-                    },
-                )
-                AccountMenuItem(
-                    text = stringResource(R.string.accounts_action_delete),
-                    icon = Iconax.Bag,
-                    destructive = true,
-                    onClick = {
-                        closeMenu()
-                        onDeleteAccount()
-                    },
+                CreditCardMenuItems(
+                    card = card,
+                    isIgnored = isHidden,
+                    closeMenu = closeMenu,
+                    // SMS-tracked accounts reach the edit sheet (name, currency, type)
+                    // from here; manual ones have it as the primary button (#792).
+                    onEdit = onEditAccount.takeUnless { isManualAccount },
+                    onViewHistory = onViewHistory,
+                    onToggleVisibility = onToggleVisibility,
+                    options = options,
+                    onPickRewardsCard = onPickRewardsCard,
+                    onStatementDay = { showStatementDayDialog = true },
+                    onDelete = onDeleteAccount,
                 )
             }
         },

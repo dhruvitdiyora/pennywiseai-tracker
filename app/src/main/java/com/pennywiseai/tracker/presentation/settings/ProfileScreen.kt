@@ -147,7 +147,7 @@ internal fun ProfileScreenContent(
     val hazeState = remember { HazeState() }
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(listState, overRows = false)
+    val fabVisible by rememberFabStackVisible(listState)
 
     PennyWiseScaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -168,8 +168,7 @@ internal fun ProfileScreenContent(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),

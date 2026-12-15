@@ -11,10 +11,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Numbers
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.DateFormatStyle
@@ -165,7 +167,23 @@ internal fun NotificationsPage(
                 android.Manifest.permission.POST_NOTIFICATIONS
             ) != android.content.pm.PackageManager.PERMISSION_GRANTED
 
+    // Coming back from the phone's settings, the answer may have changed.
+    var permissionMissing by remember { mutableStateOf(needsNotificationPermission()) }
+    LifecycleResumeEffect(Unit) {
+        permissionMissing = needsNotificationPermission()
+        onPauseOrDispose { }
+    }
     SettingsGroup {
+        if (permissionMissing) {
+            NotificationsPermissionRow(
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    )
+                }
+            )
+        }
         SettingsSwitchRow(
             icon = Iconax.Clock,
             iconBgColor = indigo_light,
@@ -180,7 +198,7 @@ internal fun NotificationsPage(
                     settingsViewModel.setDailySummaryEnabled(enabled)
                 }
             },
-            position = ListItemPosition.Top
+            position = if (permissionMissing) ListItemPosition.Middle else ListItemPosition.Top
         )
         SettingsSwitchRow(
             icon = Iconax.StatusUp,
@@ -230,4 +248,20 @@ internal fun NotificationsPage(
             trailingIcon = Iconax.ExportArrow02
         )
     }
+}
+
+/** Shown while Android blocks the app's notifications, so the switches below can't do anything. */
+@Composable
+internal fun NotificationsPermissionRow(onClick: () -> Unit) {
+    SettingsNavItem(
+        icon = Iconax.NotificationBing,
+        iconBgColor = MaterialTheme.colorScheme.errorContainer,
+        iconTint = MaterialTheme.colorScheme.onErrorContainer,
+        title = stringResource(R.string.settings_notifications_permission_title),
+        subtitle = stringResource(R.string.settings_notifications_permission_subtitle),
+        onClick = onClick,
+        position = ListItemPosition.Top,
+        trailingIcon = Iconax.ExportArrow02,
+        subtitleMaxLines = Int.MAX_VALUE,
+    )
 }

@@ -29,7 +29,7 @@ class SubscriptionNameTest {
 
     /**
      * Every place that prints a plan's name (the list row, the EMI schedule, the
-     * mark-as-paid and loan-event sheets, Home's "Next" line) strips the prefix:
+     * mark-as-paid and loan-event sheets, Home's bill rows) strips the prefix:
      * none prints the raw stored name.
      */
     @Test
@@ -43,6 +43,6 @@ class SubscriptionNameTest {
             .toList()
         assertTrue("Raw plan names shown in: $offenders", offenders.isEmpty())
         val home = File(root, "com/pennywiseai/tracker/presentation/home/HomeScreen.kt").readText()
-        assertTrue(home.contains("nextDue.merchantName.withoutLeadingSymbols()"))
+        assertTrue(home.contains("bill.merchantName.withoutLeadingSymbols()"))
     }
 }

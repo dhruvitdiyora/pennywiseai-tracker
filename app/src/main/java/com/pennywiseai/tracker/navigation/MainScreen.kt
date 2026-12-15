@@ -23,7 +23,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +44,6 @@ import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.data.contacts.displayMerchantName
 import com.pennywiseai.tracker.data.model.ChatLink
 import com.pennywiseai.tracker.data.model.PlanLink
-import com.pennywiseai.tracker.data.preferences.NavBarStyle
 import com.pennywiseai.tracker.presentation.accounts.AddAccountScreen
 import com.pennywiseai.tracker.presentation.accounts.ManageAccountsScreen
 import com.pennywiseai.tracker.presentation.accounts.ManageAccountsViewModel
@@ -74,8 +72,6 @@ import com.pennywiseai.tracker.ui.animations.pwPop
 import com.pennywiseai.tracker.ui.animations.pwPredictivePop
 import com.pennywiseai.tracker.ui.animations.pwPush
 import com.pennywiseai.tracker.ui.components.LocalHideNavBar
-import com.pennywiseai.tracker.ui.components.LocalNavDock
-import com.pennywiseai.tracker.ui.components.NavDockState
 import com.pennywiseai.tracker.ui.components.SpotlightTutorial
 import com.pennywiseai.tracker.ui.components.WhatsNewDialog
 import com.pennywiseai.tracker.ui.components.mascot.rememberChatTabReaction
@@ -482,7 +478,7 @@ fun MainScreen(
                     backFrom(tab, key)
                 },
                 onAddSubscriptionClick = {
-                    openRoot(AddTransaction())
+                    openRoot(AddTransaction(form = AddForm.SUBSCRIPTION))
                 }
             )
         }
@@ -779,8 +775,12 @@ fun MainScreen(
     val shownEntries = decoratedTabs.getValue(BottomNavItem.Home) +
         if (currentTab == BottomNavItem.Home) emptyList() else decoratedTabs.getValue(currentTab)
 
+    // A tab's own bottom bar (Transactions while selecting) takes the nav bar's place.
+    val navBarHidden = remember { mutableStateOf(false) }
+
     CompositionLocalProvider(
         LocalMerchantDisplay provides merchantDisplay,
+        LocalHideNavBar provides navBarHidden,
     ) {
         Box(
             modifier = Modifier
@@ -832,7 +832,7 @@ fun MainScreen(
                     // Step aside while typing (Transactions search, Chat) rather
                     // than sit under the keyboard with the docked action.
                     // The mascot playground keeps it up too: its reactions play on the real tab.
-                    visible = (onTabScreen || topKey == MascotPlayground) && !WindowInsets.isImeVisible,
+                    visible = (onTabScreen || topKey == MascotPlayground) && !WindowInsets.isImeVisible && !navBarHidden.value,
                     hiddenTabs = hiddenTabs,
                     chatReaction = chatReaction,
                     blurEffects = themeState.blurEffectsEnabled,

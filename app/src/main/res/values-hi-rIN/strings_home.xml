@@ -398,4 +398,12 @@
     <!-- %1$d is a whole percent. -->
     <!-- %1$s is an amount, %2$d a whole percent. -->
     <string name="sms_scan_indicator">एसएमएस स्कैनिंग: %1$d/%2$d</string>
+    <string name="home_shortcut_add">जोड़ें</string>
+    <string name="home_shortcut_add_title">शॉर्टकट जोड़ें</string>
+    <string name="home_shortcut_replace_title">%1$s किसकी जगह रखें?</string>
+    <string name="home_shortcut_edit">शॉर्टकट बदलें</string>
+    <string name="home_shortcut_edit_hint">क्रम बदलने के लिए खींचें। होम पर शॉर्टकट दबाए रखकर वहीं बदल सकते हैं।</string>
+    <string name="home_shortcut_nothing_to_sort">छाँटने के लिए कुछ नहीं</string>
+    <string name="home_shortcut_move_left">बाएँ ले जाएँ</string>
+    <string name="home_shortcut_move_right">दाएँ ले जाएँ</string>
 </resources>

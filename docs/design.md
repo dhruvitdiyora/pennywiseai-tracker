@@ -119,10 +119,9 @@ metrics `sliderTrackHeight` / `sliderThumbWidth` / `sliderThumbHeight` /
 The Floating nav style is a pill of icon-only tabs (`floatingNavHeight` 64dp,
 `floatingNavBottomGap` 12dp above the system bar) with a sliding selected
 indicator (`floatingNavIndicatorWidth` × `floatingNavIndicatorHeight`, a
-`primary` tint at `Alpha.selectedIndicator`). A tab's one primary action docks
-beside it as a 64dp `primary` squircle (`dockedActionCornerRadius` 20dp): the
-screen calls `DockNavAction(...)` when `LocalNavDock.current` is non-null and
-drops its own FAB, so the bar and the action never stack over content.
+`primary` tint at `Alpha.selectedIndicator`). PennyWise docks a tab's primary
+action beside it; this fork doesn't (nothing provides `LocalNavDock`), so each
+screen keeps its own floating buttons above the bar, in both nav styles.
 
 ### Elevation (`Dimensions.Elevation`)
 
@@ -346,6 +345,23 @@ badge on a `BrandIcon` (account history, suggested bills).
 
 `TransactionItemSkeleton` derives its geometry from the same tokens, so rows
 don't shift or change height when data arrives.
+
+### `SelectionActionBar` — picking several rows
+
+While rows are picked the bar takes the nav bar's place (`HideNavBar()`), the
+floating buttons and the search and filter rows step aside, and the top bar holds
+the count and Select all / Unselect all. Four actions by name plus More; an action
+that needs a certain number of picks stays in More, greyed, saying what it needs.
+A picked row has a 2dp `primary` outline, and a day heading picks its whole day.
+
+### Home's shortcut row — `HomeShortcuts`
+
+Up to four tiles, changed where they are: a faint "+" in the next free place, long
+press to remove or drag, Change to swap when full. Edit home shows the same row,
+always open. Each shortcut has its own tile pair from `Color.kt`. Unsorted keeps its
+place at zero (dimmed, check mark) so the row never jumps.
+
+Words under icons in both use `iconLabelAutoSize`: they shrink before they are cut.
 
 ### `SectionHeaderV2`
 

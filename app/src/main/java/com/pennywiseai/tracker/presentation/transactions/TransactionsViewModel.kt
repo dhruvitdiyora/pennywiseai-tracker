@@ -1,14 +1,11 @@
 package com.pennywiseai.tracker.presentation.transactions
 
 import com.pennywiseai.tracker.ui.components.aliasesByKey
-import com.pennywiseai.tracker.domain.model.filterTransactionsByProfile
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.data.currency.CurrencyConversionService
-import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
@@ -27,13 +24,10 @@ import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.common.getCycleAwareDateRange
-import com.pennywiseai.tracker.presentation.common.getDateRangeForPeriod
 import com.pennywiseai.tracker.presentation.common.CurrencyGroupedTotals
-import com.pennywiseai.tracker.presentation.common.CurrencyTotals
 import com.pennywiseai.tracker.presentation.common.AccountOption
 import com.pennywiseai.tracker.presentation.common.accountOptions
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
-import com.pennywiseai.tracker.presentation.common.filterTransactionsByAccount
 import com.pennywiseai.tracker.presentation.common.AmountRange
 import com.pennywiseai.tracker.presentation.common.AmountRangeValidation
 import com.pennywiseai.tracker.presentation.common.TransactionAmountFilter
@@ -41,7 +35,6 @@ import com.pennywiseai.tracker.presentation.common.filterTransactionsByAmount
 import com.pennywiseai.tracker.presentation.common.parseAmountRange
 import com.pennywiseai.tracker.data.repository.ProfileRepository
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
-import com.pennywiseai.tracker.domain.model.filterTrackedByProfile
 import com.pennywiseai.tracker.domain.usecase.DeleteTransactionUseCase
 import com.pennywiseai.tracker.domain.usecase.RestoreTransactionUseCase
 import com.pennywiseai.tracker.presentation.common.filterTrackedTransactionsByAccount
@@ -367,6 +360,11 @@ class TransactionsViewModel @Inject constructor(
         _selectedIds.update { current ->
             if (current.contains(id)) current - id else current + id
         }
+    }
+
+    /** A whole day at once: clears [ids] when every one is picked, else picks the rest. */
+    fun toggleSelection(ids: List<Long>) {
+        _selectedIds.update { current -> if (current.containsAll(ids)) current - ids.toSet() else current + ids }
     }
 
     fun clearSelection() { _selectedIds.value = emptySet() }

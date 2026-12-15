@@ -87,6 +87,7 @@ import com.pennywiseai.tracker.ui.components.cards.BudgetCardTitle
 import com.pennywiseai.tracker.ui.components.cards.BudgetHeroFigures
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
+import com.pennywiseai.tracker.ui.components.cards.MissingRateLine
 import com.pennywiseai.tracker.ui.components.cards.PaceInfo
 import com.pennywiseai.tracker.ui.components.cards.RolloverLine
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
@@ -94,6 +95,7 @@ import com.pennywiseai.tracker.ui.components.cards.budgetBarColor
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
+import com.pennywiseai.tracker.ui.components.cards.limitNeedsRate
 import com.pennywiseai.tracker.ui.components.cards.paceInfoToggle
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContainerColor
 import com.pennywiseai.tracker.ui.components.pennyWiseFabContentColor
@@ -166,10 +168,10 @@ fun BudgetGroupsScreen(
     val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hazeState = remember { HazeState() }
-    // Hoisted so the New Budget button can tell whether anything sits under it.
+    // Hoisted so the New Budget button can follow the list's scrolling.
     val groupsListState = rememberLazyListState()
     val emptyScrollState = rememberScrollState()
-    val listFabVisible by rememberFabStackVisible(groupsListState, overRows = false)
+    val listFabVisible by rememberFabStackVisible(groupsListState)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -192,9 +194,8 @@ fun BudgetGroupsScreen(
         },
         floatingActionButton = {
             // As in Cashiro: the empty state offers the smart-defaults shortcut,
-            // the FAB is the one place to add a budget. It shows only at the end
-            // of the list, where the bottom padding leaves room, so it never rests
-            // on a card's figures. The label is the action ("New Budget"), so the
+            // the FAB is the one place to add a budget. It hides while scrolling down
+            // (see rememberFabStackVisible). The label is the action ("New Budget"), so the
             // icon is decorative.
             val newBudgetLabel = stringResource(R.string.budget_edit_title_new)
             AnimatedVisibility(
@@ -270,6 +271,7 @@ fun BudgetGroupsScreen(
             BudgetGroupsContent(
                 modifier = Modifier.hazeSource(hazeState).background(MaterialTheme.colorScheme.background),
                 topPadding = paddingValues.calculateTopPadding(),
+                bottomPadding = paddingValues.calculateBottomPadding(),
                 listState = groupsListState,
                 uiState = uiState,
                 header = header,
@@ -439,6 +441,7 @@ private val EMPTY_STATE_TEXT_MAX_WIDTH = 280.dp
 private fun BudgetGroupsContent(
     modifier: Modifier = Modifier,
     topPadding: Dp = Spacing.none,
+    bottomPadding: Dp = Spacing.none,
     listState: LazyListState = rememberLazyListState(),
     uiState: BudgetGroupsUiState,
     header: @Composable () -> Unit = {},
@@ -517,7 +520,7 @@ private fun BudgetGroupsContent(
             end = Dimensions.Padding.content,
             top = Dimensions.Padding.content + topPadding,
             // Lets the last card scroll clear of the New Budget FAB.
-            bottom = Dimensions.Component.fabScrollClearance + Spacing.md
+            bottom = bottomPadding + Dimensions.Component.fabScrollClearance + Spacing.md
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
         flingBehavior = rememberOverscrollFlingBehavior { lazyListState }
@@ -812,7 +815,7 @@ internal fun BudgetOverviewCard(
                     modifier = Modifier.fillMaxWidth()
                 )
                 RolloverLine(groupSpending, currency, onAddRate = onAddRate)
-            } else if (groupSpending.isTrackingAllExpenses) {
+            } else if (groupSpending.isTrackingAllExpenses || groupSpending.limitNeedsRate(currency)) {
                 Spacer(modifier = Modifier.height(Spacing.xs))
                 BudgetCardCaption(text = stringResource(R.string.budgets_card_spent_label))
                 Text(
@@ -825,11 +828,15 @@ internal fun BudgetOverviewCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(Spacing.xs))
-                Text(
-                    text = stringResource(R.string.budgets_tracking_all),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (groupSpending.limitNeedsRate(currency)) {
+                    MissingRateLine(onAddRate = onAddRate)
+                } else {
+                    Text(
+                        text = stringResource(R.string.budgets_tracking_all),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             // Actions: the breakdown affordance (the whole card toggles it) on

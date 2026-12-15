@@ -160,6 +160,8 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val userPreferences by settingsViewModel.userPreferences.collectAsStateWithLifecycle()
+    val themeUiState by themeViewModel.themeUiState.collectAsStateWithLifecycle()
+    val baseCurrency by settingsViewModel.baseCurrency.collectAsStateWithLifecycle(initialValue = null)
     val transactionCount by settingsViewModel.transactionCount.collectAsStateWithLifecycle(initialValue = 0)
     var showSupportDialog by remember { mutableStateOf(false) }
     var showEditProfile by rememberSaveable { mutableStateOf(false) }
@@ -299,7 +301,8 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_appearance_title),
                         subtitle = stringResource(R.string.settings_appearance_subtitle),
                         onClick = onNavigateToAppearance,
-                        position = ListItemPosition.Top
+                        position = ListItemPosition.Top,
+                        trailingText = themeModeLabel(themeUiState.isDarkTheme).takeUnless { themeUiState.isLoading }
                     )
                     // In-app picker on every Android version (Cashiro's sheet);
                     // 13+ also lists the same languages in System settings.
@@ -319,7 +322,8 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_currency_formats_title),
                         subtitle = stringResource(R.string.settings_currency_formats_subtitle),
                         onClick = onNavigateToCurrencyFormats,
-                        position = ListItemPosition.Middle
+                        position = ListItemPosition.Middle,
+                        trailingText = baseCurrency
                     )
                     SettingsNavItem(
                         icon = Iconax.Profile2User,
@@ -474,6 +478,16 @@ fun SettingsScreen(
         LanguagePickerSheet(onDismiss = { showLanguageSheet = false })
     }
 }
+
+/** The theme picked on the Appearance page; null follows the phone. */
+@Composable
+internal fun themeModeLabel(isDarkTheme: Boolean?): String = stringResource(
+    when (isDarkTheme) {
+        null -> R.string.appearance_mode_system
+        true -> R.string.appearance_mode_dark
+        false -> R.string.appearance_mode_light
+    }
+)
 
 /** Root-level destinations for the user's own data (Cashiro keeps these on the root). */
 @Composable
@@ -964,6 +978,7 @@ internal fun SettingsNavItem(
     enabled: Boolean = true,
     // Something has stopped working and needs the user (paired with a warning icon and copy).
     problem: Boolean = false,
+    subtitleMaxLines: Int = 2,
 ) {
     GlassGroupedRow(position = position, modifier = modifier, onClick = onClick, enabled = enabled) {
         IconTile(
@@ -971,7 +986,7 @@ internal fun SettingsNavItem(
             containerColor = if (problem) MaterialTheme.colorScheme.errorContainer else iconBgColor,
             contentColor = if (problem) MaterialTheme.colorScheme.onErrorContainer else iconTint
         )
-        RowLabels(title = title, subtitle = subtitle)
+        RowLabels(title = title, subtitle = subtitle, subtitleMaxLines = subtitleMaxLines)
         if (trailingText != null) {
             Text(
                 text = trailingText,

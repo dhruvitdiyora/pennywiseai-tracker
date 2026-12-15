@@ -116,7 +116,7 @@ fun CategoriesScreen(
     val lazyListState = rememberLazyListState()
     // The add button carries its label only while the list is at the top.
     val fabExpanded by remember { derivedStateOf { lazyListState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -139,8 +139,7 @@ fun CategoriesScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),
@@ -175,7 +174,7 @@ fun CategoriesScreen(
                 start = Dimensions.Padding.content,
                 end = Dimensions.Padding.content,
                 top = Dimensions.Padding.content + paddingValues.calculateTopPadding(),
-                bottom = Dimensions.Component.fabScrollClearance
+                bottom = paddingValues.calculateBottomPadding() + Dimensions.Component.fabScrollClearance
             ),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
             flingBehavior = rememberOverscrollFlingBehavior { lazyListState }

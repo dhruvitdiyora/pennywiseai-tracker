@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -202,7 +203,8 @@ fun IconTile(
     modifier: Modifier = Modifier,
     size: Dp = Dimensions.Icon.avatarLarge,
     glyphSize: Dp = Dimensions.Icon.medium,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    shape: Shape = CircleShape,
 ) {
     // Cashiro's tinted tile: on a dark surface the pastel container becomes a
     // low-alpha wash of the glyph colour so the circles don't glare on dark glass.
@@ -229,7 +231,7 @@ fun IconTile(
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = size, minHeight = size)
-            .clip(CircleShape)
+            .clip(shape)
             .background(tileColor),
         contentAlignment = Alignment.Center
     ) {

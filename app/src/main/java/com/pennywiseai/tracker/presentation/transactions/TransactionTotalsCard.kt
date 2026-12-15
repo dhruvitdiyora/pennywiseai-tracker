@@ -48,8 +48,6 @@ fun TransactionTotalsCard(
     // credit-card spend, or the transfers/investments a type filter shows
     // (#634, #893). See [extraTotalFor].
     extra: ExtraTotal? = null,
-    // Optional heading, e.g. "3 selected".
-    title: String? = null,
     // The figures were converted across currencies, so they are approximate:
     // each is shown as "est. …". Only for callers that already convert.
     isEstimated: Boolean = false,
@@ -96,14 +94,6 @@ fun TransactionTotalsCard(
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                if (title != null) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = Spacing.xs, bottom = Spacing.xs)
-                    )
-                }
                 val netColor = when {
                     netBalance > BigDecimal.ZERO -> MaterialTheme.colorScheme.income
                     netBalance < BigDecimal.ZERO -> MaterialTheme.colorScheme.expense

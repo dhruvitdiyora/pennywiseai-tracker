@@ -59,7 +59,6 @@
     <string name="home_section_shortcuts">الاختصارات</string>
     <string name="home_edit_shortcuts_title">الاختصارات</string>
     <!-- %1$d is the most shortcuts the row holds (4) -->
-    <string name="home_edit_shortcuts_description">اختر حتى %1$d. يظهر «غير مصنّفة» فقط عند وجود معاملات تحتاج إلى فئة.</string>
     <plurals name="home_status_new">
         <item quantity="zero">لا جديد من الرسائل القصيرة</item>
         <item quantity="one">%d معاملة جديدة من الرسائل القصيرة</item>

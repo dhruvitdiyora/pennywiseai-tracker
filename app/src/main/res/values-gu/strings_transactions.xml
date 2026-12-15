@@ -168,6 +168,8 @@
     <string name="txn_list_undo">પૂર્વવત્ કરો</string>
     <string name="txn_list_selected_count">%1$d પસંદ કર્યા</string>
     <string name="txn_list_select_all">બધું પસંદ કરો</string>
+    <string name="txn_list_unselect_all">બધી પસંદગી દૂર કરો</string>
+    <string name="txn_list_transfer_pick_two">બરાબર 2 પસંદ કરો</string>
     <string name="txn_list_edit_selected">સંપાદિત કરો — %1$d</string>
     <string name="txn_list_exit_selection">પસંદગીમાંથી બહાર નીકળો</string>
     <string name="txn_list_mark_as_transfer">ટ્રાન્સફર તરીકે ચિહ્નિત કરો</string>

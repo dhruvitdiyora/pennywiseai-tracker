@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
@@ -74,6 +77,38 @@ class TransactionItemScreenshotTest {
         composeTestRule.onNodeWithText(
             "(${CurrencyFormatter.formatCurrency(BigDecimal("100"), "USD")})",
         ).assertExists()
+    }
+
+    @Test
+    fun splitShareReplacesTheFullAmount() = splitShare(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun splitShareReplacesTheFullAmount_dark() = splitShare(darkTheme = true)
+
+    private fun splitShare(darkTheme: Boolean) {
+        val transaction = transaction(
+            id = 7,
+            merchant = "Fresh Market",
+            category = "Food",
+            amount = "1840",
+            type = TransactionType.EXPENSE,
+        )
+        setSingleContent(transaction = transaction, splitShare = BigDecimal("640"), darkTheme = darkTheme)
+
+        composeTestRule.onNodeWithText(
+            "-${CurrencyFormatter.formatCurrency(BigDecimal("640"), "INR")}",
+            useUnmergedTree = true,
+        ).assertExists()
+        composeTestRule.onNodeWithText(
+            "-${CurrencyFormatter.formatCurrency(BigDecimal("1840"), "INR")}",
+            useUnmergedTree = true,
+        ).assertDoesNotExist()
+        composeTestRule.onNodeWithText(
+            ApplicationProvider.getApplicationContext<android.content.Context>().getString(R.string.txn_item_tag_split_of, CurrencyFormatter.formatCurrency(BigDecimal("1840"), "INR")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
     }
 
     @Test
@@ -188,10 +223,12 @@ class TransactionItemScreenshotTest {
         transaction: TransactionEntity,
         convertedAmount: BigDecimal? = null,
         displayCurrency: String? = null,
+        splitShare: BigDecimal? = null,
+        darkTheme: Boolean = false,
     ) {
         composeTestRule.setContent {
             PennyWiseTheme(
-                darkTheme = false,
+                darkTheme = darkTheme,
                 dynamicColor = false,
                 themeStyle = ThemeStyle.BRANDED,
                 blurEffects = false,
@@ -205,6 +242,7 @@ class TransactionItemScreenshotTest {
                             transaction = transaction,
                             convertedAmount = convertedAmount,
                             displayCurrency = displayCurrency,
+                            splitShare = splitShare,
                         )
                     }
                 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DragIndicator
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,8 +27,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.data.preferences.HomeSectionLayout
 import com.pennywiseai.tracker.data.preferences.HomeShortcut
-import com.pennywiseai.tracker.data.preferences.HomeShortcutLayout
-import com.pennywiseai.tracker.ui.components.pennyWiseChipColors
 import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -52,7 +49,7 @@ internal fun EditHomeSectionsSheet(
     onReorderSections: (List<HomeSection>) -> Unit,
     onSetSectionVisible: (HomeSection, Boolean) -> Unit,
     shortcuts: List<HomeShortcut> = emptyList(),
-    onToggleShortcut: (HomeShortcut) -> Unit = {},
+    onEditShortcuts: (ShortcutEdit) -> Unit = {},
 ) {
     // One state object for the sheet's lifetime: the handles' pointerInput lambdas
     // capture it once, so it's synced from the saved layout rather than re-keyed.
@@ -98,7 +95,7 @@ internal fun EditHomeSectionsSheet(
             // The shortcut picks first, the section order under them (upstream #1370).
             ShortcutPicks(
                 shortcuts = shortcuts,
-                onToggle = onToggleShortcut,
+                onEdit = onEditShortcuts,
                 modifier = Modifier
                     .padding(horizontal = Dimensions.Padding.content)
                     .padding(bottom = Spacing.md)
@@ -208,12 +205,11 @@ internal fun EditHomeSectionsSheet(
     }
 }
 
-/** Up to [HomeShortcutLayout.MAX] shortcuts for Home's row, as chips; a full row takes no more. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Home's own shortcut row, always open for editing: one way to change it, here and on Home. */
 @Composable
 private fun ShortcutPicks(
     shortcuts: List<HomeShortcut>,
-    onToggle: (HomeShortcut) -> Unit,
+    onEdit: (ShortcutEdit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -222,29 +218,17 @@ private fun ShortcutPicks(
             style = MaterialTheme.typography.titleSmall
         )
         Text(
-            text = stringResource(R.string.home_edit_shortcuts_description, HomeShortcutLayout.MAX),
+            text = stringResource(R.string.home_shortcut_edit_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            val full = shortcuts.size >= HomeShortcutLayout.MAX
-            HomeShortcut.entries.forEach { shortcut ->
-                val picked = shortcut in shortcuts
-                FilterChip(
-                    selected = picked,
-                    onClick = { onToggle(shortcut) },
-                    enabled = picked || !full,
-                    label = { Text(stringResource(shortcut.labelRes())) },
-                    leadingIcon = if (picked) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                    } else {
-                        null
-                    },
-                    colors = pennyWiseChipColors(),
-                    shapes = FilterChipDefaults.shapes()
-                )
-            }
-        }
+        HomeShortcuts(
+            shortcuts = shortcuts,
+            unsortedCount = 0,
+            onOpen = {},
+            onEdit = onEdit,
+            alwaysEditing = true
+        )
     }
 }
 

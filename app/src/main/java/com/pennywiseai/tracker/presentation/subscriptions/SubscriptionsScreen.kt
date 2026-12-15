@@ -258,7 +258,7 @@ fun SubscriptionsScreen(
     // Scroll behaviors for collapsible TopAppBar
     val hazeState = remember { HazeState() }
     val lazyListState = rememberLazyListState()
-    val fabVisible by rememberFabStackVisible(lazyListState, overRows = false)
+    val fabVisible by rememberFabStackVisible(lazyListState)
 
     // Staggered entrance — only animates on first composition
     val hasAnimated = rememberEntranceDone()
@@ -389,8 +389,7 @@ fun SubscriptionsScreen(
         hazeState = hazeState,
         floatingActionButton = {
             // A square "+" like Cashiro's, in the same container tone as the
-            // other primary actions; shown only at the end of the list so it
-            // never rests on a row's amount.
+            // other primary actions; hides while scrolling down.
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),

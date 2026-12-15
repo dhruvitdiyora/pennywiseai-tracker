@@ -57,12 +57,14 @@ import com.pennywiseai.tracker.ui.components.cards.BudgetHeroFigures
 import com.pennywiseai.tracker.ui.components.cards.BudgetProgressTrack
 import com.pennywiseai.tracker.ui.components.cards.GlassCard
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.MissingRateLine
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.ui.components.cards.TransactionItem
 import com.pennywiseai.tracker.ui.components.cards.budgetBarColor
 import com.pennywiseai.tracker.ui.components.cards.budgetColorWash
 import com.pennywiseai.tracker.ui.components.cards.budgetRenewalText
 import com.pennywiseai.tracker.ui.components.cards.budgetStatusColor
+import com.pennywiseai.tracker.ui.components.cards.limitNeedsRate
 import com.pennywiseai.tracker.ui.components.toColorOr
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.effects.rememberOverscrollFlingBehavior
@@ -324,7 +326,7 @@ private fun BudgetDetailSummaryCard(
     val budget = groupSpending.group.budget
     val scheme = MaterialTheme.colorScheme
     val pct = groupSpending.percentageUsed
-    val hasLimit = groupSpending.totalBudget > BigDecimal.ZERO
+    val hasLimit = groupSpending.hasLimit
     val isOver = groupSpending.remaining < BigDecimal.ZERO
     val budgetColor = budget.color.toColorOr(scheme.primary)
     val statusColor = budgetStatusColor(pct)
@@ -438,7 +440,7 @@ private fun BudgetDetailSummaryCard(
                     }
                 }
             } else {
-                // A budget with no limit only tracks spending.
+                // A budget with no limit only tracks spending; one whose limit can't be converted says so.
                 BudgetCardCaption(text = stringResource(R.string.budgets_card_spent_label))
                 Text(
                     text = CurrencyFormatter.formatCurrency(groupSpending.totalActual, currency),
@@ -450,11 +452,15 @@ private fun BudgetDetailSummaryCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(modifier = Modifier.height(Spacing.xs))
-                Text(
-                    text = stringResource(R.string.budget_tracking_all_expenses),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                )
+                if (groupSpending.limitNeedsRate(currency)) {
+                    MissingRateLine()
+                } else {
+                    Text(
+                        text = stringResource(R.string.budget_tracking_all_expenses),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

@@ -139,7 +139,7 @@ internal fun ContactsScreenContent(
     val gridState = rememberLazyGridState()
     // The add button carries its label only while the grid is at the top.
     val fabExpanded by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
-    val fabVisible by rememberFabStackVisible(gridState, overRows = false)
+    val fabVisible by rememberFabStackVisible(gridState)
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
@@ -160,8 +160,7 @@ internal fun ContactsScreenContent(
             )
         },
         floatingActionButton = {
-            // Shown only at the end of the list, where its bottom padding leaves room,
-            // so it never rests on a row's amount or control.
+            // Hides while scrolling down (see rememberFabStackVisible).
             AnimatedVisibility(
                 visible = fabVisible,
                 enter = fadeIn() + scaleIn(),

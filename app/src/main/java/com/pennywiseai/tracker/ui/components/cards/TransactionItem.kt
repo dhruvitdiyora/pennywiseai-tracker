@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
@@ -100,6 +99,7 @@ import java.math.BigDecimal
 @Composable
 fun TransactionItem(
     transaction: TransactionEntity,
+    /** The shown amount in [displayCurrency]: with [splitShare], the share converted, not the whole row. */
     convertedAmount: BigDecimal? = null,
     /** The part of a split row shown in a category-filtered list (#1192); shown instead of its amount. */
     splitShare: BigDecimal? = null,
@@ -347,6 +347,11 @@ fun TransactionItem(
                 itemVerticalAlignment = Alignment.CenterVertically,
                 maxLines = 1,
             ) {
+                // Why the amount is not the whole payment's: first, so it is never dropped,
+                // and instead of the row's own category, which isn't the one filtered by.
+                splitLabel?.let {
+                    SubtitleTag(text = it, color = colors.onSurfaceVariant, textColor = chipText(colors.onSurfaceVariant))
+                }
                 // Date, category and the recurring glyph travel together so they
                 // are never dropped and the dot is never stranded.
                 Row(
@@ -359,7 +364,7 @@ fun TransactionItem(
                         textColor = dateChipTextColor,
                         icon = if (showDate) Iconax.Calendar else Iconax.Clock,
                     )
-                    run {
+                    if (splitLabel == null) {
                         Text(
                             text = "•",
                             style = MaterialTheme.typography.labelSmall,
@@ -435,6 +440,9 @@ fun TransactionItem(
             shape = rowShape,
             blurEffects = LocalBlurEffects.current,
             tint = rowBackground,
+        ).then(
+            // The grey fill alone is hard to tell from the other glass rows.
+            if (isSelected) Modifier.border(Dimensions.Glass.selectedRimWidth, MaterialTheme.colorScheme.primary, rowShape) else Modifier
         ),
         leadingContent = {
             if (isSelectionMode) {
