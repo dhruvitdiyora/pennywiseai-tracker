@@ -15,12 +15,13 @@ class RootDestinationsTest {
 
     @Test
     fun `every screen an intent extra opens is registered on the root host`() {
-        val activity = File(src, "MainActivity.kt").readText()
+        // A Windows checkout has CRLF line ends.
+        val activity = File(src, "MainActivity.kt").readText().replace("\r\n", "\n")
         val handler = activity.substringAfter("fun handleWidgetIntent(").substringBefore("\n    }\n")
         val opened = Regex("""navigation\.(\w+)""").findAll(handler).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("GoalDetail", "TransactionsWithFilter", "TransactionGroupDetail", "UnrecognizedSms", "Review", "Insights", "SmsCheckup", "BudgetGroups", "Plan"), opened)
+        assertEquals(setOf("GoalDetail", "AccountDetail", "TransactionsWithFilter", "TransactionGroupDetail", "UnrecognizedSms", "Review", "Insights", "SmsCheckup", "BudgetGroups", "Plan"), opened)
 
-        val app = File(src, "PennyWiseApp.kt").readText()
+        val app = File(src, "PennyWiseApp.kt").readText().replace("\r\n", "\n")
         assertTrue(app.contains("val target = if (destination is Plan) BudgetGroups() else destination"))
         val rootRoutes = opened - "Plan"
 
