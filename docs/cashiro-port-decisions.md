@@ -1970,3 +1970,14 @@ Rule: upstream behaviour wins, Cashiro visuals win. Pro stays out.
 - **Merchant names (#1776):** `LocalMerchantDisplay` is provided by `PennyWiseNavHost`, as upstream moved it; `MainScreen` gets the same `MainViewModel`.
 - **Website:** re-adding an account that already has entries counts them once (#1805), and trashing a linked debit card's spend moves the account it was booked on (#1785), as on the phone.
 - **Left out:** Play Billing's version bump (no billing entry here), the free-rule count (#1766), Persian conscience and owl strings.
+
+
+## Phone Trash and Change history, 2026-12-16
+
+- **Database:** no schema change; `SCHEMA_VERSION` stays 77. The Trash queries use only what SQLite 3.18 has.
+- **Trash** (`presentation/trash/`): Settings → Backup & import ("Data imports", with a settings-search entry) and the "…" menu in Transactions. Rows as in Transactions, under the day they were deleted (`updated_at`), newest first; search; one tap asks before restoring one; several through the selection bar. Deleted rows stay: no auto-empty and no delete forever.
+- **Restore goes only through `RestoreTransactionUseCase.fromTrash`.** The row keeps its `DELETED_<id>_` hash, as Undo and the website's restore do, so no unique-hash clash and a rescan still finds its SMS. It stays in Trash, with the reason, when a live copy is in the list already (the same SMS within ~10 minutes or the same reference, amount, type and currency within a day, which is how merged duplicates look, or a later entry under its plain hash) or when its loan was settled since. A loan, trip or profile deleted since is unlinked instead; an active loan's "still owed" is worked out again. A category deleted since stays as a name. Goal savings count again, as Undo does.
+- **Merged duplicates** (`softDeleteDuplicate`) are left out of the Trash: the live twin above tells them apart without a new column.
+- **Delete messages** on Home, Transactions and the detail page, and the detail page's delete dialog, say the row can be restored from Trash. The old strings that said a delete can't be undone are removed in every language. Settings' "Delete all transactions" text is unchanged. Deleting from the detail page keeps the receipt.
+- **Change history** (`presentation/changehistory/`): the website's log on the phone, read with the sync sign-in. Called Change history because Home's heatmap card is "Activity"; a transaction's own is History. From the Sync page, the Transactions "…" menu and the detail menu. Undo syncs up first, checks nothing waits, undoes, then syncs down. See `docs/activity-log-plan.md`, "The phone's screen".
+- **Icons:** Iconax-style Undo and Redo arrows (`ui/icons/iconax/Undo.kt`, `Redo.kt`) for Restore, Undo and Redo, not the refresh icon.

@@ -224,21 +224,47 @@ Device token, the existing limits and error shapes (`docs/sync-protocol.md`, "Ac
 An undo made from the phone is an edit made on the site, logged with that phone as its author; the phone gets its rows on
 its next pull like any site edit (one pull).
 
-## The phone's screen (to build later)
+## The phone's screen (built)
 
-- **Where:** Settings → Sync → **Activity** (beside Conflicts), and a "History" row on a transaction's detail screen
-  (`tbl=transactions&syncId=`).
-- **Signed out / never synced:** the row shows "Sign in to see what changed on all your devices" and opens sign-in.
-- **Offline:** shows the last page it fetched (kept in memory only, no Room table) with "Offline — showing what was
-  loaded at 14:05"; Undo is disabled with "Connect to undo".
-- **Changes waiting to sync:** a banner "3 changes on this phone aren't synced yet; they'll show here after the next
-  sync", and Undo first runs a sync (push), so undo works on the latest version.
-- After an undo it runs a sync (pull), so the change lands at once.
-- **No Room schema change:** the log lives on the server; the screen reads it from the API.
-- The look: Cashiro list rows under day headings, the coloured dot per kind (green add, blue change, red delete), filter
-  chips for device, kind and "Hide SMS".
+Built on `feature/phone-activity-trash` (December 2026). The code: `data/sync/ChangeHistoryRepository.kt`, the
+`activity` and `undo` calls in `SyncApi.kt`, and `presentation/changehistory/`.
+
+- **Name:** **Change history** everywhere, as Home's heatmap card is already "Activity". A transaction's own list is
+  **History**.
+- **Where:** a row under the signed-in card on the Sync page, the "…" menu in Transactions (beside Trash), and
+  History in a transaction's detail menu (`tbl=transactions&syncId=<its sync id>`). A transaction that hasn't synced
+  yet says so instead of asking.
+- **Reads with the sync sign-in:** the token goes only into the Authorization header, as for push and pull.
+- **States, each its own card:** not signed in (opens Sync), never synced (Sync now; the list loads once the first sync
+  finishes), signed out by the website (a 401 stops sync as a run's 401 does: `SyncEngine.signedOutBySite`), offline
+  with nothing loaded, an error with the site's code, empty, nothing matching the filters ("Show everything"), and a
+  website from before the log (Next.js's own 404 page, code `http_404`): "The website doesn't keep a change history
+  yet".
+- **Offline after a page loaded:** the page stays (in memory only, no Room table) with "This is what loaded at 14:05";
+  Undo is off and Load more waits.
+- **Changes waiting to sync:** a card with the count; Undo syncs them first.
+- **Undo and Redo:** a confirm dialog with the website's words for what will happen, then: sync (push and pull), check
+  `sync_outbox` is empty, `POST /api/sync/activity/<id>/undo|redo` with the phone's local time, then sync again so the
+  phone has the change at once. If the first sync fails or a row is still waiting, nothing is undone ("Changes on this
+  phone haven't synced yet…"). A refusal shows the site's `message`; `404` reads "The website no longer has this
+  change". No button on a view-only entry; its `reason` shows once, not under every entry it applies to.
+- **Words:** a port of the website's `activity-text.ts` (`presentation/changehistory/ActivityText.kt`), English strings
+  in `values/strings_change_history.xml`. Amounts always with their currency and masked while amounts are hidden. A
+  kind, table or field it doesn't know reads as a plain line. A field whose name mentions SMS only says it changed.
+- **Filters:** Device (All devices, Website, and the devices seen in what loaded, since the API gives no list; this
+  phone marked "(this phone)"), Kind (All, Added, Changed, Deleted), Hide SMS. Load more uses `nextBefore`.
+- **Look:** Cashiro: `PennyWiseScaffold`, day headings as in Transactions, grouped glass rows, the coloured dot (income
+  colour for add, loan blue for change, expense colour for delete, outline for a summary), Iconax Undo and Redo arrows.
+- **No Room schema change.** The F-Droid flavour has sync and builds with this.
 - One phone per account (coming): the log keeps each old phone's name, so entries from a signed-out phone still read
   "Pixel 7".
+
+## The phone's Trash (built)
+
+The website already has Restore for rows it moved to its trash; the phone now has its own page. Its rows are the ones
+with `is_deleted = 1`, so rows the website trashed show there after a pull, and a restore on the phone goes up as an
+upsert that wins over the site's delete (the site logs it as "Restored from trash"). See
+`docs/cashiro-port-decisions.md`, "Phone Trash and Change history".
 
 ## Website (built)
 
