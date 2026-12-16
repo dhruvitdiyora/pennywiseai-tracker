@@ -6,8 +6,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Root launches need an entry in PennyWiseNavHost. Plan uses MainScreen's tab
- * stack, with a registered standalone fallback when another root screen is open.
+ * Root launches need an entry in PennyWiseNavHost. In this fork Plan is a screen of its own
+ * (no tab), opened like any other, so it needs one too.
  */
 class RootDestinationsTest {
 
@@ -22,8 +22,8 @@ class RootDestinationsTest {
         assertEquals(setOf("GoalDetail", "AccountDetail", "TransactionsWithFilter", "TransactionGroupDetail", "UnrecognizedSms", "Review", "Insights", "SmsCheckup", "BudgetGroups", "Plan"), opened)
 
         val app = File(src, "PennyWiseApp.kt").readText().replace("\r\n", "\n")
-        assertTrue(app.contains("val target = if (destination is Plan) BudgetGroups() else destination"))
-        val rootRoutes = opened - "Plan"
+        assertTrue(app.contains("val target = destination\n"))
+        val rootRoutes = opened
 
         val host = File(src, "navigation/PennyWiseNavHost.kt").readText()
         val registered = Regex("""entry<(\w+)>""").findAll(host).map { it.groupValues[1] }.toSet()
