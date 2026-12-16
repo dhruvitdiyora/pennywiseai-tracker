@@ -18,6 +18,7 @@ import com.pennywiseai.tracker.data.currency.CurrencyConversionService
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
+import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
@@ -45,6 +46,7 @@ import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.homeBudgetSummary
+import com.pennywiseai.tracker.data.repository.normalizeCurrency
 import com.pennywiseai.tracker.domain.insights.scopedSubscriptions
 import com.pennywiseai.tracker.domain.model.BudgetCycle
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
@@ -1078,8 +1080,7 @@ class HomeViewModel @Inject constructor(
                 userPreferencesRepository.unifiedCurrencyMode,
                 userPreferencesRepository.displayCurrency,
                 personRepository.observePeople(includeArchived = true),
-                // Native mode totals only the selected currency, so re-total on a switch
-                // instead of relabelling the old currency's figures.
+                // The selected currency's total goes first, so re-order on a switch.
                 _uiState.map { it.selectedCurrency }.distinctUntilChanged()
             ) { loans, isUnified, displayCurrency, people, _ ->
                 if (loans.isEmpty()) null
@@ -1091,51 +1092,8 @@ class HomeViewModel @Inject constructor(
                 }
 
                 val (loans, isUnified, displayCurrency, peopleById) = summary
-                val selectedCurrency = if (isUnified) displayCurrency else _uiState.value.selectedCurrency
-
-                val loanCurrencies = loans.map { it.currency }.distinct()
-                if (isUnified && loanCurrencies.size > 1) {
-                    currencyConversionService.refreshExchangeRatesForAccount((loanCurrencies + selectedCurrency).distinct())
-                }
-
-                val loansForTotals = if (isUnified) {
-                    loans
-                } else {
-                    loans.filter { it.currency.equals(selectedCurrency, ignoreCase = true) }
-                }
-
-                var lentTotal = BigDecimal.ZERO
-                var borrowedTotal = BigDecimal.ZERO
-                for (loan in loansForTotals) {
-                    val amount = if (isUnified) {
-                        currencyConversionService.convertAmountOrNull(
-                            amount = loan.remainingAmount,
-                            fromCurrency = loan.currency,
-                            toCurrency = selectedCurrency
-                        ) ?: continue // never-rated pair — skip, don't face-value (#670)
-                    } else {
-                        loan.remainingAmount
-                    }
-                    when (loan.direction) {
-                        com.pennywiseai.tracker.data.database.entity.LoanDirection.LENT -> lentTotal += amount
-                        com.pennywiseai.tracker.data.database.entity.LoanDirection.BORROWED -> borrowedTotal += amount
-                    }
-                }
-
                 _uiState.value = _uiState.value.copy(
-                    loanSummary = LoanSummary(
-                        activeLoans = loans,
-                        totalLentRemaining = lentTotal,
-                        totalBorrowedRemaining = borrowedTotal,
-                        lentPeople = loanPeople(
-                            loansForTotals.filter { it.direction == com.pennywiseai.tracker.data.database.entity.LoanDirection.LENT },
-                            peopleById
-                        ),
-                        borrowedPeople = loanPeople(
-                            loansForTotals.filter { it.direction == com.pennywiseai.tracker.data.database.entity.LoanDirection.BORROWED },
-                            peopleById
-                        )
-                    )
+                    loanSummary = homeLoanSummary(loans, isUnified, displayCurrency, _uiState.value.selectedCurrency, peopleById)
                 )
             }
         }
@@ -2268,12 +2226,52 @@ data class SafeToSpendUi(
 
 data class LoanSummary(
     val activeLoans: List<LoanEntity>,
-    val totalLentRemaining: BigDecimal,
-    val totalBorrowedRemaining: BigDecimal,
-    /** Who the counted lent loans are with, for the Home tile's avatar stack. */
+    /**
+     * What is still owed to you, one total per currency (never added across currencies or
+     * converted), the first currency first and the rest by code; zero totals left out.
+     */
+    val owedToYou: List<Money>,
+    /** What you still owe, as [owedToYou]. */
+    val youOwe: List<Money>,
+    /** The currency that comes first: a side with nothing open shows zero in it. */
+    val firstCurrency: String,
+    /** Who the lent loans are with (every currency), for the Home tile's avatar stack. */
     val lentPeople: List<LoanPerson> = emptyList(),
     val borrowedPeople: List<LoanPerson> = emptyList()
 )
+
+/**
+ * The Home loan tiles from every active loan: totals per currency (codes as People writes
+ * them, trimmed and upper-case), never converted, the same in both modes. Only which currency
+ * comes first follows the mode: the display currency in unified mode, else the selected one;
+ * the others follow by code. No exchange rates, so a currency without one is never dropped.
+ * The faces come from all the loans counted.
+ */
+internal fun homeLoanSummary(
+    loans: List<LoanEntity>,
+    isUnified: Boolean,
+    displayCurrency: String,
+    selectedCurrency: String,
+    peopleById: Map<Long, com.pennywiseai.tracker.data.database.entity.PersonEntity>
+): LoanSummary {
+    val first = normalizeCurrency(if (isUnified) displayCurrency else selectedCurrency)
+    fun totals(direction: LoanDirection): List<Money> = loans
+        .filter { it.direction == direction }
+        .sumByCurrency({ normalizeCurrency(it.currency) }) { it.remainingAmount }
+        .values
+        .filter { it.amount.signum() != 0 }
+        .sortedWith(compareBy<Money> { it.currency != first }.thenBy { it.currency })
+    val lent = loans.filter { it.direction == LoanDirection.LENT }
+    val borrowed = loans.filter { it.direction == LoanDirection.BORROWED }
+    return LoanSummary(
+        activeLoans = loans,
+        owedToYou = totals(LoanDirection.LENT),
+        youOwe = totals(LoanDirection.BORROWED),
+        firstCurrency = first,
+        lentPeople = loanPeople(lent, peopleById),
+        borrowedPeople = loanPeople(borrowed, peopleById)
+    )
+}
 
 /** A counterparty on the Home loans tiles: a name and the contact's colour, if linked. */
 data class LoanPerson(

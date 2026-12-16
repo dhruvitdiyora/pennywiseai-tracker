@@ -70,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -150,6 +151,7 @@ import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.debt
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
+import com.pennywiseai.tracker.utils.Money
 import com.pennywiseai.tracker.utils.TrackingProblem
 import com.pennywiseai.tracker.utils.canReceiveSms
 import com.pennywiseai.tracker.utils.trackingProblem
@@ -895,7 +897,7 @@ fun HomeScreen(
                                         val onlyLoan = summary.activeLoans.singleOrNull()
                                         LendBorrowCard(
                                             summary = summary,
-                                            currency = uiState.selectedCurrency,
+                                            currency = summary.firstCurrency,
                                             onClick = if (onlyLoan != null) ({ onLoanClick(onlyLoan.id) }) else onNavigateToLoans,
                                             blurEffects = blurEffects,
                                             hazeState = hazeStateBanner,
@@ -1815,8 +1817,9 @@ private fun UpcomingBillRow(bill: SubscriptionEntity, onClick: () -> Unit) {
  * side, each with a small arrow badge, the label, the remaining amount and the
  * people it is with as an overlapping avatar stack. The whole card opens Loans.
  *
- * Both amounts are in [currency]: the ViewModel only counts loans in that
- * currency (or converts them in unified mode), never adding currencies.
+ * Each tile shows one total per currency, never converted or added across
+ * currencies (the ViewModel orders them, [currency] first); [currency] is also
+ * what a side with nothing open shows its zero in.
  */
 @Composable
 internal fun LendBorrowCard(
@@ -1838,7 +1841,7 @@ internal fun LendBorrowCard(
         LendBorrowTile(
             // The same names as the Loans header, not the per-loan "Lent" (#406).
             label = stringResource(R.string.home_loans_label_owed_to_you),
-            amount = summary.totalLentRemaining,
+            amounts = summary.owedToYou,
             people = summary.lentPeople,
             currency = currency,
             // Semantic, not palette accents: primary/secondary turned the two
@@ -1852,7 +1855,7 @@ internal fun LendBorrowCard(
         )
         LendBorrowTile(
             label = stringResource(R.string.home_loans_label_you_owe),
-            amount = summary.totalBorrowedRemaining,
+            amounts = summary.youOwe,
             people = summary.borrowedPeople,
             currency = currency,
             // What you owe: the debt colour used on Loans, Contacts and Accounts.
@@ -1869,9 +1872,9 @@ internal fun LendBorrowCard(
 @Composable
 private fun LendBorrowTile(
     label: String,
-    amount: java.math.BigDecimal,
-    people: List<LoanPerson>,
+    amounts: List<Money>,
     currency: String,
+    people: List<LoanPerson>,
     color: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
@@ -1889,6 +1892,11 @@ private fun LendBorrowTile(
             towards = scheme.onSurface,
         )
     }
+    val lines = lendBorrowLines(amounts, currency, AmountPrivacy.hidden)
+    // Above 1x font size the usual floor (in sp) grows too and a long figure would clip in a
+    // half-width tile: keep it where it is at 1x, as the selection bar does.
+    val fontScale = LocalDensity.current.fontScale
+    val floor = if (fontScale > 1f) PennyWiseText.autoSizeFloor / fontScale else TextUnit.Unspecified
     GlassCard(
         modifier = modifier.fillMaxHeight(),
         onClick = onClick,
@@ -1900,6 +1908,7 @@ private fun LendBorrowTile(
         contentPadding = Spacing.md,
     ) {
         Column(
+            modifier = Modifier.fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Row(
@@ -1929,18 +1938,64 @@ private fun LendBorrowTile(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            // The first currency as large as a single total; the others a step smaller below it.
             AmountText(
-                text = CurrencyFormatter.formatCurrency(amount, currency),
+                text = lines.amounts.first(),
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = LEND_BORROW_AMOUNT_SIZE),
                 fontWeight = FontWeight.ExtraBold,
                 color = accent,
+                minFontSize = floor,
                 modifier = Modifier.fillMaxWidth()
             )
-            LoanPeopleStack(
-                people = people,
-                modifier = Modifier.align(Alignment.End)
-            )
+            lines.amounts.drop(1).forEach { line ->
+                AmountText(
+                    text = line,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = accent,
+                    minFontSize = floor,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (lines.more > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.home_loans_more_currencies, lines.more, lines.more),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (people.isNotEmpty()) {
+                // Takes what height is left, so the faces sit at the bottom of the taller tile too.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    LoanPeopleStack(people = people)
+                }
+            }
         }
+    }
+}
+
+/** What a Home loan tile shows: formatted amounts, and how many currencies are left out. */
+internal data class LendBorrowLines(val amounts: List<String>, val more: Int)
+
+/**
+ * The amount lines of a Home loan tile: zero in [currency] when nothing is open, one line per
+ * currency up to [LEND_BORROW_LINES] (the last one becomes "+N more" when there are more), and
+ * one mask while amounts are hidden (a mask per currency would still say how many there are).
+ */
+internal fun lendBorrowLines(amounts: List<Money>, currency: String, hidden: Boolean): LendBorrowLines = when {
+    hidden -> LendBorrowLines(listOf(AmountPrivacy.MASK), 0)
+    amounts.isEmpty() -> LendBorrowLines(listOf(CurrencyFormatter.formatCurrency(BigDecimal.ZERO, currency, maskIfHidden = false)), 0)
+    amounts.size <= LEND_BORROW_LINES -> LendBorrowLines(amounts.map { it.format(maskIfHidden = false) }, 0)
+    else -> {
+        val shown = amounts.take(LEND_BORROW_LINES - 1)
+        LendBorrowLines(shown.map { it.format(maskIfHidden = false) }, amounts.size - shown.size)
     }
 }
 
@@ -2016,6 +2071,9 @@ private val LEND_BORROW_CARD_RADIUS = 32.dp
 private val LEND_BORROW_BADGE_RADIUS = 6.dp
 private const val LEND_BORROW_TILE_ALPHA = 0.2f
 private val LEND_BORROW_AMOUNT_SIZE = 22.sp
+
+/** Amount lines a Home loan tile has room for, counting the "+N more" line. */
+private const val LEND_BORROW_LINES = 3
 private val LOAN_PERSON_SIZE = 24.dp
 private const val LOAN_PEOPLE_MAX = 4
 

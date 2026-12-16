@@ -505,6 +505,11 @@
     <!-- Home loans summary: labels above each per-direction amount -->
     <string name="home_loans_label_owed_to_you">Owed to you</string>
     <string name="home_loans_label_you_owe">You owe</string>
+    <!-- Under a Home loan tile's amounts: how many more currencies it has. -->
+    <plurals name="home_loans_more_currencies">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
     <string name="duplicate_accounts_title">Possible duplicate accounts</string>
     <string name="duplicate_accounts_message">Differences in bank SMS formats or earlier parsing may have created duplicate accounts with three and four digits. If %1$s and %2$s are the same account, merge them? Transactions will move to the four-digit account, its balance history will be kept, and future SMS will use it automatically.</string>
     <string name="duplicate_accounts_merge">Merge and remember</string>
