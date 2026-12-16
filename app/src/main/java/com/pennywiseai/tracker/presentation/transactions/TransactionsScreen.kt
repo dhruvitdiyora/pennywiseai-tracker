@@ -171,7 +171,9 @@ fun TransactionsScreen(
     reserveBottomBarSpace: Boolean = false,
     onTransactionClick: (Long) -> Unit = {},
     onAddTransactionClick: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onNavigateToSettings: () -> Unit = {},
+    /** The "…" menu's Trash: deleted transactions, to restore. */
+    onOpenTrash: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     // A split row's category is its parts: it doesn't need one of its own (#1544).
@@ -455,7 +457,7 @@ fun TransactionsScreen(
     }
 
     // Handle delete undo snackbar
-    val deletedMessage = stringResource(R.string.txn_list_deleted)
+    val deletedMessage = stringResource(R.string.txn_moved_to_trash)
     val undoLabel = stringResource(R.string.txn_list_undo)
     LaunchedEffect(deletedTransaction) {
         deletedTransaction?.let { transaction ->
@@ -729,6 +731,10 @@ fun TransactionsScreen(
                     onSearchQueryChange = viewModel::updateSearchQuery,
                     onSortClick = { showSortMenu = true },
                     onSortDismiss = { showSortMenu = false },
+                    onOpenTrash = {
+                        showSortMenu = false
+                        onOpenTrash()
+                    },
                     onSortSelected = { option ->
                         viewModel.setSortOption(option)
                         showSortMenu = false
@@ -1414,6 +1420,7 @@ private fun UnifiedTransactionFilterHeader(
     onSearchQueryChange: (String) -> Unit,
     onSortClick: () -> Unit,
     onSortDismiss: () -> Unit,
+    onOpenTrash: () -> Unit,
     onSortSelected: (SortOption) -> Unit,
     onPeriodSelected: (TimePeriod) -> Unit,
     onFiltersClick: () -> Unit,
@@ -1487,6 +1494,18 @@ private fun UnifiedTransactionFilterHeader(
                                 },
                             )
                         }
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.trash_title)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Iconax.Trash,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimensions.Icon.small),
+                                )
+                            },
+                            onClick = onOpenTrash,
+                        )
                     }
                 }
             },
@@ -1599,10 +1618,12 @@ private fun TransactionMoreFiltersRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TransactionSearchBar(
+internal fun TransactionSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     categoryFilter: String? = null,
+    /** The hint while empty, when not the Transactions one (the Trash has its own). */
+    placeholder: String? = null,
     focusRequester: FocusRequester? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -1644,7 +1665,7 @@ private fun TransactionSearchBar(
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
-                                text = if (categoryFilter != null) stringResource(R.string.txn_list_search_in_category, categoryLabel(categoryFilter))
+                                text = placeholder ?: if (categoryFilter != null) stringResource(R.string.txn_list_search_in_category, categoryLabel(categoryFilter))
                                 else stringResource(R.string.txn_list_search_placeholder),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

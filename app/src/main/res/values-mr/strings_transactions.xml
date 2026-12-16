@@ -63,7 +63,6 @@
     <string name="txn_detail_menu_add_to_group">गटात जोडा</string>
     <string name="txn_detail_menu_duplicate">प्रत बनवा</string>
     <string name="txn_detail_delete_title">व्यवहार हटवा</string>
-    <string name="txn_detail_delete_message">तुम्हाला खात्री आहे की हा व्यवहार हटवायचा आहे? ही कृती पूर्ववत करता येणार नाही.</string>
     <string name="txn_detail_unmark_loan_title">कर्ज चिन्ह काढायचे?</string>
     <string name="txn_detail_unmark_loan_message">यामुळे या व्यवहारातून कर्जाचा दुवा काढला जातो. इतर कोणतेही व्यवहार जोडलेले नसल्यास कर्जही हटवले जाते.</string>
     <string name="txn_detail_unmark_loan_confirm">चिन्ह काढा</string>
@@ -164,7 +163,6 @@
     <string name="txn_totals_select_currency">चलन निवडा</string>
     <string name="txn_list_title">व्यवहार</string>
     <string name="txn_list_back">मागे</string>
-    <string name="txn_list_deleted">व्यवहार हटवला</string>
     <string name="txn_list_undo">पूर्ववत करा</string>
     <string name="txn_list_selected_count">%1$d निवडले</string>
     <string name="txn_list_select_all">सर्व निवडा</string>
@@ -223,10 +221,6 @@
     <string name="txn_list_bulk_transfer_need_two">हस्तांतरण म्हणून चिन्हांकित करण्यासाठी नेमके 2 व्यवहार निवडा</string>
     <string name="txn_list_bulk_transfer_need_pair">एक जाणारा (खर्च) आणि एक येणारा (उत्पन्न) व्यवहार निवडा</string>
     <string name="txn_list_bulk_marked_transfer">हस्तांतरण म्हणून चिन्हांकित केले</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d हटवले</item>
-        <item quantity="other">%1$d हटवले</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d \"%2$s\" मध्ये जोडले</item>
         <item quantity="other">%1$d \"%2$s\" मध्ये जोडले</item>

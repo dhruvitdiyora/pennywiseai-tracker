@@ -94,6 +94,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.navigation.Appearance
 import com.pennywiseai.tracker.navigation.BackgroundAccess
 import com.pennywiseai.tracker.navigation.WebSync
+import com.pennywiseai.tracker.navigation.Trash
 import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.navigation.Categories
 import com.pennywiseai.tracker.navigation.ExchangeRates
@@ -284,6 +285,7 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
         SearchRow(R.string.cloud_backup_title, R.string.cloud_backup_entry_subtitle),
         SearchRow(R.string.web_sync_title, R.string.web_sync_entry_subtitle, WebSync),
         SearchRow(R.string.settings_import_csv_title, R.string.settings_import_csv_subtitle),
+        SearchRow(R.string.trash_title, R.string.trash_settings_subtitle, Trash),
         SearchRow(R.string.settings_delete_all_title, R.string.settings_delete_all_subtitle),
     )
     section(

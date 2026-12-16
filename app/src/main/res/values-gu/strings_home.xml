@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_transaction_deleted">વ્યવહાર કાઢી નાખ્યો</string>
     <string name="home_undo">પૂર્વવત્ કરો</string>
     <string name="home_profile_filter">પ્રોફાઇલ ફિલ્ટર</string>
     <string name="home_more_options">વધુ વિકલ્પો</string>

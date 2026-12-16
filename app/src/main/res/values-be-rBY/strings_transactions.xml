@@ -70,7 +70,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Выдаліць транзакцыю</string>
-    <string name="txn_detail_delete_message">Сапраўды выдаліць гэтую транзакцыю? Гэта дзеянне нельга адрабіць.</string>
     <string name="txn_detail_unmark_loan_title">Зняць пазнаку пазыкі?</string>
     <string name="txn_detail_unmark_loan_message">Транзакцыя будзе адвязана ад пазыкі. Калі да пазыкі больш не прывязана ніводнай транзакцыі, яна таксама будзе выдалена.</string>
     <string name="txn_detail_unmark_loan_confirm">Зняць</string>
@@ -184,7 +183,6 @@
     <string name="txn_totals_select_currency">Выберыце валюту</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Назад</string>
-    <string name="txn_list_deleted">Транзакцыя выдалена</string>
     <string name="txn_list_undo">Адрабіць</string>
     <string name="txn_list_selected_count">Выбрана: %1$d</string>
     <string name="txn_list_exit_selection">Выйсці з выбару</string>
@@ -244,12 +242,6 @@
     <string name="txn_list_bulk_transfer_need_two">Выберыце роўна 2 транзакцыі, каб пазначыць іх як перавод</string>
     <string name="txn_list_bulk_transfer_need_pair">Выберыце адну выходную (выдатак) і адну ўваходную (даход) транзакцыю</string>
     <string name="txn_list_bulk_marked_transfer">Пазначана як перавод</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">Выдалена: %1$d</item>
-        <item quantity="few">Выдалена: %1$d</item>
-        <item quantity="many">Выдалена: %1$d</item>
-        <item quantity="other">Выдалена: %1$d</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">Дададзена ў «%2$s»: %1$d</item>
         <item quantity="few">Дададзена ў «%2$s»: %1$d</item>

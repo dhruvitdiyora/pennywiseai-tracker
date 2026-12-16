@@ -67,7 +67,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Supprimer la transaction</string>
-    <string name="txn_detail_delete_message">Êtes-vous sûr de vouloir supprimer cette opération ? Cette action ne peut pas être annulée.</string>
     <string name="txn_detail_unmark_loan_title">Retirer le marquage comme prêt ?</string>
     <string name="txn_detail_unmark_loan_message">Cela supprime le lien de crédit de cette transaction. Si aucune autre transaction n\'est liée, le crédit sera également supprimé.</string>
     <string name="txn_detail_unmark_loan_confirm">Retirer</string>
@@ -175,7 +174,6 @@
     <string name="txn_totals_select_currency">Sélectionner une devise</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Précédent</string>
-    <string name="txn_list_deleted">Transaction supprimée</string>
     <string name="txn_list_undo">Annuler</string>
     <string name="txn_list_selected_count">%1$d sélectionné</string>
     <string name="txn_list_exit_selection">Quitter la sélection</string>
@@ -231,10 +229,6 @@
     <string name="txn_list_bulk_transfer_need_two">Sélectionnez exactement 2 transactions à marquer comme un transfert</string>
     <string name="txn_list_bulk_transfer_need_pair">Choisissez une transaction sortante (dépense) et une transaction entrante (revenu)</string>
     <string name="txn_list_bulk_marked_transfer">Marqué comme transfert</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d supprimé</item>
-        <item quantity="other">%1$d supprimé</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d ajouté à \"%2$s\"</item>
         <item quantity="other">%1$d ajouté à \"%2$s\"</item>

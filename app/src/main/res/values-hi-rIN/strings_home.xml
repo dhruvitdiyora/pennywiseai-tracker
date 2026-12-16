@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">लेन-देन हटाया गया</string>
     <string name="home_undo">पूर्ववत करें</string>
     <string name="home_profile_filter">प्रोफ़ाइल फ़िल्टर</string>
     <string name="home_more_options">अधिक विकल्प</string>

@@ -67,7 +67,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Eliminar transacción</string>
-    <string name="txn_detail_delete_message">¿Seguro que quieres eliminar esta transacción? Esta acción no se puede deshacer.</string>
     <string name="txn_detail_unmark_loan_title">¿Dejar de marcar como préstamo?</string>
     <string name="txn_detail_unmark_loan_message">Esto quita el vínculo del préstamo de esta transacción. Si no hay otras transacciones vinculadas, el préstamo también se elimina.</string>
     <string name="txn_detail_unmark_loan_confirm">Desmarcar</string>
@@ -174,7 +173,6 @@
     <string name="txn_totals_select_currency">Seleccionar moneda</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Atrás</string>
-    <string name="txn_list_deleted">Transacción eliminada</string>
     <string name="txn_list_undo">Deshacer</string>
     <string name="txn_list_selected_count">%1$d seleccionadas</string>
     <string name="txn_list_exit_selection">Salir de la selección</string>
@@ -230,10 +228,6 @@
     <string name="txn_list_bulk_transfer_need_two">Selecciona exactamente 2 transacciones para marcarlas como transferencia</string>
     <string name="txn_list_bulk_transfer_need_pair">Elige una transacción de salida (gasto) y una de entrada (ingreso)</string>
     <string name="txn_list_bulk_marked_transfer">Marcada como transferencia</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d eliminada</item>
-        <item quantity="other">%1$d eliminadas</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d agregada a \"%2$s\"</item>
         <item quantity="other">%1$d agregadas a \"%2$s\"</item>

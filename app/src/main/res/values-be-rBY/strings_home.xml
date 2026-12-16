@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">Транзакцыя выдалена</string>
     <string name="home_undo">Адрабіць</string>
     <string name="home_profile_filter">Фільтр профілю</string>
     <string name="home_more_options">Іншыя параметры</string>

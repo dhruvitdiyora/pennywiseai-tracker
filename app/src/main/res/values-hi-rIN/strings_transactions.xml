@@ -67,7 +67,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">लेन-देन हटा दें</string>
-    <string name="txn_detail_delete_message">क्या आप वाकई इस लेन-देन को हटाना चाहते हैं? इस क्रिया को पूर्ववत नहीं किया जा सकता।</string>
     <string name="txn_detail_unmark_loan_title">ऋण के रूप में चिह्न हटाएँ?</string>
     <string name="txn_detail_unmark_loan_message">इससे यह लेन-देन उधार से अलग हो जाएगा। अगर कोई और लेन-देन जुड़ा नहीं है, तो उधार भी हट जाएगा।</string>
     <string name="txn_detail_unmark_loan_confirm">चिह्न हटाएँ</string>
@@ -175,7 +174,6 @@
     <string name="txn_totals_select_currency">मुद्रा चुनें</string>
     <!-- Transactions list -->
     <string name="txn_list_back">वापस</string>
-    <string name="txn_list_deleted">लेन-देन हटाया गया</string>
     <string name="txn_list_undo">पूर्ववत करें</string>
     <string name="txn_list_selected_count">%1$d चयनित</string>
     <string name="txn_list_exit_selection">चयन से बाहर निकलें</string>
@@ -231,10 +229,6 @@
     <string name="txn_list_bulk_transfer_need_two">स्थानांतरण मार्क करने के लिए ठीक 2 लेन-देन चुनें</string>
     <string name="txn_list_bulk_transfer_need_pair">एक जाने वाला (खर्च) और एक आने वाला (आय) लेन-देन चुनें</string>
     <string name="txn_list_bulk_marked_transfer">स्थानांतरण के रूप में मार्क किया गया</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d हटाया गया</item>
-        <item quantity="other">%1$d हटाए गए</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d को \"%2$s\" में जोड़ा गया</item>
         <item quantity="other">%1$d को \"%2$s\" में जोड़ा गया</item>

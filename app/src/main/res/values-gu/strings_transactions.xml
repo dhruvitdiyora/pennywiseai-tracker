@@ -63,7 +63,6 @@
     <string name="txn_detail_menu_add_to_group">જૂથમાં ઉમેરો</string>
     <string name="txn_detail_menu_duplicate">નકલ બનાવો</string>
     <string name="txn_detail_delete_title">વ્યવહાર કાઢી નાખો</string>
-    <string name="txn_detail_delete_message">શું તમે ખરેખર આ વ્યવહાર કાઢી નાખવા માંગો છો? આ ક્રિયા પાછી ફેરવી શકાતી નથી.</string>
     <string name="txn_detail_unmark_loan_title">લોનનું ચિહ્ન દૂર કરવું છે?</string>
     <string name="txn_detail_unmark_loan_message">આનાથી આ વ્યવહારમાંથી લોન લિંક દૂર થાય છે. જો બીજો કોઈ વ્યવહાર લિંક ન હોય, તો લોન પણ કાઢી નખાય છે.</string>
     <string name="txn_detail_unmark_loan_confirm">ચિહ્ન દૂર કરો</string>
@@ -164,7 +163,6 @@
     <string name="txn_totals_select_currency">ચલણ પસંદ કરો</string>
     <string name="txn_list_title">વ્યવહારો</string>
     <string name="txn_list_back">પાછળ</string>
-    <string name="txn_list_deleted">વ્યવહાર કાઢી નાખ્યો</string>
     <string name="txn_list_undo">પૂર્વવત્ કરો</string>
     <string name="txn_list_selected_count">%1$d પસંદ કર્યા</string>
     <string name="txn_list_select_all">બધું પસંદ કરો</string>
@@ -225,10 +223,6 @@
     <string name="txn_list_bulk_transfer_need_two">ટ્રાન્સફર તરીકે ચિહ્નિત કરવા બરાબર 2 વ્યવહાર પસંદ કરો</string>
     <string name="txn_list_bulk_transfer_need_pair">એક જતો (ખર્ચ) અને એક આવતો (આવક) વ્યવહાર પસંદ કરો</string>
     <string name="txn_list_bulk_marked_transfer">ટ્રાન્સફર તરીકે ચિહ્નિત કર્યું</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d કાઢી નાખ્યા</item>
-        <item quantity="other">%1$d કાઢી નાખ્યા</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d \"%2$s\" માં ઉમેર્યા</item>
         <item quantity="other">%1$d \"%2$s\" માં ઉમેર્યા</item>

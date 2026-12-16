@@ -72,7 +72,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Odstranit transakci</string>
-    <string name="txn_detail_delete_message">Opravdu chcete odstranit tuto transakci? Tuto akci nelze vrátit zpět.</string>
     <string name="txn_detail_unmark_loan_title">Zrušit označení jako půjčka?</string>
     <string name="txn_detail_unmark_loan_message">Tímto se odstraní úvěrový odkaz z této transakce. Pokud nejsou propojeny žádné jiné transakce, úvěr se také odstraní.</string>
     <string name="txn_detail_unmark_loan_confirm">Zrušit označení</string>
@@ -186,7 +185,6 @@
     <string name="txn_totals_select_currency">Vyberte měnu</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Zpět</string>
-    <string name="txn_list_deleted">Transakce odstraněna</string>
     <string name="txn_list_undo">Zpět</string>
     <string name="txn_list_selected_count">%1$d vybráno</string>
     <string name="txn_list_exit_selection">Ukončit výběr</string>
@@ -246,12 +244,6 @@
     <string name="txn_list_bulk_transfer_need_two">Vyberte přesně 2 transakce k označení jako převod</string>
     <string name="txn_list_bulk_transfer_need_pair">Vyberte jednu odchozí (expense) a jednu příchozí (příjmovou) transakci</string>
     <string name="txn_list_bulk_marked_transfer">Označeno jako převod</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d smazáno</item>
-        <item quantity="few">%1$d smazáno</item>
-        <item quantity="many">%1$d smazáno</item>
-        <item quantity="other">%1$d smazáno</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d přidáno do \"%2$s\"</item>
         <item quantity="few">%1$d přidáno do \"%2$s\"</item>

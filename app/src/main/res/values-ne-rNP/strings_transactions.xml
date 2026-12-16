@@ -67,7 +67,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">व्यापार मेटाउने</string>
-    <string name="txn_detail_delete_message">के तपाईं साँच्चै यो व्यापार मेटाउन चाहानुहुन्छ? यो कार्य पूर्ववत गर्न सकिँदैन।</string>
     <string name="txn_detail_unmark_loan_title">ऋणको रूपमा अनमार्क गर्नुहुन्छ?</string>
     <string name="txn_detail_unmark_loan_message">यसले यो लेनदेनबाट ऋणको लिङ्क हटाउँछ। अरू कुनै लेनदेन जोडिएको छैन भने, ऋण पनि मेटिन्छ।</string>
     <string name="txn_detail_unmark_loan_confirm">अनमार्क गर्नुहोस्</string>
@@ -175,7 +174,6 @@
     <string name="txn_totals_select_currency">मुद्रा छान्नुहोस्</string>
     <!-- Transactions list -->
     <string name="txn_list_back">पछाडि</string>
-    <string name="txn_list_deleted">लेनदेन मेटाइयो</string>
     <string name="txn_list_undo">पूर्ववत गर्नुहोस्</string>
     <string name="txn_list_selected_count">%1$d चयन गरिएको</string>
     <string name="txn_list_exit_selection">चयनबाट बाहिर</string>
@@ -231,10 +229,6 @@
     <string name="txn_list_bulk_transfer_need_two">स्थानान्तरण मार्क गर्न ठ्याक्कै 2 लेनदेन छान्नुहोस्</string>
     <string name="txn_list_bulk_transfer_need_pair">एउटा जाने (खर्च) र एउटा आउने (आम्दानी) लेनदेन छान्नुहोस्</string>
     <string name="txn_list_bulk_marked_transfer">स्थानान्तरणको रूपमा मार्क गरियो</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d मेटाइयो</item>
-        <item quantity="other">%1$d मेटाइए</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d \"%2$s\" मा थपियो</item>
         <item quantity="other">%1$d \"%2$s\" मा थपिए</item>

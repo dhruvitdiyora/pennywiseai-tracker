@@ -63,7 +63,6 @@
     <string name="txn_detail_menu_add_to_group">গ্রুপে যোগ করুন</string>
     <string name="txn_detail_menu_duplicate">অনুলিপি করুন</string>
     <string name="txn_detail_delete_title">লেনদেন মুছুন</string>
-    <string name="txn_detail_delete_message">আপনি কি নিশ্চিত যে এই লেনদেনটি মুছতে চান? এটি ফেরানো যাবে না।</string>
     <string name="txn_detail_unmark_loan_title">ঋণ চিহ্ন সরাবেন?</string>
     <string name="txn_detail_unmark_loan_message">এতে এই লেনদেন থেকে ঋণের লিংক সরে যায়। অন্য কোনো লেনদেন লিংক না থাকলে ঋণটিও মুছে যায়।</string>
     <string name="txn_detail_unmark_loan_confirm">চিহ্ন সরান</string>
@@ -164,7 +163,6 @@
     <string name="txn_totals_select_currency">মুদ্রা বেছে নিন</string>
     <string name="txn_list_title">লেনদেন</string>
     <string name="txn_list_back">ফিরে যান</string>
-    <string name="txn_list_deleted">লেনদেন মোছা হয়েছে</string>
     <string name="txn_list_undo">পূর্বাবস্থায় ফেরান</string>
     <string name="txn_list_selected_count">%1$dটি নির্বাচিত</string>
     <string name="txn_list_select_all">সব নির্বাচন করুন</string>
@@ -223,10 +221,6 @@
     <string name="txn_list_bulk_transfer_need_two">ট্রান্সফার হিসেবে চিহ্নিত করতে ঠিক 2টি লেনদেন বেছে নিন</string>
     <string name="txn_list_bulk_transfer_need_pair">একটি বহির্গামী (খরচ) ও একটি আগত (আয়) লেনদেন বেছে নিন</string>
     <string name="txn_list_bulk_marked_transfer">ট্রান্সফার হিসেবে চিহ্নিত</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$dটি মোছা হয়েছে</item>
-        <item quantity="other">%1$dটি মোছা হয়েছে</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$dটি \"%2$s\" এ যোগ হয়েছে</item>
         <item quantity="other">%1$dটি \"%2$s\" এ যোগ হয়েছে</item>

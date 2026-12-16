@@ -72,7 +72,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Удалить транзакцию</string>
-    <string name="txn_detail_delete_message">Вы уверены, что хотите удалить эту транзакцию? Это действие нельзя отменить.</string>
     <string name="txn_detail_unmark_loan_title">Снять отметку займа?</string>
     <string name="txn_detail_unmark_loan_message">Это удаляет кредитную ссылку из этой транзакции. Если другие транзакции не связаны, кредит также удаляется.</string>
     <string name="txn_detail_unmark_loan_confirm">Снять отметку</string>
@@ -186,7 +185,6 @@
     <string name="txn_totals_select_currency">Выберите валюту</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Назад</string>
-    <string name="txn_list_deleted">Транзакция удалена</string>
     <string name="txn_list_undo">Отменить</string>
     <string name="txn_list_selected_count">Выбрано %1$d</string>
     <string name="txn_list_exit_selection">Выйти из выбора</string>
@@ -246,12 +244,6 @@
     <string name="txn_list_bulk_transfer_need_two">Выберите ровно 2 транзакции, чтобы отметить как перевод</string>
     <string name="txn_list_bulk_transfer_need_pair">Выберите одну исходящую (сумму) и одну входящую (доход) транзакцию</string>
     <string name="txn_list_bulk_marked_transfer">Помечено как перевод</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d удалено</item>
-        <item quantity="few">%1$d удалено</item>
-        <item quantity="many">%1$d удалено</item>
-        <item quantity="other">%1$d удалено</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d добавлен в \"%2$s\"</item>
         <item quantity="few">%1$d добавлен в \"%2$s\"</item>

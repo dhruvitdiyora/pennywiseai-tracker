@@ -247,6 +247,12 @@ fun PennyWiseNavHost(
                         )
                     }
 
+                    entry<Trash> { key ->
+                        com.pennywiseai.tracker.presentation.trash.TrashScreen(
+                            onNavigateBack = { backStack.pop(key) }
+                        )
+                    }
+
                     entry<AiAccess> { key ->
                         com.pennywiseai.tracker.presentation.settings.aiaccess.AiAccessScreen(
                             onNavigateBack = { backStack.pop(key) }
@@ -746,7 +752,10 @@ fun PennyWiseNavHost(
                             },
                             onNavigateToSettings = {
                                 backStack.navigate(Settings)
-                            }
+                            },
+                            onOpenTrash = {
+                                backStack.navigate(Trash)
+                            },
                         )
                     }
 
@@ -830,6 +839,9 @@ fun PennyWiseNavHost(
                             },
                             onNavigateToWebSync = {
                                 backStack.navigate(WebSync)
+                            },
+                            onNavigateToTrash = {
+                                backStack.navigate(Trash)
                             },
                         )
                     }

@@ -581,6 +581,8 @@ internal fun SettingsBackupSections(
     onCloudBackup: (() -> Unit)? = null,
     // Null hides the row (screenshot tests).
     onWebSync: (() -> Unit)? = null,
+    // Null hides the row (screenshot tests).
+    onTrash: (() -> Unit)? = null,
     cloudBackupDriveAvailable: Boolean = true,
     onNavigateToImportStatement: () -> Unit,
     onNavigateToUnrecognizedSms: () -> Unit,
@@ -827,6 +829,18 @@ internal fun SettingsBackupSections(
                 // No trailing badge: the subtitle already says the period (#431).
                 position = ListItemPosition.Middle,
             )
+            // Beside "Delete all", which really removes rows: this is where a single delete went.
+            if (onTrash != null) {
+                SettingsNavItem(
+                    icon = Iconax.Trash,
+                    iconBgColor = grey_light,
+                    iconTint = grey_dark,
+                    title = stringResource(R.string.trash_title),
+                    subtitle = stringResource(R.string.trash_settings_subtitle),
+                    onClick = onTrash,
+                    position = ListItemPosition.Middle,
+                )
+            }
             SettingsNavItem(
                 icon = Iconax.Trash,
                 iconBgColor = red_light,

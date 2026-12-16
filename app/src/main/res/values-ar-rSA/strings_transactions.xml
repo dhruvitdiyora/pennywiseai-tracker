@@ -83,7 +83,6 @@
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_menu_more_in">المزيد في %1$s</string>
     <string name="txn_detail_delete_title">حذف المعاملة</string>
-    <string name="txn_detail_delete_message">هل تريد حذف هذه المعاملة؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="txn_detail_unmark_loan_title">إلغاء اعتبارها قرضًا؟</string>
     <string name="txn_detail_unmark_loan_message">سيؤدي هذا إلى فك ربط هذه المعاملة بالقرض. وإذا لم تكن هناك معاملات أخرى مرتبطة به، فسيُحذف القرض أيضًا.</string>
     <string name="txn_detail_unmark_loan_confirm">إزالة</string>
@@ -229,7 +228,6 @@
     <string name="txn_totals_select_currency">اختر العملة</string>
     <!-- Transactions list -->
     <string name="txn_list_back">الرجوع</string>
-    <string name="txn_list_deleted">تم حذف المعاملة</string>
     <string name="txn_list_undo">تراجع</string>
     <string name="txn_list_selected_count">تم تحديد %1$d</string>
     <string name="txn_list_exit_selection">إنهاء التحديد</string>
@@ -319,14 +317,6 @@
     <string name="txn_list_bulk_transfer_need_two">حدد معاملتين بالضبط لتسجيلهما كتحويل</string>
     <string name="txn_list_bulk_transfer_need_pair">اختر معاملة صادرة (مصروف) وأخرى واردة (دخل)</string>
     <string name="txn_list_bulk_marked_transfer">نُقل بين حساباتك، فلا يُحسب دخلًا ولا إنفاقًا.</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="zero">تم حذف %1$d</item>
-        <item quantity="one">تم حذف %1$d</item>
-        <item quantity="two">تم حذف %1$d</item>
-        <item quantity="few">تم حذف %1$d</item>
-        <item quantity="many">تم حذف %1$d</item>
-        <item quantity="other">تم حذف %1$d</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="zero">أُضيفت %1$d معاملة إلى \"%2$s\"</item>
         <item quantity="one">أُضيفت %1$d معاملة إلى \"%2$s\"</item>

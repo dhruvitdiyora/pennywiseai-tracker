@@ -255,7 +255,7 @@ fun HomeScreen(
     val sheetState = rememberBottomSheetState(SheetValue.Hidden)
 
     val context = LocalContext.current
-    val deletedMessage = stringResource(R.string.home_transaction_deleted)
+    val deletedMessage = stringResource(R.string.txn_moved_to_trash)
     val undoLabel = stringResource(R.string.home_undo)
 
     // Haptic feedback

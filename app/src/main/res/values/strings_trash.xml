@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trash: deleted transactions, kept so they can come back. -->
+    <string name="trash_title">Trash</string>
+    <string name="trash_back">Back</string>
+    <string name="trash_settings_subtitle">Deleted transactions, to restore</string>
+    <string name="trash_keep_note">Deleted transactions stay here, so a new scan of your messages doesn\'t add them again. Restore one to put it back in your list, with its account balance.</string>
+    <string name="trash_search_placeholder">Search deleted transactions…</string>
+    <string name="trash_day_today">Deleted today</string>
+    <string name="trash_day_yesterday">Deleted yesterday</string>
+    <string name="trash_day_other">Deleted %1$s</string>
+    <string name="trash_empty_title">Trash is empty</string>
+    <string name="trash_empty_body">Transactions you delete show here, and you can restore them.</string>
+    <string name="trash_empty_search_title">Nothing matches</string>
+    <string name="trash_empty_search_body">No deleted transaction matches \"%1$s\".</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_restore_title">Restore this transaction?</string>
+    <string name="trash_restore_body">It goes back to your list as it was, and its account balance, budgets and anything linked to it count it again.</string>
+    <string name="trash_restore_many_title">Restore %1$d transactions?</string>
+    <string name="trash_restore_many_body">They go back to your list as they were, and their account balances, budgets and anything linked to them count them again.</string>
+    <string name="trash_cancel">Cancel</string>
+    <string name="trash_select_all">Select all</string>
+    <string name="trash_unselect_all">Unselect all</string>
+    <string name="trash_exit_selection">Exit selection</string>
+    <plurals name="trash_restored">
+        <item quantity="one">%1$d transaction restored.</item>
+        <item quantity="other">%1$d transactions restored.</item>
+    </plurals>
+    <plurals name="trash_kept">
+        <item quantity="one">%1$d stays in Trash: %2$s</item>
+        <item quantity="other">%1$d stay in Trash: %2$s</item>
+    </plurals>
+    <string name="trash_refused_copy">It\'s in your list again already, so restoring it would count it twice.</string>
+    <string name="trash_refused_loan">Its loan is settled now. Open the loan again first, then restore it.</string>
+    <string name="trash_refused_gone">It was removed for good.</string>
+    <string name="trash_refused_failed">Couldn\'t restore it. Try again.</string>
+    <string name="trash_open">Open</string>
+
+    <!-- After a delete: Home, Transactions and a transaction's page. New keys, so no translation says it can't be undone. -->
+    <string name="txn_moved_to_trash">Deleted. You can restore it from Trash.</string>
+    <plurals name="txn_bulk_moved_to_trash">
+        <item quantity="one">%1$d deleted. You can restore it from Trash.</item>
+        <item quantity="other">%1$d deleted. You can restore them from Trash.</item>
+    </plurals>
+    <string name="txn_detail_delete_to_trash">Delete this transaction? It moves to Trash, where you can restore it.</string>
+</resources>

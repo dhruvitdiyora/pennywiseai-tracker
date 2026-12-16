@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_transaction_deleted">লেনদেন মোছা হয়েছে</string>
     <string name="home_undo">পূর্বাবস্থায় ফেরান</string>
     <string name="home_profile_filter">প্রোফাইল ফিল্টার</string>
     <string name="home_more_options">আরও বিকল্প</string>

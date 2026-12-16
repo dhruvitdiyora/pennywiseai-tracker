@@ -248,6 +248,10 @@ data object AiAccess : NavKey
 @Serializable
 data object WebSync : NavKey
 
+/** Deleted transactions, to restore: Settings → Backup & import, and the Transactions "…" menu. */
+@Serializable
+data object Trash : NavKey
+
 /** Developer mode's mascot playground. It opens inside the tab, under the bottom bar. */
 @Serializable
 data object MascotPlayground : NavKey

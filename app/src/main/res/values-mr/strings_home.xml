@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_transaction_deleted">व्यवहार हटवला</string>
     <string name="home_undo">पूर्ववत करा</string>
     <string name="home_profile_filter">प्रोफाइल फिल्टर</string>
     <string name="home_more_options">आणखी पर्याय</string>

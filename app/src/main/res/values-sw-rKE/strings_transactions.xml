@@ -67,7 +67,6 @@
     <!-- Opens the transactions list for this merchant; %1$s is its name -->
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_delete_title">Futa Muamala</string>
-    <string name="txn_detail_delete_message">Una uhakika unataka kufuta muamala huu? Hatua hii haiwezi kutenduliwa.</string>
     <string name="txn_detail_unmark_loan_title">Ondoa alama ya mkopo?</string>
     <string name="txn_detail_unmark_loan_message">Hii inaondoa kiungo cha mkopo kwenye muamala huu. Ikiwa hakuna miamala mingine iliyounganishwa, mkopo nao utafutwa.</string>
     <string name="txn_detail_unmark_loan_confirm">Ondoa alama</string>
@@ -175,7 +174,6 @@
     <string name="txn_totals_select_currency">Chagua sarafu</string>
     <!-- Transactions list -->
     <string name="txn_list_back">Rudi</string>
-    <string name="txn_list_deleted">Muamala umefutwa</string>
     <string name="txn_list_undo">Tendua</string>
     <string name="txn_list_selected_count">%1$d zimechaguliwa</string>
     <string name="txn_list_exit_selection">Toka kwenye uchaguzi</string>
@@ -231,10 +229,6 @@
     <string name="txn_list_bulk_transfer_need_two">Chagua miamala 2 hasa ili uweke kama uhamisho</string>
     <string name="txn_list_bulk_transfer_need_pair">Chagua muamala mmoja unaotoka (matumizi) na mmoja unaoingia (mapato)</string>
     <string name="txn_list_bulk_marked_transfer">Imewekwa kama uhamisho</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">Muamala %1$d umefutwa</item>
-        <item quantity="other">Miamala %1$d imefutwa</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">Muamala %1$d umeongezwa kwenye \"%2$s\"</item>
         <item quantity="other">Miamala %1$d imeongezwa kwenye \"%2$s\"</item>

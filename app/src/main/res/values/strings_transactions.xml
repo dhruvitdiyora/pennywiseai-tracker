@@ -76,7 +76,6 @@
     <!-- Opens the transactions list for this category; %1$s is its name -->
     <string name="txn_detail_menu_more_in">More in %1$s</string>
     <string name="txn_detail_delete_title">Delete transaction</string>
-    <string name="txn_detail_delete_message">Delete this transaction? This can\'t be undone.</string>
     <string name="txn_detail_unmark_loan_title">Unmark as loan?</string>
     <string name="txn_detail_unmark_loan_message">This removes the loan link from this transaction. If no other transactions are linked, the loan is deleted too.</string>
     <string name="txn_detail_unmark_loan_confirm">Unmark</string>
@@ -210,7 +209,6 @@
 
     <!-- Transactions list -->
     <string name="txn_list_back">Back</string>
-    <string name="txn_list_deleted">Transaction deleted</string>
     <string name="txn_list_undo">Undo</string>
     <string name="txn_list_selected_count">%1$d selected</string>
     <string name="txn_list_select_all">Select all</string>
@@ -276,10 +274,6 @@
     <string name="txn_list_bulk_transfer_need_two">Select exactly 2 transactions to mark as a transfer</string>
     <string name="txn_list_bulk_transfer_need_pair">Pick one outgoing (expense) and one incoming (income) transaction</string>
     <string name="txn_list_bulk_marked_transfer">Marked as a transfer between your accounts, so it isn\'t counted as income or spending.</string>
-    <plurals name="txn_list_bulk_deleted">
-        <item quantity="one">%1$d deleted</item>
-        <item quantity="other">%1$d deleted</item>
-    </plurals>
     <plurals name="txn_list_bulk_added_to_group">
         <item quantity="one">%1$d added to \"%2$s\"</item>
         <item quantity="other">%1$d added to \"%2$s\"</item>

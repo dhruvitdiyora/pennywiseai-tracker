@@ -697,6 +697,7 @@ fun BackupImportSettingsScreen(
     onNavigateToUnrecognizedSms: () -> Unit = {},
     onNavigateToCloudBackup: () -> Unit = {},
     onNavigateToWebSync: () -> Unit = {},
+    onNavigateToTrash: () -> Unit = {},
     settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val smsScanMonths by settingsViewModel.smsScanMonths.collectAsStateWithLifecycle(initialValue = 3)
@@ -811,6 +812,7 @@ fun BackupImportSettingsScreen(
             onImportBackup = { importLauncher.launch("*/*") },
             onCloudBackup = onNavigateToCloudBackup,
             onWebSync = onNavigateToWebSync,
+            onTrash = onNavigateToTrash,
             cloudBackupDriveAvailable = !com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD,
             onImportCsv = { csvImportLauncher.launch("*/*") },
             onExportCsv = { csvScope.launch { csvExportRows = settingsViewModel.loadAllTransactionsForCsv() } },

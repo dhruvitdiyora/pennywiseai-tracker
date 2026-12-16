@@ -596,7 +596,7 @@ class TransactionsViewModel @Inject constructor(
             refreshWidgets()
             clearSelection()
             _bulkSnack.value = BulkSnack(
-                message = UiText.Plural(R.plurals.txn_list_bulk_deleted, snapshot.size),
+                message = UiText.Plural(R.plurals.txn_bulk_moved_to_trash, snapshot.size),
                 undo = {
                     viewModelScope.launch {
                         // The snapshot predates the delete, and restore skips rows it

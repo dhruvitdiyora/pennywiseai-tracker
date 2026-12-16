@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">Muamala umefutwa</string>
     <string name="home_undo">Tendua</string>
     <string name="home_profile_filter">Chuja kwa wasifu</string>
     <string name="home_more_options">Chaguo zaidi</string>

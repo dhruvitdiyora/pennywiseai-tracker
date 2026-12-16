@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">Transaktion gelöscht</string>
     <string name="home_undo">Rückgängig</string>
     <string name="home_profile_filter">Profilfilter</string>
     <string name="home_more_options">Weitere Optionen</string>

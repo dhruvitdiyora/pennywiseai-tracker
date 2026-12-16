@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">تم حذف المعاملة</string>
     <string name="home_undo">تراجع</string>
     <string name="home_profile_filter">فلتر الملف الشخصي</string>
     <string name="home_more_options">خيارات أكثر</string>

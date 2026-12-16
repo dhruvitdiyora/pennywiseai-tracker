@@ -276,6 +276,9 @@ fun TransactionDetailScreen(
             // Closed by a save on a row deleted meanwhile: the reason outlives the screen (#1629).
             if (errorMessage == UiText.Res(R.string.txn_detail_error_gone)) {
                 Toast.makeText(context, R.string.txn_detail_error_gone, Toast.LENGTH_LONG).show()
+            } else {
+                // The page closes with the delete, so the word on where it went outlives it too.
+                Toast.makeText(context, R.string.txn_moved_to_trash, Toast.LENGTH_LONG).show()
             }
             onNavigateBack()
         }
@@ -532,7 +535,7 @@ fun TransactionDetailScreen(
     if (showDeleteDialog) {
         PennyWiseConfirmDialog(
             title = stringResource(R.string.txn_detail_delete_title),
-            message = stringResource(R.string.txn_detail_delete_message),
+            message = stringResource(R.string.txn_detail_delete_to_trash),
             icon = Iconax.Trash,
             confirmLabel = stringResource(R.string.txn_detail_action_delete),
             onConfirm = { viewModel.deleteTransaction() },

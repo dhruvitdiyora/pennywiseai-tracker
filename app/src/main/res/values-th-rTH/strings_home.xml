@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ══ Home screen ══ -->
-    <string name="home_transaction_deleted">ธุรกรรมถูกลบ</string>
     <string name="home_undo">เลิกทำ</string>
     <string name="home_profile_filter">ตัวกรองโปรไฟล์</string>
     <string name="home_more_options">ตัวเลือกเพิ่มเติม</string>
