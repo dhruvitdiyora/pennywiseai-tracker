@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The website's change history, read on the phone (docs/activity-log-plan.md, "The phone's screen").
+     The words follow the website's Settings → Activity (pennywise-web-app/src/components/activity-text.ts).
+     Home's heatmap card is "Activity", so this screen is "Change history" everywhere. -->
+<resources>
+    <string name="history_title">Change history</string>
+    <string name="history_tx_title">History</string>
+    <string name="history_back">Back</string>
+    <string name="history_subtitle">What changed, on your phones and on the website, newest first. Undo what you didn\'t mean.</string>
+    <string name="history_entry_subtitle">What changed here and on the website, with Undo</string>
+    <string name="history_tx_entry_subtitle">Changes to this transaction, with Undo</string>
+
+    <string name="history_day_today">Today</string>
+    <string name="history_day_yesterday">Yesterday</string>
+    <string name="history_filter_device">Device</string>
+    <string name="history_filter_kind">Kind</string>
+    <string name="history_this_phone">%1$s (this phone)</string>
+
+    <!-- Filters -->
+    <string name="history_filter_all_devices">All devices</string>
+    <string name="history_filter_website">Website</string>
+    <string name="history_filter_all_kinds">All</string>
+    <string name="history_filter_added">Added</string>
+    <string name="history_filter_changed">Changed</string>
+    <string name="history_filter_deleted">Deleted</string>
+    <string name="history_filter_hide_sms">Hide SMS</string>
+
+    <!-- States -->
+    <string name="history_empty_title">Nothing yet</string>
+    <string name="history_empty_body">When you add, change or delete something, here or on the website, it shows here, and you can undo it.</string>
+    <string name="history_empty_filtered_title">Nothing matches these filters.</string>
+    <string name="history_show_everything">Show everything</string>
+    <string name="history_tx_empty_title">No changes yet</string>
+    <string name="history_tx_empty_body">Changes to this transaction show here once this phone has synced them.</string>
+    <string name="history_tx_not_synced">This transaction hasn\'t synced to the website yet, so it has no history there.</string>
+    <string name="history_load_more">Load more</string>
+    <string name="history_footer">Kept for a year. A sync or an import shows as one line. Versions that lost to a newer change are under Conflicts on the website.</string>
+    <string name="history_not_paired_title">Not signed in to the website</string>
+    <string name="history_not_paired_body">Change history is kept on your Kharcha Paani website. Sign in on the Sync page to see it here.</string>
+    <string name="history_open_sync">Open Sync</string>
+    <string name="history_never_synced_title">Sync this phone first</string>
+    <string name="history_never_synced_body">Change history shows once this phone has synced with the website.</string>
+    <string name="history_sync_now">Sync now</string>
+    <string name="history_signed_out_title">Signed out by the website</string>
+    <string name="history_signed_out_body">The website signed this phone out, so its change history can\'t be read. Sign in again on the Sync page.</string>
+    <string name="history_offline_title">Can\'t reach the website</string>
+    <string name="history_offline_body">Check the connection and try again.</string>
+    <string name="history_offline_kept">Can\'t reach the website. This is what loaded at %1$s; Undo is off until it can be reached.</string>
+    <string name="history_try_again">Try again</string>
+    <string name="history_old_site_title">The website doesn\'t keep a change history yet</string>
+    <string name="history_old_site_body">Update the website to see what changed and undo it from here.</string>
+    <string name="history_error_title">Couldn\'t load the change history</string>
+    <string name="history_error_body">The website answered with an error (%1$s). Try again in a while.</string>
+    <plurals name="history_pending">
+        <item quantity="one">%1$d change on this phone is waiting to sync. Undo syncs it first.</item>
+        <item quantity="other">%1$d changes on this phone are waiting to sync. Undo syncs them first.</item>
+    </plurals>
+
+    <!-- Undo and Redo -->
+    <string name="history_undo">Undo</string>
+    <string name="history_redo">Redo</string>
+    <string name="history_undo_title">Undo this change?</string>
+    <string name="history_redo_title">Redo this change?</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_undone">Undone</string>
+    <string name="history_sync_note">This phone syncs first and again after, so the website and this phone agree.</string>
+    <string name="history_undo_working">Syncing, then asking the website…</string>
+    <string name="history_undo_done">Undone, here and on the website.</string>
+    <string name="history_redo_done">Done again, here and on the website.</string>
+    <string name="history_done_later">Done on the website. This phone gets it at its next sync.</string>
+    <string name="history_undo_waiting">Changes on this phone haven\'t synced yet, so nothing was undone. Try again once Sync has finished.</string>
+    <string name="history_undo_offline">Can\'t reach the website, so nothing was undone.</string>
+    <string name="history_undo_gone">The website no longer has this change.</string>
+    <string name="history_undo_refused">The website can\'t undo this one.</string>
+    <string name="history_undo_failed">That didn\'t work (%1$s). Nothing changed.</string>
+
+    <!-- Who made it -->
+    <string name="history_by_website">Website</string>
+    <string name="history_by_import">Import</string>
+    <string name="history_by_phone">A phone</string>
+    <string name="history_by_line">%1$s · %2$s</string>
+
+    <!-- What happened -->
+    <string name="history_added">Added</string>
+    <string name="history_added_sms">Added from SMS</string>
+    <string name="history_account_added">Account added</string>
+    <string name="history_trashed">Moved to trash</string>
+    <string name="history_restored">Restored from trash</string>
+    <string name="history_deleted">Deleted</string>
+    <string name="history_changed">Changed</string>
+    <plurals name="history_first_sync">
+        <item quantity="one">First sync: %1$s change</item>
+        <item quantity="other">First sync: %1$s changes</item>
+    </plurals>
+    <plurals name="history_synced">
+        <item quantity="one">Synced %1$s change at once</item>
+        <item quantity="other">Synced %1$s changes at once</item>
+    </plurals>
+    <plurals name="history_among">
+        <item quantity="one">%1$s transaction among them</item>
+        <item quantity="other">%1$s transactions among them</item>
+    </plurals>
+    <plurals name="history_imported">
+        <item quantity="one">Backup imported: %1$s transaction</item>
+        <item quantity="other">Backup imported: %1$s transactions</item>
+    </plurals>
+    <string name="history_account_started">Account started</string>
+    <string name="history_import_note">Earlier changes can\'t be undone after this.</string>
+    <string name="history_paid_off">Paid off</string>
+    <string name="history_settled">Settled up</string>
+    <string name="history_still_owed">%1$s was still owed</string>
+    <string name="history_opened_again">Opened again</string>
+    <string name="history_owed">%1$s owed</string>
+    <string name="history_undo_prefix">Undo · %1$s</string>
+    <plurals name="history_followers">
+        <item quantity="one">And %1$s row that named it</item>
+        <item quantity="other">And %1$s rows that named it</item>
+    </plurals>
+    <string name="history_subject_transaction">Transaction</string>
+    <string name="history_subject">%1$s · %2$s</string>
+    <string name="history_table_changed">%1$s changed</string>
+    <string name="history_link_table_changed">Transaction details changed</string>
+    <string name="history_change_line">%1$s: %2$s → %3$s</string>
+    <string name="history_value_none">none</string>
+    <string name="history_value_on">on</string>
+    <string name="history_value_off">off</string>
+    <string name="history_value_income">Income</string>
+    <string name="history_value_expense">Expense</string>
+    <string name="history_value_changed">changed</string>
+    <string name="history_value_other_amount">a different amount</string>
+    <string name="history_colour_changed">Colour changed</string>
+    <string name="history_icon_changed">Icon changed</string>
+    <string name="history_picture_changed">Picture changed</string>
+    <string name="history_also_balance">Account balance updated too</string>
+    <string name="history_also_money_back">Money back updated too</string>
+    <string name="history_also_loan">Loan updated too</string>
+
+    <!-- A transaction's links -->
+    <plurals name="history_link_splits">
+        <item quantity="one">Split into %1$s category</item>
+        <item quantity="other">Split into %1$s categories</item>
+    </plurals>
+    <string name="history_link_splits_removed">Category split removed</string>
+    <string name="history_link_tags">Tags: %1$s</string>
+    <plurals name="history_link_people">
+        <item quantity="one">Split with %1$s person</item>
+        <item quantity="other">Split with %1$s people</item>
+    </plurals>
+    <string name="history_link_people_removed">Split with people removed</string>
+    <string name="history_link_money_back_linked">Money back linked</string>
+    <string name="history_link_money_back_linked_amounts">Money back linked: %1$s</string>
+    <string name="history_link_money_back_unlinked">Money back unlinked</string>
+    <string name="history_link_money_back_unlinked_amounts">Money back unlinked: %1$s</string>
+    <string name="history_link_goal">Counted toward “%1$s”</string>
+    <string name="history_link_goal_amount">Counted toward “%1$s”: %2$s</string>
+    <string name="history_link_goal_any">Counted toward a goal</string>
+    <string name="history_link_goal_any_amount">Counted toward a goal: %1$s</string>
+    <string name="history_link_goal_removed">Taken off “%1$s”</string>
+    <string name="history_link_goal_removed_any">Taken off a goal</string>
+    <string name="history_link_group">Split with group “%1$s”</string>
+    <string name="history_link_group_any">Split with group</string>
+    <string name="history_link_group_removed">Group split removed</string>
+    <string name="history_link_paid">Paid by someone else</string>
+    <string name="history_link_paid_amount">Paid by someone else: %1$s</string>
+    <string name="history_link_paid_removed">No longer paid by someone else</string>
+    <string name="history_link_trip_left">Left out of trip “%1$s”</string>
+    <string name="history_link_trip_left_any">Left out of trip</string>
+    <string name="history_link_trip_back">Back in trip “%1$s”</string>
+    <string name="history_link_trip_back_any">Back in trip</string>
+
+    <!-- Plain lines: changes with no words of their own -->
+    <string name="history_plain_preferences">Settings changed</string>
+    <string name="history_plain_budget_categories">Budget categories changed</string>
+    <string name="history_plain_people_group_members">Group members changed</string>
+    <string name="history_plain_loan_events">EMI plan changes</string>
+    <string name="history_plain_card_spend_goals">Card reward goals changed</string>
+    <string name="history_plain_goal_contributions">Goal savings changed</string>
+
+    <!-- What kind of row -->
+    <string name="history_table_transactions">Transaction</string>
+    <string name="history_table_categories">Category</string>
+    <string name="history_table_loans">Loan</string>
+    <string name="history_table_people">Person</string>
+    <string name="history_table_budgets">Budget</string>
+    <string name="history_table_goals">Goal</string>
+    <string name="history_table_subscriptions">Subscription</string>
+    <string name="history_table_tags">Tag</string>
+    <string name="history_table_rules">Rule</string>
+    <string name="history_table_recurring_transactions">Recurring entry</string>
+    <string name="history_table_people_groups">Group</string>
+    <string name="history_table_cards">Card</string>
+    <string name="history_table_account_balances">Account</string>
+    <string name="history_table_merchant_mappings">Merchant category</string>
+    <string name="history_table_merchant_aliases">Merchant name</string>
+    <string name="history_table_transaction_groups">Trip</string>
+    <string name="history_table_profiles">Profile</string>
+    <string name="history_table_exchange_rates">Exchange rate</string>
+
+    <!-- Fields -->
+    <string name="history_field_category">Category</string>
+    <string name="history_field_description">Note</string>
+    <string name="history_field_excludedFromAnalytics">Exclude from analytics</string>
+    <string name="history_field_merchantName">Merchant</string>
+    <string name="history_field_amount">Amount</string>
+    <string name="history_field_transactionType">Type</string>
+    <string name="history_field_dateTime">Date</string>
+    <string name="history_field_currency">Currency</string>
+    <string name="history_field_accountNumber">Account</string>
+    <string name="history_field_bankName">Bank</string>
+    <string name="history_field_name">Name</string>
+    <string name="history_field_color">Colour</string>
+    <string name="history_field_isIncome">Kind</string>
+    <string name="history_field_status">Status</string>
+    <string name="history_field_remainingAmount">Amount left</string>
+    <string name="history_field_settledAt">Settled</string>
+    <string name="history_field_budgetCategory">Budget category</string>
+    <string name="history_field_profileId">Profile</string>
+    <string name="history_field_isRecurring">Recurring</string>
+    <string name="history_field_loanId">Loan</string>
+    <string name="history_field_groupId">Group</string>
+    <string name="history_field_reference">Reference</string>
+    <string name="history_field_personName">Person</string>
+    <string name="history_field_note">Note</string>
+    <string name="history_field_balance">Balance</string>
+    <string name="history_field_openingBalance">Opening balance</string>
+    <string name="history_field_alias">Name</string>
+    <string name="history_field_isHidden">Hidden</string>
+    <string name="history_field_isArchived">Archived</string>
+    <string name="history_field_accountGroup">Group</string>
+    <string name="history_field_includeInNetWorth">In net worth</string>
+    <string name="history_field_creditLimit">Card limit</string>
+    <string name="history_field_statementDay">Statement day</string>
+    <string name="history_field_cardDueDay">Due day</string>
+    <string name="history_field_cardBillAmount">Bill amount</string>
+    <string name="history_field_lowBalanceThreshold">Low-balance alert</string>
+    <string name="history_field_accountNote">Note</string>
+    <string name="history_field_accountType">Type</string>
+    <string name="history_field_isCustomRate">Set by you</string>
+    <string name="history_field_rate">Rate</string>
+
+    <!-- What Undo and Redo will do -->
+    <string name="history_name_quoted">“%1$s”</string>
+    <string name="history_name_it_start">It</string>
+    <string name="history_name_it">it</string>
+    <string name="history_undo_to_trash">%1$s moves to the trash, as Delete does. You can restore it from Trash, or Redo here.</string>
+    <string name="history_undo_from_trash">%1$s comes back from the trash, as Restore does.</string>
+    <string name="history_undo_fields_one">The %1$s of %2$s goes back to what it was. Nothing else changes.</string>
+    <string name="history_undo_fields_many">The %1$s of %2$s go back to what they were. Nothing else changes.</string>
+    <string name="history_undo_category_names">%1$s (every transaction, budget and rule that names it too)</string>
+    <string name="history_loan_with">The loan with %1$s</string>
+    <string name="history_loan_plain">The loan</string>
+    <string name="history_undo_loan">%1$s opens again. What is still owed is worked out from its repayments as they are now, as this phone does.</string>
+    <string name="history_redo_loan">%1$s is settled again, as Settle up does.</string>
+    <string name="history_redo_plain">This makes the change again, as a new change made now.</string>
+    <string name="history_undo_moves">Its account balance and anything linked to it follow.</string>
+</resources>

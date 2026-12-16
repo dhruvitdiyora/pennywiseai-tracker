@@ -252,6 +252,13 @@ data object WebSync : NavKey
 @Serializable
 data object Trash : NavKey
 
+/**
+ * The website's change history, with Undo: the Sync page and the Transactions "…" menu. With
+ * [transactionId], one transaction's History (its detail page's menu).
+ */
+@Serializable
+data class ChangeHistory(val transactionId: Long? = null) : NavKey
+
 /** Developer mode's mascot playground. It opens inside the tab, under the bottom bar. */
 @Serializable
 data object MascotPlayground : NavKey

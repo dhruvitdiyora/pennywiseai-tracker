@@ -60,6 +60,8 @@ import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.tonalTextFieldColors
 import com.pennywiseai.tracker.ui.icons.iconax.Danger
 import com.pennywiseai.tracker.ui.icons.iconax.Eye
+import com.pennywiseai.tracker.ui.icons.iconax.History
+import com.pennywiseai.tracker.presentation.settings.SettingsNavItem
 import com.pennywiseai.tracker.ui.icons.iconax.EyeSlash
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
@@ -86,7 +88,11 @@ import java.time.ZoneId
 private const val FORM_KEY = "form"
 
 @Composable
-fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hiltViewModel()) {
+fun WebSyncScreen(
+    onNavigateBack: () -> Unit,
+    onOpenHistory: () -> Unit = {},
+    viewModel: WebSyncViewModel = hiltViewModel(),
+) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
@@ -115,6 +121,7 @@ fun WebSyncScreen(onNavigateBack: () -> Unit, viewModel: WebSyncViewModel = hilt
         onPair = viewModel::pair,
         onSyncNow = viewModel::syncNow,
         onUnpair = viewModel::unpair,
+        onOpenHistory = onOpenHistory,
     )
 }
 
@@ -135,6 +142,8 @@ fun WebSyncScreenContent(
     onPair: (url: String, code: String, deviceName: String) -> Unit,
     onSyncNow: () -> Unit,
     onUnpair: () -> Unit,
+    /** The website's change history, with Undo; shown while signed in. */
+    onOpenHistory: (() -> Unit)? = null,
 ) {
     var confirmUnpair by remember { mutableStateOf(false) }
     // The pairing code stays as the fallback (and the only way to sites from before sign-in).
@@ -181,6 +190,19 @@ fun WebSyncScreenContent(
             if (status.paired) {
                 item {
                     PairedCard(status, running, signedIn, busy = form.busy, onSyncNow = onSyncNow, onUnpair = { confirmUnpair = true })
+                }
+                onOpenHistory?.let { open ->
+                    item {
+                        SettingsNavItem(
+                            icon = Iconax.History,
+                            iconBgColor = blue_light,
+                            iconTint = blue_dark,
+                            title = stringResource(R.string.history_title),
+                            subtitle = stringResource(R.string.history_entry_subtitle),
+                            onClick = open,
+                            position = ListItemPosition.Single,
+                        )
+                    }
                 }
             } else {
                 if (status.revoked) {

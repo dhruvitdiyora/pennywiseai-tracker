@@ -4,6 +4,7 @@ import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
 import com.pennywiseai.tracker.ui.icons.iconax.ReceiptItem
 import com.pennywiseai.tracker.ui.icons.iconax.Category2
 import com.pennywiseai.tracker.ui.icons.iconax.Shop
+import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.categoryLabel
 import com.pennywiseai.tracker.ui.components.cards.isUnsortedCategory
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
@@ -135,6 +136,8 @@ fun TransactionDetailScreen(
     onCreateGoal: () -> Unit = {},
     onNavigateToTransaction: (Long) -> Unit = {},
     onNavigateToReimbursements: () -> Unit = {},
+    /** This transaction's History: its entries in the website's change history. */
+    onOpenHistory: (Long) -> Unit = {},
     /** The list of this raw merchant's or this category's transactions (the other one null), in [currency], from [profileId]. */
     onOpenRelated: (merchant: String?, category: String?, currency: String, profileId: Long) -> Unit = { _, _, _, _ -> },
     viewModel: TransactionDetailViewModel = hiltViewModel(),
@@ -379,6 +382,7 @@ fun TransactionDetailScreen(
                                 }
                             },
                             onDuplicate = { transaction?.let { onDuplicateTransaction(it.id) } },
+                            onHistory = { transaction?.let { onOpenHistory(it.id) } },
                             onDelete = { viewModel.showDeleteDialog() }
                         )
                     }
@@ -727,6 +731,7 @@ private fun TransactionOverflowMenu(
     reimburseBlocked: com.pennywiseai.tracker.presentation.split.BillBlock?,
     related: @Composable (dismiss: () -> Unit) -> Unit,
     onDuplicate: () -> Unit,
+    onHistory: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -791,6 +796,14 @@ private fun TransactionOverflowMenu(
                 onClick = {
                     expanded = false
                     onDuplicate()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.history_tx_title)) },
+                leadingIcon = { Icon(Iconax.History, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onHistory()
                 }
             )
             HorizontalDivider()

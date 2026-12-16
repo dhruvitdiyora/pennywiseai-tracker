@@ -116,6 +116,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Wallet3
 import com.pennywiseai.tracker.ui.icons.iconax.WalletMoney
 import com.pennywiseai.tracker.ui.icons.iconax.Transfer
 import com.pennywiseai.tracker.ui.icons.iconax.Trash
+import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.utils.DateRangeUtils
 import com.pennywiseai.tracker.utils.Money
@@ -174,6 +175,8 @@ fun TransactionsScreen(
     onNavigateToSettings: () -> Unit = {},
     /** The "…" menu's Trash: deleted transactions, to restore. */
     onOpenTrash: () -> Unit = {},
+    /** The "…" menu's Change history: the website's log of changes, with Undo. */
+    onOpenChangeHistory: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     // A split row's category is its parts: it doesn't need one of its own (#1544).
@@ -734,6 +737,10 @@ fun TransactionsScreen(
                     onOpenTrash = {
                         showSortMenu = false
                         onOpenTrash()
+                    },
+                    onOpenChangeHistory = {
+                        showSortMenu = false
+                        onOpenChangeHistory()
                     },
                     onSortSelected = { option ->
                         viewModel.setSortOption(option)
@@ -1421,6 +1428,7 @@ private fun UnifiedTransactionFilterHeader(
     onSortClick: () -> Unit,
     onSortDismiss: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenChangeHistory: () -> Unit,
     onSortSelected: (SortOption) -> Unit,
     onPeriodSelected: (TimePeriod) -> Unit,
     onFiltersClick: () -> Unit,
@@ -1505,6 +1513,17 @@ private fun UnifiedTransactionFilterHeader(
                                 )
                             },
                             onClick = onOpenTrash,
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_title)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Iconax.History,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimensions.Icon.small),
+                                )
+                            },
+                            onClick = onOpenChangeHistory,
                         )
                     }
                 }

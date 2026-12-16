@@ -243,7 +243,16 @@ fun PennyWiseNavHost(
 
                     entry<WebSync> { key ->
                         com.pennywiseai.tracker.presentation.settings.websync.WebSyncScreen(
-                            onNavigateBack = { backStack.pop(key) }
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenHistory = { backStack.navigate(ChangeHistory()) },
+                        )
+                    }
+
+                    entry<ChangeHistory> { key ->
+                        com.pennywiseai.tracker.presentation.changehistory.ChangeHistoryScreen(
+                            onNavigateBack = { backStack.pop(key) },
+                            onOpenSync = { backStack.navigate(WebSync) },
+                            transactionId = key.transactionId,
                         )
                     }
 
@@ -284,6 +293,7 @@ fun PennyWiseNavHost(
                                 onNavigateToLoanDetail = { loanId ->
                                     backStack.navigate(LoanDetail(loanId))
                                 },
+                                onOpenHistory = { id -> backStack.navigate(ChangeHistory(id)) },
                                 onDuplicateTransaction = { sourceId ->
                                     backStack.navigate(AddTransaction(sourceTransactionId = sourceId))
                                 },
@@ -755,6 +765,9 @@ fun PennyWiseNavHost(
                             },
                             onOpenTrash = {
                                 backStack.navigate(Trash)
+                            },
+                            onOpenChangeHistory = {
+                                backStack.navigate(ChangeHistory())
                             },
                         )
                     }

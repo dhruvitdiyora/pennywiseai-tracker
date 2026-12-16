@@ -240,7 +240,7 @@ fun MainScreen(
 
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
-        is Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, WebSync, Trash, BackgroundAccess, SmsCheckup, LearnedCategories,
+        is Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, WebSync, Trash, is ChangeHistory, BackgroundAccess, SmsCheckup, LearnedCategories,
         is BudgetGroups, is Plan -> openRoot(key)
         else -> open(tab, key)
     }
@@ -457,6 +457,7 @@ fun MainScreen(
                 },
                 onAddTransactionClick = openQuickAdd,
                 onOpenTrash = { openRoot(Trash) },
+                onOpenChangeHistory = { openRoot(ChangeHistory()) },
             )
         }
 
