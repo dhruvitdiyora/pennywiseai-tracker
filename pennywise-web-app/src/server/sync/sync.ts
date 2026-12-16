@@ -4,6 +4,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { keptPreferences } from "../import/parse";
 import type { Tx } from "../import/store";
+import { type ActivityTag, type Logged, recordActivity } from "./activity";
 import { type Device, lockUserSync } from "./devices";
 import { type Applied, type PushMeta, isStored, parseRow, project, withWebId } from "./projection";
 import { MAX_ROW_BYTES, type SyncTable, cleanRow, isSyncTable, rowBytes, syncIdOf } from "./tables";
@@ -82,6 +83,12 @@ export interface Writer {
    * always wins (its `changedAt` moves past the held one if need be) and overwrites nothing unseen.
    */
   web?: boolean;
+  /** The device's name, for the activity log. */
+  name?: string;
+  /** A device that has never pulled: its first sync, which the activity log sums up in one line. */
+  firstSync?: boolean;
+  /** What the activity log should know of this write: an undo, and who asked for it. */
+  activity?: ActivityTag;
 }
 
 /**
@@ -122,6 +129,7 @@ export async function applyChanges(
   const writes = new Map<string, Valid & { bumpRev: boolean }>();
   const lost: (typeof s.syncConflicts.$inferInsert)[] = [];
   const firstBefore = new Map<string, Row | null>();
+  const firstHeld = new Map<string, { deleted: boolean; data: Row | null } | null>();
   checked.forEach((checkedChange, i) => {
     if (typeof checkedChange === "string") return results.push({ syncId: ids[i], status: "rejected", reason: checkedChange });
     const key = keyOf(checkedChange.tbl, checkedChange.syncId);
@@ -141,6 +149,7 @@ export async function applyChanges(
       lost.push({ userId, tbl: c.tbl, syncId: c.syncId, data: was.data, deleted: was.deleted, changedAt: was.changedAt, deviceId: was.deviceId, lostAt: now });
     }
     if (!firstBefore.has(key)) firstBefore.set(key, was && !was.deleted ? was.data : null);
+    if (!firstHeld.has(key)) firstHeld.set(key, was ? { deleted: was.deleted, data: was.data } : null);
     const prev = writes.get(key);
     writes.set(key, { ...c, bumpRev: (prev?.bumpRev ?? false) || !same });
     held.set(key, { deleted: c.deleted, data: c.data, changedAt: c.changedAt, deviceId: writer.deviceId, rev: same && was ? was.rev : Number.MAX_SAFE_INTEGER });
@@ -170,6 +179,10 @@ export async function applyChanges(
   }));
   const [info] = await tx.select({ userId: s.importInfo.userId }).from(s.importInfo).where(eq(s.importInfo.userId, userId)).limit(1);
   if (applied.length || !info) await project(tx, userId, applied, meta, now);
+  const logged: Logged[] = bumped.map((w) => ({
+    tbl: w.tbl, syncId: w.syncId, before: firstHeld.get(keyOf(w.tbl, w.syncId)) ?? null, after: { deleted: w.deleted, data: w.data },
+  }));
+  await recordActivity(tx, userId, writer, logged, now);
   // Housekeeping for this user.
   await tx.delete(s.syncConflicts).where(and(eq(s.syncConflicts.userId, userId), lt(s.syncConflicts.lostAt, new Date(now.getTime() - CONFLICT_DAYS * DAY))));
   return results;
@@ -192,7 +205,8 @@ export async function push(db: Db, device: Device, batchId: string, changes: unk
     const ids = changes.map((c) => (c as Row | null)?.syncId);
     const seen = typeof seenRev === "number" && Number.isSafeInteger(seenRev) && seenRev >= 0 && seenRev <= await userRev(tx, userId) ? seenRev : 0;
     const lastPullRev = Math.max(device.lastPullRev, seen);
-    const results = await applyChanges(tx, userId, { deviceId: device.id, lastPullRev }, checked, ids, meta, now);
+    const writer = { deviceId: device.id, lastPullRev, name: device.name, firstSync: device.lastPullRev === 0 && seen === 0 };
+    const results = await applyChanges(tx, userId, writer, checked, ids, meta, now);
 
     const rev = await userRev(tx, userId);
     const answer: PushAnswer = { rev, results };

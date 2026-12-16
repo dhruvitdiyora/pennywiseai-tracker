@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityList } from "@/components/ActivityList";
+import { activityRows } from "@/components/activity-rows";
 import { asOfText } from "@/components/AsOf";
 import { Avatar } from "@/components/Avatar";
 import { Icon, type IconName } from "@/components/icons";
@@ -17,8 +19,9 @@ import { peopleData } from "@/server/queries/people";
 import { transactionDetail } from "@/server/queries/transactions";
 import { splitOf } from "@/core/people";
 import { amountsHidden } from "@/server/privacy";
+import { activityList } from "@/server/sync/activity";
 import { hasPairedDevice } from "@/server/sync/devices";
-import { addOptions } from "@/server/sync/web";
+import { addOptions, findRow } from "@/server/sync/web";
 import { requireUser } from "@/server/session";
 
 export const metadata = { title: "Transaction · Kharcha Paani" };
@@ -44,7 +47,7 @@ const WASH: Record<string, string> = { INCOME: "income", EXPENSE: "expense", CRE
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  await amountsHidden();
+  const hidden = await amountsHidden();
   const db = await getDb();
   // A row made on the site that no phone has numbered yet has a negative id (sync/projection.ts, webIdOf).
   const syncOn = await hasPairedDevice(db, user.id);
@@ -60,7 +63,10 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
     : t.refundedTotal != null ? "money back taken off" : t.refundLinkedTotal != null ? "paid purchases back" : null;
   const people = await peopleData(db, user.id);
   const split = people ? splitOf(people.data, t.sourceId) : null;
-  const side = d.splits.length > 0 || d.pair.length > 0 || split != null;
+  // Its own entries in the activity log (a row from an import made before sync has none).
+  const held = await findRow(db, user.id, "transactions", t.sourceId);
+  const history = held ? (await activityList(db, user.id, { tbl: "transactions", syncId: held.syncId, limit: 20 })).entries : [];
+  const side = d.splits.length > 0 || d.pair.length > 0 || split != null || history.length > 0;
   const kind = WASH[t.transactionType] ?? "neutral";
   const asOf = asOfText(d.base);
   return (
@@ -155,6 +161,12 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+            {history.length > 0 && (
+              <section>
+                <SectionHead title="History"><MoreLink href="/settings/activity">All activity</MoreLink></SectionHead>
+                <ActivityList rows={activityRows(history, hidden).map((r) => ({ ...r, href: null }))} label="History" />
               </section>
             )}
             {d.pair.length > 0 && (

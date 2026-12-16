@@ -96,7 +96,7 @@ function transferLegEffect(isLiability: boolean, incoming: boolean, amount: Big)
 }
 
 /** AccountBalanceEntity.isLiability: a card or a loan account, whose balance is owed. */
-const isLiability = (b: Row) => b.isCreditCard === true || (typeof b.accountType === "string" && b.accountType.toLowerCase() === "loan");
+export const isLiability = (b: Row) => b.isCreditCard === true || (typeof b.accountType === "string" && b.accountType.toLowerCase() === "loan");
 
 interface Balance { syncId: string; data: Row; at: bigint }
 type Account = [bank: string, last4: string];

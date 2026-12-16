@@ -392,3 +392,39 @@ export const syncBatches = pgTable(
   },
   (t) => [primaryKey({ columns: [t.deviceId, t.batchId] }), index("sync_batches_created").on(t.createdAt)],
 );
+
+/**
+ * The activity log (docs/activity-log-plan.md): one entry per thing a person did, on a phone or on
+ * the site, written by `applyChanges` in the same transaction as the change (sync/activity.ts).
+ * Kept a year. Never holds SMS text.
+ */
+export const activityEntries = pgTable(
+  "activity_entries",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: owner(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** The device that made it; null for the site itself or an import. */
+    deviceId: text("device_id"),
+    /** The device's name then, so it still reads right after the phone is signed out or replaced. */
+    deviceName: text("device_name"),
+    /** "add", "change", "delete", or "bulk" for a summary line. */
+    kind: text().notNull(),
+    /** What happened: added, changed, trashed, restored, deleted, synced, imported. */
+    action: text().notNull(),
+    tbl: text().notNull(),
+    /** The row it is about; null for a summary line. */
+    syncId: uuid("sync_id"),
+    /** What the person knows it by: a merchant, a name. */
+    label: text().notNull().default(""),
+    /** Added from an SMS, not by the person. */
+    fromSms: boolean("from_sms").notNull().default(false),
+    /** Changed fields ({field: [before, after]}), a transaction's amount and currency, follower counts, a summary's counts. */
+    info: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** This entry undid that one (an undo, or a redo: the undo of an undo). */
+    undoOf: bigint("undo_of", { mode: "number" }),
+    /** The entry that undid this one. */
+    undoneBy: bigint("undone_by", { mode: "number" }),
+  },
+  (t) => [index("activity_user_id").on(t.userId, t.id), index("activity_user_row").on(t.userId, t.syncId), index("activity_at").on(t.at)],
+);

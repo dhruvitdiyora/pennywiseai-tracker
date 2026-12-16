@@ -4,6 +4,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { keptPreferences, parseBackupValue } from "../import/parse";
 import { type Tx, clear, replaceSnapshotIn } from "../import/store";
+import { clearActivity, recordImport } from "./activity";
 import { hasPairedDevice, lockUserSync } from "./devices";
 import { isStored, parseRow } from "./projection";
 import { MAX_ROW_BYTES, SYNC_TABLES, cleanRow, localKey, rowBytes, seedSyncId } from "./tables";
@@ -71,7 +72,9 @@ export async function importBackup(db: Db, userId: string, root: unknown, now = 
 export async function importBackupIn(tx: Tx, userId: string, root: unknown, now: Date) {
   const backup = parseBackupValue(root);
   await replaceSnapshotIn(tx, userId, backup, now);
-  await replaceSyncRows(tx, userId, seedRows(root));
+  const rows = seedRows(root);
+  await replaceSyncRows(tx, userId, rows);
+  await recordImport(tx, userId, { transactions: rows.filter((r) => r.tbl === "transactions").length, rows: rows.length }, now);
   return backup;
 }
 
@@ -82,5 +85,6 @@ export async function deleteData(db: Db, userId: string) {
     if (await hasPairedDevice(tx, userId)) throw new SyncOnError();
     await clear(tx, userId);
     await tx.delete(s.syncRows).where(eq(s.syncRows.userId, userId));
+    await clearActivity(tx, userId);
   });
 }
