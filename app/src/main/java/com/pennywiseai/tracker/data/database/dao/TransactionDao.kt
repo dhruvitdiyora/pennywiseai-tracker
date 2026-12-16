@@ -1082,7 +1082,51 @@ interface TransactionDao {
     @Transaction
     @Query("SELECT DISTINCT merchant_name FROM transactions WHERE is_deleted = 0 AND is_recurring = 1 AND sms_body IS NOT NULL AND currency = :currency")
     suspend fun getBankChargedRecurringMerchants(currency: String): List<String>
+
+    // ── Trash ──
+
+    /**
+     * The Trash: rows the person deleted, the latest delete first (`updated_at` is when it was
+     * deleted). A copy the app merged into a live row by itself ([softDeleteDuplicate]) is left
+     * out: nobody deleted it, and putting it back would count it twice. It is told apart by its
+     * live twin, see [LIVE_COPY].
+     */
+    @Query("SELECT * FROM transactions AS t WHERE t.is_deleted = 1 AND NOT " + LIVE_COPY + " ORDER BY t.updated_at DESC, t.id DESC")
+    fun observeTrash(): Flow<List<TransactionEntity>>
+
+    /** Whether the deleted row [id] has a live twin ([LIVE_COPY]): the app merged it, or it came back. */
+    @Query("SELECT COUNT(*) > 0 FROM transactions AS t WHERE t.id = :id AND " + LIVE_COPY)
+    suspend fun hasLiveCopy(id: Long): Boolean
+
+    /** Whether a live row other than [id] holds [hash] (a copy entered again takes the same hash). */
+    @Query("SELECT COUNT(*) > 0 FROM transactions WHERE transaction_hash = :hash AND is_deleted = 0 AND id != :id")
+    suspend fun liveRowHasHash(hash: String, id: Long): Boolean
+
+    /** A row on a loan deleted since (a site delete leaves the link) goes back to no loan, as [LoanDao.unlinkAllTransactions] does. */
+    @Query("UPDATE transactions SET loan_id = NULL, loan_contribution = NULL WHERE id = :id AND loan_id IS NOT NULL AND loan_id NOT IN (SELECT id FROM loans)")
+    suspend fun clearDanglingLoan(id: Long)
+
+    /** A row of a profile deleted since follows its account's profile again. */
+    @Query("UPDATE transactions SET profile_id = NULL WHERE id = :id AND profile_id IS NOT NULL AND profile_id NOT IN (SELECT id FROM profiles)")
+    suspend fun clearDanglingProfile(id: Long)
 }
+
+/**
+ * A live twin of the deleted row `t`: the same SMS at about the same time (a rescan's copy, #886),
+ * or the same UPI reference, amount, type and currency within a day (a GPay copy). The app merges
+ * those itself, and a rescan never adds a deleted SMS again, so a live twin means the app kept the
+ * other one. Plain SQL that SQLite 3.18 runs (minSdk 26).
+ */
+private const val LIVE_COPY = """
+    EXISTS (SELECT 1 FROM transactions AS k WHERE k.is_deleted = 0 AND k.id != t.id AND (
+        (t.sms_body IS NOT NULL AND t.sms_body != '' AND k.sms_body = t.sms_body
+            AND (k.sms_sender = t.sms_sender OR (k.sms_sender IS NULL AND t.sms_sender IS NULL))
+            AND ABS(JULIANDAY(k.date_time) - JULIANDAY(t.date_time)) <= 0.007)
+        OR (t.reference IS NOT NULL AND t.reference != '' AND k.reference = t.reference
+            AND CAST(k.amount AS REAL) = CAST(t.amount AS REAL) AND k.transaction_type = t.transaction_type
+            AND k.currency = t.currency AND ABS(JULIANDAY(k.date_time) - JULIANDAY(t.date_time)) <= 1.0)
+    ))
+"""
 
 private const val RECATEGORIZABLE_FOR_MERCHANT = """
     TRIM(merchant_name) = TRIM(:merchantName) COLLATE NOCASE

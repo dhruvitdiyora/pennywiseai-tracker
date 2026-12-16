@@ -51,6 +51,9 @@ open class TransactionRepository @Inject constructor(
     open fun observeTransaction(id: Long): Flow<TransactionEntity?> =
         transactionDao.observeTransaction(id)
 
+    /** The Trash, latest delete first; see [TransactionDao.observeTrash]. */
+    open fun observeTrash(): Flow<List<TransactionEntity>> = transactionDao.observeTrash()
+
     open suspend fun getTransactionById(id: Long): TransactionEntity? =
         transactionDao.getTransactionById(id)
 

@@ -893,11 +893,16 @@ class LoanRepository @Inject constructor(
      * loan behind the user's back. Settling stays an explicit action.
      */
     suspend fun refreshActiveLoans() = repaymentLock.withLock {
-        loanDao.getActiveLoans().first().forEach { listed ->
-            val loan = loanDao.getLoanById(listed.id)?.takeIf { it.status == LoanStatus.ACTIVE } ?: return@forEach
-            val remaining = remainingFor(loan)
-            if (remaining.compareTo(loan.remainingAmount) != 0) loanDao.updateLoan(loan.copy(remainingAmount = remaining))
-        }
+        loanDao.getActiveLoans().first().forEach { listed -> refreshRemaining(listed.id) }
+    }
+
+    /** [refreshActiveLoans] for one loan: after a row on it comes back from the Trash. */
+    suspend fun refreshLoan(loanId: Long) = repaymentLock.withLock { refreshRemaining(loanId) }
+
+    private suspend fun refreshRemaining(loanId: Long) {
+        val loan = loanDao.getLoanById(loanId)?.takeIf { it.status == LoanStatus.ACTIVE } ?: return
+        val remaining = remainingFor(loan)
+        if (remaining.compareTo(loan.remainingAmount) != 0) loanDao.updateLoan(loan.copy(remainingAmount = remaining))
     }
 
     /** Re-derives [loanId]'s remainder and status; returns the loan as written, null when gone. */
