@@ -51,7 +51,9 @@ class ChangeHistoryViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun vm() = ChangeHistoryViewModel(history, webSync) { 1_000L }
+    private var now = 1_000L
+
+    private fun vm() = ChangeHistoryViewModel(history, webSync) { now }
 
     @Test
     fun `each gate the site or the sign-in gives`() = runTest {
@@ -73,19 +75,22 @@ class ChangeHistoryViewModelTest {
     }
 
     @Test
-    fun `offline after a page, the page stays with its time, and Undo is off`() = runTest {
+    fun `offline after a page, the page stays with the time it loaded, and Undo is off`() = runTest {
         coEvery { history.load(any()) } returns page(3, 2, 1)
         val vm = vm()
         vm.start(null)
         assertTrue(vm.state.value.canUndo)
 
+        // The site stops answering later: the time shown is still when the list loaded.
+        now = 9_000L
         coEvery { history.load(any()) } returns HistoryLoad.Offline
         vm.refresh()
 
         val s = vm.state.value
         assertEquals(HistoryGate.READY, s.gate)
         assertEquals(listOf(3L, 2L, 1L), s.entries.map { it.id })
-        assertEquals(1_000L, s.offlineSince)
+        assertTrue(s.offline)
+        assertEquals(1_000L, s.loadedAt)
         assertFalse(s.canUndo)
         vm.undo(s.entries[0], redo = false)
         coVerify(exactly = 0) { history.undo(any(), any()) }
@@ -144,16 +149,29 @@ class ChangeHistoryViewModelTest {
     @Test
     fun `undo reports what happened and reloads, a refusal keeps the site's words`() = runTest {
         coEvery { history.load(any()) } returns page(1)
-        coEvery { history.undo(1, false) } returns UndoOutcome.Refused("The category changed again since.")
+        coEvery { history.undo(1, false) } returns UndoOutcome.Refused("The category was changed again since: it is “Travel” now. Undo that change first, or change it by hand.")
         val vm = vm()
         vm.start(null)
         vm.undo(vm.state.value.entries[0], redo = false)
 
-        assertEquals(UndoNotice(UndoOutcome.Refused("The category changed again since."), redo = false), vm.notice.value)
+        assertEquals(UndoNotice(UndoOutcome.Refused("The category was changed again since: it is “Travel” now. Undo that change first, or change it by hand."), redo = false), vm.notice.value)
         assertNull(vm.state.value.busyId)
         coVerify(exactly = 2) { history.load(any()) }
         vm.noticeShown()
         assertNull(vm.notice.value)
+    }
+
+    @Test
+    fun `an undo with no answer says it isn't known, and reloads the list`() = runTest {
+        coEvery { history.load(any()) } returns page(1)
+        coEvery { history.undo(1, false) } returns UndoOutcome.Unknown
+        val vm = vm()
+        vm.start(null)
+        vm.undo(vm.state.value.entries[0], redo = false)
+
+        assertEquals(UndoNotice(UndoOutcome.Unknown, redo = false), vm.notice.value)
+        coVerify(exactly = 2) { history.load(any()) }
+        assertTrue(vm.state.value.canUndo)
     }
 
     @Test

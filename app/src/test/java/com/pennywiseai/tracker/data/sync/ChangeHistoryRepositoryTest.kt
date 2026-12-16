@@ -203,9 +203,9 @@ class ChangeHistoryRepositoryTest {
     fun `a refusal carries the site's reason, and nothing changes here`() = runBlocking {
         db.transactionDao().insertTransaction(tx(1))
         pairAndSync()
-        server.undoAnswer = HttpStatusCode.Conflict to """{"error":"undo_refused","message":"The category changed again since."}"""
+        server.undoAnswer = HttpStatusCode.Conflict to """{"error":"undo_refused","message":"The category was changed again since: it is “Travel” now. Undo that change first, or change it by hand."}"""
 
-        assertEquals(UndoOutcome.Refused("The category changed again since."), history.undo(812, redo = false))
+        assertEquals(UndoOutcome.Refused("The category was changed again since: it is “Travel” now. Undo that change first, or change it by hand."), history.undo(812, redo = false))
         assertEquals("Food", db.transactionDao().getTransactionById(1)!!.category)
         assertEquals("pull", server.calls.last { it != "undo" })
     }
@@ -225,6 +225,51 @@ class ChangeHistoryRepositoryTest {
         server.calls.clear()
 
         assertEquals(UndoOutcome.Waiting, failing.undo(812, redo = false))
+        assertFalse("undo" in server.calls)
+    }
+
+    @Test
+    fun `an undo the site did but whose answer was lost is not called nothing done, and the phone pulls it`() = runBlocking {
+        db.transactionDao().insertTransaction(tx(1))
+        pairAndSync()
+        val syncId = server.syncIdOf("transactions", 1)!!
+        // The site makes the change, then the connection drops before its answer arrives.
+        server.onUndo = {
+            server.webWrite(
+                "transactions", syncId,
+                server.row(syncId)!!.data!!.with("category" to JsonPrimitive("Travel"), "updatedAt" to JsonPrimitive("2026-12-15T14:05:30")),
+                clock.now + 1,
+            )
+            throw IOException("connection reset")
+        }
+        server.calls.clear()
+
+        assertEquals(UndoOutcome.Unknown, history.undo(812, redo = false))
+        // It syncs after, so the list and this phone show what really happened.
+        assertEquals("pull", server.calls.last())
+        assertEquals("Travel", db.transactionDao().getTransactionById(1)!!.category)
+    }
+
+    @Test
+    fun `a server error or timeout on the undo itself is unknown, a rate limit is not`() = runBlocking {
+        pairAndSync()
+        for (status in listOf(HttpStatusCode.BadGateway, HttpStatusCode.InternalServerError, HttpStatusCode.GatewayTimeout)) {
+            server.undoAnswer = status to "{}"
+            assertEquals(status.toString(), UndoOutcome.Unknown, history.undo(812, redo = false))
+        }
+        // Turned away before the site looked at it: nothing was done, and it says so.
+        server.undoAnswer = HttpStatusCode.TooManyRequests to """{"error":"rate_limited","message":"Too many tries. Wait a few minutes and try again."}"""
+        assertEquals(UndoOutcome.Failed("rate_limited"), history.undo(812, redo = false))
+    }
+
+    @Test
+    fun `offline before the undo is sent still says nothing was undone`() = runBlocking {
+        pairAndSync()
+        val down = SyncApi(MockEngine { throw IOException("down") })
+        val offline = ChangeHistoryRepository(db, api, tokens, SyncEngine(db, down, tokens, FakePreferences(), clock, "test", balancesOf(db))) { now }
+        server.calls.clear()
+
+        assertEquals(UndoOutcome.Offline, offline.undo(812, redo = false))
         assertFalse("undo" in server.calls)
     }
 

@@ -19,7 +19,7 @@
     <!-- Filters -->
     <string name="history_filter_all_devices">All devices</string>
     <string name="history_filter_website">Website</string>
-    <string name="history_filter_all_kinds">All</string>
+    <string name="history_filter_all_kinds">All changes</string>
     <string name="history_filter_added">Added</string>
     <string name="history_filter_changed">Changed</string>
     <string name="history_filter_deleted">Deleted</string>
@@ -70,6 +70,8 @@
     <string name="history_done_later">Done on the website. This phone gets it at its next sync.</string>
     <string name="history_undo_waiting">Changes on this phone haven\'t synced yet, so nothing was undone. Try again once Sync has finished.</string>
     <string name="history_undo_offline">Can\'t reach the website, so nothing was undone.</string>
+    <string name="history_undo_unknown">The website didn\'t answer, so this may or may not be undone. Check the list.</string>
+    <string name="history_redo_unknown">The website didn\'t answer, so this may or may not be done again. Check the list.</string>
     <string name="history_undo_gone">The website no longer has this change.</string>
     <string name="history_undo_refused">The website can\'t undo this one.</string>
     <string name="history_undo_failed">That didn\'t work (%1$s). Nothing changed.</string>

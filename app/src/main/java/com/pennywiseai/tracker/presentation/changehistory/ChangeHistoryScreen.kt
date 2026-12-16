@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +27,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -32,6 +35,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +72,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Filter
 import com.pennywiseai.tracker.ui.icons.iconax.History
 import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
+import com.pennywiseai.tracker.ui.icons.iconax.Mobile
 import com.pennywiseai.tracker.ui.icons.iconax.Redo
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Undo
@@ -294,9 +299,10 @@ private fun LazyListScope.readyContent(
     if (!state.forTransaction) {
         item(key = "filters") { Filters(state, onDevice, onKind, onHideSms) }
     }
-    state.offlineSince?.let { since ->
+    if (state.offline) {
         item(key = "offline") {
-            val time = Instant.ofEpochMilli(since).atZone(zone).format(TIME)
+            // When the list shown last loaded, not when the website stopped answering.
+            val time = state.loadedAt?.let { Instant.ofEpochMilli(it).atZone(zone).format(TIME) }.orEmpty()
             NoticeCard(
                 icon = Iconax.Danger,
                 title = stringResource(R.string.history_offline_kept, time),
@@ -373,7 +379,7 @@ private fun LazyListScope.readyContent(
                 if (state.loadingMore) {
                     LoadingIndicator(modifier = Modifier.size(Dimensions.Component.minTouchTarget))
                 } else {
-                    FilledTonalButton(onClick = onLoadMore, enabled = state.offlineSince == null, shapes = ButtonDefaults.shapes()) {
+                    FilledTonalButton(onClick = onLoadMore, enabled = !state.offline, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.history_load_more))
                     }
                 }
@@ -420,7 +426,7 @@ private fun Filters(
                 ActivityQuery.WEB -> stringResource(R.string.history_filter_website)
                 else -> state.devices.firstOrNull { it.id == id }?.let { deviceName(it) } ?: stringResource(R.string.history_by_phone)
             }
-            ExpressiveFilterChip(selected = f.device != null, text = label, icon = Iconax.Sync, onClick = { deviceOpen = true })
+            ExpressiveFilterChip(selected = f.device != null, text = label, icon = Iconax.Mobile, onClick = { deviceOpen = true })
             PennyWiseDropdownMenu(expanded = deviceOpen, onDismissRequest = { deviceOpen = false }) {
                 MenuChoice(stringResource(R.string.history_filter_all_devices), f.device == null) { deviceOpen = false; onDevice(null) }
                 MenuChoice(stringResource(R.string.history_filter_website), f.device == ActivityQuery.WEB) { deviceOpen = false; onDevice(ActivityQuery.WEB) }
@@ -495,16 +501,27 @@ private fun EntryRow(
     }
     GroupedRow(position = position, verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 6.dp).size(10.dp).background(dotColor, CircleShape))
+        // One column: the amount sits on the first line and Undo on the last, so an entry with Undo
+        // is never taller than its text.
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (words.subject.isNotEmpty()) {
-                Text(words.subject, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            val title: @Composable (Modifier) -> Unit = { modifier ->
+                Text(
+                    words.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textDecoration = if (entry.undone) TextDecoration.LineThrough else null,
+                    color = if (entry.undone) scheme.onSurfaceVariant else scheme.onSurface,
+                    modifier = modifier,
+                )
             }
-            Text(
-                words.title,
-                style = MaterialTheme.typography.bodyMedium,
-                textDecoration = if (entry.undone) TextDecoration.LineThrough else null,
-                color = if (entry.undone) scheme.onSurfaceVariant else scheme.onSurface,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.Top) {
+                if (words.subject.isNotEmpty()) {
+                    Text(words.subject, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f))
+                } else {
+                    title(Modifier.weight(1f))
+                }
+                words.amount?.let { Text(it, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
+            }
+            if (words.subject.isNotEmpty()) title(Modifier)
             words.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
             val by = if (thisPhone) stringResource(R.string.history_this_phone, words.by) else words.by
             val meta = if (entry.undone) {
@@ -512,7 +529,10 @@ private fun EntryRow(
             } else {
                 stringResource(R.string.history_by_line, by, time)
             }
-            Text(meta, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                Text(meta, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                if (action != null) UndoButton(redo = action, enabled = canUndo, busy = busy, onClick = { onUndo(entry, action) })
+            }
             reason?.let {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.Top) {
                     Icon(Iconax.Information, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(Dimensions.Icon.small))
@@ -520,22 +540,36 @@ private fun EntryRow(
                 }
             }
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            words.amount?.let { Text(it, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
-            if (action != null) {
-                if (busy) {
-                    LoadingIndicator(modifier = Modifier.size(Dimensions.Component.minTouchTarget))
-                } else {
-                    TextButton(onClick = { onUndo(entry, action) }, enabled = canUndo, shapes = ButtonDefaults.shapes()) {
-                        Icon(if (action) Iconax.Redo else Iconax.Undo, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
-                        Spacer(Modifier.width(Spacing.xs))
-                        Text(stringResource(if (action) R.string.history_redo else R.string.history_undo))
-                    }
-                }
-            }
+    }
+}
+
+/**
+ * Undo or Redo at the end of an entry's last line: drawn [UNDO_HEIGHT] tall so the line keeps its
+ * height. Its touch area still reaches 48dp: Compose widens a small target into the row's padding.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun UndoButton(redo: Boolean, enabled: Boolean, busy: Boolean, onClick: () -> Unit) {
+    if (busy) {
+        LoadingIndicator(modifier = Modifier.size(UNDO_HEIGHT))
+        return
+    }
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        TextButton(
+            onClick = onClick,
+            enabled = enabled,
+            shapes = ButtonDefaults.shapes(),
+            contentPadding = PaddingValues(horizontal = Spacing.sm),
+            modifier = Modifier.height(UNDO_HEIGHT),
+        ) {
+            Icon(if (redo) Iconax.Redo else Iconax.Undo, contentDescription = null, modifier = Modifier.size(Dimensions.Icon.inline))
+            Spacer(Modifier.width(Spacing.xs))
+            Text(stringResource(if (redo) R.string.history_redo else R.string.history_undo))
         }
     }
 }
+
+private val UNDO_HEIGHT = 32.dp
 
 @Composable
 private fun undoNoticeText(n: UndoNotice): String = when (val o = n.outcome) {
@@ -547,6 +581,7 @@ private fun undoNoticeText(n: UndoNotice): String = when (val o = n.outcome) {
     is UndoOutcome.Refused -> o.reason ?: stringResource(R.string.history_undo_refused)
     UndoOutcome.Waiting -> stringResource(R.string.history_undo_waiting)
     UndoOutcome.Offline -> stringResource(R.string.history_undo_offline)
+    UndoOutcome.Unknown -> stringResource(if (n.redo) R.string.history_redo_unknown else R.string.history_undo_unknown)
     UndoOutcome.Gone -> stringResource(R.string.history_undo_gone)
     is UndoOutcome.Unavailable -> stringResource(R.string.history_signed_out_title)
     is UndoOutcome.Failed -> stringResource(R.string.history_undo_failed, o.code)

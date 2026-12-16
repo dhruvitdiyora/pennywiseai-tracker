@@ -41,6 +41,12 @@ internal sealed interface UndoOutcome {
     /** Changes made here are still waiting to go up, so nothing was undone. */
     data object Waiting : UndoOutcome
     data object Offline : UndoOutcome
+
+    /**
+     * The undo was sent but no answer came back (a timeout, a lost connection, a server error), so
+     * the site may or may not have done it.
+     */
+    data object Unknown : UndoOutcome
     data object Gone : UndoOutcome
     data class Unavailable(val access: HistoryAccess) : UndoOutcome
     data class Failed(val code: String) : UndoOutcome
@@ -52,7 +58,9 @@ internal sealed interface UndoOutcome {
  * Undo goes in three steps so it never works on a version the site hasn't got: sync first (this
  * phone's changes go up), check nothing is still waiting, ask the site, then sync again so this
  * phone gets the undone row at once. If the first sync fails or a change is still waiting,
- * nothing is undone. The token goes only into the request header, as in [SyncApi].
+ * nothing is undone. If the undo itself gets no answer, the site may have done it: that is
+ * [UndoOutcome.Unknown], never "nothing was undone". The token goes only into the request header,
+ * as in [SyncApi].
  */
 @Singleton
 internal class ChangeHistoryRepository(
@@ -129,7 +137,13 @@ internal class ChangeHistoryRepository(
                 }
                 e.code == "undo_refused" -> UndoOutcome.Refused(e.reason)
                 e.code == "not_found" || e.code == "http_404" -> UndoOutcome.Gone
-                e.kind == SyncException.Kind.RETRY -> UndoOutcome.Offline
+                // Turned away before the site looked at it: nothing was done.
+                e.code in NOT_TRIED -> UndoOutcome.Failed(e.code)
+                // Sent, but no readable answer: it may have been done. Sync, so the list shows which.
+                e.kind == SyncException.Kind.RETRY || e.code == "bad_answer" -> {
+                    engine.run(SyncEngine.Reason.MANUAL)
+                    UndoOutcome.Unknown
+                }
                 else -> UndoOutcome.Failed(e.code)
             }
         }
@@ -139,5 +153,8 @@ internal class ChangeHistoryRepository(
 
     private companion object {
         val CLIENT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+
+        /** Answers that come before the site acts: too many tries (429), or the request never arrived whole (408). */
+        val NOT_TRIED = setOf("rate_limited", "http_429", "http_408")
     }
 }

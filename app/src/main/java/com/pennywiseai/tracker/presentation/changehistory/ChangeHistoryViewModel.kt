@@ -54,8 +54,10 @@ internal data class ChangeHistoryUiState(
     val entries: List<ActivityEntry> = emptyList(),
     val hasMore: Boolean = false,
     val loadingMore: Boolean = false,
-    /** Set while the website can't be reached and [entries] are what loaded at that time: Undo is off. */
-    val offlineSince: Long? = null,
+    /** When [entries] last loaded from the website. */
+    val loadedAt: Long? = null,
+    /** The website can't be reached, and [entries] are what loaded at [loadedAt]: Undo is off. */
+    val offline: Boolean = false,
     /** Changes on this phone waiting to sync. */
     val pending: Int = 0,
     val filters: HistoryFilters = HistoryFilters(),
@@ -67,7 +69,7 @@ internal data class ChangeHistoryUiState(
     val busyId: Long? = null,
     val thisDeviceId: String? = null,
 ) {
-    val canUndo: Boolean get() = gate == HistoryGate.READY && offlineSince == null && busyId == null
+    val canUndo: Boolean get() = gate == HistoryGate.READY && !offline && busyId == null
 }
 
 /** What an Undo or Redo came to, for the message under the list. */
@@ -107,7 +109,7 @@ internal class ChangeHistoryViewModel(
             webSync.status.map { (it.lastSyncAt != null) to it.revoked }.distinctUntilChanged().collect { (synced, revoked) ->
                 val gate = _state.value.gate
                 if (revoked) {
-                    _state.update { it.copy(gate = HistoryGate.SIGNED_OUT, entries = emptyList(), offlineSince = null) }
+                    _state.update { it.copy(gate = HistoryGate.SIGNED_OUT, entries = emptyList(), offline = false) }
                 } else if (synced && gate == HistoryGate.NEVER_SYNCED) {
                     refresh()
                 }
@@ -129,7 +131,7 @@ internal class ChangeHistoryViewModel(
 
     fun loadMore() {
         val s = _state.value
-        if (s.hasMore && !s.loadingMore && s.offlineSince == null) load(more = true)
+        if (s.hasMore && !s.loadingMore && !s.offline) load(more = true)
     }
 
     fun setDevice(id: String?) = setFilters(_state.value.filters.copy(device = id))
@@ -198,7 +200,8 @@ internal class ChangeHistoryViewModel(
                             entries = if (more) (it.entries + r.page.entries).distinctBy { e -> e.id } else r.page.entries,
                             hasMore = r.page.hasMore && r.page.nextBefore != null,
                             loadingMore = false,
-                            offlineSince = null,
+                            loadedAt = clock(),
+                            offline = false,
                             devices = seenDevices.map { (id, name) -> DeviceChip(id, name) },
                             thisDeviceId = thisDevice,
                         )
@@ -207,7 +210,7 @@ internal class ChangeHistoryViewModel(
                 HistoryLoad.Offline -> _state.update {
                     // The last page loaded stays, with when it loaded; Undo is off until the site answers.
                     if (it.entries.isNotEmpty() && it.gate == HistoryGate.READY) {
-                        it.copy(offlineSince = it.offlineSince ?: clock(), loadingMore = false)
+                        it.copy(offline = true, loadingMore = false)
                     } else {
                         it.copy(gate = HistoryGate.OFFLINE, loadingMore = false)
                     }
@@ -226,6 +229,6 @@ internal class ChangeHistoryViewModel(
             HistoryAccess.SignedOut -> HistoryGate.SIGNED_OUT
             is HistoryAccess.Ready -> return
         }
-        _state.update { it.copy(gate = gate, entries = emptyList(), offlineSince = null, loadingMore = false) }
+        _state.update { it.copy(gate = gate, entries = emptyList(), offline = false, loadingMore = false) }
     }
 }

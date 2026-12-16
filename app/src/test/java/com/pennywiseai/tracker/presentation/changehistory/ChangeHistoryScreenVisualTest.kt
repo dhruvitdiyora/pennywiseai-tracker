@@ -21,6 +21,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.data.sync.ActivityEntry
 import com.pennywiseai.tracker.data.sync.SyncApi
+import com.pennywiseai.tracker.data.sync.UndoOutcome
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.presentation.settings.websync.WebSyncFormState
 import com.pennywiseai.tracker.presentation.settings.websync.WebSyncScreenContent
@@ -47,6 +48,11 @@ class ChangeHistoryScreenVisualTest {
 
     private val today = LocalDate.of(2026, 12, 15)
 
+    private companion object {
+        /** One of the website's own reasons (pennywise-web-app/src/server/sync/activity.ts, REASONS.onLoan). */
+        const val ON_LOAN = "It is on a loan: remove it on your phone."
+    }
+
     @After
     fun tearDown() {
         AmountPrivacy.hidden = false
@@ -67,17 +73,21 @@ class ChangeHistoryScreenVisualTest {
         ActivityEntry(
             id = 810, at = "2026-12-15T09:40:00Z", deviceId = "d2", deviceName = "Other phone", kind = "add", action = "added",
             tbl = "transactions", label = "Example Grocer", fromSms = true,
-            info = info("""{"amount":"640","currency":"INR","onLoan":false}"""), undo = "none", reason = "Added on a phone: undo it there.",
+            info = info("""{"amount":"640","currency":"INR","onLoan":true}"""), undo = "none", reason = ON_LOAN,
         ),
         ActivityEntry(
             id = 809, at = "2026-12-14T18:00:00Z", deviceId = "d2", deviceName = "Other phone", kind = "add", action = "added",
-            tbl = "transactions", label = "Example Taxi", info = info("""{"amount":"300","currency":"INR"}"""), undo = "none",
-            reason = "Added on a phone: undo it there.",
+            tbl = "transactions", label = "Example Taxi", info = info("""{"amount":"300","currency":"INR","onLoan":true}"""), undo = "none",
+            reason = ON_LOAN,
         ),
         ActivityEntry(
             id = 808, at = "2026-12-14T10:15:00Z", deviceId = "d1", deviceName = "Test phone", kind = "change", action = "changed",
             tbl = "loans", label = "Example Person",
             info = info("""{"currency":"INR","fields":{"status":["ACTIVE","SETTLED"],"remainingAmount":["250","0"]}}"""), undo = "available",
+        ),
+        ActivityEntry(
+            id = 805, at = "2026-12-14T09:00:00Z", deviceId = "d1", deviceName = "Test phone", kind = "change", action = "changed",
+            tbl = "categories", label = "Outings", info = info("""{"fields":{"name":["Fun","Outings"]}}"""), undo = "available",
         ),
         ActivityEntry(
             id = 807, at = "2026-12-10T08:00:00Z", deviceId = "d1", deviceName = "Test phone", kind = "bulk", action = "synced",
@@ -98,7 +108,7 @@ class ChangeHistoryScreenVisualTest {
         setContent(darkTheme = false) { Screen(ready) }
         composeTestRule.onNodeWithText("Category: Food → Travel").assertIsDisplayed()
         // The site's reason shows once, not under every entry it applies to.
-        assertEquals(1, composeTestRule.onAllNodesWithText("Added on a phone: undo it there.").fetchSemanticsNodes().size)
+        assertEquals(1, composeTestRule.onAllNodesWithText(ON_LOAN).fetchSemanticsNodes().size)
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -142,8 +152,17 @@ class ChangeHistoryScreenVisualTest {
     @Test
     @Config(qualifiers = "+night")
     fun offlineKeepsThePage_dark() {
-        setContent(darkTheme = true) { Screen(ready.copy(offlineSince = today.atTime(14, 5).toInstant(ZoneOffset.UTC).toEpochMilli())) }
+        setContent(darkTheme = true) { Screen(ready.copy(offline = true, loadedAt = today.atTime(14, 5).toInstant(ZoneOffset.UTC).toEpochMilli())) }
         composeTestRule.onAllNodesWithText("Undo").onFirst().assertIsNotEnabled()
+        // The time the list loaded, not when the website stopped answering.
+        composeTestRule.onNodeWithText("loaded at 2:05", substring = true).assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun undoNoAnswer_light() {
+        setContent(darkTheme = false) { Screen(ready, notice = UndoNotice(UndoOutcome.Unknown, redo = false)) }
+        composeTestRule.onNodeWithText("The website didn't answer, so this may or may not be undone. Check the list.").assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
     }
 
@@ -252,10 +271,15 @@ class ChangeHistoryScreenVisualTest {
     )
 
     @Composable
-    private fun Screen(state: ChangeHistoryUiState, onUndo: (ActivityEntry, Boolean) -> Unit = { _, _ -> }, onClear: () -> Unit = {}) =
+    private fun Screen(
+        state: ChangeHistoryUiState,
+        onUndo: (ActivityEntry, Boolean) -> Unit = { _, _ -> },
+        onClear: () -> Unit = {},
+        notice: UndoNotice? = null,
+    ) =
         ChangeHistoryContent(
             state = state,
-            notice = null,
+            notice = notice,
             onNoticeShown = {},
             onNavigateBack = {},
             onOpenSync = {},
