@@ -24,7 +24,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** A sync call that didn't work, by what the caller should do about it. */
-internal class SyncException(val kind: Kind, val code: String) : Exception(code) {
+internal class SyncException(
+    val kind: Kind,
+    val code: String,
+    /** The server's words for a person (its `message`), when it gave any: an Undo it refused says why. */
+    val reason: String? = null,
+) : Exception(code) {
     enum class Kind {
         /** The token was revoked (unpaired on the site) or never valid: stop and pair again. */
         UNAUTHORIZED,
@@ -100,7 +105,59 @@ private data class PasswordSignInRequest(val email: String, val password: String
 private data class GoogleSignInRequest(val idToken: String, val deviceName: String)
 
 @Serializable
-private data class ErrorBody(val error: String? = null)
+private data class ErrorBody(val error: String? = null, val message: String? = null)
+
+/**
+ * One line of the site's change history (`GET /api/sync/activity`). [info] and [row] stay plain
+ * JSON: what they hold depends on the table and grows with the site, so the screen reads what it
+ * knows and shows the rest as a plain line.
+ */
+@Serializable
+internal data class ActivityEntry(
+    val id: Long,
+    val at: String = "",
+    val deviceId: String? = null,
+    val deviceName: String? = null,
+    val kind: String = "",
+    val action: String = "",
+    val tbl: String = "",
+    val syncId: String? = null,
+    val label: String? = null,
+    val fromSms: Boolean = false,
+    val info: JsonObject? = null,
+    val undoOf: Long? = null,
+    val undoneBy: Long? = null,
+    val undone: Boolean = false,
+    val undo: String = "none",
+    val reason: String? = null,
+    val row: JsonObject? = null,
+)
+
+@Serializable
+internal data class ActivityPage(val entries: List<ActivityEntry> = emptyList(), val nextBefore: Long? = null, val hasMore: Boolean = false)
+
+/** What the list is narrowed to; null is everything. */
+internal data class ActivityQuery(
+    val before: Long? = null,
+    val limit: Int = 50,
+    /** A device id, or [WEB] for the site's own edits and imports. */
+    val device: String? = null,
+    /** `add`, `change` or `delete`. */
+    val kind: String? = null,
+    val hideSms: Boolean = false,
+    val tbl: String? = null,
+    val syncId: String? = null,
+) {
+    companion object {
+        const val WEB = "web"
+    }
+}
+
+@Serializable
+internal data class UndoResponse(val entry: ActivityEntry? = null, val rev: Long = 0)
+
+@Serializable
+private data class UndoRequest(val clientTime: String)
 
 /**
  * The phone's side of the web app's sync API (pennywise-web-app/docs/sync-protocol.md). The
@@ -179,6 +236,37 @@ internal class SyncApi(engine: HttpClientEngine) {
         json.decodeFromString(PullResponse.serializer(), response.okBody())
     }
 
+    /**
+     * A page of the site's change history, newest first. A site from before the log answers 404
+     * (FATAL `http_404`).
+     */
+    suspend fun activity(url: String, token: String, query: ActivityQuery): ActivityPage = call {
+        val response = client.get("$url/api/sync/activity") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            query.before?.let { parameter("before", it) }
+            parameter("limit", query.limit.coerceIn(1, 100))
+            query.device?.let { parameter("device", it) }
+            query.kind?.let { parameter("kind", it) }
+            if (query.hideSms) parameter("hideSms", 1)
+            query.tbl?.let { parameter("tbl", it) }
+            query.syncId?.let { parameter("syncId", it) }
+        }
+        json.decodeFromString(ActivityPage.serializer(), response.okBody())
+    }
+
+    /**
+     * Undoes (or with [redo], makes again) entry [id] on the site. [clientTime] is this phone's
+     * local time, `yyyy-MM-ddTHH:mm:ss`. A refusal is FATAL `undo_refused` with the site's reason.
+     */
+    suspend fun undo(url: String, token: String, id: Long, redo: Boolean, clientTime: String): UndoResponse = call {
+        val response = client.post("$url/api/sync/activity/$id/${if (redo) "redo" else "undo"}") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(UndoRequest.serializer(), UndoRequest(clientTime)))
+        }
+        json.decodeFromString(UndoResponse.serializer(), response.okBody())
+    }
+
     /** Tells the server to forget this phone (best effort: the token stops working). */
     suspend fun unpair(url: String, token: String) = call {
         client.post("$url/api/sync/unpair") { header(HttpHeaders.Authorization, "Bearer $token") }.okBody()
@@ -206,7 +294,8 @@ internal class SyncApi(engine: HttpClientEngine) {
         val code = status.value
         val text = bodyAsText()
         if (code in 200..299) return text
-        val error = runCatching { json.decodeFromString(ErrorBody.serializer(), text).error }.getOrNull()
+        val body = runCatching { json.decodeFromString(ErrorBody.serializer(), text) }.getOrNull()
+        val error = body?.error
         val kind = when {
             code == 401 -> SyncException.Kind.UNAUTHORIZED
             code == 409 && error == "cursor_ahead" -> SyncException.Kind.CURSOR_AHEAD
@@ -214,10 +303,13 @@ internal class SyncApi(engine: HttpClientEngine) {
             code == 429 || code == 408 || code >= 500 -> SyncException.Kind.RETRY
             else -> SyncException.Kind.FATAL
         }
-        throw SyncException(kind, error ?: "http_$code")
+        throw SyncException(kind, error ?: "http_$code", body?.message?.takeIf { it.isNotBlank() }?.take(MAX_REASON))
     }
 
     companion object {
+        /** A server's reason is one short line; anything longer is cut. */
+        private const val MAX_REASON = 300
+
         internal val json = Json {
             ignoreUnknownKeys = true
             explicitNulls = false

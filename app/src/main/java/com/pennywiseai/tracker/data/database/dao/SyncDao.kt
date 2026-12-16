@@ -118,6 +118,10 @@ interface SyncDao {
     @Query("SELECT COUNT(*) FROM (SELECT DISTINCT tbl, local_key FROM sync_outbox)")
     fun observePending(): Flow<Int>
 
+    /** [observePending], read once. */
+    @Query("SELECT COUNT(*) FROM (SELECT DISTINCT tbl, local_key FROM sync_outbox)")
+    suspend fun pendingCount(): Int
+
     // ── rows by key ──
     @Query("SELECT * FROM transactions WHERE id IN (:ids)") suspend fun transactions(ids: List<Long>): List<TransactionEntity>
     @Query("SELECT * FROM categories WHERE id IN (:ids)") suspend fun categories(ids: List<Long>): List<CategoryEntity>

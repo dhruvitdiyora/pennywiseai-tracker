@@ -106,6 +106,25 @@ internal class FakeSyncServer {
     /** How each paired device got its token, as the server records it. */
     val signInMethods = mutableMapOf<String, String>()
 
+    // ── change history (the site's activity log), made up per test ──
+
+    /** What `GET /api/sync/activity` answers: one page, the same for any query. */
+    var activityPage: String = """{"entries":[],"nextBefore":null,"hasMore":false}"""
+
+    /** A site from before the log: Next.js's own 404 page, no JSON. */
+    var activityMissing = false
+
+    /** The queries the activity list was asked, as `name=value&…`. */
+    val activityQueries = mutableListOf<String>()
+
+    /** What an undo or redo answers (status and body); [onUndo] runs first, as the site's edit. */
+    var undoAnswer: Pair<HttpStatusCode, String> = HttpStatusCode.OK to """{"entry":{"id":900,"kind":"delete","action":"trashed","tbl":"transactions","undoOf":812},"rev":1}"""
+    var onUndo: (() -> Unit)? = null
+    val undoBodies = mutableListOf<String>()
+
+    /** Every signed-in call in order, by its last path part: `push`, `pull`, `activity`, `undo`, `redo`, … */
+    val calls = mutableListOf<String>()
+
     /** The site made a new pairing code (the same text, for the tests). */
     fun newCode() = codes.add(CODE)
 
@@ -151,7 +170,19 @@ internal class FakeSyncServer {
         }
         val device = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.let { tokens[it] }
             ?: return error(HttpStatusCode.Unauthorized, "unauthorized")
+        calls += path.substringAfterLast('/')
         return when {
+            path.endsWith("/api/sync/activity") -> {
+                activityQueries += request.url.parameters.entries().sortedBy { it.key }
+                    .joinToString("&") { (k, v) -> "$k=${v.joinToString(",")}" }
+                if (activityMissing) respond("<html>Not found</html>", HttpStatusCode.NotFound) else json(HttpStatusCode.OK, activityPage)
+            }
+            path.contains("/api/sync/activity/") && (path.endsWith("/undo") || path.endsWith("/redo")) -> {
+                if (activityMissing) return respond("<html>Not found</html>", HttpStatusCode.NotFound)
+                undoBodies += body(request)
+                if (undoAnswer.first == HttpStatusCode.OK) onUndo?.invoke()
+                json(undoAnswer.first, undoAnswer.second)
+            }
             path.endsWith("/api/sync/push") -> push(device, Json.parseToJsonElement(body(request)).jsonObject)
             path.endsWith("/api/sync/pull") -> pull(
                 device,

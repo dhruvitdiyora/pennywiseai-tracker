@@ -157,6 +157,16 @@ internal class SyncEngine(
         }
     }
 
+    /**
+     * The site turned this phone's token away outside a run (the change history's 401): stop
+     * syncing as a run's 401 does, so the Sync screen asks to sign in again.
+     */
+    suspend fun signedOutBySite() {
+        mutex.withLock {
+            if (dao.state(SyncState.URL) != null && dao.state(SyncState.STATUS) == SyncState.PAIRED) revoke("unauthorized")
+        }
+    }
+
     private suspend fun revoke(code: String): Outcome {
         dao.setState(SyncState.STATUS, SyncState.REVOKED)
         dao.setState(SyncSchema.CAPTURE, "0")
