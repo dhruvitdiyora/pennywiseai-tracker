@@ -1512,7 +1512,7 @@ class TransactionDetailViewModel @Inject constructor(
                 _showDeleteDialog.value = false
 
                 try {
-                    txn.receiptPath?.let { receiptManager.deleteReceipt(it) }
+                    // The receipt stays with the row in Trash, so a restore brings it back too.
                     deleteTransactionUseCase(txn)
                     _deleteSuccess.value = true
                     com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(context)
