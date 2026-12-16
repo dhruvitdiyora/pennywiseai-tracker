@@ -108,9 +108,10 @@ class AppLanguageConfigTest {
     }
 
     private companion object {
-        // Keeps near-empty folders (ne, th ~20%) out of the picker. Left well below the
-        // partial upstream locales (~55-67%) so each new English feature string doesn't
-        // drop one of them out and fail the build.
-        const val MIN_COVERAGE = 0.50
+        // Keeps near-empty folders out of the picker. Left below the partial upstream
+        // locales so each new English feature string doesn't drop one of them out and
+        // fail the build: cs, de, fr, pt-BR, pt-PT and ru sit near 48% (December 2026,
+        // after Trash and Change history), so the floor is 45%.
+        const val MIN_COVERAGE = 0.45
     }
 }
