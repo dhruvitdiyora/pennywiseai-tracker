@@ -64,9 +64,21 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                       <span className="block truncate font-medium">{b.bill.merchantName}</span>
                       <span className="block text-sm text-muted">{formatDay(b.bill.dateTime)} · <Money amount={b.bill.amount} currency={b.bill.currency} /></span>
                     </span>
+                    {/* What is left of it from its open loans (core/people.ts, openOfShare), then Settled. */}
                     <span className="shrink-0 text-right">
-                      <Money amount={b.amount} currency={b.bill.currency} className={`font-semibold ${b.lent ? "text-income" : "text-credit"}`} />
-                      <span className="block text-xs text-muted">{b.lent ? "Others owe you" : "You owe"}</span>
+                      {b.left.isZero() ? (
+                        <>
+                          <span className="block text-sm font-semibold text-muted">Settled</span>
+                          <span className="block text-xs text-muted"><Money amount={b.amount} currency={b.bill.currency} /> {b.lent ? "shared" : "your part"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Money amount={b.left} currency={b.bill.currency} className={`font-semibold ${b.lent ? "text-income" : "text-credit"}`} />
+                          <span className="block text-xs text-muted">
+                            {b.lent ? "Others owe you" : "You owe"}{!b.left.equals(b.amount) && <> · of <Money amount={b.amount} currency={b.bill.currency} /></>}
+                          </span>
+                        </>
+                      )}
                     </span>
                   </Link>
                 </li>

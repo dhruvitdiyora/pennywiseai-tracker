@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Dec } from "./decimal";
-import { type LoanData, type PeopleData, groupDetail, groupNet, groupsList, peopleList, personDetail, personKey, sides, splitOf, summarize } from "./people";
+import { type LoanData, type PeopleData, groupDetail, groupNet, groupsList, openOfShare, peopleList, personDetail, personKey, sides, splitOf, summarize } from "./people";
 
 // Made-up people and amounts only.
 const loan = (over: Partial<LoanData> & { id: number }): LoanData => ({
@@ -71,6 +71,20 @@ describe("people", () => {
     expect(detail.bills.map((b) => [b.bill.sourceId, b.amount.toFixed(), b.lent])).toEqual([[11, "20", false], [10, "60", true]]);
     expect(groupDetail(data, 7)).toBeNull();
     expect(plain(groupNet([]))).toEqual({});
+  });
+
+  it("a group's bill: what is left of it from its open loans, then nothing once they are settled", () => {
+    // Bill 10: Alex's 30 on open loan 1 (30 left) and a share whose loan is gone (counts as nothing open).
+    // Bill 11: Alex paid it, you owe 20 on open loan 2.
+    expect(groupDetail(data, 1)!.bills.map((b) => [b.bill.sourceId, b.amount.toFixed(), b.left.toFixed()])).toEqual([[11, "20", "20"], [10, "60", "30"]]);
+    const settled = { ...data, loans: data.loans.map((l) => (l.id === 1 || l.id === 2 ? { ...l, status: "SETTLED" as const, remainingAmount: "0" } : l)) };
+    expect(groupDetail(settled, 1)!.bills.map((b) => b.left.toFixed())).toEqual(["0", "0"]);
+    // A loan holding only this share: exactly what is left of it after a repayment.
+    expect(openOfShare("30", loan({ id: 9, remainingAmount: "12.50" })).toFixed()).toBe("12.5");
+    // A loan holding more than this bill: the share in full, but never more than the loan has left.
+    expect(openOfShare("30", loan({ id: 9, originalAmount: "80", remainingAmount: "60" })).toFixed()).toBe("30");
+    expect(openOfShare("30", loan({ id: 9, status: "SETTLED", remainingAmount: "0" })).toFixed()).toBe("0");
+    expect(openOfShare("30", undefined).toFixed()).toBe("0");
   });
 
   it("a transaction's split: who shares it, who paid it, and its group", () => {

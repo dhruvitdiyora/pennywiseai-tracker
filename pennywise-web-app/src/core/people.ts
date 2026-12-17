@@ -12,7 +12,7 @@
  *
  * Every figure is per currency: amounts in different currencies are never added.
  */
-import { type Dec, ZERO, dec } from "./decimal";
+import { type Dec, ZERO, atLeastZero, dec } from "./decimal";
 import { addTo } from "./money";
 
 /** A `loans` row as the phone's backup writes it (only what these pages read). */
@@ -179,7 +179,11 @@ export function personDetail(d: PeopleData, key: string): PersonDetail | null {
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
 export interface MemberBalance { personId: number; key: string; name: string; owesYou: ByCurrency; youOwe: ByCurrency }
-export interface GroupBill { bill: BillTx; amount: Dec; lent: boolean }
+/**
+ * A group's bill: what was shared ([amount]: others' shares you lent, or your part someone else
+ * paid), and what of it is still open ([left]; zero once every loan on it is settled).
+ */
+export interface GroupBill { bill: BillTx; amount: Dec; left: Dec; lent: boolean }
 export interface GroupSummary { id: number; name: string; members: MemberBalance[]; net: ByCurrency }
 export interface GroupDetail extends GroupSummary { bills: GroupBill[] }
 
@@ -199,18 +203,41 @@ export function groupsList(d: Pick<PeopleData, "people" | "loans" | "groups" | "
   });
 }
 
-/** One group's page: its members' balances and its bills (shares lent, summed per bill; bills others paid). */
+/**
+ * What is still open of one share or borrowed bill: nothing once its loan is settled (or gone);
+ * otherwise the share, but never more than is left on its loan. Repayments are kept per loan, not
+ * per bill, and one loan holds every share with that person in that currency, so a part repaid on
+ * a loan that holds several bills can't be told per bill: each of them then counts in full, up to
+ * the loan's remaining amount. A loan holding only this bill gives exactly what is left.
+ */
+export function openOfShare(amount: string, loan: LoanData | undefined): Dec {
+  if (!loan || loan.status === "SETTLED") return ZERO;
+  const share = dec(amount);
+  const remaining = atLeastZero(dec(loan.remainingAmount));
+  return share.comparedTo(remaining) > 0 ? remaining : share;
+}
+
+/**
+ * One group's page: its members' balances and its bills (shares lent, summed per bill, as the
+ * phone's group page sums them; bills others paid), each with what is still open of it.
+ */
 export function groupDetail(d: PeopleData, id: number): GroupDetail | null {
   const group = groupsList(d).find((g) => g.id === id);
   if (!group) return null;
+  const loans = new Map(d.loans.map((l) => [l.id, l]));
   const billIds = new Set(d.groupBills.filter((b) => b.groupId === id).map((b) => b.transactionId));
   const lent = new Map<number, Dec>();
-  for (const s of d.shares) if (billIds.has(s.transactionId) && d.transactions.has(s.transactionId)) addTo(lent, s.transactionId, dec(s.amount));
+  const lentLeft = new Map<number, Dec>();
+  for (const s of d.shares) {
+    if (!billIds.has(s.transactionId) || !d.transactions.has(s.transactionId)) continue;
+    addTo(lent, s.transactionId, dec(s.amount));
+    addTo(lentLeft, s.transactionId, openOfShare(s.amount, loans.get(s.loanId)));
+  }
   const bills: GroupBill[] = [
     // One bill has one currency, so its shares can be added.
-    ...[...lent].map(([t, amount]) => ({ bill: d.transactions.get(t)!, amount, lent: true })),
+    ...[...lent].map(([t, amount]) => ({ bill: d.transactions.get(t)!, amount, left: lentLeft.get(t) ?? ZERO, lent: true })),
     ...d.borrowed.filter((b) => billIds.has(b.transactionId) && d.transactions.has(b.transactionId))
-      .map((b) => ({ bill: d.transactions.get(b.transactionId)!, amount: dec(b.amount), lent: false })),
+      .map((b) => ({ bill: d.transactions.get(b.transactionId)!, amount: dec(b.amount), left: openOfShare(b.amount, loans.get(b.loanId)), lent: false })),
   ];
   return { ...group, bills: bills.sort(newestBill) };
 }
