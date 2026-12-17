@@ -69,6 +69,38 @@ internal data class PhoneData(val transactions: Int, val kinds: Set<PhoneDataKin
     }
 }
 
+/** How many of the oldest transactions go in the sign-in's sample (the site reads at most 50). */
+internal const val SAMPLE_SIZE = 50
+
+/** A transaction hash without the prefixes a delete (DELETED_<id>_) or a merged restore (MERGED_) puts on it. */
+internal fun plainHash(hash: String): String {
+    var h = hash
+    while (true) {
+        val next = h.replaceFirst(DELETED_PREFIX, "").removePrefix("MERGED_")
+        if (next == h) return h
+        h = next
+    }
+}
+
+private val DELETED_PREFIX = Regex("^DELETED_\\d+_")
+
+/**
+ * This phone's oldest transactions, live or in the trash, as the sign-in sends them: each id with
+ * the sha256 of its [plainHash], never the hash, an amount or SMS text. The site compares them with
+ * an import's rows to tell whether that import is this phone's own backup (protocol, One phone).
+ * Oldest first, because those were there when any earlier backup was made: ids are never reused.
+ */
+internal suspend fun phoneSample(database: PennyWiseDatabase): List<SampleItem> = database.useWriterConnection { c ->
+    c.usePrepared("SELECT id, transaction_hash FROM transactions ORDER BY id LIMIT $SAMPLE_SIZE") { st ->
+        buildList {
+            while (st.step()) add(SampleItem(st.getLong(0), sha256Hex(plainHash(st.getText(1)))))
+        }
+    }
+}
+
+private fun sha256Hex(text: String): String =
+    MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
 /**
  * A digest of every synced row this phone holds (exchange rates aside, which the app refreshes by
  * itself): equal digests mean nothing was added, changed or removed in between. A replace compares

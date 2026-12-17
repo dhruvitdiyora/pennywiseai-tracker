@@ -573,19 +573,57 @@ class OnePhoneSyncTest {
     }
 
     @Test
-    fun `the first phone of an account filled on the website merges, as before`() = runBlocking {
+    fun `the first phone merges with an import of its own backup, as before`() = runBlocking {
         val type = SyncRowTypes.of("transactions")!!
-        server.seedImport("transactions", "aaaaaaaa-1111-4000-8000-000000000001", type.encodeAny(tx(1, "Imported Shop")))
-        b.add(2, "Own Cafe")
+        // The import: this phone's rows 1-4 as its backup held them.
+        for (id in 1L..4L) server.seedImport("transactions", "aaaaaaaa-1111-4000-8000-00000000000$id", type.encodeAny(tx(id, "Shop $id")))
+        for (id in 1L..3L) b.add(id, "Shop $id")
+        b.db.transactionDao().softDeleteTransaction(3) // deleted since: its hash now has a DELETED_ prefix
+        b.add(5, "Own Cafe") // added since
         assertEquals(PairResult.Paired, b.signIn())
-        assertTrue(b.status().firstSyncPending)
         assertFalse(b.status().replacing)
         assertEquals(0, b.backups)
+        // The sample: ids with a digest of each hash, never the hash itself.
+        val sent = server.lastClaim!!["phoneSample"].toString()
+        assertTrue(sent, sent.contains("\"id\":1") && sent.contains("\"id\":5"))
+        assertFalse(sent, sent.contains("Shop") || sent.contains("h-"))
         assertTrue(b.run() is SyncEngine.Outcome.Synced)
-        // A merge as before one phone per account, with its seed rule (protocol, Pairing): an imported
-        // row the phone doesn't hold counts as one it deleted since that backup, and goes to the trash.
-        assertEquals(listOf("Own Cafe"), b.merchants())
-        assertEquals(listOf("Own Cafe"), server.live("transactions").map { it.data!!["merchantName"]!!.jsonPrimitive.content })
+        // A merge, with its seed rule (protocol, Pairing): row 4, imported but not on this phone, counts as deleted since.
+        assertEquals(listOf("Own Cafe", "Shop 1", "Shop 2"), b.merchants())
+    }
+
+    @Test
+    fun `another phone's import with the same ids is not merged - the sheet says why, and the phone replaces`() = runBlocking {
+        val type = SyncRowTypes.of("transactions")!!
+        for (id in 1L..3L) server.seedImport("transactions", "aaaaaaaa-1111-4000-8000-00000000000$id", type.encodeAny(tx(id, "Imported Shop $id")))
+        for (id in 1L..3L) b.add(id, "Own Cafe $id")
+        val asked = b.signIn()
+        assertTrue(asked.toString(), asked is PairResult.Confirm)
+        val info = (asked as PairResult.Confirm).info
+        assertEquals(null, info.otherPhone)
+        assertTrue(info.foreignImport && info.takesAccountData && info.replacesPhoneData)
+        // Nothing changed yet, here or there.
+        assertEquals(listOf("Own Cafe 1", "Own Cafe 2", "Own Cafe 3"), b.merchants())
+        assertEquals(PairResult.Paired, b.repository.confirmTakeover())
+        assertEquals(1, b.backups)
+        assertTrue(b.status().replacing)
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(listOf("Imported Shop 1", "Imported Shop 2", "Imported Shop 3"), b.merchants())
+        assertEquals(3, server.live("transactions").size)
+    }
+
+    @Test
+    fun `a phone with only loans or accounts is asked before meeting another phone's import`() = runBlocking {
+        val type = SyncRowTypes.of("transactions")!!
+        server.seedImport("transactions", "aaaaaaaa-1111-4000-8000-000000000001", type.encodeAny(tx(1, "Imported Shop")))
+        b.db.accountBalanceDao().insertBalance(
+            com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity(
+                bankName = "Example Bank", accountLast4 = "0001", balance = BigDecimal("10.00"), timestamp = LocalDateTime.of(2026, 12, 8, 9, 0),
+            ),
+        )
+        val asked = b.signIn()
+        assertTrue(asked.toString(), asked is PairResult.Confirm)
+        assertTrue((asked as PairResult.Confirm).info.foreignImport)
     }
 
     @Test

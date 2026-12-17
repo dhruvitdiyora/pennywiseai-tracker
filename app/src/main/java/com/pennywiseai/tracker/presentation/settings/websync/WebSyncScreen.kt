@@ -388,6 +388,10 @@ fun TakeoverSheetContent(info: TakeoverInfo, busy: Boolean, onContinue: () -> Un
             if (info.morePhones > 0) para(pluralStringResource(R.plurals.web_sync_takeover_more, info.morePhones, info.morePhones))
             para(stringResource(R.string.web_sync_takeover_sign_out))
         }
+        // No other phone named: say why this phone takes the account's data rather than matching with it.
+        if (info.otherPhone == null && info.takesAccountData) {
+            para(stringResource(if (info.foreignImport) R.string.web_sync_takeover_no_phone_import else R.string.web_sync_takeover_no_phone))
+        }
         if (info.takesAccountData) {
             para(pluralStringResource(R.plurals.web_sync_takeover_account, info.accountTransactions, count(info.accountTransactions)))
         } else {

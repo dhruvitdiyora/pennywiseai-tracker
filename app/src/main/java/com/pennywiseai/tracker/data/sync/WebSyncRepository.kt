@@ -79,6 +79,8 @@ data class TakeoverInfo(
     val takesAccountData: Boolean = true,
     /** This phone's data is replaced by the account's (after a backup). */
     val replacesPhoneData: Boolean = false,
+    /** No phone has synced yet, and the account's data is an import of another phone's backup. */
+    val foreignImport: Boolean = false,
 )
 
 /** How a phone got its device token (the server's `signInMethod`). */
@@ -310,7 +312,10 @@ class WebSyncRepository @Inject internal constructor(
         val phoneTransactions = phoneData.transactions
         // What a replace must find unchanged, or it saves a backup again first: the backup's rows, or these.
         val fingerprint = backup?.fingerprint ?: syncFingerprint(database)
-        val claim = PhoneClaim(phoneKeys.get().takeIf { it.isNotEmpty() }, takeOver, phoneTransactions, phoneHasData = phoneData.kinds.isNotEmpty())
+        val claim = PhoneClaim(
+            phoneKeys.get().takeIf { it.isNotEmpty() }, takeOver, phoneTransactions,
+            phoneHasData = phoneData.kinds.isNotEmpty(), phoneSample = phoneSample(database),
+        )
         val answer = try {
             when (credential) {
                 is Credential.Code -> api.pair(credential.url, credential.code, name, claim)
@@ -365,6 +370,7 @@ class WebSyncRepository @Inject internal constructor(
             phoneOther = phoneData.kinds,
             takesAccountData = d.text("mode") != MODE_MERGE,
             replacesPhoneData = d.text("mode") != MODE_MERGE && phoneData.any,
+            foreignImport = (d["foreignImport"] as? JsonPrimitive)?.content == "true",
         )
     }
 

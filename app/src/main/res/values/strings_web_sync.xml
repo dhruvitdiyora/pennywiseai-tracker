@@ -77,6 +77,8 @@
         <item quantity="one">%1$d more phone from before is signed out too.</item>
         <item quantity="other">%1$d more phones from before are signed out too.</item>
     </plurals>
+    <string name="web_sync_takeover_no_phone_import">No phone has synced with this account yet, and its data was imported from a backup that isn\'t this phone\'s. Matching the two would mix up unrelated transactions, so this phone takes the account\'s data instead.</string>
+    <string name="web_sync_takeover_no_phone">No phone is signed in to this account now, but another phone synced with it last, so this phone takes the account\'s data.</string>
     <string name="web_sync_takeover_sign_out">Continuing signs it out of sync. It keeps its copy of the data, but changes made there since its last sync won\'t come over.</string>
     <plurals name="web_sync_takeover_account">
         <item quantity="one">This phone then gets the account\'s data: %1$s transaction.</item>

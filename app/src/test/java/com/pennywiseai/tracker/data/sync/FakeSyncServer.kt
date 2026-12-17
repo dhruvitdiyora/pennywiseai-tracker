@@ -72,6 +72,10 @@ internal class FakeSyncServer {
 
     val engine = MockEngine { request -> handle(request) }
 
+    /** The last sign-in's body, as the phone sent it. */
+    var lastClaim: JsonObject? = null
+        private set
+
     /** A row as an import on the website seeds it: no device, `changedAt` 0. */
     fun seedImport(tbl: String, syncId: String, data: JsonObject) {
         rows[syncId] = Row(tbl, syncId, data, 0, null, ++rev)
@@ -255,6 +259,7 @@ internal class FakeSyncServer {
 
     /** The site's rule (protocol, One phone), on this server's rows and devices. */
     private fun MockRequestHandleScope.onePhoneDevice(method: String, claim: JsonObject): HttpResponseData {
+        lastClaim = claim
         val key = (claim["phoneKey"] as? JsonPrimitive)?.contentOrNull
         val takeOver = key != null && (claim["takeOver"] as? JsonPrimitive)?.booleanOrNull == true
         val phoneTx = (claim["phoneTransactions"] as? JsonPrimitive)?.intOrNull ?: 0
@@ -266,10 +271,15 @@ internal class FakeSyncServer {
         val lastPhone = key != null && devices.lastOrNull { it.pushed }?.key == key
         val firstPhone = devices.none { it.pushed }
         val accountEmpty = rows.values.none { it.tbl !in setOf("categories", "profiles", SyncTables.PREFERENCES) }
-        val mode = if (lastPhone || firstPhone || accountEmpty) "merge" else "replace"
+        // As the site's accountFacts: a first phone merges with an import only when it holds nothing or the import is its own.
+        val imported = rows.values.any { it.deviceId == null && it.changedAt == 0L && it.tbl !in setOf("categories", "profiles", SyncTables.PREFERENCES) }
+        val holdsNothing = key != null && phoneTx == 0 && !phoneHasData
+        val foreignImport = firstPhone && !lastPhone && !accountEmpty && imported && !holdsNothing && !sameAsImport(claim["phoneSample"])
+        val mode = if (lastPhone || accountEmpty || (firstPhone && !foreignImport)) "merge" else "replace"
         val facts: JsonObjectBuilder.() -> Unit = {
             put("lastPhone", lastPhone)
             put("firstPhone", firstPhone)
+            put("foreignImport", foreignImport)
             put("accountEmpty", accountEmpty)
             put("accountTransactions", live("transactions").size)
             put("mode", mode)
@@ -283,7 +293,7 @@ internal class FakeSyncServer {
                 facts()
             }.toString())
         }
-        if (others.isEmpty() && !takeOver && mode == "replace" && (phoneTx > 0 || phoneHasData)) {
+        if (others.isEmpty() && !takeOver && mode == "replace" && (phoneTx > 0 || phoneHasData || (key == null && foreignImport))) {
             return json(HttpStatusCode.Conflict, buildJsonObject { put("error", "replaces_phone_data"); put("message", "x"); facts() }.toString())
         }
         val id = "aaaaaaaa-0000-4000-8000-%012d".format(devices.size + 1)
@@ -300,6 +310,23 @@ internal class FakeSyncServer {
             put("replaced", buildJsonArray { if (takeOver) others.forEach { add(JsonPrimitive(it.name)) } })
         }.toString())
     }
+
+    /** The site's sameAsImport: of the sampled ids the import holds, at least 80% and min(3, sample) carry the same hash. */
+    private fun sameAsImport(sample: kotlinx.serialization.json.JsonElement?): Boolean {
+        val items = (sample as? kotlinx.serialization.json.JsonArray)?.map {
+            val o = it as JsonObject
+            o["id"]!!.jsonPrimitive.content.toLong() to o["h"]!!.jsonPrimitive.content
+        } ?: return false
+        if (items.isEmpty()) return false
+        val imported = rows.values.filter { it.tbl == "transactions" && it.deviceId == null && it.data != null }
+            .associate { it.data!!["id"]!!.jsonPrimitive.content.toLong() to it.data!!["transactionHash"]!!.jsonPrimitive.content }
+        val overlap = items.filter { it.first in imported }
+        val matches = overlap.count { (id, h) -> sha256Hex(plainHash(imported.getValue(id))) == h }
+        return overlap.isNotEmpty() && matches >= minOf(3, items.size) && matches * 5 >= overlap.size * 4
+    }
+
+    private fun sha256Hex(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     private fun MockRequestHandleScope.push(device: String, body: JsonObject): HttpResponseData {
         if (failNextPush) {

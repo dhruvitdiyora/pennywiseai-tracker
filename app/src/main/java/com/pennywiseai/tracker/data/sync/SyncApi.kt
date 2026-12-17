@@ -68,6 +68,8 @@ internal data class PairResponse(
     val account: SyncAccount? = null,
     val lastPhone: Boolean? = null,
     val firstPhone: Boolean? = null,
+    /** First phone, but the account holds an import of another phone's data: this phone takes the account's. */
+    val foreignImport: Boolean? = null,
     val accountEmpty: Boolean? = null,
     val accountTransactions: Int? = null,
     val mode: String? = null,
@@ -81,6 +83,8 @@ internal data class PhoneClaim(
     val phoneTransactions: Int = 0,
     /** It holds things of its own besides transactions (accounts, loans, people, its trash…). */
     val phoneHasData: Boolean = false,
+    /** Its oldest transactions, so the site can tell an import of its own backup ([phoneSample]). */
+    val phoneSample: List<SampleItem>? = null,
 ) {
     companion object {
         val NONE = PhoneClaim()
@@ -126,6 +130,10 @@ internal data class PulledChange(
 @Serializable
 internal data class PullResponse(val changes: List<PulledChange> = emptyList(), val nextSince: Long = 0, val hasMore: Boolean = false)
 
+/** One sampled transaction: its id and the sha256 (hex) of its hash without delete/merge prefixes. Never the hash itself. */
+@Serializable
+internal data class SampleItem(val id: Long, val h: String)
+
 @Serializable
 private data class PairRequest(
     val code: String,
@@ -134,6 +142,7 @@ private data class PairRequest(
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
     val phoneHasData: Boolean = false,
+    val phoneSample: List<SampleItem>? = null,
 )
 
 @Serializable
@@ -145,6 +154,7 @@ private data class PasswordSignInRequest(
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
     val phoneHasData: Boolean = false,
+    val phoneSample: List<SampleItem>? = null,
 )
 
 @Serializable
@@ -155,6 +165,7 @@ private data class GoogleSignInRequest(
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
     val phoneHasData: Boolean = false,
+    val phoneSample: List<SampleItem>? = null,
 )
 
 /**
@@ -239,7 +250,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     PairRequest.serializer(),
-                    PairRequest(code, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
+                    PairRequest(code, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData, claim.phoneSample),
                 ),
             )
         }
@@ -258,7 +269,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     PasswordSignInRequest.serializer(),
-                    PasswordSignInRequest(email, password, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
+                    PasswordSignInRequest(email, password, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData, claim.phoneSample),
                 ),
             )
         }
@@ -272,7 +283,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     GoogleSignInRequest.serializer(),
-                    GoogleSignInRequest(idToken, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
+                    GoogleSignInRequest(idToken, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData, claim.phoneSample),
                 ),
             )
         }

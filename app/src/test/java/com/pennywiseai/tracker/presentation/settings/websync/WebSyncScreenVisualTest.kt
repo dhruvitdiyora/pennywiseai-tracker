@@ -287,6 +287,25 @@ class WebSyncScreenVisualTest {
     @Config(qualifiers = "+night")
     fun takeoverSheet_otherData_dark() = sheet(withOtherData, darkTheme = true)
 
+    /** No other phone named: the first phone of an account imported from another phone's backup. */
+    private val foreignImport = withOwnData.copy(otherPhone = null, otherLastSyncedAt = null, foreignImport = true)
+
+    @Test
+    fun takeoverSheet_foreignImport_light() {
+        sheet(foreignImport, darkTheme = false)
+        composeTestRule.onNodeWithText("isn't this phone's", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun takeoverSheet_foreignImport_dark() = sheet(foreignImport, darkTheme = true)
+
+    @Test
+    fun takeoverSheet_noPhoneSignedIn_light() {
+        sheet(withOwnData.copy(otherPhone = null, otherLastSyncedAt = null), darkTheme = false)
+        composeTestRule.onNodeWithText("No phone is signed in", substring = true).assertIsDisplayed()
+    }
+
     @Test
     fun takeoverSheetContinueAndCancel() {
         var continued = 0
