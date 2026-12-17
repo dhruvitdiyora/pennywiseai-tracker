@@ -17,6 +17,7 @@ import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -61,6 +62,18 @@ internal object SyncState {
     /** The phone that took over from this one (a `replaced` 401). */
     const val REPLACED_BY = "replaced_by"
 
+    /** [syncFingerprint] of this phone's rows when the backup before the replace was saved (or, with nothing to save, at sign-in). */
+    const val BACKUP_FINGERPRINT = "backup_fingerprint"
+
+    /** "1" from the replace's commit until the step after it (widgets, SMS rescan) has been started. */
+    const val AFTER_REPLACE = "after_replace"
+
+    /** The account's settings, kept with the replace's commit until they are applied here. */
+    const val REPLACE_PREFS = "replace_prefs"
+
+    /** The account's rows a replace couldn't write here (left on the website), until the person closes the note. */
+    const val REPLACE_SKIPPED = "replace_skipped"
+
     const val PAIRED = "paired"
     const val REVOKED = "revoked"
 }
@@ -84,6 +97,8 @@ internal class SyncEngine(
     private val clock: SyncClock,
     private val appVersion: String,
     private val balances: AccountBalanceRepository,
+    /** Saves this phone's data again when it changed after the backup a replace was signed in with. */
+    private val backups: TakeoverBackup = TakeoverBackup { null },
 ) {
     @Inject constructor(
         database: PennyWiseDatabase,
@@ -91,7 +106,8 @@ internal class SyncEngine(
         tokens: SyncTokenStore,
         preferences: SyncPreferences,
         balances: AccountBalanceRepository,
-    ) : this(database, api, tokens, preferences, SyncClock.System, BuildConfig.VERSION_NAME, balances)
+        backups: TakeoverBackup,
+    ) : this(database, api, tokens, preferences, SyncClock.System, BuildConfig.VERSION_NAME, balances, backups)
 
     enum class Reason { CHANGES, APP_OPEN, PERIODIC, MANUAL }
 
@@ -110,6 +126,9 @@ internal class SyncEngine(
 
     private val dao: SyncDao get() = database.syncDao()
     private val mutex = Mutex()
+
+    /** Tests only: runs between the replace's backup check and its transaction, where the person may still type. */
+    internal var beforeReplaceTransaction: (suspend () -> Unit)? = null
 
     // Per run.
     private var pushed = 0
@@ -149,6 +168,8 @@ internal class SyncEngine(
         kept.clear()
         dao.state(SyncState.KEPT)?.split(",")?.let { kept += it }
         try {
+            // A replace that committed before the app stopped: its settings first, before anything of this phone's goes up.
+            if (dao.state(SyncState.REPLACE) != "1") applyReplacePrefs()
             if (dao.state(SyncState.REPLACE) == "1") {
                 // Nothing goes up before the replace is done: it runs first, then a usual run.
                 val transactions = replaceSync(url, token)
@@ -183,6 +204,18 @@ internal class SyncEngine(
                 }
             }
         }
+    }
+
+    /**
+     * The step after a replace (widgets, the SMS rescan) is still to do: [start] it, and only then
+     * does the stored mark go. So a run that fails after the replace's commit (no connection), or
+     * an app killed there, leaves it for the next run, whatever that run's outcome. True when it ran.
+     */
+    suspend fun followUpReplace(start: suspend () -> Unit): Boolean {
+        if (dao.state(SyncState.AFTER_REPLACE) != "1") return false
+        start()
+        dao.clearState(SyncState.AFTER_REPLACE)
+        return true
     }
 
     /**
@@ -624,6 +657,12 @@ internal class SyncEngine(
      * starts over. A deleted transaction's tombstone is written as the row in the trash it keeps,
      * so an SMS rescan doesn't add it again. What doesn't sync (AI chat, receipt photos, the app's
      * own settings) isn't touched. Returns the live transactions this phone then holds.
+     *
+     * Nothing typed here since the backup is lost: right before the transaction, and again inside
+     * it, this phone's rows are checked against the backup's [SyncState.BACKUP_FINGERPRINT]; when
+     * they changed, a new backup is saved and checked first (or, failing that, nothing is replaced
+     * and the next run tries again). The account's settings are applied only after the commit, and
+     * the step after it is marked to do ([followUpReplace]), both kept in the transaction.
      */
     private suspend fun replaceSync(url: String, token: String): Int {
         dao.setState(SyncSchema.CAPTURE, "0")
@@ -642,46 +681,70 @@ internal class SyncEngine(
                 c
             }
         }
-        // The account's settings first: should the app stop before the rows are in, the next try takes them again.
-        changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data?.let { preferences.apply(it) }
-        val prefsHash = hash(preferences.current().toString())
+        val accountPrefs = changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data
+        val rows = ordered(changes)
         full = true
         kept.clear()
         // A row this app can't hold rolls the whole transaction back (Room ends it so), so it is
         // noted and the transaction runs again without it: one bad row doesn't keep the rest out.
         val skip = mutableSetOf<String>()
-        for (attempt in 1..REPLACE_ATTEMPTS) {
+        var tries = 0
+        var changedAgain = 0
+        while (true) {
+            val expected = backupUpToDate()
             val failed = mutableSetOf<String>()
-            database.withWriteTransaction {
-                dao.setState(SyncSchema.CAPTURE, "0")
-                // Children first: the list is parents first.
-                for (spec in SyncTables.ALL.reversed()) usePrepared("DELETE FROM `${spec.sqlTable}`") { it.step() }
-                dao.clearIds()
-                dao.clearOutbox()
-                for (change in ordered(changes)) {
-                    if (change.syncId.lowercase() in skip) continue
-                    try {
-                        applyOne(this, change)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        failed += change.syncId.lowercase()
+            beforeReplaceTransaction?.invoke()
+            try {
+                database.withWriteTransaction {
+                    if (syncFingerprint() != expected) throw ChangedAfterBackup()
+                    dao.setState(SyncSchema.CAPTURE, "0")
+                    // Children first: the list is parents first.
+                    for (spec in SyncTables.ALL.reversed()) usePrepared("DELETE FROM `${spec.sqlTable}`") { it.step() }
+                    dao.clearIds()
+                    dao.clearOutbox()
+                    for (change in rows) {
+                        if (change.syncId.lowercase() in skip) continue
+                        try {
+                            applyOne(this, change)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            failed += change.syncId.lowercase()
+                        }
                     }
+                    // Much of the account doesn't fit this app: keep this phone's data rather than a part of the account's.
+                    if ((skip.size + failed.size) * 100 > rows.size * MAX_UNWRITABLE_PERCENT) throw TooMuchUnwritable()
+                    listOf(
+                        SyncState.REPLACE, SyncState.REPLACE_PROGRESS, SyncState.FULL_RESYNC, SyncState.KEPT, SyncState.ORPHANS,
+                        SyncState.BACKUP_FINGERPRINT, SyncState.PREFS_HASH, SyncState.LAST_ERROR,
+                    ).forEach { dao.clearState(it) }
+                    dao.setState(SyncState.CURSOR, since.toString())
+                    if (accountPrefs != null) {
+                        dao.setState(SyncState.REPLACE_PREFS, accountPrefs.toString())
+                    } else {
+                        dao.setState(SyncState.PREFS_HASH, hash(preferences.current().toString()))
+                    }
+                    if (skip.isEmpty()) dao.clearState(SyncState.REPLACE_SKIPPED) else dao.setState(SyncState.REPLACE_SKIPPED, skip.size.toString())
+                    dao.setState(SyncState.AFTER_REPLACE, "1")
+                    dao.setState(SyncState.REPLACE_DONE, "1")
+                    dao.setState(SyncSchema.CAPTURE, "1")
                 }
-                listOf(SyncState.REPLACE, SyncState.REPLACE_PROGRESS, SyncState.FULL_RESYNC, SyncState.KEPT, SyncState.ORPHANS)
-                    .forEach { dao.clearState(it) }
-                dao.setState(SyncState.CURSOR, since.toString())
-                dao.setState(SyncState.PREFS_HASH, prefsHash)
-                dao.setState(SyncState.REPLACE_DONE, "1")
-                dao.setState(SyncSchema.CAPTURE, "1")
+                Unit
+            } catch (e: ChangedAfterBackup) {
+                // Something was typed or came in between the check and the transaction: save it too.
+                if (++changedAgain >= REPLACE_ATTEMPTS) throw SyncException(SyncException.Kind.RETRY, PHONE_BUSY)
+                continue
+            } catch (e: TooMuchUnwritable) {
+                Log.w(TAG, "${skip.size + failed.size} of ${rows.size} of the account's rows don't fit this app; nothing replaced")
+                throw SyncException(SyncException.Kind.FATAL, NEEDS_UPDATE)
             }
             if (dao.state(SyncState.REPLACE) != "1") break
-            if (failed.isEmpty()) break // rolled back for another reason: the next run starts over
+            if (failed.isEmpty() || ++tries >= REPLACE_ATTEMPTS) break // rolled back for another reason: the next run starts over
             skip += failed
             pulled = 0
         }
-        val skipped = skip.size
-        if (skipped > 0) Log.w(TAG, "$skipped of the account's rows couldn't be written here and were skipped")
+        if (dao.state(SyncState.REPLACE) != "1") applyReplacePrefs()
+        if (skip.isNotEmpty()) Log.w(TAG, "${skip.size} of the account's rows couldn't be written here and were skipped")
         full = false
         seenRev = since
         // The rows came with their totals and balances as the account holds them: nothing to work out again.
@@ -690,6 +753,37 @@ internal class SyncEngine(
         pulledMoney = false
         return database.useWriterConnection { it.texts("SELECT COUNT(*) FROM transactions WHERE is_deleted = 0").single().toInt() }
     }
+
+    /**
+     * The fingerprint the replace must find: the one taken with the backup when nothing changed
+     * since. When rows changed (and this phone holds anything to lose), a new backup is saved and
+     * read back first, and the Sync page's note names that one. One that can't be saved stops the
+     * replace: nothing is wiped, and the next run tries again.
+     */
+    private suspend fun backupUpToDate(): String {
+        val now = syncFingerprint(database)
+        if (now == dao.state(SyncState.BACKUP_FINGERPRINT)) return now
+        if (!PhoneData.of(database).any) {
+            dao.setState(SyncState.BACKUP_FINGERPRINT, now)
+            return now
+        }
+        val backup = saveCheckedBackup(database, backups) ?: throw SyncException(SyncException.Kind.RETRY, BACKUP_FAILED)
+        dao.setState(SyncState.BACKUP_LOCATION, backup.saved.location)
+        dao.setState(SyncState.BACKUP_FINGERPRINT, backup.fingerprint)
+        return backup.fingerprint
+    }
+
+    /** The account's settings a committed replace kept: applied here once, then this phone's settings sync as usual. */
+    private suspend fun applyReplacePrefs() {
+        val text = dao.state(SyncState.REPLACE_PREFS) ?: return
+        runCatching { Json.parseToJsonElement(text) as JsonObject }.getOrNull()?.let { preferences.apply(it) }
+        dao.setState(SyncState.PREFS_HASH, hash(preferences.current().toString()))
+        dao.clearState(SyncState.REPLACE_PREFS)
+    }
+
+    private class ChangedAfterBackup : Exception()
+
+    private class TooMuchUnwritable : Exception()
 
     // ── full sync ──
 
@@ -898,6 +992,18 @@ internal class SyncEngine(
         private const val TAG = "WebSync"
         /** Tries at the replace transaction, each without the rows the one before couldn't write. */
         const val REPLACE_ATTEMPTS = 3
+
+        /** More of the account's rows than this that can't be written here, and nothing is replaced. */
+        const val MAX_UNWRITABLE_PERCENT = 5
+
+        /** The backup of what changed after the first one couldn't be saved: nothing was replaced. */
+        const val BACKUP_FAILED = "backup_failed"
+
+        /** Rows kept changing during the replace: it tries again at the next run. */
+        const val PHONE_BUSY = "phone_busy"
+
+        /** Too much of the account doesn't fit this app's version: nothing was replaced. */
+        const val NEEDS_UPDATE = "replace_needs_update"
         const val PULL_PAGE = 500
         const val BATCH_CHANGES = 500
         const val BATCH_BYTES = 4 * 1024 * 1024

@@ -126,12 +126,11 @@ class WebSyncWorker @AssistedInject internal constructor(
     override suspend fun doWork(): Result {
         val reason = runCatching { SyncEngine.Reason.valueOf(inputData.getString(KEY_REASON) ?: "") }
             .getOrDefault(SyncEngine.Reason.PERIODIC)
-        return when (engine.run(reason)) {
+        val outcome = engine.run(reason)
+        // Whatever this run's outcome: a replace that committed in this run or an earlier one.
+        engine.followUpReplace { afterReplace() }
+        return when (outcome) {
             is SyncEngine.Outcome.Retry -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
-            is SyncEngine.Outcome.Replaced -> {
-                afterReplace()
-                Result.success()
-            }
             else -> Result.success()
         }
     }
@@ -139,7 +138,8 @@ class WebSyncWorker @AssistedInject internal constructor(
     /**
      * The account's data is here now (docs/sync-protocol.md, "One phone"): widgets redraw from it, and
      * the bank SMS are read again, adding only messages that no row has yet (one in the trash
-     * counts), so an SMS that came in during the replace isn't lost. Not without SMS access.
+     * counts), so an SMS that came in during the replace isn't lost. Not without SMS access. Run
+     * through [SyncEngine.followUpReplace], so its stored mark stays until this has started.
      */
     private fun afterReplace() {
         runCatching { widgets.refresh() }

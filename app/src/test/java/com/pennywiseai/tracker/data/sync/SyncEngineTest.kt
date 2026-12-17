@@ -596,6 +596,9 @@ internal class FakeTokens : SyncTokenStore {
 internal class FakePreferences : SyncPreferences {
     var baseCurrency = "EUR"
     var applied = 0
+
+    /** The next apply fails, as if the app stopped there. */
+    var failNextApply = false
     override suspend fun current() = JsonObject(
         mapOf(
             "settings" to JsonObject(mapOf("strings" to JsonObject(mapOf("base_currency" to JsonPrimitive(baseCurrency))))),
@@ -603,6 +606,10 @@ internal class FakePreferences : SyncPreferences {
         ),
     )
     override suspend fun apply(data: JsonObject) {
+        if (failNextApply) {
+            failNextApply = false
+            error("stopped while applying settings")
+        }
         applied++
         data["settings"]?.jsonObject?.get("strings")?.jsonObject?.get("base_currency")?.let { baseCurrency = it.jsonPrimitive.content }
     }

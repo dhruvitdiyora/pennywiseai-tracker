@@ -7,7 +7,6 @@ import com.pennywiseai.tracker.data.backup.BackupRestoreListener
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.dao.SyncDao
 import com.pennywiseai.tracker.data.database.withTransaction
-import androidx.room3.useWriterConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -55,6 +54,8 @@ data class WebSyncStatus(
     val replaceDone: Boolean = false,
     /** Where the backup of this phone's own data went before the replace. */
     val backupLocation: String? = null,
+    /** The account's rows the replace couldn't write here; they are still on the website. */
+    val replaceSkipped: Int = 0,
     /** Signed out because the account is signed in on this phone now (its name; empty when the site didn't say). */
     val replacedBy: String? = null,
 )
@@ -72,9 +73,11 @@ data class TakeoverInfo(
     val morePhones: Int = 0,
     val accountTransactions: Int = 0,
     val phoneTransactions: Int = 0,
+    /** What else this phone holds of its own (accounts, loans, its trash…), said when it has no transactions. */
+    val phoneOther: Set<PhoneDataKind> = emptySet(),
     /** This phone takes the account's data (false: it was the account's last phone, and merges as before). */
     val takesAccountData: Boolean = true,
-    /** This phone's transactions are replaced by the account's (after a backup). */
+    /** This phone's data is replaced by the account's (after a backup). */
     val replacesPhoneData: Boolean = false,
 )
 
@@ -218,13 +221,15 @@ class WebSyncRepository @Inject internal constructor(
             lastSyncAt = s[SyncState.LAST_SYNC]?.toLongOrNull(),
             lastError = s[SyncState.LAST_ERROR],
             pending = pending,
-            firstSyncPending = s[SyncState.FULL_RESYNC] == "1",
+            // A replace isn't a first sync that sends everything.
+            firstSyncPending = s[SyncState.FULL_RESYNC] == "1" && s[SyncState.REPLACE] != "1",
             accountEmail = s[SyncState.ACCOUNT_EMAIL],
             signInMethod = s[SyncState.SIGN_IN_METHOD],
             replacing = s[SyncState.REPLACE] == "1",
             replaceProgress = s[SyncState.REPLACE_PROGRESS]?.toIntOrNull(),
             replaceDone = s[SyncState.REPLACE_DONE] == "1",
             backupLocation = s[SyncState.BACKUP_LOCATION],
+            replaceSkipped = s[SyncState.REPLACE_SKIPPED]?.toIntOrNull() ?: 0,
             replacedBy = s[SyncState.REPLACED_BY].takeIf { s[SyncState.STATUS] == SyncState.REVOKED },
         )
     }
@@ -285,7 +290,7 @@ class WebSyncRepository @Inject internal constructor(
      */
     suspend fun confirmTakeover(): PairResult {
         val p = pending ?: return PairResult.Failed
-        val saved = if (p.info.replacesPhoneData) backups.save() ?: return PairResult.BackupFailed else null
+        val saved = if (p.info.replacesPhoneData) saveCheckedBackup(database, backups) ?: return PairResult.BackupFailed else null
         return start(p.credential, p.name, takeOver = true, backup = saved)
     }
 
@@ -300,9 +305,12 @@ class WebSyncRepository @Inject internal constructor(
      * (protocol, One phone); one that wants the person to agree first is answered with
      * [PairResult.Confirm]. An older site says nothing of it: the phone merges, as before.
      */
-    private suspend fun start(credential: Credential, name: String, takeOver: Boolean = false, backup: SavedBackup? = null): PairResult {
-        val phoneTransactions = phoneTransactions()
-        val claim = PhoneClaim(phoneKeys.get().takeIf { it.isNotEmpty() }, takeOver, phoneTransactions)
+    private suspend fun start(credential: Credential, name: String, takeOver: Boolean = false, backup: CheckedBackup? = null): PairResult {
+        val phoneData = PhoneData.of(database)
+        val phoneTransactions = phoneData.transactions
+        // What a replace must find unchanged, or it saves a backup again first: the backup's rows, or these.
+        val fingerprint = backup?.fingerprint ?: syncFingerprint(database)
+        val claim = PhoneClaim(phoneKeys.get().takeIf { it.isNotEmpty() }, takeOver, phoneTransactions, phoneHasData = phoneData.kinds.isNotEmpty())
         val answer = try {
             when (credential) {
                 is Credential.Code -> api.pair(credential.url, credential.code, name, claim)
@@ -310,7 +318,7 @@ class WebSyncRepository @Inject internal constructor(
                 is Credential.Google -> api.signInWithGoogle(credential.url, credential.idToken, name, claim)
             }
         } catch (e: SyncException) {
-            takeoverInfo(e, phoneTransactions)?.let { info ->
+            takeoverInfo(e, phoneData)?.let { info ->
                 pending = Pending(credential, name, info)
                 return PairResult.Confirm(info)
             }
@@ -320,9 +328,9 @@ class WebSyncRepository @Inject internal constructor(
         pending = null
         val replace = answer.mode == MODE_REPLACE
         var saved = backup
-        if (replace && phoneTransactions > 0 && saved == null) {
+        if (replace && phoneData.any && saved == null) {
             // The site didn't ask first (it can't know this phone's data from an older answer): save it now, or give the token back.
-            saved = backups.save() ?: run {
+            saved = saveCheckedBackup(database, backups) ?: run {
                 forget(credential.url, answer.token)
                 return PairResult.BackupFailed
             }
@@ -337,12 +345,12 @@ class WebSyncRepository @Inject internal constructor(
         } else {
             null
         }
-        adopt(credential.url, answer.copy(account = account), name, credential.method, replace, saved)
+        adopt(credential.url, answer.copy(account = account), name, credential.method, replace, saved?.saved, saved?.fingerprint ?: fingerprint)
         return PairResult.Paired
     }
 
     /** The sheet's facts from a `phone_in_use` or `replaces_phone_data` refusal; null for any other. */
-    private fun takeoverInfo(e: SyncException, phoneTransactions: Int): TakeoverInfo? {
+    private fun takeoverInfo(e: SyncException, phoneData: PhoneData): TakeoverInfo? {
         if (e.code != "phone_in_use" && e.code != "replaces_phone_data") return null
         val d = e.details ?: JsonObject(emptyMap())
         fun JsonObject.text(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -353,9 +361,10 @@ class WebSyncRepository @Inject internal constructor(
             otherLastSyncedAt = phone?.text("lastSyncedAt")?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
             morePhones = ((d.int("others") ?: 1) - 1).coerceAtLeast(0),
             accountTransactions = d.int("accountTransactions") ?: 0,
-            phoneTransactions = phoneTransactions,
+            phoneTransactions = phoneData.transactions,
+            phoneOther = phoneData.kinds,
             takesAccountData = d.text("mode") != MODE_MERGE,
-            replacesPhoneData = d.text("mode") != MODE_MERGE && phoneTransactions > 0,
+            replacesPhoneData = d.text("mode") != MODE_MERGE && phoneData.any,
         )
     }
 
@@ -365,11 +374,6 @@ class WebSyncRepository @Inject internal constructor(
         e.code == "rate_limited" -> PairResult.RateLimited
         e.kind == SyncException.Kind.RETRY -> PairResult.TryLater
         else -> PairResult.Failed
-    }
-
-    /** Transactions this phone holds (not those in its trash). */
-    private suspend fun phoneTransactions(): Int = database.useWriterConnection { c ->
-        c.usePrepared("SELECT COUNT(*) FROM transactions WHERE is_deleted = 0") { it.step(); it.getLong(0).toInt() }
     }
 
     /** A token this phone won't use after all goes back (best effort). */
@@ -386,6 +390,7 @@ class WebSyncRepository @Inject internal constructor(
         database.withTransaction {
             dao.clearState(SyncState.REPLACE_DONE)
             dao.clearState(SyncState.BACKUP_LOCATION)
+            dao.clearState(SyncState.REPLACE_SKIPPED)
         }
     }
 
@@ -394,7 +399,15 @@ class WebSyncRepository @Inject internal constructor(
      * account's data in place of this phone's (capture stays off until it is done, so nothing of
      * this phone's goes up); otherwise it is a full sync that matches and merges, as before.
      */
-    private suspend fun adopt(url: String, answer: PairResponse, name: String, method: String, replace: Boolean = false, backup: SavedBackup? = null) {
+    private suspend fun adopt(
+        url: String,
+        answer: PairResponse,
+        name: String,
+        method: String,
+        replace: Boolean = false,
+        backup: SavedBackup? = null,
+        fingerprint: String? = null,
+    ) {
         tokens.set(answer.token)
         database.withTransaction {
             dao.clearIds()
@@ -410,6 +423,7 @@ class WebSyncRepository @Inject internal constructor(
             if (replace) {
                 dao.setState(SyncState.REPLACE, "1")
                 backup?.let { dao.setState(SyncState.BACKUP_LOCATION, it.location) }
+                fingerprint?.let { dao.setState(SyncState.BACKUP_FINGERPRINT, it) }
                 dao.setState(SyncSchema.CAPTURE, "0")
             } else {
                 dao.setState(SyncState.FULL_RESYNC, "1")
@@ -455,6 +469,9 @@ class WebSyncRepository @Inject internal constructor(
     }
 
     private suspend fun replacing() = dao.state(SyncState.REPLACE) == "1"
+
+    /** A restore now would be wiped by the replace that is waiting: the person finishes or cancels the sign-in first. */
+    override suspend fun blocksRestore(): Boolean = isPaired() && replacing()
 
     /** A restored database is a new start: next run matches it with the server again. */
     override suspend fun afterRestore(restored: Boolean) {

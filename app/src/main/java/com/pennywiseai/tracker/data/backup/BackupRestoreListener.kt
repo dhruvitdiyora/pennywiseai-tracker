@@ -5,6 +5,9 @@ package com.pennywiseai.tracker.data.backup
  * and match the restored database with the server again afterwards.
  */
 interface BackupRestoreListener {
+    /** True while a restore must wait: web sync is about to replace this phone's data with the website's. */
+    suspend fun blocksRestore(): Boolean = false
+
     suspend fun beforeRestore()
 
     /** [restored] is false when the restore changed nothing (it failed and rolled back). */

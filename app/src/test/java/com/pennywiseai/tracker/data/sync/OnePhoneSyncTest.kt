@@ -62,15 +62,26 @@ class OnePhoneSyncTest {
         val api = SyncApi(server.engine) { key }
         var backupWorks = true
         var backups = 0
-        val engine get() = SyncEngine(db, api, tokens, prefs, clock, "test", balancesOf(db))
+
+        /** Runs while a backup is written, as if the person typed then. */
+        var duringBackup: (suspend () -> Unit)? = null
+
+        /** Runs between the replace's backup check and its transaction. */
+        var beforeReplaceTransaction: (suspend () -> Unit)? = null
+        private val saver = TakeoverBackup {
+            backups++
+            duringBackup?.invoke()
+            if (backupWorks) SavedBackup("Download/Kharcha Paani/test-$backups.pennywisebackup") else null
+        }
+        val engine get() = SyncEngine(db, api, tokens, prefs, clock, "test", balancesOf(db), saver)
+            .also { it.beforeReplaceTransaction = beforeReplaceTransaction }
         val repository = WebSyncRepository(
             db, api, tokens, mockk(relaxed = true), mockk(relaxed = true),
             phoneKeys = { key },
-            backups = {
-                backups++
-                if (backupWorks) SavedBackup("Download/Kharcha Paani/test-$backups.pennywisebackup") else null
-            },
+            backups = saver,
         )
+
+        suspend fun state(name: String): String? = db.syncDao().state(name)
 
         suspend fun signIn(): PairResult = repository.signIn(url, FakeSyncServer.EMAIL, FakeSyncServer.PASSWORD, name)
 
@@ -299,6 +310,10 @@ class OnePhoneSyncTest {
         val outcome = b.run()
         assertEquals(b.merchants().toString(), SyncEngine.Outcome.Replaced(2), outcome)
         assertEquals(listOf("Example Shop 1", "Example Shop 2"), b.merchants())
+        // The finished note counts it: it is still on the website.
+        assertEquals(1, b.status().replaceSkipped)
+        b.repository.dismissReplaceNote()
+        assertEquals(0, b.status().replaceSkipped)
     }
 
     @Test
@@ -412,6 +427,217 @@ class OnePhoneSyncTest {
         val key = newPhoneKey()
         assertTrue(key, key.matches(Regex("^[A-Za-z0-9_-]{16,64}$")))
         assertFalse(key == newPhoneKey())
+    }
+
+    // ── what the review found (brief 4, part A) ──
+
+    @Test
+    fun `typed after the backup - a new backup is saved before the replace, and that one is shown`() = runBlocking {
+        accountOnA()
+        b.add(1, "Own Cafe")
+        signInAndConfirm(b, expectReplace = true)
+        assertEquals(1, b.backups)
+        val pushesBefore = server.pushedBodies.size
+        b.add(2, "Typed after the backup")
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(2, b.backups)
+        assertEquals("Download/Kharcha Paani/test-2.pennywisebackup", b.status().backupLocation)
+        assertHoldsAccount(b)
+        // The wiped rows still never go up.
+        val sent = server.pushedBodies.drop(pushesBefore).joinToString { it.toString() }
+        assertFalse(sent, sent.contains("Own Cafe") || sent.contains("Typed after"))
+    }
+
+    @Test
+    fun `typed at the last moment - the check inside the transaction finds it, and it is saved too`() = runBlocking {
+        accountOnA()
+        b.add(1, "Own Cafe")
+        signInAndConfirm(b, expectReplace = true)
+        var once = true
+        b.beforeReplaceTransaction = {
+            if (once) {
+                once = false
+                b.add(5, "Typed at the last moment")
+            }
+        }
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(2, b.backups)
+        assertEquals("Download/Kharcha Paani/test-2.pennywisebackup", b.status().backupLocation)
+        assertEquals((1..3).map { "Example Shop $it" }, b.merchants())
+    }
+
+    @Test
+    fun `a row changed while the backup was written - it is written again`() = runBlocking {
+        accountOnA()
+        b.add(1, "Own Cafe")
+        var once = true
+        b.duringBackup = {
+            if (once) {
+                once = false
+                b.add(2, "Came in during the backup")
+            }
+        }
+        signInAndConfirm(b, expectReplace = true)
+        assertEquals(2, b.backups)
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(2, b.backups) // nothing changed since the second one
+    }
+
+    @Test
+    fun `a new backup that can't be saved - nothing is replaced, the page says so, and the next run tries again`() = runBlocking {
+        accountOnA()
+        b.add(1, "Own Cafe")
+        signInAndConfirm(b, expectReplace = true)
+        b.add(2, "Typed after the backup")
+        b.backupWorks = false
+        assertEquals(SyncEngine.Outcome.Retry(SyncEngine.BACKUP_FAILED), b.run())
+        assertEquals(listOf("Own Cafe", "Typed after the backup"), b.merchants())
+        assertTrue(b.status().replacing)
+        assertEquals(SyncEngine.BACKUP_FAILED, b.status().lastError)
+        assertEquals(0L, b.count("SELECT COUNT(*) FROM sync_outbox"))
+        b.backupWorks = true
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(3, b.backups)
+        assertEquals("Download/Kharcha Paani/test-3.pennywisebackup", b.status().backupLocation)
+        assertNull(b.status().lastError)
+    }
+
+    @Test
+    fun `an empty phone that gets an SMS before the replace saves a backup of it then`() = runBlocking {
+        accountOnA()
+        signInAndConfirm(b, expectReplace = false)
+        assertEquals(0, b.backups)
+        b.add(1, "Bank SMS that came in")
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(1, b.backups)
+        assertEquals("Download/Kharcha Paani/test-1.pennywisebackup", b.status().backupLocation)
+    }
+
+    @Test
+    fun `a phone with no transactions but a loan of its own is backed up, and the sheet says what it holds`() = runBlocking {
+        accountOnA()
+        val stamp = LocalDateTime.of(2026, 12, 3, 20, 0)
+        b.db.loanDao().insertLoan(
+            LoanEntity(
+                id = 7, personName = "Sam Example", direction = LoanDirection.LENT, originalAmount = BigDecimal("40.00"),
+                remainingAmount = BigDecimal("40.00"), currency = "EUR", createdAt = stamp, updatedAt = stamp,
+            ),
+        )
+        val info = signInAndConfirm(b, expectReplace = true)
+        assertEquals(0, info.phoneTransactions)
+        assertTrue(info.phoneOther.toString(), PhoneDataKind.LOANS in info.phoneOther)
+        assertEquals(1, b.backups)
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(0L, b.count("SELECT COUNT(*) FROM loans"))
+    }
+
+    @Test
+    fun `with no other phone, a phone holding only its trash is asked before it is replaced`() = runBlocking {
+        accountOnA()
+        a.repository.unpair()
+        b.add(1, "Trashed here")
+        b.db.transactionDao().softDeleteTransaction(1)
+        val asked = b.signIn()
+        assertTrue(asked.toString(), asked is PairResult.Confirm)
+        val info = (asked as PairResult.Confirm).info
+        assertNull(info.otherPhone)
+        assertEquals(setOf(PhoneDataKind.TRASH), info.phoneOther)
+        assertTrue(info.replacesPhoneData)
+    }
+
+    @Test
+    fun `a new install holds nothing of its own`() = runBlocking {
+        assertEquals(PhoneData.NONE, PhoneData.of(b.db))
+        b.add(1, "Example Shop")
+        assertEquals(PhoneData(1, emptySet()), PhoneData.of(b.db))
+    }
+
+    @Test
+    fun `the step after the replace is kept until it has started, even when the run then fails`() = runBlocking {
+        accountOnA()
+        signInAndConfirm(b, expectReplace = false)
+        server.pullPagesBeforeFailing = 1 // the download's one page; the usual run after it fails
+        val outcome = b.run()
+        assertTrue(outcome.toString(), outcome is SyncEngine.Outcome.Retry)
+        assertEquals(3, b.merchants().size) // the replace committed
+        assertEquals("1", b.state(SyncState.AFTER_REPLACE))
+        // Killed before the scan started: the mark stays for the next run.
+        assertTrue(runCatching { b.engine.followUpReplace { error("killed") } }.isFailure)
+        assertEquals("1", b.state(SyncState.AFTER_REPLACE))
+        var started = 0
+        assertTrue(b.engine.followUpReplace { started++ })
+        assertFalse(b.engine.followUpReplace { started++ })
+        assertEquals(1, started)
+        server.pullPagesBeforeFailing = null
+        assertTrue(b.run() is SyncEngine.Outcome.Synced)
+    }
+
+    @Test
+    fun `the first phone of an account filled on the website merges, as before`() = runBlocking {
+        val type = SyncRowTypes.of("transactions")!!
+        server.seedImport("transactions", "aaaaaaaa-1111-4000-8000-000000000001", type.encodeAny(tx(1, "Imported Shop")))
+        b.add(2, "Own Cafe")
+        assertEquals(PairResult.Paired, b.signIn())
+        assertTrue(b.status().firstSyncPending)
+        assertFalse(b.status().replacing)
+        assertEquals(0, b.backups)
+        assertTrue(b.run() is SyncEngine.Outcome.Synced)
+        // A merge as before one phone per account, with its seed rule (protocol, Pairing): an imported
+        // row the phone doesn't hold counts as one it deleted since that backup, and goes to the trash.
+        assertEquals(listOf("Own Cafe"), b.merchants())
+        assertEquals(listOf("Own Cafe"), server.live("transactions").map { it.data!!["merchantName"]!!.jsonPrimitive.content })
+    }
+
+    @Test
+    fun `much of the account that doesn't fit - nothing is replaced, and the page says to update`() = runBlocking {
+        accountOnA()
+        b.add(9, "Own Cafe")
+        signInAndConfirm(b, expectReplace = true)
+        b.db.useWriterConnection { c ->
+            c.usePrepared("CREATE TRIGGER boom BEFORE INSERT ON transactions WHEN NEW.merchant_name LIKE 'Example Shop%' BEGIN SELECT RAISE(FAIL, 'boom'); END") { it.step() }
+        }
+        assertEquals(SyncEngine.Outcome.Failed(SyncEngine.NEEDS_UPDATE), b.run())
+        assertEquals(listOf("Own Cafe"), b.merchants())
+        assertTrue(b.status().replacing)
+        assertEquals(SyncEngine.NEEDS_UPDATE, b.status().lastError)
+        assertEquals(0L, b.count("SELECT COUNT(*) FROM sync_outbox"))
+        // After an update (here: the row fits again) it carries on.
+        b.db.useWriterConnection { c -> c.usePrepared("DROP TRIGGER boom") { it.step() } }
+        assertEquals(SyncEngine.Outcome.Replaced(3), b.run())
+        assertEquals(0, b.status().replaceSkipped)
+    }
+
+    @Test
+    fun `the account's settings come only with its rows, even when the app stops between`() = runBlocking {
+        a.prefs.baseCurrency = "INR"
+        accountOnA()
+        b.add(1, "Own Cafe")
+        signInAndConfirm(b, expectReplace = true)
+        b.db.useWriterConnection { c ->
+            c.usePrepared("CREATE TRIGGER crash BEFORE DELETE ON transactions BEGIN SELECT RAISE(ABORT, 'crash'); END") { it.step() }
+        }
+        assertTrue(runCatching { b.run() }.isFailure)
+        assertEquals("EUR", b.prefs.baseCurrency) // the replace failed: its own settings stay
+        b.db.useWriterConnection { c -> c.usePrepared("DROP TRIGGER crash") { it.step() } }
+        b.prefs.failNextApply = true
+        assertTrue(runCatching { b.run() }.isFailure) // committed, then stopped before the settings
+        assertEquals((1..3).map { "Example Shop $it" }, b.merchants())
+        assertEquals("EUR", b.prefs.baseCurrency)
+        assertTrue(b.run() is SyncEngine.Outcome.Synced)
+        assertEquals("INR", b.prefs.baseCurrency)
+        // Its own settings never went up over the account's.
+        val prefs = server.live(SyncTables.PREFERENCES).single().data.toString()
+        assertTrue(prefs, prefs.contains("INR"))
+    }
+
+    @Test
+    fun `a restore waits while a replace is pending`() = runBlocking {
+        accountOnA()
+        assertFalse(a.repository.blocksRestore())
+        signInAndConfirm(b, expectReplace = false)
+        assertTrue(b.repository.blocksRestore())
+        assertTrue(b.run() is SyncEngine.Outcome.Replaced)
+        assertFalse(b.repository.blocksRestore())
     }
 
     @Test

@@ -72,6 +72,11 @@ internal class FakeSyncServer {
 
     val engine = MockEngine { request -> handle(request) }
 
+    /** A row as an import on the website seeds it: no device, `changedAt` 0. */
+    fun seedImport(tbl: String, syncId: String, data: JsonObject) {
+        rows[syncId] = Row(tbl, syncId, data, 0, null, ++rev)
+    }
+
     fun live(tbl: String): List<Row> = rows.values.filter { it.tbl == tbl && !it.deleted }
 
     fun syncIdOf(tbl: String, id: Long): String? =
@@ -257,11 +262,14 @@ internal class FakeSyncServer {
         val active = activeDevices()
         val self = active.filter { key != null && it.key == key }
         val others = active - self.toSet()
+        val phoneHasData = (claim["phoneHasData"] as? JsonPrimitive)?.booleanOrNull == true
         val lastPhone = key != null && devices.lastOrNull { it.pushed }?.key == key
+        val firstPhone = devices.none { it.pushed }
         val accountEmpty = rows.values.none { it.tbl !in setOf("categories", "profiles", SyncTables.PREFERENCES) }
-        val mode = if (lastPhone || accountEmpty) "merge" else "replace"
+        val mode = if (lastPhone || firstPhone || accountEmpty) "merge" else "replace"
         val facts: JsonObjectBuilder.() -> Unit = {
             put("lastPhone", lastPhone)
+            put("firstPhone", firstPhone)
             put("accountEmpty", accountEmpty)
             put("accountTransactions", live("transactions").size)
             put("mode", mode)
@@ -275,7 +283,7 @@ internal class FakeSyncServer {
                 facts()
             }.toString())
         }
-        if (others.isEmpty() && !takeOver && mode == "replace" && phoneTx > 0) {
+        if (others.isEmpty() && !takeOver && mode == "replace" && (phoneTx > 0 || phoneHasData)) {
             return json(HttpStatusCode.Conflict, buildJsonObject { put("error", "replaces_phone_data"); put("message", "x"); facts() }.toString())
         }
         val id = "aaaaaaaa-0000-4000-8000-%012d".format(devices.size + 1)

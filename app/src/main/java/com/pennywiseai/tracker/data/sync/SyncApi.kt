@@ -67,6 +67,7 @@ internal data class PairResponse(
     val token: String,
     val account: SyncAccount? = null,
     val lastPhone: Boolean? = null,
+    val firstPhone: Boolean? = null,
     val accountEmpty: Boolean? = null,
     val accountTransactions: Int? = null,
     val mode: String? = null,
@@ -74,7 +75,13 @@ internal data class PairResponse(
 )
 
 /** What a phone says about itself when it signs in (protocol, One phone). */
-internal data class PhoneClaim(val phoneKey: String? = null, val takeOver: Boolean = false, val phoneTransactions: Int = 0) {
+internal data class PhoneClaim(
+    val phoneKey: String? = null,
+    val takeOver: Boolean = false,
+    val phoneTransactions: Int = 0,
+    /** It holds things of its own besides transactions (accounts, loans, people, its trash…). */
+    val phoneHasData: Boolean = false,
+) {
     companion object {
         val NONE = PhoneClaim()
     }
@@ -126,6 +133,7 @@ private data class PairRequest(
     val phoneKey: String? = null,
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
+    val phoneHasData: Boolean = false,
 )
 
 @Serializable
@@ -136,6 +144,7 @@ private data class PasswordSignInRequest(
     val phoneKey: String? = null,
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
+    val phoneHasData: Boolean = false,
 )
 
 @Serializable
@@ -145,6 +154,7 @@ private data class GoogleSignInRequest(
     val phoneKey: String? = null,
     val takeOver: Boolean = false,
     val phoneTransactions: Int = 0,
+    val phoneHasData: Boolean = false,
 )
 
 /**
@@ -229,7 +239,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     PairRequest.serializer(),
-                    PairRequest(code, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                    PairRequest(code, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
                 ),
             )
         }
@@ -248,7 +258,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     PasswordSignInRequest.serializer(),
-                    PasswordSignInRequest(email, password, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                    PasswordSignInRequest(email, password, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
                 ),
             )
         }
@@ -262,7 +272,7 @@ internal class SyncApi(
             setBody(
                 json.encodeToString(
                     GoogleSignInRequest.serializer(),
-                    GoogleSignInRequest(idToken, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                    GoogleSignInRequest(idToken, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions, claim.phoneHasData),
                 ),
             )
         }

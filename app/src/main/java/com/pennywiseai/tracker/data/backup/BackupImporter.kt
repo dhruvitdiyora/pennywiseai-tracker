@@ -104,6 +104,11 @@ class BackupImporter @Inject constructor(
             return ImportResult.Error("Incompatible backup version")
         }
 
+        // A sign-in that takes the website account's data is waiting: it would wipe what is restored now.
+        if (restoreListener.blocksRestore()) {
+            return ImportResult.Error("Web sync replace pending", R.string.settings_import_blocked_by_sync)
+        }
+
         // Import based on strategy
         restoreListener.beforeRestore()
         var restored = false

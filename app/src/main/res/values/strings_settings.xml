@@ -276,6 +276,7 @@
         <item quantity="other">Imported %1$d transactions, %2$d categories. Skipped %3$d duplicates. %4$d rows could not be imported. %5$d PDF receipts were too large to restore.</item>
     </plurals>
     <string name="settings_import_failed">Import failed: %1$s</string>
+    <string name="settings_import_blocked_by_sync">This phone is taking your website account\'s data. Wait until the Sync page says it\'s done, or sign out there, then restore.</string>
     <string name="settings_import_failed_database">Import failed. Nothing was changed. The backup file may be damaged.</string>
     <string name="settings_import_error">Import error: %1$s</string>
     <string name="settings_importing_transactions">Importing transactions...</string>
