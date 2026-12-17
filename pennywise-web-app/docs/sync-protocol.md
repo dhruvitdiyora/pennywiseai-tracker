@@ -216,6 +216,19 @@ waiting for the lock when the takeover commits is refused the same way and write
 
 Accounts with several phones from before keep them until a phone signs in with `takeOver`.
 
+**What the phone does in a replace** (Kharcha Paani's `SyncEngine.replaceSync`). It asks first, on a
+sheet that names the other phone. With data of its own it writes a backup file with the app's
+exporter, reads it back, and copies it to `Download/Kharcha Paani`; if that fails it stops before
+signing in. After the sign-in it marks the replace as pending and turns capture off, so nothing it
+holds is queued. Its next sync downloads every page first; a lost connection leaves its data as it
+was and the next run starts over. Then one database transaction empties the synced tables, the ids
+and the outbox, writes the account's rows (a trashed transaction's tombstone as the row in its trash,
+`is_deleted` and its `DELETED_` hash), and clears the pending mark; a crash before the commit leaves
+the old data. A row it can't write is left out on a second try instead of stopping the rest. Only
+then does it push or pull as usual. What doesn't sync (AI chat, receipt photos, the app's own
+settings) stays. Afterwards the widgets refresh and, if the app may read SMS, it scans them again
+and adds only messages no row has, deleted ones included.
+
 ## Auth
 
 Every `/api/sync/*` call except `config`, `pair` and `sign-in` needs:

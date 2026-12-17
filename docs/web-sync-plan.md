@@ -162,3 +162,14 @@ from then on; the pairing code stays as the fallback (and the F-Droid build has 
 - **Site:** installable (manifest, iOS tags, a service worker that caches the app shell only, an
   offline page). Setup the owner does in Google Cloud: `pennywise-web-app/README.md`, "Google sign-in
   setup".
+
+## One phone per account (2026-12-17, brief 3)
+
+An account syncs with one phone at a time (`pennywise-web-app/docs/sync-protocol.md`, "One phone").
+The website keeps a key per install (`phone_key`, migration 0007) and records why and by whom a
+phone was signed out. The phone sends its key, asks before taking over, backs up its own
+transactions before they are replaced, and replaces its synced tables in one transaction, never
+sending what it wiped. A phone another one replaced keeps its data and says where the account
+went, with "Use this phone instead". No Room schema change (still 77). Tests: website
+`one-phone.test.ts`, phone `OnePhoneSyncTest`, and `LiveSiteSyncTest` 5 and 5b against a local
+build.
