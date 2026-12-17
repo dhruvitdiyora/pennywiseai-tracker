@@ -76,9 +76,10 @@ function Row({ t, showDate }: { t: TxItem; showDate: boolean }) {
               <NeutralChip icon={showDate ? "calendar" : "clock"}>{showDate ? formatShortDay(t.dateTime) : formatTime(t.dateTime)}</NeutralChip>
               <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-muted" />
               <CategoryChip name={t.category} tone={t.tone} />
+              {/* On the first line, so a narrow row keeps it: the category gives way first (the icon still shows it). */}
+              <ReimbursementChip status={t.reimbursement} />
             </span>
             {kind && <span className="sr-only">{kind}</span>}
-            <ReimbursementChip status={t.reimbursement} />
             {t.partlyCounted && <NeutralChip>Not all counted</NeutralChip>}
             {t.account && <NeutralChip>{t.account}</NeutralChip>}
           </span>
