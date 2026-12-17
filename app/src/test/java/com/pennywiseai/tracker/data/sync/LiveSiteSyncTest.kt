@@ -229,10 +229,16 @@ class LiveSiteSyncTest {
             .setDriver(AndroidSQLiteDriver())
             .addCallback(DatabaseCallback())
             .build()
-        val api = if (asProxied) SyncApi(proxied()) else SyncApi(PhoneKeyStore { newPhoneKey() })
+        private val key = newPhoneKey()
+        val api = if (asProxied) SyncApi(proxied()) { key } else SyncApi(PhoneKeyStore { key })
         val tokens = FakeTokens()
         val prefs = FakePreferences()
-        val sync = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))
+        var backups = 0
+        val sync = WebSyncRepository(
+            db, api, tokens, mockk(relaxed = true), mockk(relaxed = true),
+            phoneKeys = { key },
+            backups = { backups++; SavedBackup("Download/Kharcha Paani/live-test-$backups.pennywisebackup") },
+        )
         val loans = LoanRepository(db.loanDao(), db.personDao(), db.transactionDao(), db)
         val groups = PeopleGroupRepository(db.peopleGroupDao(), db)
         val transactions = TransactionRepository(
@@ -705,10 +711,23 @@ class LiveSiteSyncTest {
         assertTrue("Not seen by the phone" in site.text("/settings/conflicts"))
     }
 
-    // ── 5. A second phone ──
+    // ── 5. Another phone takes over ──
+
+    /** [two] signs in while another phone holds the account: it asks first, then brings the account's data down. */
+    private suspend fun takeOver(two: Phone, other: String, replacesData: Boolean) {
+        val asked = two.sync.signIn(siteUrl!!, site.email, site.password, two.name)
+        assertTrue("${two.name}: $asked", asked is PairResult.Confirm)
+        val info = (asked as PairResult.Confirm).info
+        assertEquals(other, info.otherPhone)
+        assertEquals(replacesData, info.replacesPhoneData)
+        assertEquals(PairResult.Paired, two.sync.confirmTakeover())
+        val outcome = two.engine.run(SyncEngine.Reason.MANUAL)
+        assertTrue("${two.name}: $outcome", outcome is SyncEngine.Outcome.Replaced)
+        assertNull("${two.name}: the site refused something", two.db.syncDao().state(SyncState.LAST_ERROR))
+    }
 
     @Test
-    fun `5 - a second phone signs in with an empty database and ends with the same data`() = runBlocking {
+    fun `5 - a second phone takes over with an empty database and ends with the account's data`() = runBlocking {
         val one = Phone("Phone one")
         seed(one)
         // Defaults the first phone's user changed: the second phone's own must not undo them.
@@ -723,123 +742,111 @@ class LiveSiteSyncTest {
             "merchant" to JsonPrimitive("Example Florist"), "category" to JsonPrimitive("Shopping"),
             "dateTime" to JsonPrimitive(today.atTime(0, 5).toString() + ":00"),
         )
+        fun live(rows: List<PulledChange>) = rows.filter { it.op == "upsert" }.map { it.tbl to it.syncId }.toSet()
+        val before = live(one.siteRows())
 
         val two = Phone("Phone two")
-        two.signIn()
-        two.sync()
-        settle(one, two)
-        assertEquals(one.rows(), two.rows())
-        for (p in listOf(one, two)) assertEquals("#123456", p.db.categoryDao().getAllCategories().first().single { it.id == renamed.id }.color)
+        takeOver(two, other = "Phone one", replacesData = false)
+        settle(two)
+        assertEquals("the takeover deleted or added nothing on the site", before, live(two.siteRows()))
+        assertEquals("#123456", two.db.categoryDao().getAllCategories().first().single { it.id == renamed.id }.color)
         assertEquals("JOD", two.prefs.baseCurrency)
-        assertEquals("JOD", one.prefs.baseCurrency)
         assertEquals("Between the two phones", two.tx(id("taxi")).description)
+        assertEquals("Example Florist", two.named("Example Florist").merchantName)
         assertAmount("360.00", two.tx(id("purchase")).refundedTotal)
         for (a in listOf(inr, jod, aed, card)) assertAmount(one.balance(a).toPlainString(), two.balance(a))
         assertSameFigures(two)
-        assertEquals("nothing of either phone was set aside", 0, conflicts(two))
+        assertEquals("nothing was set aside", 0, conflicts(two))
+
+        // The first phone is signed out and told by whom; it keeps its data.
+        val kept = one.rows()
+        assertEquals(SyncEngine.Outcome.Revoked, one.engine.run(SyncEngine.Reason.MANUAL))
+        assertEquals("Phone two", one.db.syncDao().state(SyncState.REPLACED_BY))
+        assertEquals(kept, one.rows())
         val settings = site.text("/settings")
-        assertTrue("|Phone one|" in settings && "|Phone two|" in settings)
+        assertTrue("|Phone two|" in settings)
+        assertFalse("|Phone one|" in settings)
+        assertTrue("Phone two took over from Phone one" in site.text("/settings/activity"))
     }
 
-    // ── 6. The same row edited in three places ──
-
-    /** Two phones in step, both about to go offline. */
-    private suspend fun twoPhones(): Pair<Phone, Phone> {
+    @Test
+    fun `5b - a phone with its own data takes over after a backup, and A then B then A`() = runBlocking {
         val one = Phone("Phone one")
         seed(one)
         one.pair()
         one.sync()
         val two = Phone("Phone two")
-        two.pair()
-        two.sync()
-        settle(one, two)
-        return one to two
+        two.add("Own phone purchase", "42.00", "INR", TransactionType.EXPENSE, "Shopping")
+        takeOver(two, other = "Phone one", replacesData = true)
+        assertEquals(1, two.backups)
+        settle(two)
+        assertTrue(two.db.transactionDao().getAllTransactions().first().none { it.merchantName == "Own phone purchase" })
+        assertTrue(two.siteRows().none { it.data?.toString()?.contains("Own phone purchase") == true })
+        two.add("Made on phone two", "5.00", "INR", TransactionType.EXPENSE, "Shopping", inr)
+        settle(two)
+
+        // Back to the first phone: what it made while signed out is backed up, and it takes the account's data.
+        one.add("Made on phone one while signed out", "9.00", "INR", TransactionType.EXPENSE, "Shopping", inr)
+        assertEquals(SyncEngine.Outcome.Revoked, one.engine.run(SyncEngine.Reason.MANUAL))
+        takeOver(one, other = "Phone two", replacesData = true)
+        settle(one)
+        assertAmount("5.00", one.named("Made on phone two").amount)
+        assertTrue(one.db.transactionDao().getAllTransactions().first().none { it.merchantName == "Made on phone one while signed out" })
+        assertSameBalances(one)
+        assertSameFigures(one)
     }
+
+    // ── 6. The same row edited on the phone and on the site ──
 
     private fun later() = Thread.sleep(20)
 
-    @Test
-    fun `6a - one row edited on both phones and then the site - the site's stays, the others are kept as conflicts`() = runBlocking {
-        val (one, two) = twoPhones()
-        one.edit(id("groceries")) { it.copy(category = "Travel", description = "From phone one") }
-        later()
-        two.edit(id("groceries")) { it.copy(description = "From phone two") }
-        later()
-        site.edit("PATCH", "transactions/${id("groceries")}", "description" to JsonPrimitive("From the site"))
-        settle(one, two)
-        for (p in listOf(one, two)) assertEquals("From the site", p.tx(id("groceries")).description)
-        assertEquals(2, conflicts(one))
-        val page = site.text("/settings/conflicts")
-        for (text in listOf("From phone one", "From phone two", "From the site")) assertTrue(text, text in page)
-
-        // A version that lost can still be used, and reaches both phones.
-        val use = Regex("\\\\\"id\\\\\":(\\d+)\\}").findAll(site.page("/settings/conflicts")).map { it.groupValues[1] }.toSet()
-        assertEquals("the two conflicts' ids", 2, use.size)
-        site.edit("POST", "conflicts/${use.minBy { it.toLong() }}")
-        settle(one, two)
-        for (p in listOf(one, two)) {
-            assertEquals("From phone one", p.tx(id("groceries")).description)
-            assertEquals("Travel", p.tx(id("groceries")).category)
-        }
+    /** A phone in step with the site, about to go offline. */
+    private suspend fun synced(): Phone {
+        val one = Phone("Phone one")
+        seed(one)
+        one.pair()
+        one.sync()
+        return one
     }
 
     @Test
-    fun `6b - one row edited on the site and then both phones - the last phone's stays, the others are kept as conflicts`() = runBlocking {
-        val (one, two) = twoPhones()
+    fun `6a - edited on the phone and later on the site - the site's stays, the phone's is kept as a conflict`() = runBlocking {
+        val one = synced()
+        one.edit(id("groceries")) { it.copy(category = "Travel", description = "From phone one") }
+        later()
+        site.edit("PATCH", "transactions/${id("groceries")}", "description" to JsonPrimitive("From the site"))
+        settle(one)
+        assertEquals("From the site", one.tx(id("groceries")).description)
+        assertEquals(1, conflicts(one))
+        val page = site.text("/settings/conflicts")
+        assertTrue("From phone one" in page)
+
+        // A version that lost can still be used, and reaches the phone.
+        val use = Regex("\\\\\"id\\\\\":(\\d+)\\}").findAll(site.page("/settings/conflicts")).map { it.groupValues[1] }.toSet()
+        assertEquals("the conflict's id", 1, use.size)
+        site.edit("POST", "conflicts/${use.single()}")
+        settle(one)
+        assertEquals("From phone one", one.tx(id("groceries")).description)
+        assertEquals("Travel", one.tx(id("groceries")).category)
+    }
+
+    @Test
+    fun `6b - edited on the site and later on the phone - the phone's stays, the site's is kept as a conflict`() = runBlocking {
+        val one = synced()
         site.edit("PATCH", "transactions/${id("taxi")}", "description" to JsonPrimitive("From the site"))
         later()
         one.edit(id("taxi")) { it.copy(description = "From phone one") }
-        later()
-        two.edit(id("taxi")) { it.copy(description = "From phone two") }
-        settle(one, two)
-        for (p in listOf(one, two)) assertEquals("From phone two", p.tx(id("taxi")).description)
-        assertEquals(2, conflicts(one))
-        val page = site.text("/settings/conflicts")
-        for (text in listOf("From the site", "From phone one")) assertTrue(text, text in page)
+        settle(one)
+        assertEquals("From phone one", one.tx(id("taxi")).description)
+        assertEquals(1, conflicts(one))
+        assertTrue("From the site" in site.text("/settings/conflicts"))
         assertSameBalances(one)
         assertSameFigures(one)
     }
 
     @Test
-    fun `6c - deleted on one phone, edited later on the other`() = runBlocking {
-        val (one, two) = twoPhones()
-        val before = one.balance(inr)
-        one.delete(one.tx(id("plain")))
-        later()
-        two.edit(id("plain")) { it.copy(description = "Still wanted") }
-        settle(one, two)
-        for (p in listOf(one, two)) {
-            assertFalse(p.name, p.tx(id("plain")).isDeleted)
-            assertEquals("Still wanted", p.tx(id("plain")).description)
-        }
-        // Kept to look at: the delete that lost. The balance that went with it is no conflict: phone
-        // two had it before working it out again.
-        assertEquals(1, conflicts(one))
-        val page = site.text("/settings/conflicts")
-        assertTrue("This version deleted it" in page && "Example Kiosk" in page)
-        assertFalse("Account balance" in page)
-        for (p in listOf(one, two)) assertAmount(before.toPlainString(), p.balance(inr))
-    }
-
-    @Test
-    fun `6d - both phones add to one account while offline`() = runBlocking {
-        val (one, two) = twoPhones()
-        val before = one.balance(inr)
-        one.add("Example Snack", "10.00", "INR", TransactionType.EXPENSE, "Shopping", inr)
-        later()
-        two.add("Example Drink", "20.00", "INR", TransactionType.EXPENSE, "Shopping", inr)
-        settle(one, two)
-        for (p in listOf(one, two)) {
-            assertAmount("10.00", p.named("Example Snack").amount)
-            assertAmount("20.00", p.named("Example Drink").amount)
-            assertAmount((before - BigDecimal("30.00")).toPlainString(), p.balance(inr))
-        }
-        assertSameBalances(one)
-    }
-
-    @Test
-    fun `6e - the site and the phone add to one account before seeing each other`() = runBlocking {
-        val (one, two) = twoPhones()
+    fun `6c - the site and the phone add to one account before seeing each other`() = runBlocking {
+        val one = synced()
         val before = one.balance(inr)
         site.edit(
             "POST", "transactions", "amount" to JsonPrimitive("7.50"), "currency" to JsonPrimitive("INR"), "type" to JsonPrimitive("EXPENSE"),
@@ -848,15 +855,13 @@ class LiveSiteSyncTest {
         )
         later()
         one.add("Example Snack", "10.00", "INR", TransactionType.EXPENSE, "Shopping", inr)
-        settle(one, two)
-        for (p in listOf(one, two)) {
-            assertAmount("7.50", p.named("Example Florist").amount)
-            assertAmount("10.00", p.named("Example Snack").amount)
-            assertAmount((before - BigDecimal("17.50")).toPlainString(), p.balance(inr))
-            assertEquals("${p.name}: nothing strays into the trash", 0, p.trashed())
-        }
+        settle(one)
+        assertAmount("7.50", one.named("Example Florist").amount)
+        assertAmount("10.00", one.named("Example Snack").amount)
+        assertAmount((before - BigDecimal("17.50")).toPlainString(), one.balance(inr))
+        assertEquals("nothing strays into the trash", 0, one.trashed())
         assertSameBalances(one)
-        assertSameFigures(two)
+        assertSameFigures(one)
     }
 
     // ── 7. Sign out ──
