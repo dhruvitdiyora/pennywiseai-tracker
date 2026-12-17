@@ -182,6 +182,7 @@ Sign-in body, besides the fields above:
 | `takeOver` | `true` once the person agreed: sign the other phone out, and replace this phone's data when that is what happens. |
 | `phoneTransactions` | How many transactions the phone holds now (0 or missing: none). |
 | `phoneHasData` | `true` when the phone holds things of its own besides transactions: accounts, loans, people, budgets, goals, its own categories, rows in its trash. Anything but `true` counts as no. |
+| `phoneSample` | Its oldest transactions (by id, live or in the trash, at most 50) as `[{id, h}]`: `h` is the sha256 (hex) of the transaction hash with its `DELETED_<n>_` and `MERGED_` prefixes taken off. Never the hash itself, an amount or SMS text. Anything not well formed (more than 50, a repeated id, `h` not 64 hex) counts as none. See *First phone and an import* below. |
 
 Checked only after the credentials (password, Google token or code) are right; nothing about the
 account is said before. Under the user's sync lock:
@@ -192,7 +193,8 @@ account is said before. Under the user's sync lock:
   a `phoneKey` gets `409 too_many_devices` instead, with the same words in `message`: an older app
   explains that code as "remove a phone on the website first".
 - **No other phone**, but this phone's data would be replaced (`mode: "replace"`, and
-  `phoneTransactions` > 0 or `phoneHasData`) and no `takeOver`: `409 replaces_phone_data` with the facts.
+  `phoneTransactions` > 0 or `phoneHasData`, or no `phoneKey` while `foreignImport`) and no
+  `takeOver`: `409 replaces_phone_data` with the facts.
 - Otherwise `200` with the device token. With `takeOver`, every other working device is revoked
   (`revoked_reason` `replaced`, `revoked_by` the new device) and the activity log gets one line,
   "Pixel 10 took over from Pixel 9" (`kind: "bulk"`, `action: "took_over"`, `info.from`: the names),
@@ -205,10 +207,32 @@ The facts, in both 409s and the 200:
 |---|---|
 | `lastPhone` | This key was the account's last phone: the latest device that ever pushed has it. (A device that never pushed changed nothing.) |
 | `firstPhone` | No device has ever pushed to the account: it was filled by an import or on the website, or not at all. |
+| `foreignImport` | `firstPhone`, and the account holds imported rows (no device, `changedAt` 0, outside the defaults) that weren't recognised as this phone's own, while the phone may hold data of its own. |
 | `accountEmpty` | The account holds nothing but the app's defaults (`categories`, `profiles`, `preferences`), e.g. a first phone or after Delete my data. |
 | `accountTransactions` | Live transactions on the account. |
-| `mode` | `merge` when `lastPhone`, `firstPhone` or `accountEmpty`: there is no other phone whose data this one must follow, so the phone's first sync matches and pushes, as before. Otherwise `replace`: the phone saves a backup of its own data, downloads the whole account (`includeOwn=1` from 0), replaces its synced tables with it in one transaction without sending anything of what it wiped, and only then syncs as usual. |
+| `mode` | `merge` when `lastPhone`, `accountEmpty`, or `firstPhone` without `foreignImport`: there is no other phone whose data this one must follow, so the phone's first sync matches and pushes, as before. Otherwise `replace`: the phone saves a backup of its own data, downloads the whole account (`includeOwn=1` from 0), replaces its synced tables with it in one transaction without sending anything of what it wiped, and only then syncs as usual. |
 | `replaced` | (200 only) the names of the phones it signed out. |
+
+**First phone and an import.** A first sync's merge binds rows by their local id, so an account
+filled by a backup of a *different* phone would overwrite (and, by the seed rule, trash) this
+phone's rows that happen to share ids. So a first phone merges with an import only when:
+
+- the phone holds nothing (`phoneKey` sent, `phoneTransactions` 0, no `phoneHasData`): it simply gets the account's data;
+- or the import is this phone's own backup, told by content: of the `phoneSample` ids the import
+  also holds, at least 80% carry the same `h`, and at least min(3, sample size) do.
+
+Otherwise `mode` is `replace` and the phone is asked (`replaces_phone_data`, saving its backup first).
+An account filled only on the website (no `changedAt` 0 rows) merges as before. An app that sends
+no sample gets `replace` with the question, never a silent overwrite; one that sends no key either is asked too.
+
+Why this sample and threshold: ids are never reused on a phone, so its oldest rows that still exist
+were there when any earlier backup was made; a deleted row is still sampled (from the trash) with the
+`DELETED_` prefix taken off; an edit keeps the hash; a row deleted for good is simply not sampled.
+A hash is built from the SMS or from what was typed (amount, merchant, time), so another phone's row
+with the same id almost never matches, while a few rows from the same SMS on both phones stay under
+80%. The 20% slack covers rows a restore or merge gave a new hash in between; the floor of 3 keeps one
+shared row from deciding. With no other phone named, the phone's sheet says why it takes the account's data:
+an import of another phone's backup (`foreignImport`), or a phone that synced last but is signed out now.
 
 A site from before this section answers none of these fields: the phone merges, as before.
 

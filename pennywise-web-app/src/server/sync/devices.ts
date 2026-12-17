@@ -61,8 +61,43 @@ export interface PhoneClaim {
   phoneTransactions: number;
   /** The phone holds things of its own besides transactions (accounts, loans, people, its trash…): replacing them asks first too. */
   phoneHasData: boolean;
+  /**
+   * Its oldest transactions (live or in the trash) as (id, sha256 of the hash without its DELETED_ /
+   * MERGED_ prefixes), so the site can tell an import of this phone's own backup ([sameAsImport]).
+   * Null when not sent (an older app) or not well formed.
+   */
+  phoneSample: SampleItem[] | null;
 }
-export const NO_CLAIM: PhoneClaim = { phoneKey: null, takeOver: false, phoneTransactions: 0, phoneHasData: false };
+/** One sampled transaction: its local id and the sha256 (hex) of its normalised hash. Never the hash itself. */
+export interface SampleItem { id: number; h: string }
+/** At most this many sampled transactions are read. */
+export const SAMPLE_MAX = 50;
+export const NO_CLAIM: PhoneClaim = { phoneKey: null, takeOver: false, phoneTransactions: 0, phoneHasData: false, phoneSample: null };
+
+/** [v] as a sample: an array of at most [SAMPLE_MAX] { id, h } with distinct positive ids; anything else is none. */
+export function sampleOf(v: unknown): SampleItem[] | null {
+  if (!Array.isArray(v) || v.length > SAMPLE_MAX) return null;
+  const out: SampleItem[] = [];
+  const ids = new Set<number>();
+  for (const x of v) {
+    const id = (x as { id?: unknown })?.id;
+    const h = (x as { h?: unknown })?.h;
+    if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0 || ids.has(id) || typeof h !== "string" || !/^[0-9a-f]{64}$/.test(h)) return null;
+    ids.add(id);
+    out.push({ id, h });
+  }
+  return out;
+}
+
+/** A transaction hash without the prefixes a delete (DELETED_<id>_) or a merged restore (MERGED_) puts on it, as the phone samples it. */
+export function plainHash(hash: string): string {
+  let h = hash;
+  for (;;) {
+    const next = h.replace(/^DELETED_\d+_/, "").replace(/^MERGED_/, "");
+    if (next === h) return h;
+    h = next;
+  }
+}
 
 /** A phone key as sent: 16–64 letters, digits, `-` or `_`; anything else counts as none. */
 export const phoneKeyOf = (v: unknown): string | null => (typeof v === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : null);
@@ -77,7 +112,31 @@ export function phoneClaimOf(b: Record<string, unknown>): PhoneClaim {
     takeOver: phoneKey !== null && b.takeOver === true,
     phoneTransactions: typeof n === "number" && Number.isSafeInteger(n) && n > 0 ? n : 0,
     phoneHasData: b.phoneHasData === true,
+    phoneSample: sampleOf(b.phoneSample),
   };
+}
+
+/**
+ * Whether the account's imported transactions are this phone's own (an import of its backup), told
+ * by content: of the sampled ids the import also holds, at least 80% carry the same hash, and at
+ * least min(3, sample size) do. Ids alone mean nothing (another phone numbers its rows from 1 too),
+ * but a hash is made from the SMS or from the amount, merchant and time typed, so another phone's
+ * row with the same id almost never has it. A row edited since keeps its hash; one deleted since is
+ * compared without its DELETED_ prefix; one gone for good is simply not sampled (the phone samples
+ * the rows it still has, oldest first, and ids are never reused, so those were there when the
+ * backup was made). The 20% slack covers rows changed by a restore or a merge in between; the floor
+ * of 3 keeps one shared SMS from deciding. No sample, or no overlap: not recognised.
+ */
+export async function sameAsImport(tx: Tx, userId: string, sample: SampleItem[] | null): Promise<boolean> {
+  if (!sample || sample.length === 0) return false;
+  const r = s.syncRows;
+  const rows = await tx.select({ id: sql<string>`${r.data}->>'id'`, hash: sql<string | null>`${r.data}->>'transactionHash'` }).from(r)
+    .where(and(eq(r.userId, userId), eq(r.tbl, "transactions"), isNull(r.deviceId), sql`${r.data} is not null`,
+      inArray(sql`${r.data}->>'id'`, sample.map((x) => String(x.id)))));
+  const imported = new Map(rows.filter((x) => x.hash != null).map((x) => [Number(x.id), sha256(plainHash(x.hash!))]));
+  const overlap = sample.filter((x) => imported.has(x.id));
+  const matches = overlap.filter((x) => imported.get(x.id) === x.h).length;
+  return overlap.length > 0 && matches >= Math.min(3, sample.length) && matches * 5 >= overlap.length * 4;
 }
 
 /**
@@ -94,6 +153,11 @@ export interface AccountFacts {
   lastPhone: boolean;
   /** No phone has sent the account anything yet (it was filled by an import or on the website, or not at all). */
   firstPhone: boolean;
+  /**
+   * First phone, but the account holds an import this phone wasn't recognised in ([sameAsImport]):
+   * it takes the account's data (`replace`) instead of matching its rows by id with another phone's.
+   */
+  foreignImport: boolean;
   /** The account holds nothing but the app's defaults (categories, profiles, settings). */
   accountEmpty: boolean;
   /** Live transactions on the account. */
@@ -119,8 +183,9 @@ const newToken = () => `pws_${randomBytes(32).toString("base64url")}`;
 /** Tables a new account (or a new install) holds before anyone adds anything. */
 const DEFAULT_TABLES = ["categories", "profiles", "preferences"];
 
-/** [AccountFacts] for [phoneKey], read under the user's lock. */
-export async function accountFacts(tx: Tx, userId: string, phoneKey: string | null): Promise<AccountFacts> {
+/** [AccountFacts] for the phone that sends [claim], read under the user's lock. */
+export async function accountFacts(tx: Tx, userId: string, claim: PhoneClaim): Promise<AccountFacts> {
+  const phoneKey = claim.phoneKey;
   // The last device that sent anything: a phone that replaced its data sends only after the replace
   // is done, so a device that never pushed changed nothing on the account.
   const [last] = await tx.select({ phoneKey: s.syncDevices.phoneKey }).from(s.syncDevices)
@@ -133,9 +198,20 @@ export async function accountFacts(tx: Tx, userId: string, phoneKey: string | nu
     .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, "transactions"), eq(s.syncRows.deleted, false),
       sql`coalesce((${s.syncRows.data}->>'isDeleted')::boolean, false) = false`))) as [{ n: number }];
   const accountEmpty = !data;
-  // No phone before this one: there is no other phone's data it must follow, so it merges as before.
+  // No phone before this one: there is no other phone's data it must follow. It merges when that is
+  // safe: the account was filled only on the website, this phone holds nothing of its own (said by an
+  // app that knows the rule), or the import is of this phone's own backup. A merge matches rows by
+  // local id, so another phone's import would overwrite and trash this phone's unrelated rows.
   const firstPhone = !last;
-  return { lastPhone, firstPhone, accountEmpty, accountTransactions: n, mode: lastPhone || firstPhone || accountEmpty ? "merge" : "replace" };
+  let foreignImport = false;
+  if (firstPhone && !lastPhone && !accountEmpty) {
+    const [imported] = await tx.select({ one: sql<number>`1` }).from(s.syncRows)
+      .where(and(eq(s.syncRows.userId, userId), isNull(s.syncRows.deviceId), eq(s.syncRows.changedAt, 0), notInArray(s.syncRows.tbl, DEFAULT_TABLES))).limit(1);
+    const holdsNothing = claim.phoneKey !== null && claim.phoneTransactions === 0 && !claim.phoneHasData;
+    foreignImport = !!imported && !holdsNothing && !(await sameAsImport(tx, userId, claim.phoneSample));
+  }
+  const merge = lastPhone || accountEmpty || (firstPhone && !foreignImport);
+  return { lastPhone, firstPhone, foreignImport, accountEmpty, accountTransactions: n, mode: merge ? "merge" : "replace" };
 }
 
 /**
@@ -152,13 +228,15 @@ export async function addDevice(tx: Tx, userId: string, name: string, method: Si
     .from(s.syncDevices).where(and(eq(s.syncDevices.userId, userId), isNull(s.syncDevices.revokedAt)));
   const self = claim.phoneKey ? active.filter((d) => d.phoneKey === claim.phoneKey) : [];
   const others = active.filter((d) => !self.includes(d));
-  const facts = await accountFacts(tx, userId, claim.phoneKey);
+  const facts = await accountFacts(tx, userId, claim);
   if (others.length > 0 && !claim.takeOver) {
     const seen = (d: (typeof others)[number]) => d.lastSeenAt?.getTime() ?? 0;
     const latest = [...others].sort((a, b) => seen(b) - seen(a))[0]!;
     return { ok: false, reason: "phone-in-use", phone: { name: latest.name, lastSyncedAt: latest.lastSeenAt?.toISOString() ?? null }, others: others.length, ...facts };
   }
-  if (others.length === 0 && !claim.takeOver && facts.mode === "replace" && (claim.phoneTransactions > 0 || claim.phoneHasData)) {
+  // An app that doesn't say what it holds (no key) is asked too when it would meet another phone's import: never a silent overwrite.
+  const mayHoldData = claim.phoneTransactions > 0 || claim.phoneHasData || (claim.phoneKey === null && facts.foreignImport);
+  if (others.length === 0 && !claim.takeOver && facts.mode === "replace" && mayHoldData) {
     return { ok: false, reason: "replaces-phone-data", ...facts };
   }
   // A keyless sign-in can only get here with no other phone (it can't take over), so this stays for safety.

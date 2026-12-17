@@ -1,4 +1,4 @@
-import { createSign, generateKeyPairSync, randomUUID } from "node:crypto";
+import { createHash, createSign, generateKeyPairSync, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { and, eq, isNull } from "drizzle-orm";
@@ -9,7 +9,7 @@ import * as s from "../db/schema";
 import { addUser, testDb } from "../testing";
 import { activityList } from "./activity";
 import { RateLimiter, handlePair, handlePull, handlePush, handleStatus } from "./api";
-import { type Device, authDevice, createPairCode } from "./devices";
+import { type Device, authDevice, createPairCode, plainHash, sampleOf } from "./devices";
 import { type KeySource } from "./google-id-token";
 import { type PasswordHasher, handleGoogleSignIn, handlePasswordSignIn } from "./sign-in";
 import { DeviceGone, push } from "./sync";
@@ -218,16 +218,74 @@ describe("the phone's own data", () => {
     expect((await signIn({ deviceName: "Pixel 9", phoneKey: KEY_A, takeOver: true }, at(9))).body).toMatchObject({ replaced: ["Pixel 10"] });
   });
 
-  it("the first phone of an account filled without a phone (an import, the website) merges", async () => {
-    // As an import seeds it: rows with no device and changedAt 0.
-    await db.insert(s.syncRows).values([1, 2].map((id) => ({ userId: "owner", tbl: "transactions", syncId: randomUUID(), data: tx(id), changedAt: 0, rev: id })));
-    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 5, phoneHasData: true }, at(5));
-    expect(b).toMatchObject({ status: 200, body: { firstPhone: true, accountEmpty: false, accountTransactions: 2, mode: "merge", replaced: [] } });
+  /** An import, as it seeds the account: rows with no device and changedAt 0, ids 1…n, hashes from [hashOf]. */
+  const seedImport = (ids: number[], hashOf = (id: number) => `h${id}`) =>
+    db.insert(s.syncRows).values(ids.map((id) => ({ userId: "owner", tbl: "transactions", syncId: randomUUID(), data: tx(id, { transactionHash: hashOf(id) }), changedAt: 0, rev: id })));
+  /** What the phone sends: its transactions' ids and the sha256 of their hashes without delete/merge prefixes. */
+  const sample = (rows: [number, string][]) => rows.map(([id, hash]) => ({ id, h: createHash("sha256").update(plainHash(hash)).digest("hex") }));
+  const own = (ids: number[]) => sample(ids.map((id) => [id, `h${id}`]));
+
+  it("the first phone merges with an import of its own backup, told by content", async () => {
+    await seedImport([1, 2, 3, 4, 5]);
+    // Its rows since: 2 deleted (prefixed hash), 4 edited (same hash), 6 added after the backup.
+    const phone = sample([[1, "h1"], [2, "DELETED_2_h2"], [3, "h3"], [4, "h4"], [5, "h5"], [6, "h6"]]);
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 5, phoneHasData: true, phoneSample: phone }, at(5));
+    expect(b).toMatchObject({ status: 200, body: { firstPhone: true, foreignImport: false, accountEmpty: false, accountTransactions: 5, mode: "merge", replaced: [] } });
     // Once that phone has sent something, the next phone is a new one after it.
     expect((await pushTx(b.body.token as string, 3, at(6))).status).toBe(200);
     await db.update(s.syncDevices).set({ revokedAt: at(7), revokedReason: "unpaired" });
     const c = await signIn({ deviceName: "Pixel 11", phoneKey: KEY_C, phoneTransactions: 1 }, at(8));
     expect(c).toMatchObject({ status: 409, body: { error: "replaces_phone_data", firstPhone: false, mode: "replace" } });
+  });
+
+  it("another phone's import with the same ids is not merged: the first phone is asked, then replaces", async () => {
+    await seedImport([1, 2, 3, 4, 5], (id) => `other-phone-${id}`);
+    const body = { deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 5, phoneSample: own([1, 2, 3, 4, 5]) };
+    const b = await signIn(body, at(5));
+    expect(b).toMatchObject({ status: 409, body: { error: "replaces_phone_data", firstPhone: true, foreignImport: true, mode: "replace", accountTransactions: 5 } });
+    // A couple of shared rows (the same SMS on both phones) don't tip it: 2 of 5 is under 80%.
+    await db.update(s.syncRows).set({ data: tx(1) }).where(eq(s.syncRows.rev, 1));
+    await db.update(s.syncRows).set({ data: tx(2) }).where(eq(s.syncRows.rev, 2));
+    expect((await signIn(body, at(6))).body).toMatchObject({ foreignImport: true, mode: "replace" });
+    // Agreed: it signs in to replace, with its backup.
+    expect(await signIn({ ...body, takeOver: true }, at(7))).toMatchObject({ status: 200, body: { firstPhone: true, mode: "replace" } });
+  });
+
+  it("an import whose ids don't overlap the phone's oldest rows is not recognised", async () => {
+    await seedImport([101, 102, 103]);
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 3, phoneSample: own([1, 2, 3]) }, at(5));
+    expect(b.body).toMatchObject({ error: "replaces_phone_data", foreignImport: true, mode: "replace" });
+  });
+
+  it("an account filled only on the website still merges with the first phone", async () => {
+    // Rows made on the site: no device, but changed after the start (changedAt > 0).
+    await db.insert(s.syncRows).values([1, 2].map((id) => ({ userId: "owner", tbl: "transactions", syncId: randomUUID(), data: tx(id, { transactionHash: `web-${id}` }), changedAt: T0 + id, rev: id })));
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 5, phoneSample: own([1, 2]) }, at(5));
+    expect(b).toMatchObject({ status: 200, body: { firstPhone: true, foreignImport: false, mode: "merge" } });
+  });
+
+  it("a phone that holds nothing gets the imported account's data; one with only accounts or loans is asked", async () => {
+    await seedImport([1, 2, 3], (id) => `other-phone-${id}`);
+    const empty = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneSample: [] }, at(5));
+    expect(empty).toMatchObject({ status: 200, body: { firstPhone: true, foreignImport: false, mode: "merge" } });
+    await db.update(s.syncDevices).set({ revokedAt: at(6), revokedReason: "unpaired" });
+    // No transactions to compare, but accounts or loans of its own: never matched by id with the import.
+    const loans = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneHasData: true, phoneSample: [] }, at(7));
+    expect(loans).toMatchObject({ status: 409, body: { error: "replaces_phone_data", foreignImport: true, mode: "replace" } });
+  });
+
+  it("an app that sends no sample is asked (replace), never merged into an import silently", async () => {
+    await seedImport([1, 2, 3]);
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 3 }, at(5));
+    expect(b.body).toMatchObject({ error: "replaces_phone_data", foreignImport: true, mode: "replace" });
+    // An app that doesn't say what it holds at all (no key, no counts) is asked too.
+    const old = await signIn({ deviceName: "Old app" }, at(6));
+    expect(old).toMatchObject({ status: 409, body: { error: "replaces_phone_data", foreignImport: true } });
+    // A sample that isn't well formed counts as none.
+    for (const bad of [[{ id: 1, h: "h1" }], [{ id: 1, h: "a".repeat(64) }, { id: 1, h: "a".repeat(64) }], Array.from({ length: 51 }, (_, i) => ({ id: i + 1, h: "a".repeat(64) })), "x"]) {
+      expect(sampleOf(bad)).toBeNull();
+    }
+    expect(plainHash("DELETED_7_MERGED_DELETED_3_abc")).toBe("abc");
   });
 
   it("a phone without transactions but with things of its own is asked before they are replaced", async () => {
