@@ -619,7 +619,17 @@ internal class FakeClock : SyncClock {
     // The triggers stamp changes with the real time, so this follows it (plus what a test adds).
     var offset = 0L
     val now: Long get() = nowMillis()
-    fun tick() { offset += 1 }
+
+    /**
+     * The next run's time is later than this one's: waits for the real clock to move on. (Adding to
+     * [offset] instead put this clock ahead of the triggers' by a millisecond a run, so a site write
+     * stamped [now] could beat a phone edit made a moment later, which the real site never sees:
+     * there a tie goes to the phone.)
+     */
+    fun tick() {
+        val from = nowMillis()
+        while (nowMillis() <= from) Thread.onSpinWait()
+    }
     override fun nowMillis() = System.currentTimeMillis() + offset
     override fun localNow(): LocalDateTime = LocalDateTime.of(2026, 12, 9, 14, 5)
 }
