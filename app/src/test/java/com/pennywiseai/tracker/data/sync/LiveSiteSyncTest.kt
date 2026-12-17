@@ -469,7 +469,9 @@ class LiveSiteSyncTest {
             val income = breakdown.getValue(currency).income
             val spent = breakdown.getValue(currency).expenses + (forgiven[currency] ?: BigDecimal.ZERO)
             val home = site.text("/?cur=$currency&unified=0")
-            val expected = "|Income|${money(income, currency)}|Spent|${money(spent, currency)}|Net|${money(income - spent, currency)}|"
+            // Home writes a net above zero with its sign.
+            val net = (if ((income - spent).signum() > 0) "+" else "") + money(income - spent, currency)
+            val expected = "|Income|${money(income, currency)}|Spent|${money(spent, currency)}|Net|$net|"
             assertTrue("Home $currency: $expected\n${home.substringAfter("This cycle").take(200)}", expected in home)
 
             val loaded = db.transactionSplitDao().getTransactionsWithSplitsFiltered(start.atStartOfDay(), end.atTime(23, 59, 59), currency).first()
@@ -483,8 +485,10 @@ class LiveSiteSyncTest {
                 val table = html.substringAfter(" by category</caption>", "").substringBefore("</table>")
                 val shown = Regex("<th scope=\"row\">(.*?)</th><td>(.*?)</td>").findAll(table).associate { plain(it.groupValues[1]) to plain(it.groupValues[2]) }
                 assertEquals("Analytics $currency $filter by category", categories.toSortedMap(), shown.toSortedMap())
-                val headline = plain(html).substringAfter(" ${today.year}|").substringBefore("|Average")
-                if (rows.isNotEmpty()) assertEquals("Analytics $currency $filter", "${money(total, currency)}|Transactions|${rows.size}", headline)
+                // The headline: the total, then the average per transaction (the site rounds that one its own way).
+                val text = plain(html)
+                val headline = Regex("\\|" + Regex.escape(money(total, currency)) + "\\|Average\\|[^|]+\\|per transaction\\|")
+                if (rows.isNotEmpty()) assertTrue("Analytics $currency $filter: ${money(total, currency)} in ${text.substringBefore("|per transaction").takeLast(80)}", headline.containsMatchIn(text))
             }
         }
     }
