@@ -51,10 +51,10 @@ internal class ExporterTakeoverBackup @Inject constructor(
     private val database: PennyWiseDatabase,
 ) : TakeoverBackup {
     override suspend fun save(): SavedBackup? = try {
-        // The full backup holds the live rows and, so a rescan can't bring them back, the deleted ones read from an SMS.
+        // The live rows and the whole trash, hand-typed rows too: after the replace this file is all that holds them.
         val dao = database.transactionDao()
-        val expected = dao.getAllTransactions().first().size + dao.getDeletedSmsTransactions().size
-        when (val r = exporter.exportBackup(ExportPrivacy.FULL, includeReceipts = true)) {
+        val expected = dao.getAllTransactions().first().size + dao.getDeletedTransactions().size
+        when (val r = exporter.exportBackup(ExportPrivacy.FULL, includeReceipts = true, wholeTrash = true)) {
             is ExportResult.Error -> {
                 Log.w(TAG, "Backup before replacing failed")
                 null

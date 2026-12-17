@@ -221,8 +221,9 @@ Accounts with several phones from before keep them until a phone signs in with `
 **What the phone does in a replace** (Kharcha Paani's `SyncEngine.replaceSync`). It asks first, on a
 sheet that names the other phone and what this phone holds of its own. With data of its own
 (transactions, or accounts, loans, people, budgets, goals, its own categories, its trash: anything
-beyond what a new install makes) it writes a backup file with the app's exporter, reads it back, and
-copies it to `Download/Kharcha Paani`; if that fails it stops before signing in. With the backup it
+beyond what a new install makes) it writes a backup file with the app's exporter, holding the whole
+trash (`wholeTrash`: hand-typed deleted rows too, which a normal backup leaves out), reads it back
+(live rows plus every deleted row), and copies it to `Download/Kharcha Paani`; if that fails it stops before signing in. With the backup it
 keeps a fingerprint of its synced rows. After the sign-in it marks the replace as pending and turns
 capture off, so nothing it holds is queued. Its next sync downloads every page first; a lost
 connection leaves its data as it was and the next run starts over.

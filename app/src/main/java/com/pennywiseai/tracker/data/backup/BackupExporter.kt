@@ -91,10 +91,11 @@ class BackupExporter @Inject constructor(
     suspend fun exportBackup(
         privacy: ExportPrivacy = ExportPrivacy.FULL,
         includeReceipts: Boolean = false,
-        passphrase: CharArray? = null
+        passphrase: CharArray? = null,
+        wholeTrash: Boolean = false
     ): ExportResult {
         return try {
-            val (backup, skippedReceipts) = createBackup(privacy, includeReceipts)
+            val (backup, skippedReceipts) = createBackup(privacy, includeReceipts, wholeTrash)
             val file = createBackupFile()
             try {
                 withContext(Dispatchers.IO) {
@@ -122,14 +123,24 @@ class BackupExporter @Inject constructor(
         }
     }
 
-    /** Creates the backup, and counts the PDF receipts too large to go in it. */
-    private suspend fun createBackup(privacy: ExportPrivacy, includeReceipts: Boolean): Pair<PennyWiseBackup, Int> {
+    /**
+     * Creates the backup, and counts the PDF receipts too large to go in it. [wholeTrash] (FULL only):
+     * every deleted row, not only those read from an SMS, for the backup a phone saves before the
+     * website's data replaces its own (sync, TakeoverBackup). A restore puts them back in the trash.
+     */
+    private suspend fun createBackup(
+        privacy: ExportPrivacy,
+        includeReceipts: Boolean,
+        wholeTrash: Boolean = false
+    ): Pair<PennyWiseBackup, Int> {
         // Get all database data
         val transactions = database.transactionDao().getAllTransactions().first()
         // FULL only: the other modes redact sms_body, the one thing the rescan matches on.
-        val deletedSmsRecords = if (privacy == ExportPrivacy.FULL) {
-            database.transactionDao().getDeletedSmsTransactions().map { it.asDeletedRecord() }
-        } else emptyList()
+        val deletedSmsRecords = when {
+            privacy != ExportPrivacy.FULL -> emptyList()
+            wholeTrash -> database.transactionDao().getDeletedTransactions().map { it.asDeletedRecord() }
+            else -> database.transactionDao().getDeletedSmsTransactions().map { it.asDeletedRecord() }
+        }
         val categories = database.categoryDao().getAllCategories().first()
         val cards = database.cardDao().getAllCards().first()
         val accountBalances = database.accountBalanceDao().getAllBalances().first()

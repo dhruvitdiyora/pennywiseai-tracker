@@ -546,6 +546,10 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE is_deleted = 1 AND sms_body IS NOT NULL AND sms_body != ''")
     suspend fun getDeletedSmsTransactions(): List<TransactionEntity>
 
+    /** Every deleted row, hand-typed ones too: the backup a phone saves before the website's data replaces its own. */
+    @Query("SELECT * FROM transactions WHERE is_deleted = 1")
+    suspend fun getDeletedTransactions(): List<TransactionEntity>
+
     // Method to check if transaction exists by hash (including deleted)
     @Query("SELECT * FROM transactions WHERE transaction_hash = :transactionHash LIMIT 1")
     suspend fun getTransactionByHash(transactionHash: String): TransactionEntity?

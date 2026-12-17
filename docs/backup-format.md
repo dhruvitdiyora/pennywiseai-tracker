@@ -76,6 +76,10 @@ links are cleared (`loanId`, `loanContribution`, `lentSharesTotal`,
 and `dateTime`, which the rescan uses (`getAnyBySms`) to skip an SMS the user
 deleted. Without the record, "Scan all messages again" after a restore would book
 the SMS again. Deleted manual rows are not exported: a rescan can't recreate them.
+One exception: the backup a phone saves before the website's data replaces its own
+(`exportBackup(wholeTrash = true)`, sync's `TakeoverBackup`) writes every deleted row the
+same way, hand-typed ones too, because after the replace that file is all that holds them.
+A restore puts them back in the trash, without their links.
 MASKED and ANONYMOUS exports redact `smsBody`, so they don't include deleted rows.
 
 - Statistics, the date range, child tables (splits, tags, rule applications,
