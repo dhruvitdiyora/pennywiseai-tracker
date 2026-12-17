@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.sync.PhoneDataKind
+import com.pennywiseai.tracker.data.sync.SyncEngine
 import com.pennywiseai.tracker.data.sync.SyncPairingInput
 import com.pennywiseai.tracker.data.sync.SyncSignIn
 import com.pennywiseai.tracker.data.sync.TakeoverInfo
@@ -89,6 +91,7 @@ import com.pennywiseai.tracker.ui.theme.teal_dark
 import com.pennywiseai.tracker.ui.theme.teal_light
 import com.pennywiseai.tracker.utils.AppDates
 import kotlinx.coroutines.delay
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 
@@ -224,8 +227,7 @@ fun WebSyncScreenContent(
                         NoticeCard(
                             icon = Iconax.Information,
                             title = stringResource(R.string.web_sync_replaced_title),
-                            body = status.backupLocation?.let { stringResource(R.string.web_sync_replaced_backup, it) }
-                                ?: stringResource(R.string.web_sync_replaced_no_backup),
+                            body = replacedNote(status),
                             tone = NoticeTone.Info,
                             onDismiss = onDismissReplaceNote,
                             dismissContentDescription = stringResource(R.string.web_sync_replaced_dismiss),
@@ -387,12 +389,16 @@ fun TakeoverSheetContent(info: TakeoverInfo, busy: Boolean, onContinue: () -> Un
             para(stringResource(R.string.web_sync_takeover_sign_out))
         }
         if (info.takesAccountData) {
-            para(pluralStringResource(R.plurals.web_sync_takeover_account, info.accountTransactions, info.accountTransactions))
+            para(pluralStringResource(R.plurals.web_sync_takeover_account, info.accountTransactions, count(info.accountTransactions)))
         } else {
             para(stringResource(R.string.web_sync_takeover_merge))
         }
         if (info.replacesPhoneData) {
-            para(pluralStringResource(R.plurals.web_sync_takeover_replace, info.phoneTransactions, info.phoneTransactions))
+            if (info.phoneTransactions > 0 || info.phoneOther.isEmpty()) {
+                para(pluralStringResource(R.plurals.web_sync_takeover_replace, info.phoneTransactions, count(info.phoneTransactions)))
+            } else {
+                para(stringResource(R.string.web_sync_takeover_replace_other, kindsText(info.phoneOther)))
+            }
         }
         Button(onClick = onContinue, enabled = !busy, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
             BusyMark(busy)
@@ -403,6 +409,49 @@ fun TakeoverSheetContent(info: TakeoverInfo, busy: Boolean, onContinue: () -> Un
         }
     }
 }
+
+/**
+ * The note once the replace is done: where the backup went (its path breakable at slashes and
+ * underscores, so a long file name wraps between its parts), that the file is unprotected, and the
+ * rows that couldn't come over.
+ */
+@Composable
+private fun replacedNote(status: WebSyncStatus): String = listOfNotNull(
+    status.backupLocation?.let { stringResource(R.string.web_sync_replaced_backup, breakablePath(it)) }
+        ?: stringResource(R.string.web_sync_replaced_no_backup),
+    status.backupLocation?.let { stringResource(R.string.web_sync_replaced_backup_warning) },
+    status.replaceSkipped.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.web_sync_replaced_skipped, it, count(it)) },
+).joinToString("\n\n")
+
+/** [path] with a zero-width space after each `/` and `_` and before the extension: places a line may break. */
+internal fun breakablePath(path: String): String = buildString {
+    val dot = path.lastIndexOf('.').takeIf { it > path.lastIndexOf('/') } ?: -1
+    path.forEachIndexed { i, ch ->
+        if (i == dot) append('\u200B')
+        append(ch)
+        if (ch == '/' || ch == '_') append('\u200B')
+    }
+}
+
+/** A count with the reader's digit grouping: 1,240. */
+internal fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+
+/** The kinds of data a phone holds besides transactions, as the sheet lists them. */
+@Composable
+private fun kindsText(kinds: Set<PhoneDataKind>): String = kinds.sorted().map {
+    stringResource(
+        when (it) {
+            PhoneDataKind.ACCOUNTS -> R.string.web_sync_kind_accounts
+            PhoneDataKind.LOANS -> R.string.web_sync_kind_loans
+            PhoneDataKind.PEOPLE -> R.string.web_sync_kind_people
+            PhoneDataKind.BUDGETS -> R.string.web_sync_kind_budgets
+            PhoneDataKind.GOALS -> R.string.web_sync_kind_goals
+            PhoneDataKind.CATEGORIES -> R.string.web_sync_kind_categories
+            PhoneDataKind.TRASH -> R.string.web_sync_kind_trash
+            PhoneDataKind.OTHER -> R.string.web_sync_kind_other
+        },
+    )
+}.joinToString(", ")
 
 /** While this phone takes the account's data: how far the download is, or that it waits for the website. */
 @Composable
@@ -415,9 +464,9 @@ private fun ReplacingCard(status: WebSyncStatus, running: Boolean) {
             if (!waiting) BusyMark(true)
             Text(
                 when {
-                    waiting -> stringResource(R.string.web_sync_replacing_waiting)
+                    waiting -> replacingStopped(status.lastError.orEmpty())
                     status.replaceProgress != null ->
-                        pluralStringResource(R.plurals.web_sync_replacing_progress, status.replaceProgress, status.replaceProgress)
+                        pluralStringResource(R.plurals.web_sync_replacing_progress, status.replaceProgress, count(status.replaceProgress))
                     else -> stringResource(R.string.web_sync_syncing)
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -626,10 +675,11 @@ private fun PairedCard(
         }
         InfoLine(stringResource(R.string.web_sync_last_sync), last)
         InfoLine(stringResource(R.string.web_sync_pending), status.pending.toString())
-        status.lastError?.let { error ->
+        // The replacing card above already says why a replace stopped.
+        status.lastError?.takeUnless { status.replacing && it in REPLACE_STOPS }?.let { error ->
             InfoLine(stringResource(R.string.web_sync_last_error), errorText(error), isError = true)
         }
-        if (status.firstSyncPending && !running) {
+        if (status.firstSyncPending && !status.replacing && !running) {
             Text(
                 stringResource(R.string.web_sync_first_sync),
                 style = MaterialTheme.typography.bodySmall,
@@ -657,8 +707,20 @@ private fun PairedCard(
     }
 }
 
+private val REPLACE_STOPS = setOf(SyncEngine.BACKUP_FAILED, SyncEngine.PHONE_BUSY, SyncEngine.NEEDS_UPDATE)
+
+/** Why a replace hasn't finished: a new backup failed, rows kept changing, the app is too old, or the website can't be reached. */
+@Composable
+private fun replacingStopped(code: String): String = when (code) {
+    SyncEngine.BACKUP_FAILED -> stringResource(R.string.web_sync_replacing_backup_failed)
+    SyncEngine.PHONE_BUSY -> stringResource(R.string.web_sync_replacing_busy)
+    SyncEngine.NEEDS_UPDATE -> stringResource(R.string.web_sync_replacing_needs_update)
+    else -> stringResource(R.string.web_sync_replacing_waiting)
+}
+
 @Composable
 private fun errorText(code: String): String = when {
+    code in REPLACE_STOPS -> replacingStopped(code)
     code == "network" -> stringResource(R.string.web_sync_error_network)
     code.startsWith("rejected") -> stringResource(R.string.web_sync_error_rejected)
     else -> stringResource(R.string.web_sync_error_other, code)

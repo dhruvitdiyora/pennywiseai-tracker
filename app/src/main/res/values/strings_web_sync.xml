@@ -79,26 +79,44 @@
     </plurals>
     <string name="web_sync_takeover_sign_out">Continuing signs it out of sync. It keeps its copy of the data, but changes made there since its last sync won\'t come over.</string>
     <plurals name="web_sync_takeover_account">
-        <item quantity="one">This phone then gets the account\'s data: %1$d transaction.</item>
-        <item quantity="other">This phone then gets the account\'s data: %1$d transactions.</item>
+        <item quantity="one">This phone then gets the account\'s data: %1$s transaction.</item>
+        <item quantity="other">This phone then gets the account\'s data: %1$s transactions.</item>
     </plurals>
     <plurals name="web_sync_takeover_replace">
-        <item quantity="one">This phone has %1$d transaction of its own. It is saved to a backup file first, then the account\'s data takes its place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
-        <item quantity="other">This phone has %1$d transactions of its own. They are saved to a backup file first, then the account\'s data takes their place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
+        <item quantity="one">This phone has %1$s transaction of its own. It is saved to a backup file first, then the account\'s data takes its place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
+        <item quantity="other">This phone has %1$s transactions of its own. They are saved to a backup file first, then the account\'s data takes their place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
     </plurals>
+    <!-- %1$s: a list such as "accounts, loans, transactions in the trash" -->
+    <string name="web_sync_takeover_replace_other">This phone has no transactions, but it holds things of its own: %1$s. They are saved to a backup file first, then the account\'s data takes their place.</string>
+    <string name="web_sync_kind_accounts">accounts</string>
+    <string name="web_sync_kind_loans">loans</string>
+    <string name="web_sync_kind_people">people and groups</string>
+    <string name="web_sync_kind_budgets">budgets</string>
+    <string name="web_sync_kind_goals">goals</string>
+    <string name="web_sync_kind_categories">categories you made</string>
+    <string name="web_sync_kind_trash">transactions in the trash</string>
+    <string name="web_sync_kind_other">other things you set up</string>
     <string name="web_sync_takeover_merge">This phone was the account\'s last phone, so its data is matched with the account\'s, as before.</string>
     <string name="web_sync_takeover_continue">Continue</string>
     <string name="web_sync_takeover_saving">Saving a backup…</string>
-    <string name="web_sync_error_backup_failed">Couldn\'t save a backup of this phone\'s transactions, so nothing was changed. Check that the phone has free space, then try again.</string>
+    <string name="web_sync_error_backup_failed">Couldn\'t save a backup of this phone\'s data, so nothing was changed. Check that the phone has free space, then try again.</string>
     <string name="web_sync_replacing_title">Bringing the account\'s data to this phone</string>
     <string name="web_sync_replacing_body">This phone\'s own data stays as it was until everything is downloaded. Then it is replaced in one go.</string>
     <plurals name="web_sync_replacing_progress">
-        <item quantity="one">%1$d row downloaded</item>
-        <item quantity="other">%1$d rows downloaded</item>
+        <item quantity="one">%1$s row downloaded</item>
+        <item quantity="other">%1$s rows downloaded</item>
     </plurals>
     <string name="web_sync_replacing_waiting">Waiting for the website. It carries on by itself.</string>
+    <string name="web_sync_replacing_backup_failed">Something changed on this phone after its backup, and a new backup couldn\'t be saved, so nothing was replaced yet. Check that the phone has free space. It tries again by itself.</string>
+    <string name="web_sync_replacing_busy">This phone\'s data kept changing, so nothing was replaced yet. It tries again by itself.</string>
+    <string name="web_sync_replacing_needs_update">Much of the account\'s data doesn\'t fit this version of Kharcha Paani, so this phone kept its own data. Update the app, and it carries on.</string>
     <string name="web_sync_replaced_title">This phone now has the account\'s data</string>
-    <string name="web_sync_replaced_backup">Your earlier transactions are saved in %1$s. If the app may read SMS, your bank SMS are read again to add any that are missing.</string>
+    <string name="web_sync_replaced_backup">Your earlier data is saved in %1$s. If the app may read SMS, your bank SMS are read again to add any that are missing.</string>
+    <string name="web_sync_replaced_backup_warning">The backup file has no password and holds the text of your bank SMS. Delete it once everything here looks right.</string>
+    <plurals name="web_sync_replaced_skipped">
+        <item quantity="one">%1$s item couldn\'t be brought here. It is still on the website.</item>
+        <item quantity="other">%1$s items couldn\'t be brought here. They are still on the website.</item>
+    </plurals>
     <string name="web_sync_replaced_no_backup">If the app may read SMS, your bank SMS are read again to add any that are missing.</string>
     <string name="web_sync_replaced_dismiss">Close this note</string>
     <string name="web_sync_moved_title">Signed in on %1$s now</string>

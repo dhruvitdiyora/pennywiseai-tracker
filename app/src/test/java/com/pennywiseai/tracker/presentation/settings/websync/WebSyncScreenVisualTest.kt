@@ -27,6 +27,8 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
+import com.pennywiseai.tracker.data.sync.PhoneDataKind
+import com.pennywiseai.tracker.data.sync.SyncEngine
 import com.pennywiseai.tracker.data.sync.TakeoverInfo
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
@@ -268,6 +270,23 @@ class WebSyncScreenVisualTest {
     @Test
     fun takeoverSheet_savingBackup_light() = sheet(withOwnData, darkTheme = false, busy = true)
 
+    /** No transactions, but things of its own: the sheet says what they are. */
+    private val withOtherData = otherPhone.copy(
+        phoneOther = setOf(PhoneDataKind.ACCOUNTS, PhoneDataKind.LOANS, PhoneDataKind.TRASH),
+        replacesPhoneData = true,
+    )
+
+    @Test
+    fun takeoverSheet_otherData_light() {
+        sheet(withOtherData, darkTheme = false)
+        composeTestRule.onNodeWithText("accounts, loans, transactions in the trash", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("1,240 transactions", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun takeoverSheet_otherData_dark() = sheet(withOtherData, darkTheme = true)
+
     @Test
     fun takeoverSheetContinueAndCancel() {
         var continued = 0
@@ -312,13 +331,53 @@ class WebSyncScreenVisualTest {
         composeTestRule.onRoot().captureRoboImage()
     }
 
-    private val replaced = signedIn.copy(replaceDone = true, backupLocation = "Download/Kharcha Paani/kharcha-paani-backup-2026-12-17.pennywisebackup")
+    @Test
+    fun replacingWaitingNotFirstSync() {
+        setContent(darkTheme = false) { Screen(replacing.copy(lastError = "network")) }
+        composeTestRule.onNodeWithText("The first sync sends everything once", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun replacingBackupFailed_light() {
+        setContent(darkTheme = false) { Screen(replacing.copy(lastError = SyncEngine.BACKUP_FAILED)) }
+        composeTestRule.onNodeWithText("a new backup couldn't be saved", substring = true).assertIsDisplayed() // once
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun replacingBackupFailed_dark() {
+        setContent(darkTheme = true) { Screen(replacing.copy(lastError = SyncEngine.BACKUP_FAILED)) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun replacingNeedsUpdate_light() {
+        setContent(darkTheme = false) { Screen(replacing.copy(lastError = SyncEngine.NEEDS_UPDATE)) }
+        composeTestRule.onNodeWithText("Update the app", substring = true).assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun replacingNeedsUpdate_dark() {
+        setContent(darkTheme = true) { Screen(replacing.copy(lastError = SyncEngine.NEEDS_UPDATE)) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    private val replaced = signedIn.copy(
+        replaceDone = true,
+        backupLocation = "Download/Kharcha Paani/Kharcha_Paani_Backup_2026-12-17_101500_8241937465.pennywisebackup",
+        replaceSkipped = 3,
+    )
 
     @Test
     fun replaced_light() {
         var dismissed = 0
         setContent(darkTheme = false) { Screen(replaced, onDismissReplaceNote = { dismissed++ }) }
         composeTestRule.onNodeWithText("This phone now has the account's data").assertIsDisplayed()
+        composeTestRule.onNodeWithText("no password and holds the text of your bank SMS", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("3 items couldn't be brought here. They are still on the website.", substring = true).assertIsDisplayed()
         composeTestRule.onRoot().captureRoboImage()
         composeTestRule.onNodeWithContentDescription("Close this note").performClick()
         assertEquals(1, dismissed)
