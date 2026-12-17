@@ -143,6 +143,11 @@ Branch `feature/web-split` (from `feature/split-77`, not pushed):
 - **Server:** allow-list, keys and import seeding for them. Settle up from the site writes the loan rows the
   phone's `LoanDao.settleLoans` writes (`SyncWebSettleTest` checks the phone lands where its own settle would).
 - **Site:** People, a person's page with Settle up, Split groups and a group's page; a transaction links to its split.
+- **Later (2026-12-17):** Settle one loan from a person's page (`settleLoan`, the rows `LoanRepository.settleLoan`
+  writes, refused when settled or changed since the page loaded); a group's bill shows what is still open of it
+  from its loans' remaining amounts (`openOfShare`: exact when the loan holds only that bill, otherwise the share
+  capped at what the loan has left, since repayments are kept per loan); "Reimbursable" / "Reimbursed" on
+  transactions from `reimbursementStatus` (migration 0008, filled from the synced rows).
 - **Totals:** money back counts net (`refundedTotal` / `refundLinkedTotal`, migration 0004); split shares were
   already left out. Golden fixtures regenerated from the app (`WebGoldenExportTest` now lives on this branch).
 

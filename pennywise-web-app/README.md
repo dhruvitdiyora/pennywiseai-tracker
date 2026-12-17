@@ -87,8 +87,11 @@ Licence: AGPL-3.0, like PennyWise.
 **People** lists everyone you have loans with: what each owes you or you owe them, one line per
 currency (amounts in different currencies are never added). A person's page shows their loans, their
 shares of bills you split, and bills they paid for you; **Settle up** closes every open loan with them,
-as the phone's Settle up does, and the phone gets it on its next sync. **Split groups** shows each
-people group, who owes whom in it and its bills. Creating or editing splits stays on the phone. A
+as the phone's Settle up does, and the phone gets it on its next sync. **Settle** on one loan, split
+share or bill closes just that loan (a loan can hold several bills with the same person; the confirm
+names them). **Split groups** shows each people group, who owes whom in it and its bills, with what is
+still open of each bill, then "Settled". A transaction marked to be paid back shows "Reimbursable" or
+"Reimbursed", as on the phone (view only). Creating or editing splits stays on the phone. A
 transaction's page links to its split and shows money back.
 
 Totals count money back as the phone does: a purchase that was paid back counts net in its own month,
