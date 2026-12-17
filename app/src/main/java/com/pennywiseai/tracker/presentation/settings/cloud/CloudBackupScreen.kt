@@ -553,6 +553,7 @@ internal fun CloudBackupError.message(): Int = when (this) {
     CloudBackupError.SERVER -> R.string.cloud_backup_error_server
     CloudBackupError.EXPORT_FAILED -> R.string.cloud_backup_error_export
     CloudBackupError.IMPORT_FAILED -> R.string.cloud_backup_error_import
+    CloudBackupError.SYNC_REPLACE_PENDING -> R.string.settings_import_blocked_by_sync
     CloudBackupError.UNKNOWN -> R.string.cloud_backup_error_unknown
 }
 

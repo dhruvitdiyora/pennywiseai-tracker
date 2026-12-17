@@ -265,7 +265,7 @@ the step after it: the settings are applied right after the commit (or at the st
 run, before anything goes up), and the widgets refresh and the SMS scan (adding only messages no row
 has, deleted ones included) start at the end of every run until they have, whatever that run's
 outcome. Only then does it push or pull as usual. What doesn't sync (AI chat, receipt photos, the
-app's own settings) stays. A restore from a backup file waits while a replace is pending.
+app's own settings) stays. A restore from a backup file or a cloud backup waits while a replace is pending, with the same words in both.
 
 ## Auth
 

@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.backup.cloud
 
 import android.content.Intent
 import android.util.Log
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.backup.BackupExporter
 import com.pennywiseai.tracker.data.backup.BackupImporter
 import com.pennywiseai.tracker.data.backup.ExportBytesResult
@@ -213,8 +214,13 @@ class CloudBackupManager internal constructor(
         }
         when (val result = importer.importBackupBytes(plaintext, strategy)) {
             is ImportResult.Success -> result
+            // The same words as a file restore, not "import failed": nothing is wrong with the snapshot.
+            is ImportResult.Error -> throw CloudBackupException(
+                if (result.userMessageRes == R.string.settings_import_blocked_by_sync) CloudBackupError.SYNC_REPLACE_PENDING
+                else CloudBackupError.IMPORT_FAILED,
+            )
             // The passphrase results belong to encrypted backup files; a snapshot is already opened here.
-            is ImportResult.Error, ImportResult.PassphraseRequired, ImportResult.WrongPassphrase ->
+            ImportResult.PassphraseRequired, ImportResult.WrongPassphrase ->
                 throw CloudBackupException(CloudBackupError.IMPORT_FAILED)
         }
     }

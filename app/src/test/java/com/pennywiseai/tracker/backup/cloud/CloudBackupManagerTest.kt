@@ -1,11 +1,13 @@
 package com.pennywiseai.tracker.backup.cloud
 
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.backup.BackupExporter
 import com.pennywiseai.tracker.data.backup.BackupImporter
 import com.pennywiseai.tracker.data.backup.ExportBytesResult
 import com.pennywiseai.tracker.data.backup.ExportPrivacy
 import com.pennywiseai.tracker.data.backup.ImportResult
 import com.pennywiseai.tracker.data.backup.ImportStrategy
+import com.pennywiseai.tracker.presentation.settings.cloud.message
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -144,6 +146,20 @@ class CloudBackupManagerTest {
         val result = manager.restore(snapshot, ImportStrategy.REPLACE_ALL)
         assertEquals(1, result.importedTransactions)
         assertArrayEquals(plaintext, bytes.captured)
+    }
+
+    @Test
+    fun restore_whileSyncReplaceWaits_saysSoInsteadOfImportFailed() = runBlocking {
+        manager.setPassphrase("a long enough passphrase".toCharArray())
+        val snapshot = manager.backupNow()
+        coEvery { importer.importBackupBytes(any(), any()) } returns
+            ImportResult.Error("Web sync replace pending", R.string.settings_import_blocked_by_sync)
+        assertError(CloudBackupError.SYNC_REPLACE_PENDING) { manager.restore(snapshot, ImportStrategy.MERGE) }
+        // Shown with the file restore's words.
+        assertEquals(R.string.settings_import_blocked_by_sync, CloudBackupError.SYNC_REPLACE_PENDING.message())
+        // Any other import error is still "import failed".
+        coEvery { importer.importBackupBytes(any(), any()) } returns ImportResult.Error("Incompatible backup version")
+        assertError(CloudBackupError.IMPORT_FAILED) { manager.restore(snapshot, ImportStrategy.MERGE) }
     }
 
     @Test

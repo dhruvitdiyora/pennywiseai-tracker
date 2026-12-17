@@ -58,6 +58,9 @@ enum class CloudBackupError(val retryable: Boolean = false) {
     /** The decrypted backup couldn't be imported. */
     IMPORT_FAILED,
 
+    /** A sign-in that takes the website account's data is waiting: nothing was restored (as a file restore says). */
+    SYNC_REPLACE_PENDING,
+
     UNKNOWN;
 
     companion object {
