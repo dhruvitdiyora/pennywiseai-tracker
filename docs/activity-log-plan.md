@@ -158,7 +158,7 @@ back. It returns only the fields that entry changed.
 | Transaction moved to trash | Restores it (as Restore) | Yes |
 | Transaction restored | Moves it to trash again | Yes |
 | Category changed (name, colour, kind) | Edits it back; a name goes back with every row that named it | Yes |
-| Loan settled (Settle up, ACTIVE → SETTLED) | Opens it as the phone's `LoanRepository.reopenLoan` does (see "Loans" below) | Yes |
+| Loan settled (Settle up, or Settle on one loan; ACTIVE → SETTLED) | Opens it as the phone's `LoanRepository.reopenLoan` does (see "Loans" below) | Yes |
 | Loan paid off by a repayment, or a repayment's new "amount left" | — | View only: remove the repayment on the phone |
 | Transaction added or restored while on a loan (a repayment, or the money lent) | — | View only (`info.onLoan`): trashing it would leave the loan wrong |
 | Loan opened again, or any other loan change | — | View only (Redo of an undone settle settles it again) |

@@ -5,7 +5,7 @@ import { readCapped } from "../import/handler";
 import { fail, guard } from "./api";
 import {
   EditError, addCategory, addTransaction, dismissConflict, editCategory, editTransaction, localNow, restoreTransaction,
-  settlePerson, trashTransaction, useConflict,
+  settleLoan, settlePerson, trashTransaction, useConflict,
 } from "./web";
 import { addAccount, startFresh } from "./start";
 
@@ -75,6 +75,10 @@ export const handleRestoreTransaction = (req: Request, db: Db, user: SignedIn | 
 /** POST /api/edits/people/settle { key }: Settle up with that person (every open loan). */
 export const handleSettlePerson = (req: Request, db: Db, user: SignedIn | null, now = new Date()) =>
   run(req, user, (u, b, t) => settlePerson(db, u, b.key, localNow(b.localNow, t), t), now);
+
+/** POST /api/edits/loans/<id>/settle { seen }: Settle that one loan (`seen`: its `updatedAt` as the page showed it). */
+export const handleSettleLoan = (req: Request, db: Db, user: SignedIn | null, id: string, now = new Date()) =>
+  run(req, user, (u, b, t) => withId(id, (n) => settleLoan(db, u, n, b.seen, localNow(b.localNow, t), t)), now);
 
 /** POST /api/edits/categories { name, color, isIncome }. */
 export const handleAddCategory = (req: Request, db: Db, user: SignedIn | null, now = new Date()) =>

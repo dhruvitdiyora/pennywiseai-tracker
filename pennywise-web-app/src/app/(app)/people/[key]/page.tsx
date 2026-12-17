@@ -4,7 +4,9 @@ import { asOfText } from "@/components/AsOf";
 import { formatDay } from "@/components/format";
 import { Money, formatMoney } from "@/components/money";
 import { Balances, PersonAvatar, rowLink } from "@/components/People";
+import { SettleLoan } from "@/components/SettleLoan";
 import { SettleUp } from "@/components/SettleUp";
+import { settleText } from "@/components/settle-text";
 import { Empty, NoData } from "@/components/states";
 import { Card, IconTile, PageHeader, Pill, RowBody, SectionHead, rowClass } from "@/components/ui";
 import { personDetail } from "@/core/people";
@@ -34,19 +36,33 @@ export default async function PersonPage({ params }: { params: Promise<{ key: st
     ...[...p.youOwe].map(([c, a]) => `you owe ${formatMoney(hidden, a, c)}`),
   ];
   const asOf = asOfText(view.base);
-  /** A split bill: whose share or part it is, and of how much. */
-  const bill = (x: { bill: (typeof p.shares)[number]["bill"]; amount: string; loan: { status: string }; groupId: number | null }, owed: boolean, whole: string) => (
-    <Link href={`/transactions/${x.bill.sourceId}`} className={rowLink}>
-      <IconTile icon="receipt" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{x.bill.merchantName}</span>
-        <span className="block text-sm text-muted">{formatDay(x.bill.dateTime)}{x.groupId != null && groupName.has(x.groupId) ? ` · ${groupName.get(x.groupId)}` : ""}</span>
-      </span>
-      <span className="shrink-0 text-right">
-        <Money amount={x.amount} currency={x.bill.currency} className={`font-semibold ${owed ? "text-income" : "text-credit"}`} />
-        <span className="block text-xs text-muted">of <Money amount={whole} currency={x.bill.currency} />{x.loan.status === "SETTLED" ? " · settled" : ""}</span>
-      </span>
-    </Link>
+  type Bill = (typeof p.shares)[number]["bill"];
+  type Loan = (typeof p.loans)[number];
+  /** Settle for one open loan, on its own row or on a bill it holds; the confirm names the loan's other bills. */
+  const onLoans = [...p.shares, ...p.paidForYou];
+  const settle = (loan: Loan, from?: { item: (typeof onLoans)[number]; owed: boolean }) => (
+    <SettleLoan loanId={loan.id} seen={loan.updatedAt} name={p.name} {...settleText(hidden, p.name, loan, onLoans, from)} />
+  );
+  /** A split bill: whose share or part it is, and of how much; Settle while its loan is open. */
+  const bill = (x: { bill: Bill; amount: string; loan: Loan; groupId: number | null }, owed: boolean, whole: string) => (
+    <div className="flex items-center">
+      <Link href={`/transactions/${x.bill.sourceId}`} className={`${rowLink} min-w-0 flex-1`}>
+        <IconTile icon="receipt" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{x.bill.merchantName}</span>
+          <span className="block text-sm text-muted">{formatDay(x.bill.dateTime)}{x.groupId != null && groupName.has(x.groupId) ? ` · ${groupName.get(x.groupId)}` : ""}</span>
+        </span>
+        <span className="shrink-0 text-right">
+          <Money amount={x.amount} currency={x.bill.currency} className={`font-semibold ${owed ? "text-income" : "text-credit"}`} />
+          <span className="block text-xs text-muted">of <Money amount={whole} currency={x.bill.currency} />{x.loan.status === "SETTLED" ? " · settled" : ""}</span>
+        </span>
+      </Link>
+      {x.loan.status !== "SETTLED" && (
+        <span className="shrink-0 pr-3">
+          {settle(x.loan, { item: x, owed })}
+        </span>
+      )}
+    </div>
   );
   return (
     <>
@@ -87,6 +103,7 @@ export default async function PersonPage({ params }: { params: Promise<{ key: st
                         </>
                       )}
                     </span>
+                    {l.status !== "SETTLED" && settle(l)}
                   </li>
                 ))}
               </ul>

@@ -339,6 +339,24 @@ export async function settlePerson(db: Db, userId: string, key: unknown, local: 
   });
 }
 
+/**
+ * Settles one loan as the phone's `LoanRepository.settleLoan` does: SETTLED, nothing left, settled
+ * and updated now, so what is still unpaid is forgiven; nothing else is written, as with
+ * [settlePerson]. A loan holds every split share and bill paid for you in its currency with that
+ * person, so settling the loan of one bill settles the others on it too (the page's confirm names
+ * them). [seen] is the loan's `updatedAt` as the page showed it: a loan changed since is refused,
+ * as is one already settled, and another user's loan isn't found.
+ */
+export async function settleLoan(db: Db, userId: string, pageId: number, seen: unknown, local: string, now = new Date()) {
+  if (seen !== null && (typeof seen !== "string" || seen.length > 40)) throw new EditError("Reload the page and try again.");
+  return webWrite(db, userId, now, async (tx) => {
+    const loan = await mustFind(tx, userId, "loans", pageId);
+    if (loan.data.status === "SETTLED") throw new EditError("This loan is already settled. Reload the page.", 409);
+    if ((loan.data.updatedAt ?? null) !== seen) throw new EditError("This loan changed since the page was loaded. Reload the page and check it again.", 409);
+    return { changes: [{ tbl: "loans", syncId: loan.syncId, op: "upsert", data: settledLoan(loan.data, local) }], result: { settled: 1 } };
+  });
+}
+
 // ── Categories ───────────────────────────────────────────────────────────────
 
 /** A category's name, colour ("#RRGGBB"; the form offers the phone's own, core/category-colors.ts) and kind. */
