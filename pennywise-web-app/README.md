@@ -91,7 +91,8 @@ as the phone's Settle up does, and the phone gets it on its next sync. **Settle*
 share or bill closes just that loan (a loan can hold several bills with the same person; the confirm
 names them). **Split groups** shows each people group, who owes whom in it and its bills, with what is
 still open of each bill, then "Settled". A transaction marked to be paid back shows "Reimbursable" or
-"Reimbursed", as on the phone (view only). Creating or editing splits stays on the phone. A
+"Reimbursed", as on the phone (view only); on a narrow list row the label stays and the category chip
+is left out when it has no room for about 5 letters. Creating or editing splits stays on the phone. A
 transaction's page links to its split and shows money back.
 
 Totals count money back as the phone does: a purchase that was paid back counts net in its own month,
