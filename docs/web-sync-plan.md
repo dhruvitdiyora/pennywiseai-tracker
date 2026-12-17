@@ -173,3 +173,11 @@ sending what it wiped. A phone another one replaced keeps its data and says wher
 went, with "Use this phone instead". No Room schema change (still 77). Tests: website
 `one-phone.test.ts`, phone `OnePhoneSyncTest`, and `LiveSiteSyncTest` 5 and 5b against a local
 build.
+
+Review follow-ups (brief 4): the first phone of an account no phone has pushed to (an import, the
+website) merges; a phone with accounts, loans, people, its trash and so on but no transactions is
+backed up and asked too (`phoneHasData`); what changes on the phone after the backup is saved again
+before the replace (a fingerprint of the synced rows, checked before and inside the transaction);
+the account's settings and the step after the replace (widgets, SMS rescan) are stored marks kept
+with the commit; more than 5% of rows that can't be written stops the replace; a restore waits
+while a replace is pending.
