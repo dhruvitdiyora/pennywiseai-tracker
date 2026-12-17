@@ -122,6 +122,8 @@ export interface ListRow {
   avatar: Avatar;
   /** Its category's colour, for the chip that names it. */
   tone: Tone;
+  /** PENDING (to be paid back), REIMBURSED, or null. */
+  reimbursement: string | null;
 }
 
 /** A day's heading: what came in less what was spent, per currency, and both where money went both ways. */
@@ -194,6 +196,7 @@ export async function transactionList(db: Db, userId: string, sp: SearchParams):
       currency: t.currency,
       account: t.bankName ? labelOf.get(key) ?? accountLabel({ bankName: t.bankName, accountLast4: t.accountNumber ?? "" }) : null,
       partlyCounted: forTotals(t) !== t,
+      reimbursement: t.reimbursementStatus ?? null,
     };
   });
   const shownDays = new Map<string, LiveTx[]>(rows.map((t) => [t.dateTime.slice(0, 10), []]));

@@ -39,7 +39,7 @@ export interface HomeView {
   cycle: Cycle;
   figures: HomeFigures;
   accounts: { key: string; label: string; balance: string; currency: string; kind: "ASSETS" | "CARDS" | "LOANS"; avatar: Avatar }[];
-  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone }[];
+  recent: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone; reimbursement: string | null }[];
 }
 
 /**
@@ -107,7 +107,7 @@ export async function homeView(db: Db, userId: string, sp: SearchParams = {}): P
     const merchant = snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName;
     recent.push({
       id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
-      type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
+      type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t, reimbursement: t.reimbursementStatus ?? null,
       avatar: snap.styles.transaction(merchant, t.category), tone: snap.styles.tone(t.category),
     });
   }

@@ -10,7 +10,7 @@ import { PersonAvatar, rowLink } from "@/components/People";
 import { NoData } from "@/components/states";
 import { toneVars } from "@/components/tone";
 import { TransactionEdit } from "@/components/TransactionEdit";
-import { typeIcon } from "@/components/TxList";
+import { REIMBURSEMENT, typeIcon } from "@/components/TxList";
 import { MoreLink, PageHeader, SectionHead } from "@/components/ui";
 import { formatDayTime, formatTime, signOf, typeName } from "@/components/format";
 import { getDb } from "@/server/db";
@@ -96,6 +96,9 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
               {d.group && <Line label="Group" icon={<Glyph name="folder" />}>{d.group.name}{d.group.note ? ` · ${d.group.note}` : ""}</Line>}
               {d.tags.length > 0 && <Line label="Tags" icon={<Glyph name="tag" />}>{d.tags.join(", ")}</Line>}
               {t.isRecurring && <Line label="Recurring" icon={<Glyph name="repeat" />}>Yes</Line>}
+              {t.reimbursementStatus && REIMBURSEMENT[t.reimbursementStatus] && (
+                <Line label="Reimbursement" className="bg-[color-mix(in_srgb,var(--loan)_20%,transparent)] text-loan">{REIMBURSEMENT[t.reimbursementStatus]}</Line>
+              )}
               {d.merchantAlias && <Line label="Received as">{t.merchantName}</Line>}
               {t.reference && <Line label="Reference">{t.reference}</Line>}
               {t.description && <Line label="Note" icon={<Glyph name="note" />}>{t.description}</Line>}

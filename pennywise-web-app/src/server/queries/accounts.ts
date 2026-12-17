@@ -169,7 +169,7 @@ export interface AccountDetailView {
   account: AccountItem & { group: string | null; note: string | null; archived: boolean; ignored: boolean };
   /** Each day's closing balance in the range's chart, oldest first. */
   history: { at: string; balance: string }[];
-  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone }[];
+  rows: { id: number; dateTime: string; merchant: string; category: string; type: string; amount: string; currency: string; partlyCounted: boolean; avatar: Avatar; tone: Tone; reimbursement: string | null }[];
   count: number;
   page: number;
   pages: number;
@@ -233,7 +233,7 @@ export async function accountDetail(db: Db, userId: string, key: string, sp: Sea
       const merchant = snap.aliasByMerchant.get(t.merchantName) ?? t.merchantName;
       return {
         id: t.sourceId, dateTime: t.dateTime, merchant, category: t.category,
-        type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t,
+        type: t.transactionType, amount: t.amount, currency: t.currency, partlyCounted: forTotals(t) !== t, reimbursement: t.reimbursementStatus ?? null,
         avatar: snap.styles.transaction(merchant, t.category), tone: snap.styles.tone(t.category),
       };
     }),

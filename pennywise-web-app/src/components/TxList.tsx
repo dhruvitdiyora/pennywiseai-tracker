@@ -22,6 +22,8 @@ export interface TxItem {
   partlyCounted: boolean;
   avatar: AvatarData;
   tone: Tone;
+  /** To be paid back (PENDING) or paid back (REIMBURSED), as the phone tags it; shown only. */
+  reimbursement?: string | null;
 }
 
 /** Each kind of money's icon (TransactionItem.kt, transactionTypeIcon). */
@@ -36,6 +38,18 @@ export const NeutralChip = ({ icon, children, className = "" }: { icon?: IconNam
 export const CategoryChip = ({ name, tone }: { name: string; tone: Tone }) => (
   <span className={`${chip} tone min-w-0 bg-[color-mix(in_srgb,var(--t)_20%,transparent)] text-(--c)`} style={toneVars(tone)}><span className="truncate">{name}</span></span>
 );
+
+/** The phone's words for a reimbursement (TransactionItem.kt): a row to be paid back, or paid back. */
+export const REIMBURSEMENT: Record<string, string> = { PENDING: "Reimbursable", REIMBURSED: "Reimbursed" };
+/**
+ * Its reimbursement as the phone tags it, in the phone's tinted chip. The phone draws it in its
+ * theme's tertiary, which follows the wallpaper; the site has no tertiary, so it takes the loan blue,
+ * the nearest of its own colours to the phone's fixed tertiary (money owed back to you).
+ */
+export const ReimbursementChip = ({ status, className = "" }: { status: string | null | undefined; className?: string }) => {
+  const text = status ? REIMBURSEMENT[status] : undefined;
+  return text ? <span className={`${chip} shrink-0 bg-[color-mix(in_srgb,var(--loan)_20%,transparent)] text-loan ${className}`}>{text}</span> : null;
+};
 
 /** A transaction's amount with its kind's icon before it, in that kind's colour. */
 export function TxAmount({ type, amount, currency }: { type: string; amount: string; currency: string }) {
@@ -64,6 +78,7 @@ function Row({ t, showDate }: { t: TxItem; showDate: boolean }) {
               <CategoryChip name={t.category} tone={t.tone} />
             </span>
             {kind && <span className="sr-only">{kind}</span>}
+            <ReimbursementChip status={t.reimbursement} />
             {t.partlyCounted && <NeutralChip>Not all counted</NeutralChip>}
             {t.account && <NeutralChip>{t.account}</NeutralChip>}
           </span>

@@ -131,6 +131,8 @@ export const transactions = pgTable(
     // Money back (phone #1525): each side's sum of its live refund links, as the phone keeps them.
     refundedTotal: numeric("refunded_total"),
     refundLinkedTotal: numeric("refund_linked_total"),
+    // A row to be paid back (phone ReimbursementStatus): PENDING, REIMBURSED, or null. Shown only.
+    reimbursementStatus: text("reimbursement_status"),
   },
   (t) => [primaryKey({ columns: [t.userId, t.sourceId] }), index("transactions_date").on(t.userId, t.dateTime)],
 );

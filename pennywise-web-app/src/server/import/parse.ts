@@ -67,6 +67,7 @@ const transaction = z.object({
   budgetCategory: opt(str), budgetImpactType: optEnum(["DEDUCT_SPENT", "ADD_TO_LIMIT"]),
   groupId: opt(id), profileId: opt(id), transferPairId: opt(str),
   refundedTotal: opt(decimal), refundLinkedTotal: opt(decimal),
+  reimbursementStatus: optEnum(["PENDING", "REIMBURSED"]),
 });
 
 const split = z.object({ id, transactionId: id, category: str, amount: decimal });
