@@ -35,13 +35,15 @@ export class FakePhone {
   /**
    * Makes a code for [userId] the way Settings does, and pairs with it. When the account already
    * has a phone, it stands for an account that had several phones before one phone at a time
-   * (docs/sync-protocol.md, "One phone"), which keep working: the device is made directly.
+   * (docs/sync-protocol.md, "One phone"), which keep working: the device is made directly. So it is
+   * when the account holds an import and this phone, which says nothing of what it holds, would be
+   * asked first (the first phone and an import, one-phone.test.ts): these tests are about syncing.
    */
   static async paired(db: Db, userId: string, name?: string, now = new Date()) {
     const phone = new FakePhone(db, name);
     const { code } = await createPairCode(db, userId, now);
     const r = await phone.pair(code, now);
-    if (r.status === 409 && r.body.error === "too_many_devices") return FakePhone.fromBefore(db, userId, name, now);
+    if (r.status === 409 && (r.body.error === "too_many_devices" || r.body.foreignImport === true)) return FakePhone.fromBefore(db, userId, name, now);
     if (r.status !== 200) throw new Error(`pairing failed: ${JSON.stringify(r.body)}`);
     return phone;
   }
