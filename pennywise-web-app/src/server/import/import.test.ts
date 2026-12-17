@@ -8,7 +8,7 @@ import { addUser, testDb } from "../testing";
 import { handleImport } from "./handler";
 import { BackupError, parseBackup } from "./parse";
 import { seedSyncId } from "../sync/tables";
-import { getImportInfo, replaceSnapshot } from "./store";
+import { CHUNK, getImportInfo, replaceSnapshot } from "./store";
 
 const fixture = (v: string) => readFileSync(`fixtures/v${v}.json`, "utf8");
 const backup = (database: object, extra: object = {}) => JSON.stringify({ _format: "PennyWise Backup v1.3", database, ...extra });
@@ -240,6 +240,11 @@ describe("importing", () => {
     expect(await getImportInfo(db, A)).toBeNull();
     expect(await ids()).toEqual([]);
     expect(await db.select().from(schema.user)).toHaveLength(1);
+  });
+
+  it("inserts in batches PGlite takes: under 32,768 parameters for the widest table", () => {
+    const widest = Math.max(...Object.values(schema).filter((t) => is(t, PgTable)).map((t) => getTableConfig(t as PgTable).columns.length));
+    expect(CHUNK * widest).toBeLessThan(32_768);
   });
 
   it("takes a large backup", async () => {

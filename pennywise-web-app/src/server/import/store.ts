@@ -13,7 +13,9 @@ export const SNAPSHOT: [PgTable, PgColumn][] = [
   [s.profiles, s.profiles.userId], [s.merchantAliases, s.merchantAliases.userId], [s.exchangeRates, s.exchangeRates.userId],
   [s.loans, s.loans.userId], [s.loanShares, s.loanShares.userId],
 ];
-export const CHUNK = 1000; // Postgres takes 65,535 parameters a statement; the widest table has 30 columns
+// Rows per insert. Postgres takes 65,535 parameters a statement, but PGlite (development, the live-site test)
+// breaks past 32,767 and then answers nothing; the widest table has 33 columns. 500 leaves room to grow.
+export const CHUNK = 500;
 
 export const withSourceId = <T extends { id: number }>(rows: T[]) => rows.map(({ id, ...row }) => ({ sourceId: id, ...row }));
 
