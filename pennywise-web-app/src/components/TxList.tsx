@@ -35,8 +35,8 @@ export const NeutralChip = ({ icon, children, className = "" }: { icon?: IconNam
   <span className={`${chip} shrink-0 bg-chip text-muted ${className}`}>{icon && <Icon name={icon} className="size-3 max-[359px]:hidden" />}{children}</span>
 );
 /** A category's name in its own colour. */
-export const CategoryChip = ({ name, tone }: { name: string; tone: Tone }) => (
-  <span className={`${chip} tone min-w-0 bg-[color-mix(in_srgb,var(--t)_20%,transparent)] text-(--c)`} style={toneVars(tone)}><span className="truncate">{name}</span></span>
+export const CategoryChip = ({ name, tone, className = "" }: { name: string; tone: Tone; className?: string }) => (
+  <span className={`${chip} tone min-w-0 bg-[color-mix(in_srgb,var(--t)_20%,transparent)] text-(--c) ${className}`} style={toneVars(tone)}><span className="truncate">{name}</span></span>
 );
 
 /** The phone's words for a reimbursement (TransactionItem.kt): a row to be paid back, or paid back. */
@@ -75,9 +75,17 @@ function Row({ t, showDate }: { t: TxItem; showDate: boolean }) {
             <span className="flex max-w-full min-w-0 items-center gap-1">
               <NeutralChip icon={showDate ? "calendar" : "clock"}>{showDate ? formatShortDay(t.dateTime) : formatTime(t.dateTime)}</NeutralChip>
               <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-muted" />
-              <CategoryChip name={t.category} tone={t.tone} />
-              {/* On the first line, so a narrow row keeps it: the category gives way first (the icon still shows it). */}
-              <ReimbursementChip status={t.reimbursement} />
+              {t.reimbursement && REIMBURSEMENT[t.reimbursement] ? (
+                // The label always stays; the category only with room for about 5 letters, else it falls to a
+                // cut-off second line (the icon still shows it, screen readers still read it). Laid out right to
+                // left so the label is placed first; the category's basis is those 5 letters, growing to its name.
+                <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap justify-end gap-x-1 gap-y-2 overflow-hidden">
+                  <ReimbursementChip status={t.reimbursement} />
+                  <CategoryChip name={t.category} tone={t.tone} className="max-w-max grow basis-[calc(6ch+1rem)]" />
+                </span>
+              ) : (
+                <CategoryChip name={t.category} tone={t.tone} />
+              )}
             </span>
             {kind && <span className="sr-only">{kind}</span>}
             {t.partlyCounted && <NeutralChip>Not all counted</NeutralChip>}
