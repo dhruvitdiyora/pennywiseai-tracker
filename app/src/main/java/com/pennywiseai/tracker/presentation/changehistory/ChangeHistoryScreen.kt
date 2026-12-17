@@ -199,12 +199,19 @@ internal fun ChangeHistoryContent(
                     )
                 }
                 HistoryGate.SIGNED_OUT -> item(key = "gate") {
+                    val by = state.replacedBy
                     NoticeCard(
-                        icon = Iconax.Danger,
-                        title = stringResource(R.string.history_signed_out_title),
-                        body = stringResource(R.string.history_signed_out_body),
-                        tone = NoticeTone.Error,
-                        actionLabel = stringResource(R.string.history_open_sync),
+                        icon = if (by == null) Iconax.Danger else Iconax.Mobile,
+                        title = if (by == null) {
+                            stringResource(R.string.history_signed_out_title)
+                        } else if (by.isEmpty()) {
+                            stringResource(R.string.web_sync_moved_title_unnamed)
+                        } else {
+                            stringResource(R.string.web_sync_moved_title, by)
+                        },
+                        body = stringResource(if (by == null) R.string.history_signed_out_body else R.string.web_sync_moved_body),
+                        tone = if (by == null) NoticeTone.Error else NoticeTone.Info,
+                        actionLabel = stringResource(if (by == null) R.string.history_open_sync else R.string.web_sync_use_this_phone),
                         onAction = onOpenSync,
                     )
                 }

@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -49,11 +54,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.sync.SyncPairingInput
 import com.pennywiseai.tracker.data.sync.SyncSignIn
+import com.pennywiseai.tracker.data.sync.TakeoverInfo
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.presentation.settings.GlassGroupedColumn
 import com.pennywiseai.tracker.ui.components.NoticeCard
 import com.pennywiseai.tracker.ui.components.NoticeTone
 import com.pennywiseai.tracker.ui.components.PennyWiseConfirmDialog
+import com.pennywiseai.tracker.ui.components.PennyWiseBottomSheet
 import com.pennywiseai.tracker.ui.components.PennyWiseScaffold
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -67,6 +74,7 @@ import com.pennywiseai.tracker.ui.icons.iconax.Iconax
 import com.pennywiseai.tracker.ui.icons.iconax.Information
 import com.pennywiseai.tracker.ui.icons.iconax.Link
 import com.pennywiseai.tracker.ui.icons.iconax.Logout
+import com.pennywiseai.tracker.ui.icons.iconax.Mobile
 import com.pennywiseai.tracker.ui.icons.iconax.SecuritySafe
 import com.pennywiseai.tracker.ui.icons.iconax.Sync
 import com.pennywiseai.tracker.ui.icons.iconax.Unlink
@@ -97,6 +105,7 @@ fun WebSyncScreen(
     val running by viewModel.running.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
     val site by viewModel.site.collectAsStateWithLifecycle()
+    val takeover by viewModel.takeover.collectAsStateWithLifecycle()
     // Credential Manager shows Google's account sheet over this Activity.
     val activity = LocalContext.current
     // A confirmation passes; an error stays until the next try.
@@ -122,10 +131,16 @@ fun WebSyncScreen(
         onSyncNow = viewModel::syncNow,
         onUnpair = viewModel::unpair,
         onOpenHistory = onOpenHistory,
+        takeover = takeover,
+        onConfirmTakeover = viewModel::confirmTakeover,
+        onCancelTakeover = viewModel::cancelTakeover,
+        onUseThisPhone = viewModel::useThisPhone,
+        onDismissReplaceNote = viewModel::dismissReplaceNote,
     )
 }
 
 /** The screen without its view model, for previews and screenshot tests. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WebSyncScreenContent(
     status: WebSyncStatus,
@@ -144,6 +159,13 @@ fun WebSyncScreenContent(
     onUnpair: () -> Unit,
     /** The website's change history, with Undo; shown while signed in. */
     onOpenHistory: (() -> Unit)? = null,
+    /** Another phone is signed in, or this phone's data would be replaced: the sheet asks first. */
+    takeover: TakeoverInfo? = null,
+    onConfirmTakeover: () -> Unit = {},
+    onCancelTakeover: () -> Unit = {},
+    /** "Use this phone instead", with the website this phone used. */
+    onUseThisPhone: (url: String) -> Unit = {},
+    onDismissReplaceNote: () -> Unit = {},
 ) {
     var confirmUnpair by remember { mutableStateOf(false) }
     // The pairing code stays as the fallback (and the only way to sites from before sign-in).
@@ -172,11 +194,18 @@ fun WebSyncScreenContent(
             ),
         ) {
             if (!status.paired) item {
-                Text(
-                    stringResource(R.string.web_sync_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Text(
+                        stringResource(R.string.web_sync_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(R.string.web_sync_one_phone),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             form.message?.let { message ->
                 item {
@@ -188,6 +217,21 @@ fun WebSyncScreenContent(
                 }
             }
             if (status.paired) {
+                if (status.replacing) {
+                    item { ReplacingCard(status, running) }
+                } else if (status.replaceDone) {
+                    item {
+                        NoticeCard(
+                            icon = Iconax.Information,
+                            title = stringResource(R.string.web_sync_replaced_title),
+                            body = status.backupLocation?.let { stringResource(R.string.web_sync_replaced_backup, it) }
+                                ?: stringResource(R.string.web_sync_replaced_no_backup),
+                            tone = NoticeTone.Info,
+                            onDismiss = onDismissReplaceNote,
+                            dismissContentDescription = stringResource(R.string.web_sync_replaced_dismiss),
+                        )
+                    }
+                }
                 item {
                     PairedCard(status, running, signedIn, busy = form.busy, onSyncNow = onSyncNow, onUnpair = { confirmUnpair = true })
                 }
@@ -205,7 +249,23 @@ fun WebSyncScreenContent(
                     }
                 }
             } else {
-                if (status.revoked) {
+                val movedTo = status.replacedBy
+                if (status.revoked && movedTo != null) {
+                    item {
+                        NoticeCard(
+                            icon = Iconax.Mobile,
+                            title = if (movedTo.isEmpty()) {
+                                stringResource(R.string.web_sync_moved_title_unnamed)
+                            } else {
+                                stringResource(R.string.web_sync_moved_title, movedTo)
+                            },
+                            body = stringResource(R.string.web_sync_moved_body),
+                            tone = NoticeTone.Info,
+                            actionLabel = stringResource(R.string.web_sync_use_this_phone).takeIf { site == null && !useCode },
+                            onAction = status.serverUrl?.let { url -> { onUseThisPhone(url) } }?.takeIf { site == null && !useCode },
+                        )
+                    }
+                } else if (status.revoked) {
                     item {
                         NoticeCard(
                             icon = Iconax.Danger,
@@ -273,6 +333,15 @@ fun WebSyncScreenContent(
         }
     }
 
+    takeover?.let { info ->
+        PennyWiseBottomSheet(
+            onDismissRequest = { if (!form.busy) onCancelTakeover() },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            TakeoverSheetContent(info, busy = form.busy, onContinue = onConfirmTakeover, onCancel = onCancelTakeover)
+        }
+    }
+
     if (confirmUnpair) {
         PennyWiseConfirmDialog(
             title = stringResource(if (signedIn) R.string.web_sync_sign_out_title else R.string.web_sync_unpair_title),
@@ -284,6 +353,77 @@ fun WebSyncScreenContent(
             icon = if (signedIn) Iconax.Logout else Iconax.Unlink,
             destructive = true,
         )
+    }
+}
+
+/**
+ * The sheet before a sign-in moves the account here (docs/sync-protocol.md, "One phone"): which
+ * phone is signed in and when it last synced, that it is signed out and keeps its copy, and what
+ * happens to this phone's own data. Continue or Cancel; Cancel changes nothing anywhere.
+ */
+@Composable
+fun TakeoverSheetContent(info: TakeoverInfo, busy: Boolean, onContinue: () -> Unit, onCancel: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = Dimensions.Padding.content, vertical = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        BlockHeader(Iconax.Mobile, blue_light, blue_dark, stringResource(R.string.web_sync_takeover_title))
+        val para: @Composable (String) -> Unit = { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        info.otherPhone?.let { name ->
+            val synced = info.otherLastSyncedAt?.let {
+                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(AppDates.dateTimeFormatter())
+            }
+            para(
+                when {
+                    name.isEmpty() -> stringResource(R.string.web_sync_takeover_other_unnamed)
+                    synced != null -> stringResource(R.string.web_sync_takeover_other_synced, name, synced)
+                    else -> stringResource(R.string.web_sync_takeover_other, name)
+                },
+            )
+            if (info.morePhones > 0) para(pluralStringResource(R.plurals.web_sync_takeover_more, info.morePhones, info.morePhones))
+            para(stringResource(R.string.web_sync_takeover_sign_out))
+        }
+        if (info.takesAccountData) {
+            para(pluralStringResource(R.plurals.web_sync_takeover_account, info.accountTransactions, info.accountTransactions))
+        } else {
+            para(stringResource(R.string.web_sync_takeover_merge))
+        }
+        if (info.replacesPhoneData) {
+            para(pluralStringResource(R.plurals.web_sync_takeover_replace, info.phoneTransactions, info.phoneTransactions))
+        }
+        Button(onClick = onContinue, enabled = !busy, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+            BusyMark(busy)
+            Text(stringResource(if (busy && info.replacesPhoneData) R.string.web_sync_takeover_saving else R.string.web_sync_takeover_continue))
+        }
+        TextButton(onClick = onCancel, enabled = !busy, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(android.R.string.cancel))
+        }
+    }
+}
+
+/** While this phone takes the account's data: how far the download is, or that it waits for the website. */
+@Composable
+private fun ReplacingCard(status: WebSyncStatus, running: Boolean) {
+    GlassGroupedColumn(position = ListItemPosition.Single) {
+        BlockHeader(Iconax.Sync, teal_light, teal_dark, stringResource(R.string.web_sync_replacing_title))
+        Text(stringResource(R.string.web_sync_replacing_body), style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val waiting = !running && status.lastError != null
+            if (!waiting) BusyMark(true)
+            Text(
+                when {
+                    waiting -> stringResource(R.string.web_sync_replacing_waiting)
+                    status.replaceProgress != null ->
+                        pluralStringResource(R.plurals.web_sync_replacing_progress, status.replaceProgress, status.replaceProgress)
+                    else -> stringResource(R.string.web_sync_syncing)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

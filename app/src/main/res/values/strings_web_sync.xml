@@ -83,8 +83,8 @@
         <item quantity="other">This phone then gets the account\'s data: %1$d transactions.</item>
     </plurals>
     <plurals name="web_sync_takeover_replace">
-        <item quantity="one">This phone has %1$d transaction of its own. It is saved to a backup file first, then the account\'s data takes its place. After that your bank SMS are read again and any that are missing are added.</item>
-        <item quantity="other">This phone has %1$d transactions of its own. They are saved to a backup file first, then the account\'s data takes their place. After that your bank SMS are read again and any that are missing are added.</item>
+        <item quantity="one">This phone has %1$d transaction of its own. It is saved to a backup file first, then the account\'s data takes its place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
+        <item quantity="other">This phone has %1$d transactions of its own. They are saved to a backup file first, then the account\'s data takes their place. If the app may read SMS, your bank SMS are then read again and any that are missing are added.</item>
     </plurals>
     <string name="web_sync_takeover_merge">This phone was the account\'s last phone, so its data is matched with the account\'s, as before.</string>
     <string name="web_sync_takeover_continue">Continue</string>
@@ -98,8 +98,8 @@
     </plurals>
     <string name="web_sync_replacing_waiting">Waiting for the website. It carries on by itself.</string>
     <string name="web_sync_replaced_title">This phone now has the account\'s data</string>
-    <string name="web_sync_replaced_backup">Your earlier transactions are saved in %1$s. Your bank SMS are read again to add any that are missing.</string>
-    <string name="web_sync_replaced_no_backup">Your bank SMS are read again to add any that are missing.</string>
+    <string name="web_sync_replaced_backup">Your earlier transactions are saved in %1$s. If the app may read SMS, your bank SMS are read again to add any that are missing.</string>
+    <string name="web_sync_replaced_no_backup">If the app may read SMS, your bank SMS are read again to add any that are missing.</string>
     <string name="web_sync_replaced_dismiss">Close this note</string>
     <string name="web_sync_moved_title">Signed in on %1$s now</string>
     <string name="web_sync_moved_title_unnamed">Signed in on another phone now</string>

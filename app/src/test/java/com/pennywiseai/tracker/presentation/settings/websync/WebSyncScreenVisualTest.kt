@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -26,6 +27,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
+import com.pennywiseai.tracker.data.sync.TakeoverInfo
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import com.pennywiseai.tracker.ui.theme.PennyWiseTheme
 import org.junit.Assert.assertEquals
@@ -233,6 +235,138 @@ class WebSyncScreenVisualTest {
         composeTestRule.onAllNodes(isRoot()).onLast().captureRoboImage()
     }
 
+    // ── one phone per account ──
+
+    private val otherPhone = TakeoverInfo(
+        otherPhone = "Example Phone 9",
+        otherLastSyncedAt = 1_796_831_100_000,
+        accountTransactions = 1240,
+    )
+    private val withOwnData = otherPhone.copy(phoneTransactions = 85, replacesPhoneData = true)
+
+    private fun sheet(info: TakeoverInfo, darkTheme: Boolean, busy: Boolean = false) {
+        setContent(darkTheme) { Screen(WebSyncStatus(), site = site, takeover = info, form = WebSyncFormState(busy = busy)) }
+        composeTestRule.onNodeWithText("Move the account to this phone?").assertIsDisplayed()
+        // The sheet is the last window opened.
+        composeTestRule.onAllNodes(isRoot()).onLast().captureRoboImage()
+    }
+
+    @Test
+    fun takeoverSheet_noData_light() = sheet(otherPhone, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun takeoverSheet_noData_dark() = sheet(otherPhone, darkTheme = true)
+
+    @Test
+    fun takeoverSheet_withData_light() = sheet(withOwnData, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun takeoverSheet_withData_dark() = sheet(withOwnData, darkTheme = true)
+
+    @Test
+    fun takeoverSheet_savingBackup_light() = sheet(withOwnData, darkTheme = false, busy = true)
+
+    @Test
+    fun takeoverSheetContinueAndCancel() {
+        var continued = 0
+        var cancelled = 0
+        setContent(darkTheme = false) {
+            Screen(WebSyncStatus(), site = site, takeover = withOwnData, onConfirmTakeover = { continued++ }, onCancelTakeover = { cancelled++ })
+        }
+        composeTestRule.onNodeWithText("Example Phone 9", substring = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cancel").performClick()
+        assertEquals(1, cancelled)
+        composeTestRule.onNodeWithText("Continue").performClick()
+        assertEquals(1, continued)
+    }
+
+    private val replacing = signedIn.copy(replacing = true, replaceProgress = 500, firstSyncPending = true)
+
+    @Test
+    fun replacing_light() {
+        setContent(darkTheme = false) { Screen(replacing, running = true) }
+        composeTestRule.onNodeWithText("500 rows downloaded").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun replacing_dark() {
+        setContent(darkTheme = true) { Screen(replacing, running = true) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun replacingWaiting_light() {
+        setContent(darkTheme = false) { Screen(replacing.copy(lastError = "network")) }
+        composeTestRule.onNodeWithText("Waiting for the website. It carries on by itself.").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun replacingWaiting_dark() {
+        setContent(darkTheme = true) { Screen(replacing.copy(lastError = "network")) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    private val replaced = signedIn.copy(replaceDone = true, backupLocation = "Download/Kharcha Paani/kharcha-paani-backup-2026-12-17.pennywisebackup")
+
+    @Test
+    fun replaced_light() {
+        var dismissed = 0
+        setContent(darkTheme = false) { Screen(replaced, onDismissReplaceNote = { dismissed++ }) }
+        composeTestRule.onNodeWithText("This phone now has the account's data").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+        composeTestRule.onNodeWithContentDescription("Close this note").performClick()
+        assertEquals(1, dismissed)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun replaced_dark() {
+        setContent(darkTheme = true) { Screen(replaced) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    private val backupFailed = WebSyncFormState(message = R.string.web_sync_error_backup_failed, messageIsError = true)
+
+    @Test
+    fun backupFailed_light() {
+        setContent(darkTheme = false) { Screen(WebSyncStatus(), site = site, form = backupFailed) }
+        composeTestRule.onNodeWithText("Couldn't save a backup", substring = true).assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun backupFailed_dark() {
+        setContent(darkTheme = true) { Screen(WebSyncStatus(), site = site, form = backupFailed) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    private val moved = WebSyncStatus(revoked = true, serverUrl = "https://pennywise.example.test", deviceName = "Example Phone 9", replacedBy = "Example Phone 10")
+
+    @Test
+    fun movedToAnotherPhone_light() {
+        var used: String? = null
+        setContent(darkTheme = false) { Screen(moved, onUseThisPhone = { used = it }) }
+        composeTestRule.onNodeWithText("Signed in on Example Phone 10 now").assertIsDisplayed()
+        composeTestRule.onNodeWithText("This phone keeps its data and no longer syncs.").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+        composeTestRule.onNodeWithText("Use this phone instead").performClick()
+        assertEquals("https://pennywise.example.test", used)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun movedToAnotherPhone_dark() {
+        setContent(darkTheme = true) { Screen(moved) }
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
     @Composable
     private fun Screen(
         status: WebSyncStatus,
@@ -246,6 +380,11 @@ class WebSyncScreenVisualTest {
         onGoogle: (String) -> Unit = {},
         onPair: (String, String, String) -> Unit = { _, _, _ -> },
         onUnpair: () -> Unit = {},
+        takeover: TakeoverInfo? = null,
+        onConfirmTakeover: () -> Unit = {},
+        onCancelTakeover: () -> Unit = {},
+        onUseThisPhone: (String) -> Unit = {},
+        onDismissReplaceNote: () -> Unit = {},
     ) = WebSyncScreenContent(
         status = status,
         running = running,
@@ -261,6 +400,11 @@ class WebSyncScreenVisualTest {
         onPair = onPair,
         onSyncNow = {},
         onUnpair = onUnpair,
+        takeover = takeover,
+        onConfirmTakeover = onConfirmTakeover,
+        onCancelTakeover = onCancelTakeover,
+        onUseThisPhone = onUseThisPhone,
+        onDismissReplaceNote = onDismissReplaceNote,
     )
 
     private fun setContent(darkTheme: Boolean, content: @Composable () -> Unit) {

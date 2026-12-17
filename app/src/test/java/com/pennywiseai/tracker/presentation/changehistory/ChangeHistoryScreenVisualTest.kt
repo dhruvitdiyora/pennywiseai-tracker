@@ -238,6 +238,21 @@ class ChangeHistoryScreenVisualTest {
         composeTestRule.onRoot().captureRoboImage()
     }
 
+    private fun moved(dark: Boolean) {
+        setContent(darkTheme = dark) { Screen(ChangeHistoryUiState(gate = HistoryGate.SIGNED_OUT, replacedBy = "Example Phone 10")) }
+        composeTestRule.onNodeWithText("Signed in on Example Phone 10 now").assertIsDisplayed()
+        composeTestRule.onNodeWithText("This phone keeps its data and no longer syncs.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Use this phone instead").assertIsDisplayed()
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun movedToAnotherPhone_light() = moved(dark = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun movedToAnotherPhone_dark() = moved(dark = true)
+
     private fun gate(gate: HistoryGate, dark: Boolean, title: String, forTransaction: Boolean = false) {
         setContent(darkTheme = dark) { Screen(ChangeHistoryUiState(gate = gate, errorCode = "http_500", forTransaction = forTransaction)) }
         composeTestRule.onNodeWithText(title).assertIsDisplayed()
