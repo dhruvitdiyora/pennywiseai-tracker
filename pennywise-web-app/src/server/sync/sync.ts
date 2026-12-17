@@ -5,7 +5,7 @@ import * as s from "../db/schema";
 import { keptPreferences } from "../import/parse";
 import type { Tx } from "../import/store";
 import { type ActivityTag, type Logged, recordActivity } from "./activity";
-import { type Device, lockUserSync } from "./devices";
+import { type Device, lockUserSync, stillActive } from "./devices";
 import { type Applied, type PushMeta, isStored, parseRow, project, withWebId } from "./projection";
 import { MAX_ROW_BYTES, type SyncTable, cleanRow, isSyncTable, rowBytes, syncIdOf } from "./tables";
 
@@ -197,6 +197,8 @@ export async function push(db: Db, device: Device, batchId: string, changes: unk
   const userId = device.userId;
   return db.transaction(async (tx) => {
     await lockUserSync(tx, userId);
+    // The token was checked before the lock: a takeover in between signed this phone out.
+    if (!(await stillActive(tx, device.id))) throw new DeviceGone();
     const [answered] = await tx.select({ response: s.syncBatches.response }).from(s.syncBatches)
       .where(and(eq(s.syncBatches.deviceId, device.id), eq(s.syncBatches.batchId, batchId))).limit(1);
     if (answered) return answered.response as PushAnswer;
@@ -221,6 +223,8 @@ export interface PulledChange { tbl: string; syncId: string; op: "upsert" | "del
 export interface PullAnswer { changes: PulledChange[]; nextSince: number; hasMore: boolean }
 
 export class CursorAhead extends Error {}
+/** The device was signed out (another phone took over) while its push waited for the user's lock. */
+export class DeviceGone extends Error {}
 
 /**
  * Changes after rev [since], oldest first. Without [includeOwn], the device's own changes are

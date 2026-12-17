@@ -159,6 +159,11 @@ export function entryText(hidden: boolean, e: EntryLike): EntryText {
     case "deleted": title = "Deleted"; break;
     case "synced": title = e.info.first ? `First sync: ${count(e.info.rows, "change")}` : `Synced ${count(e.info.rows, "change")} at once`;
       note = typeof e.info.transactions === "number" && e.info.transactions > 0 ? `${count(e.info.transactions, "transaction")} among them` : null; break;
+    case "took_over": {
+      const from = Array.isArray(e.info.from) ? e.info.from.map(String).filter(Boolean) : [];
+      title = `${by} took over from ${from.length ? from.join(", ") : "another phone"}`;
+      note = "The other phone keeps its data and no longer syncs."; break;
+    }
     case "imported": title = typeof e.info.transactions === "number" && e.info.transactions > 0 ? `Backup imported: ${count(e.info.transactions, "transaction")}` : "Account started";
       note = "Earlier changes can't be undone after this."; break;
     default: {

@@ -5,8 +5,8 @@ import pkg from "../../../package.json";
 import { MIN_PASSWORD, getAuth, googleEnabled } from "../auth";
 import type { Db } from "../db";
 import * as s from "../db/schema";
-import { RateLimiter, body, cleanName, clientIp, err, json } from "./api";
-import { type DeviceResult, type SignInMethod, signInDevice } from "./devices";
+import { RateLimiter, body, cleanName, clientIp, deviceBody, err, json, phoneRefusal } from "./api";
+import { type DeviceResult, type PhoneClaim, type SignInMethod, phoneClaimOf, signInDevice } from "./devices";
 import { type KeySource, googleKeys, verifyGoogleIdToken } from "./google-id-token";
 
 /**
@@ -46,11 +46,12 @@ async function jsonBody(req: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
-async function deviceAnswer(db: Db, userId: string, name: string, method: SignInMethod, now: Date): Promise<Response> {
-  const r: DeviceResult = await signInDevice(db, userId, name, method, now);
-  if (!r.ok) return err(409, "too_many_devices", "This account has too many phones signed in. Remove one on the website first (Settings → Phones).");
+/** Called only once the credentials are right: before that nothing about the account is said. */
+async function deviceAnswer(db: Db, userId: string, name: string, method: SignInMethod, now: Date, claim: PhoneClaim): Promise<Response> {
+  const r: DeviceResult = await signInDevice(db, userId, name, method, now, claim);
+  if (!r.ok) return phoneRefusal(r, claim)!;
   const [u] = await db.select({ email: s.user.email, name: s.user.name }).from(s.user).where(eq(s.user.id, userId)).limit(1);
-  return json({ deviceId: r.deviceId, token: r.token, account: { email: u?.email ?? null, name: u?.name ?? null } });
+  return json({ ...deviceBody(r), account: { email: u?.email ?? null, name: u?.name ?? null } });
 }
 
 /** GET (no session): what the phone needs to show before anyone signs in. Nothing secret. */
@@ -97,7 +98,7 @@ export async function handlePasswordSignIn(
   }
   if (!(await hasher.verify({ hash: row.hash, password: b.password }))) return wrong();
   lockout.clear(email);
-  return deviceAnswer(db, row.userId, cleanName(b.deviceName), "password", now);
+  return deviceAnswer(db, row.userId, cleanName(b.deviceName), "password", now, phoneClaimOf(b));
 }
 
 /**
@@ -141,5 +142,5 @@ export async function handleGoogleSignIn(
   }
   const userId = await userForGoogle(db, checked.claims.sub, checked.claims.email, now);
   if (!userId) return err(403, "needs_invite", "There's no account for this Google address on this site. Sign up on the website with an invite first.");
-  return deviceAnswer(db, userId, cleanName(b.deviceName), "google", now);
+  return deviceAnswer(db, userId, cleanName(b.deviceName), "google", now, phoneClaimOf(b));
 }

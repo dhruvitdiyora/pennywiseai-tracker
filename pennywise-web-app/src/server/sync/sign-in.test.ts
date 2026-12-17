@@ -128,8 +128,9 @@ describe("password sign-in", () => {
     expect((await signIn("not json")).status).toBe(400);
   });
 
-  it("stops at 10 phones, like pairing", async () => {
-    for (let i = 0; i < MAX_DEVICES; i++) expect((await signIn({ email: "owner@example.test", password: PASSWORD })).status).toBe(200);
+  it("refuses an older app (no phone key) while another phone is signed in, like pairing", async () => {
+    expect(MAX_DEVICES).toBe(10);
+    expect((await signIn({ email: "owner@example.test", password: PASSWORD })).status).toBe(200);
     const r = await signIn({ email: "owner@example.test", password: PASSWORD });
     expect(r.status).toBe(409);
     expect(r.body.error).toBe("too_many_devices");
@@ -155,9 +156,10 @@ describe("Google sign-in", () => {
     const links = await db.select().from(s.account).where(and(eq(s.account.userId, "owner"), eq(s.account.providerId, "google")));
     expect(links.map((l) => l.accountId)).toEqual(["1000001"]);
     // Next time the link is used, even after the Google address changed.
+    await revokeDevice(db, "owner", (await listDevices(db, "owner"))[0]!.id);
     const again = await google(jwt(googleClaims({ email: "renamed@example.test" })));
     expect(again.status).toBe(200);
-    expect((await listDevices(db, "owner")).length).toBe(2);
+    expect((await listDevices(db, "owner")).length).toBe(1);
   });
 
   it("never makes an account: an unknown Google account needs an invite on the website", async () => {
@@ -198,8 +200,8 @@ describe("Google sign-in", () => {
     expect(r.status).toBe(503);
   });
 
-  it("stops at 10 phones and is rate-limited", async () => {
-    for (let i = 0; i < MAX_DEVICES; i++) expect((await google(jwt(googleClaims()))).status).toBe(200);
+  it("refuses an older app while another phone is signed in, and is rate-limited", async () => {
+    expect((await google(jwt(googleClaims()))).status).toBe(200);
     expect((await google(jwt(googleClaims()))).body.error).toBe("too_many_devices");
     const limiter = new RateLimiter(1, 60_000);
     await google(jwt(googleClaims()), { limiter, addr: "203.0.113.20" });

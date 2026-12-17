@@ -5,7 +5,7 @@ import { requireUser } from "@/server/session";
 import { listDevices } from "@/server/sync/devices";
 import { conflictCount } from "@/server/sync/web";
 
-export const metadata = { title: "Phones · Kharcha Paani" };
+export const metadata = { title: "Phone · Kharcha Paani" };
 
 export default async function PhonesPage() {
   const user = await requireUser();
@@ -13,7 +13,7 @@ export default async function PhonesPage() {
   const [devices, conflicts] = await Promise.all([listDevices(db, user.id), conflictCount(db, user.id)]);
   return (
     <>
-      <PageHeader title="Phones" back={{ href: "/settings", label: "Settings" }} />
+      <PageHeader title="Phone" back={{ href: "/settings", label: "Settings" }} />
       <Phones conflicts={conflicts}
         phones={devices.map((d) => ({ id: d.id, name: d.name, paired: d.createdAt.toISOString(), lastSeen: d.lastSeenAt?.toISOString() ?? null, method: d.signInMethod }))} />
     </>

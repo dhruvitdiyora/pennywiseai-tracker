@@ -50,7 +50,10 @@ function useMinutesLeft(until: string | null, from: number) {
   return until ? Math.max(0, Math.ceil((Date.parse(until) - now) / 60_000)) : 0;
 }
 
-/** Settings → Phones: pair a phone with a short code or QR, and unpair one. */
+/**
+ * Settings → Phone: the phone this account syncs with (one at a time), pairing one with a short
+ * code or QR, and unpairing. Phones signed out by another are named only in the activity log.
+ */
 export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflicts?: number }) {
   const router = useRouter();
   const [code, setCode] = useState<Code | null>(null);
@@ -61,6 +64,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
   const [dialogError, setDialogError] = useState("");
   const left = useMinutesLeft(code?.expiresAt ?? null, madeAt);
   const expired = code !== null && left === 0;
+  const current = phones.length === 1 ? phones[0]!.name : phones.length > 1 ? "the phones below" : null;
 
   async function makeCode() {
     setBusy(true); setError("");
@@ -83,8 +87,13 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
       <Card>
       <div className="mb-3 flex items-center gap-4"><IconTile icon="sync" hue="teal" /><h2 className="text-lg font-semibold">Sync with the Android app</h2></div>
       <p className="mb-4 text-sm text-muted">
-        A paired phone sends its changes here and gets the ones made elsewhere. In Kharcha Paani on the phone, sign in to this site (email and password, or Google) or use a code from here. While a phone is paired, backup files can&rsquo;t be imported.
+        Your phone sends its changes here and gets the ones made on this site. In Kharcha Paani on the phone, sign in to this site (email and password, or Google) or use a code from here. An account syncs with one phone at a time. While a phone is paired, backup files can&rsquo;t be imported.
       </p>
+      {current && (
+        <p className="mb-4 rounded-[20px] bg-high p-4 text-sm text-muted">
+          Pairing or signing in on another phone signs out {current}. It keeps its data but no longer syncs, and changes made there since its last sync don&rsquo;t come over. The new phone gets this account&rsquo;s data; any of its own goes to a backup file on it first.
+        </p>
+      )}
       {code && !expired ? (
         <div className="mb-4 flex flex-col gap-4 rounded-[20px] bg-high p-4 sm:flex-row sm:items-center">
           <Qr text={JSON.stringify({ url: code.url, code: code.code })} />
@@ -107,10 +116,12 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
         <div className="rows"><Link href="/settings/conflicts" className={rowClass}><RowBody icon="alert" hue="amber" title={`${conflicts} ${conflicts === 1 ? "conflict" : "conflicts"}`} sub="Versions that lost to a newer change" /></Link></div>
       )}
       <section>
-      <SectionHead title="Paired phones" />
+      <SectionHead title={phones.length > 1 ? "Phones" : "Your phone"} />
       {phones.length === 0 ? (
         <Card className="text-sm text-muted">No phone is paired.</Card>
       ) : (
+        <>
+        {phones.length > 1 && <p className="mb-2 text-sm text-muted">These were paired before an account had one phone at a time. The next phone that signs in signs the others out.</p>}
         <ul className="rows">
           {phones.map((p) => (
             <li key={p.id} className="flex min-h-18 items-center gap-3 p-3">
@@ -123,7 +134,9 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
             </li>
           ))}
         </ul>
+        </>
       )}
+      <p className="mt-2 text-sm text-muted">Phones signed out by another are named in <Link href="/settings/activity" className="font-semibold text-text underline underline-offset-4">Activity</Link>.</p>
       </section>
       <ConfirmDialog open={target !== null} title={`Unpair ${target?.name ?? "this phone"}?`} confirm="Unpair" busy={busy} busyLabel="Unpairing…" error={dialogError}
         onConfirm={() => void unpair()} onClose={() => { if (!busy) setTarget(null); }}>

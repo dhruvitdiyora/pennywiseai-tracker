@@ -50,6 +50,13 @@
       "when": 1797343616607,
       "tag": "0006_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797425673034,
+      "tag": "0007_one_phone",
+      "breakpoints": true
     }
   ]
 }

@@ -140,6 +140,12 @@ export async function recordImport(tx: Tx, userId: string, counts: { transaction
   await tx.insert(s.activityEntries).values({ userId, at: now, kind: "bulk", action: "imported", tbl: "backup", syncId: null, label: "", info: counts });
 }
 
+
+/** One line when a phone signs in and signs the account's other phone(s) out ("Pixel 10 took over from Pixel 9"). Never undone. */
+export async function recordTakeover(tx: Tx, userId: string, by: { deviceId: string; deviceName: string }, from: string[], now: Date) {
+  await tx.insert(s.activityEntries).values({ userId, at: now, deviceId: by.deviceId, deviceName: by.deviceName, kind: "bulk", action: "took_over", tbl: "sync", syncId: null,
+    label: "", info: { from } });
+}
 /** "Delete my data": the log goes with it. */
 export async function clearActivity(tx: Tx, userId: string) {
   await tx.delete(s.activityEntries).where(eq(s.activityEntries.userId, userId));
@@ -167,6 +173,7 @@ export const UNDO_CATEGORY_FIELDS = new Set(["name", "color", "isIncome", "syste
 /** The one-line reasons a view-only entry shows (kept short: many entries can show one). */
 export const REASONS = {
   bulk: "A summary: it can't be undone line by line.",
+  takeover: "Moving the account to another phone can't be undone here: sign in on the other phone again.",
   undo: "Use Redo on the change it undid.",
   txFields: "Amount, type, account or date changes can't be undone here.",
   gone: "Deleted for good: nothing to put back.",
@@ -195,6 +202,7 @@ export function settleStillSyncing(e: { deviceId: string | null; tbl: string; in
  * time), or why not. [redo]: asked of an undo's own entry when it is being undone again (Redo).
  */
 export function undoable(e: { kind: string; action: string; tbl: string; info: Row; undoOf: number | null }, redo = false): { ok: true } | { ok: false; reason: string } {
+  if (e.action === "took_over") return { ok: false, reason: REASONS.takeover };
   if (e.kind === "bulk") return { ok: false, reason: REASONS.bulk };
   if (e.undoOf !== null && !redo) return { ok: false, reason: REASONS.undo };
   const fieldMap = (e.info.fields ?? {}) as Record<string, [unknown, unknown]>;

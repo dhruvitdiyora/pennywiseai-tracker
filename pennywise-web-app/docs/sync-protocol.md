@@ -12,20 +12,21 @@ otherwise. Every answer has `Cache-Control: no-store`.
 1. [Model](#model)
 2. [Pairing](#pairing)
 3. [Sign in](#sign-in)
-4. [Auth](#auth)
-5. [Push](#push)
-6. [Pull](#pull)
-7. [Status](#status)
-8. [Unpair](#unpair)
-9. [Conflicts](#conflicts)
-10. [Tables](#tables)
-11. [Ids](#ids)
-12. [Edits made on the site](#edits-made-on-the-site)
-13. [Activity](#activity)
-14. [Limits](#limits)
-15. [Errors](#errors)
-16. [Worked example](#worked-example)
-17. [Checking against a real site](#checking-against-a-real-site)
+4. [One phone](#one-phone)
+5. [Auth](#auth)
+6. [Push](#push)
+7. [Pull](#pull)
+8. [Status](#status)
+9. [Unpair](#unpair)
+10. [Conflicts](#conflicts)
+11. [Tables](#tables)
+12. [Ids](#ids)
+13. [Edits made on the site](#edits-made-on-the-site)
+14. [Activity](#activity)
+15. [Limits](#limits)
+16. [Errors](#errors)
+17. [Worked example](#worked-example)
+18. [Checking against a real site](#checking-against-a-real-site)
 
 ## Model
 
@@ -46,7 +47,7 @@ otherwise. Every answer has `Cache-Control: no-store`.
 
 ## Pairing
 
-1. A signed-in user opens **Settings → Phones** on the site and taps **Pair a phone**. The site shows:
+1. A signed-in user opens **Settings → Phone** on the site and taps **Pair a phone**. The site shows:
    - a code: 8 characters from `23456789ABCDEFGHJKMNPQRSTVWXYZ` (no 0/O, 1/I/L, U), shown as `ABCD-EFGH`;
    - the site's address (`url`, e.g. `https://pennywise.example.test`, no trailing slash);
    - a QR code whose text is the JSON `{"url":"<site address>","code":"<8 characters>"}`.
@@ -75,10 +76,10 @@ otherwise. Every answer has `Cache-Control: no-store`.
    sha256 is stored. `deviceId` is a UUID.
 
 Failures: a wrong, used or expired code all answer the same `400 code_invalid`. Too many tries from one
-address: `429 rate_limited` with `Retry-After` (seconds). An account with 10 paired phones:
-`409 too_many_devices` (that code is then used up). See [Errors](#errors).
+address: `429 rate_limited` with `Retry-After` (seconds). Another phone signed in: see
+[One phone](#one-phone) (the code is not used up by a refusal). See [Errors](#errors).
 
-**Unpairing** happens on the site (Settings → Phones → Unpair) or on the phone ([Unpair](#unpair)).
+**Unpairing** happens on the site (Settings → Phone → Unpair) or on the phone ([Unpair](#unpair)).
 From then on the token gets `401` on every call. A phone that gets `401` should stop syncing and show "pair again"; pairing again makes a new
 device with a new `deviceId`.
 
@@ -86,7 +87,7 @@ device with a new `deviceId`.
 
 Instead of a code, the phone can sign in to the site with the user's **email and password** or their
 **Google account**, and gets the same device token pairing gives. From then on it syncs like a paired
-phone; [Auth](#auth), [Unpair](#unpair) and the 10-phone limit are the same. Signing in **never makes an
+phone; [Auth](#auth), [Unpair](#unpair) and [One phone](#one-phone) are the same. Signing in **never makes an
 account**: someone without one signs up on the website with an invite first, exactly as for the site.
 
 ### Config
@@ -153,7 +154,7 @@ Both answer `200`:
 {"deviceId": "4f1d…-…", "token": "pws_<43 characters>", "account": {"email": "someone@example.test", "name": "Someone"}}
 ```
 
-Keep the token as for pairing. The site's Settings → Phones lists the phone with how it signed in
+Keep the token as for pairing. The site's Settings → Phone lists the phone with how it signed in
 ("Signed in with Google", "Signed in with email and password", "Paired with a code"), and Unpair works
 the same. Signing out on the phone is [Unpair](#unpair).
 
@@ -163,6 +164,58 @@ issuer, audience, expiry or a malformed token: one answer); `401 google_email_un
 `429 rate_limited` with `Retry-After` (10 tries per 15 minutes per address, password and Google
 together, or the email's lockout); `503 google_unavailable` (Google's keys couldn't be fetched; retry).
 
+## One phone
+
+An account syncs with **one phone at a time**. Signing in (or pairing) on a new phone brings the
+account's data down to it; the phone signed in before is signed out of sync and keeps its copy.
+
+**The phone key.** The app makes a random `phoneKey` (16–64 of `A–Z a–z 0–9 - _`) once per install and
+keeps it out of every backup, so a restored or cloned phone makes a new one. It sends it in the
+body of all three sign-in ways (`pair`, `sign-in`, `sign-in/google`), and as the `X-Phone-Key` header
+on its other calls. A device an older app made has no key until the first call that carries one.
+
+Sign-in body, besides the fields above:
+
+| Field | Meaning |
+|---|---|
+| `phoneKey` | This install's key. Without it the phone can't take over (an older app). |
+| `takeOver` | `true` once the person agreed: sign the other phone out, and replace this phone's data when that is what happens. |
+| `phoneTransactions` | How many transactions the phone holds now (0 or missing: none). |
+
+Checked only after the credentials (password, Google token or code) are right; nothing about the
+account is said before. Under the user's sync lock:
+
+- **Another phone signed in** (a working device with another key, or none) and no `takeOver`:
+  `409 phone_in_use` with `phone: {name, lastSyncedAt}` (the one seen last), `others` (how many),
+  and the facts below. Nothing is signed out and a pairing code isn't used up. A sign-in without
+  a `phoneKey` gets `409 too_many_devices` instead, with the same words in `message`: an older app
+  explains that code as "remove a phone on the website first".
+- **No other phone**, but this phone's transactions would be replaced (`mode: "replace"` and
+  `phoneTransactions` > 0) and no `takeOver`: `409 replaces_phone_data` with the facts.
+- Otherwise `200` with the device token. With `takeOver`, every other working device is revoked
+  (`revoked_reason` `replaced`, `revoked_by` the new device) and the activity log gets one line,
+  "Pixel 10 took over from Pixel 9" (`kind: "bulk"`, `action: "took_over"`, `info.from`: the names),
+  which can't be undone. A working device with the **same** key (this phone, whose token was lost)
+  is replaced without asking and without a log line.
+
+The facts, in both 409s and the 200:
+
+| Field | Meaning |
+|---|---|
+| `lastPhone` | This key was the account's last phone: the latest device that ever pushed has it. (A device that never pushed changed nothing.) |
+| `accountEmpty` | The account holds nothing but the app's defaults (`categories`, `profiles`, `preferences`), e.g. a first phone or after Delete my data. |
+| `accountTransactions` | Live transactions on the account. |
+| `mode` | `merge` when `lastPhone` or `accountEmpty`: the phone's first sync matches and pushes, as before. Otherwise `replace`: the phone saves a backup of its own data, downloads the whole account (`includeOwn=1` from 0), replaces its synced tables with it in one transaction without sending anything of what it wiped, and only then syncs as usual. |
+| `replaced` | (200 only) the names of the phones it signed out. |
+
+A site from before this section answers none of these fields: the phone merges, as before.
+
+**A replaced phone** gets `401 replaced` on every call, with `by` (the new phone's name) and a
+`message`. An app that doesn't know the code treats it as any `401`: signed out. A push already
+waiting for the lock when the takeover commits is refused the same way and writes nothing.
+
+Accounts with several phones from before keep them until a phone signs in with `takeOver`.
+
 ## Auth
 
 Every `/api/sync/*` call except `config`, `pair` and `sign-in` needs:
@@ -171,7 +224,7 @@ Every `/api/sync/*` call except `config`, `pair` and `sign-in` needs:
 Authorization: Bearer pws_<43 characters>
 ```
 
-A missing, malformed, unknown or revoked token answers `401 unauthorized` (with `WWW-Authenticate:
+A missing, malformed, unknown or revoked token answers `401 unauthorized` (`401 replaced` when another phone took over) (with `WWW-Authenticate:
 Bearer`). A token only ever reads and writes its own user's rows.
 
 ## Push
@@ -329,7 +382,7 @@ Authorization: Bearer pws_…
 
 The phone unpairs itself (its own Settings → Sync → Unpair): answer `200 {"ok": true}`, and the token
 gets `401` from then on, exactly as an unpair on the site. No body. A phone should forget its token
-whatever the answer; the site's Settings → Phones still lists the phone if the call never arrived.
+whatever the answer; the site's Settings → Phone still lists the phone if the call never arrived.
 
 ## Conflicts
 
@@ -359,7 +412,7 @@ id is logged as a conflict. The phone (`SyncEngine`) sends:
 
 The batch id covers only the changes, so a retry after a lost answer gets the first answer whatever its `seenRev`.
 
-There is no merge of fields: the whole row wins or loses. The site lists the log on **Settings → Phones →
+There is no merge of fields: the whole row wins or loses. The site lists the log on **Settings → Phone →
 Conflicts**, where a losing version can be used (it is written again as an edit made on the site) or
 dismissed. An edit made on the site never logs the version it replaces: it was made from that version.
 
@@ -435,6 +488,8 @@ never renumbers them. So:
   of its own** (a random whole million below 2^31, `SyncEngine.reserveIds`), so two phones never give two new
   rows the same id. Rows it already had before joining are not renumbered: a phone with data of its own must not
   join an account that holds another phone's (rows with the same id would be taken for the same row).
+  This is why a new phone replaces its data instead ([One phone](#one-phone)): with one phone at a time the
+  phone signed in is the id authority.
 - Rows made on the site (a new transaction, category or [balance row](#balance-rows)) carry **no** local `id`. The id-authority phone
   gives each one an id when it pulls it and pushes the row back with that id, under the same sync id; until
   then the row's references can only point at existing rows. The site shows such a row under
@@ -688,7 +743,10 @@ messages may change.
 | 401 | `google_token_invalid` / `google_email_unverified` | Google's ID token didn't check out, or its email isn't confirmed |
 | 403 | `needs_invite` | No account for this Google account; sign up on the website with an invite |
 | 404 | `google_off` | The site has no Google sign-in |
-| 409 | `too_many_devices` | 10 phones already paired or signed in |
+| 409 | `too_many_devices` | 10 phones already paired or signed in, or a sign-in without a `phoneKey` while another phone is signed in ([One phone](#one-phone)) |
+| 409 | `phone_in_use` | Another phone is signed in; send again with `takeOver: true` ([One phone](#one-phone)) |
+| 409 | `replaces_phone_data` | The phone's own transactions would be replaced; send again with `takeOver: true` after saving them |
+| 401 | `replaced` | Another phone took over; `by` names it. Treat as `unauthorized` |
 | 409 | `cursor_ahead` | `since` is past the user's latest rev: pull from 0 |
 | 413 | `too_many_changes` / `too_large` | Over the push limits |
 | 429 | `rate_limited` | Too many pairing or sign-in tries, or the email is locked; see `Retry-After` |

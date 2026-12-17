@@ -516,7 +516,7 @@ export async function conflictList(db: Db, userId: string, now = new Date()) {
   return lost.map((l) => ({ ...l, current: now_.get(`${l.tbl}/${l.syncId}`) ?? null }));
 }
 
-/** How many conflicts the last 30 days left (for the link on Settings → Phones). */
+/** How many conflicts the last 30 days left (for the link on Settings → Phone). */
 export async function conflictCount(db: Db, userId: string, now = new Date()) {
   const c = s.syncConflicts;
   const [{ n }] = (await db.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(c)

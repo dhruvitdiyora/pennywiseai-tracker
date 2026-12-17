@@ -1,5 +1,5 @@
 import { Loading } from "@/components/states";
 
 export default function PageLoading() {
-  return <Loading title="Phones" back={{ href: "/settings", label: "Settings" }} />;
+  return <Loading title="Phone" back={{ href: "/settings", label: "Settings" }} />;
 }

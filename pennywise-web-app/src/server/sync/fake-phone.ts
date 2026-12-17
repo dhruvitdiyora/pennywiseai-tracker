@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "../db";
 import { RateLimiter, handlePair, handlePull, handlePush, handleStatus, handleUnpair } from "./api";
+import { createHash, randomBytes } from "node:crypto";
+import * as s from "../db/schema";
 import { createPairCode } from "./devices";
 import { seedRows } from "./seed";
 
@@ -30,12 +32,26 @@ export class FakePhone {
 
   constructor(readonly db: Db, readonly name = "Test phone") {}
 
-  /** Makes a code for [userId] the way Settings does, and pairs with it. */
+  /**
+   * Makes a code for [userId] the way Settings does, and pairs with it. When the account already
+   * has a phone, it stands for an account that had several phones before one phone at a time
+   * (docs/sync-protocol.md, "One phone"), which keep working: the device is made directly.
+   */
   static async paired(db: Db, userId: string, name?: string, now = new Date()) {
     const phone = new FakePhone(db, name);
     const { code } = await createPairCode(db, userId, now);
     const r = await phone.pair(code, now);
+    if (r.status === 409 && r.body.error === "too_many_devices") return FakePhone.fromBefore(db, userId, name, now);
     if (r.status !== 200) throw new Error(`pairing failed: ${JSON.stringify(r.body)}`);
+    return phone;
+  }
+
+  /** A phone paired before an account had one phone at a time: made directly, as an older site did. */
+  static async fromBefore(db: Db, userId: string, name?: string, now = new Date()) {
+    const phone = new FakePhone(db, name);
+    phone.token = `pws_${randomBytes(32).toString("base64url")}`;
+    phone.deviceId = randomUUID();
+    await db.insert(s.syncDevices).values({ id: phone.deviceId, userId, name: phone.name, tokenHash: createHash("sha256").update(phone.token).digest("hex"), createdAt: now });
     return phone;
   }
 

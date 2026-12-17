@@ -363,6 +363,16 @@ export const syncDevices = pgTable(
     lastPushRev: bigint("last_push_rev", { mode: "number" }).notNull().default(0),
     lastPullRev: bigint("last_pull_rev", { mode: "number" }).notNull().default(0),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /**
+     * A random id the app makes once per install (docs/sync-protocol.md, "One phone"): it tells the
+     * same phone signing in again from a new one. Null for a device an older app made, until that
+     * app (updated) sends it.
+     */
+    phoneKey: text("phone_key"),
+    /** Why it was revoked: "replaced" (another phone signed in) or "unpaired"; null while it works, and for older revokes. */
+    revokedReason: text("revoked_reason"),
+    /** The device that replaced it. */
+    revokedBy: text("revoked_by"),
   },
   (t) => [index("sync_devices_user").on(t.userId)],
 );

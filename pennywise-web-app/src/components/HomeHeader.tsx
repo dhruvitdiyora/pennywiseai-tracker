@@ -14,7 +14,7 @@ import { roundClass } from "./ui";
 const never = () => () => {};
 
 const PLACES: Place[] = [
-  { href: "/settings", title: "Settings", sub: "Your account, phones, import and sign out", icon: "settings", hue: "grey" },
+  { href: "/settings", title: "Settings", sub: "Your account, phone, import and sign out", icon: "settings", hue: "grey" },
   { href: "/people", title: "People", sub: "Who owes whom, and split groups", icon: "people", hue: "teal" },
   { href: "/analytics?period=last", title: "Last cycle", sub: "Where it went", icon: "chart", hue: "blue" },
   { href: "/settings/categories", title: "Categories", sub: "Names, colours and kinds", icon: "grid", hue: "purple" },

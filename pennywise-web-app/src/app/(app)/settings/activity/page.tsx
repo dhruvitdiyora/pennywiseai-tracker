@@ -32,7 +32,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const filtered = !!(deviceOk || kind || hideSms);
   return (
     <>
-      <PageHeader title="Activity" back={{ href: "/settings", label: "Settings" }} sub="What changed, on your phones and here, newest first. Undo what you didn’t mean." />
+      <PageHeader title="Activity" back={{ href: "/settings", label: "Settings" }} sub="What changed, on your phone and here, newest first. Undo what you didn’t mean." />
       <div className="max-w-3xl">
         <div className="mb-4">
           <ChipRow label="Filters" groups={[

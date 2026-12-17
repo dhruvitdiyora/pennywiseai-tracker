@@ -54,7 +54,7 @@ export default async function SettingsPage() {
           <SectionHead title="Account and sync" />
           <ul className="rows">
             <Go href="/settings/sign-in" icon="lock" hue="blue" title="Sign-in methods" sub="Email and password, Google" />
-            <Go href="/settings/phones" icon="phone" hue="teal" title="Phones" sub="Pair the Android app, or unpair it" value={devices.length > 0 ? String(devices.length) : undefined} />
+            <Go href="/settings/phones" icon="phone" hue="teal" title="Phone" sub="The phone this account syncs with" value={devices.length === 1 ? devices[0]!.name : devices.length > 1 ? String(devices.length) : undefined} />
             {conflicts > 0 && <Go href="/settings/conflicts" icon="alert" hue="amber" title="Conflicts" sub="Versions that lost to a newer change" value={String(conflicts)} />}
           </ul>
         </section>
@@ -62,7 +62,7 @@ export default async function SettingsPage() {
         <section>
           <SectionHead title="Your data" />
           <ul className="rows">
-            <Go href="/settings/activity" icon="clock" hue="blue" title="Activity" sub="Everything that changed, here and on your phones, with Undo" />
+            <Go href="/settings/activity" icon="clock" hue="blue" title="Activity" sub="Everything that changed, here and on your phone, with Undo" />
             <Go href="/settings/categories" icon="grid" hue="purple" title="Categories" sub="Add one, or change a name, colour or kind" />
             <Go href="/import" icon="upload" hue="green" title="Import a backup" sub="Load a file from the Android app, or delete what is here" />
             <Go href="/transactions/trash" icon="trash" hue="red" title="Trash" sub="Restore what was deleted" />

@@ -152,8 +152,10 @@ describe("pairing", () => {
     for (let i = 0; i < MAX_ACTIVE_CODES + 1; i++) codes.push((await createPairCode(db, A, new Date(T0 + i))).code);
     expect((await new FakePhone(db).pair(codes[0]!, new Date(T0 + 10))).status).toBe(400); // the oldest stopped working
     expect((await new FakePhone(db).pair(codes[MAX_ACTIVE_CODES]!, new Date(T0 + 10))).status).toBe(200);
-    for (let i = 1; i < MAX_DEVICES; i++) await FakePhone.paired(db, A);
+    // With a phone signed in, a pairing without a phone key (an older app) is refused, and the code stays unused.
     const { code } = await createPairCode(db, A);
+    expect((await new FakePhone(db).pair(code)).body.error).toBe("too_many_devices");
+    for (let i = 1; i < MAX_DEVICES; i++) await FakePhone.fromBefore(db, A);
     expect((await new FakePhone(db).pair(code)).body.error).toBe("too_many_devices");
   });
 
@@ -612,6 +614,7 @@ describe("user isolation", () => {
     expect((await row(db, B, "transactions", shared))!.deleted).toBe(false);
     // A pairing code works only for the user who made it.
     const { code } = await createPairCode(db, B);
+    await db.update(s.syncDevices).set({ revokedAt: new Date(T0) }).where(eq(s.syncDevices.id, b.deviceId)); // B's one phone signs out first
     const c = new FakePhone(db);
     await c.pair(code);
     expect((await db.select().from(s.syncDevices).where(eq(s.syncDevices.id, c.deviceId)))[0]!.userId).toBe(B);

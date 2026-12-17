@@ -31,7 +31,7 @@ type Fields = Record<string, [unknown, unknown]>;
 export interface Logged { tbl: SyncTable; syncId: string; before: Version | null; after: Version }
 
 export type Kind = "add" | "change" | "delete" | "bulk";
-export type Action = "added" | "changed" | "trashed" | "restored" | "deleted" | "synced" | "imported";
+export type Action = "added" | "changed" | "trashed" | "restored" | "deleted" | "synced" | "imported" | "took_over";
 
 export interface NewEntry {
   kind: Kind; action: Action; tbl: string; syncId: string | null; label: string; fromSms: boolean; info: Row;

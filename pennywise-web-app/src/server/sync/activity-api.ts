@@ -5,8 +5,7 @@ import type { Db } from "../db";
 import * as s from "../db/schema";
 import { readCapped } from "../import/handler";
 import { KINDS, activityList } from "./activity";
-import { body, err, fail, guard, json } from "./api";
-import { deviceFromToken } from "./devices";
+import { bearerDevice, body, err, fail, guard, json } from "./api";
 import { syncIdOf } from "./tables";
 import { redoActivity, undoActivity } from "./undo";
 import { EditError, localNow } from "./web";
@@ -20,13 +19,12 @@ import { EditError, localNow } from "./web";
 export const MAX_ACTIVITY_PAGE = 100;
 const MAX_BODY = 16 * 1024;
 
-const unauthorized = () => err(401, "unauthorized", "This phone isn't paired any more. Pair it again from the website.", { "WWW-Authenticate": "Bearer" });
 const entryId = (v: string) => (/^\d{1,15}$/.test(v) ? Number(v) : NaN);
 
 /** GET ?before=&limit=&device=&kind=&hideSms=&tbl=&syncId=: the log, newest first. */
 export async function handleActivity(req: Request, db: Db, now = new Date()): Promise<Response> {
-  const d = await deviceFromToken(db, req.headers.get("authorization"), now);
-  if (!d) return unauthorized();
+  const d = await bearerDevice(req, db, now);
+  if (d instanceof Response) return d;
   const q = new URL(req.url).searchParams;
   const whole = (name: string, digits: number) => {
     const v = q.get(name);
@@ -52,8 +50,8 @@ export async function handleActivity(req: Request, db: Db, now = new Date()): Pr
 
 /** POST /api/sync/activity/<id>/undo or /redo { clientTime? }: answers the entry the undo made and the user's latest rev. */
 export async function handleActivityAct(req: Request, db: Db, id: string, act: "undo" | "redo", now = new Date()): Promise<Response> {
-  const d = await deviceFromToken(db, req.headers.get("authorization"), now);
-  if (!d) return unauthorized();
+  const d = await bearerDevice(req, db, now);
+  if (d instanceof Response) return d;
   const text = await body(req, MAX_BODY);
   if (text === undefined || text === null) return err(400, "bad_request", "The body isn't UTF-8 JSON of at most 16 KB.");
   let b: Record<string, unknown> = {};
