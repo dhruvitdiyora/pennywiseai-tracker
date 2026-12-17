@@ -81,7 +81,7 @@ beforeEach(async () => {
 async function phoneA() {
   const a = await signIn({ deviceName: "Pixel 9", phoneKey: KEY_A });
   expect(a.status).toBe(200);
-  expect(a.body).toMatchObject({ lastPhone: false, accountEmpty: true, mode: "merge" });
+  expect(a.body).toMatchObject({ lastPhone: false, firstPhone: true, accountEmpty: true, mode: "merge" });
   expect((await pushTx(a.body.token as string, 1)).status).toBe(200);
   return a.body.token as string;
 }
@@ -216,6 +216,27 @@ describe("the phone's own data", () => {
     const a2 = await signIn({ deviceName: "Pixel 9", phoneKey: KEY_A, phoneTransactions: 2 }, at(8));
     expect(a2.body).toMatchObject({ error: "phone_in_use", phone: { name: "Pixel 10" }, lastPhone: false, mode: "replace", accountTransactions: 2 });
     expect((await signIn({ deviceName: "Pixel 9", phoneKey: KEY_A, takeOver: true }, at(9))).body).toMatchObject({ replaced: ["Pixel 10"] });
+  });
+
+  it("the first phone of an account filled without a phone (an import, the website) merges", async () => {
+    // As an import seeds it: rows with no device and changedAt 0.
+    await db.insert(s.syncRows).values([1, 2].map((id) => ({ userId: "owner", tbl: "transactions", syncId: randomUUID(), data: tx(id), changedAt: 0, rev: id })));
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneTransactions: 5, phoneHasData: true }, at(5));
+    expect(b).toMatchObject({ status: 200, body: { firstPhone: true, accountEmpty: false, accountTransactions: 2, mode: "merge", replaced: [] } });
+    // Once that phone has sent something, the next phone is a new one after it.
+    expect((await pushTx(b.body.token as string, 3, at(6))).status).toBe(200);
+    await db.update(s.syncDevices).set({ revokedAt: at(7), revokedReason: "unpaired" });
+    const c = await signIn({ deviceName: "Pixel 11", phoneKey: KEY_C, phoneTransactions: 1 }, at(8));
+    expect(c).toMatchObject({ status: 409, body: { error: "replaces_phone_data", firstPhone: false, mode: "replace" } });
+  });
+
+  it("a phone without transactions but with things of its own is asked before they are replaced", async () => {
+    await phoneA();
+    await db.update(s.syncDevices).set({ revokedAt: at(2), revokedReason: "unpaired" });
+    const b = await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneHasData: true }, at(5));
+    expect(b).toMatchObject({ status: 409, body: { error: "replaces_phone_data", mode: "replace" } });
+    // Only `true` counts.
+    expect((await signIn({ deviceName: "Pixel 10", phoneKey: KEY_B, phoneHasData: "yes" }, at(6))).status).toBe(200);
   });
 
   it("an account with only the app's defaults is empty: the phone's data goes up", async () => {

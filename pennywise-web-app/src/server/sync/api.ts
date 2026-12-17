@@ -83,7 +83,7 @@ export const cleanName = (v: unknown) => {
  */
 export function phoneRefusal(r: DeviceResult, claim: PhoneClaim): Response | null {
   if (r.ok) return null;
-  const facts = (f: AccountFacts) => ({ lastPhone: f.lastPhone, accountEmpty: f.accountEmpty, accountTransactions: f.accountTransactions, mode: f.mode });
+  const facts = (f: AccountFacts) => ({ lastPhone: f.lastPhone, firstPhone: f.firstPhone, accountEmpty: f.accountEmpty, accountTransactions: f.accountTransactions, mode: f.mode });
   if (r.reason === "phone-in-use") {
     const name = r.phone.name;
     if (!claim.phoneKey) {
@@ -103,7 +103,7 @@ export function phoneRefusal(r: DeviceResult, claim: PhoneClaim): Response | nul
 
 /** A device token and what the account looks like, for a phone that signed in or paired. */
 export const deviceBody = (r: Extract<DeviceResult, { ok: true }>) =>
-  ({ deviceId: r.deviceId, token: r.token, lastPhone: r.lastPhone, accountEmpty: r.accountEmpty, accountTransactions: r.accountTransactions, mode: r.mode, replaced: r.replaced });
+  ({ deviceId: r.deviceId, token: r.token, lastPhone: r.lastPhone, firstPhone: r.firstPhone, accountEmpty: r.accountEmpty, accountTransactions: r.accountTransactions, mode: r.mode, replaced: r.replaced });
 /** POST { code, deviceName } (no session): pairs a phone, answering its device id and token. */
 export async function handlePair(req: Request, db: Db, limiter = pairLimiter, now = new Date()): Promise<Response> {
   const limit = limiter.hit(clientIp(req), now.getTime());

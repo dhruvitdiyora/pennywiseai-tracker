@@ -59,8 +59,10 @@ export interface PhoneClaim {
   takeOver: boolean;
   /** How many transactions this phone holds now (0 when not said). */
   phoneTransactions: number;
+  /** The phone holds things of its own besides transactions (accounts, loans, people, its trash…): replacing them asks first too. */
+  phoneHasData: boolean;
 }
-export const NO_CLAIM: PhoneClaim = { phoneKey: null, takeOver: false, phoneTransactions: 0 };
+export const NO_CLAIM: PhoneClaim = { phoneKey: null, takeOver: false, phoneTransactions: 0, phoneHasData: false };
 
 /** A phone key as sent: 16–64 letters, digits, `-` or `_`; anything else counts as none. */
 export const phoneKeyOf = (v: unknown): string | null => (typeof v === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(v) ? v : null);
@@ -74,13 +76,15 @@ export function phoneClaimOf(b: Record<string, unknown>): PhoneClaim {
     // Only an app that knows the phone rule (it sends its key) can take over.
     takeOver: phoneKey !== null && b.takeOver === true,
     phoneTransactions: typeof n === "number" && Number.isSafeInteger(n) && n > 0 ? n : 0,
+    phoneHasData: b.phoneHasData === true,
   };
 }
 
 /**
  * What signing in does to the phone's data: `merge` (as before: it was the account's last phone,
- * or the account holds nothing yet, so its rows go up and meet the account's) or `replace` (a new
- * phone: it takes the account's data and its own goes to a backup file first).
+ * no phone has sent the account anything yet, or the account holds nothing yet, so its rows go up
+ * and meet the account's) or `replace` (a phone after a different one: it takes the account's data
+ * and its own goes to a backup file first).
  */
 export type PhoneMode = "merge" | "replace";
 
@@ -88,6 +92,8 @@ export type PhoneMode = "merge" | "replace";
 export interface AccountFacts {
   /** This phone (same key) was the account's last phone to send anything, and nobody sent anything since. */
   lastPhone: boolean;
+  /** No phone has sent the account anything yet (it was filled by an import or on the website, or not at all). */
+  firstPhone: boolean;
   /** The account holds nothing but the app's defaults (categories, profiles, settings). */
   accountEmpty: boolean;
   /** Live transactions on the account. */
@@ -127,7 +133,9 @@ export async function accountFacts(tx: Tx, userId: string, phoneKey: string | nu
     .where(and(eq(s.syncRows.userId, userId), eq(s.syncRows.tbl, "transactions"), eq(s.syncRows.deleted, false),
       sql`coalesce((${s.syncRows.data}->>'isDeleted')::boolean, false) = false`))) as [{ n: number }];
   const accountEmpty = !data;
-  return { lastPhone, accountEmpty, accountTransactions: n, mode: lastPhone || accountEmpty ? "merge" : "replace" };
+  // No phone before this one: there is no other phone's data it must follow, so it merges as before.
+  const firstPhone = !last;
+  return { lastPhone, firstPhone, accountEmpty, accountTransactions: n, mode: lastPhone || firstPhone || accountEmpty ? "merge" : "replace" };
 }
 
 /**
@@ -150,7 +158,7 @@ export async function addDevice(tx: Tx, userId: string, name: string, method: Si
     const latest = [...others].sort((a, b) => seen(b) - seen(a))[0]!;
     return { ok: false, reason: "phone-in-use", phone: { name: latest.name, lastSyncedAt: latest.lastSeenAt?.toISOString() ?? null }, others: others.length, ...facts };
   }
-  if (others.length === 0 && !claim.takeOver && facts.mode === "replace" && claim.phoneTransactions > 0) {
+  if (others.length === 0 && !claim.takeOver && facts.mode === "replace" && (claim.phoneTransactions > 0 || claim.phoneHasData)) {
     return { ok: false, reason: "replaces-phone-data", ...facts };
   }
   // A keyless sign-in can only get here with no other phone (it can't take over), so this stays for safety.

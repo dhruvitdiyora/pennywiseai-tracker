@@ -181,6 +181,7 @@ Sign-in body, besides the fields above:
 | `phoneKey` | This install's key. Without it the phone can't take over (an older app). |
 | `takeOver` | `true` once the person agreed: sign the other phone out, and replace this phone's data when that is what happens. |
 | `phoneTransactions` | How many transactions the phone holds now (0 or missing: none). |
+| `phoneHasData` | `true` when the phone holds things of its own besides transactions: accounts, loans, people, budgets, goals, its own categories, rows in its trash. Anything but `true` counts as no. |
 
 Checked only after the credentials (password, Google token or code) are right; nothing about the
 account is said before. Under the user's sync lock:
@@ -190,8 +191,8 @@ account is said before. Under the user's sync lock:
   and the facts below. Nothing is signed out and a pairing code isn't used up. A sign-in without
   a `phoneKey` gets `409 too_many_devices` instead, with the same words in `message`: an older app
   explains that code as "remove a phone on the website first".
-- **No other phone**, but this phone's transactions would be replaced (`mode: "replace"` and
-  `phoneTransactions` > 0) and no `takeOver`: `409 replaces_phone_data` with the facts.
+- **No other phone**, but this phone's data would be replaced (`mode: "replace"`, and
+  `phoneTransactions` > 0 or `phoneHasData`) and no `takeOver`: `409 replaces_phone_data` with the facts.
 - Otherwise `200` with the device token. With `takeOver`, every other working device is revoked
   (`revoked_reason` `replaced`, `revoked_by` the new device) and the activity log gets one line,
   "Pixel 10 took over from Pixel 9" (`kind: "bulk"`, `action: "took_over"`, `info.from`: the names),
@@ -203,9 +204,10 @@ The facts, in both 409s and the 200:
 | Field | Meaning |
 |---|---|
 | `lastPhone` | This key was the account's last phone: the latest device that ever pushed has it. (A device that never pushed changed nothing.) |
+| `firstPhone` | No device has ever pushed to the account: it was filled by an import or on the website, or not at all. |
 | `accountEmpty` | The account holds nothing but the app's defaults (`categories`, `profiles`, `preferences`), e.g. a first phone or after Delete my data. |
 | `accountTransactions` | Live transactions on the account. |
-| `mode` | `merge` when `lastPhone` or `accountEmpty`: the phone's first sync matches and pushes, as before. Otherwise `replace`: the phone saves a backup of its own data, downloads the whole account (`includeOwn=1` from 0), replaces its synced tables with it in one transaction without sending anything of what it wiped, and only then syncs as usual. |
+| `mode` | `merge` when `lastPhone`, `firstPhone` or `accountEmpty`: there is no other phone whose data this one must follow, so the phone's first sync matches and pushes, as before. Otherwise `replace`: the phone saves a backup of its own data, downloads the whole account (`includeOwn=1` from 0), replaces its synced tables with it in one transaction without sending anything of what it wiped, and only then syncs as usual. |
 | `replaced` | (200 only) the names of the phones it signed out. |
 
 A site from before this section answers none of these fields: the phone merges, as before.
