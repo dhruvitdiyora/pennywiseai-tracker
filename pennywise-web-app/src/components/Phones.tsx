@@ -64,7 +64,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
   const [dialogError, setDialogError] = useState("");
   const left = useMinutesLeft(code?.expiresAt ?? null, madeAt);
   const expired = code !== null && left === 0;
-  const current = phones.length === 1 ? phones[0]!.name : phones.length > 1 ? "the phones below" : null;
+  const current = phones.length > 0 ? phones[0]!.name : null;
 
   async function makeCode() {
     setBusy(true); setError("");
@@ -91,7 +91,10 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
       </p>
       {current && (
         <p className="mb-4 rounded-[20px] bg-high p-4 text-sm text-muted">
-          Pairing or signing in on another phone signs out {current}. It keeps its data but no longer syncs, and changes made there since its last sync don&rsquo;t come over. The new phone gets this account&rsquo;s data; any of its own goes to a backup file on it first.
+          {phones.length > 1
+            ? <>Pairing or signing in on another phone signs out the phones below. They keep their data but no longer sync, and changes made on them since their last sync don&rsquo;t come over.</>
+            : <>Pairing or signing in on another phone signs out {current}. It keeps its data but no longer syncs, and changes made there since its last sync don&rsquo;t come over.</>}
+          {" "}The new phone gets this account&rsquo;s data; any of its own goes to a backup file on it first.
         </p>
       )}
       {code && !expired ? (
@@ -121,7 +124,7 @@ export function Phones({ phones, conflicts = 0 }: { phones: PhoneRow[]; conflict
         <Card className="text-sm text-muted">No phone is paired.</Card>
       ) : (
         <>
-        {phones.length > 1 && <p className="mb-2 text-sm text-muted">These were paired before an account had one phone at a time. The next phone that signs in signs the others out.</p>}
+        {phones.length > 1 && <p className="mb-2 text-sm text-muted">These were paired before an account had one phone at a time. The next phone that signs in signs them all out.</p>}
         <ul className="rows">
           {phones.map((p) => (
             <li key={p.id} className="flex min-h-18 items-center gap-3 p-3">
