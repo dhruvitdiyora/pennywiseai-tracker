@@ -14,12 +14,14 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.pennywiseai.tracker.core.TransactionWidgets
 import com.pennywiseai.tracker.data.database.dao.SyncDao
 import com.pennywiseai.tracker.data.sync.SyncEngine
 import com.pennywiseai.tracker.data.sync.SyncState
 import com.pennywiseai.tracker.data.sync.WebSyncTrigger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import com.pennywiseai.tracker.utils.canReadSms
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -118,14 +120,30 @@ class WebSyncWorker @AssistedInject internal constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
     private val engine: SyncEngine,
+    private val widgets: TransactionWidgets,
+    private val smsScans: SmsScanManager,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val reason = runCatching { SyncEngine.Reason.valueOf(inputData.getString(KEY_REASON) ?: "") }
             .getOrDefault(SyncEngine.Reason.PERIODIC)
         return when (engine.run(reason)) {
             is SyncEngine.Outcome.Retry -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
+            is SyncEngine.Outcome.Replaced -> {
+                afterReplace()
+                Result.success()
+            }
             else -> Result.success()
         }
+    }
+
+    /**
+     * The account's data is here now (docs/sync-protocol.md, "One phone"): widgets redraw from it, and
+     * the bank SMS are read again, adding only messages that no row has yet (one in the trash
+     * counts), so an SMS that came in during the replace isn't lost. Not without SMS access.
+     */
+    private fun afterReplace() {
+        runCatching { widgets.refresh() }
+        if (applicationContext.canReadSms()) smsScans.startSmsLoggingScan(rescanAll = true)
     }
 
     internal companion object {

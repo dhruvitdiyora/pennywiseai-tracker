@@ -5,4 +5,6 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="cloud_backup_secrets.xml" />
     <exclude domain="file" path="datastore/cloud_backup_settings.preferences_pb" />
+    <!-- The website sync token and this install's phone key: a copy elsewhere must not pass for this phone. -->
+    <exclude domain="file" path="datastore/web_sync_secret.preferences_pb" />
 </full-backup-content>

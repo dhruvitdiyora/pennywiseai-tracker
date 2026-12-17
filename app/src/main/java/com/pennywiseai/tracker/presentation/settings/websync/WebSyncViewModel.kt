@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.sync.PairResult
 import com.pennywiseai.tracker.data.sync.SiteCheck
+import com.pennywiseai.tracker.data.sync.TakeoverInfo
 import com.pennywiseai.tracker.data.sync.WebSyncRepository
 import com.pennywiseai.tracker.data.sync.WebSyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +56,10 @@ class WebSyncViewModel @Inject constructor(
     private val _site = MutableStateFlow<WebSyncSite?>(null)
     val site: StateFlow<WebSyncSite?> = _site.asStateFlow()
 
+    /** The takeover sheet: which phone is signed in, and what happens to this phone's data. */
+    private val _takeover = MutableStateFlow<TakeoverInfo?>(null)
+    val takeover: StateFlow<TakeoverInfo?> = _takeover.asStateFlow()
+
     /** False on the F-Droid build: no Google code in it. */
     val googleAvailable: Boolean get() = repository.googleSignInAvailable
 
@@ -96,6 +101,27 @@ class WebSyncViewModel @Inject constructor(
 
     fun pair(url: String, code: String, deviceName: String) = work { answer(repository.pair(url, code, deviceName)) }
 
+    /** Continue on the sheet: a backup first when this phone's data is replaced, then the sign-in that takes over. */
+    fun confirmTakeover() = work {
+        val result = repository.confirmTakeover()
+        _takeover.value = null // the sheet stays up, busy, until the answer is in
+        answer(result, signedIn = true)
+    }
+
+    /** Cancel on the sheet: nothing changes anywhere. */
+    fun cancelTakeover() {
+        if (_form.value.busy) return
+        repository.cancelTakeover()
+        _takeover.value = null
+    }
+
+    /** "Use this phone instead" on a phone another one signed out: the same sign-in, on the same website. */
+    fun useThisPhone(url: String) = checkSite(url)
+
+    fun dismissReplaceNote() {
+        viewModelScope.launch { repository.dismissReplaceNote() }
+    }
+
     fun syncNow() = repository.syncNow()
 
     fun unpair() = work {
@@ -114,6 +140,11 @@ class WebSyncViewModel @Inject constructor(
 
     private fun answer(result: PairResult, signedIn: Boolean = false): WebSyncFormState = when (result) {
         PairResult.Paired -> WebSyncFormState(message = if (signedIn) R.string.web_sync_signed_in_message else R.string.web_sync_paired_message)
+        is PairResult.Confirm -> {
+            _takeover.value = result.info
+            WebSyncFormState()
+        }
+        PairResult.BackupFailed -> error(R.string.web_sync_error_backup_failed)
         PairResult.BadUrl -> error(R.string.web_sync_error_url)
         PairResult.BadCode -> error(R.string.web_sync_error_code)
         PairResult.CodeRefused -> error(R.string.web_sync_error_code_refused)

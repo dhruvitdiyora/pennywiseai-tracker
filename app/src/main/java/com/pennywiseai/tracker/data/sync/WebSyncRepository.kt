@@ -7,14 +7,17 @@ import com.pennywiseai.tracker.data.backup.BackupRestoreListener
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.dao.SyncDao
 import com.pennywiseai.tracker.data.database.withTransaction
+import androidx.room3.useWriterConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.URI
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -44,6 +47,35 @@ data class WebSyncStatus(
     val accountEmail: String? = null,
     /** How this phone got its token: [SyncSignIn.CODE], [SyncSignIn.PASSWORD] or [SyncSignIn.GOOGLE]. */
     val signInMethod: String? = null,
+    /** Taking the account's data in place of this phone's own: downloading, or waiting for a connection. */
+    val replacing: Boolean = false,
+    /** Rows of the account downloaded so far while [replacing]; null before the first page. */
+    val replaceProgress: Int? = null,
+    /** The replace is done and the person hasn't closed its note yet. */
+    val replaceDone: Boolean = false,
+    /** Where the backup of this phone's own data went before the replace. */
+    val backupLocation: String? = null,
+    /** Signed out because the account is signed in on this phone now (its name; empty when the site didn't say). */
+    val replacedBy: String? = null,
+)
+
+/**
+ * What the person is asked before a sign-in moves the account to this phone (docs/sync-protocol.md,
+ * "One phone"). [otherPhone] is null when no other phone is signed in and only this phone's own
+ * data is at stake.
+ */
+data class TakeoverInfo(
+    val otherPhone: String?,
+    /** When that phone last synced (ms), when the site knows. */
+    val otherLastSyncedAt: Long? = null,
+    /** More phones than [otherPhone], from before one phone per account. */
+    val morePhones: Int = 0,
+    val accountTransactions: Int = 0,
+    val phoneTransactions: Int = 0,
+    /** This phone takes the account's data (false: it was the account's last phone, and merges as before). */
+    val takesAccountData: Boolean = true,
+    /** This phone's transactions are replaced by the account's (after a backup). */
+    val replacesPhoneData: Boolean = false,
 )
 
 /** How a phone got its device token (the server's `signInMethod`). */
@@ -66,6 +98,12 @@ sealed interface SiteCheck {
 
 sealed interface PairResult {
     data object Paired : PairResult
+
+    /** Another phone is signed in, or this phone's data would be replaced: ask first ([WebSyncRepository.confirmTakeover]). */
+    data class Confirm(val info: TakeoverInfo) : PairResult
+
+    /** The backup of this phone's data couldn't be saved or read back: nothing was signed out or replaced. */
+    data object BackupFailed : PairResult
     data object BadUrl : PairResult
     data object BadCode : PairResult
     data object CodeRefused : PairResult
@@ -138,7 +176,33 @@ class WebSyncRepository @Inject internal constructor(
     private val tokens: SyncTokenStore,
     private val scheduler: WebSyncTrigger,
     private val google: GoogleIdTokenSource,
+    private val phoneKeys: PhoneKeyStore = PhoneKeyStore { "" },
+    private val backups: TakeoverBackup = TakeoverBackup { null },
 ) : BackupRestoreListener {
+    /** A way back in the website: kept in memory only, while the person reads the takeover sheet. */
+    private sealed interface Credential {
+        val url: String
+        val method: String
+
+        data class Code(override val url: String, val code: String) : Credential {
+            override val method get() = SyncSignIn.CODE
+        }
+
+        data class Password(override val url: String, val email: String, val password: String) : Credential {
+            override val method get() = SyncSignIn.PASSWORD
+            override fun toString() = "Password($url)"
+        }
+
+        data class Google(override val url: String, val idToken: String) : Credential {
+            override val method get() = SyncSignIn.GOOGLE
+            override fun toString() = "Google($url)"
+        }
+    }
+
+    private class Pending(val credential: Credential, val name: String, val info: TakeoverInfo)
+
+    @Volatile private var pending: Pending? = null
+
     /** Whether this build can sign in with Google (not on F-Droid). */
     val googleSignInAvailable: Boolean get() = google.isAvailable
 
@@ -157,6 +221,11 @@ class WebSyncRepository @Inject internal constructor(
             firstSyncPending = s[SyncState.FULL_RESYNC] == "1",
             accountEmail = s[SyncState.ACCOUNT_EMAIL],
             signInMethod = s[SyncState.SIGN_IN_METHOD],
+            replacing = s[SyncState.REPLACE] == "1",
+            replaceProgress = s[SyncState.REPLACE_PROGRESS]?.toIntOrNull(),
+            replaceDone = s[SyncState.REPLACE_DONE] == "1",
+            backupLocation = s[SyncState.BACKUP_LOCATION],
+            replacedBy = s[SyncState.REPLACED_BY].takeIf { s[SyncState.STATUS] == SyncState.REVOKED },
         )
     }
 
@@ -177,14 +246,7 @@ class WebSyncRepository @Inject internal constructor(
         val email = emailInput.trim()
         if (!email.contains('@') || email.length > 320) return PairResult.BadEmail
         if (password.isEmpty()) return PairResult.WrongPassword
-        val name = deviceName.trim().take(60).ifEmpty { "Phone" }
-        val answer = try {
-            api.signIn(url, email, password, name)
-        } catch (e: SyncException) {
-            return signInFailure(e)
-        }
-        adopt(url, answer, name, SyncSignIn.PASSWORD)
-        return PairResult.Paired
+        return start(Credential.Password(url, email, password), deviceName.trim().take(60).ifEmpty { "Phone" })
     }
 
     /** [activityContext]: the screen's Activity, over which Android shows Google's account sheet. */
@@ -198,14 +260,7 @@ class WebSyncRepository @Inject internal constructor(
             GoogleIdTokenResult.NotConfigured -> return PairResult.GoogleNotConfigured
             GoogleIdTokenResult.Failed -> return PairResult.Failed
         }
-        val name = deviceName.trim().take(60).ifEmpty { "Phone" }
-        val answer = try {
-            api.signInWithGoogle(url, idToken, name)
-        } catch (e: SyncException) {
-            return signInFailure(e)
-        }
-        adopt(url, answer, name, SyncSignIn.GOOGLE)
-        return PairResult.Paired
+        return start(Credential.Google(url, idToken), deviceName.trim().take(60).ifEmpty { "Phone" })
     }
 
     private fun signInFailure(e: SyncException): PairResult = when (e.code) {
@@ -220,30 +275,126 @@ class WebSyncRepository @Inject internal constructor(
     suspend fun pair(urlInput: String, codeInput: String, deviceName: String): PairResult {
         val url = SyncPairingInput.url(urlInput) ?: return PairResult.BadUrl
         val code = SyncPairingInput.code(codeInput) ?: return PairResult.BadCode
-        val name = deviceName.trim().take(60).ifEmpty { "Phone" }
+        return start(Credential.Code(url, code), deviceName.trim().take(60).ifEmpty { "Phone" })
+    }
+
+    /**
+     * The person read the sheet and goes on: this phone's own transactions are saved to a backup
+     * file first (when they are to be replaced), and only once that is saved and read back is the
+     * other phone signed out. A backup that fails stops here: nothing anywhere has changed.
+     */
+    suspend fun confirmTakeover(): PairResult {
+        val p = pending ?: return PairResult.Failed
+        val saved = if (p.info.replacesPhoneData) backups.save() ?: return PairResult.BackupFailed else null
+        return start(p.credential, p.name, takeOver = true, backup = saved)
+    }
+
+    /** Cancel on the sheet: nothing was signed out or changed anywhere; the credentials are dropped. */
+    fun cancelTakeover() {
+        pending = null
+    }
+
+    /**
+     * Signs in with [credential]. A site with one phone per account answers whether this phone
+     * merges (it was the account's last phone, or the account is empty) or takes the account's data
+     * (protocol, One phone); one that wants the person to agree first is answered with
+     * [PairResult.Confirm]. An older site says nothing of it: the phone merges, as before.
+     */
+    private suspend fun start(credential: Credential, name: String, takeOver: Boolean = false, backup: SavedBackup? = null): PairResult {
+        val phoneTransactions = phoneTransactions()
+        val claim = PhoneClaim(phoneKeys.get().takeIf { it.isNotEmpty() }, takeOver, phoneTransactions)
         val answer = try {
-            api.pair(url, code, name)
+            when (credential) {
+                is Credential.Code -> api.pair(credential.url, credential.code, name, claim)
+                is Credential.Password -> api.signIn(credential.url, credential.email, credential.password, name, claim)
+                is Credential.Google -> api.signInWithGoogle(credential.url, credential.idToken, name, claim)
+            }
         } catch (e: SyncException) {
-            return when {
-                e.code == "code_invalid" -> PairResult.CodeRefused
-                e.code == "too_many_devices" -> PairResult.TooManyPhones
-                e.code == "rate_limited" -> PairResult.RateLimited
-                e.kind == SyncException.Kind.RETRY -> PairResult.TryLater
-                else -> PairResult.Failed
+            takeoverInfo(e, phoneTransactions)?.let { info ->
+                pending = Pending(credential, name, info)
+                return PairResult.Confirm(info)
+            }
+            pending = null
+            return if (credential is Credential.Code) pairFailure(e) else signInFailure(e)
+        }
+        pending = null
+        val replace = answer.mode == MODE_REPLACE
+        var saved = backup
+        if (replace && phoneTransactions > 0 && saved == null) {
+            // The site didn't ask first (it can't know this phone's data from an older answer): save it now, or give the token back.
+            saved = backups.save() ?: run {
+                forget(credential.url, answer.token)
+                return PairResult.BackupFailed
             }
         }
         // An older site doesn't name the account when pairing: ask it once (best effort).
-        val account = answer.account ?: try {
-            withTimeoutOrNull(UNPAIR_TIMEOUT_MS) { api.status(url, answer.token).account }
-        } catch (e: SyncException) {
+        val account = answer.account ?: if (credential is Credential.Code) {
+            try {
+                withTimeoutOrNull(UNPAIR_TIMEOUT_MS) { api.status(credential.url, answer.token).account }
+            } catch (e: SyncException) {
+                null
+            }
+        } else {
             null
         }
-        adopt(url, answer.copy(account = account), name, SyncSignIn.CODE)
+        adopt(credential.url, answer.copy(account = account), name, credential.method, replace, saved)
         return PairResult.Paired
     }
 
-    /** Keeps a new device token and starts syncing: the first run, a full sync, starts at once. */
-    private suspend fun adopt(url: String, answer: PairResponse, name: String, method: String) {
+    /** The sheet's facts from a `phone_in_use` or `replaces_phone_data` refusal; null for any other. */
+    private fun takeoverInfo(e: SyncException, phoneTransactions: Int): TakeoverInfo? {
+        if (e.code != "phone_in_use" && e.code != "replaces_phone_data") return null
+        val d = e.details ?: JsonObject(emptyMap())
+        fun JsonObject.text(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        fun JsonObject.int(k: String) = (this[k] as? JsonPrimitive)?.content?.toIntOrNull()
+        val phone = d["phone"] as? JsonObject
+        return TakeoverInfo(
+            otherPhone = if (e.code == "phone_in_use") phone?.text("name")?.trim()?.take(60)?.ifEmpty { null } ?: "" else null,
+            otherLastSyncedAt = phone?.text("lastSyncedAt")?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
+            morePhones = ((d.int("others") ?: 1) - 1).coerceAtLeast(0),
+            accountTransactions = d.int("accountTransactions") ?: 0,
+            phoneTransactions = phoneTransactions,
+            takesAccountData = d.text("mode") != MODE_MERGE,
+            replacesPhoneData = d.text("mode") != MODE_MERGE && phoneTransactions > 0,
+        )
+    }
+
+    private fun pairFailure(e: SyncException): PairResult = when {
+        e.code == "code_invalid" -> PairResult.CodeRefused
+        e.code == "too_many_devices" -> PairResult.TooManyPhones
+        e.code == "rate_limited" -> PairResult.RateLimited
+        e.kind == SyncException.Kind.RETRY -> PairResult.TryLater
+        else -> PairResult.Failed
+    }
+
+    /** Transactions this phone holds (not those in its trash). */
+    private suspend fun phoneTransactions(): Int = database.useWriterConnection { c ->
+        c.usePrepared("SELECT COUNT(*) FROM transactions WHERE is_deleted = 0") { it.step(); it.getLong(0).toInt() }
+    }
+
+    /** A token this phone won't use after all goes back (best effort). */
+    private suspend fun forget(url: String, token: String) {
+        try {
+            withTimeoutOrNull(UNPAIR_TIMEOUT_MS) { api.unpair(url, token) }
+        } catch (e: SyncException) {
+            Log.i(TAG, "Server not told of the unused token (${e.code})")
+        }
+    }
+
+    /** The person read that the replace is done: the note goes. */
+    suspend fun dismissReplaceNote() {
+        database.withTransaction {
+            dao.clearState(SyncState.REPLACE_DONE)
+            dao.clearState(SyncState.BACKUP_LOCATION)
+        }
+    }
+
+    /**
+     * Keeps a new device token and starts syncing at once. [replace]: the first run takes the
+     * account's data in place of this phone's (capture stays off until it is done, so nothing of
+     * this phone's goes up); otherwise it is a full sync that matches and merges, as before.
+     */
+    private suspend fun adopt(url: String, answer: PairResponse, name: String, method: String, replace: Boolean = false, backup: SavedBackup? = null) {
         tokens.set(answer.token)
         database.withTransaction {
             dao.clearIds()
@@ -254,10 +405,16 @@ class WebSyncRepository @Inject internal constructor(
             dao.setState(SyncState.DEVICE_NAME, name)
             dao.setState(SyncState.STATUS, SyncState.PAIRED)
             dao.setState(SyncState.PAIRED_AT, System.currentTimeMillis().toString())
-            dao.setState(SyncState.FULL_RESYNC, "1")
             dao.setState(SyncState.SIGN_IN_METHOD, method)
             answer.account?.email?.takeIf { it.isNotBlank() }?.let { dao.setState(SyncState.ACCOUNT_EMAIL, it) }
-            dao.setState(SyncSchema.CAPTURE, "1")
+            if (replace) {
+                dao.setState(SyncState.REPLACE, "1")
+                backup?.let { dao.setState(SyncState.BACKUP_LOCATION, it.location) }
+                dao.setState(SyncSchema.CAPTURE, "0")
+            } else {
+                dao.setState(SyncState.FULL_RESYNC, "1")
+                dao.setState(SyncSchema.CAPTURE, "1")
+            }
         }
         scheduler.syncNow()
     }
@@ -297,9 +454,16 @@ class WebSyncRepository @Inject internal constructor(
         if (isPaired()) dao.setState(SyncSchema.CAPTURE, "0")
     }
 
+    private suspend fun replacing() = dao.state(SyncState.REPLACE) == "1"
+
     /** A restored database is a new start: next run matches it with the server again. */
     override suspend fun afterRestore(restored: Boolean) {
         if (!isPaired()) return
+        // Still taking the account's data: that run replaces what was restored, and captures nothing before it.
+        if (replacing()) {
+            if (restored) scheduler.syncNow()
+            return
+        }
         database.withTransaction {
             if (restored) {
                 dao.clearIds()
@@ -316,5 +480,7 @@ class WebSyncRepository @Inject internal constructor(
     private companion object {
         const val TAG = "WebSync"
         const val UNPAIR_TIMEOUT_MS = 5_000L
+        const val MODE_REPLACE = "replace"
+        const val MODE_MERGE = "merge"
     }
 }

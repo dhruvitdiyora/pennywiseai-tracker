@@ -2,6 +2,10 @@ package com.pennywiseai.tracker.di
 
 import com.pennywiseai.tracker.data.backup.BackupRestoreListener
 import com.pennywiseai.tracker.data.sync.DataStoreSyncPreferences
+import com.pennywiseai.tracker.data.sync.ExporterTakeoverBackup
+import com.pennywiseai.tracker.data.sync.KeystorePhoneKeyStore
+import com.pennywiseai.tracker.data.sync.PhoneKeyStore
+import com.pennywiseai.tracker.data.sync.TakeoverBackup
 import com.pennywiseai.tracker.data.sync.KeystoreSyncTokenStore
 import com.pennywiseai.tracker.data.sync.SyncPreferences
 import com.pennywiseai.tracker.data.sync.SyncTokenStore
@@ -18,6 +22,12 @@ import dagger.hilt.components.SingletonComponent
 internal abstract class WebSyncModule {
     @Binds
     abstract fun tokens(store: KeystoreSyncTokenStore): SyncTokenStore
+
+    @Binds
+    abstract fun phoneKeys(store: KeystorePhoneKeyStore): PhoneKeyStore
+
+    @Binds
+    abstract fun takeoverBackup(backup: ExporterTakeoverBackup): TakeoverBackup
 
     @Binds
     abstract fun preferences(preferences: DataStoreSyncPreferences): SyncPreferences

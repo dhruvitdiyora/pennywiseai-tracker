@@ -68,6 +68,8 @@ internal data class ChangeHistoryUiState(
     /** The entry an Undo or Redo is working on. */
     val busyId: Long? = null,
     val thisDeviceId: String? = null,
+    /** Signed out because the account moved to this phone (its name; empty when the site didn't say). */
+    val replacedBy: String? = null,
 ) {
     val canUndo: Boolean get() = gate == HistoryGate.READY && !offline && busyId == null
 }
@@ -106,10 +108,10 @@ internal class ChangeHistoryViewModel(
         }
         viewModelScope.launch {
             // A first sync finishing, or the website signing this phone out, changes what can show.
-            webSync.status.map { (it.lastSyncAt != null) to it.revoked }.distinctUntilChanged().collect { (synced, revoked) ->
+            webSync.status.map { Triple(it.lastSyncAt != null, it.revoked, it.replacedBy) }.distinctUntilChanged().collect { (synced, revoked, by) ->
                 val gate = _state.value.gate
                 if (revoked) {
-                    _state.update { it.copy(gate = HistoryGate.SIGNED_OUT, entries = emptyList(), offline = false) }
+                    _state.update { it.copy(gate = HistoryGate.SIGNED_OUT, entries = emptyList(), offline = false, replacedBy = by) }
                 } else if (synced && gate == HistoryGate.NEVER_SYNCED) {
                     refresh()
                 }

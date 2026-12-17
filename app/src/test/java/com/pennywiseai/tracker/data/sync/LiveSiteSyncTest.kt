@@ -229,7 +229,7 @@ class LiveSiteSyncTest {
             .setDriver(AndroidSQLiteDriver())
             .addCallback(DatabaseCallback())
             .build()
-        val api = if (asProxied) SyncApi(proxied()) else SyncApi()
+        val api = if (asProxied) SyncApi(proxied()) else SyncApi(PhoneKeyStore { newPhoneKey() })
         val tokens = FakeTokens()
         val prefs = FakePreferences()
         val sync = WebSyncRepository(db, api, tokens, mockk(relaxed = true), mockk(relaxed = true))

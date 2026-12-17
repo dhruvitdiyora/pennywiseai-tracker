@@ -9,11 +9,15 @@
     <cloud-backup>
         <exclude domain="sharedpref" path="cloud_backup_secrets.xml" />
         <exclude domain="file" path="datastore/cloud_backup_settings.preferences_pb" />
+        <!-- The website sync token and this install's phone key: a copy elsewhere must not pass for this phone. -->
+        <exclude domain="file" path="datastore/web_sync_secret.preferences_pb" />
         <exclude domain="file" path="datastore/folder_backup_encryption.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="cloud_backup_secrets.xml" />
         <exclude domain="file" path="datastore/cloud_backup_settings.preferences_pb" />
+        <!-- The website sync token and this install's phone key: a copy elsewhere must not pass for this phone. -->
+        <exclude domain="file" path="datastore/web_sync_secret.preferences_pb" />
         <!-- Sealed with a Keystore key that never leaves this device: on a new phone it
              can't be opened, so it stays behind and the passphrase is entered there. -->
         <exclude domain="file" path="datastore/folder_backup_encryption.preferences_pb" />

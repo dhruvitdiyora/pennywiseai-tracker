@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -19,6 +20,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,6 +31,8 @@ internal class SyncException(
     val code: String,
     /** The server's words for a person (its `message`), when it gave any: an Undo it refused says why. */
     val reason: String? = null,
+    /** The whole error answer, for refusals that carry more (`phone_in_use`: which phone; `replaced`: by whom). */
+    val details: JsonObject? = null,
 ) : Exception(code) {
     enum class Kind {
         /** The token was revoked (unpaired on the site) or never valid: stop and pair again. */
@@ -52,9 +56,29 @@ internal class SyncException(
 @Serializable
 internal data class SyncAccount(val email: String? = null, val name: String? = null)
 
-/** A device token, from a pairing code or a sign-in. */
+/**
+ * A device token, from a pairing code or a sign-in. A site that has one phone per account
+ * (docs/sync-protocol.md, "One phone") also says what signing in does to this phone's data:
+ * [mode] `merge` or `replace`; an older site says nothing, and the phone merges as before.
+ */
 @Serializable
-internal data class PairResponse(val deviceId: String, val token: String, val account: SyncAccount? = null)
+internal data class PairResponse(
+    val deviceId: String,
+    val token: String,
+    val account: SyncAccount? = null,
+    val lastPhone: Boolean? = null,
+    val accountEmpty: Boolean? = null,
+    val accountTransactions: Int? = null,
+    val mode: String? = null,
+    val replaced: List<String> = emptyList(),
+)
+
+/** What a phone says about itself when it signs in (protocol, One phone). */
+internal data class PhoneClaim(val phoneKey: String? = null, val takeOver: Boolean = false, val phoneTransactions: Int = 0) {
+    companion object {
+        val NONE = PhoneClaim()
+    }
+}
 
 @Serializable
 internal data class SignInMethods(val password: Boolean = false, val google: Boolean = false, val code: Boolean = true)
@@ -96,16 +120,32 @@ internal data class PulledChange(
 internal data class PullResponse(val changes: List<PulledChange> = emptyList(), val nextSince: Long = 0, val hasMore: Boolean = false)
 
 @Serializable
-private data class PairRequest(val code: String, val deviceName: String)
+private data class PairRequest(
+    val code: String,
+    val deviceName: String,
+    val phoneKey: String? = null,
+    val takeOver: Boolean = false,
+    val phoneTransactions: Int = 0,
+)
 
 @Serializable
-private data class PasswordSignInRequest(val email: String, val password: String, val deviceName: String)
+private data class PasswordSignInRequest(
+    val email: String,
+    val password: String,
+    val deviceName: String,
+    val phoneKey: String? = null,
+    val takeOver: Boolean = false,
+    val phoneTransactions: Int = 0,
+)
 
 @Serializable
-private data class GoogleSignInRequest(val idToken: String, val deviceName: String)
-
-@Serializable
-private data class ErrorBody(val error: String? = null, val message: String? = null)
+private data class GoogleSignInRequest(
+    val idToken: String,
+    val deviceName: String,
+    val phoneKey: String? = null,
+    val takeOver: Boolean = false,
+    val phoneTransactions: Int = 0,
+)
 
 /**
  * One line of the site's change history (`GET /api/sync/activity`). [info] and [row] stay plain
@@ -164,8 +204,12 @@ private data class UndoRequest(val clientTime: String)
  * token is only ever put in the Authorization header: never in a message, a log or an error.
  */
 @Singleton
-internal class SyncApi(engine: HttpClientEngine) {
-    @Inject constructor() : this(OkHttp.create())
+internal class SyncApi(
+    engine: HttpClientEngine,
+    /** This install's phone key, sent as `X-Phone-Key` on signed-in calls (protocol, One phone). */
+    private val phoneKey: suspend () -> String? = { null },
+) {
+    @Inject constructor(keys: PhoneKeyStore) : this(OkHttp.create(), { keys.get() })
 
     private val client by lazy {
         HttpClient(engine) {
@@ -179,10 +223,15 @@ internal class SyncApi(engine: HttpClientEngine) {
         }
     }
 
-    suspend fun pair(url: String, code: String, deviceName: String): PairResponse = call {
+    suspend fun pair(url: String, code: String, deviceName: String, claim: PhoneClaim = PhoneClaim.NONE): PairResponse = call {
         val response = client.post("$url/api/sync/pair") {
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(PairRequest.serializer(), PairRequest(code, deviceName)))
+            setBody(
+                json.encodeToString(
+                    PairRequest.serializer(),
+                    PairRequest(code, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                ),
+            )
         }
         json.decodeFromString(PairResponse.serializer(), response.okBody())
     }
@@ -193,33 +242,43 @@ internal class SyncApi(engine: HttpClientEngine) {
     }
 
     /** Email and password → a device token. The password goes only in this request's body. */
-    suspend fun signIn(url: String, email: String, password: String, deviceName: String): PairResponse = call {
+    suspend fun signIn(url: String, email: String, password: String, deviceName: String, claim: PhoneClaim = PhoneClaim.NONE): PairResponse = call {
         val response = client.post("$url/api/sync/sign-in") {
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(PasswordSignInRequest.serializer(), PasswordSignInRequest(email, password, deviceName)))
+            setBody(
+                json.encodeToString(
+                    PasswordSignInRequest.serializer(),
+                    PasswordSignInRequest(email, password, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                ),
+            )
         }
         json.decodeFromString(PairResponse.serializer(), response.okBody())
     }
 
     /** A Google ID token (for the site's web client id) → a device token. */
-    suspend fun signInWithGoogle(url: String, idToken: String, deviceName: String): PairResponse = call {
+    suspend fun signInWithGoogle(url: String, idToken: String, deviceName: String, claim: PhoneClaim = PhoneClaim.NONE): PairResponse = call {
         val response = client.post("$url/api/sync/sign-in/google") {
             contentType(ContentType.Application.Json)
-            setBody(json.encodeToString(GoogleSignInRequest.serializer(), GoogleSignInRequest(idToken, deviceName)))
+            setBody(
+                json.encodeToString(
+                    GoogleSignInRequest.serializer(),
+                    GoogleSignInRequest(idToken, deviceName, claim.phoneKey, claim.takeOver, claim.phoneTransactions),
+                ),
+            )
         }
         json.decodeFromString(PairResponse.serializer(), response.okBody())
     }
 
     /** Only the account is read here (for a phone paired with a code). */
     suspend fun status(url: String, token: String): StatusResponse = call {
-        val response = client.get("$url/api/sync/status") { header(HttpHeaders.Authorization, "Bearer $token") }
+        val response = client.get("$url/api/sync/status") { auth(token) }
         json.decodeFromString(StatusResponse.serializer(), response.okBody())
     }
 
     /** [body] is the push request's JSON, built by the engine so its batch id matches its bytes. */
     suspend fun push(url: String, token: String, body: String): PushResponse = call {
         val response = client.post("$url/api/sync/push") {
-            header(HttpHeaders.Authorization, "Bearer $token")
+            auth(token)
             contentType(ContentType.Application.Json)
             setBody(body)
         }
@@ -228,7 +287,7 @@ internal class SyncApi(engine: HttpClientEngine) {
 
     suspend fun pull(url: String, token: String, since: Long, limit: Int, includeOwn: Boolean): PullResponse = call {
         val response = client.get("$url/api/sync/pull") {
-            header(HttpHeaders.Authorization, "Bearer $token")
+            auth(token)
             parameter("since", since)
             parameter("limit", limit)
             if (includeOwn) parameter("includeOwn", 1)
@@ -242,7 +301,7 @@ internal class SyncApi(engine: HttpClientEngine) {
      */
     suspend fun activity(url: String, token: String, query: ActivityQuery): ActivityPage = call {
         val response = client.get("$url/api/sync/activity") {
-            header(HttpHeaders.Authorization, "Bearer $token")
+            auth(token)
             query.before?.let { parameter("before", it) }
             parameter("limit", query.limit.coerceIn(1, 100))
             query.device?.let { parameter("device", it) }
@@ -260,7 +319,7 @@ internal class SyncApi(engine: HttpClientEngine) {
      */
     suspend fun undo(url: String, token: String, id: Long, redo: Boolean, clientTime: String): UndoResponse = call {
         val response = client.post("$url/api/sync/activity/$id/${if (redo) "redo" else "undo"}") {
-            header(HttpHeaders.Authorization, "Bearer $token")
+            auth(token)
             contentType(ContentType.Application.Json)
             setBody(json.encodeToString(UndoRequest.serializer(), UndoRequest(clientTime)))
         }
@@ -269,8 +328,14 @@ internal class SyncApi(engine: HttpClientEngine) {
 
     /** Tells the server to forget this phone (best effort: the token stops working). */
     suspend fun unpair(url: String, token: String) = call {
-        client.post("$url/api/sync/unpair") { header(HttpHeaders.Authorization, "Bearer $token") }.okBody()
+        client.post("$url/api/sync/unpair") { auth(token) }.okBody()
         Unit
+    }
+
+    /** The token, and this install's phone key so the site can fill in a key an older version never sent. */
+    private suspend fun HttpRequestBuilder.auth(token: String) {
+        header(HttpHeaders.Authorization, "Bearer $token")
+        phoneKey()?.let { header(PHONE_KEY_HEADER, it) }
     }
 
     private suspend fun <T> call(block: suspend () -> T): T = try {
@@ -294,8 +359,9 @@ internal class SyncApi(engine: HttpClientEngine) {
         val code = status.value
         val text = bodyAsText()
         if (code in 200..299) return text
-        val body = runCatching { json.decodeFromString(ErrorBody.serializer(), text) }.getOrNull()
-        val error = body?.error
+        val body = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+        val error = (body?.get("error") as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val message = (body?.get("message") as? JsonPrimitive)?.takeIf { it.isString }?.content
         val kind = when {
             code == 401 -> SyncException.Kind.UNAUTHORIZED
             code == 409 && error == "cursor_ahead" -> SyncException.Kind.CURSOR_AHEAD
@@ -303,12 +369,13 @@ internal class SyncApi(engine: HttpClientEngine) {
             code == 429 || code == 408 || code >= 500 -> SyncException.Kind.RETRY
             else -> SyncException.Kind.FATAL
         }
-        throw SyncException(kind, error ?: "http_$code", body?.message?.takeIf { it.isNotBlank() }?.take(MAX_REASON))
+        throw SyncException(kind, error ?: "http_$code", message?.takeIf { it.isNotBlank() }?.take(MAX_REASON), body)
     }
 
     companion object {
         /** A server's reason is one short line; anything longer is cut. */
         private const val MAX_REASON = 300
+        const val PHONE_KEY_HEADER = "X-Phone-Key"
 
         internal val json = Json {
             ignoreUnknownKeys = true

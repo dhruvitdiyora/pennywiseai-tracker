@@ -14,6 +14,8 @@ import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -67,6 +69,47 @@ internal class KeystoreSyncTokenStore @Inject constructor(@ApplicationContext pr
         const val ALIAS = "pennywise_web_sync_token"
         val KEY = stringPreferencesKey("token_sealed")
     }
+}
+
+/**
+ * This install's phone key (docs/sync-protocol.md, "One phone"): a random id made once, which
+ * tells the website the same phone signing in again from a new one.
+ */
+internal fun interface PhoneKeyStore {
+    /** The key, made on first use. */
+    suspend fun get(): String
+}
+
+/**
+ * The phone key, sealed with an Android Keystore key of its own ([DeviceSecretBox]) in the same
+ * app-private DataStore as the token. Not in our backup files, and excluded from Android backup and
+ * device transfer; should a copy reach another phone anyway, its Keystore can't open it there, so
+ * that phone makes a key of its own: a restored or cloned phone is never taken for this one.
+ */
+@Singleton
+internal class KeystorePhoneKeyStore @Inject constructor(@ApplicationContext private val context: Context) : PhoneKeyStore {
+    private val lock = Mutex()
+
+    override suspend fun get(): String = lock.withLock {
+        context.webSyncStore.data.first()[KEY]?.let { sealed ->
+            runCatching { DeviceSecretBox.open(sealed, ALIAS) }.getOrNull()?.takeIf { it.matches(SHAPE) }?.let { return@withLock it }
+        }
+        val key = newPhoneKey()
+        context.webSyncStore.edit { it[KEY] = DeviceSecretBox.seal(key, ALIAS) }
+        key
+    }
+
+    private companion object {
+        const val ALIAS = "kharcha_phone_key"
+        val KEY = stringPreferencesKey("phone_key_sealed")
+        val SHAPE = Regex("^[A-Za-z0-9_-]{16,64}$")
+    }
+}
+
+/** 32 random characters from A–Z a–z 0–9 - _ (what the site accepts as a phone key). */
+internal fun newPhoneKey(): String {
+    val bytes = ByteArray(24).also { java.security.SecureRandom().nextBytes(it) }
+    return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 }
 
 /** The one `preferences` row: the settings the site's figures follow (protocol, Tables). */

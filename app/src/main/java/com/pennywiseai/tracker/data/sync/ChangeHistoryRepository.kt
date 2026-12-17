@@ -103,7 +103,7 @@ internal class ChangeHistoryRepository(
         } catch (e: SyncException) {
             when {
                 e.kind == SyncException.Kind.UNAUTHORIZED -> {
-                    engine.signedOutBySite()
+                    engine.signedOutBySite(e)
                     HistoryLoad.Unavailable(HistoryAccess.SignedOut)
                 }
                 e.kind == SyncException.Kind.RETRY -> HistoryLoad.Offline
@@ -121,7 +121,7 @@ internal class ChangeHistoryRepository(
             SyncEngine.Outcome.Revoked -> return UndoOutcome.Unavailable(HistoryAccess.SignedOut)
             is SyncEngine.Outcome.Retry -> return if (sent.code == "network") UndoOutcome.Offline else UndoOutcome.Waiting
             is SyncEngine.Outcome.Failed -> return UndoOutcome.Waiting
-            SyncEngine.Outcome.Idle, is SyncEngine.Outcome.Synced -> Unit
+            SyncEngine.Outcome.Idle, is SyncEngine.Outcome.Synced, is SyncEngine.Outcome.Replaced -> Unit
         }
         if (dao.pendingCount() > 0) return UndoOutcome.Waiting
         val token = tokens.get() ?: return UndoOutcome.Unavailable(HistoryAccess.SignedOut)
@@ -132,7 +132,7 @@ internal class ChangeHistoryRepository(
         } catch (e: SyncException) {
             return when {
                 e.kind == SyncException.Kind.UNAUTHORIZED -> {
-                    engine.signedOutBySite()
+                    engine.signedOutBySite(e)
                     UndoOutcome.Unavailable(HistoryAccess.SignedOut)
                 }
                 e.code == "undo_refused" -> UndoOutcome.Refused(e.reason)

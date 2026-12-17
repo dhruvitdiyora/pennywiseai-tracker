@@ -46,6 +46,21 @@ internal object SyncState {
     const val ACCOUNT_EMAIL = "account_email"
     const val SIGN_IN_METHOD = "sign_in_method"
 
+    /** "1" from a sign-in that takes the account's data until the replace is done (protocol, One phone). */
+    const val REPLACE = "replace"
+
+    /** Rows of the account downloaded so far, while replacing. */
+    const val REPLACE_PROGRESS = "replace_progress"
+
+    /** Transactions this phone holds after a replace, until the person has read that it is done. */
+    const val REPLACE_DONE = "replace_done"
+
+    /** Where the backup of this phone's own data was saved before the replace. */
+    const val BACKUP_LOCATION = "backup_location"
+
+    /** The phone that took over from this one (a `replaced` 401). */
+    const val REPLACED_BY = "replaced_by"
+
     const val PAIRED = "paired"
     const val REVOKED = "revoked"
 }
@@ -86,6 +101,9 @@ internal class SyncEngine(
         /** Nothing changed here and no pull was due: no network was used. */
         data object Idle : Outcome
         data class Synced(val pushed: Int, val pulled: Int) : Outcome
+
+        /** This phone took the account's data (protocol, One phone); [transactions] it holds now. */
+        data class Replaced(val transactions: Int) : Outcome
         data class Retry(val code: String) : Outcome
         data class Failed(val code: String) : Outcome
     }
@@ -131,6 +149,16 @@ internal class SyncEngine(
         kept.clear()
         dao.state(SyncState.KEPT)?.split(",")?.let { kept += it }
         try {
+            if (dao.state(SyncState.REPLACE) == "1") {
+                // Nothing goes up before the replace is done: it runs first, then a usual run.
+                val transactions = replaceSync(url, token)
+                // Only a finished replace goes on to a usual run; otherwise this phone's data stays as it was.
+                check(dao.state(SyncState.REPLACE) != "1") { "replace not finished" }
+                incremental(url, token, Reason.MANUAL)
+                dao.setState(SyncState.LAST_SYNC, clock.nowMillis().toString())
+                if (rejected > 0) dao.setState(SyncState.LAST_ERROR, "rejected:$rejected") else dao.clearState(SyncState.LAST_ERROR)
+                return@withLock Outcome.Replaced(transactions)
+            }
             val needsFull = dao.state(SyncState.FULL_RESYNC) == "1" || dao.state(SyncState.CURSOR) == null
             val worked = if (needsFull) {
                 fullSync(url, token)
@@ -144,7 +172,7 @@ internal class SyncEngine(
             Outcome.Synced(pushed, pulled)
         } catch (e: SyncException) {
             when (e.kind) {
-                SyncException.Kind.UNAUTHORIZED -> revoke("unauthorized")
+                SyncException.Kind.UNAUTHORIZED -> revoke(e.code, replacedBy(e))
                 SyncException.Kind.FATAL -> {
                     dao.setState(SyncState.LAST_ERROR, e.code)
                     Outcome.Failed(e.code)
@@ -161,16 +189,26 @@ internal class SyncEngine(
      * The site turned this phone's token away outside a run (the change history's 401): stop
      * syncing as a run's 401 does, so the Sync screen asks to sign in again.
      */
-    suspend fun signedOutBySite() {
+    suspend fun signedOutBySite(e: SyncException? = null) {
         mutex.withLock {
-            if (dao.state(SyncState.URL) != null && dao.state(SyncState.STATUS) == SyncState.PAIRED) revoke("unauthorized")
+            if (dao.state(SyncState.URL) != null && dao.state(SyncState.STATUS) == SyncState.PAIRED) {
+                revoke(e?.code ?: "unauthorized", e?.let { replacedBy(it) })
+            }
         }
     }
 
-    private suspend fun revoke(code: String): Outcome {
+    /** The phone named in a `replaced` 401 (another phone signed in to the account). */
+    private fun replacedBy(e: SyncException): String? =
+        if (e.code != "replaced") null
+        else ((e.details?.get("by") as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.take(60)?.ifEmpty { null } ?: "")
+
+    private suspend fun revoke(code: String, replacedBy: String? = null): Outcome {
+        // An older site's 401 says nothing more: "unauthorized", as before.
+        val known = if (code == "replaced") code else "unauthorized"
+        replacedBy?.let { dao.setState(SyncState.REPLACED_BY, it) }
         dao.setState(SyncState.STATUS, SyncState.REVOKED)
         dao.setState(SyncSchema.CAPTURE, "0")
-        dao.setState(SyncState.LAST_ERROR, code)
+        dao.setState(SyncState.LAST_ERROR, if (code == "token_lost") code else known)
         tokens.clear()
         return Outcome.Revoked
     }
@@ -575,6 +613,84 @@ internal class SyncEngine(
 
     private fun idValue(key: String): JsonPrimitive = key.toLongOrNull()?.let { JsonPrimitive(it) } ?: JsonPrimitive(key)
 
+    // ── replace (a new phone takes the account's data) ──
+
+    /**
+     * Brings the whole account here in place of this phone's own synced rows (protocol, One
+     * phone): first everything is downloaded, then one database transaction, with capture off
+     * throughout, empties the synced tables and writes the account's rows. So nothing of what is
+     * wiped is ever sent, and a crash or a lost connection leaves either the old data or the new,
+     * never half of each: until the transaction commits, [SyncState.REPLACE] stays and the next run
+     * starts over. A deleted transaction's tombstone is written as the row in the trash it keeps,
+     * so an SMS rescan doesn't add it again. What doesn't sync (AI chat, receipt photos, the app's
+     * own settings) isn't touched. Returns the live transactions this phone then holds.
+     */
+    private suspend fun replaceSync(url: String, token: String): Int {
+        dao.setState(SyncSchema.CAPTURE, "0")
+        val all = LinkedHashMap<String, PulledChange>()
+        var since = 0L
+        do {
+            val page = api.pull(url, token, since, PULL_PAGE, includeOwn = true)
+            page.changes.forEach { all[it.syncId.lowercase()] = it }
+            since = page.nextSince
+            dao.setState(SyncState.REPLACE_PROGRESS, all.size.toString())
+        } while (page.hasMore)
+        val changes = all.values.map { c ->
+            if (c.op == "delete" && c.tbl == "transactions" && c.data != null) {
+                c.copy(op = "upsert", data = JsonObject(c.data + ("isDeleted" to JsonPrimitive(true))))
+            } else {
+                c
+            }
+        }
+        // The account's settings first: should the app stop before the rows are in, the next try takes them again.
+        changes.lastOrNull { it.tbl == SyncTables.PREFERENCES && it.op == "upsert" }?.data?.let { preferences.apply(it) }
+        val prefsHash = hash(preferences.current().toString())
+        full = true
+        kept.clear()
+        // A row this app can't hold rolls the whole transaction back (Room ends it so), so it is
+        // noted and the transaction runs again without it: one bad row doesn't keep the rest out.
+        val skip = mutableSetOf<String>()
+        for (attempt in 1..REPLACE_ATTEMPTS) {
+            val failed = mutableSetOf<String>()
+            database.withWriteTransaction {
+                dao.setState(SyncSchema.CAPTURE, "0")
+                // Children first: the list is parents first.
+                for (spec in SyncTables.ALL.reversed()) usePrepared("DELETE FROM `${spec.sqlTable}`") { it.step() }
+                dao.clearIds()
+                dao.clearOutbox()
+                for (change in ordered(changes)) {
+                    if (change.syncId.lowercase() in skip) continue
+                    try {
+                        applyOne(this, change)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failed += change.syncId.lowercase()
+                    }
+                }
+                listOf(SyncState.REPLACE, SyncState.REPLACE_PROGRESS, SyncState.FULL_RESYNC, SyncState.KEPT, SyncState.ORPHANS)
+                    .forEach { dao.clearState(it) }
+                dao.setState(SyncState.CURSOR, since.toString())
+                dao.setState(SyncState.PREFS_HASH, prefsHash)
+                dao.setState(SyncState.REPLACE_DONE, "1")
+                dao.setState(SyncSchema.CAPTURE, "1")
+            }
+            if (dao.state(SyncState.REPLACE) != "1") break
+            if (failed.isEmpty()) break // rolled back for another reason: the next run starts over
+            skip += failed
+            pulled = 0
+        }
+        val skipped = skip.size
+        if (skipped > 0) Log.w(TAG, "$skipped of the account's rows couldn't be written here and were skipped")
+        full = false
+        seenRev = since
+        // The rows came with their totals and balances as the account holds them: nothing to work out again.
+        pulledTransactions.clear()
+        pulledLinkEnds.clear()
+        pulledMoney = false
+        return database.useWriterConnection { it.texts("SELECT COUNT(*) FROM transactions WHERE is_deleted = 0").single().toInt() }
+    }
+
     // ── full sync ──
 
     private suspend fun fullSync(url: String, token: String) {
@@ -780,6 +896,8 @@ internal class SyncEngine(
 
     internal companion object {
         private const val TAG = "WebSync"
+        /** Tries at the replace transaction, each without the rows the one before couldn't write. */
+        const val REPLACE_ATTEMPTS = 3
         const val PULL_PAGE = 500
         const val BATCH_CHANGES = 500
         const val BATCH_BYTES = 4 * 1024 * 1024

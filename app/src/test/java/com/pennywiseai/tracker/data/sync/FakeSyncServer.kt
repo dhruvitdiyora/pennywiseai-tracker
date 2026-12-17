@@ -14,7 +14,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -125,6 +129,27 @@ internal class FakeSyncServer {
     /** Every signed-in call in order, by its last path part: `push`, `pull`, `activity`, `undo`, `redo`, … */
     val calls = mutableListOf<String>()
 
+    // ── one phone per account (protocol, One phone) ──
+
+    /** Answers as a site with one phone per account; off, the older answers the other tests were written for. */
+    var onePhone = false
+
+    /** A device of the account, as the site keeps it. */
+    data class Dev(val id: String, val key: String?, val name: String, var active: Boolean = true, var pushed: Boolean = false, var replacedBy: String? = null)
+
+    val devices = mutableListOf<Dev>()
+
+    /** The `X-Phone-Key` headers signed-in calls carried. */
+    val phoneKeyHeaders = mutableListOf<String?>()
+
+    /** Pull pages answered before every later pull fails with a 500 (null: none fail). */
+    var pullPagesBeforeFailing: Int? = null
+
+    /** The next sign-in (any way) fails with a 500 before anything is stored. */
+    var failNextSignIn = false
+
+    fun activeDevices() = devices.filter { it.active }
+
     /** The site made a new pairing code (the same text, for the tests). */
     fun newCode() = codes.add(CODE)
 
@@ -143,8 +168,10 @@ internal class FakeSyncServer {
         if (path.endsWith("/api/sync/pair")) {
             val o = Json.parseToJsonElement(body(request)).jsonObject
             val code = o.getValue("code").jsonPrimitive.content.uppercase().filter { it.isLetterOrDigit() }
-            if (!codes.remove(code)) return error(HttpStatusCode.BadRequest, "code_invalid")
-            return device("code", withAccount = !oldServer)
+            if (code !in codes) return error(HttpStatusCode.BadRequest, "code_invalid")
+            val answer = device("code", withAccount = !oldServer, claim = o)
+            if (answer.statusCode == HttpStatusCode.OK) codes.remove(code)
+            return answer
         }
         if (path.endsWith("/api/sync/config")) {
             if (oldServer) return error(HttpStatusCode.NotFound, "not_found")
@@ -158,18 +185,26 @@ internal class FakeSyncServer {
             val o = Json.parseToJsonElement(body(request)).jsonObject
             val ok = o.getValue("email").jsonPrimitive.content.trim().lowercase() == EMAIL &&
                 o.getValue("password").jsonPrimitive.content == PASSWORD
-            return if (ok) device("password") else error(HttpStatusCode.Unauthorized, "sign_in_failed")
+            return if (ok) device("password", claim = o) else error(HttpStatusCode.Unauthorized, "sign_in_failed")
         }
         if (path.endsWith("/api/sync/sign-in/google")) {
             if (googleClientId == null) return error(HttpStatusCode.NotFound, "google_off")
-            return when (Json.parseToJsonElement(body(request)).jsonObject.getValue("idToken").jsonPrimitive.content) {
-                GOOGLE_TOKEN -> device("google")
+            val o = Json.parseToJsonElement(body(request)).jsonObject
+            return when (o.getValue("idToken").jsonPrimitive.content) {
+                GOOGLE_TOKEN -> device("google", claim = o)
                 STRANGER_TOKEN -> error(HttpStatusCode.Forbidden, "needs_invite")
                 else -> error(HttpStatusCode.Unauthorized, "google_token_invalid")
             }
         }
         val device = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.let { tokens[it] }
             ?: return error(HttpStatusCode.Unauthorized, "unauthorized")
+        phoneKeyHeaders += request.headers["X-Phone-Key"]
+        devices.firstOrNull { it.id == device }?.let { d ->
+            if (!d.active) {
+                val by = d.replacedBy ?: return error(HttpStatusCode.Unauthorized, "unauthorized")
+                return json(HttpStatusCode.Unauthorized, buildJsonObject { put("error", "replaced"); put("message", "x"); put("by", by) }.toString())
+            }
+        }
         calls += path.substringAfterLast('/')
         return when {
             path.endsWith("/api/sync/activity") -> {
@@ -193,18 +228,69 @@ internal class FakeSyncServer {
             path.endsWith("/api/sync/status") -> json(HttpStatusCode.OK, """{"rev":$rev,"account":{"email":"$EMAIL","name":"Test"}}""")
             path.endsWith("/api/sync/unpair") -> {
                 tokens.entries.removeAll { it.value == device }
+                devices.firstOrNull { it.id == device }?.active = false
                 json(HttpStatusCode.OK, """{"ok":true}""")
             }
             else -> error(HttpStatusCode.NotFound, "not_found")
         }
     }
 
-    private fun MockRequestHandleScope.device(method: String, withAccount: Boolean = true): HttpResponseData {
+    private fun MockRequestHandleScope.device(method: String, withAccount: Boolean = true, claim: JsonObject? = null): HttpResponseData {
+        if (failNextSignIn) {
+            failNextSignIn = false
+            return error(HttpStatusCode.InternalServerError, "server_error")
+        }
+        if (onePhone) return onePhoneDevice(method, claim ?: JsonObject(emptyMap()))
         val token = "pws_test_" + tokens.size
         tokens[token] = DEVICE
         signInMethods[DEVICE] = method
         val account = if (withAccount) ""","account":{"email":"$EMAIL","name":"Test"}""" else ""
         return json(HttpStatusCode.OK, """{"deviceId":"$DEVICE","token":"$token"$account}""")
+    }
+
+    /** The site's rule (protocol, One phone), on this server's rows and devices. */
+    private fun MockRequestHandleScope.onePhoneDevice(method: String, claim: JsonObject): HttpResponseData {
+        val key = (claim["phoneKey"] as? JsonPrimitive)?.contentOrNull
+        val takeOver = key != null && (claim["takeOver"] as? JsonPrimitive)?.booleanOrNull == true
+        val phoneTx = (claim["phoneTransactions"] as? JsonPrimitive)?.intOrNull ?: 0
+        val name = (claim["deviceName"] as? JsonPrimitive)?.contentOrNull ?: "Phone"
+        val active = activeDevices()
+        val self = active.filter { key != null && it.key == key }
+        val others = active - self.toSet()
+        val lastPhone = key != null && devices.lastOrNull { it.pushed }?.key == key
+        val accountEmpty = rows.values.none { it.tbl !in setOf("categories", "profiles", SyncTables.PREFERENCES) }
+        val mode = if (lastPhone || accountEmpty) "merge" else "replace"
+        val facts: JsonObjectBuilder.() -> Unit = {
+            put("lastPhone", lastPhone)
+            put("accountEmpty", accountEmpty)
+            put("accountTransactions", live("transactions").size)
+            put("mode", mode)
+        }
+        if (others.isNotEmpty() && !takeOver) {
+            if (key == null) return error(HttpStatusCode.Conflict, "too_many_devices")
+            return json(HttpStatusCode.Conflict, buildJsonObject {
+                put("error", "phone_in_use"); put("message", "x")
+                put("phone", buildJsonObject { put("name", others.last().name); put("lastSyncedAt", "2026-12-15T08:30:00.000Z") })
+                put("others", others.size)
+                facts()
+            }.toString())
+        }
+        if (others.isEmpty() && !takeOver && mode == "replace" && phoneTx > 0) {
+            return json(HttpStatusCode.Conflict, buildJsonObject { put("error", "replaces_phone_data"); put("message", "x"); facts() }.toString())
+        }
+        val id = "aaaaaaaa-0000-4000-8000-%012d".format(devices.size + 1)
+        val dev = Dev(id, key, name)
+        (self + if (takeOver) others else emptyList()).forEach { it.active = false; it.replacedBy = name }
+        devices += dev
+        val token = "pws_test_" + tokens.size
+        tokens[token] = id
+        signInMethods[id] = method
+        return json(HttpStatusCode.OK, buildJsonObject {
+            put("deviceId", id); put("token", token)
+            put("account", buildJsonObject { put("email", EMAIL); put("name", "Test") })
+            facts()
+            put("replaced", buildJsonArray { if (takeOver) others.forEach { add(JsonPrimitive(it.name)) } })
+        }.toString())
     }
 
     private fun MockRequestHandleScope.push(device: String, body: JsonObject): HttpResponseData {
@@ -213,6 +299,7 @@ internal class FakeSyncServer {
             return error(HttpStatusCode.InternalServerError, "server_error")
         }
         pushedBodies += body
+        devices.firstOrNull { it.id == device }?.pushed = true
         val batchId = body.getValue("batchId").jsonPrimitive.content
         batches["$device/$batchId"]?.let { return json(HttpStatusCode.OK, it) }
         val seenRev = body["seenRev"]?.jsonPrimitive?.long?.takeIf { it in 0..rev } ?: 0
@@ -223,7 +310,10 @@ internal class FakeSyncServer {
                 val syncId = change.getValue("syncId").jsonPrimitive.content.lowercase()
                 val op = change.getValue("op").jsonPrimitive.content
                 val changedAt = change.getValue("changedAt").jsonPrimitive.long
-                val data = if (op == "delete") null else change["data"] as? JsonObject
+                var data = if (op == "delete") null else change["data"] as? JsonObject
+                // As the site keeps it (protocol, Model): a trashed transaction's tombstone holds its last version.
+                val keptTrashed = onePhone && op == "delete" && tbl == "transactions" && rows[syncId]?.data != null
+                if (keptTrashed) data = trashed(rows.getValue(syncId).data!!)
                 if (tbl !in ALLOWED) {
                     add(buildJsonObject { put("syncId", syncId); put("status", "rejected"); put("reason", "unknown_table") })
                     continue
@@ -239,7 +329,7 @@ internal class FakeSyncServer {
                 }
                 val seed = old?.deviceId == null && old?.changedAt == 0L
                 if (old != null && !same && !seed && old.deviceId != device && old.rev > seen) conflicts += old
-                if (!same) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev)
+                if (!same) rows[syncId] = Row(tbl, syncId, data, changedAt, device, ++rev, tombstone = keptTrashed)
                 else rows[syncId] = old!!.copy(changedAt = changedAt, deviceId = device)
                 add(buildJsonObject { put("syncId", syncId); put("status", "applied") })
             }
@@ -254,6 +344,10 @@ internal class FakeSyncServer {
     }
 
     private fun MockRequestHandleScope.pull(device: String, since: Long, limit: Int, includeOwn: Boolean): HttpResponseData {
+        pullPagesBeforeFailing?.let { left ->
+            if (left <= 0) return error(HttpStatusCode.InternalServerError, "server_error")
+            pullPagesBeforeFailing = left - 1
+        }
         if (since > rev) return error(HttpStatusCode.Conflict, "cursor_ahead")
         lastPullRev[device] = maxOf(since, lastPullRev[device] ?: 0)
         val after = rows.values.filter { it.rev > since }.sortedBy { it.rev }
@@ -282,6 +376,14 @@ internal class FakeSyncServer {
         }
         duringNextPull?.also { duringNextPull = null }?.invoke()
         return json(HttpStatusCode.OK, buildJsonObject { put("changes", changes); put("nextSince", next); put("hasMore", hasMore) }.toString())
+    }
+
+    /** The phone's trash marks, as the site's trashedRow writes them. */
+    private fun trashed(last: JsonObject): JsonObject {
+        if ((last["isDeleted"] as? JsonPrimitive)?.booleanOrNull == true) return last
+        val hash = (last["transactionHash"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        val id = (last["id"] as? JsonPrimitive)?.contentOrNull
+        return JsonObject(last + mapOf("isDeleted" to JsonPrimitive(true), "transactionHash" to JsonPrimitive(if (id != null) "DELETED_${id}_$hash" else hash)))
     }
 
     companion object {
